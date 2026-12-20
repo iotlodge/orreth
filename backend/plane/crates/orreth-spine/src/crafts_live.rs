@@ -18,7 +18,7 @@ use crate::crafts::{
 use crate::ground::Ground;
 use crate::py::python_str;
 use crate::services_live;
-use crate::world::{isoformat, refused, token_hex, within_sql, RoadError, World};
+use crate::world::{isoformat, refused, within_sql, RoadError, World};
 use serde_json::{json, Value};
 use std::path::Path;
 use std::time::SystemTime;
@@ -294,7 +294,7 @@ pub async fn save_draft(
         body.entry("name").or_insert(json!(n));
     }
     let body_txt = serde_json::to_string(&Value::Object(body)).unwrap_or_else(|_| "{}".into());
-    let did = draft_id.map(str::to_string).unwrap_or_else(|| format!("draft_{}", token_hex(6)));
+    let did = draft_id.map(str::to_string).unwrap_or_else(|| crate::world::mint_id("draft", 6));
     let scope = w.scope.clone();
     let tx = g.client_mut().transaction().await?;
     if let Some(d) = draft_id {

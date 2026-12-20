@@ -416,7 +416,7 @@ pub async fn hold_kernel_act(
 ) -> Result<String, RoadError> {
     use crate::asks::CONFIRM_NEEDED;
     use crate::markers_live;
-    let ask_id = format!("ask_{}", token_hex(8));
+    let ask_id = crate::world::mint_id("ask", 8);
     let mid = markers_live::new_id();
     let marker = json!({"kind": "objective", "id": mid, "parent": Value::Null, "by": person});
     let needs_code = needs_code && level == "L3-master"; // L3-code IS the code; the flag

@@ -284,7 +284,7 @@ pub async fn beat(g: &mut Ground, w: &World, publish: bool) -> Result<Vec<String
             .query_opt("SELECT template_hash FROM spine_joins WHERE did = $1 ORDER BY join_id DESC LIMIT 1", &[&did])
             .await?
             .map(|j| j.get(0));
-        let cid = format!("kc_{}", crate::world::token_hex(6));
+        let cid = crate::world::mint_id("kc", 6);
         let nonce = crate::world::token_hex(16);
         let tx = g.client_mut().transaction().await?;
         tx.execute(

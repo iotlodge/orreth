@@ -33,7 +33,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (benches, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (benches, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -824,5 +824,78 @@ def test_fixture(contract, case):
             assert desk.REFUSED == exp["face"] and desk.REFUSED["error"] == exp["words"]
     elif kind == "desk_name":
         assert desk.name_ok(inp["name"]) == exp["ok"]
+    # ---- orreth.ids/1 (0.3.0 A0, canon 0012 §3a: THE ID LAW) ----
+    elif kind == "id_globe":                     # a minted id + its cell → the global id
+        if exp["ok"]:
+            assert ids.globe(inp["local"], inp["cell"]) == exp["id"]
+        else:
+            with pytest.raises(ids.IdRefused, match=re.escape(exp["error"])):
+                ids.globe(inp["local"], inp["cell"])
+    elif kind == "id_split":                     # an id with no mark is this cell's own; the mark is the LAST @
+        if exp["ok"]:
+            assert (*ids.split(inp["id"]), ids.cell_of(inp["id"], inp["here"]), ids.is_here(inp["id"], inp["here"]), ids.prefix_of(inp["id"])) == \
+                (exp["local"], exp["cell"], exp["cell_of"], exp["is_here"], exp["prefix"])
+        else:
+            with pytest.raises(ids.IdRefused, match=re.escape(exp["error"])):
+                ids.split(inp["id"])
+    elif kind == "id_counter_ref":               # a journal row the ground numbers, named for any cell
+        if exp["ok"]:
+            assert ids.counter_ref(inp["kind"], inp["n"], inp["cell"]) == exp["ref"]
+        else:
+            with pytest.raises(ids.IdRefused, match=re.escape(exp["error"])):
+                ids.counter_ref(inp["kind"], inp["n"], inp["cell"])
+    elif kind == "id_counter_of":
+        if exp["ok"]:
+            assert ids.counter_of(inp["ref"], inp["here"]) == (exp["kind"], exp["n"], exp["cell"])
+        else:
+            with pytest.raises(ids.IdRefused, match=re.escape(exp["error"])):
+                ids.counter_of(inp["ref"], inp["here"])
+    elif kind == "id_here":                      # the dial, or `local` when it says nothing the law holds
+        assert ids.here({} if inp["dial"] is None else {"SPINE_CELL": inp["dial"]}) == exp["cell"]
+    # ---- orreth.passkey/1 (0.3.0 A0, canon 0012 §3a: THE PASSKEY LAW) ----
+    elif kind == "passkey_register":             # a device's registration → the public key the kernel keeps
+        if exp["ok"]:
+            assert passkey.register_verify(inp["rp"], inp["challenge"], inp["client_data_json"], inp["attestation_object"]) == \
+                {k: exp[k] for k in ("credential_id", "key", "sign_count")}
+        else:
+            with pytest.raises(passkey.PasskeyRefused, match=re.escape(exp["error"])):
+                passkey.register_verify(inp["rp"], inp["challenge"], inp["client_data_json"], inp["attestation_object"])
+    elif kind == "passkey_assert":               # a device's signature over a challenge
+        a = (inp["rp"], inp["challenge"], inp["key"], inp["client_data_json"], inp["authenticator_data"], inp["signature"], inp["last_count"])
+        if exp["ok"]:
+            assert passkey.assert_verify(*a) == {"sign_count": exp["sign_count"]}
+        else:
+            with pytest.raises(passkey.PasskeyRefused, match=re.escape(exp["error"])):
+                passkey.assert_verify(*a)
+    elif kind == "passkey_origin":
+        assert passkey.origin_allowed(inp["origin"], inp["rp"]) == exp["ok"]
+    elif kind == "passkey_rp":
+        assert passkey.rp_id({} if inp["dial"] is None else {"SPINE_RP_ID": inp["dial"]}) == exp["rp"]
+    elif kind == "passkey_b64u":
+        if exp["ok"]:
+            assert passkey.unb64u(inp["text"]).hex() == exp["hex"]
+        else:
+            with pytest.raises(passkey.PasskeyRefused, match=re.escape(exp["error"])):
+                passkey.unb64u(inp["text"])
+    elif kind == "passkey_b64u_of":
+        assert passkey.b64u(bytes.fromhex(inp["hex"])) == exp["text"]
+    elif kind == "passkey_what_hold":            # the content hash of the thing a person says yes to
+        assert passkey.what_of_hold(inp["ask_id"], inp["held"]) == exp["hash"]
+    elif kind == "passkey_what_device":
+        assert passkey.what_of_device(inp["person"], inp["credential_id"], inp["key"], inp["label"]) == exp["hash"]
+    elif kind == "passkey_approval_body":        # the statement a device signs; its hash is the challenge
+        a = tuple(inp[k] for k in ("approval_id", "what_kind", "what_ref", "what_hash", "by_person", "level", "scope", "at"))
+        if exp["ok"]:
+            body = passkey.approval_body(*a)
+            assert (body, ev.canonical(body).decode("ascii"), passkey.challenge_of(body)) == (exp["body"], exp["bytes"], exp["challenge"])
+        else:
+            with pytest.raises(passkey.PasskeyRefused, match=re.escape(exp["error"])):
+                passkey.approval_body(*a)
+    elif kind == "passkey_approval_check":       # any cell re-checks a yes by itself
+        assert passkey.approval_check(inp["approval"], inp["key"], inp["rp"]) == exp["ok"]
+    elif kind == "passkey_create_options":
+        assert passkey.create_options(inp["rp"], inp["person"], inp["name"], inp["challenge"], inp["have"]) == exp["options"]
+    elif kind == "passkey_get_options":
+        assert passkey.get_options(inp["rp"], inp["challenge"], inp["have"]) == exp["options"]
     else:
         pytest.fail(f"unknown case kind {kind!r} in {contract}")

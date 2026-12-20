@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orreth.ai/contracts/v1/approval.schema.json",
+  "$comment": "PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) - 0.3.0 spoonful A0, canon 0012 (the Ontology of Intention), 2026-12-20; JB's lock of 0012 s3a decision 2: a new contracts/v1, v0 frozen as the 0.2 line",
+  "title": "Orreth v1 - a person's recorded yes",
+  "description": "The origin of action and of life. Fixture: spine/conformance/passkey-v0.json.",
+  "$defs": {
+    "Statement": {
+      "type": "object",
+      "description": "What a person's device signs. The WebAuthn challenge is base64url(sha256(canonical(this))), so the signature is over exactly this statement and nothing else.",
+      "properties": {
+        "v": {
+          "const": "orreth.approval/1"
+        },
+        "approval_id": {
+          "$ref": "common.schema.json#/$defs/GlobalId"
+        },
+        "what_kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$",
+          "description": "ask (a held act) | device | intention | identity | manifest | legacy ... a growable word."
+        },
+        "what_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "what_hash": {
+          "$ref": "common.schema.json#/$defs/ContentHash"
+        },
+        "by_person": {
+          "$ref": "common.schema.json#/$defs/DID"
+        },
+        "level": {
+          "type": "string",
+          "pattern": "^L[1-5](-[a-z]+)?$",
+          "description": "The proof level the yes was asked at (L2, L3-code, L3-master; L4 and L5 from A5)."
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/ScopePath"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "v",
+        "approval_id",
+        "what_kind",
+        "what_ref",
+        "what_hash",
+        "by_person",
+        "level",
+        "scope",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "PasskeyProof": {
+      "type": "object",
+      "description": "A standard WebAuthn assertion. Any cell holding the device's public key re-checks it alone.",
+      "properties": {
+        "kind": {
+          "const": "passkey"
+        },
+        "device": {
+          "$ref": "common.schema.json#/$defs/GlobalId"
+        },
+        "credential_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "client_data_json": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "authenticator_data": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      },
+      "required": [
+        "kind",
+        "device",
+        "credential_id",
+        "client_data_json",
+        "authenticator_data",
+        "signature"
+      ],
+      "additionalProperties": false
+    },
+    "WeakProof": {
+      "type": "object",
+      "description": "The fallbacks. Nothing a second cell can check: the record says so by its kind, and never claims more.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "code",
+            "click"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "PolicyProof": {
+      "type": "object",
+      "description": "No click was needed: a standing policy a person approved earlier said yes. BUILT IN A2.",
+      "properties": {
+        "kind": {
+          "const": "policy"
+        },
+        "via_policy": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "policy_approval": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "kind",
+        "via_policy",
+        "policy_approval"
+      ],
+      "additionalProperties": false
+    },
+    "Approval": {
+      "type": "object",
+      "description": "The stored record: the statement's fields, the proof, and when it stops holding.",
+      "properties": {
+        "approval_id": {
+          "$ref": "common.schema.json#/$defs/GlobalId"
+        },
+        "what_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "what_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "what_hash": {
+          "$ref": "common.schema.json#/$defs/ContentHash"
+        },
+        "by_person": {
+          "$ref": "common.schema.json#/$defs/DID"
+        },
+        "level": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/ScopePath"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "proof": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PasskeyProof"
+            },
+            {
+              "$ref": "#/$defs/WeakProof"
+            },
+            {
+              "$ref": "#/$defs/PolicyProof"
+            }
+          ]
+        },
+        "expires": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "approval_id",
+        "what_kind",
+        "what_ref",
+        "what_hash",
+        "by_person",
+        "level",
+        "scope",
+        "at",
+        "proof"
+      ]
+    }
+  }
+}

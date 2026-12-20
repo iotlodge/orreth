@@ -26,13 +26,32 @@
 use orreth_spine::{
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
-    stable, tools, watch, levels, crafts, experiments, operating, chips, benches};
+    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// The kinds this crate has ported — one explicit list, so the report is honest.
 const PORTED_KINDS: &[&str] = &[
+    // 0.3.0 A0 (canon 0012 §3a): THE PASSKEY LAW (passkey-v0)
+    "passkey_register",
+    "passkey_assert",
+    "passkey_origin",
+    "passkey_rp",
+    "passkey_b64u",
+    "passkey_b64u_of",
+    "passkey_what_hold",
+    "passkey_what_device",
+    "passkey_approval_body",
+    "passkey_approval_check",
+    "passkey_create_options",
+    "passkey_get_options",
+    // 0.3.0 A0 (canon 0012 §3a): THE ID LAW (ids-v0)
+    "id_globe",
+    "id_split",
+    "id_counter_ref",
+    "id_counter_of",
+    "id_here",
     // Phase 8 sp6: THE TWO CHIPS (chips-v0)
     "check_as_of",
     "check_assemble",
@@ -2484,6 +2503,122 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                 exp["place"],
                 "the default place"
             );
+        }
+        // ---- orreth.passkey/1 (0.3.0 A0, canon 0012 §3a: THE PASSKEY LAW) ----
+        "passkey_register" => {
+            let got = passkey::register_verify(s(&inp["rp"]), s(&inp["challenge"]), s(&inp["client_data_json"]), s(&inp["attestation_object"]));
+            if exp["ok"].as_bool() == Some(true) {
+                let v = got.clone()?;
+                same!(v["credential_id"], exp["credential_id"], "credential_id");
+                same!(v["key"], exp["key"], "key");
+                same!(v["sign_count"], exp["sign_count"], "sign_count");
+            } else {
+                same!(got.clone().unwrap_err(), s(&exp["error"]), "the refusal");
+            }
+        }
+        "passkey_assert" => {
+            let got = passkey::assert_verify(s(&inp["rp"]), s(&inp["challenge"]), &inp["key"], s(&inp["client_data_json"]),
+                s(&inp["authenticator_data"]), s(&inp["signature"]), inp["last_count"].as_u64());
+            if exp["ok"].as_bool() == Some(true) {
+                same!(got.clone()?["sign_count"], exp["sign_count"], "sign_count");
+            } else {
+                same!(got.clone().unwrap_err(), s(&exp["error"]), "the refusal");
+            }
+        }
+        "passkey_origin" => {
+            same!(json!(passkey::origin_allowed(s(&inp["origin"]), s(&inp["rp"]))), exp["ok"], "allowed");
+        }
+        "passkey_rp" => {
+            same!(passkey::rp_from(inp["dial"].as_str()), s(&exp["rp"]), "the address");
+        }
+        "passkey_b64u" => {
+            let got = passkey::unb64u(s(&inp["text"]));
+            if exp["ok"].as_bool() == Some(true) {
+                let hex: String = got.clone()?.iter().map(|b| format!("{b:02x}")).collect();
+                same!(hex, s(&exp["hex"]), "the bytes");
+            } else {
+                same!(got.clone().unwrap_err(), s(&exp["error"]), "the refusal");
+            }
+        }
+        "passkey_b64u_of" => {
+            let h = s(&inp["hex"]);
+            let raw: Vec<u8> = (0..h.len() / 2).map(|i| u8::from_str_radix(&h[2 * i..2 * i + 2], 16).unwrap()).collect();
+            same!(passkey::b64u(&raw), s(&exp["text"]), "the text");
+        }
+        "passkey_what_hold" => {
+            same!(passkey::what_of_hold(s(&inp["ask_id"]), &inp["held"]), s(&exp["hash"]), "the hash");
+        }
+        "passkey_what_device" => {
+            same!(passkey::what_of_device(s(&inp["person"]), s(&inp["credential_id"]), &inp["key"], s(&inp["label"])), s(&exp["hash"]), "the hash");
+        }
+        "passkey_approval_body" => {
+            let got = passkey::approval_body(s(&inp["approval_id"]), s(&inp["what_kind"]), s(&inp["what_ref"]), s(&inp["what_hash"]),
+                s(&inp["by_person"]), s(&inp["level"]), s(&inp["scope"]), s(&inp["at"]));
+            if exp["ok"].as_bool() == Some(true) {
+                let body = got.clone()?;
+                same!(body, exp["body"], "the statement");
+                same!(String::from_utf8(canonical(&body)).unwrap(), s(&exp["bytes"]), "the bytes");
+                same!(passkey::challenge_of(&body), s(&exp["challenge"]), "the challenge");
+            } else {
+                same!(got.clone().unwrap_err(), s(&exp["error"]), "the refusal");
+            }
+        }
+        "passkey_approval_check" => {
+            let key = if inp["key"].is_null() { None } else { Some(&inp["key"]) };
+            same!(json!(passkey::approval_check(&inp["approval"], key, s(&inp["rp"]))), exp["ok"], "checked");
+        }
+        "passkey_create_options" => {
+            let have: Vec<String> = inp["have"].as_array().unwrap().iter().map(|v| s(v).to_string()).collect();
+            same!(passkey::create_options(s(&inp["rp"]), s(&inp["person"]), s(&inp["name"]), s(&inp["challenge"]), &have), exp["options"], "the options");
+        }
+        "passkey_get_options" => {
+            let have: Vec<String> = inp["have"].as_array().unwrap().iter().map(|v| s(v).to_string()).collect();
+            same!(passkey::get_options(s(&inp["rp"]), s(&inp["challenge"]), &have), exp["options"], "the options");
+        }
+        // ---- orreth.ids/1 (0.3.0 A0, canon 0012 §3a: THE ID LAW) ----
+        "id_globe" => {
+            let got = ids::globe(s(&inp["local"]), s(&inp["cell"]));
+            if exp["ok"].as_bool() == Some(true) {
+                same!(got.clone().unwrap(), s(&exp["id"]), "the id");
+            } else {
+                same!(got.clone().unwrap_err(), s(&exp["error"]), "the refusal");
+            }
+        }
+        "id_split" => {
+            let (id, here) = (s(&inp["id"]), s(&inp["here"]));
+            if exp["ok"].as_bool() == Some(true) {
+                let (local, cell) = ids::split(id)?;
+                same!(local, s(&exp["local"]), "local");
+                same!(json!(cell), exp["cell"], "cell");
+                same!(ids::cell_of(id, here)?, s(&exp["cell_of"]), "cell_of");
+                same!(json!(ids::is_here(id, here)?), exp["is_here"], "is_here");
+                same!(ids::prefix_of(id)?, s(&exp["prefix"]), "prefix");
+            } else {
+                same!(ids::split(id).unwrap_err(), s(&exp["error"]), "the refusal");
+            }
+        }
+        "id_counter_ref" => {
+            let got = match inp["n"].as_i64() {
+                Some(n) => ids::counter_ref(s(&inp["kind"]), n, s(&inp["cell"])),
+                None => ids::counter_ref(s(&inp["kind"]), 0, s(&inp["cell"])),
+            };
+            if exp["ok"].as_bool() == Some(true) {
+                same!(got.clone().unwrap(), s(&exp["ref"]), "the reference");
+            } else {
+                same!(got.clone().unwrap_err(), s(&exp["error"]), "the refusal");
+            }
+        }
+        "id_counter_of" => {
+            let got = ids::counter_of(s(&inp["ref"]), s(&inp["here"]));
+            if exp["ok"].as_bool() == Some(true) {
+                let (kind, n, cell) = got.clone().unwrap();
+                same!(json!([kind, n, cell]), json!([exp["kind"], exp["n"], exp["cell"]]), "the row");
+            } else {
+                same!(got.clone().unwrap_err(), s(&exp["error"]), "the refusal");
+            }
+        }
+        "id_here" => {
+            same!(ids::here_from(inp["dial"].as_str()), s(&exp["cell"]), "the cell");
         }
         other => {
             return Err(format!(

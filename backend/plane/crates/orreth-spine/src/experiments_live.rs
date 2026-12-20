@@ -290,7 +290,7 @@ pub async fn open_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str, as
         .and_then(|r| r["mode"].as_str().map(str::to_string))
         .unwrap_or_else(|| crate::levels::MODE_DEFAULT.to_string());
     let mode = crate::levels::tighten(&floor_mode, None).map_err(refused)?;
-    let exp_id = format!("exp_{}", crate::world::token_hex(6));
+    let exp_id = crate::world::mint_id("exp", 6);
     crate::levels_live::insert(tx, &room, &mode, true, None, by, &format!("opened for the Experiment on {agent}"), ask, marker).await?;
     let mid = crate::markers_live::new_id();
     let cv = c["current_version"].as_i64();
@@ -396,7 +396,7 @@ pub async fn beat(g: &mut Ground, w: &World, spawn_trial: Option<&SpawnTrial>) -
         let mut arms = exp["arms"].clone();
         // 1. the candidate's trial life
         if arms["candidate"]["run_id"].is_null() {
-            arms["candidate"]["run_id"] = json!(format!("run_{}", crate::world::token_hex(5)));
+            arms["candidate"]["run_id"] = json!(crate::world::mint_id("run", 5));
             update(g.client(), &exp_id, "arms", &arms).await?;
             exp["arms"] = arms.clone();
             match spawn_trial {
@@ -435,7 +435,7 @@ pub async fn beat(g: &mut Ground, w: &World, spawn_trial: Option<&SpawnTrial>) -
                 }
                 Some(_) => {
                     let cases = crate::crafts_live::golden_for(g.client(), &w.scope, &agent, &spine_dir()).await?;
-                    let rid = format!("run_{}", crate::world::token_hex(5));
+                    let rid = crate::world::mint_id("run", 5);
                     let env = crate::envelope::Mint {
                         kind: "command".into(),
                         r#type: crate::body::HARNESS_CMD.into(),

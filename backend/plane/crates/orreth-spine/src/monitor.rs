@@ -26,7 +26,7 @@ use crate::outbox::{self, outbox_lag};
 use crate::presence;
 use crate::rails::serve_queue;
 use crate::watch::{self, judge as judge_one, reads, turned_payload, METRICS, OPS, WATCH_TURNED};
-use crate::world::{iso_opt, isoformat, refused, token_hex, RoadError, World};
+use crate::world::{iso_opt, isoformat, refused, RoadError, World};
 use lapin::options::QueueDeclareOptions;
 use lapin::types::FieldTable;
 use serde_json::{json, Map, Value};
@@ -52,7 +52,7 @@ pub async fn add_watch(
     if !OPS.contains(&op) {
         return Err(refused(format!("the op is one of {}", OPS.join(", "))));
     }
-    let wid = format!("watch_{}", token_hex(5));
+    let wid = crate::world::mint_id("watch", 5);
     g.client()
         .execute(
             "INSERT INTO spine_watches (watch_id, name, metric, op, threshold, added_by, scope) \

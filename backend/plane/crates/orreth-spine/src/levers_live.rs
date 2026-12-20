@@ -23,7 +23,7 @@ use crate::markers_live;
 use crate::outbox;
 use crate::py::repr_str;
 use crate::rail_error::RailError;
-use crate::world::{isoformat, json_text, token_hex, RoadError, World};
+use crate::world::{isoformat, json_text, RoadError, World};
 use serde_json::{json, Value};
 use std::time::SystemTime;
 
@@ -373,7 +373,7 @@ pub async fn kernel_row(
     parent_marker: Option<&str>,
     note: Option<&str>,
 ) -> Result<String, RoadError> {
-    let ask_id = format!("ask_{}", token_hex(8));
+    let ask_id = crate::world::mint_id("ask", 8);
     let mid = markers_live::new_id();
     let marker = json!({"kind": "action", "id": mid, "parent": parent_marker, "by": KERNEL});
     let chain = if person != KERNEL {

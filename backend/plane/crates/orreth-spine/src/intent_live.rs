@@ -23,7 +23,7 @@ use crate::intent::{
 };
 use crate::markers_live;
 use crate::outbox;
-use crate::world::{iso_opt, isoformat, json_text, refused, token_hex, RoadError, World};
+use crate::world::{iso_opt, isoformat, json_text, refused, RoadError, World};
 use serde_json::{json, Value};
 use std::time::SystemTime;
 
@@ -124,9 +124,9 @@ pub async fn declare(g: &mut Ground, w: &World, d: Declare) -> Result<Value, Roa
             return Err(refused(duplicate_words(r.get::<_, &str>(0), &words)));
         }
     }
-    let iid = format!("int_{}", token_hex(6));
+    let iid = crate::world::mint_id("int", 6);
     let mid = markers_live::new_id();
-    let sid = format!("ses_{}", token_hex(6));
+    let sid = crate::world::mint_id("ses", 6);
     let marker = json!({"kind": "intention", "id": mid, "parent": Value::Null, "by": d.by});
     let planner = if d.planner.is_empty() {
         "planner".to_string()
@@ -592,7 +592,7 @@ pub async fn plan(
     )
     .await?;
     let aid = filed.ids().into_iter().next().unwrap_or_default();
-    let tid = format!("turn_{}", token_hex(5));
+    let tid = crate::world::mint_id("turn", 5);
     let cause_id = cause.and_then(|c| c["id"].as_str().map(str::to_string));
     let tx = g.client_mut().transaction().await?;
     let dossier_text = remedy.dossier.as_ref().map(Value::to_string);

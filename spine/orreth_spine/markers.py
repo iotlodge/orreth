@@ -16,8 +16,8 @@ marker as parent — setting AND using markers drives automation."""
 from __future__ import annotations
 
 import json
-import secrets
 
+from . import ids
 from . import envelope as ev, outbox
 
 MARKER_SET = "orreth.marker.set.v1"
@@ -145,7 +145,7 @@ def check_kind(conn, kind: str) -> None:
 
 
 def new_id() -> str:
-    return "mk_" + secrets.token_hex(6)
+    return ids.mint("mk", 6)
 
 
 def insert(cur, marker_id: str, kind: str, parent: str | None, ref: str,

@@ -751,7 +751,7 @@ class Resident:
                         else:
                             notes.append("YOUR BENCHES — the human has no open bench; a brief opens one (the bench tool, action open)")
                     import re as _re
-                    for did_ in _re.findall(r"\[draft (draft_[0-9a-f]+)\]", s["text"]):
+                    for did_ in _re.findall(r"\[draft (draft_[0-9a-f]+(?:@[a-z0-9_-]+)?)\]", s["text"]):
                         d = crafts.draft(conn, person, did_) if person else None
                         if d is None:
                             notes.append(f"the ask names draft {did_}, which is not this human's — nothing read")

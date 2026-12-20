@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orreth.ai/contracts/v1/ontology.schema.json",
+  "$comment": "PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) - 0.3.0 spoonful A0, canon 0012 (the Ontology of Intention), 2026-12-20; JB's lock of 0012 s3a decision 2: a new contracts/v1, v0 frozen as the 0.2 line",
+  "title": "Orreth v1 - Intention, Objective, Observation, Act, Evidence, Association",
+  "description": "The tree is Intention > Objective > Observation > Act, with Evidence on the Act (canon 0012 s4). Every row carries the Spine (scope, root, origin). BUILT IN A2-A3; the shapes are fixed here so that every later spoonful writes into them.",
+  "$defs": {
+    "Intention": {
+      "type": "object",
+      "description": "A purpose someone wants achieved or kept true. May hold intentions. Born of an approval: origin is never null.",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/Spine"
+        }
+      ],
+      "properties": {
+        "intention_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "class": {
+          "enum": [
+            "human",
+            "kernel"
+          ]
+        },
+        "words": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "$ref": "common.schema.json#/$defs/DID"
+        },
+        "author": {
+          "$ref": "common.schema.json#/$defs/DID"
+        },
+        "state": {
+          "enum": [
+            "proposed",
+            "approved",
+            "refused",
+            "planned",
+            "running",
+            "held",
+            "met",
+            "standing",
+            "stopped",
+            "closed"
+          ]
+        },
+        "template_pin": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/ContentHash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attrs": {
+          "$ref": "common.schema.json#/$defs/Attrs"
+        }
+      },
+      "required": [
+        "intention_id",
+        "class",
+        "words",
+        "owner",
+        "author",
+        "state"
+      ]
+    },
+    "Objective": {
+      "type": "object",
+      "description": "A bounded outcome that serves an intention. accept = what 'met' means.",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/Spine"
+        }
+      ],
+      "properties": {
+        "objective_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "intention_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "words": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accept": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planner": {
+          "$ref": "common.schema.json#/$defs/DID"
+        },
+        "state": {
+          "enum": [
+            "planned",
+            "running",
+            "met",
+            "failed",
+            "stopped"
+          ]
+        },
+        "attrs": {
+          "$ref": "common.schema.json#/$defs/Attrs"
+        }
+      },
+      "required": [
+        "objective_id",
+        "intention_id",
+        "words",
+        "accept",
+        "planner",
+        "state"
+      ]
+    },
+    "Observation": {
+      "type": "object",
+      "description": "A statement that must be seen true for an objective to be met. PLANNED by the objective, FULFILLED by acts (JB's lock 1). how_pin = the skill or graph that checks it.",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/Spine"
+        }
+      ],
+      "properties": {
+        "observation_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "objective_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "how_pin": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/ContentHash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cadence": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "by_did": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/DID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "planned",
+            "running",
+            "fulfilled",
+            "failed",
+            "waived",
+            "reused"
+          ]
+        },
+        "attrs": {
+          "$ref": "common.schema.json#/$defs/Attrs"
+        }
+      },
+      "required": [
+        "observation_id",
+        "objective_id",
+        "statement",
+        "state"
+      ]
+    },
+    "Act": {
+      "type": "object",
+      "description": "One operation by one identity. The journals ARE the acts (tool calls, meter lines, hops): no new table, three new columns. Signed by the identity that did it.",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/Spine"
+        }
+      ],
+      "properties": {
+        "act_ref": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/CounterRef"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/Id"
+            }
+          ]
+        },
+        "observation_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "by_did": {
+          "$ref": "common.schema.json#/$defs/DID"
+        },
+        "kind": {
+          "enum": [
+            "tool",
+            "model",
+            "lever",
+            "hop"
+          ]
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "sig": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/KernelSig"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "act_ref",
+        "observation_id",
+        "by_did",
+        "kind",
+        "at"
+      ]
+    },
+    "Evidence": {
+      "type": "object",
+      "description": "What an act showed. Content-hashed; content by pointer when large.",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/Spine"
+        }
+      ],
+      "properties": {
+        "evidence_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "act_ref": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/CounterRef"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/Id"
+            }
+          ]
+        },
+        "observation_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "hash": {
+          "$ref": "common.schema.json#/$defs/ContentHash"
+        },
+        "verdict": {
+          "enum": [
+            "shows",
+            "does-not-show",
+            "unclear"
+          ]
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "sig": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/KernelSig"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attrs": {
+          "$ref": "common.schema.json#/$defs/Attrs"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "act_ref",
+        "observation_id",
+        "hash",
+        "verdict",
+        "at"
+      ]
+    },
+    "Association": {
+      "type": "object",
+      "description": "A recorded link between two things that are not parent and child. Reuse is recorded here, never by copying.",
+      "properties": {
+        "assoc_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "from_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relation": {
+          "enum": [
+            "reuses",
+            "depends-on",
+            "derived-from",
+            "minted-from",
+            "supersedes",
+            "delegates-to"
+          ]
+        },
+        "by_did": {
+          "$ref": "common.schema.json#/$defs/DID"
+        },
+        "approval": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "expires": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "assoc_id",
+        "from_kind",
+        "from_id",
+        "to_kind",
+        "to_id",
+        "relation",
+        "by_did",
+        "approval",
+        "at"
+      ]
+    }
+  }
+}

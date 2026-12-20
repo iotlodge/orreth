@@ -511,7 +511,7 @@ impl Seam {
                 "no cell named '{cell}' is a peer of this one — SPINE_PEERS names the cells this kernel may speak to"
             )));
         }
-        let ask_id = format!("ask_{}", token_hex(8));
+        let ask_id = crate::world::mint_id("ask", 8);
         let target = format!("{name}@{cell}");
         let mid = crate::markers_live::new_id();
         let marker =

@@ -38,8 +38,8 @@ from __future__ import annotations
 import json
 import time
 import re
-import secrets
 
+from . import ids
 from . import envelope as ev
 from . import outbox
 
@@ -381,7 +381,7 @@ def give_feedback(conn, person: str, ask_id: str, sign: int, words: str | None =
     if r[0] != "replied":
         raise OperatingRefused(f"the ask is {r[0]} — a thumb goes on a reply")
     sign = 1 if int(sign) > 0 else -1 if int(sign) < 0 else 0
-    fid = "fb_" + secrets.token_hex(6)
+    fid = ids.mint("fb", 6)
     with conn.transaction():
         c = conn.cursor()
         c.execute("INSERT INTO spine_feedback (feedback_id, scope, ask_id, person, sign, words) VALUES (%s, %s, %s, %s, %s, %s)",

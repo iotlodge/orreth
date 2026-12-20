@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orreth.ai/contracts/v1/attributes.schema.json",
+  "$comment": "PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) - 0.3.0 spoonful A0, canon 0012 (the Ontology of Intention), 2026-12-20; JB's lock of 0012 s3a decision 2: a new contracts/v1, v0 frozen as the 0.2 line",
+  "title": "Orreth v1 - the attribute registry",
+  "description": "The growable list. A new attribute is a new entry here, not a new contract version. The closed word lists for criticality and classification are Fable's PROPOSAL (0012 s4.3 owes them JB's explicit word); until he gives it, no kernel code enforces them.",
+  "$defs": {
+    "Criticality": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "description": "PROPOSED. How much the business loses if this fails. Sets the approval level a yes needs."
+    },
+    "Classification": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted"
+      ],
+      "description": "PROPOSED. Who may see it. A result takes the highest classification of what went in."
+    },
+    "Registry": {
+      "type": "object",
+      "properties": {
+        "criticality": {
+          "$ref": "#/$defs/Criticality"
+        },
+        "classification": {
+          "$ref": "#/$defs/Classification"
+        },
+        "residency": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Cell"
+          },
+          "description": "Where the data may rest and where an act may run. Empty or absent: anywhere."
+        },
+        "owner": {
+          "$ref": "common.schema.json#/$defs/DID"
+        },
+        "author": {
+          "$ref": "common.schema.json#/$defs/DID"
+        },
+        "risk": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "authorization_level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "category": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$"
+          }
+        },
+        "lendable": {
+          "type": "boolean",
+          "description": "Whether other identities may be handed this one's work (agent to agent)."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

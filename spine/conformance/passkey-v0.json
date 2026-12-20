@@ -1,0 +1,1789 @@
+{
+  "contract": "orreth.passkey/1",
+  "version": 0,
+  "generated_by": "orreth_spine.passkey (the Python reference) - 0.3.0 spoonful A0 (canon 0012 s3a): THE PASSKEY LAW - a device is registered, a device signs, an approval's statement and its challenge, any cell re-checks a yes. The devices here are software stand-ins with fixed test keys.",
+  "generated_at": "2026-12-20T23:45:00Z",
+  "cases": [
+    {
+      "name": "passkey_register: a P-256 passkey on the laptop",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": true,
+        "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "sign_count": 0
+      }
+    },
+    {
+      "name": "passkey_register: an Ed25519 passkey",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVh1SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAABwAAAAAAAAAAAAAAAAAAAAAAFGVkLWRldmljZS1jcmVkZW50aWFspAEBAycgBiFYIK6g2VKhdpUzT893kr8F4p-XfG2asoesgOqYf1eS2Qfz"
+      },
+      "expect": {
+        "ok": true,
+        "credential_id": "ZWQtZGV2aWNlLWNyZWRlbnRpYWw",
+        "key": {
+          "alg": -8,
+          "x": "aea0d952a17695334fcf7792bf05e29f977c6d9ab287ac80ea987f5792d907f3"
+        },
+        "sign_count": 7
+      }
+    },
+    {
+      "name": "passkey_register: a synced passkey (backup flags set), extensions after the key",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVimSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2PdAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCgpKissLS4vMDEyMzQ1Njc4OTo7pQECAyYgASFYIHbXeN9RTnx5ESAQM-R20gE0hUkfNoaGdY5kGM6cWihCIlggBUVF15QkFUbLIKgNLGTbMdkChIbrliX3bBLL2shBQ-6ha2NyZWRQcm90ZWN0Ag"
+      },
+      "expect": {
+        "ok": true,
+        "credential_id": "KCkqKywtLi8wMTIzNDU2Nzg5Ojs",
+        "key": {
+          "alg": -7,
+          "x": "76d778df514e7c7911201033e476d2013485491f368686758e6418ce9c5a2842",
+          "y": "054545d794241546cb20a80d2c64db31d9028486eb9625f76c12cbdac84143ee"
+        },
+        "sign_count": 0
+      }
+    },
+    {
+      "name": "passkey_register: a maker's attestation is carried and not checked",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRmcGFja2VkZ2F0dFN0bXSiY2FsZyZjc2lnQjAAaGF1dGhEYXRhWKRJlg3liA6MaHQ0Fw9kdmBbj-SuuaKGMseZXPO6gx2XY0UAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyClAQIDJiABIVggAY8_1cvs5nbtwaEOglsQ0tYbfSt5uJD62r3wcSdAadEiWCD5SUea4WYZ04Ez0hjPdPg3XMef5Xtg7mes-SfCBhmGfw"
+      },
+      "expect": {
+        "ok": true,
+        "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "sign_count": 0
+      }
+    },
+    {
+      "name": "passkey_register: a fleet address: a Console under it over https",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "console.example.org",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHBzOi8vZXUxLmNvbnNvbGUuZXhhbXBsZS5vcmciLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikXzhwN2CzPKsix8QzPVrEF8BhaPcVm1kzVvCMDWj-Km5FAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": true,
+        "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "sign_count": 0
+      }
+    },
+    {
+      "name": "passkey_register: unknown fields in the page's statement are let through",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZSwib3RoZXJfa2V5c19jYW5fYmVfYWRkZWRfaGVyZSI6ImRvIG5vdCBjb21wYXJlIGNsaWVudERhdGFKU09OIGFnYWluc3QgYSB0ZW1wbGF0ZSJ9",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": true,
+        "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "sign_count": 0
+      }
+    },
+    {
+      "name": "passkey_register: another challenge",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiZUhoNGVIaDRlSGg0ZUhoNGVIaDRlSGg0ZUhoNGVIaDRlSGg0ZUhoNGVIZyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the signature is not over what was asked"
+      }
+    },
+    {
+      "name": "passkey_register: an assertion offered as a registration",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the page's statement is of the wrong kind"
+      }
+    },
+    {
+      "name": "passkey_register: made at another site",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHBzOi8vZXZpbC5leGFtcGxlIiwiY3Jvc3NPcmlnaW4iOmZhbHNlfQ",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the signature was made at another address"
+      }
+    },
+    {
+      "name": "passkey_register: made in a cross-origin frame",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjp0cnVlfQ",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the signature was made at another address"
+      }
+    },
+    {
+      "name": "passkey_register: plain http anywhere but the laptop",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "console.example.org",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9jb25zb2xlLmV4YW1wbGUub3JnIiwiY3Jvc3NPcmlnaW4iOmZhbHNlfQ",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikXzhwN2CzPKsix8QzPVrEF8BhaPcVm1kzVvCMDWj-Km5FAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the signature was made at another address"
+      }
+    },
+    {
+      "name": "passkey_register: a key bound to another address",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikv6vDdDKViwYzYNOtZGHJxHNa5_jt1GWSpeDwFFKy5LVFAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the key belongs to another address"
+      }
+    },
+    {
+      "name": "passkey_register: the person was not verified by the device",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NBAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the person was not verified by the device"
+      }
+    },
+    {
+      "name": "passkey_register: the person was not present",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NEAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the person was not present"
+      }
+    },
+    {
+      "name": "passkey_register: no key attached",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVglSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAAAA"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the registration carries no key"
+      }
+    },
+    {
+      "name": "passkey_register: a key of a kind the kernel does not take (RS256)",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVkBZ0mWDeWIDoxodDQXD2R2YFuP5K65ooYyx5lc87qDHZdjRQAAAAAAAAAAAAAAAAAAAAAAAAAAACABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fIKQBAwM5AQAgWQEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBASFDAQAB"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the device's key is of a kind the kernel does not take"
+      }
+    },
+    {
+      "name": "passkey_register: a P-256 key with a short coordinate",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVijSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYHwEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEiWCACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the device's key is of a kind the kernel does not take"
+      }
+    },
+    {
+      "name": "passkey_register: a registration cut short",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IY"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the registration could not be read"
+      }
+    },
+    {
+      "name": "passkey_register: not CBOR at all",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "____"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the registration could not be read"
+      }
+    },
+    {
+      "name": "passkey_register: an indefinite-length map is refused",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "v2NmbXRkbm9uZf8"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the registration could not be read"
+      }
+    },
+    {
+      "name": "passkey_register: the page's statement is not JSON",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "bm90IGpzb24",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the page's statement could not be read"
+      }
+    },
+    {
+      "name": "passkey_register: not base64url",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "@@@",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpQECAyYgASFYIAGPP9XL7OZ27cGhDoJbENLWG30rebiQ-tq98HEnQGnRIlgg-UlHmuFmGdOBM9IYz3T4N1zHn-V7YO5nrPknwgYZhn8"
+      },
+      "expect": {
+        "ok": false,
+        "error": "not base64url"
+      }
+    },
+    {
+      "name": "passkey_register: a credential id of no length",
+      "kind": "passkey_register",
+      "input": {
+        "rp": "localhost",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVzA0dWsxZkJFMjV3ZjZzWEpfcGQ1Z3drQ2RMb0JPLXF2cHpKSGNQb25KTSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "attestation_object": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViESZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKUBAgMmIAEhWCABjz_Vy-zmdu3BoQ6CWxDS1ht9K3m4kPravfBxJ0Bp0SJYIPlJR5rhZhnTgTPSGM90-Ddcx5_le2DuZ6z5J8IGGYZ_"
+      },
+      "expect": {
+        "ok": false,
+        "error": "the registration carries no key"
+      }
+    },
+    {
+      "name": "passkey_assert: a P-256 signature",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAADA",
+        "signature": "MEQCICluWujYZEKI7gNE3S8BLFObnui0jTfbWQnQBnNlTlY7AiBXuR_taSzGZZ1Ux-304jcD5Qd_csXqUrBGumLQMxfGkA",
+        "last_count": 11
+      },
+      "expect": {
+        "ok": true,
+        "sign_count": 12
+      }
+    },
+    {
+      "name": "passkey_assert: an Ed25519 signature",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -8,
+          "x": "aea0d952a17695334fcf7792bf05e29f977c6d9ab287ac80ea987f5792d907f3"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAADA",
+        "signature": "AKVm-VZJD06aYr5s8kFN7sT2AklxBl5yXks99n70UOOadaRv62RpzqdtW97MK0U0X9tAWg9a8mFd0X5r6V02BQ",
+        "last_count": null
+      },
+      "expect": {
+        "ok": true,
+        "sign_count": 12
+      }
+    },
+    {
+      "name": "passkey_assert: a synced passkey keeps no counter (0 after 0)",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MdAAAAAA",
+        "signature": "MEUCIQCi-ODDIE2ufn2yJKLXRvix8-K6N5V-hEefCvH6JflV5QIgJ2IDgBVSjEaxj1dsa-5SoLbZI4_gg3zCVxc5Yd0JquI",
+        "last_count": 0
+      },
+      "expect": {
+        "ok": true,
+        "sign_count": 0
+      }
+    },
+    {
+      "name": "passkey_assert: a stored approval re-checked: the counter is not consulted",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAADA",
+        "signature": "MEQCIGHBrRbK_oMta-8uXWnFG_9m1LzOGfgo1XJRmaBE5re1AiA7q-AxcyH8kIN1Sgsfd24RjffVbEiLjxAxaAZJzirChw",
+        "last_count": null
+      },
+      "expect": {
+        "ok": true,
+        "sign_count": 12
+      }
+    },
+    {
+      "name": "passkey_assert: the counter ran backwards (a copied key)",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAADA",
+        "signature": "MEYCIQDwsS5NsAp6ZDKOZ7v98okiCj176g9cqTitlNGRgzohLAIhAI1SLfC5rPEWdhnCJv_36WauOXBQVAMPRg9Q9R0FvSFc",
+        "last_count": 12
+      },
+      "expect": {
+        "ok": false,
+        "error": "the device's counter ran backwards"
+      }
+    },
+    {
+      "name": "passkey_assert: a counter of 0 after a counter of 5",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MdAAAAAA",
+        "signature": "MEUCIH-u-BdnfCfNI9ep_bcmFffW4y5LscPdiPvvbmtnOxxtAiEAniydvhJxAlS7cEb1ca0T04vJrKZg-HUODYBCUJaoXu0",
+        "last_count": 5
+      },
+      "expect": {
+        "ok": false,
+        "error": "the device's counter ran backwards"
+      }
+    },
+    {
+      "name": "passkey_assert: another device's signature",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "76d778df514e7c7911201033e476d2013485491f368686758e6418ce9c5a2842",
+          "y": "054545d794241546cb20a80d2c64db31d9028486eb9625f76c12cbdac84143ee"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAADA",
+        "signature": "MEUCIC2CmneQOl_LW88bt_kSDre1nLu4mSduXDySzzm42Q7yAiEAxyr9AlUoBy_ZhQ-n-QRGR3VsmCMfx8w4X80Leygs79Y",
+        "last_count": null
+      },
+      "expect": {
+        "ok": false,
+        "error": "the signature is not this device's"
+      }
+    },
+    {
+      "name": "passkey_assert: a signature changed by one bit",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAADA",
+        "signature": "MEQCIBrExMC9AQ-iQMoondSXRHNFh2J_0m4-7y89lE8_CAgXAiBNbOQxqpu3VPqdujdtK4_BSYalbSFv754YpmWi4ciZ5A",
+        "last_count": null
+      },
+      "expect": {
+        "ok": false,
+        "error": "the signature is not this device's"
+      }
+    },
+    {
+      "name": "passkey_assert: a signature over another challenge",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXk",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAADA",
+        "signature": "MEQCIH6XpQZoFLEm1-yEpyfEHv6u16ULmIJRa42hrfCU7ychAiBrDSt4NfPxqTFRxo5e6u-_YXu0KttTCMvc1-fUl1QACQ",
+        "last_count": null
+      },
+      "expect": {
+        "ok": false,
+        "error": "the signature is not over what was asked"
+      }
+    },
+    {
+      "name": "passkey_assert: signed at another site",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHBzOi8vZXZpbC5leGFtcGxlIiwiY3Jvc3NPcmlnaW4iOmZhbHNlfQ",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAADA",
+        "signature": "MEYCIQDnlxDQ6iTUkaV9dnuwt3DqMva4bqxT0pMVkUURdd-OygIhAN2h4E8zk49wSHZA4uz0n_9zBouP3CLyTgzK--UTBRPD",
+        "last_count": null
+      },
+      "expect": {
+        "ok": false,
+        "error": "the signature was made at another address"
+      }
+    },
+    {
+      "name": "passkey_assert: a key bound to another address",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "v6vDdDKViwYzYNOtZGHJxHNa5_jt1GWSpeDwFFKy5LUFAAAADA",
+        "signature": "MEUCIQCrpeDy43DpbuaaY25XCxkwyMtlljvTRogzR5gKTJG08wIgaKEvjim3BDgAzEIOkWy2YoSyzV-3tIRgGTC-wST3u9E",
+        "last_count": null
+      },
+      "expect": {
+        "ok": false,
+        "error": "the key belongs to another address"
+      }
+    },
+    {
+      "name": "passkey_assert: present but not verified",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MBAAAADA",
+        "signature": "MEUCIQD3KKUMdGqJCNAKC8MWiZhOiJpxIvqnXRvqOHk5xip_awIgRFzGqQtW9kNUMZzuOQ6tz_jLTOwtaUKeyLaJWjbzp0E",
+        "last_count": null
+      },
+      "expect": {
+        "ok": false,
+        "error": "the person was not verified by the device"
+      }
+    },
+    {
+      "name": "passkey_assert: a registration statement offered as a signature",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAADA",
+        "signature": "MEQCIHR_vy3cut-4sxbMqhORZ29IfU79rdgqOb0Cz1eSS67ZAiBM0pXoHlRF2P323x7zhUHNB7zeyo_W1Z4_Kia8OnOQTA",
+        "last_count": null
+      },
+      "expect": {
+        "ok": false,
+        "error": "the page's statement is of the wrong kind"
+      }
+    },
+    {
+      "name": "passkey_assert: the device's statement cut short",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrk",
+        "signature": "MEQCIGN7b18DuiAgiQ2xfh_lyhh0xQClPXNOSOvSvIeGzSJGAiAjD9H8mcq-Qln5MkM0BIbUumVcLdlNDCpT-M4hxYM4vQ",
+        "last_count": null
+      },
+      "expect": {
+        "ok": false,
+        "error": "the device's statement is too short"
+      }
+    },
+    {
+      "name": "passkey_assert: a key the kernel does not hold in its form",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "zz",
+          "y": "00"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAADA",
+        "signature": "MEQCIFVi0_Ag4FJ59qD20pd4hMTi9Jjwrw4ZJ5IpPlzAO57XAiANNMlYwPhHrMlCoosoMhz3qksV2uvWbaIJ75aunKur0g",
+        "last_count": null
+      },
+      "expect": {
+        "ok": false,
+        "error": "the signature is not this device's"
+      }
+    },
+    {
+      "name": "passkey_assert: an Ed25519 signature of the wrong length",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -8,
+          "x": "aea0d952a17695334fcf7792bf05e29f977c6d9ab287ac80ea987f5792d907f3"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAADA",
+        "signature": "AKVm-VZJD06aYr5s8kFN7sT2AklxBl5yXks99n70UOOadaRv62Rpzg",
+        "last_count": null
+      },
+      "expect": {
+        "ok": false,
+        "error": "the signature is not this device's"
+      }
+    },
+    {
+      "name": "passkey_assert: an empty signature",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NDYwMCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAADA",
+        "signature": "",
+        "last_count": null
+      },
+      "expect": {
+        "ok": false,
+        "error": "the signature is not this device's"
+      }
+    },
+    {
+      "name": "passkey_assert: a fleet address with a port",
+      "kind": "passkey_assert",
+      "input": {
+        "rp": "console.example.org",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVENka2U4SVB6UXhPaHJZWXd2ckFkcllSVHRCWG9QekFzRE1LNUJZRXJzcyIsIm9yaWdpbiI6Imh0dHBzOi8vdXMyLmNvbnNvbGUuZXhhbXBsZS5vcmc6ODQ0MyIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticator_data": "XzhwN2CzPKsix8QzPVrEF8BhaPcVm1kzVvCMDWj-Km4FAAAAAw",
+        "signature": "MEUCIQDC852ZI1EPWLeRHdoLgooUCDzZ56TaQXPb6IgqpxBR3gIgM3ZnWUyDikTht-6q-piqpKxS_Dqr0Oi7YaVgZLyM7RA",
+        "last_count": 2
+      },
+      "expect": {
+        "ok": true,
+        "sign_count": 3
+      }
+    },
+    {
+      "name": "passkey_origin: 'http://localhost:4600' for 'localhost'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "http://localhost:4600",
+        "rp": "localhost"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "passkey_origin: 'http://localhost' for 'localhost'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "http://localhost",
+        "rp": "localhost"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "passkey_origin: 'https://localhost:4600' for 'localhost'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "https://localhost:4600",
+        "rp": "localhost"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "passkey_origin: 'http://glass.localhost:4600' for 'localhost'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "http://glass.localhost:4600",
+        "rp": "localhost"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "passkey_origin: 'http://127.0.0.1:4600' for 'localhost'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "http://127.0.0.1:4600",
+        "rp": "localhost"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: 'https://console.example.org' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "https://console.example.org",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "passkey_origin: 'https://eu1.console.example.org' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "https://eu1.console.example.org",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "passkey_origin: 'http://eu1.console.example.org' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "http://eu1.console.example.org",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: 'https://evilconsole.example.org' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "https://evilconsole.example.org",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: 'https://console.example.org.evil.net' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "https://console.example.org.evil.net",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: 'https://CONSOLE.example.org' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "https://CONSOLE.example.org",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: 'https://console.example.org/' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "https://console.example.org/",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: 'https://user@console.example.org' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "https://user@console.example.org",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: 'https://console.example.org:' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "https://console.example.org:",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: 'https://console.example.org:44x' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "https://console.example.org:44x",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: 'console.example.org' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "console.example.org",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: 'ftp://console.example.org' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "ftp://console.example.org",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: 'https://[::1]:4600' for 'localhost'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "https://[::1]:4600",
+        "rp": "localhost"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: '' for 'localhost'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "",
+        "rp": "localhost"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_origin: 'https://example.org' for 'console.example.org'",
+      "kind": "passkey_origin",
+      "input": {
+        "origin": "https://example.org",
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_rp: the dial says None",
+      "kind": "passkey_rp",
+      "input": {
+        "dial": null
+      },
+      "expect": {
+        "rp": "localhost"
+      }
+    },
+    {
+      "name": "passkey_rp: the dial says ''",
+      "kind": "passkey_rp",
+      "input": {
+        "dial": ""
+      },
+      "expect": {
+        "rp": "localhost"
+      }
+    },
+    {
+      "name": "passkey_rp: the dial says 'localhost'",
+      "kind": "passkey_rp",
+      "input": {
+        "dial": "localhost"
+      },
+      "expect": {
+        "rp": "localhost"
+      }
+    },
+    {
+      "name": "passkey_rp: the dial says 'console.example.org'",
+      "kind": "passkey_rp",
+      "input": {
+        "dial": "console.example.org"
+      },
+      "expect": {
+        "rp": "console.example.org"
+      }
+    },
+    {
+      "name": "passkey_rp: the dial says ' Console.Example.org '",
+      "kind": "passkey_rp",
+      "input": {
+        "dial": " Console.Example.org "
+      },
+      "expect": {
+        "rp": "console.example.org"
+      }
+    },
+    {
+      "name": "passkey_rp: the dial says 'bad host'",
+      "kind": "passkey_rp",
+      "input": {
+        "dial": "bad host"
+      },
+      "expect": {
+        "rp": "localhost"
+      }
+    },
+    {
+      "name": "passkey_rp: the dial says '-x.org'",
+      "kind": "passkey_rp",
+      "input": {
+        "dial": "-x.org"
+      },
+      "expect": {
+        "rp": "localhost"
+      }
+    },
+    {
+      "name": "passkey_rp: the dial says 'a'",
+      "kind": "passkey_rp",
+      "input": {
+        "dial": "a"
+      },
+      "expect": {
+        "rp": "a"
+      }
+    },
+    {
+      "name": "passkey_b64u: ''",
+      "kind": "passkey_b64u",
+      "input": {
+        "text": ""
+      },
+      "expect": {
+        "ok": true,
+        "hex": ""
+      }
+    },
+    {
+      "name": "passkey_b64u: 'AQID'",
+      "kind": "passkey_b64u",
+      "input": {
+        "text": "AQID"
+      },
+      "expect": {
+        "ok": true,
+        "hex": "010203"
+      }
+    },
+    {
+      "name": "passkey_b64u: 'AQI'",
+      "kind": "passkey_b64u",
+      "input": {
+        "text": "AQI"
+      },
+      "expect": {
+        "ok": true,
+        "hex": "0102"
+      }
+    },
+    {
+      "name": "passkey_b64u: 'AQ'",
+      "kind": "passkey_b64u",
+      "input": {
+        "text": "AQ"
+      },
+      "expect": {
+        "ok": true,
+        "hex": "01"
+      }
+    },
+    {
+      "name": "passkey_b64u: 'A'",
+      "kind": "passkey_b64u",
+      "input": {
+        "text": "A"
+      },
+      "expect": {
+        "ok": false,
+        "error": "not base64url"
+      }
+    },
+    {
+      "name": "passkey_b64u: 'AQID='",
+      "kind": "passkey_b64u",
+      "input": {
+        "text": "AQID="
+      },
+      "expect": {
+        "ok": false,
+        "error": "not base64url"
+      }
+    },
+    {
+      "name": "passkey_b64u: 'AQ+D'",
+      "kind": "passkey_b64u",
+      "input": {
+        "text": "AQ+D"
+      },
+      "expect": {
+        "ok": false,
+        "error": "not base64url"
+      }
+    },
+    {
+      "name": "passkey_b64u: 'AQ/D'",
+      "kind": "passkey_b64u",
+      "input": {
+        "text": "AQ/D"
+      },
+      "expect": {
+        "ok": false,
+        "error": "not base64url"
+      }
+    },
+    {
+      "name": "passkey_b64u: '-_-_'",
+      "kind": "passkey_b64u",
+      "input": {
+        "text": "-_-_"
+      },
+      "expect": {
+        "ok": true,
+        "hex": "fbffbf"
+      }
+    },
+    {
+      "name": "passkey_b64u: 'AR'",
+      "kind": "passkey_b64u",
+      "input": {
+        "text": "AR"
+      },
+      "expect": {
+        "ok": true,
+        "hex": "01"
+      }
+    },
+    {
+      "name": "passkey_b64u_of: ''",
+      "kind": "passkey_b64u_of",
+      "input": {
+        "hex": ""
+      },
+      "expect": {
+        "text": ""
+      }
+    },
+    {
+      "name": "passkey_b64u_of: '00'",
+      "kind": "passkey_b64u_of",
+      "input": {
+        "hex": "00"
+      },
+      "expect": {
+        "text": "AA"
+      }
+    },
+    {
+      "name": "passkey_b64u_of: 'fbff'",
+      "kind": "passkey_b64u_of",
+      "input": {
+        "hex": "fbff"
+      },
+      "expect": {
+        "text": "-_8"
+      }
+    },
+    {
+      "name": "passkey_b64u_of: '000102030405'",
+      "kind": "passkey_b64u_of",
+      "input": {
+        "hex": "000102030405"
+      },
+      "expect": {
+        "text": "AAECAwQF"
+      }
+    },
+    {
+      "name": "passkey_b64u_of: 'ffffffffffffffff'",
+      "kind": "passkey_b64u_of",
+      "input": {
+        "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "text": "____________________________________________"
+      }
+    },
+    {
+      "name": "passkey_what: a held act - the hold's own notes are left out",
+      "kind": "passkey_what_hold",
+      "input": {
+        "ask_id": "ask_00ff00ff00ff00ff@eu1",
+        "held": {
+          "tool": "intent_stop",
+          "args": {
+            "intention": "int_9f2c41ab77d0@eu1",
+            "why": "the quarter closed"
+          },
+          "class": "grave",
+          "level": "L3-code",
+          "needs_code": true,
+          "code_ok": true
+        }
+      },
+      "expect": {
+        "hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796"
+      }
+    },
+    {
+      "name": "passkey_what: the same act with other notes hashes the same",
+      "kind": "passkey_what_hold",
+      "input": {
+        "ask_id": "ask_00ff00ff00ff00ff@eu1",
+        "held": {
+          "tool": "intent_stop",
+          "args": {
+            "intention": "int_9f2c41ab77d0@eu1",
+            "why": "the quarter closed"
+          },
+          "class": "grave",
+          "level": "L3-code"
+        }
+      },
+      "expect": {
+        "hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796"
+      }
+    },
+    {
+      "name": "passkey_what: an act with no args",
+      "kind": "passkey_what_hold",
+      "input": {
+        "ask_id": "ask_1",
+        "held": {
+          "tool": "rest",
+          "class": "consequential",
+          "level": "L2"
+        }
+      },
+      "expect": {
+        "hash": "sha256:13d695aa98c9f33ede297855659a17d1878c1e86ea931431f242de30970d138c"
+      }
+    },
+    {
+      "name": "passkey_what: a device added to a person",
+      "kind": "passkey_what_device",
+      "input": {
+        "person": "did:orreth:person:jb",
+        "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "label": "JB's laptop"
+      },
+      "expect": {
+        "hash": "sha256:981086543099b865495a48bb12cbf034adf5bcf3e162adbbddb84ef484ddfa65"
+      }
+    },
+    {
+      "name": "passkey_approval_body: a yes to a held act",
+      "kind": "passkey_approval_body",
+      "input": {
+        "approval_id": "apr_0123456789ab@eu1",
+        "what_kind": "ask",
+        "what_ref": "ask_00ff00ff00ff00ff@eu1",
+        "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+        "by_person": "did:orreth:person:jb",
+        "level": "L3-code",
+        "scope": "u:eu1/f:ops",
+        "at": "2026-12-20T23:40:00.000Z"
+      },
+      "expect": {
+        "ok": true,
+        "body": {
+          "v": "orreth.approval/1",
+          "approval_id": "apr_0123456789ab@eu1",
+          "what_kind": "ask",
+          "what_ref": "ask_00ff00ff00ff00ff@eu1",
+          "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+          "by_person": "did:orreth:person:jb",
+          "level": "L3-code",
+          "scope": "u:eu1/f:ops",
+          "at": "2026-12-20T23:40:00.000Z"
+        },
+        "bytes": "{\"approval_id\":\"apr_0123456789ab@eu1\",\"at\":\"2026-12-20T23:40:00.000Z\",\"by_person\":\"did:orreth:person:jb\",\"level\":\"L3-code\",\"scope\":\"u:eu1/f:ops\",\"v\":\"orreth.approval/1\",\"what_hash\":\"sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796\",\"what_kind\":\"ask\",\"what_ref\":\"ask_00ff00ff00ff00ff@eu1\"}",
+        "challenge": "5Rfc2CaPImjDlGDtjBk5o9MMBtMwlAB_sDT6i3Cz03E"
+      }
+    },
+    {
+      "name": "passkey_approval_body: no content hash",
+      "kind": "passkey_approval_body",
+      "input": {
+        "approval_id": "apr_0123456789ab@eu1",
+        "what_kind": "ask",
+        "what_ref": "ask_00ff00ff00ff00ff@eu1",
+        "what_hash": "sha256:-",
+        "by_person": "did:orreth:person:jb",
+        "level": "L3-code",
+        "scope": "u:eu1/f:ops",
+        "at": "2026-12-20T23:40:00.000Z"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an approval carries the content hash of what was approved"
+      }
+    },
+    {
+      "name": "passkey_approval_body: no person",
+      "kind": "passkey_approval_body",
+      "input": {
+        "approval_id": "apr_0123456789ab@eu1",
+        "what_kind": "ask",
+        "what_ref": "ask_00ff00ff00ff00ff@eu1",
+        "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+        "by_person": "",
+        "level": "L3-code",
+        "scope": "u:eu1/f:ops",
+        "at": "2026-12-20T23:40:00.000Z"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an approval names its by_person"
+      }
+    },
+    {
+      "name": "passkey_approval_body: no level",
+      "kind": "passkey_approval_body",
+      "input": {
+        "approval_id": "apr_0123456789ab@eu1",
+        "what_kind": "ask",
+        "what_ref": "ask_00ff00ff00ff00ff@eu1",
+        "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+        "by_person": "did:orreth:person:jb",
+        "level": "",
+        "scope": "u:eu1/f:ops",
+        "at": "2026-12-20T23:40:00.000Z"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an approval names its level"
+      }
+    },
+    {
+      "name": "passkey_approval_check: another cell checks a yes by itself",
+      "kind": "passkey_approval_check",
+      "input": {
+        "approval": {
+          "approval_id": "apr_0123456789ab@eu1",
+          "what_kind": "ask",
+          "what_ref": "ask_00ff00ff00ff00ff@eu1",
+          "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+          "by_person": "did:orreth:person:jb",
+          "level": "L3-code",
+          "scope": "u:eu1/f:ops",
+          "at": "2026-12-20T23:40:00.000Z",
+          "proof": {
+            "kind": "passkey",
+            "device": "dev_0a0b0c0d0e0f@eu1",
+            "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+            "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiNVJmYzJDYVBJbWpEbEdEdGpCazVvOU1NQnRNd2xBQl9zRFQ2aTNDejAzRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXUxLmNvbnNvbGUuZXhhbXBsZS5vcmciLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticator_data": "XzhwN2CzPKsix8QzPVrEF8BhaPcVm1kzVvCMDWj-Km4FAAAAKQ",
+            "signature": "MEQCIGxaq2YjnSMOY_c0RvqDT9E_SAcOJqnvXMMm_uJ2t0IMAiBUW6PPFt3BzawuO3f0GDXMIlTmBy0iRlYaq7nCt0IyeQ"
+          }
+        },
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "passkey_approval_check: the approved thing was changed after the yes",
+      "kind": "passkey_approval_check",
+      "input": {
+        "approval": {
+          "approval_id": "apr_0123456789ab@eu1",
+          "what_kind": "ask",
+          "what_ref": "ask_00ff00ff00ff00ff@eu1",
+          "what_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "by_person": "did:orreth:person:jb",
+          "level": "L3-code",
+          "scope": "u:eu1/f:ops",
+          "at": "2026-12-20T23:40:00.000Z",
+          "proof": {
+            "kind": "passkey",
+            "device": "dev_0a0b0c0d0e0f@eu1",
+            "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+            "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiNVJmYzJDYVBJbWpEbEdEdGpCazVvOU1NQnRNd2xBQl9zRFQ2aTNDejAzRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXUxLmNvbnNvbGUuZXhhbXBsZS5vcmciLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticator_data": "XzhwN2CzPKsix8QzPVrEF8BhaPcVm1kzVvCMDWj-Km4FAAAAKQ",
+            "signature": "MEQCIGxaq2YjnSMOY_c0RvqDT9E_SAcOJqnvXMMm_uJ2t0IMAiBUW6PPFt3BzawuO3f0GDXMIlTmBy0iRlYaq7nCt0IyeQ"
+          }
+        },
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_approval_check: the level was raised after the yes",
+      "kind": "passkey_approval_check",
+      "input": {
+        "approval": {
+          "approval_id": "apr_0123456789ab@eu1",
+          "what_kind": "ask",
+          "what_ref": "ask_00ff00ff00ff00ff@eu1",
+          "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+          "by_person": "did:orreth:person:jb",
+          "level": "L3-master",
+          "scope": "u:eu1/f:ops",
+          "at": "2026-12-20T23:40:00.000Z",
+          "proof": {
+            "kind": "passkey",
+            "device": "dev_0a0b0c0d0e0f@eu1",
+            "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+            "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiNVJmYzJDYVBJbWpEbEdEdGpCazVvOU1NQnRNd2xBQl9zRFQ2aTNDejAzRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXUxLmNvbnNvbGUuZXhhbXBsZS5vcmciLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticator_data": "XzhwN2CzPKsix8QzPVrEF8BhaPcVm1kzVvCMDWj-Km4FAAAAKQ",
+            "signature": "MEQCIGxaq2YjnSMOY_c0RvqDT9E_SAcOJqnvXMMm_uJ2t0IMAiBUW6PPFt3BzawuO3f0GDXMIlTmBy0iRlYaq7nCt0IyeQ"
+          }
+        },
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_approval_check: the yes was moved to another person",
+      "kind": "passkey_approval_check",
+      "input": {
+        "approval": {
+          "approval_id": "apr_0123456789ab@eu1",
+          "what_kind": "ask",
+          "what_ref": "ask_00ff00ff00ff00ff@eu1",
+          "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+          "by_person": "did:orreth:person:mallory",
+          "level": "L3-code",
+          "scope": "u:eu1/f:ops",
+          "at": "2026-12-20T23:40:00.000Z",
+          "proof": {
+            "kind": "passkey",
+            "device": "dev_0a0b0c0d0e0f@eu1",
+            "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+            "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiNVJmYzJDYVBJbWpEbEdEdGpCazVvOU1NQnRNd2xBQl9zRFQ2aTNDejAzRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXUxLmNvbnNvbGUuZXhhbXBsZS5vcmciLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticator_data": "XzhwN2CzPKsix8QzPVrEF8BhaPcVm1kzVvCMDWj-Km4FAAAAKQ",
+            "signature": "MEQCIGxaq2YjnSMOY_c0RvqDT9E_SAcOJqnvXMMm_uJ2t0IMAiBUW6PPFt3BzawuO3f0GDXMIlTmBy0iRlYaq7nCt0IyeQ"
+          }
+        },
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_approval_check: the yes was moved to another ask",
+      "kind": "passkey_approval_check",
+      "input": {
+        "approval": {
+          "approval_id": "apr_0123456789ab@eu1",
+          "what_kind": "ask",
+          "what_ref": "ask_ffffffffffffffff@eu1",
+          "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+          "by_person": "did:orreth:person:jb",
+          "level": "L3-code",
+          "scope": "u:eu1/f:ops",
+          "at": "2026-12-20T23:40:00.000Z",
+          "proof": {
+            "kind": "passkey",
+            "device": "dev_0a0b0c0d0e0f@eu1",
+            "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+            "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiNVJmYzJDYVBJbWpEbEdEdGpCazVvOU1NQnRNd2xBQl9zRFQ2aTNDejAzRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXUxLmNvbnNvbGUuZXhhbXBsZS5vcmciLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticator_data": "XzhwN2CzPKsix8QzPVrEF8BhaPcVm1kzVvCMDWj-Km4FAAAAKQ",
+            "signature": "MEQCIGxaq2YjnSMOY_c0RvqDT9E_SAcOJqnvXMMm_uJ2t0IMAiBUW6PPFt3BzawuO3f0GDXMIlTmBy0iRlYaq7nCt0IyeQ"
+          }
+        },
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_approval_check: checked against another device's key",
+      "kind": "passkey_approval_check",
+      "input": {
+        "approval": {
+          "approval_id": "apr_0123456789ab@eu1",
+          "what_kind": "ask",
+          "what_ref": "ask_00ff00ff00ff00ff@eu1",
+          "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+          "by_person": "did:orreth:person:jb",
+          "level": "L3-code",
+          "scope": "u:eu1/f:ops",
+          "at": "2026-12-20T23:40:00.000Z",
+          "proof": {
+            "kind": "passkey",
+            "device": "dev_0a0b0c0d0e0f@eu1",
+            "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+            "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiNVJmYzJDYVBJbWpEbEdEdGpCazVvOU1NQnRNd2xBQl9zRFQ2aTNDejAzRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXUxLmNvbnNvbGUuZXhhbXBsZS5vcmciLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticator_data": "XzhwN2CzPKsix8QzPVrEF8BhaPcVm1kzVvCMDWj-Km4FAAAAKQ",
+            "signature": "MEQCIGxaq2YjnSMOY_c0RvqDT9E_SAcOJqnvXMMm_uJ2t0IMAiBUW6PPFt3BzawuO3f0GDXMIlTmBy0iRlYaq7nCt0IyeQ"
+          }
+        },
+        "key": {
+          "alg": -7,
+          "x": "76d778df514e7c7911201033e476d2013485491f368686758e6418ce9c5a2842",
+          "y": "054545d794241546cb20a80d2c64db31d9028486eb9625f76c12cbdac84143ee"
+        },
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_approval_check: the cell does not know the device",
+      "kind": "passkey_approval_check",
+      "input": {
+        "approval": {
+          "approval_id": "apr_0123456789ab@eu1",
+          "what_kind": "ask",
+          "what_ref": "ask_00ff00ff00ff00ff@eu1",
+          "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+          "by_person": "did:orreth:person:jb",
+          "level": "L3-code",
+          "scope": "u:eu1/f:ops",
+          "at": "2026-12-20T23:40:00.000Z",
+          "proof": {
+            "kind": "passkey",
+            "device": "dev_0a0b0c0d0e0f@eu1",
+            "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+            "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiNVJmYzJDYVBJbWpEbEdEdGpCazVvOU1NQnRNd2xBQl9zRFQ2aTNDejAzRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXUxLmNvbnNvbGUuZXhhbXBsZS5vcmciLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticator_data": "XzhwN2CzPKsix8QzPVrEF8BhaPcVm1kzVvCMDWj-Km4FAAAAKQ",
+            "signature": "MEQCIGxaq2YjnSMOY_c0RvqDT9E_SAcOJqnvXMMm_uJ2t0IMAiBUW6PPFt3BzawuO3f0GDXMIlTmBy0iRlYaq7nCt0IyeQ"
+          }
+        },
+        "key": null,
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_approval_check: checked by a fleet at another address",
+      "kind": "passkey_approval_check",
+      "input": {
+        "approval": {
+          "approval_id": "apr_0123456789ab@eu1",
+          "what_kind": "ask",
+          "what_ref": "ask_00ff00ff00ff00ff@eu1",
+          "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+          "by_person": "did:orreth:person:jb",
+          "level": "L3-code",
+          "scope": "u:eu1/f:ops",
+          "at": "2026-12-20T23:40:00.000Z",
+          "proof": {
+            "kind": "passkey",
+            "device": "dev_0a0b0c0d0e0f@eu1",
+            "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+            "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiNVJmYzJDYVBJbWpEbEdEdGpCazVvOU1NQnRNd2xBQl9zRFQ2aTNDejAzRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXUxLmNvbnNvbGUuZXhhbXBsZS5vcmciLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticator_data": "XzhwN2CzPKsix8QzPVrEF8BhaPcVm1kzVvCMDWj-Km4FAAAAKQ",
+            "signature": "MEQCIGxaq2YjnSMOY_c0RvqDT9E_SAcOJqnvXMMm_uJ2t0IMAiBUW6PPFt3BzawuO3f0GDXMIlTmBy0iRlYaq7nCt0IyeQ"
+          }
+        },
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "rp": "other.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_approval_check: an approval by code has nothing a second cell can check",
+      "kind": "passkey_approval_check",
+      "input": {
+        "approval": {
+          "approval_id": "apr_0123456789ab@eu1",
+          "what_kind": "ask",
+          "what_ref": "ask_00ff00ff00ff00ff@eu1",
+          "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+          "by_person": "did:orreth:person:jb",
+          "level": "L3-code",
+          "scope": "u:eu1/f:ops",
+          "at": "2026-12-20T23:40:00.000Z",
+          "proof": {
+            "kind": "code"
+          }
+        },
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_approval_check: an approval by click has nothing a second cell can check",
+      "kind": "passkey_approval_check",
+      "input": {
+        "approval": {
+          "approval_id": "apr_0123456789ab@eu1",
+          "what_kind": "ask",
+          "what_ref": "ask_00ff00ff00ff00ff@eu1",
+          "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+          "by_person": "did:orreth:person:jb",
+          "level": "L3-code",
+          "scope": "u:eu1/f:ops",
+          "at": "2026-12-20T23:40:00.000Z",
+          "proof": {
+            "kind": "click"
+          }
+        },
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_approval_check: a field is missing",
+      "kind": "passkey_approval_check",
+      "input": {
+        "approval": {
+          "approval_id": "apr_0123456789ab@eu1",
+          "what_kind": "ask",
+          "what_ref": "ask_00ff00ff00ff00ff@eu1",
+          "what_hash": "sha256:087d24b67114d570bca5ee483240200286894634d00ee94fdee4f19ff4194796",
+          "by_person": "did:orreth:person:jb",
+          "level": "L3-code",
+          "at": "2026-12-20T23:40:00.000Z",
+          "proof": {
+            "kind": "passkey",
+            "device": "dev_0a0b0c0d0e0f@eu1",
+            "credential_id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+            "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiNVJmYzJDYVBJbWpEbEdEdGpCazVvOU1NQnRNd2xBQl9zRFQ2aTNDejAzRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXUxLmNvbnNvbGUuZXhhbXBsZS5vcmciLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticator_data": "XzhwN2CzPKsix8QzPVrEF8BhaPcVm1kzVvCMDWj-Km4FAAAAKQ",
+            "signature": "MEQCIGxaq2YjnSMOY_c0RvqDT9E_SAcOJqnvXMMm_uJ2t0IMAiBUW6PPFt3BzawuO3f0GDXMIlTmBy0iRlYaq7nCt0IyeQ"
+          }
+        },
+        "key": {
+          "alg": -7,
+          "x": "018f3fd5cbece676edc1a10e825b10d2d61b7d2b79b890fadabdf071274069d1",
+          "y": "f949479ae16619d38133d218cf74f8375cc79fe57b60ee67acf927c20619867f"
+        },
+        "rp": "console.example.org"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "passkey_options: what the page asks a device to make",
+      "kind": "passkey_create_options",
+      "input": {
+        "rp": "localhost",
+        "person": "did:orreth:person:jb",
+        "name": "jb",
+        "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+        "have": [
+          "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+          "KCkqKywtLi8wMTIzNDU2Nzg5Ojs"
+        ]
+      },
+      "expect": {
+        "options": {
+          "rp": {
+            "id": "localhost",
+            "name": "Orreth"
+          },
+          "user": {
+            "id": "JmL8xWUyETR4WshaPpO39QXiOaZVfoWxErXFCfTEXSc",
+            "name": "jb",
+            "displayName": "jb"
+          },
+          "challenge": "W04uk1fBE25wf6sXJ_pd5gwkCdLoBO-qvpzJHcPonJM",
+          "pubKeyCredParams": [
+            {
+              "type": "public-key",
+              "alg": -7
+            },
+            {
+              "type": "public-key",
+              "alg": -8
+            }
+          ],
+          "authenticatorSelection": {
+            "residentKey": "preferred",
+            "userVerification": "required"
+          },
+          "attestation": "none",
+          "timeout": 120000,
+          "excludeCredentials": [
+            {
+              "type": "public-key",
+              "id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA"
+            },
+            {
+              "type": "public-key",
+              "id": "KCkqKywtLi8wMTIzNDU2Nzg5Ojs"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "passkey_options: what the page asks a device to sign",
+      "kind": "passkey_get_options",
+      "input": {
+        "rp": "localhost",
+        "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+        "have": [
+          "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+          "KCkqKywtLi8wMTIzNDU2Nzg5Ojs"
+        ]
+      },
+      "expect": {
+        "options": {
+          "rpId": "localhost",
+          "challenge": "TCdke8IPzQxOhrYYwvrAdrYRTtBXoPzAsDMK5BYErss",
+          "userVerification": "required",
+          "timeout": 120000,
+          "allowCredentials": [
+            {
+              "type": "public-key",
+              "id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA"
+            },
+            {
+              "type": "public-key",
+              "id": "KCkqKywtLi8wMTIzNDU2Nzg5Ojs"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

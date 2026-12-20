@@ -22,7 +22,7 @@ use crate::beat;
 use crate::ground::Ground;
 use crate::intent::KINDS;
 use crate::markers_live;
-use crate::world::{iso_opt, isoformat, refused, token_hex, RoadError, World};
+use crate::world::{iso_opt, isoformat, refused, RoadError, World};
 use serde_json::{json, Value};
 use std::time::SystemTime;
 
@@ -45,7 +45,7 @@ pub async fn add(
     if !KINDS.contains(&kind) {
         return Err(refused(format!("kind is one of {}", KINDS.join(", "))));
     }
-    let sid = format!("sch_{}", token_hex(5));
+    let sid = crate::world::mint_id("sch", 5);
     let mid = markers_live::new_id();
     let every = every_s as i32;
     let first = first_in_s.unwrap_or(0) as f64;
@@ -305,7 +305,7 @@ async fn tick_inner(g: &mut Ground, w: &World, zone: &str) -> Result<Vec<Value>,
             .await?;
             filed.ids().into_iter().next()
         };
-        let oid = format!("occ_{}", token_hex(5));
+        let oid = crate::world::mint_id("occ", 5);
         let every = every_s as f64;
         let tx = g.client_mut().transaction().await?;
         tx.execute(

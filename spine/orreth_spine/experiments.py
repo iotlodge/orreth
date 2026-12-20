@@ -39,8 +39,8 @@ from __future__ import annotations
 
 import json
 import re
-import secrets
 
+from . import ids
 from . import envelope as ev
 from . import outbox
 
@@ -516,7 +516,7 @@ def open_in(conn, args: dict, by: str, ask: str | None = None, marker: str | Non
     c = check_open(conn, person, draft_id)
     floor_row = levels.row(conn, c["floor"])
     mode = levels.tighten((floor_row or {}).get("mode") or levels.MODE_DEFAULT, None)
-    exp_id = "exp_" + secrets.token_hex(6)
+    exp_id = ids.mint("exp", 6)
     cur = conn.cursor()
     levels._insert(cur, c["room"], mode, True, None, by, f"opened for the Experiment on {c['agent']}", ask, marker)
     mid = markers.new_id()
@@ -604,7 +604,7 @@ def beat(conn, *, spawn_trial=None, publish=None) -> list[str]:
         cand = arms["candidate"]
         # 1. the candidate's trial life
         if cand.get("run_id") is None:
-            cand["run_id"] = "run_" + secrets.token_hex(5)
+            cand["run_id"] = ids.mint("run", 5)
             _update(conn, exp["experiment_id"], arms=arms)
             exp["arms"] = arms
             if spawn_trial is not None:
@@ -634,7 +634,7 @@ def beat(conn, *, spawn_trial=None, publish=None) -> list[str]:
                 _update(conn, exp["experiment_id"], arms=arms)
             else:
                 cases = crafts.golden_for(conn, exp["agent"])
-                rid = "run_" + secrets.token_hex(5)
+                rid = ids.mint("run", 5)
                 env = harness.command_for(rid, exp["agent"], cases, parent_marker=exp["marker"])
                 publish(env)
                 cur_arm["run_id"] = rid
@@ -758,7 +758,7 @@ def verdict_in(cur, *, experiment_id: str | None, identity, by_name: str, review
     2: under its own DID, over the experiment's evidence, never its own yardstick): the row and
     the fact `orreth.verdict.v1`. Phase 8 sp5: on a LIVE reply too — `experiment_id` None and
     `on_ask` the graded ask (Trust reads these)."""
-    vid = "vd_" + secrets.token_hex(6)
+    vid = ids.mint("vd", 6)
     payload = {"experiment": experiment_id, "reviewer": reviewer, "verdict": verdict, "by": identity.did, "on_ask": on_ask}
     sig = identity.sign(payload)
     cur.execute("INSERT INTO spine_verdicts (verdict_id, scope, experiment_id, by_did, by_name, reviewer, ask, verdict,"

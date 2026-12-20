@@ -38,6 +38,7 @@ import time
 import zlib
 from urllib.parse import quote
 
+from . import ids
 from . import envelope as ev
 from . import outbox
 
@@ -430,7 +431,7 @@ def hold_kernel_act(conn, *, text: str, person: str, tool: str, args: dict,
     from . import markers
     from .resident import CONFIRM_NEEDED, ensure_schema as _asks
     _asks(conn); ensure_schema(conn); outbox.ensure_schema(conn); markers.ensure_schema(conn)
-    ask_id = "ask_" + secrets.token_hex(8)
+    ask_id = ids.mint("ask", 8)
     mid = markers.new_id()
     marker = {"kind": "objective", "id": mid, "parent": None, "by": person}
     held = {"tool": tool, "args": dict(args), "class": cls, "level": level}

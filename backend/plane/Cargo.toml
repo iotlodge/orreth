@@ -17,6 +17,8 @@ members = [
 serde_json = { version = "1", features = ["float_roundtrip"] }
 sha2 = "0.10"
 ed25519-dalek = "2"
+# 0.3.0 A0 (canon 0012 §3a): a person's passkey — ES256 (P-256) is what phones and laptops sign with; verification only.
+p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
 base64 = "0.22"
 # P7 sp1 (orreth-spine): TOTP per RFC 6238 and the word-shaped laws the fixtures assert.
 hmac = "0.12"

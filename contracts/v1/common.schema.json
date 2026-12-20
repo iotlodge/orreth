@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orreth.ai/contracts/v1/common.schema.json",
+  "$comment": "PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) - 0.3.0 spoonful A0, canon 0012 (the Ontology of Intention), 2026-12-20; JB's lock of 0012 s3a decision 2: a new contracts/v1, v0 frozen as the 0.2 line",
+  "title": "Orreth v1 - the spine every thing shares",
+  "description": "v1 fixes only the SPINE: ids, parents, origin, signatures, associations. Everything else a thing carries is an attribute from the registry (attributes.schema.json), which grows without a new contract version.",
+  "$defs": {
+    "Cell": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+      "description": "A kernel cell's name (SPINE_CELL). A cell is one kernel and its ground; a fleet is many cells."
+    },
+    "GlobalId": {
+      "type": "string",
+      "pattern": "^[a-z]{1,12}_[0-9a-f]{2,64}@[a-z0-9][a-z0-9_-]{0,47}$",
+      "description": "An id that means the same thing in every cell: <kind>_<hex>@<the cell that MINTED it> (int_9f2c41ab77d0@eu1). The cell never changes, even when a universe is re-homed. Fixture: spine/conformance/ids-v0.json."
+    },
+    "LegacyId": {
+      "type": "string",
+      "pattern": "^[a-z]{1,12}_[0-9A-Za-z_.-]{1,96}$",
+      "description": "An id minted before 0.3 wears no cell. It is read as the reading cell's own and is never rewritten."
+    },
+    "Id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GlobalId"
+        },
+        {
+          "$ref": "#/$defs/LegacyId"
+        }
+      ]
+    },
+    "CounterRef": {
+      "type": "string",
+      "pattern": "^(call|meter|hop)_[1-9][0-9]{0,17}@[a-z0-9][a-z0-9_-]{0,47}$",
+      "description": "A row of a journal the ground numbers (a tool call, a meter line, a hop), named for any cell. Made on the read; the stored number does not change."
+    },
+    "DID": {
+      "type": "string",
+      "pattern": "^did:orreth:(person|agent|firmware|tool|service|mind|kernel):[a-z0-9][a-z0-9_-]{1,63}$",
+      "description": "A self. Keyed selves: did:orreth:<kind>:<sha256(public key)[..32]>. A person: did:orreth:person:<name> - a lasting name whose keys are the passkeys on their devices (identity.schema.json#/$defs/Device)."
+    },
+    "ContentHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "sha256 of the canonical bytes (sorted keys, compact separators, ASCII) of the thing."
+    },
+    "ScopePath": {
+      "type": "string",
+      "pattern": "^u:[a-z0-9_-]{1,48}(/f:[a-z0-9_-]{1,48}(/r:[a-z0-9_-]{1,48})?)?$",
+      "description": "Universe, floor, room: where a thing lives and whose governance it is under."
+    },
+    "Timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "KernelSig": {
+      "type": "object",
+      "description": "An Ed25519 signature by a keyed self (a kernel, an agent, a service) over the canonical bytes of a payload.",
+      "properties": {
+        "alg": {
+          "const": "ed25519"
+        },
+        "by": {
+          "$ref": "#/$defs/DID"
+        },
+        "sig": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      },
+      "required": [
+        "alg",
+        "by",
+        "sig"
+      ],
+      "additionalProperties": false
+    },
+    "Spine": {
+      "type": "object",
+      "description": "The three fields EVERY row of the ontology carries, copied down on write so any fact reaches its intention in one lookup.",
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/ScopePath"
+        },
+        "root": {
+          "$ref": "#/$defs/Id",
+          "description": "The root intention."
+        },
+        "origin": {
+          "$ref": "#/$defs/Id",
+          "description": "The approval by a person this thing hangs from."
+        }
+      },
+      "required": [
+        "scope",
+        "root",
+        "origin"
+      ]
+    },
+    "Attrs": {
+      "type": "object",
+      "description": "Attributes by registered key (attributes.schema.json). Unknown keys are carried, never dropped.",
+      "additionalProperties": true
+    }
+  }
+}

@@ -122,6 +122,15 @@ pub fn token_hex(n: usize) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// A NEW id of this cell — the one place an id is made (`ids.mint`, canon 0012
+/// §3a): `<prefix>_<hex>@<cell>`. The cell is the ground's declared one
+/// (`SPINE_CELL`); a name the id law does not hold reads as `local`, as in the
+/// reference.
+pub fn mint_id(prefix: &str, nbytes: usize) -> String {
+    let cell = crate::ids::here_from(std::env::var("SPINE_CELL").ok().as_deref());
+    format!("{prefix}_{}{}{cell}", token_hex(nbytes), crate::ids::MARK)
+}
+
 /// Howard Hinnant's civil-from-days (proleptic Gregorian, days since 1970-01-01).
 fn civil_from_days(z: i64) -> (i64, u32, u32) {
     let z = z + 719_468;

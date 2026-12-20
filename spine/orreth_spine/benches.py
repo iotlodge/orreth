@@ -25,8 +25,8 @@ from __future__ import annotations
 
 import json
 import re
-import secrets
 
+from . import ids
 from . import envelope as ev, outbox
 
 KERNEL = "the kernel"
@@ -121,7 +121,7 @@ def open_bench(conn, person: str, name: str, *, words: str | None = None) -> dic
     have = get(conn, person, n)
     if have and have["state"] == "open":
         return have
-    bid = "bench_" + secrets.token_hex(6)
+    bid = ids.mint("bench", 6)
     with conn.transaction():
         cur = conn.cursor()
         cur.execute("INSERT INTO spine_benches (bench_id, scope, person, name, words) VALUES (%s, %s, %s, %s, %s)",

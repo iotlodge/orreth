@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orreth.ai/contracts/v1/identity.schema.json",
+  "$comment": "PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) - 0.3.0 spoonful A0, canon 0012 (the Ontology of Intention), 2026-12-20; JB's lock of 0012 s3a decision 2: a new contracts/v1, v0 frozen as the 0.2 line",
+  "title": "Orreth v1 - a self and a person's devices",
+  "$defs": {
+    "Identity": {
+      "type": "object",
+      "description": "One row per self. Lives forever; never deleted. Born of an approval (the origin of life). BUILT IN A1.",
+      "properties": {
+        "did": {
+          "$ref": "common.schema.json#/$defs/DID"
+        },
+        "kind": {
+          "enum": [
+            "person",
+            "agent",
+            "firmware",
+            "tool",
+            "service",
+            "mind",
+            "kernel"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/DID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "home_cell": {
+          "$ref": "common.schema.json#/$defs/Cell"
+        },
+        "born_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "born_approval": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "state": {
+          "enum": [
+            "born",
+            "active",
+            "probation",
+            "rested",
+            "retired"
+          ]
+        },
+        "attrs": {
+          "$ref": "common.schema.json#/$defs/Attrs"
+        }
+      },
+      "required": [
+        "did",
+        "kind",
+        "name",
+        "home_cell",
+        "born_at",
+        "born_approval",
+        "state"
+      ]
+    },
+    "DeviceKey": {
+      "description": "A device's PUBLIC key as the kernel keeps it. The private key never leaves the device.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "alg": {
+              "const": -7
+            },
+            "x": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "y": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "alg",
+            "x",
+            "y"
+          ],
+          "additionalProperties": false,
+          "description": "ES256: P-256."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "alg": {
+              "const": -8
+            },
+            "x": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "alg",
+            "x"
+          ],
+          "additionalProperties": false,
+          "description": "EdDSA: Ed25519."
+        }
+      ]
+    },
+    "Device": {
+      "type": "object",
+      "description": "A passkey on one of a person's own devices (WebAuthn). Adding or removing one is itself an approval. BUILT IN A0.",
+      "properties": {
+        "device_id": {
+          "$ref": "common.schema.json#/$defs/GlobalId"
+        },
+        "person": {
+          "$ref": "common.schema.json#/$defs/DID"
+        },
+        "credential_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,1366}$",
+          "description": "base64url, as the device names its key."
+        },
+        "key": {
+          "$ref": "#/$defs/DeviceKey"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "sign_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rp_id": {
+          "type": "string",
+          "description": "The fleet's one web address this key is bound to (SPINE_RP_ID)."
+        },
+        "added_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "added_approval": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "retired_at": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retired_approval": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/ScopePath"
+        }
+      },
+      "required": [
+        "device_id",
+        "person",
+        "credential_id",
+        "key",
+        "rp_id",
+        "added_at",
+        "added_approval"
+      ]
+    }
+  }
+}

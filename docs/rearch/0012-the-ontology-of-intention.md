@@ -124,7 +124,7 @@ The rest of this section is Fable's design under them.
 
 | Gap | Design |
 |---|---|
-| Ids that mean the same thing in every cell | Every id in §4.3 is prefixed by its cell (`u:eu1/int_41`) and every origin is a signed approval, so a book of work can span cells and still be walked. |
+| Ids that mean the same thing in every cell | Every id a kernel mints says the cell that minted it, as a suffix (`int_9f2c41ab77d0@eu1`), and every origin is a signed approval, so a book of work can span cells and still be walked. *(Amended at the build, A0, 2026-12-20: the first draft wrote a prefix, `u:eu1/int_41`. That mixed a universe's path with a cell's name and put a slash inside ids that ride in web addresses. `name@cell` is already how one cell names another's body. An id from before 0.3 wears no mark and is read as this cell's own; nothing old is renamed.)* |
 | One person, many cells | A person has a home cell that holds their identity record. Other cells learn the person's device public keys over the seam, signed by the home cell, and check approvals themselves. |
 | One pane of glass over many cells | The query language gains `across cells`: the asked cell fans the query out over the seam, each cell cuts its answer to what the asker may see there, and the answer says which cells did not reply. (Roll-up across cells is not built today.) |
 | **Residency** | A governing attribute beside criticality and classification: where data may rest and where an act may run. The high-water rule applies to it. Minting (§12) refuses a store outside the allowed region. |
@@ -706,11 +706,28 @@ One spoonful per session, each proven on both kernels before the next.
 | **G — Evolution** | G1 a book scored at close · G2 the hull's reuse check · G3 mints from closed books |
 | **0.3.1 — Part 2** | The Orreth lifeforce by voice and video |
 
-**Phase A gains a first spoonful, A0** (§3a): `contracts/v1`, cell-prefixed ids, and
-the person's passkey with signed approvals. **F2 is widened** to "the person is
+**Phase A gains a first spoonful, A0** (§3a): `contracts/v1`, ids that say their cell,
+and the person's passkey with signed approvals. **F2 is widened** to "the person is
 reachable anywhere": stored notices, the inbox, a push to the phone and the passkey
 yes there. **A new phase H — the ontology over the seam**: identities and approvals
 known across cells (H1), the query `across cells` (H2), residency enforced (H3).
+
+**A0 as it is being built (2026-12-20).** A0 turned out to be two spoonfuls, and is
+built as two:
+
+| | What | State |
+|---|---|---|
+| **A0 · the laws and the contract** | `contracts/v1` (five schemas) · THE ID LAW: every id either kernel mints says its cell (`orreth_spine.ids` · `ids.rs` · fixture `ids-v0.json`) · THE PASSKEY LAW, pure: a device is registered, a device signs, the approval's statement and its challenge, any cell re-checks a yes (`orreth_spine.passkey` · `passkey.rs` · fixture `passkey-v0.json`) | **Built and proven on both kernels.** |
+| **A0b · the passkey on the ground** | schema 13 (`spine_devices` · `spine_approvals` · the pending challenges) · the doors to add, list and remove a device · a hold answered by a tap, the approval stored with its proof and its real content hash (the `sha256:-` placeholder goes) · the glass · the guide | **Not built.** Until it is, no person has a passkey and no approval is signed. |
+
+Design choices made at the build, each Fable's and JB's to overturn: the id mark is a
+suffix (§3a) · ES256 and EdDSA are taken, the maker's attestation of a device is not
+checked · a yes by code or by click is still accepted and is recorded as exactly that
+(`proof.kind`), so an approval never claims a stronger proof than it had · the fleet's
+one web address is one dial, `SPINE_RP_ID` (`localhost` on a laptop; a browser will
+not make a passkey for a bare IP address, so the laptop's Console is opened at
+`http://localhost:4600`, not `127.0.0.1`) · in A0b a device is added or removed on
+the person's six-digit code; "another person removes a lost device" needs level 4 (A5).
 
 Fable's recommended order: **A0–A5, then F2 and F1, then B (firmware written fresh in
 Rust), then H, C, D, E, G.** A must be first: everything else writes into its tables.

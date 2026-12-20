@@ -22,9 +22,9 @@ from __future__ import annotations
 
 import json
 import re
-import secrets
 from pathlib import Path
 
+from . import ids
 from . import envelope as ev, outbox
 
 HARNESS_FAILED = "orreth.harness.failed.v1"
@@ -120,7 +120,7 @@ def run(conn, body, cases: list[dict] | None = None,
 
 def _run(conn, body, cases, parent_marker, arm, run_id=None):
     replies = []
-    rid = run_id or ("run_" + secrets.token_hex(5))
+    rid = run_id or (ids.mint("run", 5))
     for i, c in enumerate(cases, 1):
         body._current_run, body._current_case = rid, i      # sp9b THE REPLAY: a trial's hops are the room's record, by run and case
         try:

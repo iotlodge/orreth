@@ -18,7 +18,7 @@ use crate::ground::Ground;
 use crate::hash::content_hash;
 use crate::outbox;
 use crate::schema::has_table;
-use crate::world::{head, iso_opt, isoformat, json_text, refused, token_hex, RoadError, World};
+use crate::world::{head, iso_opt, isoformat, json_text, refused, RoadError, World};
 use serde_json::{json, Map, Value};
 use std::time::SystemTime;
 use tokio_postgres::Transaction;
@@ -73,7 +73,7 @@ pub const SEED: [(&str, &str, &str); 9] = [
 ];
 
 pub fn new_id() -> String {
-    format!("mk_{}", token_hex(6))
+    crate::world::mint_id("mk", 6)
 }
 
 /// The marker row, inside a transaction someone else owns (the write path:

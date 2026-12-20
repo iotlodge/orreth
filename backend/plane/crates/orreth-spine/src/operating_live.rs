@@ -181,7 +181,7 @@ pub async fn give_feedback(g: &mut Ground, w: &World, person: &str, ask_id: &str
         return Err(refused(format!("the ask is {status} — a thumb goes on a reply")));
     }
     let sign: i32 = if sign > 0 { 1 } else if sign < 0 { -1 } else { 0 };
-    let fid = format!("fb_{}", crate::world::token_hex(6));
+    let fid = crate::world::mint_id("fb", 6);
     let tx = g.client_mut().transaction().await?;
     tx.execute(
         "INSERT INTO spine_feedback (feedback_id, scope, ask_id, person, sign, words) VALUES ($1, $2, $3, $4, $5, $6)",

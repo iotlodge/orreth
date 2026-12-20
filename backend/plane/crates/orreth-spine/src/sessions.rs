@@ -19,7 +19,7 @@ use crate::ground::Ground;
 use crate::placement::{honor, why_here, Ground as Here, Profile};
 use crate::schema::has_table;
 use crate::services::{ladder_step, KINDS};
-use crate::world::{head, iso_opt, isoformat, json_strings, json_text, token_hex, RoadError};
+use crate::world::{head, iso_opt, isoformat, json_strings, json_text, RoadError};
 use serde_json::{json, Value};
 use std::time::SystemTime;
 
@@ -41,7 +41,7 @@ pub async fn open_session(
     archive: Option<&str>,
     zone: &str,
 ) -> Result<String, RoadError> {
-    let sid = format!("ses_{}", token_hex(6));
+    let sid = crate::world::mint_id("ses", 6);
     let state = if opt_out { "opt-out" } else { "in" };
     let e = crate::envelope::Mint {
         kind: "event".into(),

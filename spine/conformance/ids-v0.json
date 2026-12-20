@@ -1,0 +1,851 @@
+{
+  "contract": "orreth.ids/1",
+  "version": 0,
+  "generated_by": "orreth_spine.ids (the Python reference) - 0.3.0 spoonful A0 (canon 0012 s3a): THE ID LAW - a minted id says the cell that minted it; an id with no mark is this cell's own; the ground's numbered journals are named by a counter reference",
+  "generated_at": "2026-12-20T23:30:00Z",
+  "cases": [
+    {
+      "name": "id_globe: 'int_9f2c41ab77d0' at 'eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41ab77d0",
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": true,
+        "id": "int_9f2c41ab77d0@eu1"
+      }
+    },
+    {
+      "name": "id_globe: 'ask_00ff00ff00ff00ff' at 'local'",
+      "kind": "id_globe",
+      "input": {
+        "local": "ask_00ff00ff00ff00ff",
+        "cell": "local"
+      },
+      "expect": {
+        "ok": true,
+        "id": "ask_00ff00ff00ff00ff@local"
+      }
+    },
+    {
+      "name": "id_globe: 'mk_ab' at 'two'",
+      "kind": "id_globe",
+      "input": {
+        "local": "mk_ab",
+        "cell": "two"
+      },
+      "expect": {
+        "ok": true,
+        "id": "mk_ab@two"
+      }
+    },
+    {
+      "name": "id_globe: 'bench_0123456789ab' at 'us-east_2'",
+      "kind": "id_globe",
+      "input": {
+        "local": "bench_0123456789ab",
+        "cell": "us-east_2"
+      },
+      "expect": {
+        "ok": true,
+        "id": "bench_0123456789ab@us-east_2"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9f2c41ab77d0' at '9'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41ab77d0",
+        "cell": "9"
+      },
+      "expect": {
+        "ok": true,
+        "id": "int_9f2c41ab77d0@9"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9f2c41ab77d0@eu1' at 'eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41ab77d0@eu1",
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an id is a short lowercase kind, an underscore, then hex"
+      }
+    },
+    {
+      "name": "id_globe: 'int_' at 'eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_",
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an id is a short lowercase kind, an underscore, then hex"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9F2C' at 'eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9F2C",
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an id is a short lowercase kind, an underscore, then hex"
+      }
+    },
+    {
+      "name": "id_globe: 'INT_9f2c' at 'eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "INT_9f2c",
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an id is a short lowercase kind, an underscore, then hex"
+      }
+    },
+    {
+      "name": "id_globe: 'int9f2c' at 'eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int9f2c",
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an id is a short lowercase kind, an underscore, then hex"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9f2c41 ' at 'eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41 ",
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an id is a short lowercase kind, an underscore, then hex"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9f2c41\\n' at 'eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41\n",
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an id is a short lowercase kind, an underscore, then hex"
+      }
+    },
+    {
+      "name": "id_globe: '' at 'eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "",
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an id is a short lowercase kind, an underscore, then hex"
+      }
+    },
+    {
+      "name": "id_globe: 'toolongprefixx_ab' at 'eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "toolongprefixx_ab",
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an id is a short lowercase kind, an underscore, then hex"
+      }
+    },
+    {
+      "name": "id_globe: 'int_a' at 'eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_a",
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an id is a short lowercase kind, an underscore, then hex"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9f2c41' at 'EU1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41",
+        "cell": "EU1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9f2c41' at ''",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41",
+        "cell": ""
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9f2c41' at '-eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41",
+        "cell": "-eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9f2c41' at 'eu 1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41",
+        "cell": "eu 1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9f2c41' at 'eu1\\n'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41",
+        "cell": "eu1\n"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9f2c41' at 'u:eu1'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41",
+        "cell": "u:eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9f2c41' at 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41",
+        "cell": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_globe: 'int_9f2c41' at 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+      "kind": "id_globe",
+      "input": {
+        "local": "int_9f2c41",
+        "cell": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expect": {
+        "ok": true,
+        "id": "int_9f2c41@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "id_split: 'int_9f2c41ab77d0@eu1' read in 'eu1'",
+      "kind": "id_split",
+      "input": {
+        "id": "int_9f2c41ab77d0@eu1",
+        "here": "eu1"
+      },
+      "expect": {
+        "ok": true,
+        "local": "int_9f2c41ab77d0",
+        "cell": "eu1",
+        "cell_of": "eu1",
+        "is_here": true,
+        "prefix": "int"
+      }
+    },
+    {
+      "name": "id_split: 'int_9f2c41ab77d0@eu1' read in 'local'",
+      "kind": "id_split",
+      "input": {
+        "id": "int_9f2c41ab77d0@eu1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": true,
+        "local": "int_9f2c41ab77d0",
+        "cell": "eu1",
+        "cell_of": "eu1",
+        "is_here": false,
+        "prefix": "int"
+      }
+    },
+    {
+      "name": "id_split: 'int_9f2c41ab77d0' read in 'local'",
+      "kind": "id_split",
+      "input": {
+        "id": "int_9f2c41ab77d0",
+        "here": "local"
+      },
+      "expect": {
+        "ok": true,
+        "local": "int_9f2c41ab77d0",
+        "cell": null,
+        "cell_of": "local",
+        "is_here": true,
+        "prefix": "int"
+      }
+    },
+    {
+      "name": "id_split: 'ask_00ff@two' read in 'local'",
+      "kind": "id_split",
+      "input": {
+        "id": "ask_00ff@two",
+        "here": "local"
+      },
+      "expect": {
+        "ok": true,
+        "local": "ask_00ff",
+        "cell": "two",
+        "cell_of": "two",
+        "is_here": false,
+        "prefix": "ask"
+      }
+    },
+    {
+      "name": "id_split: 'draft_my-own-name' read in 'local'",
+      "kind": "id_split",
+      "input": {
+        "id": "draft_my-own-name",
+        "here": "local"
+      },
+      "expect": {
+        "ok": true,
+        "local": "draft_my-own-name",
+        "cell": null,
+        "cell_of": "local",
+        "is_here": true,
+        "prefix": "draft"
+      }
+    },
+    {
+      "name": "id_split: 'draft_my-own-name@two' read in 'two'",
+      "kind": "id_split",
+      "input": {
+        "id": "draft_my-own-name@two",
+        "here": "two"
+      },
+      "expect": {
+        "ok": true,
+        "local": "draft_my-own-name",
+        "cell": "two",
+        "cell_of": "two",
+        "is_here": true,
+        "prefix": "draft"
+      }
+    },
+    {
+      "name": "id_split: 'librarian@two' read in 'local'",
+      "kind": "id_split",
+      "input": {
+        "id": "librarian@two",
+        "here": "local"
+      },
+      "expect": {
+        "ok": true,
+        "local": "librarian",
+        "cell": "two",
+        "cell_of": "two",
+        "is_here": false,
+        "prefix": "librarian"
+      }
+    },
+    {
+      "name": "id_split: 'a@b@c' read in 'local'",
+      "kind": "id_split",
+      "input": {
+        "id": "a@b@c",
+        "here": "local"
+      },
+      "expect": {
+        "ok": true,
+        "local": "a@b",
+        "cell": "c",
+        "cell_of": "c",
+        "is_here": false,
+        "prefix": "a@b"
+      }
+    },
+    {
+      "name": "id_split: 'ses_0123456789ab' read in 'eu1'",
+      "kind": "id_split",
+      "input": {
+        "id": "ses_0123456789ab",
+        "here": "eu1"
+      },
+      "expect": {
+        "ok": true,
+        "local": "ses_0123456789ab",
+        "cell": null,
+        "cell_of": "eu1",
+        "is_here": true,
+        "prefix": "ses"
+      }
+    },
+    {
+      "name": "id_split: 'noprefix' read in 'local'",
+      "kind": "id_split",
+      "input": {
+        "id": "noprefix",
+        "here": "local"
+      },
+      "expect": {
+        "ok": true,
+        "local": "noprefix",
+        "cell": null,
+        "cell_of": "local",
+        "is_here": true,
+        "prefix": "noprefix"
+      }
+    },
+    {
+      "name": "id_split: '' read in 'local'",
+      "kind": "id_split",
+      "input": {
+        "id": "",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an id is a word"
+      }
+    },
+    {
+      "name": "id_split: '@eu1' read in 'local'",
+      "kind": "id_split",
+      "input": {
+        "id": "@eu1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_split: 'int_9f2c@' read in 'local'",
+      "kind": "id_split",
+      "input": {
+        "id": "int_9f2c@",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_split: 'int_9f2c@EU1' read in 'local'",
+      "kind": "id_split",
+      "input": {
+        "id": "int_9f2c@EU1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_split: 'int_9f2c@eu 1' read in 'local'",
+      "kind": "id_split",
+      "input": {
+        "id": "int_9f2c@eu 1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_counter_ref: call 41 at 'eu1'",
+      "kind": "id_counter_ref",
+      "input": {
+        "kind": "call",
+        "n": 41,
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": true,
+        "ref": "call_41@eu1"
+      }
+    },
+    {
+      "name": "id_counter_ref: meter 1 at 'local'",
+      "kind": "id_counter_ref",
+      "input": {
+        "kind": "meter",
+        "n": 1,
+        "cell": "local"
+      },
+      "expect": {
+        "ok": true,
+        "ref": "meter_1@local"
+      }
+    },
+    {
+      "name": "id_counter_ref: hop 999999999999999999 at 'two'",
+      "kind": "id_counter_ref",
+      "input": {
+        "kind": "hop",
+        "n": 999999999999999999,
+        "cell": "two"
+      },
+      "expect": {
+        "ok": true,
+        "ref": "hop_999999999999999999@two"
+      }
+    },
+    {
+      "name": "id_counter_ref: call 0 at 'eu1'",
+      "kind": "id_counter_ref",
+      "input": {
+        "kind": "call",
+        "n": 0,
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a counter reference carries the row's own number"
+      }
+    },
+    {
+      "name": "id_counter_ref: call -3 at 'eu1'",
+      "kind": "id_counter_ref",
+      "input": {
+        "kind": "call",
+        "n": -3,
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a counter reference carries the row's own number"
+      }
+    },
+    {
+      "name": "id_counter_ref: call 1000000000000000000 at 'eu1'",
+      "kind": "id_counter_ref",
+      "input": {
+        "kind": "call",
+        "n": 1000000000000000000,
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a counter reference carries the row's own number"
+      }
+    },
+    {
+      "name": "id_counter_ref: ask 41 at 'eu1'",
+      "kind": "id_counter_ref",
+      "input": {
+        "kind": "ask",
+        "n": 41,
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a counter reference names a journal: call \u00b7 meter \u00b7 hop"
+      }
+    },
+    {
+      "name": "id_counter_ref: call 41 at 'EU1'",
+      "kind": "id_counter_ref",
+      "input": {
+        "kind": "call",
+        "n": 41,
+        "cell": "EU1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_counter_ref:  41 at 'eu1'",
+      "kind": "id_counter_ref",
+      "input": {
+        "kind": "",
+        "n": 41,
+        "cell": "eu1"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a counter reference names a journal: call \u00b7 meter \u00b7 hop"
+      }
+    },
+    {
+      "name": "id_counter_of: 'call_41@eu1' read in 'local'",
+      "kind": "id_counter_of",
+      "input": {
+        "ref": "call_41@eu1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": true,
+        "kind": "call",
+        "n": 41,
+        "cell": "eu1"
+      }
+    },
+    {
+      "name": "id_counter_of: 'meter_7' read in 'local'",
+      "kind": "id_counter_of",
+      "input": {
+        "ref": "meter_7",
+        "here": "local"
+      },
+      "expect": {
+        "ok": true,
+        "kind": "meter",
+        "n": 7,
+        "cell": "local"
+      }
+    },
+    {
+      "name": "id_counter_of: 'hop_999999999999999999@two' read in 'eu1'",
+      "kind": "id_counter_of",
+      "input": {
+        "ref": "hop_999999999999999999@two",
+        "here": "eu1"
+      },
+      "expect": {
+        "ok": true,
+        "kind": "hop",
+        "n": 999999999999999999,
+        "cell": "two"
+      }
+    },
+    {
+      "name": "id_counter_of: 'call_041@eu1' read in 'local'",
+      "kind": "id_counter_of",
+      "input": {
+        "ref": "call_041@eu1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a counter reference names a journal: call \u00b7 meter \u00b7 hop"
+      }
+    },
+    {
+      "name": "id_counter_of: 'call_0@eu1' read in 'local'",
+      "kind": "id_counter_of",
+      "input": {
+        "ref": "call_0@eu1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a counter reference names a journal: call \u00b7 meter \u00b7 hop"
+      }
+    },
+    {
+      "name": "id_counter_of: 'call_@eu1' read in 'local'",
+      "kind": "id_counter_of",
+      "input": {
+        "ref": "call_@eu1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a counter reference names a journal: call \u00b7 meter \u00b7 hop"
+      }
+    },
+    {
+      "name": "id_counter_of: 'call_4a@eu1' read in 'local'",
+      "kind": "id_counter_of",
+      "input": {
+        "ref": "call_4a@eu1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a counter reference names a journal: call \u00b7 meter \u00b7 hop"
+      }
+    },
+    {
+      "name": "id_counter_of: 'ask_41@eu1' read in 'local'",
+      "kind": "id_counter_of",
+      "input": {
+        "ref": "ask_41@eu1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a counter reference names a journal: call \u00b7 meter \u00b7 hop"
+      }
+    },
+    {
+      "name": "id_counter_of: 'call41@eu1' read in 'local'",
+      "kind": "id_counter_of",
+      "input": {
+        "ref": "call41@eu1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a counter reference names a journal: call \u00b7 meter \u00b7 hop"
+      }
+    },
+    {
+      "name": "id_counter_of: 'call_41@EU1' read in 'local'",
+      "kind": "id_counter_of",
+      "input": {
+        "ref": "call_41@EU1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a cell is a short lowercase name: letters, digits, dashes"
+      }
+    },
+    {
+      "name": "id_counter_of: 'call_1234567890123456789@eu1' read in 'local'",
+      "kind": "id_counter_of",
+      "input": {
+        "ref": "call_1234567890123456789@eu1",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "a counter reference names a journal: call \u00b7 meter \u00b7 hop"
+      }
+    },
+    {
+      "name": "id_counter_of: '' read in 'local'",
+      "kind": "id_counter_of",
+      "input": {
+        "ref": "",
+        "here": "local"
+      },
+      "expect": {
+        "ok": false,
+        "error": "an id is a word"
+      }
+    },
+    {
+      "name": "id_here: the dial says None",
+      "kind": "id_here",
+      "input": {
+        "dial": null
+      },
+      "expect": {
+        "cell": "local"
+      }
+    },
+    {
+      "name": "id_here: the dial says ''",
+      "kind": "id_here",
+      "input": {
+        "dial": ""
+      },
+      "expect": {
+        "cell": "local"
+      }
+    },
+    {
+      "name": "id_here: the dial says 'eu1'",
+      "kind": "id_here",
+      "input": {
+        "dial": "eu1"
+      },
+      "expect": {
+        "cell": "eu1"
+      }
+    },
+    {
+      "name": "id_here: the dial says 'local'",
+      "kind": "id_here",
+      "input": {
+        "dial": "local"
+      },
+      "expect": {
+        "cell": "local"
+      }
+    },
+    {
+      "name": "id_here: the dial says 'EU1'",
+      "kind": "id_here",
+      "input": {
+        "dial": "EU1"
+      },
+      "expect": {
+        "cell": "local"
+      }
+    },
+    {
+      "name": "id_here: the dial says 'u:eu1'",
+      "kind": "id_here",
+      "input": {
+        "dial": "u:eu1"
+      },
+      "expect": {
+        "cell": "local"
+      }
+    },
+    {
+      "name": "id_here: the dial says 'two'",
+      "kind": "id_here",
+      "input": {
+        "dial": "two"
+      },
+      "expect": {
+        "cell": "two"
+      }
+    },
+    {
+      "name": "id_here: the dial says '-x'",
+      "kind": "id_here",
+      "input": {
+        "dial": "-x"
+      },
+      "expect": {
+        "cell": "local"
+      }
+    }
+  ]
+}

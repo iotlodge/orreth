@@ -44,8 +44,8 @@ from __future__ import annotations
 
 import json
 import re
-import secrets
 
+from . import ids
 from . import envelope as ev, outbox
 
 INTENTION_DECLARED = "orreth.intention.declared.v1"
@@ -215,9 +215,9 @@ def declare(conn, words: str, *, serves: str, kind: str, by: str,
         row = cur.fetchone()
         if row:
             raise ValueError(duplicate_words(row[0], words))
-    iid = "int_" + secrets.token_hex(6)
+    iid = ids.mint("int", 6)
     mid = markers.new_id()
-    sid = "ses_" + secrets.token_hex(6)
+    sid = ids.mint("ses", 6)
     marker = {"kind": "intention", "id": mid, "parent": None, "by": by}
     e = ev.make_envelope(
         kind="event", type=INTENTION_DECLARED, universe_id=ev.universe(), scope_path=ev.universe(),
@@ -452,7 +452,7 @@ def plan(conn, intention: dict, *, cause: dict | None, observed: str, dossier: d
                                 to=[intention["planner"]],
                                 parent_marker=(parent or (cause["id"] if cause else intention["marker"])),
                                 session=intention["session"])
-    tid = "turn_" + secrets.token_hex(5)
+    tid = ids.mint("turn", 5)
     with conn.transaction():
         c = conn.cursor()
         c.execute("INSERT INTO spine_intent_turns (turn_id, intention_id, cause, plan_ask, dossier, watch,"

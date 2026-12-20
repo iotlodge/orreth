@@ -10,7 +10,7 @@
 use crate::benches::{name_ok, step_ok, BENCH_CLOSED, BENCH_OPENED, STEPS};
 use crate::ground::Ground;
 use crate::py::python_str;
-use crate::world::{isoformat, refused, token_hex, RoadError, World};
+use crate::world::{isoformat, refused, RoadError, World};
 use serde_json::{json, Value};
 use std::time::SystemTime;
 use tokio_postgres::{GenericClient, Transaction};
@@ -84,7 +84,7 @@ pub async fn open_bench(g: &mut Ground, w: &World, person: &str, name: &str, wor
             return Ok(have);
         }
     }
-    let bid = format!("bench_{}", token_hex(6));
+    let bid = crate::world::mint_id("bench", 6);
     let tx = g.client_mut().transaction().await?;
     tx.execute("INSERT INTO spine_benches (bench_id, scope, person, name, words) VALUES ($1, $2, $3, $4, $5)", &[&bid, &w.scope, &person, &n, &words])
         .await?;

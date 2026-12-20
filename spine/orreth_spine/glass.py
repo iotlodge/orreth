@@ -42,7 +42,6 @@ from __future__ import annotations
 
 import json
 import os
-import secrets
 import sys
 import threading
 import time
@@ -50,6 +49,7 @@ from pathlib import Path
 
 import psycopg
 
+from . import ids
 from . import bridgefeed, digest, dispatch, envelope as ev, export, ground, harness, intent, markers, mitl, monitor, outbox
 from . import cells, crafts, levels, placement, presence, profile, projector, proof, scheduler, seat, services, sinks
 from . import body as _body, desk, levers as _levers, rails, stable as _stable, store   # panel sp2: the feed's topics
@@ -407,7 +407,7 @@ def open_session(conn, person: str, title: str | None = None,
     BOUNDARY: the archived session gets its digest (MEM-3)."""
     from .resident import ensure_schema
     ensure_schema(conn)
-    sid = "ses_" + secrets.token_hex(6)
+    sid = ids.mint("ses", 6)
     outbox.ensure_schema(conn)
     e = ev.make_envelope(kind="event", type=SESSION_OPENED, universe_id=ev.universe(), scope_path=ev.scope(),
                          payload=session_payload(sid, person, title, archive, "opt-out" if opt_out else "in"),

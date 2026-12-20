@@ -3870,7 +3870,7 @@ async function workshopLoad(name, kind){
 }
 function workshopWire(text, to){        // the open draft rides the ask BY ID so the agent reads YOUR draft on YOUR ask alone (AG-9)
   if (!workshopPull.classList.contains("open") || !WS.open || WS.open.source !== "draft" || !to.includes("workshop")) return text;
-  if (/\[draft draft_[0-9a-f]+\]/.test(text)) return text;
+  if (/\[draft draft_[0-9a-f]+(@[a-z0-9_-]+)?\]/.test(text)) return text;
   return `${text}\n[draft ${WS.open.draft.draft_id}]`;
 }
 
@@ -4739,7 +4739,7 @@ async function listSessions(){
 }
 async function loadSession(x){
   let id = x;
-  if (!/^ses_[0-9a-f]{12}$/.test(x)){          // an ordinal, or a prefix
+  if (!/^ses_[0-9a-f]{12}(@[a-z0-9][a-z0-9_-]{0,47})?$/.test(x)){          // an ordinal, or a prefix
     if (!LAST_LIST.length){
       const r = await fetch("/sessions?person=" + encodeURIComponent(PERSON))
         .then(y=>y.json()).catch(()=>null);
@@ -4866,7 +4866,7 @@ document.getElementById("ses-new").onclick = () => rollSession(true);
   const newest = r && r.sessions && r.sessions[0];                          // two browsers, one chat
   if (newest && newest.session_id){ await loadSession(newest.session_id); return; }
   let saved = null; try { saved = localStorage.getItem("orreth.session"); } catch (e) {}   // the browser's memory: a hint
-  if (saved && /^ses_[0-9a-f]{12}$/.test(saved)){
+  if (saved && /^ses_[0-9a-f]{12}(@[a-z0-9][a-z0-9_-]{0,47})?$/.test(saved)){
     const ok = await fetch("/session/" + saved).then(x => x.ok).catch(() => false);
     if (ok) { await loadSession(saved); return; }   // continue it, VISIBLY:
   }                                                 // the session renders whole

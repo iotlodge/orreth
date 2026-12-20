@@ -41,6 +41,7 @@ import os
 import re
 import secrets
 
+from . import ids
 from . import desk
 from . import envelope as ev
 from . import outbox
@@ -527,7 +528,7 @@ def beat(conn, publish=None, *, cadence: int | None = None, now_s: float | None 
         cur.execute("SELECT template_hash FROM spine_joins WHERE did = %s ORDER BY join_id DESC LIMIT 1", (did,))
         j = cur.fetchone()
         joined_as = j[0] if j else None
-        cid, nonce = "kc_" + secrets.token_hex(6), secrets.token_hex(16)
+        cid, nonce = ids.mint("kc", 6), secrets.token_hex(16)
         with conn.transaction():
             c2 = conn.cursor()
             c2.execute("INSERT INTO spine_keychecks (check_id, scope, did, name, nonce, joined_as) VALUES (%s, %s, %s, %s, %s, %s)",

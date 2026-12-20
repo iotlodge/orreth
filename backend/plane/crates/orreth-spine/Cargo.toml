@@ -18,6 +18,7 @@ sha1 = { workspace = true }
 hmac = { workspace = true }
 regex = { workspace = true }
 ed25519-dalek = { workspace = true }
+p256 = { workspace = true }
 
 # The rails (P7 sp2) ride behind ONE feature so `cargo test` stays hermetic by
 # default — no ground, no broker, no librdkafka build — and the rail tests run

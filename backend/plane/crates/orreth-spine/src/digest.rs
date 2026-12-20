@@ -14,7 +14,7 @@ use crate::hash::content_hash;
 use crate::memory::{digest_lines, digest_payload, Civil, DigestAsk, DIGEST_EVENT};
 use crate::outbox;
 use crate::schema::has_table;
-use crate::world::{isoformat, token_hex, RoadError};
+use crate::world::{isoformat, RoadError};
 use serde_json::{json, Value};
 use std::time::SystemTime;
 
@@ -128,7 +128,7 @@ pub async fn build(
             ));
         }
     }
-    let did = format!("dig_{}", token_hex(5));
+    let did = crate::world::mint_id("dig", 5);
     if let Some((id, _)) = &prev {
         tx.execute(
             "UPDATE spine_digests SET valid_to = now() WHERE digest_id = $1",

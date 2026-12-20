@@ -18,9 +18,9 @@ the window since its last run, and the runner's own earlier notes — never
 the bare sentence a twelfth time, as if a human re-asked it."""
 from __future__ import annotations
 
-import secrets
 from datetime import datetime, timezone
 
+from . import ids
 from . import envelope as ev
 
 KINDS = ("human", "role", "kernel")
@@ -120,7 +120,7 @@ def add(conn, runner: str, kind: str, text: str, every_s: int, by: str,
     from . import markers
     ensure_schema(conn)
     markers.ensure_schema(conn)
-    sid = "sch_" + secrets.token_hex(5)
+    sid = ids.mint("sch", 5)
     mid = markers.new_id()
     with conn.transaction():
         cur = conn.cursor()
@@ -228,7 +228,7 @@ def _tick(conn, bodies: dict | None) -> list[dict]:
                                notes_for(conn, sid))
             ref = dispatch.submit_ask(conn, framed, person=by, to=[runner],
                                       parent_marker=marker)[0]
-        oid = "occ_" + secrets.token_hex(5)
+        oid = ids.mint("occ", 5)
         with conn.transaction():
             c = conn.cursor()
             c.execute("INSERT INTO spine_occurrences (occurrence_id, schedule_id, ref)"

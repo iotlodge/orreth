@@ -92,6 +92,7 @@ pub mod doors;
 pub mod envelope;
 pub mod export;
 pub mod hash;
+pub mod ids; // 0.3.0 A0 (canon 0012 §3a): ONE ID LAW — every minted id says its cell, pure
 pub mod intent;
 pub mod kernel_self;
 pub mod levels; // Phase 8 sp1: THE PATH — the levels' pure laws
@@ -105,6 +106,7 @@ pub mod markers; // re-base sp1: the kind-name law, pure
 pub mod mcp;
 pub mod memory;
 pub mod mitl;
+pub mod passkey; // 0.3.0 A0 (canon 0012 §3a): THE PASSKEY LAW — a person's key on their own devices, pure
 pub mod placement;
 pub mod profile;
 pub mod proof;

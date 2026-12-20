@@ -66,9 +66,9 @@ from __future__ import annotations
 
 import json
 import re
-import secrets
 from pathlib import Path
 
+from . import ids
 from . import envelope as ev
 
 SPINE = Path(__file__).resolve().parents[1]
@@ -738,7 +738,7 @@ def save_draft(conn, person: str, kind: str, name: str, body: dict, *, words: st
         body.setdefault("name", n)
     from . import benches
     benches.ensure_schema(conn)                 # sp8
-    did = draft_id or ("draft_" + secrets.token_hex(6))
+    did = draft_id or (ids.mint("draft", 6))
     with conn.transaction():
         cur = conn.cursor()
         if draft_id:

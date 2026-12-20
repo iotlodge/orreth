@@ -21,10 +21,10 @@ from __future__ import annotations
 import json
 import os
 import re
-import secrets
 
 import pika
 
+from . import ids as idlaw          # `ids` is a local list in dispatch(): the id law wears another name here
 from . import envelope as ev
 from . import outbox, projector
 from .rails import COMMAND_EXCHANGE, RABBIT_URL, topic as _topic
@@ -96,7 +96,7 @@ def submit_ask(conn, text: str, *, person: str,
     ensure_schema(conn)
     outbox.ensure_schema(conn)
     markers.ensure_schema(conn)
-    fanout = ("fan_" + secrets.token_hex(6)) if to and len(to) > 1 else None
+    fanout = (idlaw.mint("fan", 6)) if to and len(to) > 1 else None
     state = "in"
     if session:                        # an ask is born in its session's state
         cur0 = conn.cursor()
@@ -106,7 +106,7 @@ def submit_ask(conn, text: str, *, person: str,
         state = row0[0] if row0 else "in"
     ids = []
     for target in (to or [None]):
-        ask_id = "ask_" + secrets.token_hex(8)
+        ask_id = idlaw.mint("ask", 8)
         # the ask's marker (0006): an include's ask is a THOUGHT under the
         # session's latest objective; anything else is an OBJECTIVE — a root,
         # or a child of the marker it was dispatched under (an occurrence

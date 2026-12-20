@@ -30,8 +30,8 @@ from __future__ import annotations
 
 import json
 import re
-import secrets
 
+from . import ids
 from . import doors, envelope as ev, outbox, presence
 from .rails import RABBIT_URL
 
@@ -137,7 +137,7 @@ def add_watch(conn, name: str, metric: str, op: str, threshold: float,
     if op not in OPS:
         raise ValueError(f"the op is one of {', '.join(OPS)}")
     ensure_schema(conn)
-    wid = "watch_" + secrets.token_hex(5)
+    wid = ids.mint("watch", 5)
     with conn.transaction():
         conn.cursor().execute(
             "INSERT INTO spine_watches (watch_id, name, metric, op, threshold,"

@@ -46,9 +46,9 @@ from __future__ import annotations
 
 import json
 import re
-import secrets
 from pathlib import Path
 
+from . import ids
 from . import envelope as ev, outbox
 
 FORMAT = "orreth-levers/1"
@@ -445,7 +445,7 @@ def kernel_row(conn, *, person: str, session: str | None, text: str, reply: str,
     from . import markers
     from .resident import JOURNEY, REPLY, ensure_schema as _asks
     _asks(conn); outbox.ensure_schema(conn); markers.ensure_schema(conn)
-    ask_id = "ask_" + secrets.token_hex(8)
+    ask_id = ids.mint("ask", 8)
     mid = markers.new_id()
     marker = {"kind": "action", "id": mid, "parent": parent_marker, "by": KERNEL}
     chain = [person, KERNEL] if person != KERNEL else [KERNEL]

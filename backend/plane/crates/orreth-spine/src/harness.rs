@@ -28,7 +28,7 @@ use crate::schema::has_table;
 use crate::sessions::services_listing;
 use crate::watch::is_offer;
 use crate::world::{head, RoadError};
-use crate::world::{isoformat, json_text, refused, token_hex, World};
+use crate::world::{isoformat, json_text, refused, World};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
@@ -554,7 +554,7 @@ pub async fn run_over_rail(
             )));
         }
     }
-    let run_id = format!("run_{}", token_hex(5));
+    let run_id = crate::world::mint_id("run", 5);
     let e = Mint {
         kind: "command".into(),
         r#type: HARNESS_CMD.into(),

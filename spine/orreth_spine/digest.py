@@ -13,8 +13,8 @@ version first; the verbatim opens on demand through the recall door."""
 from __future__ import annotations
 
 import json
-import secrets
 
+from . import ids
 from . import envelope as ev, outbox
 
 DIGEST_EVENT = "orreth.digest.landed.v1"
@@ -138,7 +138,7 @@ def build(conn, session_id: str, by: str = "the digest builder") -> dict | None:
         if prev and prev[1] == h:
             return {"digest_id": prev[0], "hash": h, "body": body, "sources": sources,
                     "new": False}
-        did = "dig_" + secrets.token_hex(5)
+        did = ids.mint("dig", 5)
         if prev:
             cur.execute("UPDATE spine_digests SET valid_to = now() WHERE digest_id = %s",
                         (prev[0],))

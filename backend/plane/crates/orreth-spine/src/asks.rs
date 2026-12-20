@@ -324,7 +324,7 @@ impl Submitted {
 /// — `dispatch.submit_ask`, law for law.
 pub async fn submit_ask(g: &mut Ground, w: &World, s: Submit) -> Result<Submitted, RoadError> {
     let fanout = match &s.to {
-        Some(to) if to.len() > 1 => Some(format!("fan_{}", token_hex(6))),
+        Some(to) if to.len() > 1 => Some(crate::world::mint_id("fan", 6)),
         _ => None,
     };
     let mut state = "in".to_string();
@@ -354,7 +354,7 @@ pub async fn submit_ask(g: &mut Ground, w: &World, s: Submit) -> Result<Submitte
     };
     let mut ids = Vec::new();
     for target in targets {
-        let ask_id = format!("ask_{}", token_hex(8));
+        let ask_id = crate::world::mint_id("ask", 8);
         let mut ask_kind = s.kind.clone().unwrap_or_else(|| "objective".into());
         let mut parent = s.parent_marker.clone();
         // Phase 8 sp5: a body summoned into the session is an include too
