@@ -56,7 +56,9 @@ process — mayflies in a universe designed for living things. Review caught it
    The kernel's crypto surface in `backend/plane/crates/orreth-spine` — `kernel_self`
    (the kernel's own seed and signature), `seat` (the capability token's mint and
    verification), `desk` (the join proof over the desk's own nonce), `envelope` and
-   `canonical` (the one true bytes) — and `contracts/v0` change only with JB's explicit,
+   `canonical` (the one true bytes), `passkey` (a person's key and their signed yes; with
+   its Python twin `spine/orreth_spine/passkey.py` — named by JB 2026-12-20) — and
+   `contracts/v0` and `contracts/v1` change only with JB's explicit,
    stated approval for that specific change. "It would be convenient" is not approval.
    The first plane's crates (`orreth-crypto` · `orreth-node` · `orreth-store` ·
    `orreth-resolver` · `orreth-rollup`) rest whole at the tag `main-v0.72-old-world`;

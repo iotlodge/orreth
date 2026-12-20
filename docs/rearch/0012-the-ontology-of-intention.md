@@ -218,8 +218,9 @@ reaches its intention in one lookup, not a walk.
 
 Attributes that govern (on intentions, observations and identities): **business
 criticality · data classification · owner · author · risk level · authorization
-level · category**. The closed word lists for criticality and classification are owed
-in `contracts/v0` (covenant rule 9 — JB's explicit approval, §18 Q5).
+level · category**. The closed word lists are in `contracts/v1/attributes.schema.json`,
+**LOCKED by JB 2026-12-20**: criticality `low · medium · high · critical`;
+classification `public · internal · confidential · restricted`.
 
 **The marker stays.** It remains the small "why" stamp every fact wears. Its kinds map
 onto the new tables, its `root` becomes NOT NULL, and its root must resolve to an

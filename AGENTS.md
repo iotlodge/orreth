@@ -12,7 +12,7 @@ safeguard model swap), or anything else:
    branch, commits tagged `[<MODEL> · QUARANTINED]`, never pushed to origin, with
    `agents/PROVENANCE.md` updated — it awaits Fable 5 + JB review.
 3. Never touch the kernel's crypto surface (`orreth-spine`'s `kernel_self` · `seat` ·
-   `desk` · `envelope` · `canonical`) or `contracts/v0` without JB's explicit approval
+   `desk` · `envelope` · `canonical` · `passkey`) or `contracts/v0` · `contracts/v1` without JB's explicit approval
    for that specific change (covenant rule 9).
 4. The dev rig is `scripts/dev.sh` (Docker-first). The kernel `orrethd` is THE door on
    :4600 (`kernel`), the Python reference on :4601 (`reference`), cells on :4602+.

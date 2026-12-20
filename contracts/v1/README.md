@@ -17,7 +17,7 @@ out, we can expand these dataclasses as needed"*).
 | `identity.schema.json` | `Identity` (a self, born of an approval) · `Device` (a person's passkey) · `DeviceKey` | devices: A0 · identities: A1 |
 | `approval.schema.json` | the `Statement` a device signs · the `Approval` record · its proof (`passkey` · `code` · `click` · `policy`) | A0 · policy: A2 |
 | `ontology.schema.json` | `Intention` · `Objective` · `Observation` · `Act` · `Evidence` · `Association` | A2–A3 |
-| `attributes.schema.json` | the attribute registry; the word lists for criticality and classification | **proposed** — see below |
+| `attributes.schema.json` | the attribute registry; the word lists for criticality and classification | locked; enforced from A2 on |
 
 ## Rules
 
@@ -31,8 +31,11 @@ out, we can expand these dataclasses as needed"*).
   cell re-checks a yes). `spine/tests/test_contracts_v1.py` holds the two together: the
   fixtures' good values fit these schemas and their refused values do not.
 
-## Open — JB's word owed
+## The word lists — locked by JB, 2026-12-20
 
-The closed word lists in `attributes.schema.json` are Fable's proposal and no kernel code
-enforces them yet: **criticality** `low · medium · high · critical` and **classification**
-`public · internal · confidential · restricted` (canon 0012 §4.3).
+**Criticality** `low · medium · high · critical` and **classification**
+`public · internal · confidential · restricted` (canon 0012 §4.3). No kernel code enforces
+them until the spoonful that reads them (A2 on).
+
+`contracts/v1` and the passkey law are core under covenant rule 9: they change only with
+JB's explicit approval for that specific change.
