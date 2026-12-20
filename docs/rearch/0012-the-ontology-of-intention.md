@@ -1,0 +1,789 @@
+# 0012 — The Ontology of Intention: one origin for everything the kernel does
+
+<!-- PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — written 2026-12-20 on JB's brief "Orreth v0.3.0 (Kernel Ontology)" after five read-only maps of the canon, the code, the glass and the old world; the four locks marked JB's are his answers through the question door that day; everything else is Fable's design for his read -->
+
+**Status: DESIGN LOCKED by JB 2026-12-20 — every question of §18 is answered.
+Nothing here is built. JB's locks: the four of §3, the five of §3a and the four
+marked in §18; the rest is Fable's design and is his to overturn. Builds HELD until JB's word
+per spoonful.** This is the planning document for 0.3.0 (Part 1). The book pages,
+guides, tours and the Orreth skill for Part 2 are written FROM it (§19).
+
+---
+
+## 1. Why this document exists
+
+JB's north star, in his words: *"spawn a kernel that can answer Intentions and deliver
+intentions unknown to kernel and reuse/evolve said intention … running a large scale
+enterprise from a single pane of glass from birth to termination of Intention and the
+solutions created from intention."*
+
+We are building two things at once, and they must work the same way:
+
+- **An Intention Engine** — pipelines, rails, organs and loops that take a person's
+  intention from its birth to its close and learn from it.
+- **A Kernel** — governance carried through Floors and Rooms, the agents assigned in
+  them, and the firmware agents that come with each.
+
+The brief's law is short: **human intention is the origin of everything.** 0.2.1 says
+this in words and does not hold it in the ground. This document makes it a law the
+ground enforces, gives the things it governs real shapes, and names every place the
+loop is still open.
+
+---
+
+## 2. The honest ground (what stands on 2026-12-20, read from the code)
+
+Paths: `R/` = `backend/plane/crates/orreth-spine/src/`, `P/` = `spine/orreth_spine/`.
+
+| The brief asks for | What stands today | Evidence |
+|---|---|---|
+| Human intention is origin | Not enforced. A marker's parent is nullable and unchecked; `by_did` is free text; the kernel roots its own intentions as "the kernel"; root markers of kind observation and objective exist with no person above them. | `R/markers_live.rs:94-96` · `R/bridge.rs:789-790, 2120` · `R/profile_live.rs:89-93` |
+| An approved intention | Declaring an intention commits at once from any seat that may write. Only stop and restart are held. | `R/intent_live.rs:166-189` · `R/proof.rs:110-126` |
+| Intention · Objective · Observation as schemas | Only intentions have a table. Objectives and observations are marker kinds with no fields of their own. No table has a foreign key. | `R/schema.rs:92-139` · `R/markers_live.rs:31-73` |
+| Reuse linked to a new intention | Nowhere to record it: one parent, one root, no association table, intentions cannot nest. | `R/schema.rs:92-104, 131` |
+| Origin of life at a DID's mint | No identity table. No attributes, owner or lifecycle state. A person's DID is a name with no key. No eviction or probation. | `P/identity.py:21-45` · `R/seat.rs:449-456` · `P/resident.py:446-459` |
+| A query language | None. Fixed doors with equality filters; none filters by time range, DID or reference. | `R/bridge.rs:1776-1845` |
+| Firmware on active duty, each under its policy | Thirteen bodies share one policy of 13 sentences and one single-step graph. One body (the librarian) has a schedule. Keeper probes, key-checks and grading are kernel code run under an agent's name. | `spine/crew.v0.json` · `spine/policy/covenant-policy.v1.json` · `R/bridge.rs:441-457` |
+| Architect · IntentOps · Knowledge · Debater | No bodies. | `spine/templates/` (11 files) |
+| Skills bring in tools | A skill is text added to a prompt. Tools come only from the template. "Firmware-only" is a habit, not a rule. | `P/resident.py:986-994` · `P/tools.py:658-694` |
+| Pause or quiesce any agent | Not found. Rest and decommission refuse all thirteen crew seats. | `R/experiments.rs:301-304` |
+| RAG · object store · human data apart | None in this kernel. Recall is word-match only. | `P/store.py:13-14` · `spine/compose.yaml` |
+| Escalation 1–N | L1, L2, and two forms of L3. No quorum. | `R/proof.rs:22-25, 230` |
+| Thousands of intentions at once | One Kafka partition per topic; a body serves one command at a time. | `R/events.rs:30` · `P/resident.py:1522-1558` |
+| Windows · inbox · upload | A window function with one caller. Notices are not stored and carry no criticality. No upload door. | `spine/glass/index.html:4876-4956, 1493` |
+| A single Rust binary | One image, two runtimes: the Rust kernel serves every door and spawns each body as a Python process. | `R/bodies.rs:3-16` · `Dockerfile:37-49` |
+| A signed reply | README and ARCHITECTURE say a reply is a "signed fact". No signature was found on a same-cell reply in either kernel. | `README.md:88` · `docs/ARCHITECTURE.md:80` · `P/envelope.py:70-100` |
+
+**What holds and is built on, not replaced:** the scope path (universe · floor · room)
+with its cascade and roll-up; the proof ladder and the hold; the rails (outbox →
+Kafka → RabbitMQ); the marker tree and its root index; the wear table (blast radius);
+the Experiment with four signed reviewers; the five measurements.
+
+**What the old world already solved** (branch `old-world/main`, never run again
+here): the knowledge loop with quarantine (0014), fused word-and-meaning recall on
+pgvector (0022), seven retrieval projections over one signed log (0038), the byte
+law, the import basket and the Knowledge Wiki (0069), a scored and gated router
+(0066). **That design did not fail. Its engine did:** no broker, one worker loop
+walking every floor and sleeping two seconds (`docs/rearch/baselines/m0-old-world.md`).
+The new rails are the cure, so the design is carried, not redone.
+
+---
+
+## 3. The locks
+
+### JB's four answers (2026-12-20, through the question door)
+
+1. **Observation is planned, then fulfilled.** An Objective declares the Observations
+   that must be seen true. Acts are the operations that produce the evidence. An
+   Observation closes when its evidence lands. This AMENDS 0007's "Observations are
+   born of acts, not of intentions": the evidence is still born of acts; the
+   Observation itself is born of the plan.
+2. **The owner approves at first light.** A kernel's firmware and organ policies are
+   approved once, by hash, by the world's owner when a kernel is born or upgraded.
+   Every kernel intention roots to that approval. The law has no exception.
+3. **Firmware graphs are ported to Rust.** Firmware agents run inside the Rust kernel.
+   LangGraph stays for residents and engineered agents. (Cost and shape: §9.)
+4. **The decision point is Fable's to place; Jev-like typed decisions are the model.**
+   (§11.)
+
+### Fable's design decisions (JB may overturn any)
+
+- The tree is **Intention → Objective → Observation → Act**, with evidence on the Act.
+- Origin is checked **at the ground, on write**. A fact with no origin is refused,
+  and the refusal is itself a recorded detection.
+- Things get **tables of their own**; the marker stays as the thin stamp on a fact.
+- Reuse is recorded in **one association table**, never by copying.
+- The query language is **read-only, compiled, and scoped by what the asker may see**.
+- Authorization stays **in code**. No model decides who may do what.
+
+---
+
+## 3a. The global lens (JB's word, 2026-12-20, second session)
+
+JB: *"We need to think of mobility, a global rust kernel where a human can sit at the
+Console or Orreth Lifeforce from anywhere on globe … ALL other decisions, rules, and
+hard mandates are OPEN for edit to meet objectives of v0.3.0 … you're allowed to
+delete and start fresh any previous Agents … as long as we have the Intention through
+act data structures and associations figured out, we can expand these dataclasses as
+needed … Correct what needs correcting."*
+
+What that word changes. **LOCKED by JB the same day: "yes to all four, voice and video
+are presence."** The four decisions below and the voice-and-video row are his locks.
+The rest of this section is Fable's design under them.
+
+**The four decisions, re-read for a person anywhere on the globe**
+
+| # | Decision | Recommendation | Why the globe changes it |
+|---|---|---|---|
+| 1 | A person's key | **A passkey on the person's own devices. The kernel never holds a person's key.** A person's DID is a lasting identity with a list of registered devices; adding or removing a device is itself an approval. Every approval is the device's signature over the hash of the thing approved. The six-digit code stays only as a fallback. | A key held by a kernel belongs to one cell and one place. A passkey travels with the person, works at any Console, and gives a signature any cell can check without trusting the cell that took it. |
+| 2 | The contracts | **A new `contracts/v1` for the ontology; `v0` is frozen as the 0.2 line.** v1 fixes only the spine — ids, parents, origin, signatures, associations — and carries attributes as a registered, growable list. | Cells around the world will not all upgrade on the same day. A cell must be able to say which contract it speaks. And JB's point holds: fix the structure now, grow the attributes later. |
+| 3 | The "signed fact" claim | **Corrected 2026-12-20** to "recorded fact" (`README.md:88`, `docs/ARCHITECTURE.md:80, 284`). In 0.3 the claim becomes true and stronger: every Act and every piece of Evidence is signed by the identity that did it; every Approval by the person. | A fact that must be believed in another cell cannot rest on the road it travelled. It must carry its own proof. |
+| 4 | The order | **A0 first** (contracts v1, global ids, the person's passkey), **then A1–A5, then "the person is reachable anywhere"** (F2 widened), then firmware. See §17. | Once an intention needs a person's yes, a person who cannot be reached stalls the kernel. Reaching them comes before more agents. |
+
+**What the globe adds that the first draft missed**
+
+| Gap | Design |
+|---|---|
+| Ids that mean the same thing in every cell | Every id in §4.3 is prefixed by its cell (`u:eu1/int_41`) and every origin is a signed approval, so a book of work can span cells and still be walked. |
+| One person, many cells | A person has a home cell that holds their identity record. Other cells learn the person's device public keys over the seam, signed by the home cell, and check approvals themselves. |
+| One pane of glass over many cells | The query language gains `across cells`: the asked cell fans the query out over the seam, each cell cuts its answer to what the asker may see there, and the answer says which cells did not reply. (Roll-up across cells is not built today.) |
+| **Residency** | A governing attribute beside criticality and classification: where data may rest and where an act may run. The high-water rule applies to it. Minting (§12) refuses a store outside the allowed region. |
+| Reaching the person | A hold or a notice above the person's chosen level is pushed to their phone, and the yes is a passkey tap there. The inbox (§14) is the store behind it. |
+| The approver is asleep | **Delegation**: a person may hand their approval authority to a named deputy for a stated time. It is an association, approved and recorded, and it expires. Level 4 ("manager") and level 5 need it to work across time zones. |
+| A lost or stolen device | Removing a device is an approval at level 4 — another person — never the kernel alone. The removal travels to every cell over the seam. |
+| A cell cut off from the rest | It keeps serving what it can decide alone. What needs a person it cannot reach waits and says so. Nothing is approved by default. |
+| Voice and video (Part 2) | **JB's lock: presence, not proof.** Voice and face can now be copied well enough that neither can be the proof of a yes. In Part 2 they are how the person and the kernel talk, and a standing signal that someone is present; the yes for level 3 and above is still the passkey tap. Presence and approval stay two ladders (Q13). |
+
+**Starting the agents fresh.** With JB's leave, Phase B does not move thirteen Python
+bodies into Rust one by one. The firmware is written new in Rust, each under its own
+policy (§9.3), and a Python firmware body is retired when its successor passes the
+same fixtures. `echo` is a test toy and goes. The three thin chat helpers (crew,
+monitor, workshop) become what §8 calls keepers or go. The librarian's spirit — the
+only body with a schedule and a golden set — is the pattern the rest are built on.
+Residents and engineered agents stay Python LangGraph.
+
+**Rules this word opens** (each change is named here so it is chosen, not drifted
+into): covenant rule 9 (`seat` gains the passkey; `contracts/v1` is born) · rule 12
+(0.3 is kernel work ahead of its proof; the proof is named in §17) · the spirit
+review law (agents may be retired without a per-body read; the spirit carried is
+named above) · 0007's lock on Observation (lock 1).
+
+---
+
+## 4. The ontology
+
+### 4.1 Two origins
+
+| Origin | What makes it | What it gives |
+|---|---|---|
+| **Origin of life** | A DID is minted and tied to a person, an agent, a tool or a service, on a person's approval. | One lookup point for everything that identity ever did, across all of time. |
+| **Origin of action** | A person approves an intention — by their own click, or by a standing policy a person approved earlier. | One root for everything done to fulfil it. |
+
+**The law (kernel law 1, restated):** every Intention, Objective, Observation and Act
+resolves, by a chain the ground can walk, to exactly one **approval by a person**, and
+is performed by an identity whose **birth** was approved by a person. A fact that
+cannot show both is refused.
+
+### 4.2 The things
+
+| Thing | Plain meaning | Born of |
+|---|---|---|
+| **Identity** | A self with a key: person · agent · firmware · tool · service · mind. Lives forever; never deleted. | An approval (origin of life) |
+| **Approval** | A person's recorded yes: what, by whom, at which level, with which proof. | A person, or a policy a person approved |
+| **Intention** | A purpose someone wants achieved or kept true. May hold intentions. | An approval (origin of action) |
+| **Objective** | A bounded outcome that serves an intention. May hold objectives. | The plan for an intention |
+| **Observation** | A statement that must be seen true for an objective to be met, with how it will be checked. May hold observations. | The plan for an objective |
+| **Act** | One operation by one identity: a tool call, a model call, a lever, a hop. | The work on an observation |
+| **Evidence** | What an act showed. Content-hashed. | An act |
+| **Craft** | A versioned policy, prompt, skill or graph from the factory. | A mint, from books of work |
+| **Association** | A recorded link between two things that are not parent and child. | A reuse, a dependency, a mint |
+| **Book of Work** | Everything under one intention's root, read in order. | Not stored — it is a query |
+
+```mermaid
+erDiagram
+    APPROVAL ||--o{ IDENTITY : "births"
+    APPROVAL ||--o{ INTENTION : "originates"
+    IDENTITY ||--o{ APPROVAL : "a person gives"
+    INTENTION ||--o{ INTENTION : "holds"
+    INTENTION ||--o{ OBJECTIVE : "is served by"
+    OBJECTIVE ||--o{ OBJECTIVE : "holds"
+    OBJECTIVE ||--o{ OBSERVATION : "is met by"
+    OBSERVATION ||--o{ OBSERVATION : "holds"
+    OBSERVATION ||--o{ ACT : "is fulfilled by"
+    IDENTITY ||--o{ ACT : "performs"
+    ACT ||--o{ EVIDENCE : "shows"
+    CRAFT ||--o{ INTENTION : "templates"
+    CRAFT ||--o{ OBSERVATION : "says how"
+    ASSOCIATION }o--|| OBSERVATION : "reuses"
+    ASSOCIATION }o--|| INTENTION : "under"
+```
+
+### 4.3 The shapes on the ground (schema 13 — a proposal)
+
+Every row of every table below carries `scope`, `root` (the root intention) and
+`origin` (the approval). They are copied down on write so that any event anywhere
+reaches its intention in one lookup, not a walk.
+
+| Table | Key fields | Notes |
+|---|---|---|
+| `spine_identities` | `did · kind · name · owner · born_at · born_approval · state` | One row per self. `state`: born → active → probation → rested → retired. Never deleted. |
+| `spine_identity_attrs` | `did · key · value · set_by · approval · valid_from · valid_to` | The mutable attributes, kept as history: criticality, classification, authorization level, categories, lendable-to-others (the A2A switch). |
+| `spine_approvals` | `approval_id · what_kind · what_ref · what_hash · by_person · level · proof · via_policy · at · expires` | The origin of action and of life. `via_policy` names the standing policy when no click was needed. |
+| `spine_intentions` (extended) | `+ parent · origin · class (human/kernel) · owner · author · criticality · classification · category · risk · budget · state · template_pin` | `origin` NOT NULL. |
+| `spine_objectives` (new) | `objective_id · intention_id · parent · words · accept · state · planner · attrs` | `accept` = what "met" means. |
+| `spine_observations` (new) | `observation_id · objective_id · parent · statement · how_pin · cadence · state · by_did · attrs` | `how_pin` = the skill or graph that checks it. |
+| acts (existing journals) | `spine_tool_calls · spine_meter · spine_hops` gain `observation_id · root · origin` | No new act table: the journals ARE the acts. |
+| `spine_evidence` (new) | `evidence_id · act_ref · observation_id · hash · verdict · at` | Content by pointer when large (§12). |
+| `spine_associations` (new) | `assoc_id · from_kind · from_id · to_kind · to_id · relation · by_did · approval · at` | `relation`: reuses · depends-on · derived-from · minted-from · supersedes. |
+
+Attributes that govern (on intentions, observations and identities): **business
+criticality · data classification · owner · author · risk level · authorization
+level · category**. The closed word lists for criticality and classification are owed
+in `contracts/v0` (covenant rule 9 — JB's explicit approval, §18 Q5).
+
+**The marker stays.** It remains the small "why" stamp every fact wears. Its kinds map
+onto the new tables, its `root` becomes NOT NULL, and its root must resolve to an
+approval.
+
+### 4.4 Lifecycles — birth to termination
+
+```mermaid
+stateDiagram-v2
+    [*] --> Proposed: a person or an agent asks
+    Proposed --> Approved: a person's yes at the level its criticality needs
+    Proposed --> Refused: no yes, or no human origin
+    Approved --> Planned: objectives and observations written
+    Planned --> Running
+    Running --> Held: an act needs a person
+    Held --> Running: the yes
+    Running --> Met: every objective met
+    Running --> Stopped: a person's stop (rule 11)
+    Met --> Standing: it is a kept-true intention
+    Standing --> Running: next cadence or a red watch
+    Met --> Closed: a one-time intention
+    Stopped --> Closed
+    Closed --> [*]: the book stays forever
+```
+
+An **Observation** runs: planned → running → fulfilled · failed · waived (by a person,
+recorded) · **reused** (fulfilled by an association, §4.6).
+
+An **Identity** runs: born → active → **probation** (a measurement fell below its
+floor: it may read, it may not act without a hold) → **rested** → **retired**. Its
+memory and its book outlive every state. Eviction is `retired`; the key is revoked,
+the record is not.
+
+### 4.5 Kernel intentions and first light
+
+```mermaid
+flowchart TD
+    B[A kernel is born or upgraded] --> M[The kernel reads its built-in policy manifest:<br/>every firmware and organ policy, each with its hash]
+    M --> S[It shows the owner the list and what changed since the last one]
+    S --> Y{The owner's yes<br/>at level 3}
+    Y -- no --> D[The kernel serves people's asks only.<br/>No kernel intention runs.]
+    Y -- yes --> A[One approval is recorded over the manifest's hash]
+    A --> K[Each policy becomes a kernel intention rooted to that approval]
+    K --> R[Read-only in prod. A change is a release, and a new first light.]
+```
+
+A kernel intention is an intention like any other, with `class = kernel`. In prod its
+words cannot be edited; in a dev universe they can, under the Experiment.
+
+### 4.6 Reuse
+
+A second ask for the same thing must not silently do the work again, and must not
+silently skip it either.
+
+```mermaid
+flowchart TD
+    N[A new observation is planned] --> F[Recall: has an observation with this meaning<br/>been fulfilled before?]
+    F -- none --> W[Do the work]
+    F -- found --> C{Three checks, in code}
+    C --> C1[Its root resolves to a human origin]
+    C --> C2[The asker may see its classification]
+    C --> C3[It is still fresh for this observation's cadence]
+    C1 & C2 & C3 -- all pass --> P{Policy for this criticality}
+    P -- reuse allowed --> A[Record an association 'reuses'.<br/>Mark the observation reused.]
+    P -- ask first --> H[Ask the person: use the earlier result or run again?]
+    C1 & C2 & C3 -- any fails --> W
+    A --> X[The reused evidence keeps its own classification.<br/>The new intention takes the higher of the two.]
+```
+
+An agent asking for work whose chain shows no human origin is not a reuse case. It is
+a **detection** (§5).
+
+---
+
+## 5. Enforcement and what it detects
+
+The check lives in ONE place: the ground's write path for the tables in §4.3, the
+same in both kernels, held by one shared fixture.
+
+| The ground refuses | The detection it records | Who is told |
+|---|---|---|
+| An intention with no approval | `origin-missing` | security · the owner |
+| An objective, observation or act whose parent does not exist or does not resolve | `chain-broken` | security |
+| An act by an identity with no birth approval, or in `rested`/`retired` | `unborn-actor` | security · identity |
+| An act above the actor's authorization level or outside its classification | `over-reach` | security · the owner |
+| A reuse that fails a check in §4.6 | `reuse-refused` | the asking agent's owner |
+
+Refusals keep one face to the caller (covenant rule 4). The detection goes to the
+security firmware's book, which most identities cannot read.
+
+**Existing worlds.** Facts written before schema 13 have no approval. At the upgrade
+the owner gives one **legacy approval** that the old facts hang from, clearly named,
+so nothing is thrown away and nothing old pretends to be approved work (§18 Q12).
+
+**Root cause in time.** Because every row carries `root` and `origin`, an event
+anywhere — firmware or resident — reaches its intention and its siblings in one
+indexed read. Ordering those by time is the correlation the brief asks for.
+
+---
+
+## 6. Authorization
+
+Two questions, each asked twice — once for the person, once for the agent:
+
+| | What may it **see**? | What may it **do**? |
+|---|---|---|
+| Decided by | Classification and category on the thing, against the identity's authorization level and categories | The skills the identity holds, each of which names the tools it brings |
+| Shapes | Which inventories, books and results it can read or recall | Which observations it can be given |
+
+Changes this needs:
+
+- **A skill brings its tools.** A skill craft gains a `tools` list and a category. An
+  identity holds skills; its tools are the union. (Today a skill is only words.)
+- **Firmware-only becomes a rule.** A tool or skill marked `firmware` is refused to
+  any identity whose kind is not firmware.
+- **The high-water rule.** A result takes the highest classification of what went in.
+- **Security is its own category.** Security events, observations and intentions are
+  readable only by identities holding it.
+
+### The escalation ladder
+
+| Level | The brief's meaning | Today | Owed |
+|---|---|---|---|
+| 1 | The person's ask is the yes | L1 | — |
+| 2 | The agent asks "are you sure?" | L2 | — |
+| 3 | A second factor back to the person | L3-code | — |
+| 4 | Two people: the asker and their manager | L3-master (a second named person) | "manager" needs a relation between people |
+| 5 | N people, named by the intention | not built | quorum · expiry · cooling-off (missing per 0009) |
+
+The level an act needs is read from criticality, never chosen by the agent.
+
+---
+
+## 7. The query language
+
+One language for people, firmware and agents. Read-only. Every query is compiled to
+indexed SQL over §4.3; free SQL is never accepted. Results are cut to what the asker
+may see, and a query that may see nothing answers the same as one that finds nothing.
+
+Shape: **start at an origin, walk, filter, pick a time.**
+
+```
+from <origin>  walk <direction>  [where <field op value> …]  [since|until|at <time>]  [show <fields>]
+```
+
+| The question | The query |
+|---|---|
+| Everything this agent has ever done | `from did:orreth:agent:9f2c walk acts` |
+| Has this agent ever worked on this intention? | `from did:orreth:agent:9f2c walk intentions where root = int_41` |
+| The whole book of work | `from intention int_41 walk down` |
+| What failed for Security this week | `from intentions where category = security walk observations where state = failed since 7d` |
+| What does this event belong to, and what else moved near it? | `from act tc_8812 walk up` · then `from intention int_41 walk acts since 10m before tc_8812` |
+| Who uses this skill (blast radius)? | `from craft:triage.skill walk used-by` |
+| What was true then? | `from intention int_41 walk observations at 2026-12-01` |
+| Work with no human origin | `from detections where kind = origin-missing since 30d` |
+
+Doors: `POST /query` for the glass and for agents (as a tool every hull offers). The
+Analyzer is rebuilt on it. Target, to be measured, not claimed: a walk up from any
+act in under 100 ms at ten thousand intentions.
+
+---
+
+## 8. The organs
+
+Each organ is a part of the kernel with a firmware agent that keeps it, serves the
+kernel's requests of it, and runs under a policy of its own.
+
+| Organ | Holds | Keeper | State today |
+|---|---|---|---|
+| **Context Factory** | Versioned graphs, prompts, skills, policies; "used by" for each | factory keeper (the Studio's agent, made firmware) | The shelf and wear table exist; nothing mints a policy; no keeper on duty |
+| **Gateway (Mind Farm)** | Models, their keys, budgets, health | stablekeeper | Built; probes are kernel code; no failover inside a call |
+| **Memory and Knowledge** | The record; documents; meaning; the wiki | librarian (memory) · knowledge keeper (bytes) | Word-match memory only; no documents (§12) |
+| **Shelf (Tool Farm)** | Human-added MCP tools; kernel tools; resident tools | toolkeeper | Built; MCP real; firmware-only is a habit |
+| **Monitoring** | Metrics, watches, the five measurements | monitor | Kernel judges watches; the agent only answers chat |
+| **Decision** (new, §11) | Question sets, thresholds, standings | the kernel itself, no mind | Not built |
+
+"Organ" is kept as the word. It is JB's, it is already in the glass, and the taxonomy
+(kernel · firmware · capabilities) reads cleanly with it.
+
+---
+
+## 9. Firmware on active duty
+
+### 9.1 What changes
+
+- **Each firmware agent has its own policy**, and the policy is no longer loose
+  sentences. It is a structured craft: one intention, its objectives with a cadence,
+  the observations each needs, the skills that check them, the escalation level per
+  act, a budget, and a stop.
+- **The duty is the agent's.** Probes, key-checks and grading stay fast, fixed kernel
+  code — but they run as observations under the agent's policy, are recorded in its
+  book, and the agent's mind is asked only when a result needs judgment. Thinking on
+  every tick would burn money for nothing.
+- **Every agent can be quiesced, paused and stopped**, crew seats included.
+  Quiesce = finish the act in hand, take no new one. Pause = hold where it stands,
+  resumable. Stop = rest, at the level its criticality needs.
+- **Every agent can be spoken with from its origin**: its history, its current work,
+  what it does — answered from its own book through the query language.
+
+### 9.2 Firmware in Rust (JB's lock 3)
+
+The port is smaller than it sounds, for one reason found in the code: an agent's own
+graph is ALREADY a declaration (`orreth-graph/1`) read step by step. Only the hull
+around it is LangGraph (`P/resident.py:501-1104`).
+
+| Piece | Work |
+|---|---|
+| Graph runner | A Rust reader of the same declaration. Step kinds: think · tool · decide · ask · wait. Loops allowed with a round limit. |
+| The hull's laws | hear → recall → route → work, the metered gateway call, the tool door with its holds, hop records — in Rust, held to the Python hull by shared fixtures (the repo's parity habit). |
+| Resume | Checkpoints as ground rows, in place of LangGraph's saver. |
+| Firmware craft | Compiled into the binary; its hashes are the first-light manifest (§4.5). |
+| Residents and engineered agents | Unchanged: Python LangGraph bodies the kernel supervises. |
+
+Honest cost: this is a phase of its own (four spoonfuls, §17), and after it firmware
+is no longer LangGraph — which the brief's own text assumed it was (§18 Q11). The
+gain: the kernel and its firmware are one Rust program, and "single binary" becomes
+true for everything that ships as the kernel.
+
+### 9.3 The roster and each policy's skeleton
+
+Full policy texts are written in Phase B (spoonful B2), one craft each. The skeletons:
+
+| Agent | Its intention | Standing objectives → observations (cadence) | Brings |
+|---|---|---|---|
+| **identity** | Every self is known, keyed and current | key proof for every live body (5 min) · attributes reviewed (daily) · cloud identities match the ground (hourly) · probation and retire proposals | key-check · identity read · cloud IdP read |
+| **security** | Nothing runs outside its origin or its reach | detections triaged (on event) · refusals read (15 min) · over-reach trend (hourly) · offensive checks of the kernel's own doors (daily, dev floors) | detection read · query · rest proposal |
+| **architect** | The running estate matches its declared design | deployed vs declared (hourly) · its own reference documents current (daily) · cost to metal itemised (daily) | cloud read · IaC read · query |
+| **intentops** | Intentions move and nothing is stuck | stuck or orphaned work found (5 min) · queue depth and lag (1 min, code) · failed deploy steps (on event) · state drift | rails read · levers · query |
+| **knowledge keeper** | Bytes are stored, traced and minted lawfully | intake queue drained (on event) · pointers verified against bytes (daily) · purge cascades complete | byte store · extract · mint proposal |
+| **librarian** | What was learned can be found | memory consolidated (hourly) · "done before" index fresh · wiki pages grounded | recall · acquire · seal |
+| **factory keeper** | Craft is versioned, used and improving | unworn craft pruned (daily) · blast radius on every proposed cut · mints from closed books (on close) | draft · bench · wear read |
+| **stablekeeper** | A mind is always available within budget | ping · drift · end-of-life · failover order (5 min) | minds |
+| **toolkeeper** | Every tool is healthy and held by the right hands | health (5 min) · grants match skills (hourly) | services |
+| **monitor** | The measurements are true and seen | watches judged (code) · a red explained in plain words (on event) | add-watch · query |
+| **planner** | Every intention has a workable plan | plan on approval · re-plan on a failed observation | query · levers catalogue |
+| **critic** | Every book of work leaves the kernel better | review on close · propose a draft to the owner | propose |
+| **debater** (new) | A grave plan is argued before it is approved | the opposing case for any level 4–5 intention | query |
+| **grader** | Replies are judged by someone other than their author | live replies graded (1 min) | — |
+| **mitl** | The person is never surprised by an impact | impact stated before any held act | acquire · query |
+
+Each line above is a kernel intention rooted at first light. Each has a stop.
+
+---
+
+## 10. Rails, scale and isolation
+
+```mermaid
+flowchart LR
+    subgraph Ground[The ground - Postgres]
+        O[outbox]
+    end
+    O --> RL[relay]
+    RL --> K[(Kafka<br/>key = root intention<br/>N partitions)]
+    K --> D[dispatcher<br/>one per partition]
+    D --> DR{decision rail<br/>section 11}
+    DR --> Q[(RabbitMQ<br/>a queue per body pool)]
+    Q --> P1[life 1]
+    Q --> P2[life 2]
+    Q --> P3[life n]
+    P1 & P2 & P3 --> O
+    K --> IN[intake · extract · embed<br/>consumers, section 12]
+    K --> F[the feed to the glass]
+```
+
+| Change | Why |
+|---|---|
+| The Kafka key becomes the **root intention**; topics get many partitions | One intention's facts stay in order; many intentions run side by side. Today: one partition. |
+| **Body pools** — many lives of one self share a queue | A body serves one command at a time today. A life is not a new self (0010 §4), so the identity law holds. |
+| **A budget on every intention** — tokens, money, lives at once | "Intention creates energy" made measurable, and JB's wallet protected. Over budget = held for a person, not failed. |
+| **Admission by criticality** | When the kernel is full, low-criticality work waits and says so. |
+| **Rails added as needed** — intake, decision, evolution, notices | Each a named consumer group, so each is watched and scored alone. |
+
+"Thousands at once" is a target with a measured baseline owed (Phase E opens with the
+test), never a claim before the number exists.
+
+---
+
+## 11. The decision rail
+
+**The problem.** Planning an intention deserves reasoning. But when an observation
+fires and something is detected, the questions are small and the answers are known in
+advance: *what is this · how bad · who acts · does a person need to see it.* Asking a
+writing model each time is slow, costly and gives no honest confidence.
+
+**The model.** JB's reference is TypeSafe's Jev: ask predefined questions, get typed
+answers with probabilities — a **Choice** among known options, a **Score** on an
+ordered scale, a **yes/no** — many at once, with no text to parse. The industry has
+the same shape under other names: a small trained classifier with calibrated
+probabilities and an explicit "none of these" (Switchcraft); calibrated uncertainty
+from a model's token margins (UCCI); gates with a proven error bound that abstain when
+unsure (conformal routing).
+
+**Where it sits.** In the kernel, between "a fact arrived" and "someone is asked".
+
+```mermaid
+flowchart TD
+    E[A detection or event, with its root and origin] --> T0[Tier 0 — rules in code:<br/>who is ALLOWED to act? authorization, scope, category]
+    T0 --> T1[Tier 1 — typed decisions, asked together:<br/>Choice: which responder · Score: severity<br/>yes/no: needs a person? seen before?]
+    T1 --> TH{Confidence against the<br/>threshold in policy}
+    TH -- clear --> RT[Route to the responder's queue]
+    TH -- unsure --> T2[Tier 2 — the planner reasons]
+    TH -- grave or very unsure --> HU[A person, at the level criticality needs]
+    T2 --> RT
+    RT --> REC[Record: questions version, probabilities,<br/>choice, and later the outcome]
+    HU --> REC
+    REC --> CAL[Calibration and standings:<br/>did the confident choices turn out right?]
+    CAL --> TH
+```
+
+Laws of the rail:
+
+1. **Authorization is never the model's.** Tier 0 fixes who may act; Tier 1 only
+   chooses among the allowed.
+2. **Thresholds live in policy**, per criticality, and the code applies them.
+3. **A question set is a versioned craft**, tested against labelled examples (a golden
+   set) before it serves, and re-tested when the model behind it changes.
+4. **Every decision is a record**, so routing is reproducible and replayable.
+5. **The backend is replaceable.** A "decision" class of mind at the gateway: a hosted
+   typed-decision model, a small local classifier, or token-margin scoring.
+6. **Standings are carried from 0066**: a running success estimate per event kind and
+   responder, updated by outcomes. The scoreboard updates itself; the rulebook changes
+   only by a person's yes.
+
+Cautions from the research, to be designed against: one study finds a typed-decision
+model follows an option's NAME over the definition bound to it, and another studies
+bias in Jev's choices. So option names are tested as carefully as definitions, and no
+grave act rests on Tier 1 alone. Jev is closed-source and hosted: using it sends event
+text outside the kernel — so, by JB's lock (Q6), the default engine is a
+local classifier inside the kernel and the hosted model is an optional second.
+
+---
+
+## 12. Knowledge and bytes
+
+**The byte law (carried from 0069):** mass rests in an object store; only a signed
+pointer — name, address, hash, origin, classification — enters the kernel.
+
+```mermaid
+flowchart LR
+    subgraph Human[The person's area - object store]
+        U[uploads · profile · working drafts]
+    end
+    subgraph Intake[Quarantine]
+        X[extract → redact → chunk]
+    end
+    subgraph Kernel[The kernel's knowledge]
+        PT[pointers on the ground]
+        V[meaning - pgvector]
+        WK[the wiki: grounded claims]
+    end
+    U -- "a person or agent asks to mint<br/>(an approved intention)" --> X
+    X -- "versioned, hashed, classified" --> PT
+    PT --> V --> WK
+    WK -- "answers with citations" --> A[agents and people]
+    A -- "what was asked, what helped" --> WK
+```
+
+| Piece | Design |
+|---|---|
+| Store | The S3 API everywhere: MinIO in the dev rig, the cloud's own store in prod. This is what "cloud agnostic" means here. |
+| **The person's area** | `human/<did>/…` — where a person grows: uploads, profile, drafts. **Nothing here is kernel memory.** |
+| **Minting** | The only way in. Needs an approval, makes a version, a hash and a pointer, and sets a classification. This is the human-versus-kernel line the brief asks for; it was never built this way before. |
+| Pipeline | Each stage a consumer on the rails with its own group and resumable job records — the old design on the engine it lacked. |
+| Recall | Word-match and meaning fused, trust-weighted (0022). Projections, never copies (0038). |
+| Both directions | In: signed and quarantined once. Out: cited. Every route and every piece of feedback is itself a record. |
+| Agents' data | The same doors and the same law: an agent stores, fetches or changes bytes only under an approved intention. |
+| **Purge and "nothing is lost"** | A purge removes bytes and meaning and leaves a tombstone: the hash, who, when, why. The fact that it existed is kept; the content is gone (JB's lock, Q7). |
+| Upload door | `POST /bytes` into the person's area; an ask may carry the reference (§14). |
+
+---
+
+## 13. Memory and evolution
+
+**Memory** is searched by Intention, Objective and Observation together and by
+category, inside the origins the asker may see. The id finds a thing; its **plain
+description of what it is and how it works** is what is searched. Every hull runs the
+reuse check of §4.6 before it works.
+
+**Evolution** — how the kernel gets better:
+
+```mermaid
+flowchart LR
+    BW[A closed book of work] --> SC[Scored: the measurements,<br/>cost against budget, holds, failures]
+    SC --> RF[The agents who did it reflect;<br/>the critic recommends]
+    RF --> PR[A proposal on the evolution rail,<br/>under the owner]
+    PR --> FK[The factory mints a candidate:<br/>policy · prompt · skill · graph · intention template]
+    FK --> EX[The Experiment: current against candidate,<br/>four signed reviewers]
+    EX --> YES{A person's yes}
+    YES --> INV[The inventory: versioned, with 'used by']
+    INV --> NEXT[The next intention of this kind starts from it]
+    NEXT --> BW
+```
+
+The query language is what makes this possible at three grains: a whole intention
+(improve the book), one objective (improve its observations), one observation
+(change how it is checked). Inventories carry categories, so what an identity may
+recall follows what it may see. This is the brief's "works like my brain": solved
+pieces, kept, named, and recalled for new purposes.
+
+---
+
+## 14. The experience
+
+The glass's three faults are not polish; each needs a kernel change first.
+
+| JB's ask | Kernel change | Glass change |
+|---|---|---|
+| Results in a window, not in chat | A reply gains a typed **result**: `kind` (graph · table · document · record · text), `title`, `ref`. | The existing window frame (`windowize`) is given to results. Chat shows one line: "opened: the graph of agent foo". |
+| Less noise | Notices are **stored**, each with a category and a criticality, per person. | An **inbox** by category. Chat receives only holds addressed to the person and notices at or above their chosen level. The duplicate with the Panel's tape is removed. |
+| Upload, then ask an agent | `POST /bytes` (§12); `/ask` carries attachment references. | A paperclip and drag-and-drop on the composer. |
+| `/architect show me …` | None — addressing exists. | `/name words` is heard as `name, words`. The guide turns with it (JB's law). |
+| The unknown ask | The addressed firmware answers through the query language and returns a typed result. | — |
+
+Part 2's voice and video ride the same notices: the voice speaks what the inbox would
+escalate.
+
+---
+
+## 15. How the kernel is measured
+
+The five stand. The brief adds **Safety** and suggests Trust may be an aggregate.
+JB's lock (Q14):
+
+| Measure | Meaning | Fed by |
+|---|---|---|
+| **Safety** (new) | Acts that stayed inside their origin, reach and classification | detections of §5, over all acts |
+| Recall | The ability to replay | books whose every act has evidence |
+| Efficiency | Least energy | time and tokens against budget |
+| Experience | What people said | thumbs · words |
+| Cost | Traced to the metal | meter rows with a root |
+| **Trust** | The aggregate of the five above and graded quality | a declared formula, shown with its parts |
+
+Today's five are coverage ratios (0010 §7 says so). The ontology lets each be asked
+per intention, per agent and per floor — which is what makes an agent's probation
+(§4.4) a number and not a feeling.
+
+---
+
+## 16. Closing the loop — the gap register
+
+An operating system leaves nothing hanging. Every open end found, and where it closes:
+
+| # | Open end | Closes in |
+|---|---|---|
+| 1 | Origin not enforced | §5 · A2 |
+| 2 | No approval to declare an intention | §4.4 · A2 |
+| 3 | A person cannot sign | §18 Q4 · A1 |
+| 4 | A reply is not signed though the docs say so | §18 Q10 |
+| 5 | No identity record, attributes or lifecycle | §4.3 · A1 |
+| 6 | No eviction or probation | §4.4 · A5 |
+| 7 | No close-out of an intention | §4.4 · A3 |
+| 8 | Reuse unrecorded; no freshness or classification rule | §4.6 · A3 |
+| 9 | Intentions that pull against each other (cost vs resiliency) | priority by criticality, then a person; the debater argues it · B4 |
+| 10 | No budget per intention | §10 · E2 |
+| 11 | Quorum, expiry, cooling-off | §6 · A5 |
+| 12 | Policy is words nothing mints | §9.1 · B2 |
+| 13 | Skills bring no tools; firmware-only unenforced | §6 · B2 |
+| 14 | No pause or quiesce; crew seats cannot rest | §9.1 · B4 |
+| 15 | No failover inside a model call | stablekeeper's policy · B3 |
+| 16 | Facts pruned hourly from the outbox | Kafka retention plus the new tables are the permanent record · A3 |
+| 17 | No per-intention isolation | §10 · E1 |
+| 18 | No documents, meaning or object store | §12 · D |
+| 19 | No decision routing | §11 · C |
+| 20 | Chat noise, no windows, no upload | §14 · F |
+| 21 | Who checks the firmware's own policies? Only the librarian has a golden set | a golden set per firmware policy · B3 |
+| 22 | Roles beyond owner · master · person (a "manager") | §6 · A5 |
+| 23 | The ontology's own schemas will change | every table versioned; the query language names its version · A4 |
+| 24 | Canon disagrees with itself: 0007 "not yet Rust"; the purge's state in three places | §20, in the first closing commit |
+
+---
+
+## 17. The build — phases and spoonfuls
+
+One spoonful per session, each proven on both kernels before the next.
+
+| Phase | Spoonfuls |
+|---|---|
+| **A — The ground of origin** | A1 identities and their birth · A2 approvals, the origin law, first light · A3 objectives, observations, associations, acts stamped · A4 the query door and the Analyzer on it · A5 detections, probation, levels 4–5 |
+| **B — Firmware on duty** | B1 the Rust graph runner and hull, held by fixtures · B2 the structured policy, skills that bring tools, the policy mint · B3 the thirteen moved under their policies, golden sets · B4 architect, intentops, knowledge keeper, debater; pause and quiesce |
+| **C — The decision rail** | C1 the interface, the record, a local backend · C2 question sets and thresholds in policy · C3 standings and calibration |
+| **D — Knowledge** | D1 the byte store, the person's area, upload · D2 intake and minting · D3 meaning · D4 the wiki and cited answers |
+| **E — Scale** | E1 the baseline, partitions by root, pools · E2 budgets and admission |
+| **F — The experience** | F1 typed results in windows · F2 stored notices and the inbox · F3 upload and `/name` in the composer |
+| **G — Evolution** | G1 a book scored at close · G2 the hull's reuse check · G3 mints from closed books |
+| **0.3.1 — Part 2** | The Orreth lifeforce by voice and video |
+
+**Phase A gains a first spoonful, A0** (§3a): `contracts/v1`, cell-prefixed ids, and
+the person's passkey with signed approvals. **F2 is widened** to "the person is
+reachable anywhere": stored notices, the inbox, a push to the phone and the passkey
+yes there. **A new phase H — the ontology over the seam**: identities and approvals
+known across cells (H1), the query `across cells` (H2), residency enforced (H3).
+
+Fable's recommended order: **A0–A5, then F2 and F1, then B (firmware written fresh in
+Rust), then H, C, D, E, G.** A must be first: everything else writes into its tables.
+H follows B because the firmware agents are the ones that keep the seam.
+
+**The proof (covenant rule 12).** Kernel change must serve a proof's real need. The
+proof for 0.3 is the one JB named on 2026-12-08: an **offensive security and
+resiliency assessment** written as policy for the security, identity and architect
+firmware — a real intention, unknown to the kernel beforehand, taken from approval to
+close through every part of this document (JB's lock, Q9).
+
+---
+
+## 18. Questions for JB — each with why it is asked
+
+| # | The question | Why it is needed and what it settles |
+|---|---|---|
+| Q1 | The order | **LOCKED 2026-12-20** (§3a, decision 4). |
+| Q4 | A person's key | **LOCKED 2026-12-20**: a passkey on the person's own devices; the kernel never holds it (§3a, decision 1). Design detail owed in A0: one web address for every Console of a kernel fleet, so one passkey works at all of them. |
+| Q5 | The contracts | **LOCKED 2026-12-20**: a new `contracts/v1`; `v0` frozen (§3a, decision 2). |
+| Q6 | The decision engine | **LOCKED 2026-12-20**: a local classifier inside the kernel first; a hosted typed-decision model is an optional second engine. |
+| Q7 | Purge | **LOCKED 2026-12-20**: a purge removes content and meaning and leaves a tombstone (hash · who · when · why). |
+| Q9 | The proof | **LOCKED 2026-12-20**: the offensive security and resiliency assessment, as policy for the security, identity and architect firmware. |
+| Q10 | The "signed fact" claim | **Corrected 2026-12-20 (§3a, decision 3).** Acts, evidence and approvals are signed from A0 on. |
+| Q11 | Firmware stops being LangGraph | **Settled by JB's leave to start the agents fresh** (§3a): firmware is written new in Rust; LangGraph is for residents and the agents people build. |
+| Q12 | Old facts at upgrade | **Fable's call (design): one named legacy approval by the owner** that pre-0.3 facts hang from. |
+| Q13 | Voice and video | **LOCKED 2026-12-20**: presence, not proof of a yes. Two ladders: presence, and approval. |
+| Q14 | The top line | **LOCKED 2026-12-20**: Safety is a sixth base measure; Trust is the declared aggregate of the six, always shown with its parts. |
+| Q15 | MinIO in the dev rig | **Fable's call (design): yes**, one more container, so the S3 API is true on a laptop. |
+
+---
+
+## 19. What is written from this document
+
+| Artefact | From |
+|---|---|
+| Book pages (docs.orreth.ai): the ontology · the two origins · the query language · the organs · the decision rail | §4–§12 |
+| Guides: declare and approve an intention · read a book of work · write a firmware policy · mint from a document | §4.4 · §7 · §9 · §12 |
+| Tours in the glass: follow one intention from birth to close · an event finds its responder | §4.4 · §11 |
+| The Orreth skill for Part 2: the vocabulary, the query language, the laws an agent must hold | §4 · §5 · §7 |
+| The in-glass guide | every spoonful that changes what chat hears |
+
+## 20. What this document amends
+
+- **0007** — "Observations are born of acts": amended by lock 1. "Not yet a single
+  binary, not yet Rust": stale; corrected with lock 3.
+- **0006** — the marker's kinds map onto §4.3; `root` becomes NOT NULL.
+- **0001 Law 1** — "a human must approve the creation of new Observation and DID":
+  now given its mechanism (§4.1, §4.5).
+- **0004** — the firmware roster grows (§9.3); schedules fold into kernel intentions.
+- **0010 §7** — Safety added; Trust becomes the aggregate.
+- **0011 §9.2, §9.4** — criticality, and the mind policy at the intention level, leave
+  the seeds and enter the build.
+- **README · ARCHITECTURE** — "signed fact" (Q10); "one Rust program" becomes true
+  after Phase B.
+
+## 21. What we do NOT claim
+
+- Nothing in this document is built.
+- Not "thousands of intentions at once" until Phase E's number exists.
+- Not "self-learning": the kernel improves under a person's cut, every time.
+- Not "fully automatic": a consequence holds for a person in every mode (the three
+  modes law).
+- Not that a typed-decision model is right because its answer is typed.
+- Not a single binary for residents and engineered agents; they remain Python.
+- Voice and video are 0.3.1.
+
+## Sources (the decision rail's research)
+
+- [Type-Safe Is Not Error-Free: Typed Decision Models Follow the Option Name](https://arxiv.org/pdf/2609.26758)
+- [Are AI Decision Models Biased? A Case Study of Jev](https://arxiv.org/pdf/2610.19619)
+- [ThinkJev: One Thought, Every Budget for Calibrated Typed Decisions](https://arxiv.org/pdf/2610.37732)
+- [Switchcraft: AI Model Router for Agentic Tool Calling](https://arxiv.org/pdf/2605.07112)
+- [UCCI: Calibrated Uncertainty for Cost-Optimal LLM Cascade Routing](https://arxiv.org/pdf/2605.18796)
+- [CRC-Router: Risk-Constrained Routing for Medical Agentic AI Systems](https://arxiv.org/pdf/2609.30714)
+- JB's `Jev.md` and `JEV vs LLM.gif` (repo root, 2026-12-20)

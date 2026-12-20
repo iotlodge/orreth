@@ -77,7 +77,7 @@ Whichever mode, the same things happen, and each is evidence under one of the fi
 - every node the body's graph walks is a **hop** on the ground — when it started, how long it took,
   whether it ended well, the hashes of what went in and out — replayable by ask, or by an
   experiment's run and case;
-- the reply lands as a **signed fact** under the same marker, through the same door, over the same
+- the reply lands as a **recorded fact** under the same marker, through the same door, over the same
   rails as everything else;
 - **the grade beat** takes a body's replies of the last hour that no one has graded — five per
   beat, never a reviewer's own words — and hands each to the **grader** under a grading marker
@@ -281,7 +281,7 @@ person's word.
 
 You type "echo, say the word HERON once". The kernel writes the ask and its fact on the ground in
 one transaction; the relay publishes the fact; the dispatcher hands it to echo's bench; echo serves
-it, and its reply lands as a signed fact the same way. Under your ask a soft line — the journey —
+it, and its reply lands as a recorded fact the same way. Under your ask a soft line — the journey —
 says each step as it happens. Nothing ever travelled off the rails, so the whole road can be read
 back later from the log.
 

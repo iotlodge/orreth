@@ -85,7 +85,7 @@ event the kernel raised (a red watch, an improvement marked, a cadence). Whichev
 wears a **marker** that names its origin and its parent, so the kernel knows which of its three
 edges the work took and which latency class it owes; it is served under the body's **own key** at
 the one gateway, so its thoughts land as meter lines that wear the ask; every node its graph walks
-is a **hop** with its times and hashes; its reply is a **signed fact** under the same marker; and
+is a **hop** with its times and hashes; its reply is a **recorded fact** under the same marker; and
 the grader, a different body, hands a **signed verdict** on that reply. None of this is reported by
 the worker. It is read off what the worker did, by a kernel that never sees the prompt — which is
 why the scorecard can be trusted: **nothing grades its own yardstick.**
