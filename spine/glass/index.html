@@ -2351,7 +2351,8 @@ async function refreshDevices(){                // how many passkeys this seat's
   DEVICES = st && typeof st.devices === "number" ? st.devices : 0;
   if (st && st.origin_law === "watch" && !window.__lawSaid){   // 0.3.0 A2 THE ORIGIN LAW: a world where the law only watches says so, once per page
     window.__lawSaid = true;
-    sysline("Heads up: the approval rule is only WATCHING in this world — anything still waiting for approval can keep working, and each time is written down. Say “who lives here” to see.");
+    // W172 (JB's A2 walk, 2026-12-21): said as a thin grey line under the session's history, it was not seen — now the kernel's own card
+    el("msg theirs", `<div class="who">the kernel</div><b>Heads up — the approval rule is only WATCHING in this world.</b><br>Anything still waiting for approval can keep working, and each time is written down. Say “who lives here” to see.`);
   }
   return DEVICES;
 }
