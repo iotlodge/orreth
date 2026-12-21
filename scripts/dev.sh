@@ -3,6 +3,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: `shadow` seats the crew when it stands alone · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: `cell <name>` — a second universe on its own database and role · 2026-09-25
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp2: the Rust kernel `orrethd` is THE door on :4600 (`kernel`),
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: every Console address is printed by NAME (localhost) — a browser makes no passkey for 127.0.0.1 · 2026-12-20
 #          the Python Bridge is the `reference` on :4601, the old world's rig (`old` · `replant`) retired to the tag · 2026-09-29
 #
 # Orreth dev rig — JB's one-command feedback rig, DOCKER-first (canon 0002).
@@ -32,7 +33,7 @@
 #                                conformance report line; `rust rails` runs the rail tests on the rig, by name
 #   scripts/dev.sh prune [ns]    the brokers' test residue pruned (topics · queues · empty test groups) and every test-shaped
 #                                world's rows on the ground (u:<word>-<6 hex>; a person's world is never touched); a namespace to narrow
-#   scripts/dev.sh walk          up + kernel — the human's word to open the glass (http://127.0.0.1:4600)
+#   scripts/dev.sh walk          up + kernel — the human's word to open the glass (http://localhost:4600 — by NAME: a browser makes no passkey for a bare number address)
 #   scripts/dev.sh replant       the OLD world's keeper's word (com.orreth.replant): nothing to replant here any more —
 #                                says how to unload the keeper; the old rig lives at the tag main-v0.72-old-world
 #
@@ -135,7 +136,7 @@ kernel_light() {  # re-base sp2: THE KERNEL — orrethd on :4600, the crew its o
   for i in $(seq 60); do [ -n "$(kernel_pid)" ] && break; sleep 0.5; done
   pid=$(kernel_pid)
   [ -z "$pid" ] && { echo "· the kernel never took :$KERNEL_PORT in 30 s — read $KERNEL_LOG"; tail -5 "$KERNEL_LOG"; return 1; }
-  echo "· the kernel is lit: http://127.0.0.1:$KERNEL_PORT/  (orrethd · pid $pid · bodies: $bodies · mode: ${SPINE_MODE:-dev} · $mind) — log: $KERNEL_LOG"
+  echo "· the kernel is lit: http://localhost:$KERNEL_PORT/  (orrethd · pid $pid · bodies: $bodies · mode: ${SPINE_MODE:-dev} · $mind) — log: $KERNEL_LOG"
   [ "$bodies" = crew ] && echo "· the crew is the kernel's: every seat a process it spawns and governs (kill one: it comes back as the same self; kill it three times in five minutes: it parks and says so)" || echo "· the kernel seats no bodies — the reference's serve (SPINE_BODIES=none)"
 }
 
@@ -165,7 +166,7 @@ reference_light() {  # the Python reference — the Bridge (orreth_spine.glass) 
   for i in $(seq 120); do [ -n "$(ref_pid)" ] && break; sleep 0.5; done
   pid=$(ref_pid)
   [ -z "$pid" ] && { echo "· the reference never took :$REF_PORT in 60 s — read $REF_LOG"; tail -5 "$REF_LOG"; return 1; }
-  echo "· the reference is lit: http://127.0.0.1:$REF_PORT/  (the Python Bridge · pid $pid · $mind · masters: $n named) — log: $REF_LOG"
+  echo "· the reference is lit: http://localhost:$REF_PORT/  (the Python Bridge · pid $pid · $mind · masters: $n named) — log: $REF_LOG"
   [ -n "$(kernel_pid)" ] && echo "· the kernel on :$KERNEL_PORT was lit first and seats the crew — the reference's own residents serve beside them from the same benches (one crew per ground is the law: relight the kernel with SPINE_BODIES=none, or run one of the two)"
   true
 }
@@ -219,7 +220,7 @@ cell_light() {  # P7 sp7: a second universe beside u:dev — its own kernel on i
   for i in $(seq 60); do [ -n "$(cell_pid "$port")" ] && break; sleep 0.5; done
   pid=$(cell_pid "$port")
   [ -z "$pid" ] && { echo "· cell $name never took :$port in 30 s — read $log"; tail -5 "$log"; return 1; }
-  echo "· cell $name is lit: http://127.0.0.1:$port/  (u:$name on spine_$name as cell_$name · benches and topics '$name' · seeds in $home · peers: $peers · pid $pid) — log: $log"
+  echo "· cell $name is lit: http://localhost:$port/  (u:$name on spine_$name as cell_$name · benches and topics '$name' · seeds in $home · peers: $peers · pid $pid) — log: $log"
   echo "· say \"librarian@$name, hello\" on :$KERNEL_PORT to route an ask home to this cell; stop it with scripts/dev.sh cell $name stop"
 }
 
@@ -318,7 +319,7 @@ case "${1:-}" in
            ground_up || { echo "· the rig is dark — run scripts/dev.sh up first"; exit 1; }
            (cd "$SPINE" && uv run --quiet python -m orreth_spine.prune "${2:-}") ;;
   walk)    "$0" up; kernel_light
-           echo "· open the glass: http://127.0.0.1:$KERNEL_PORT/" ;;
+           echo "· open the glass: http://localhost:$KERNEL_PORT/  (by name — a passkey is bound to the name, and a browser makes none for 127.0.0.1)" ;;
   replant) # the OLD world's launchd keeper (com.orreth.replant) still says this word every five minutes on a Mac
            # that loaded it; the old rig it healed rests at the tag main-v0.72-old-world. Nothing to replant: say so, exit clean.
            echo "· the old world rests at the tag main-v0.72-old-world — nothing to replant; unload the keeper with:"

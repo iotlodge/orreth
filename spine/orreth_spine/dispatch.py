@@ -8,6 +8,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W89: the stop's words name the ask · 2026-10-02
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W91 THE BENCH SWEEP: sweep_bench · swept_words · rested_words · 2026-10-02
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: a body at any level is here; the dispatcher takes every level's facts · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): every yes is stored as an approval before the act is released; a device's signature answers a hold (`confirm_begin` · `_proved`); the word carries the act's real content hash · 2026-12-20
 """The ask road (canon 0002's chain, in miniature): ONE write path.
 
 A human's ask lands on the ground with its event in one transaction; the
@@ -369,7 +370,8 @@ def publish_command(env: dict, rabbit_url: str | None = None) -> None:
 def confirm_ask(conn, ask_id: str, *, approve: bool,
                 person: str,
                 code: str | None = None,
-                rabbit_url: str | None = None) -> dict:
+                rabbit_url: str | None = None,
+                passkey: dict | None = None) -> dict:
     """The human's word at the interlock (canon 0001 L2 · P6 sp1 L3):
     only an explicit approve releases the act — anything else, including
     silence, is a cancel, and a cancel is ALWAYS taken (rule 11). An
@@ -382,9 +384,15 @@ def confirm_ask(conn, ask_id: str, *, approve: bool,
     third refusal RESTS the act (a recorded cancel) before the face is
     shown. The decision rides a
     command wearing the human's own authority; an act the kernel holds
-    itself is settled on the ground, no rail."""
-    from . import proof
-    proof.ensure_schema(conn)
+    itself is settled on the ground, no rail.
+
+    0.3.0 A0b (canon 0012 §3a): every yes is stored as an APPROVAL before the
+    act is released — what was approved, its content hash, who, the level and
+    the proof. `passkey` is a device's signature over that statement (from
+    `confirm_begin`); it takes the place of the code or the click, and the
+    record says which proof was given."""
+    from . import approvals, proof
+    proof.ensure_schema(conn); approvals.ensure_schema(conn)
     cur = conn.cursor()
     # P6 sp3 (covenant rule 2, MITL's law): a BODY never confirms — MITL
     # weighs, the human cuts. A self that ever joined this ground offering
@@ -404,67 +412,125 @@ def confirm_ask(conn, ask_id: str, *, approve: bool,
     # mind "on your word". L3-master's second person is judged by the masters below.
     if row is not None and person != row[3] and level != "L3-master" and not proof.governs(conn, person):
         raise proof.NotConfirmed()
+    approval = None
     if approve:
         if row is None or row[4] != "awaiting-confirm":
             raise proof.NotConfirmed()          # nothing held: the one face
-        if level == "L3-master" and held.get("needs_code") and not held.get("code_ok"):
-            # W5: the kernel's intention — the ASKER's code comes first; the
-            # master's click counts only after it. A master clicking before
-            # the code, a stranger, or a wrong code: the one face
-            if person != row[3]:
-                raise proof.NotConfirmed()
-            try:
-                proof.judge(conn, ask_id, level="L3-code", asker=row[3], by=person, code=code)
-            except proof.NotConfirmed as nc:
-                if nc.rest:
-                    _settle(conn, row, ask_id, approve=False, person=person, level=level,
-                            reason="three wrong proofs — the kernel rested this act",
-                            rabbit_url=rabbit_url)
-                raise
+        asker = row[3]
+        # W5: the kernel's intention — the ASKER's proof comes first; the master's
+        # word counts only after it. A master before it, a stranger, a wrong proof:
+        # the one face
+        asker_step = bool(level == "L3-master" and held.get("needs_code") and not held.get("code_ok"))
+        if asker_step and person != asker:
+            raise proof.NotConfirmed()
+        try:
+            approval = _proved(conn, ask_id, held, level=level, asker=asker, by=person, code=code,
+                               given=passkey, asker_step=asker_step)
+        except proof.NotConfirmed as nc:
+            if nc.rest:                         # three wrong proofs: the act rests
+                _settle(conn, row, ask_id, approve=False, person=person, level=level,
+                        reason="three wrong proofs — the kernel rested this act",
+                        rabbit_url=rabbit_url, held=held)
+            raise
+        approvals.record(conn, approval)        # the yes is on the ground before the act it releases
+        if asker_step:
             held["code_ok"] = True
-            # W64 (walk #18): the code is right — the hold now waits for a declared
-            # master's CLICK, and every other seated glass must hear it (the master's
+            if approval["proof"]["kind"] == "passkey":
+                held["code_how"] = "passkey"    # the record says what the asker's proof was
+            # W64 (walk #18): the asker's proof is right — the hold now waits for a declared
+            # master's word, and every other seated glass must hear it (the master's
             # road to the ask); the notice rides the outbox with the held row's change
             from .proof import KERNEL
             from .resident import CONFIRM_NEEDED, _next_seq
-            asker = row[3]
             with conn.transaction():
                 cur = conn.cursor()
                 cur.execute("UPDATE spine_asks SET held = %s WHERE ask_id = %s",
                             (json.dumps(held), ask_id))
                 n = ev.make_envelope(
                     kind="event", type=CONFIRM_NEEDED, universe_id=ev.universe(), scope_path=ev.scope(),
-                    payload={"ref": ask_id, "hash": "sha256:-", "tool": held.get("tool"),
+                    payload={"ref": ask_id, "hash": approval["what_hash"], "tool": held.get("tool"),
                              "class": held.get("class"), "level": level,
-                             "needs_code": True, "code_ok": True, "step": "master"},
+                             "needs_code": True, "code_ok": True, "step": "master",
+                             "approval": approval["approval_id"]},
                     correlation_id=ask_id, authority_chain=[asker, KERNEL],
                     aggregate={"type": "ask", "id": ask_id, "sequence": _next_seq(cur, ask_id)})
                 outbox.add_row(cur, ev.encode(n), n["message_id"])
             return {"id": ask_id, "approve": True, "level": level, "step": "code",
-                    "next": "master"}          # held still: the master's click is owed
-        try:
-            proof.judge(conn, ask_id, level=level, asker=row[3], by=person, code=code)
-        except proof.NotConfirmed as nc:
-            if nc.rest:                         # three wrong proofs: the act rests
-                _settle(conn, row, ask_id, approve=False, person=person, level=level,
-                        reason="three wrong proofs — the kernel rested this act",
-                        rabbit_url=rabbit_url)
-            raise
+                    "next": "master", "approval": approval["approval_id"],
+                    "proof": approval["proof"]["kind"]}          # held still: the master's word is owed
     _settle(conn, row, ask_id, approve=approve, person=person, level=level,
-            reason=reason, rabbit_url=rabbit_url)
-    return {"id": ask_id, "approve": bool(approve), "level": level}
+            reason=reason, rabbit_url=rabbit_url, held=held, approval=approval)
+    out = {"id": ask_id, "approve": bool(approve), "level": level}
+    if approval is not None:
+        out.update(approval=approval["approval_id"], proof=approval["proof"]["kind"])
+    return out
+
+
+def _proved(conn, ask_id: str, held: dict, *, level: str, asker: str, by: str, code: str | None,
+            given: dict | None, asker_step: bool) -> dict:
+    """The proof judged → the approval it makes (not yet stored). By code or by
+    click: `proof.judge`, as it always was. By a device's signature: whose device
+    may answer (`approvals.tap_may`), a declared master where one is owed, then
+    the law's own check (`approvals.tap`). A refusal is recorded and wears the
+    one face, with the inward `rest` on the third."""
+    from . import approvals, proof
+    attempt_level = "L3-code" if asker_step else level
+    if given is None:
+        proof.judge(conn, ask_id, level=attempt_level, asker=asker, by=by, code=code)
+        return approvals.weak(ask_id, held, by, level, approvals.proof_kind(level, asker_step, False))
+    ok = approvals.tap_may(level, bool(held.get("needs_code")), bool(held.get("code_ok")), by == asker)
+    if ok and level == "L3-master" and not asker_step:
+        ok = proof.is_master(conn, by)
+    made = approvals.tap(conn, ask_id, held, by, level, given) if ok else None
+    if made is None:
+        wrong = proof.record_attempt(conn, ask_id, by=by, level=attempt_level, ok=False)
+        raise proof.NotConfirmed(rest=wrong >= proof.REST_AFTER)
+    proof.record_attempt(conn, ask_id, by=by, level=attempt_level, ok=True)
+    return made
+
+
+def confirm_begin(conn, ask_id: str, *, person: str) -> dict:
+    """The first half of a yes by a device (0.3.0 A0b): the kernel writes the
+    statement of this approval and hands back what the page asks the device to
+    sign. The same people may ask as may confirm; anyone else, an ask nobody
+    holds, a person with no device: the one face."""
+    from . import approvals, proof
+    proof.ensure_schema(conn); approvals.ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute("SELECT 1 FROM spine_joins WHERE did = %s LIMIT 1", (person,))
+    if cur.fetchone():
+        raise proof.NotConfirmed()              # a body never confirms
+    cur.execute("SELECT held, person, status FROM spine_asks"
+                f" WHERE ask_id=%s AND {ev.WITHIN}", (ask_id, *ev.within_params(ev.universe())))
+    row = cur.fetchone()
+    if row is None or row[2] != "awaiting-confirm" or not row[0]:
+        raise proof.NotConfirmed()
+    held = json.loads(row[0])
+    level = held.get("level") or "L2"
+    if person != row[1] and level != "L3-master" and not proof.governs(conn, person):
+        raise proof.NotConfirmed()
+    if not approvals.tap_may(level, bool(held.get("needs_code")), bool(held.get("code_ok")), person == row[1]):
+        raise proof.NotConfirmed()
+    if level == "L3-master" and person != row[1] and not proof.is_master(conn, person):
+        raise proof.NotConfirmed()
+    return approvals.begin_for_hold(conn, ask_id, held, person, level)
 
 
 def _settle(conn, row, ask_id: str, *, approve: bool, person: str, level: str,
-            reason: str | None, rabbit_url: str | None) -> None:
-    from . import proof
+            reason: str | None, rabbit_url: str | None, held: dict | None = None,
+            approval: dict | None = None) -> None:
+    from . import passkey as _passkey, proof
     from .resident import CONFIRM_CMD
+    how = approval["proof"]["kind"] if approval else None
     if row and row[1] == proof.KERNEL:          # the kernel holds its own acts
         proof.settle_kernel_act(conn, ask_id, approve=approve, by=person,
-                                level=level, reason=reason)
+                                level=level, reason=reason, how=how)
         return
-    payload = {"ref": ask_id, "hash": "sha256:-", "approved": bool(approve),
+    # A0b: the word carries the content hash of the act it answers, and the approval that proves a yes
+    payload = {"ref": ask_id, "hash": _passkey.what_of_hold(ask_id, held or {}), "approved": bool(approve),
                "proof": level, "by": person}
+    if approval:
+        payload["approval"], payload["how"] = approval["approval_id"], how
     if reason:
         payload["reason"] = reason
     if row:

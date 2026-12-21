@@ -22,6 +22,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (2026-10-08): seats_budget · seat_honor · ground_watch · 2026-10-08
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W92: not_a_plan pinned · 2026-10-02
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: path_parse · path_child · mode_tighten · mode_dial · experiment_room · level_absolute · cascade_fold · rollup_merge · rollup_report · rollup_tier_score · level_fact · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: approvals-v0 (approval_label · approval_challenge_live · approval_tap_may · approval_proof_kind · approval_how_words · approval_names) · 2026-12-20
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -33,7 +34,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (benches, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -897,5 +898,22 @@ def test_fixture(contract, case):
         assert passkey.create_options(inp["rp"], inp["person"], inp["name"], inp["challenge"], inp["have"]) == exp["options"]
     elif kind == "passkey_get_options":
         assert passkey.get_options(inp["rp"], inp["challenge"], inp["have"]) == exp["options"]
+    # ---- orreth.approvals/1 (0.3.0 A0b, canon 0012 §3a: THE PASSKEY ON THE GROUND) ----
+    elif kind == "approval_label":               # the name a person gives a device
+        assert approvals.label_of(inp["text"]) == exp["label"]
+    elif kind == "approval_challenge_live":      # five minutes, once
+        assert approvals.challenge_live(inp["age_s"], inp["used"]) == exp["ok"]
+    elif kind == "approval_tap_may":             # whose device may answer a hold
+        assert approvals.tap_may(inp["level"], inp["needs_code"], inp["code_ok"], inp["by_is_asker"]) == exp["ok"]
+    elif kind == "approval_proof_kind":          # what the record says the proof was
+        assert approvals.proof_kind(inp["level"], inp["asker_step"], inp["tapped"]) == exp["kind"]
+    elif kind == "approval_how_words":
+        assert approvals.how_words(inp["kind"]) == exp["words"]
+    elif kind == "approval_names":
+        assert {"device_added": approvals.DEVICE_ADDED, "device_removed": approvals.DEVICE_REMOVED,
+                "approval_recorded": approvals.APPROVAL_RECORDED, "ttl_s": approvals.CHALLENGE_TTL_S,
+                "label_max": approvals.LABEL_MAX, "default_label": approvals.DEFAULT_LABEL,
+                "device_level": approvals.DEVICE_LEVEL,
+                "kinds": [approvals.KIND_ASK, approvals.KIND_DEVICE, approvals.KIND_DEVICE_REMOVAL]} == exp
     else:
         pytest.fail(f"unknown case kind {kind!r} in {contract}")

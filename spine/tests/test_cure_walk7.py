@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel), walk #7's wounds · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c: a green on its own is an improvement too (self-healed) · 2026-09-27
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: a confirm's answer names the stored approval and its proof · 2026-12-20
 """The kernel cures of walk #7 (docs/rearch/baselines/after-walk-2026-09-17.md,
 "Walk #7"), each a law in the suite: W14 a watch's state follows its
 metric and the loop wakes on the red TRANSITION alone; W8 a runner that
@@ -439,7 +440,8 @@ def test_w5_the_stop_of_any_intention_asks_for_the_code_first(pg, monkeypatch):
     with pytest.raises(proof.NotConfirmed):                                           # the wrong code
         dispatch.confirm_ask(pg, kid, approve=True, person=me, code="000000")
     step = dispatch.confirm_ask(pg, kid, approve=True, person=me, code=proof.totp(secret))
-    assert step == {"id": kid, "approve": True, "level": "L3-master", "step": "code", "next": "master"}
+    assert step.pop("approval").startswith("apv_")                                   # 0.3.0 A0b: the asker's yes is a stored approval
+    assert step == {"id": kid, "approve": True, "level": "L3-master", "step": "code", "next": "master", "proof": "code"}
     v = glass.ask_view(pg, kid)
     assert v["status"] == "awaiting-confirm" and v["hold"]["code_ok"] is True           # held for the master
     assert intent.get(pg, k["intention_id"])["active"] is True

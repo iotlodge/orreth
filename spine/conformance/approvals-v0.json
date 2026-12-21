@@ -1,0 +1,1043 @@
+{
+  "contract": "orreth.approvals/1",
+  "version": 0,
+  "generated_by": "orreth_spine.approvals (the Python reference) - 0.3.0 spoonful A0b (canon 0012 s3a): THE PASSKEY ON THE GROUND - a device's name, a challenge's life, whose device may answer a hold, what the record says the proof was",
+  "generated_at": "2026-12-20T23:59:00Z",
+  "cases": [
+    {
+      "name": "approval_label: 'my laptop'",
+      "kind": "approval_label",
+      "input": {
+        "text": "my laptop"
+      },
+      "expect": {
+        "label": "my laptop"
+      }
+    },
+    {
+      "name": "approval_label: '  my   laptop '",
+      "kind": "approval_label",
+      "input": {
+        "text": "  my   laptop "
+      },
+      "expect": {
+        "label": "my laptop"
+      }
+    },
+    {
+      "name": "approval_label: ''",
+      "kind": "approval_label",
+      "input": {
+        "text": ""
+      },
+      "expect": {
+        "label": "a device"
+      }
+    },
+    {
+      "name": "approval_label: None",
+      "kind": "approval_label",
+      "input": {
+        "text": null
+      },
+      "expect": {
+        "label": "a device"
+      }
+    },
+    {
+      "name": "approval_label: '   '",
+      "kind": "approval_label",
+      "input": {
+        "text": "   "
+      },
+      "expect": {
+        "label": "a device"
+      }
+    },
+    {
+      "name": "approval_label: 'a\\tb\\nc'",
+      "kind": "approval_label",
+      "input": {
+        "text": "a\tb\nc"
+      },
+      "expect": {
+        "label": "a b c"
+      }
+    },
+    {
+      "name": "approval_label: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "kind": "approval_label",
+      "input": {
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expect": {
+        "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "name": "approval_label: 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "kind": "approval_label",
+      "input": {
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      },
+      "expect": {
+        "label": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      }
+    },
+    {
+      "name": "approval_label: 'ab zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "kind": "approval_label",
+      "input": {
+        "text": "ab zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz tail"
+      },
+      "expect": {
+        "label": "ab zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      }
+    },
+    {
+      "name": "approval_label: \"JB's iPhone 17\"",
+      "kind": "approval_label",
+      "input": {
+        "text": "JB's iPhone 17"
+      },
+      "expect": {
+        "label": "JB's iPhone 17"
+      }
+    },
+    {
+      "name": "approval_label: 7",
+      "kind": "approval_label",
+      "input": {
+        "text": 7
+      },
+      "expect": {
+        "label": "7"
+      }
+    },
+    {
+      "name": "approval_challenge_live: 0s used=False",
+      "kind": "approval_challenge_live",
+      "input": {
+        "age_s": 0,
+        "used": false
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_challenge_live: 299.9s used=False",
+      "kind": "approval_challenge_live",
+      "input": {
+        "age_s": 299.9,
+        "used": false
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_challenge_live: 300s used=False",
+      "kind": "approval_challenge_live",
+      "input": {
+        "age_s": 300,
+        "used": false
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_challenge_live: 300.5s used=False",
+      "kind": "approval_challenge_live",
+      "input": {
+        "age_s": 300.5,
+        "used": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_challenge_live: -1s used=False",
+      "kind": "approval_challenge_live",
+      "input": {
+        "age_s": -1,
+        "used": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_challenge_live: 10s used=True",
+      "kind": "approval_challenge_live",
+      "input": {
+        "age_s": 10,
+        "used": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_challenge_live: 0s used=True",
+      "kind": "approval_challenge_live",
+      "input": {
+        "age_s": 0,
+        "used": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_challenge_live: 86400s used=False",
+      "kind": "approval_challenge_live",
+      "input": {
+        "age_s": 86400,
+        "used": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L1 needs_code=False code_ok=False asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L1",
+        "needs_code": false,
+        "code_ok": false,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L1 needs_code=False code_ok=False asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L1",
+        "needs_code": false,
+        "code_ok": false,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L1 needs_code=False code_ok=True asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L1",
+        "needs_code": false,
+        "code_ok": true,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L1 needs_code=False code_ok=True asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L1",
+        "needs_code": false,
+        "code_ok": true,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L1 needs_code=True code_ok=False asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L1",
+        "needs_code": true,
+        "code_ok": false,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L1 needs_code=True code_ok=False asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L1",
+        "needs_code": true,
+        "code_ok": false,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L1 needs_code=True code_ok=True asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L1",
+        "needs_code": true,
+        "code_ok": true,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L1 needs_code=True code_ok=True asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L1",
+        "needs_code": true,
+        "code_ok": true,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L2 needs_code=False code_ok=False asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L2",
+        "needs_code": false,
+        "code_ok": false,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L2 needs_code=False code_ok=False asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L2",
+        "needs_code": false,
+        "code_ok": false,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L2 needs_code=False code_ok=True asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L2",
+        "needs_code": false,
+        "code_ok": true,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L2 needs_code=False code_ok=True asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L2",
+        "needs_code": false,
+        "code_ok": true,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L2 needs_code=True code_ok=False asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L2",
+        "needs_code": true,
+        "code_ok": false,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L2 needs_code=True code_ok=False asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L2",
+        "needs_code": true,
+        "code_ok": false,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L2 needs_code=True code_ok=True asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L2",
+        "needs_code": true,
+        "code_ok": true,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L2 needs_code=True code_ok=True asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L2",
+        "needs_code": true,
+        "code_ok": true,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-code needs_code=False code_ok=False asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-code",
+        "needs_code": false,
+        "code_ok": false,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-code needs_code=False code_ok=False asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-code",
+        "needs_code": false,
+        "code_ok": false,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-code needs_code=False code_ok=True asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-code",
+        "needs_code": false,
+        "code_ok": true,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-code needs_code=False code_ok=True asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-code",
+        "needs_code": false,
+        "code_ok": true,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-code needs_code=True code_ok=False asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-code",
+        "needs_code": true,
+        "code_ok": false,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-code needs_code=True code_ok=False asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-code",
+        "needs_code": true,
+        "code_ok": false,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-code needs_code=True code_ok=True asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-code",
+        "needs_code": true,
+        "code_ok": true,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-code needs_code=True code_ok=True asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-code",
+        "needs_code": true,
+        "code_ok": true,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-master needs_code=False code_ok=False asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-master",
+        "needs_code": false,
+        "code_ok": false,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-master needs_code=False code_ok=False asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-master",
+        "needs_code": false,
+        "code_ok": false,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-master needs_code=False code_ok=True asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-master",
+        "needs_code": false,
+        "code_ok": true,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-master needs_code=False code_ok=True asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-master",
+        "needs_code": false,
+        "code_ok": true,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-master needs_code=True code_ok=False asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-master",
+        "needs_code": true,
+        "code_ok": false,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-master needs_code=True code_ok=False asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-master",
+        "needs_code": true,
+        "code_ok": false,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-master needs_code=True code_ok=True asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-master",
+        "needs_code": true,
+        "code_ok": true,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "approval_tap_may: L3-master needs_code=True code_ok=True asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L3-master",
+        "needs_code": true,
+        "code_ok": true,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L4 needs_code=False code_ok=False asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L4",
+        "needs_code": false,
+        "code_ok": false,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L4 needs_code=False code_ok=False asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L4",
+        "needs_code": false,
+        "code_ok": false,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L4 needs_code=False code_ok=True asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L4",
+        "needs_code": false,
+        "code_ok": true,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L4 needs_code=False code_ok=True asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L4",
+        "needs_code": false,
+        "code_ok": true,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L4 needs_code=True code_ok=False asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L4",
+        "needs_code": true,
+        "code_ok": false,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L4 needs_code=True code_ok=False asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L4",
+        "needs_code": true,
+        "code_ok": false,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L4 needs_code=True code_ok=True asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L4",
+        "needs_code": true,
+        "code_ok": true,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: L4 needs_code=True code_ok=True asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "L4",
+        "needs_code": true,
+        "code_ok": true,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: none needs_code=False code_ok=False asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "",
+        "needs_code": false,
+        "code_ok": false,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: none needs_code=False code_ok=False asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "",
+        "needs_code": false,
+        "code_ok": false,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: none needs_code=False code_ok=True asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "",
+        "needs_code": false,
+        "code_ok": true,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: none needs_code=False code_ok=True asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "",
+        "needs_code": false,
+        "code_ok": true,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: none needs_code=True code_ok=False asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "",
+        "needs_code": true,
+        "code_ok": false,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: none needs_code=True code_ok=False asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "",
+        "needs_code": true,
+        "code_ok": false,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: none needs_code=True code_ok=True asker=False",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "",
+        "needs_code": true,
+        "code_ok": true,
+        "by_is_asker": false
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_tap_may: none needs_code=True code_ok=True asker=True",
+      "kind": "approval_tap_may",
+      "input": {
+        "level": "",
+        "needs_code": true,
+        "code_ok": true,
+        "by_is_asker": true
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "name": "approval_proof_kind: L2 asker_step=False tapped=False",
+      "kind": "approval_proof_kind",
+      "input": {
+        "level": "L2",
+        "asker_step": false,
+        "tapped": false
+      },
+      "expect": {
+        "kind": "click"
+      }
+    },
+    {
+      "name": "approval_proof_kind: L2 asker_step=False tapped=True",
+      "kind": "approval_proof_kind",
+      "input": {
+        "level": "L2",
+        "asker_step": false,
+        "tapped": true
+      },
+      "expect": {
+        "kind": "passkey"
+      }
+    },
+    {
+      "name": "approval_proof_kind: L2 asker_step=True tapped=False",
+      "kind": "approval_proof_kind",
+      "input": {
+        "level": "L2",
+        "asker_step": true,
+        "tapped": false
+      },
+      "expect": {
+        "kind": "click"
+      }
+    },
+    {
+      "name": "approval_proof_kind: L2 asker_step=True tapped=True",
+      "kind": "approval_proof_kind",
+      "input": {
+        "level": "L2",
+        "asker_step": true,
+        "tapped": true
+      },
+      "expect": {
+        "kind": "passkey"
+      }
+    },
+    {
+      "name": "approval_proof_kind: L3-code asker_step=False tapped=False",
+      "kind": "approval_proof_kind",
+      "input": {
+        "level": "L3-code",
+        "asker_step": false,
+        "tapped": false
+      },
+      "expect": {
+        "kind": "code"
+      }
+    },
+    {
+      "name": "approval_proof_kind: L3-code asker_step=False tapped=True",
+      "kind": "approval_proof_kind",
+      "input": {
+        "level": "L3-code",
+        "asker_step": false,
+        "tapped": true
+      },
+      "expect": {
+        "kind": "passkey"
+      }
+    },
+    {
+      "name": "approval_proof_kind: L3-code asker_step=True tapped=False",
+      "kind": "approval_proof_kind",
+      "input": {
+        "level": "L3-code",
+        "asker_step": true,
+        "tapped": false
+      },
+      "expect": {
+        "kind": "code"
+      }
+    },
+    {
+      "name": "approval_proof_kind: L3-code asker_step=True tapped=True",
+      "kind": "approval_proof_kind",
+      "input": {
+        "level": "L3-code",
+        "asker_step": true,
+        "tapped": true
+      },
+      "expect": {
+        "kind": "passkey"
+      }
+    },
+    {
+      "name": "approval_proof_kind: L3-master asker_step=False tapped=False",
+      "kind": "approval_proof_kind",
+      "input": {
+        "level": "L3-master",
+        "asker_step": false,
+        "tapped": false
+      },
+      "expect": {
+        "kind": "click"
+      }
+    },
+    {
+      "name": "approval_proof_kind: L3-master asker_step=False tapped=True",
+      "kind": "approval_proof_kind",
+      "input": {
+        "level": "L3-master",
+        "asker_step": false,
+        "tapped": true
+      },
+      "expect": {
+        "kind": "passkey"
+      }
+    },
+    {
+      "name": "approval_proof_kind: L3-master asker_step=True tapped=False",
+      "kind": "approval_proof_kind",
+      "input": {
+        "level": "L3-master",
+        "asker_step": true,
+        "tapped": false
+      },
+      "expect": {
+        "kind": "code"
+      }
+    },
+    {
+      "name": "approval_proof_kind: L3-master asker_step=True tapped=True",
+      "kind": "approval_proof_kind",
+      "input": {
+        "level": "L3-master",
+        "asker_step": true,
+        "tapped": true
+      },
+      "expect": {
+        "kind": "passkey"
+      }
+    },
+    {
+      "name": "approval_how_words: passkey",
+      "kind": "approval_how_words",
+      "input": {
+        "kind": "passkey"
+      },
+      "expect": {
+        "words": "the person's device signed"
+      }
+    },
+    {
+      "name": "approval_how_words: code",
+      "kind": "approval_how_words",
+      "input": {
+        "kind": "code"
+      },
+      "expect": {
+        "words": "the code was right"
+      }
+    },
+    {
+      "name": "approval_how_words: click",
+      "kind": "approval_how_words",
+      "input": {
+        "kind": "click"
+      },
+      "expect": {
+        "words": "the human said yes"
+      }
+    },
+    {
+      "name": "approval_how_words: policy",
+      "kind": "approval_how_words",
+      "input": {
+        "kind": "policy"
+      },
+      "expect": {
+        "words": "the human said yes"
+      }
+    },
+    {
+      "name": "approval_how_words: none",
+      "kind": "approval_how_words",
+      "input": {
+        "kind": ""
+      },
+      "expect": {
+        "words": "the human said yes"
+      }
+    },
+    {
+      "name": "approval_names: the event types, the kinds of thing approved, the dials",
+      "kind": "approval_names",
+      "input": {},
+      "expect": {
+        "device_added": "orreth.device.added.v1",
+        "device_removed": "orreth.device.removed.v1",
+        "approval_recorded": "orreth.approval.recorded.v1",
+        "ttl_s": 300,
+        "label_max": 64,
+        "default_label": "a device",
+        "device_level": "L3-code",
+        "kinds": [
+          "ask",
+          "device",
+          "device-removal"
+        ]
+      }
+    }
+  ]
+}

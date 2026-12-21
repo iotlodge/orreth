@@ -11,6 +11,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2: SCHEMA VERSION 3 — a watch's rest (`spine_watches.active` · `rested_by` · `rested_at`) and a peer's forgetting (`spine_peers.forgotten_by` · `forgotten_at`), recorded on their rows (rule 11) · 2026-09-29
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — schema 4: an ask's resent_at (W91 THE BENCH SWEEP) · 2026-10-02
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — schema 5: the levels (`spine_levels`, THE PATH, Phase 8 sp1) · 2026-10-05
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): SCHEMA VERSION 13 — `spine_devices` · `spine_challenges` · `spine_approvals` · 2026-12-20
 //! The ask road's tables — the Python spine's DDL, word for word, under the
 //! same tags its `once` guard uses (`resident` · `markers` · `proof` · `intent`
 //! · `presence` · `digest`), so two spines on one ground never disagree about a
@@ -36,7 +37,7 @@ use std::sync::LazyLock;
 /// (or past) its number runs no DDL at all — it VERIFIES that every table it declares
 /// stands, and refuses to light on a ground that lies. A kernel lighting beside a
 /// migrating one WAITS at the lock and then verifies (`Ground::ensure_all`).
-pub const SCHEMA_VERSION: i32 = 12; // 12: THE REPLAY — spine_hops, every hop a compiled graph took, by the ask or by the run and its case (Phase 8 sp9b, canon 0011 §4b, 2026-10-13) · 11: THE TRUE GRAPH — spine_services.shape, a source's compiled shape read by the body that ran it (Phase 8 sp9, canon 0011 §4, 2026-10-13) · 10: THE BENCH — spine_benches, one effort one row, the wizard's place on the ground; spine_drafts.bench (Phase 8 sp8 THE STUDIO, canon 0011, 2026-10-13) · 9: THE TWO CHIPS — spine_keychecks, the standing key-check's record; the chips' evidence on an experiment's row (Phase 8 sp6, 2026-10-09) · 8: THE OPERATING STATE — spine_feedback · spine_includes · spine_grading, the meter's ask, a verdict on a live reply, an intention's watches (Phase 8 sp5, 2026-10-08) · 7: the experiments, the verdicts and the body seats — spine_experiments · spine_verdicts · spine_body_seats (THE EXPERIMENT AND THE CUT, Phase 8 sp4, 2026-10-07) · 2: the indexes (the perf cure, 2026-09-29) · 3: a watch's rest, a peer's forgetting (the honest glass sp2, 2026-09-29) · 4: an ask's resent_at (W91 THE BENCH SWEEP, 2026-10-02) · 5: the levels — spine_levels (THE PATH, Phase 8 sp1, 2026-10-05) · 6: the wear table and the draft shelf — spine_wear · spine_drafts (THE SHELF WIDENED, Phase 8 sp2, 2026-10-05)
+pub const SCHEMA_VERSION: i32 = 13; // 13: THE PASSKEY ON THE GROUND — spine_devices · spine_challenges · spine_approvals, a person's devices and every yes stored with its proof (0.3.0 A0b, canon 0012 §3a, 2026-12-20) · 12: THE REPLAY — spine_hops, every hop a compiled graph took, by the ask or by the run and its case (Phase 8 sp9b, canon 0011 §4b, 2026-10-13) · 11: THE TRUE GRAPH — spine_services.shape, a source's compiled shape read by the body that ran it (Phase 8 sp9, canon 0011 §4, 2026-10-13) · 10: THE BENCH — spine_benches, one effort one row, the wizard's place on the ground; spine_drafts.bench (Phase 8 sp8 THE STUDIO, canon 0011, 2026-10-13) · 9: THE TWO CHIPS — spine_keychecks, the standing key-check's record; the chips' evidence on an experiment's row (Phase 8 sp6, 2026-10-09) · 8: THE OPERATING STATE — spine_feedback · spine_includes · spine_grading, the meter's ask, a verdict on a live reply, an intention's watches (Phase 8 sp5, 2026-10-08) · 7: the experiments, the verdicts and the body seats — spine_experiments · spine_verdicts · spine_body_seats (THE EXPERIMENT AND THE CUT, Phase 8 sp4, 2026-10-07) · 2: the indexes (the perf cure, 2026-09-29) · 3: a watch's rest, a peer's forgetting (the honest glass sp2, 2026-09-29) · 4: an ask's resent_at (W91 THE BENCH SWEEP, 2026-10-02) · 5: the levels — spine_levels (THE PATH, Phase 8 sp1, 2026-10-05) · 6: the wear table and the draft shelf — spine_wear · spine_drafts (THE SHELF WIDENED, Phase 8 sp2, 2026-10-05)
 
 /// The version table itself — created before the version is read, under the same lock.
 pub const SCHEMA_DDL: &[&str] = &[
@@ -517,8 +518,24 @@ pub const BENCHES_DDL: &[&str] = &[
     "ALTER TABLE spine_drafts ADD COLUMN IF NOT EXISTS bench text",
 ];
 
+/// `approvals.ensure_schema` — 0.3.0 A0b THE PASSKEY ON THE GROUND (canon 0012 §3a, schema 13): a
+/// person's devices (the public keys), the pending challenges, every yes stored with its proof.
+pub const APPROVALS_DDL: &[&str] = &[
+    "CREATE TABLE IF NOT EXISTS spine_devices ( device_id text PRIMARY KEY, person text NOT NULL, credential_id text NOT NULL, \
+     key text NOT NULL, label text NOT NULL, sign_count bigint NOT NULL DEFAULT 0, rp_id text NOT NULL, scope text NOT NULL, \
+     added_at text NOT NULL, added_approval text NOT NULL, retired_at text, retired_approval text, UNIQUE (credential_id, scope))",
+    "CREATE INDEX IF NOT EXISTS spine_devices_person ON spine_devices (person, scope)",
+    "CREATE TABLE IF NOT EXISTS spine_challenges ( challenge_id text PRIMARY KEY, person text NOT NULL, purpose text NOT NULL, \
+     ref text, challenge text NOT NULL, body text NOT NULL, scope text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), \
+     used_at timestamptz)",
+    "CREATE TABLE IF NOT EXISTS spine_approvals ( approval_id text PRIMARY KEY, what_kind text NOT NULL, what_ref text NOT NULL, \
+     what_hash text NOT NULL, by_person text NOT NULL, level text NOT NULL, scope text NOT NULL, at text NOT NULL, proof text NOT NULL, \
+     via_policy text, expires text, recorded_at timestamptz NOT NULL DEFAULT now())",
+    "CREATE INDEX IF NOT EXISTS spine_approvals_ref ON spine_approvals (what_ref, scope)",
+];
+
 /// The tags and their DDL, in the order the road ensures them.
-pub const ROAD: [(&str, &[&str]); 27] = [
+pub const ROAD: [(&str, &[&str]); 28] = [
     ("resident", RESIDENT_DDL),
     ("markers", MARKERS_DDL),
     ("proof", PROOF_DDL),
@@ -548,6 +565,7 @@ pub const ROAD: [(&str, &[&str]); 27] = [
     ("operating", OPERATING_DDL), // Phase 8 sp5: THE OPERATING STATE — feedback, the includes, the grading; the meter's ask, the intention's watches (schema 8)
     ("chips", CHIPS_DDL), // Phase 8 sp6: THE TWO CHIPS — the key-checks; the chips' evidence on the experiment's row (schema 9)
     ("benches", BENCHES_DDL), // Phase 8 sp8: THE BENCH — one effort, one row; the drafts' bench column (schema 10)
+    ("approvals", APPROVALS_DDL), // 0.3.0 A0b: THE PASSKEY ON THE GROUND — devices, challenges, approvals (schema 13)
 ];
 
 /// Every table the ask road stands on, once per ground per process.

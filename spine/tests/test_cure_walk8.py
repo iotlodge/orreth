@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp3 (the re-walk's wounds) + close staging · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c: the eleventh check · the planner reads the dossier · 2026-09-27
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: a confirm's answer names the stored approval and its proof; the master may confirm with a device, so the words no longer say “with a click” · 2026-12-20
 """The laws behind walk #8's cures (docs/rearch/baselines/after-walk-2026-09-17.md,
 "Walk #8"): W20 a rested intention is RESTARTED — its own recorded fact,
 the same ladder as the stop, the stop's fact kept; W21 a standing duty is
@@ -143,7 +144,8 @@ def test_w20_a_rested_intention_is_restarted_through_the_stops_ladder_and_the_st
     with pytest.raises(proof.NotConfirmed):                                         # the master before the code
         dispatch.confirm_ask(pg, kid, approve=True, person=master)
     step = dispatch.confirm_ask(pg, kid, approve=True, person=me, code=proof.totp(secret))
-    assert step == {"id": kid, "approve": True, "level": "L3-master", "step": "code", "next": "master"}
+    assert step.pop("approval").startswith("apv_")                                   # 0.3.0 A0b: the asker's yes is a stored approval
+    assert step == {"id": kid, "approve": True, "level": "L3-master", "step": "code", "next": "master", "proof": "code"}
     assert intent.get(pg, k["intention_id"])["active"] is False                     # at rest UNTIL the master clicks
     out = dispatch.confirm_ask(pg, kid, approve=True, person=master)
     assert out["level"] == "L3-master" and intent.get(pg, k["intention_id"])["active"] is True
@@ -194,7 +196,7 @@ def test_w20_the_restart_door_holds_and_the_glass_wears_the_verb(pg, monkeypatch
     # the glass: the verb on the rested row, the words, the sysline, the master hold's words
     assert 'data-restart=' in GLASS and 'restartIntention' in GLASS and '"/intentions/" + verb' in GLASS
     assert "restart|resume" in GLASS and "intention standing again" in GLASS
-    assert "the intention ${state} until a declared master confirms with a click · cancel is the default" in GLASS
+    assert "the intention ${state} until a declared master confirms · cancel is the default" in GLASS
     assert '"STANDS"' in GLASS and '"stays AT REST"' in GLASS
 
 

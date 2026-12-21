@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: per-door latency in the Monitoring · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp1: POISON-PARKING — the dispatcher parks a poison with its evidence and HOLDS at it until a person advances it · 2026-09-28
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): the doors `devices` and `approvals` · 2026-12-20
 //! `orreth.doors/1` — how long every door takes, in the kernel's own words
 //! (canon 0005 row 4, JB's lock 3 of "the kernel that lasts": *a p50 and p95
 //! per door, judged by the same beat that judges watches, so the performance
@@ -79,6 +80,8 @@ pub const KNOWN: &[&str] = &[
     "wear",   // Phase 8 sp2: the wear table
     "benches", // Phase 8 sp8: THE BENCH — one effort, one place (canon 0011)
     "hops",    // Phase 8 sp9b: THE REPLAY — the hops a compiled graph took (canon 0011 §4b)
+    "devices", // 0.3.0 A0b: THE PASSKEY ON THE GROUND — a person's devices (canon 0012 §3a)
+    "approvals", // 0.3.0 A0b: every stored yes
     "map",     // THE STUDIO sp9c: HOW THE KERNEL WORKS — the kernel's own map (canon 0011 §4c)
 ];
 

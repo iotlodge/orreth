@@ -719,7 +719,7 @@ built as two:
 | | What | State |
 |---|---|---|
 | **A0 · the laws and the contract** | `contracts/v1` (five schemas) · THE ID LAW: every id either kernel mints says its cell (`orreth_spine.ids` · `ids.rs` · fixture `ids-v0.json`) · THE PASSKEY LAW, pure: a device is registered, a device signs, the approval's statement and its challenge, any cell re-checks a yes (`orreth_spine.passkey` · `passkey.rs` · fixture `passkey-v0.json`) | **Built and proven on both kernels.** |
-| **A0b · the passkey on the ground** | schema 13 (`spine_devices` · `spine_approvals` · the pending challenges) · the doors to add, list and remove a device · a hold answered by a tap, the approval stored with its proof and its real content hash (the `sha256:-` placeholder goes) · the glass · the guide | **Not built.** Until it is, no person has a passkey and no approval is signed. |
+| **A0b · the passkey on the ground** | schema 13 (`spine_devices` · `spine_approvals` · `spine_challenges`, the pending challenges) · the doors to add, list and remove a device (`/devices` · `/devices/begin` · `/devices/finish` · `/devices/remove`) · a hold answered by a device's signature (`/confirm/begin`, then `/confirm` with the signature) · every yes stored as an approval with its proof and its real content hash, read back and re-checked at `/approvals` · the Console page (“add this device” · “my devices” · “remove device …” · “Confirm with this device”) · the guide · `scripts/dev.sh` prints the Console's address by name (`orreth_spine.approvals` · `approvals.rs` + `approvals_live.rs` · fixture `approvals-v0.json`) | **Built and proven on both kernels (2026-12-20).** A person can add a passkey and sign a held act with it; the six-digit code and the click still work and are recorded as what they were. |
 
 Design choices made at the build, each Fable's and JB's to overturn: the id mark is a
 suffix (§3a) · ES256 and EdDSA are taken, the maker's attestation of a device is not
@@ -729,6 +729,43 @@ one web address is one dial, `SPINE_RP_ID` (`localhost` on a laptop; a browser w
 not make a passkey for a bare IP address, so the laptop's Console is opened at
 `http://localhost:4600`, not `127.0.0.1`) · in A0b a device is added or removed on
 the person's six-digit code; "another person removes a lost device" needs level 4 (A5).
+
+**A0b as built — the rules Fable chose (JB's to overturn).**
+
+- **What a device's signature may answer.** Any hold. Where the asker's code was owed
+  (a grave act; the asker's step of a kernel intention's stop) the device must be the
+  ASKER's own. Where a second person was owed, it must be a declared master's device and
+  never the asker's. The code and the click stay as the fallback.
+- **The approval is written first.** Every yes — device, code or click — is stored in
+  `spine_approvals` before the act is released, and the command to the body carries the
+  approval's id and the hash of what was approved. If the act then fails, the approval
+  still stands, with no act under it. A cancel stores no approval.
+- **A challenge lives five minutes and is used once.** A device's sign counter that runs
+  backwards is refused. Three wrong proofs still rest the act, and a wrong signature
+  counts as one.
+- **A removed device is kept, not deleted.** It signs nothing more; its row and public
+  key stay so what it signed before can still be re-checked.
+- **Adding or removing a device is itself an approval**, proved by the six-digit code.
+
+**What A0b did NOT build, said plainly.**
+
+- **Taking a seat with a passkey.** Sitting down at the Console still asks for the
+  six-digit code. The seat is core under covenant rule 9 and was not touched.
+- **The placeholder hash is gone from the confirm path only.** The command that carries
+  a confirmed act, and the notice that asks for the second person, now carry the real
+  hash. The other events that write `sha256:-` (the journey notes, stops, the join desk,
+  the seam, the levers, MITL — about thirty places across the two kernels) still do; they
+  move as their own spoonfuls reach them.
+- **A lost device.** Only the person themself can remove a device, from one they still
+  hold. Another person removing it needs level 4 (A5).
+- **One passkey across several cells.** A device's public key lives in the cell where it
+  was added. Any cell CAN re-check an approval given the key (the law, A0); nothing
+  carries the key across the seam yet (H).
+- **A real phone or laptop key.** Proven with a software stand-in for a device in both
+  kernels' tests, and in a real browser (Chromium) with the browser's own virtual
+  authenticator. No human has yet touched a real fingerprint reader for it — that is
+  JB's walk.
+- **The maker's attestation of a device** is not checked (unchanged from A0).
 
 Fable's recommended order: **A0–A5, then F2 and F1, then B (firmware written fresh in
 Rust), then H, C, D, E, G.** A must be first: everything else writes into its tables.

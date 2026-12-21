@@ -6,6 +6,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp2: `FEED_TOPICS` widened from nine to thirty-one · the ask view names the DUTY that filed it (`duty`) so the scheduler's track can light · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp1: POISON-PARKING — the dispatcher parks a poison with its evidence and HOLDS at it until a person advances it · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: `level.open` settles at L2 · the feed's 38th topic · the names, refusals and asks read at every level of the universe · 2026-10-05
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): every yes is stored as an approval before the act is released; a device's signature answers a hold (`confirm_begin` · `proved`); the word carries the act's real content hash · 2026-12-20
 //! The ask road on the ground — mirrors `orreth_spine.dispatch` (the write
 //! half) and the ask views of `orreth_spine.glass`: ONE write path. A human's
 //! ask lands on `spine_asks` WITH its marker and its `ask.received` fact in
@@ -570,6 +571,7 @@ pub async fn confirm_ask(
     approve: bool,
     person: &str,
     code: Option<&str>,
+    given: Option<&Value>,
 ) -> Result<Value, RoadError> {
     let body = g
         .client()
@@ -617,6 +619,7 @@ pub async fn confirm_ask(
             return Err(RoadError::NotConfirmed { rest: false });
         }
     }
+    let mut approval: Option<Value> = None;
     if approve {
         let Some(h) = &held_row else {
             return Err(RoadError::NotConfirmed { rest: false });
@@ -624,16 +627,17 @@ pub async fn confirm_ask(
         if h.status != "awaiting-confirm" {
             return Err(RoadError::NotConfirmed { rest: false });
         }
-        if level == "L3-master"
-            && held["needs_code"].as_bool() == Some(true)
-            && held["code_ok"].as_bool() != Some(true)
-        {
-            if person != h.person {
-                return Err(RoadError::NotConfirmed { rest: false });
-            }
-            if let Err(e) =
-                proof_live::judge(g, w, ask_id, "L3-code", &h.person, person, code).await
-            {
+        // W5: the kernel's intention — the ASKER's proof comes first; the master's word
+        // counts only after it. A master before it, a stranger, a wrong proof: the one face.
+        let asker_step = level == "L3-master"
+            && crate::py::truthy(&held["needs_code"])
+            && !crate::py::truthy(&held["code_ok"]);
+        if asker_step && person != h.person {
+            return Err(RoadError::NotConfirmed { rest: false });
+        }
+        let made = match proved(g, w, ask_id, &held, &level, &h.person, person, code, given, asker_step).await {
+            Ok(a) => a,
+            Err(e) => {
                 if let RoadError::NotConfirmed { rest: true } = e {
                     settle(
                         g,
@@ -644,14 +648,23 @@ pub async fn confirm_ask(
                         person,
                         &level,
                         Some("three wrong proofs — the kernel rested this act"),
+                        &held,
+                        None,
                     )
                     .await?;
                 }
                 return Err(e);
             }
+        };
+        // 0.3.0 A0b: the yes is on the ground before the act it releases
+        crate::approvals_live::record(g, w, &made).await?;
+        if asker_step {
             held["code_ok"] = json!(true);
-            // W64 (walk #18): the code is right — the hold now waits for a declared
-            // master's CLICK, and every other seated glass must hear it (the master's
+            if made["proof"]["kind"].as_str() == Some("passkey") {
+                held["code_how"] = json!("passkey"); // the record says what the asker's proof was
+            }
+            // W64 (walk #18): the asker's proof is right — the hold now waits for a declared
+            // master's word, and every other seated glass must hear it (the master's
             // road to the ask); the notice rides the outbox with the held row's change.
             let tx = g.client_mut().transaction().await?;
             tx.execute(
@@ -665,8 +678,9 @@ pub async fn confirm_ask(
                 r#type: CONFIRM_NEEDED.into(),
                 universe_id: w.scope.clone(),
                 scope_path: w.scope.clone(),
-                payload: json!({"ref": ask_id, "hash": "sha256:-", "tool": held["tool"], "class": held["class"],
-                                "level": level, "needs_code": true, "code_ok": true, "step": "master"}),
+                payload: json!({"ref": ask_id, "hash": made["what_hash"], "tool": held["tool"], "class": held["class"],
+                                "level": level, "needs_code": true, "code_ok": true, "step": "master",
+                                "approval": made["approval_id"]}),
                 correlation_id: Some(ask_id.to_string()),
                 authority_chain: Some(vec![h.person.clone(), KERNEL.to_string()]),
                 aggregate: Some(json!({"type": "ask", "id": ask_id, "sequence": seq})),
@@ -680,32 +694,117 @@ pub async fn confirm_ask(
             )
             .await?;
             tx.commit().await?;
-            return Ok(
-                json!({"id": ask_id, "approve": true, "level": level, "step": "code", "next": "master"}),
-            );
+            return Ok(json!({"id": ask_id, "approve": true, "level": level, "step": "code", "next": "master",
+                             "approval": made["approval_id"], "proof": made["proof"]["kind"]}));
         }
-        if let Err(e) = proof_live::judge(g, w, ask_id, &level, &h.person, person, code).await {
-            if let RoadError::NotConfirmed { rest: true } = e {
-                settle(
-                    g,
-                    w,
-                    h,
-                    ask_id,
-                    false,
-                    person,
-                    &level,
-                    Some("three wrong proofs — the kernel rested this act"),
-                )
-                .await?;
-            }
-            return Err(e);
-        }
+        approval = Some(made);
     }
     match &held_row {
-        Some(h) => settle(g, w, h, ask_id, approve, person, &level, None).await?,
-        None => settle_command(g, w, None, ask_id, approve, person, &level, None).await?,
+        Some(h) => settle(g, w, h, ask_id, approve, person, &level, None, &held, approval.as_ref()).await?,
+        None => settle_command(g, w, None, ask_id, approve, person, &level, None, &held, None).await?,
     }
-    Ok(json!({"id": ask_id, "approve": approve, "level": level}))
+    let mut out = json!({"id": ask_id, "approve": approve, "level": level});
+    if let Some(a) = &approval {
+        out["approval"] = a["approval_id"].clone();
+        out["proof"] = a["proof"]["kind"].clone();
+    }
+    Ok(out)
+}
+
+/// The proof judged → the approval it makes (not yet stored) — `dispatch._proved`, law
+/// for law. By code or by click: `proof_live::judge`, as it always was. By a device's
+/// signature: whose device may answer (`approvals::tap_may`), a declared master where one
+/// is owed, then the law's own check (`approvals_live::tap`). A refusal is recorded and
+/// wears the one face, with the inward `rest` on the third.
+#[allow(clippy::too_many_arguments)]
+async fn proved(
+    g: &mut Ground,
+    w: &World,
+    ask_id: &str,
+    held: &Value,
+    level: &str,
+    asker: &str,
+    by: &str,
+    code: Option<&str>,
+    given: Option<&Value>,
+    asker_step: bool,
+) -> Result<Value, RoadError> {
+    use crate::{approvals, approvals_live};
+    let attempt_level = if asker_step { "L3-code" } else { level };
+    let Some(given) = given else {
+        proof_live::judge(g, w, ask_id, attempt_level, asker, by, code).await?;
+        return Ok(approvals_live::weak(w, ask_id, held, by, level, approvals::proof_kind(level, asker_step, false)));
+    };
+    let mut ok = approvals::tap_may(
+        level,
+        crate::py::truthy(&held["needs_code"]),
+        crate::py::truthy(&held["code_ok"]),
+        by == asker,
+    );
+    if ok && level == "L3-master" && !asker_step {
+        ok = proof_live::is_master(g, &w.scope, by).await?;
+    }
+    let made = if ok {
+        approvals_live::tap(g, w, ask_id, held, by, level, given).await?
+    } else {
+        None
+    };
+    let Some(made) = made else {
+        let wrong = proof_live::record_attempt(g, w, ask_id, by, attempt_level, false).await?;
+        return Err(RoadError::NotConfirmed {
+            rest: wrong >= crate::proof::REST_AFTER,
+        });
+    };
+    proof_live::record_attempt(g, w, ask_id, by, attempt_level, true).await?;
+    Ok(made)
+}
+
+/// The first half of a yes by a device (0.3.0 A0b) — `dispatch.confirm_begin`, law for
+/// law: the kernel writes the statement of this approval and hands back what the page
+/// asks the device to sign. The same people may ask as may confirm; anyone else, an ask
+/// nobody holds, a person with no device: the one face.
+pub async fn confirm_begin(g: &mut Ground, w: &World, ask_id: &str, person: &str) -> Result<Value, RoadError> {
+    use crate::{approvals, approvals_live};
+    let refused = || RoadError::NotConfirmed { rest: false };
+    if g
+        .client()
+        .query_opt("SELECT 1 FROM spine_joins WHERE did = $1 LIMIT 1", &[&person])
+        .await?
+        .is_some()
+    {
+        return Err(refused()); // a body never confirms
+    }
+    let row = g
+        .client()
+        .query_opt(
+            "SELECT held, person, status FROM spine_asks WHERE ask_id = $1 AND scope = $2",
+            &[&ask_id, &w.scope],
+        )
+        .await?;
+    let Some(row) = row else {
+        return Err(refused());
+    };
+    let held = json_text(row.get::<_, Option<String>>(0).as_deref());
+    let (asker, status): (String, String) = (row.get(1), row.get(2));
+    let (Some(held), true) = (held, status == "awaiting-confirm") else {
+        return Err(refused());
+    };
+    let level = held["level"].as_str().filter(|l| !l.is_empty()).unwrap_or("L2").to_string();
+    if person != asker && level != "L3-master" && !crate::desk_live::governs(g.client(), &w.scope, person).await? {
+        return Err(refused());
+    }
+    if !approvals::tap_may(
+        &level,
+        crate::py::truthy(&held["needs_code"]),
+        crate::py::truthy(&held["code_ok"]),
+        person == asker,
+    ) {
+        return Err(refused());
+    }
+    if level == "L3-master" && person != asker && !proof_live::is_master(g, &w.scope, person).await? {
+        return Err(refused());
+    }
+    approvals_live::begin_for_hold(g, w, ask_id, &held, person, &level).await
 }
 
 /// The held row's columns the interlock reads.
@@ -728,12 +827,15 @@ async fn settle(
     person: &str,
     level: &str,
     reason: Option<&str>,
+    held: &Value,
+    approval: Option<&Value>,
 ) -> Result<(), RoadError> {
     if h.served_by.as_deref() == Some(KERNEL) {
-        settle_kernel_act(g, w, ask_id, approve, person, Some(level), reason).await?;
+        let how = approval.and_then(|a| a["proof"]["kind"].as_str());
+        settle_kernel_act_how(g, w, ask_id, approve, person, Some(level), reason, how).await?;
         return Ok(());
     }
-    settle_command(g, w, Some(h), ask_id, approve, person, level, reason).await
+    settle_command(g, w, Some(h), ask_id, approve, person, level, reason, held, approval).await
 }
 
 /// The decision rides a `resident.confirm` command on the invoke rail,
@@ -748,8 +850,16 @@ async fn settle_command(
     person: &str,
     level: &str,
     reason: Option<&str>,
+    held: &Value,
+    approval: Option<&Value>,
 ) -> Result<(), RoadError> {
-    let mut payload = json!({"ref": ask_id, "hash": "sha256:-", "approved": approve, "proof": level, "by": person});
+    // A0b: the word carries the content hash of the act it answers, and the approval that proves a yes
+    let mut payload = json!({"ref": ask_id, "hash": crate::passkey::what_of_hold(ask_id, held), "approved": approve,
+                             "proof": level, "by": person});
+    if let Some(a) = approval {
+        payload["approval"] = a["approval_id"].clone();
+        payload["how"] = a["proof"]["kind"].clone();
+    }
     if let Some(r) = reason {
         payload["reason"] = json!(r);
     }
@@ -800,6 +910,22 @@ pub async fn settle_kernel_act(
     by: &str,
     level: Option<&str>,
     reason: Option<&str>,
+) -> Result<Value, RoadError> {
+    settle_kernel_act_how(g, w, ask_id, approve, by, level, reason, None).await
+}
+
+/// `settle_kernel_act`, told what the proof of the yes was (0.3.0 A0b): when a device
+/// signed it (`how == "passkey"`), the words of the record and of the reply say so.
+#[allow(clippy::too_many_arguments)]
+pub async fn settle_kernel_act_how(
+    g: &mut Ground,
+    w: &World,
+    ask_id: &str,
+    approve: bool,
+    by: &str,
+    level: Option<&str>,
+    reason: Option<&str>,
+    how: Option<&str>,
 ) -> Result<Value, RoadError> {
     let tx = g.client_mut().transaction().await?;
     let row = tx
@@ -931,7 +1057,12 @@ pub async fn settle_kernel_act(
             }
             _ => return Err(RoadError::NotConfirmed { rest: false }),
         };
+        let signed = how == Some("passkey"); // A0b: the yes was a device's signature — the words say so
         let (n, r) = match level.as_str() {
+            "L2" | "L3-code" if signed => (
+                format!("the person's device signed — the {tool} act ran · proof {level}"),
+                format!("Done, on your device's signature: {result}."),
+            ),
             "L2" => (
                 format!("the human said yes — the {tool} act ran · proof {level}"),
                 format!("Done, on your word: {result}."),
@@ -941,15 +1072,18 @@ pub async fn settle_kernel_act(
                 format!("Done, on your code: {result}."),
             ),
             _ => {
-                let word = if crate::py::truthy(&held["needs_code"]) {
-                    " after the asker's code"
-                } else {
+                let word = if !crate::py::truthy(&held["needs_code"]) {
                     ""
+                } else if held["code_how"].as_str() == Some("passkey") {
+                    " after the asker's device signed"
+                } else {
+                    " after the asker's code"
                 };
+                let seal = if signed { ", signed by their device" } else { "" };
                 (
-                    format!("{by} confirmed as master{word} — the {tool} act ran · proof {level}"),
+                    format!("{by} confirmed as master{word}{seal} — the {tool} act ran · proof {level}"),
                     format!(
-                        "Done, on {}'s word as master{word}: {result}.",
+                        "Done, on {}'s word as master{word}{seal}: {result}.",
                         by.rsplit(':').next().unwrap_or(by)
                     ),
                 )

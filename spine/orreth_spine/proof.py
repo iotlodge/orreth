@@ -7,6 +7,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 walk #19, W69: `governs` — the owner or a declared master; the word at the interlock is the asker's own or a governing seat's · 2026-09-27
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: the kernel settles `level.open` at L2 · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: `settle_kernel_act` says when the yes was a device's signature (`how`) · 2026-12-20
 """The proof demand rises to meet the consequence (canon 0001 P12 · 0005 P6 sp1).
 
 Every act wears a CONSEQUENCE CLASS — routine · consequential · grave —
@@ -460,7 +461,8 @@ def hold_kernel_act(conn, *, text: str, person: str, tool: str, args: dict,
 
 
 def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
-                      level: str | None = None, reason: str | None = None) -> dict:
+                      level: str | None = None, reason: str | None = None,
+                      how: str | None = None) -> dict:
     """The kernel settles its own held act after the door judged the
     proof: yes → the held act runs and the record wears its level;
     anything else → a recorded cancel, the act never ran (rule 11)."""
@@ -540,16 +542,22 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
                                        confirmed_by=by)
             else:
                 raise NotConfirmed()                     # no other kernel act yet
-            if level == "L2":
+            signed = how == "passkey"            # A0b: the yes was a device's signature — the words say so
+            if signed and level in ("L2", "L3-code"):
+                note(f"the person's device signed — the {held['tool']} act ran · proof {level}")
+                reply = f"Done, on your device's signature: {result}."
+            elif level == "L2":
                 note(f"the human said yes — the {held['tool']} act ran · proof {level}")
                 reply = f"Done, on your word: {result}."
             elif level == "L3-code":
                 note(f"the code was right — the {held['tool']} act ran · proof {level}")
                 reply = f"Done, on your code: {result}."
             else:
-                word = " after the asker's code" if held.get("needs_code") else ""
-                note(f"{by} confirmed as master{word} — the {held['tool']} act ran · proof {level}")
-                reply = f"Done, on {by.split(':')[-1]}'s word as master{word}: {result}."
+                word = ((" after the asker's device signed" if held.get("code_how") == "passkey"
+                         else " after the asker's code") if held.get("needs_code") else "")
+                seal = ", signed by their device" if signed else ""
+                note(f"{by} confirmed as master{word}{seal} — the {held['tool']} act ran · proof {level}")
+                reply = f"Done, on {by.split(':')[-1]}'s word as master{word}{seal}: {result}."
             status, proof = "replied", level
         else:
             why = reason or "the human cancelled"

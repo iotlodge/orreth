@@ -26,6 +26,14 @@ the same files, unchanged — before any module earns the word "ported".
     `kernel`) → `expect.level` + `expect.needs_code`: a human's or a role's
     intention rests on the asker's code (`L3-code`); the kernel's on the asker's
     code and THEN a declared master's click (`L3-master`, `needs_code`).
+  - `approval_label` · `approval_challenge_live` · `approval_tap_may` · `approval_proof_kind` ·
+    `approval_how_words` · `approval_names` (approvals-v0, 0.3.0 A0b) — the rules of the passkey
+    on the ground that need no database: a device's name as stored · whether a pending challenge
+    is still live (five minutes, used once) · whether a device's signature may answer a hold
+    (`input.level` · `needs_code` · `code_ok` · `by_is_asker` → `expect.may`: the asker's own
+    device where the asker's code was owed, a second person's device where a master was owed) ·
+    what the stored proof is called (`passkey` · `code` · `click`) · the words a reply wears ·
+    the event names both kernels write.
   - `watch_judge` (watch-v0, W14) — `input.op` · `input.value` · `input.threshold`
     → `expect.red` + `expect.state`: a watch is RED when `value op threshold`
     holds and green otherwise (`bodies_dormant > 0` is red the moment a body is

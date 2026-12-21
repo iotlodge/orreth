@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "title": "THE GUIDE · what you can say here, and what happens",
   "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
   "sections": [
@@ -176,7 +176,11 @@
         },
         {
           "say": "Yes — do it",
-          "does": "The act runs on your word and wears proof L2; a grave act asks for your authenticator's code instead (\"enroll my authenticator\" once)."
+          "does": "The act runs on your word and wears proof L2; a grave act asks for your authenticator's code instead (\"enroll my authenticator\" once). Every yes is stored as an approval: what was approved, by whom, at which level, and what the proof was."
+        },
+        {
+          "say": "(Confirm with this device)",
+          "does": "Shown beside the click or the code once you hold a passkey here (“add this device”). Your device asks for your fingerprint, face or PIN and signs the approval itself; the reply says “on your device's signature”. Where a grave act wants your code, your device takes its place; where it wants a second person, they sign with theirs. The code and the click still work, and the record says which proof was given."
         },
         {
           "say": "expected impact?",
@@ -325,6 +329,34 @@
         {
           "say": "who is at the door?",
           "does": "The join desk: every body that asked to join this world, newest first — the crew (admitted on the crew manifest), a stranger waiting for your yes, one turned away. A stranger's knock appears in the chat as a hold: Cancel is the default; only the owner or a master can click Yes."
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "when": "chat",
+      "title": "Your devices — a passkey is your key, and it stays on your device",
+      "lead": "A passkey is a key your own phone or laptop makes and keeps. The kernel stores only the public half, so it can check your signature and can never sign for you. Once a device holds your passkey here, you confirm a held act with a touch — fingerprint, face or PIN — and the approval is stored with your device's signature, which any kernel that knows the public half can check again by itself. Adding or removing a device is itself an approval, given on your six-digit code. A passkey is bound to this Console's web address by name, so open the Console at http://localhost:4600 on a laptop, never at 127.0.0.1. Your six-digit code keeps working everywhere as the fallback.",
+      "entries": [
+        {
+          "say": "add this device · add this device as my laptop",
+          "does": "Type the code your authenticator shows; your device asks for your fingerprint, face or PIN and makes the key. From then on a held act shows “Confirm with this device”."
+        },
+        {
+          "say": "my devices",
+          "does": "Every device that holds or held your passkey here: its name, when it was added, and whether it still stands. The key itself is never shown."
+        },
+        {
+          "say": "remove device my laptop",
+          "does": "On your code: the device signs nothing more here. What it signed before stays in the record and still checks. (Another person removing your lost device is not built yet — remove it yourself from a device you still hold.)"
+        },
+        {
+          "say": "(a held act) Confirm with this device",
+          "does": "The kernel writes down exactly what you are approving and its content hash; your device signs that statement; the act runs and the reply says it was your device's signature."
+        },
+        {
+          "say": "(not built yet)",
+          "does": "Taking your seat with a passkey (the seat still asks for the six-digit code) · a push to your phone when something waits for you · one passkey known across several cells."
         }
       ]
     },

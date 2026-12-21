@@ -12,6 +12,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W91 THE BENCH SWEEP: the bench beat · 2026-10-02
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: `GET /levels` · `GET /levels/context` · `POST /levels/open` (held at L2) · the manifest's levels declared at light · the mode said at light · 2026-10-05
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (JB's word 2026-10-08): the kernel's beats borrow from ONE private two-line pool instead of each holding a connection for life; the doors' pool sheds idle lines; the relay and the dispatcher name theirs · 2026-10-08
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): the device doors (`/devices…`), `/confirm/begin`, a device's signature at `/confirm`, `/approvals` · 2026-12-20
 //! The Rust bridge — the doors and the feed of `orreth_spine.glass` +
 //! `bridgefeed` on axum, lit in SHADOW on :4601 beside the Python Bridge on
 //! :4600, both on one ground. It serves the SAME page (`spine/glass/index.html`
@@ -1047,6 +1048,12 @@ fn router(app: Arc<App>) -> Router {
         .route("/intentions/stop", post(intentions_stop))
         .route("/intentions/restart", post(intentions_restart))
         .route("/confirm", post(confirm_post))
+        .route("/confirm/begin", post(confirm_begin_post)) // 0.3.0 A0b: THE PASSKEY ON THE GROUND
+        .route("/devices", get(devices_door))
+        .route("/devices/begin", post(devices_begin_post))
+        .route("/devices/finish", post(devices_finish_post))
+        .route("/devices/remove", post(devices_remove_post))
+        .route("/approvals", get(approvals_door))
         .route("/enroll", post(enroll_post))
         .route("/enroll/confirm", post(enroll_confirm_post))
         .route("/seat", get(seat_get).post(seat_post)) // P7 sp8 row 3: the seat — the person's code in, the token out
@@ -1763,7 +1770,9 @@ async fn proof_door(State(app): State<Arc<App>>, Extension(seated): Extension<Se
         let enrolled = proof_live::enrolled(&g, scope(&app), &person).await?;
         let masters = proof_live::masters(&g, scope(&app)).await?;
         let owner = seat_live::owner(&g, scope(&app)).await?;
+        let devices = crate::approvals_live::devices(&g, scope(&app), &person, false).await?.len(); // 0.3.0 A0b: how many passkeys stand
         Ok::<_, RoadError>(json!({"person": person, "enrolled": enrolled, "masters": masters, "owner": owner,
+                                  "devices": devices, "rp_id": crate::approvals_live::rp(),
                                   "seat": {"seat_id": seated.seat_id, "role": seated.role, "expiry": seated.expiry}}))
     }
     .await;
@@ -2224,6 +2233,7 @@ async fn confirm_post(
     let approve = crate::py::truthy(&p["approve"]);
     let by = seated.person.clone(); // P7 sp8 row 3: the word is the SEAT's — a master confirms from their own seat
     let code = s_opt(&p, "code");
+    let given = p.get("passkey").filter(|v| v.is_object()).cloned(); // 0.3.0 A0b: a device's signature
     let out = async {
         let mut g = ground(&app).await?;
         asks::confirm_ask(
@@ -2233,12 +2243,135 @@ async fn confirm_post(
             approve,
             &by,
             code.as_deref(),
+            given.as_ref(),
         )
         .await
     }
     .await;
     match out {
         Ok(v) => answer(202, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /confirm/begin {ask_id}` — 0.3.0 A0b: a yes by a device; the statement to sign.
+async fn confirm_begin_post(
+    State(app): State<Arc<App>>,
+    Extension(seated): Extension<Seated>,
+    body: Bytes,
+) -> Response {
+    let p = body_json(&body);
+    let ask_id = s_or(&p, "ask_id", "");
+    let out = async {
+        let mut g = ground(&app).await?;
+        asks::confirm_begin(&mut g, &app.cfg.world, &ask_id, &seated.person).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `GET /devices` — 0.3.0 A0b: this person's own devices (never the keys).
+async fn devices_door(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>) -> Response {
+    let out = async {
+        let g = ground(&app).await?;
+        let devices = crate::approvals_live::devices(&g, scope(&app), &seated.person, true).await?;
+        Ok::<_, RoadError>(json!({"person": seated.person, "rp_id": crate::approvals_live::rp(), "devices": devices}))
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `GET /approvals?ref=` — every yes stored for one thing, each re-checked.
+async fn approvals_door(State(app): State<Arc<App>>, Query(q): Query<HashMap<String, String>>) -> Response {
+    let r#ref = q.get("ref").cloned().unwrap_or_default();
+    let out = async {
+        let g = ground(&app).await?;
+        let mut seen = Vec::new();
+        for a in crate::approvals_live::of_ref(&g, scope(&app), &r#ref).await? {
+            seen.push(crate::approvals_live::view(&g, scope(&app), &a).await?);
+        }
+        Ok::<_, RoadError>(json!({"ref": r#ref, "approvals": seen}))
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /devices/begin {label, code}` — a device added on the person's code: what the page hands the device.
+async fn devices_begin_post(
+    State(app): State<Arc<App>>,
+    Extension(seated): Extension<Seated>,
+    body: Bytes,
+) -> Response {
+    let p = body_json(&body);
+    let code = s_opt(&p, "code");
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::approvals_live::device_begin(&mut g, &app.cfg.world, &seated.person, &p["label"], code.as_deref()).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /devices/finish {challenge_id, client_data_json, attestation_object}` — the device's registration, checked.
+async fn devices_finish_post(
+    State(app): State<Arc<App>>,
+    Extension(seated): Extension<Seated>,
+    body: Bytes,
+) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::approvals_live::device_finish(
+            &mut g,
+            &app.cfg.world,
+            &seated.person,
+            p["challenge_id"].as_str().unwrap_or_default(),
+            p["client_data_json"].as_str().unwrap_or_default(),
+            p["attestation_object"].as_str().unwrap_or_default(),
+        )
+        .await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(201, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /devices/remove {device_id, code}` — a person removes one of their own devices, on their code.
+async fn devices_remove_post(
+    State(app): State<Arc<App>>,
+    Extension(seated): Extension<Seated>,
+    body: Bytes,
+) -> Response {
+    let p = body_json(&body);
+    let code = s_opt(&p, "code");
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::approvals_live::device_remove(
+            &mut g,
+            &app.cfg.world,
+            &seated.person,
+            p["device_id"].as_str().unwrap_or_default(),
+            code.as_deref(),
+        )
+        .await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
         Err(e) => refuse(e),
     }
 }

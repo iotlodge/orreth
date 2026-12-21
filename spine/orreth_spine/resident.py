@@ -14,6 +14,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: a body's own scope path (`scope`), its join and facts wearing it, the crew read within the universe, the seat words naming the level · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp2 THE SHELF WIDENED: THE HULL — hear → recall → route → chat · work · event → the work node, the template's `graph` component finally read; the wear rows at the join · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (JB's word 2026-10-08): a body holds a ground line only while it SERVES (`hold_line` · `release_line`), its working memory's line with it; the lease kept on a cadence; the seat budget honoured at the join · 2026-10-08
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): a confirmed act says when the yes was the person's device signing (`how`) · 2026-12-20
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -1418,7 +1419,8 @@ class Resident:
 
     def _confirm_ask(self, cur, ask_id: str, approved: bool,
                      chain: list[str], *, proof: str | None = None,
-                     by: str | None = None, reason: str | None = None) -> None:
+                     by: str | None = None, reason: str | None = None,
+                     how: str | None = None) -> None:
         """The human's word arrives (canon 0001 L2 · P6 sp1 L3): a
         deliberate yes — judged at the door for its proof — releases the
         held act through the door; anything else cancels — cancel is the
@@ -1450,6 +1452,9 @@ class Resident:
             word = {"L3-code": "the code was right",
                     "L3-master": f"{(by or '?').split(':')[-1]} confirmed as master"
                     }.get(level, "the human said yes")
+            if how == "passkey":                # 0.3.0 A0b: the yes was a device's signature — the words say so
+                word = (f"{(by or '?').split(':')[-1]} confirmed as master, signed by their device"
+                        if level == "L3-master" else "the person's device signed")
             self._journey(cur, ask_id,
                           [f"{word} — the {held['tool']} act ran through "
                            f"the door · proof {level}"], full_chain)
@@ -1542,7 +1547,7 @@ class Resident:
                     approved = bool(pl.get("approved", False))   # absence = cancel, always
                     effect = (lambda cur, a=ask_id, ap=approved, c=chain, p=pl:
                               self._confirm_ask(cur, a, ap, c, proof=p.get("proof"),
-                                                by=p.get("by"), reason=p.get("reason")))
+                                                by=p.get("by"), reason=p.get("reason"), how=p.get("how")))
                 elif env.get("type") == HARNESS_CMD:          # P7 sp6: the kernel's run, through MY graph
                     from . import harness as _hz
                     effect = (lambda cur, e=env: _hz.run_command(conn, self, e))

@@ -6,6 +6,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: body · stable (pure) · bodies · stable_live · services_live · gateway · mcp_live · keepers (live) · 2026-09-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8, the human profile: profile (pure) · profile_live (W58) · 2026-09-26
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3, the gate: seat (pure) · seat_live (the owner, the seats, the ceilings) · 2026-09-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): the modules `approvals` (pure) and `approvals_live` (the ground) · 2026-12-20
 //! `orreth-spine` — the kernel's pure laws in Rust, ported from the Python spine
 //! (`spine/orreth_spine/`) against the conformance suite (canon 0008).
 //!
@@ -100,6 +101,7 @@ pub mod crafts; // Phase 8 sp2: THE SHELF WIDENED — the craft kinds' pure laws
 pub mod experiments; // Phase 8 sp4: THE EXPERIMENT AND THE CUT — the pure laws
 pub mod operating; // Phase 8 sp5: THE OPERATING STATE — the pure laws
 pub mod chips; // Phase 8 sp6
+pub mod approvals; // 0.3.0 A0b (canon 0012 §3a): THE PASSKEY ON THE GROUND — the pure half
 pub mod benches; // Phase 8 sp8 THE BENCH (canon 0011): the pure laws — the name, the steps; sp10 ONE WORD TO WORK: the plan of the chain
 pub mod levers;
 pub mod markers; // re-base sp1: the kind-name law, pure
@@ -165,6 +167,8 @@ pub mod experiments_live; // Phase 8 sp4: the experiments, the verdicts, the sea
 pub mod operating_live; // Phase 8 sp5: the five measured, the watches and the intention at light, feedback, summon, the grade beat
 #[cfg(feature = "rails")]
 pub mod chips_live; // Phase 8 sp6
+#[cfg(feature = "rails")]
+pub mod approvals_live; // 0.3.0 A0b (canon 0012 §3a): THE PASSKEY ON THE GROUND — devices, challenges, every yes stored
 #[cfg(feature = "rails")] // W147 (2026-10-16): the gate every live module wears — without it a feature-less `cargo test` never compiled since sp8
 pub mod benches_live; // Phase 8 sp8 THE BENCH (canon 0011): the bench on the ground; sp10: the chain checked, held and run
 #[cfg(feature = "rails")]

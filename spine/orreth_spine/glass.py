@@ -21,6 +21,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (W86 · W87): `POST /watches/rest` · `POST /asks/stop` (a local ask) · `POST /peers/forget` — the governing word checked INSIDE the handler (the seat's door table untouched, rule 9) · 2026-09-29
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W91 THE BENCH SWEEP: the bench beat in the reference · 2026-10-02
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: `GET /levels` · `GET /levels/context` · `POST /levels/open` (held at L2) · the manifest's levels declared at light · each seat on its level · the crew, asks and residents views within the universe · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): the device doors (`/devices…`), `/confirm/begin`, a device's signature at `/confirm`, `/approvals` · 2026-12-20
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -59,6 +60,7 @@ from . import experiments as _xp                                                
 from . import chips as _chips                                                          # Phase 8 sp6: THE TWO CHIPS — the key-check
 from . import operating as _op                                                         # Phase 8 sp5: THE OPERATING STATE
 from . import benches as _bench                                                        # Phase 8 sp8: THE BENCH (canon 0011)
+from . import approvals, passkey as _passkey                                              # 0.3.0 A0b: THE PASSKEY ON THE GROUND (canon 0012 §3a)
 from .rails import PG_DSN
 from .resident import ASK_RECEIVED, CONFIRM_NEEDED, JOURNEY, REPLY, PlacementRefused, Resident
 
@@ -740,7 +742,19 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, {"person": person, "enrolled": proof.enrolled(conn, person),
                                             "masters": proof.masters(conn), "owner": seat.owner(conn),
+                                            "devices": len(approvals.devices(conn, person)),   # 0.3.0 A0b: how many passkeys stand
+                                            "rp_id": _passkey.rp_id(),
                                             "seat": {"seat_id": who["seat_id"], "role": who["role"], "expiry": who["expiry"]}})
+            if path == "/devices":                       # 0.3.0 A0b: THE PASSKEY ON THE GROUND — this person's own devices (never the keys)
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    return self._json(200, {"person": person, "rp_id": _passkey.rp_id(),
+                                            "devices": approvals.devices(conn, person, retired=True)})
+            if path == "/approvals":                     # every yes stored for one thing (?ref= a held ask, a device), each re-checked
+                from urllib.parse import parse_qs
+                ref = (parse_qs(self.path.partition("?")[2]).get("ref") or [""])[0]
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    return self._json(200, {"ref": ref, "approvals": [approvals.view(conn, a)
+                                                                      for a in approvals.of_ref(conn, ref)]})
             if path == "/analyzer":                      # P25: origins, from the ground
                 from urllib.parse import parse_qs
                 qs = {k: v[0] for k, v in parse_qs(self.path.split("?", 1)[1]).items()} \
@@ -1285,10 +1299,32 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 try:                                      # P7 sp8 row 3: the word is the SEAT's — a master confirms from their own seat
                     with psycopg.connect(dsn, autocommit=True) as conn:
                         out = dispatch.confirm_ask(conn, ask_id, approve=approve, person=person,
-                                                   code=str(p.get("code") or "") or None)
+                                                   code=str(p.get("code") or "") or None,
+                                                   passkey=p.get("passkey") if isinstance(p.get("passkey"), dict) else None)
                 except proof.NotConfirmed:                # rule 4: ONE face, every refusal
                     return self._json(403, dict(proof.ONE_FACE))
                 return self._json(202, out)
+            if path == "/confirm/begin":                  # 0.3.0 A0b: a yes by a device — the statement to sign
+                try:
+                    with psycopg.connect(dsn, autocommit=True) as conn:
+                        out = dispatch.confirm_begin(conn, str(p.get("ask_id") or ""), person=person)
+                except proof.NotConfirmed:
+                    return self._json(403, dict(proof.ONE_FACE))
+                return self._json(200, out)
+            if path in ("/devices/begin", "/devices/finish", "/devices/remove"):   # 0.3.0 A0b: a device added or removed, on the person's code
+                try:
+                    with psycopg.connect(dsn, autocommit=True) as conn:
+                        if path == "/devices/begin":
+                            return self._json(200, approvals.device_begin(conn, person, p.get("label"),
+                                                                          str(p.get("code") or "") or None))
+                        if path == "/devices/finish":
+                            return self._json(201, approvals.device_finish(
+                                conn, person, str(p.get("challenge_id") or ""),
+                                p.get("client_data_json"), p.get("attestation_object")))
+                        return self._json(200, approvals.device_remove(conn, person, str(p.get("device_id") or ""),
+                                                                       str(p.get("code") or "") or None))
+                except proof.NotConfirmed:
+                    return self._json(403, dict(proof.ONE_FACE))
             if path == "/mitl":                           # P6 sp3: the soft toggle — a recorded fact
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     made = mitl.summon(conn, person, str(p.get("session") or "") or None,

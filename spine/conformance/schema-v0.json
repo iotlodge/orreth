@@ -1,15 +1,15 @@
 {
  "contract": "orreth.schema/1",
  "version": 0,
- "generated_by": "orreth_spine.ground (the Python reference) - rearch row 4, re-base sp1: THE MIGRATOR (lock 2); version 11 by Phase 8 sp9 THE TRUE GRAPH (canon 0011)",
- "generated_at": "2026-10-13",
+ "generated_by": "orreth_spine.ground (the Python reference) - rearch row 4, re-base sp1: THE MIGRATOR (lock 2); version 11 by Phase 8 sp9 THE TRUE GRAPH (canon 0011); version 13 by 0.3.0 A0b THE PASSKEY ON THE GROUND (canon 0012 s3a)",
+ "generated_at": "2026-12-20",
  "cases": [
   {
-   "name": "schema_version: both kernels carry the same number - 11: THE TRUE GRAPH (spine_services.shape; Phase 8 sp9, canon 0011, 2026-10-13), after 10: THE BENCH, 9: THE TWO CHIPS, 8: THE OPERATING STATE, 7: the experiments, 6: the wear table and the draft shelf, 5: the levels, 4: the desk, 3: the seats, 2: the perf indexes, 1: the migrator's first",
+   "name": "schema_version: both kernels carry the same number - 13: THE PASSKEY ON THE GROUND (spine_devices, spine_challenges, spine_approvals; 0.3.0 A0b, canon 0012, 2026-12-20), after 12, 11: THE TRUE GRAPH (spine_services.shape; Phase 8 sp9, canon 0011, 2026-10-13), after 10: THE BENCH, 9: THE TWO CHIPS, 8: THE OPERATING STATE, 7: the experiments, 6: the wear table and the draft shelf, 5: the levels, 4: the desk, 3: the seats, 2: the perf indexes, 1: the migrator's first",
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 12
+    "version": 13
    }
   },
   {
@@ -19,11 +19,14 @@
    "expect": {
     "tables": [
      "spine_aggregate_cursor",
+     "spine_approvals",
      "spine_asks",
      "spine_authenticators",
      "spine_benches",
      "spine_body_seats",
+     "spine_challenges",
      "spine_desk",
+     "spine_devices",
      "spine_digests",
      "spine_drafts",
      "spine_experiments",
@@ -71,7 +74,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 52
+    "count": 55
    }
   }
  ]

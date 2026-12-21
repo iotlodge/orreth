@@ -4,6 +4,7 @@
      Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (JB: "clean up the monitor pull … a bit chaotic"): the Monitoring pull wider, ONE anatomy for every card — a title with its summary on the right, aligned rows (label · a dim sub-line · a status pill · a lever column), tabular numbers, short clocks, the pulse as a stat strip · 2026-09-29
      Amended: Claude Fable 5.1 (claude-fable-5-1) — THE TOUR (JB's ask, 2026-09-29 night: "a really nice soft line guide for the Panel itself … non-engineer terms … do it yourself, work with firmware/residents assisted, or simply ask it to take the lead … we want them to want to explore"): a soft line drawn around one region of the LIVE panel at a time with a plain-words card beside it, a "try it" that puts words in the chat and never sends them, ← → and Esc; opened from TOUR on the sill or by saying "tour" · 2026-09-29
      Amended: Claude Fable 5.1 (claude-fable-5-1) — W90 (walk #21): every "since" wears its date when it is not today (sinceWords) · 2026-10-02
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a), THE PASSKEY ON THE GROUND: “add this device” · “my devices” · “remove device …” · a hold shows “Confirm with this device” once the person holds a passkey here (the code and the click stay beside it) · 2026-12-20
 -->
 <!-- Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp2 (glass), walk #7's wounds · 2026-09-21 -->
 <!-- Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #11 cures (glass): W27 the person's latest session · W32 one Esc, one thing · W33 a pull retracts when focus moves · W34/W39 a stop never needs the exact words · W35 the code row pinned · 2026-09-23 -->
@@ -914,6 +915,7 @@ function themeFlip(){ themeApply(document.documentElement.dataset.theme === "lig
    (no seat, an expired one, a left one, a forged one — the same words) brings the seat form into the chat:
    your name and the code your authenticator shows. On a ground no one holds, the first to prove an
    authenticator becomes its OWNER — the ceremony — and enrolling anyone else is the owner's word. ---- */
+let DEVICES = 0, DEVICES_FOR = null;             // 0.3.0 A0b: how many passkeys this seat's person holds here (read at /proof)
 let PERSON = null, SEAT = null, GOVERN = false;   // W69: whether this seat GOVERNS (the owner, a master) — read off its own grants
 function seatToken(wire){ try { return JSON.parse(atob(wire.replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return null; } }
 function seatGoverns(t){ return !!(t && Array.isArray(t.grants) && t.grants.some(g => g && g.action === "govern")); }
@@ -1665,6 +1667,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await sessionWords(text)) return;   // P20 by words
   if (given == null && await exportWords(text)) return;    // "export compliance …" (P6 sp2)
   if (given == null && await mitlWords(text)) return;      // "summon MITL" · "what does the canon say …" (P6 sp3)
+  if (given == null && await deviceWords(text)) return;    // "add this device" · "my devices" · "remove device …" (0.3.0 A0b)
   if (given == null && includeWords(text)) return;         // the includes, by words
   if (given == null && await placementWords(text)) return; // "where does the librarian stand?" (P6 sp4)
   if (given == null && workspaceWords(text)) return;       // the pulls, by words
@@ -2029,7 +2032,16 @@ function holdRow(id, step, level, asker){   // one hold row: Cancel default · a
     row.innerHTML = `<button class="btn-cancel">Cancel (default)</button><button class="btn-yes">Confirm as master</button>`;
   else
     row.innerHTML = `<button class="btn-cancel">Cancel (default)</button><button class="btn-yes">Yes — do it</button>`;
-  const cancel = row.querySelector(".btn-cancel"), yes = row.querySelector(".btn-yes"), inp = row.querySelector("input");
+  // 0.3.0 A0b: where this person holds a passkey and theirs is the proof owed, the device signs — the code or the click stays beside it
+  const mine = !asker || asker === PERSON;
+  const tapMay = step === "code" ? mine : step === "master" ? !mine : true;
+  if (canPasskey() && DEVICES > 0 && tapMay && row.querySelector(".btn-yes")){
+    const tap = document.createElement("button"); tap.className = "btn-yes btn-tap"; tap.textContent = "Confirm with this device";
+    tap.title = "your device asks for your fingerprint, face or PIN, then signs this approval";
+    row.insertBefore(tap, row.querySelector(".btn-cancel").nextSibling);
+    tap.onclick = () => tapYes(id, row, level);
+  }
+  const cancel = row.querySelector(".btn-cancel"), yes = row.querySelector(".btn-yes:not(.btn-tap)"), inp = row.querySelector("input");
   cancel.onclick = () => decide(id, false, row);
   if (inp){
     inp.addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });   /* Enter never submits */
@@ -2038,17 +2050,32 @@ function holdRow(id, step, level, asker){   // one hold row: Cancel default · a
   } else if (yes) yes.onclick = () => decide(id, true, row, undefined, undefined, level);
   return row;
 }
-async function decide(id, approve, row, code, by, level){    // `by` is the SEAT's word now — never sent from the page
+async function tapYes(id, row, level){       // 0.3.0 A0b: a yes by this device — the kernel writes the statement, the device signs it
+  row.querySelectorAll("button,input").forEach(b => b.disabled = true);
+  const again = words => { if (PENDING[id]) PENDING[id].textContent = words;
+    row.querySelectorAll("button,input").forEach(b => b.disabled = false);
+    const inp = row.querySelector("input"), yes = row.querySelector(".btn-yes:not(.btn-tap)"); if (inp && yes) yes.disabled = !/^\d{6}$/.test(inp.value); };
+  const b = await fetch("/confirm/begin", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({ask_id: id})})
+    .then(async x => ({s: x.status, b: await x.json().catch(()=>null)})).catch(()=>null);
+  if (!b || b.s !== 200 || !b.b){ again("your device cannot sign this one — nothing ran · use the other way shown here, or cancel"); return; }
+  let signed = null;
+  try { signed = await passkeySign(b.b.options); } catch (e) { signed = null; }
+  if (!signed){ again("your device did not sign — nothing ran · try again, use the other way shown here, or cancel"); return; }
+  signed.challenge_id = b.b.challenge_id;
+  return decide(id, true, row, undefined, undefined, level, signed);
+}
+async function decide(id, approve, row, code, by, level, passkey){    // `by` is the SEAT's word now — never sent from the page · `passkey`: this device's signature (A0b)
   row.querySelectorAll("button,input").forEach(b => b.disabled = true);
   setTimeout(refreshPulls, 1500);             // the act's effect, in every lens
   const r = await fetch("/confirm", {method:"POST",
     headers:{"content-type":"application/json"},
-    body: JSON.stringify({ask_id: id, approve, code: code || undefined})}).catch(()=>null);
+    body: JSON.stringify({ask_id: id, approve, code: code || undefined, passkey: passkey || undefined})}).catch(()=>null);
   if (r && r.status === 403){                 // ONE face (rule 4): try again, or cancel — nothing ran
     if (PENDING[id]) PENDING[id].textContent = code ? "not confirmed — that code was not right; nothing ran · type the code your authenticator shows now, or cancel"
+                                             : passkey ? "not confirmed — your device's signature was not taken; nothing ran · try again, or cancel"
                                                     : "not confirmed — nothing ran · try again, or cancel";
     row.querySelectorAll("button,input").forEach(b => b.disabled = false);
-    const inp = row.querySelector("input"); if (inp){ inp.value = ""; row.querySelector(".btn-yes").disabled = true; inp.focus(); }
+    const inp = row.querySelector("input"); if (inp){ inp.value = ""; row.querySelector(".btn-yes:not(.btn-tap)").disabled = true; inp.focus(); }
     return;
   }
   const out = r ? await r.json().catch(()=>null) : null;
@@ -2056,14 +2083,14 @@ async function decide(id, approve, row, code, by, level){    // `by` is the SEAT
     const msg = row.parentNode; row.remove();
     const next = holdRow(id, "master", level, PERSON);
     const state = (PENDING[id] && PENDING[id]._verb === "restart") ? "stays AT REST" : "STANDS";   // the hold's words (walk #8): what stands meanwhile
-    const words = `your code is right — the intention ${state} until a declared master confirms with a click · cancel is the default`;
+    const words = `${passkey ? "your device signed" : "your code is right"} — the intention ${state} until a declared master confirms · cancel is the default`;
     if (msg){ msg.insertAdjacentHTML("beforeend", `<div class="stepline">✓ ${esc(words)} · ${hhmm(new Date().toISOString())}</div>`); msg.appendChild(next); }
     if (PENDING[id]){ PENDING[id].textContent = words; PENDING[id]._row = next; }
     next.querySelector(".btn-cancel").focus();
     return;
   }
   if (PENDING[id]) PENDING[id].textContent = approve
-    ? (code ? "your code is on its way…" : level === "L3-master" ? "the master's word is on its way…" : "your yes is on its way…")
+    ? (code ? "your code is on its way…" : passkey ? "your device's signature is on its way…" : level === "L3-master" ? "the master's word is on its way…" : "your yes is on its way…")
     : "cancelling — nothing will run…";
   settleWatch(id);                            // W129: the outcome is read through the door too — the feed may be away
 }
@@ -2284,6 +2311,93 @@ async function deskWords(text){               // "who is at the door?" · "the j
     const when = j.updated_at ? new Date(j.updated_at).toLocaleString() : "";
     sysline(`${esc(j.name)} (a ${esc(j.kind)}) · <b>${esc(j.status)}</b> · ${esc(j.words || "")}${j.admitted_by && j.status !== "done" ? " · " + esc(j.admitted_by) : ""}${when ? " · " + esc(when) : ""}`);
   }
+  return true;
+}
+/* ---- 0.3.0 A0b (canon 0012 §3a): THE PASSKEY — a person's key lives on their own device; the kernel keeps only the public half ---- */
+function canPasskey(){ return !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext); }
+function b64uToBytes(t){ const b = atob(String(t).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((String(t).length + 3) % 4));
+  return Uint8Array.from(b, c => c.charCodeAt(0)); }
+function bytesToB64u(buf){ let b = ""; new Uint8Array(buf).forEach(c => b += String.fromCharCode(c));
+  return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+async function passkeyCreate(o){                // what the kernel asks for → what this device made (the private key never leaves it)
+  const pub = Object.assign({}, o, {challenge: b64uToBytes(o.challenge), user: Object.assign({}, o.user, {id: b64uToBytes(o.user.id)}),
+    excludeCredentials: (o.excludeCredentials || []).map(c => Object.assign({}, c, {id: b64uToBytes(c.id)}))});
+  const c = await navigator.credentials.create({publicKey: pub});
+  return {client_data_json: bytesToB64u(c.response.clientDataJSON), attestation_object: bytesToB64u(c.response.attestationObject)};
+}
+async function passkeySign(o){                  // the statement's hash → this device's signature over it
+  const pub = Object.assign({}, o, {challenge: b64uToBytes(o.challenge),
+    allowCredentials: (o.allowCredentials || []).map(c => Object.assign({}, c, {id: b64uToBytes(c.id)}))});
+  const c = await navigator.credentials.get({publicKey: pub});
+  return {credential_id: bytesToB64u(c.rawId), client_data_json: bytesToB64u(c.response.clientDataJSON),
+          authenticator_data: bytesToB64u(c.response.authenticatorData), signature: bytesToB64u(c.response.signature)};
+}
+async function refreshDevices(){                // how many passkeys this seat's person holds here — the hold rows read it
+  if (!PERSON){ DEVICES = 0; return 0; }
+  const st = await fetch("/proof").then(x => x.ok ? x.json() : null).catch(()=>null);
+  DEVICES = st && typeof st.devices === "number" ? st.devices : 0;
+  return DEVICES;
+}
+function deviceGuess(){                         // a first name for this device; the person may give their own ("add this device as …")
+  const u = navigator.userAgent || "";
+  return /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android phone" : /Mac/.test(u) ? "Mac"
+       : /Windows/.test(u) ? "Windows PC" : /Linux/.test(u) ? "Linux computer" : "this device";
+}
+function passkeyCannot(){                       // why this page cannot make or use a passkey, in plain words — or null
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname) || location.hostname.includes(":"))
+    return `a browser makes no passkey for an address that is only numbers — open this Console at http://localhost:${esc(location.port || "4600")} and say it again`;
+  if (!canPasskey()) return "this browser cannot make a passkey on this page (it needs https, or localhost on a laptop) — your six-digit code still works everywhere";
+  return null;
+}
+async function deviceWords(text){               // "add this device" · "my devices" · "remove device <its name>"
+  const add = text.match(/^add (?:this device|a passkey|my passkey|a device)(?:\s+(?:as|called|named)\s+(.{1,64}?))?\s*[.!]?$/i);
+  const list = /^(?:my devices|my passkeys|list my devices|what devices do i have)\s*[.!?]?$/i.test(text);
+  const rem = text.match(/^remove (?:the |my )?(?:device|passkey)\s+(.{1,64}?)\s*[.!]?$/i);
+  if (!add && !list && !rem) return false;
+  el("msg mine", esc(text));
+  const all = async () => (await fetch("/devices").then(x => x.ok ? x.json() : null).catch(()=>null)) || {devices: []};
+  if (list){
+    const d = (await all()).devices;
+    if (!d.length){ sysline("you hold no passkey here yet — say “add this device” to make one; until then your six-digit code is your proof"); return true; }
+    sysline("your devices: " + d.map(x => `<b>${esc(x.label)}</b> · added ${esc(hhmm(x.added_at))}` +
+      (x.retired_at ? ` · removed ${esc(sinceWords(x.retired_at))} (it signs nothing more; what it signed before still checks)` : " · standing")).join(" — ") +
+      " · the kernel keeps each device's public key only");
+    return true;
+  }
+  if (add){
+    const cannot = passkeyCannot(); if (cannot){ sysline(cannot); return true; }
+    const label = (add[1] || deviceGuess()).trim();
+    const msg = el("msg theirs", `<div class="who">the kernel</div><span class="stepwords">Adding this device as “${esc(label)}”. Type the code your authenticator shows, then confirm — ` +
+      `your device will ask for your fingerprint, face or PIN and make a key that never leaves it. The kernel keeps only the public half. Cancel is the default.</span>`);
+    codeRow(msg, "Add this device", async (code, row) => {
+      const b = await fetch("/devices/begin", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({label, code})})
+        .then(async x => ({s: x.status, b: await x.json().catch(()=>null)})).catch(()=>null);
+      if (!b || b.s !== 200){ stepRefused(msg, row, "adding this device: that code was not right — type the code your authenticator shows now"); return; }
+      let made = null;
+      try { made = await passkeyCreate(b.b.options); } catch (e) { made = null; }
+      if (!made){ stepRefused(msg, row, "adding this device: your device made no key (the prompt was closed, or this device already holds one here) — type a code to try again, or cancel"); return; }
+      const f = await fetch("/devices/finish", {method:"POST", headers:{"content-type":"application/json"},
+        body: JSON.stringify(Object.assign({challenge_id: b.b.challenge_id}, made))}).then(async x => ({s: x.status, b: await x.json().catch(()=>null)})).catch(()=>null);
+      if (!f || f.s !== 201){ stepRefused(msg, row, "adding this device: the kernel did not take the key — type a code to try again, or cancel"); return; }
+      await refreshDevices();
+      stepDone(msg, row, `“${esc(f.b.label)}” now holds your passkey — a held act can be confirmed with this device; your code still works · recorded as approval ${esc(f.b.approval)}`);
+    }, "Cancel (default)", () => sysline("no device added — nothing changed"));
+    return true;
+  }
+  const want = rem[1].trim().toLowerCase().replace(/^[“"']|[”"']$/g, "");
+  const standing = (await all()).devices.filter(x => !x.retired_at);
+  const hit = standing.filter(x => x.label.toLowerCase() === want || x.device_id === want);
+  if (hit.length !== 1){ sysline(standing.length ? `no one standing device of yours is called “${esc(rem[1].trim())}” — yours are: ${standing.map(x => esc(x.label)).join(" · ")}`
+                                                 : "you hold no standing passkey here — nothing to remove"); return true; }
+  const msg = el("msg theirs", `<div class="who">the kernel</div><span class="stepwords">Removing “${esc(hit[0].label)}”: it will sign nothing more here. What it signed before stays in the record and still checks. ` +
+    `Type the code your authenticator shows, then confirm — cancel is the default.</span>`);
+  codeRow(msg, "Remove this device", async (code, row) => {
+    const r = await fetch("/devices/remove", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({device_id: hit[0].device_id, code})})
+      .then(async x => ({s: x.status, b: await x.json().catch(()=>null)})).catch(()=>null);
+    if (!r || r.s !== 200){ stepRefused(msg, row, "removing the device: that code was not right — type the code your authenticator shows now"); return; }
+    await refreshDevices();
+    stepDone(msg, row, `“${esc(r.b.label)}” is removed — it signs nothing more · recorded as approval ${esc(r.b.approval)}`);
+  }, "Cancel (default)", () => sysline("the device stands — nothing changed"));
   return true;
 }
 async function enrollWords(text){             // "enroll my authenticator" · the old words "… with code 123456" still work as an alias · "enroll quinn" (the owner's word, P7 sp8 row 3)
@@ -2654,6 +2768,7 @@ function drawPortrait(p){                       // the portrait, every word with
   drawYou(p);
 }
 function drawHead(){                            // W75 (JB, walk #19): the chat names WHO holds it — a human checks this before every word
+  if (PERSON !== DEVICES_FOR){ DEVICES_FOR = PERSON; refreshDevices(); }   // 0.3.0 A0b: a new seat, its passkeys counted
   const h = document.getElementById("chat-head"); if (!h) return;
   const base = h.textContent.split(" · ").slice(0, 2).join(" · ");
   h.textContent = PERSON ? `${base} · ${whoIs(PERSON)}` : base;

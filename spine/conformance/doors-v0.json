@@ -369,6 +369,72 @@
    "expect": {
     "door": "GET /map"
    }
+  },
+  {
+   "name": "door_name: GET /devices (0.3.0 A0b)",
+   "kind": "door_name",
+   "input": {
+    "method": "GET",
+    "path": "/devices"
+   },
+   "expect": {
+    "door": "GET /devices"
+   }
+  },
+  {
+   "name": "door_name: POST /devices/begin (0.3.0 A0b)",
+   "kind": "door_name",
+   "input": {
+    "method": "POST",
+    "path": "/devices/begin"
+   },
+   "expect": {
+    "door": "POST /devices/begin"
+   }
+  },
+  {
+   "name": "door_name: POST /devices/finish (0.3.0 A0b)",
+   "kind": "door_name",
+   "input": {
+    "method": "POST",
+    "path": "/devices/finish"
+   },
+   "expect": {
+    "door": "POST /devices/finish"
+   }
+  },
+  {
+   "name": "door_name: POST /devices/remove (0.3.0 A0b)",
+   "kind": "door_name",
+   "input": {
+    "method": "POST",
+    "path": "/devices/remove"
+   },
+   "expect": {
+    "door": "POST /devices/remove"
+   }
+  },
+  {
+   "name": "door_name: POST /confirm/begin (0.3.0 A0b)",
+   "kind": "door_name",
+   "input": {
+    "method": "POST",
+    "path": "/confirm/begin"
+   },
+   "expect": {
+    "door": "POST /confirm/begin"
+   }
+  },
+  {
+   "name": "door_name: GET /approvals?ref=ask_1f2e@local (0.3.0 A0b)",
+   "kind": "door_name",
+   "input": {
+    "method": "GET",
+    "path": "/approvals?ref=ask_1f2e@local"
+   },
+   "expect": {
+    "door": "GET /approvals"
+   }
   }
  ]
 }

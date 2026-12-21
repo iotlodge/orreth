@@ -26,13 +26,20 @@
 use orreth_spine::{
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
-    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey};
+    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey, approvals};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// The kinds this crate has ported — one explicit list, so the report is honest.
 const PORTED_KINDS: &[&str] = &[
+    // 0.3.0 A0b (canon 0012 §3a): THE PASSKEY ON THE GROUND (approvals-v0)
+    "approval_label",
+    "approval_challenge_live",
+    "approval_tap_may",
+    "approval_proof_kind",
+    "approval_how_words",
+    "approval_names",
     // 0.3.0 A0 (canon 0012 §3a): THE PASSKEY LAW (passkey-v0)
     "passkey_register",
     "passkey_assert",
@@ -2544,6 +2551,33 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             let h = s(&inp["hex"]);
             let raw: Vec<u8> = (0..h.len() / 2).map(|i| u8::from_str_radix(&h[2 * i..2 * i + 2], 16).unwrap()).collect();
             same!(passkey::b64u(&raw), s(&exp["text"]), "the text");
+        }
+        "approval_label" => {
+            same!(approvals::label_of(&inp["text"]), s(&exp["label"]), "the label");
+        }
+        "approval_challenge_live" => {
+            same!(approvals::challenge_live(inp["age_s"].as_f64().unwrap(), inp["used"].as_bool().unwrap()), exp["ok"].as_bool().unwrap(), "live");
+        }
+        "approval_tap_may" => {
+            same!(
+                approvals::tap_may(s(&inp["level"]), inp["needs_code"].as_bool().unwrap(), inp["code_ok"].as_bool().unwrap(), inp["by_is_asker"].as_bool().unwrap()),
+                exp["ok"].as_bool().unwrap(),
+                "may"
+            );
+        }
+        "approval_proof_kind" => {
+            same!(approvals::proof_kind(s(&inp["level"]), inp["asker_step"].as_bool().unwrap(), inp["tapped"].as_bool().unwrap()), s(&exp["kind"]), "the kind");
+        }
+        "approval_how_words" => {
+            same!(approvals::how_words(s(&inp["kind"])), s(&exp["words"]), "the words");
+        }
+        "approval_names" => {
+            let got = json!({"device_added": approvals::DEVICE_ADDED, "device_removed": approvals::DEVICE_REMOVED,
+                             "approval_recorded": approvals::APPROVAL_RECORDED, "ttl_s": approvals::CHALLENGE_TTL_S as i64,
+                             "label_max": approvals::LABEL_MAX, "default_label": approvals::DEFAULT_LABEL,
+                             "device_level": approvals::DEVICE_LEVEL,
+                             "kinds": [approvals::KIND_ASK, approvals::KIND_DEVICE, approvals::KIND_DEVICE_REMOVAL]});
+            same!(got, exp.clone(), "the names");
         }
         "passkey_what_hold" => {
             same!(passkey::what_of_hold(s(&inp["ask_id"]), &inp["held"]), s(&exp["hash"]), "the hash");

@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the services registry · 2026-09-22
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: a confirm's answer names the stored approval and its proof · 2026-12-20
 """The services registry, one ladder (canon 0005 P6.5 sp1 · 0009 §3): every
 service the kernel governs — tool · mcp · store · source · mind — is an
 identity on one lifecycle ladder; the meter reads the ladder; retire is
@@ -186,7 +187,8 @@ def test_retire_is_held_then_rested_never_deleted_and_restore_is_a_new_fact(pg, 
     assert services.get(pg, "weather")["state"] == "registered"
     held2 = services.hold_retire(pg, "weather", person=ME, session=ses)
     out = dispatch.confirm_ask(pg, held2, approve=True, person=ME)             # the deliberate yes
-    assert out == {"id": held2, "approve": True, "level": "L2"}
+    assert out.pop("approval").startswith("apv_")                               # 0.3.0 A0b: the yes is a stored approval
+    assert out == {"id": held2, "approve": True, "level": "L2", "proof": "click"}
     v2 = glass.ask_view(pg, held2)
     assert v2["status"] == "replied" and v2["proof"] == "L2"
     assert v2["reply"].startswith("Done, on your word: the weather tool is retired — at rest on the shelf, recorded, never deleted")
