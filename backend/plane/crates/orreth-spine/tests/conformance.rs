@@ -38,7 +38,6 @@ const PORTED_KINDS: &[&str] = &[
     "firstlight_entry",
     "firstlight_kernel_entries",
     "firstlight_list_hash",
-    "firstlight_count_words",
     "firstlight_approve_words",
     "firstlight_approved_words",
     "firstlight_awaiting_words",
@@ -1635,14 +1634,13 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             same!(operating::operating(), inp["operating"].clone(), "the operating state");
         }
         "firstlight_list_hash" => same!(firstlight::list_hash(inp["items"].as_array().unwrap()), s(&exp["hash"]).to_string(), "hash"),
-        "firstlight_count_words" => same!(firstlight::count_words(inp["items"].as_array().unwrap()), s(&exp["words"]).to_string(), "words"),
         "firstlight_approve_words" => same!(
             firstlight::approve_words(inp["items"].as_array().unwrap(), inp["changed"].as_u64().unwrap() as usize),
             s(&exp["words"]).to_string(),
             "words"
         ),
         "firstlight_approved_words" => same!(
-            firstlight::approved_words(inp["items"].as_array().unwrap(), s(&inp["approval"])),
+            firstlight::approved_words(inp["items"].as_array().unwrap()),
             s(&exp["words"]).to_string(),
             "words"
         ),
@@ -1657,23 +1655,20 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             s(&exp["hash"]).to_string(),
             "hash"
         ),
-        "firstlight_old_hash" | "firstlight_old_words" => {
+        "firstlight_old_hash" => {
             let ids: Vec<String> = inp["ids"].as_array().unwrap().iter().map(|v| s(v).to_string()).collect();
-            if kind == "firstlight_old_hash" {
-                same!(firstlight::old_hash(&ids), s(&exp["hash"]).to_string(), "hash");
-            } else {
-                same!(firstlight::old_words(inp["n"].as_u64().unwrap() as usize, &ids), s(&exp["words"]).to_string(), "words");
-            }
+            same!(firstlight::old_hash(&ids), s(&exp["hash"]).to_string(), "hash");
         }
+        "firstlight_old_words" => same!(firstlight::old_words(inp["n"].as_u64().unwrap() as usize), s(&exp["words"]).to_string(), "words"),
         "firstlight_old_done_words" => same!(
-            firstlight::old_done_words(inp["n"].as_u64().unwrap() as usize, s(&inp["approval"])),
+            firstlight::old_done_words(inp["n"].as_u64().unwrap() as usize),
             s(&exp["words"]).to_string(),
             "words"
         ),
         "identity_attr_refusal" => same!(identities::attr_refusal(s(&inp["key"]), s(&inp["value"])), exp["refusal"].as_str().map(str::to_string), "refusal"),
         "identity_attr_what" => same!(identities::what_of_attr(s(&inp["did"]), s(&inp["key"]), s(&inp["value"])), s(&exp["hash"]).to_string(), "hash"),
         "identity_attr_words" => same!(
-            identities::attr_words(s(&inp["name"]), s(&inp["key"]), s(&inp["value"]), inp["before"].as_str(), s(&inp["approval"])),
+            identities::attr_words(s(&inp["name"]), s(&inp["key"]), s(&inp["value"]), inp["before"].as_str()),
             s(&exp["words"]).to_string(),
             "words"
         ),
@@ -2702,7 +2697,7 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             same!(identities::approve_words(inp["rows"].as_array().unwrap()), s(&exp["words"]), "the words");
         }
         "identity_approved_words" => {
-            same!(identities::approved_words(inp["rows"].as_array().unwrap(), s(&inp["approval"])), s(&exp["words"]), "the words");
+            same!(identities::approved_words(inp["rows"].as_array().unwrap()), s(&exp["words"]), "the words");
         }
         "origin_mode" => same!(origin::mode_of(inp["raw"].as_str()), s(&exp["mode"]), "the mode"),
         "origin_reason" => same!(

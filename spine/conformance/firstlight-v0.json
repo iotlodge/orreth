@@ -246,22 +246,6 @@
    }
   },
   {
-   "name": "firstlight_count_words: one",
-   "kind": "firstlight_count_words",
-   "input": {
-    "items": [
-     {
-      "kind": "template",
-      "name": "librarian.template",
-      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-     }
-    ]
-   },
-   "expect": {
-    "words": "1 agent template"
-   }
-  },
-  {
    "name": "firstlight_list_hash: two watches",
    "kind": "firstlight_list_hash",
    "input": {
@@ -280,27 +264,6 @@
    },
    "expect": {
     "hash": "sha256:b9fdd0cfd65f135faedb5135f4c498f30e028b496bb19a4e8ec233cbbfd8ff92"
-   }
-  },
-  {
-   "name": "firstlight_count_words: two watches",
-   "kind": "firstlight_count_words",
-   "input": {
-    "items": [
-     {
-      "kind": "watch",
-      "name": "trust",
-      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
-     },
-     {
-      "kind": "watch",
-      "name": "cost",
-      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
-     }
-    ]
-   },
-   "expect": {
-    "words": "2 kernel watches"
    }
   },
   {
@@ -350,52 +313,6 @@
    }
   },
   {
-   "name": "firstlight_count_words: all seven",
-   "kind": "firstlight_count_words",
-   "input": {
-    "items": [
-     {
-      "kind": "template",
-      "name": "librarian.template",
-      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-     },
-     {
-      "kind": "intention",
-      "name": "resiliency",
-      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
-     },
-     {
-      "kind": "watch",
-      "name": "trust",
-      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
-     },
-     {
-      "kind": "watch",
-      "name": "cost",
-      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
-     },
-     {
-      "kind": "policy",
-      "name": "covenant-policy.policy",
-      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
-     },
-     {
-      "kind": "skill",
-      "name": "x.skill",
-      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
-     },
-     {
-      "kind": "file",
-      "name": "crew.v0.json",
-      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
-     }
-    ]
-   },
-   "expect": {
-    "words": "1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill"
-   }
-  },
-  {
    "name": "firstlight_list_hash: reversed",
    "kind": "firstlight_list_hash",
    "input": {
@@ -442,52 +359,6 @@
    }
   },
   {
-   "name": "firstlight_count_words: reversed",
-   "kind": "firstlight_count_words",
-   "input": {
-    "items": [
-     {
-      "kind": "file",
-      "name": "crew.v0.json",
-      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
-     },
-     {
-      "kind": "skill",
-      "name": "x.skill",
-      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
-     },
-     {
-      "kind": "policy",
-      "name": "covenant-policy.policy",
-      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
-     },
-     {
-      "kind": "watch",
-      "name": "cost",
-      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
-     },
-     {
-      "kind": "watch",
-      "name": "trust",
-      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
-     },
-     {
-      "kind": "intention",
-      "name": "resiliency",
-      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
-     },
-     {
-      "kind": "template",
-      "name": "librarian.template",
-      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-     }
-    ]
-   },
-   "expect": {
-    "words": "1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill"
-   }
-  },
-  {
    "name": "firstlight_list_hash: none",
    "kind": "firstlight_list_hash",
    "input": {
@@ -495,16 +366,6 @@
    },
    "expect": {
     "hash": "sha256:1d3f65240fff509d5f1028bf6eb2cfd63b7c13c996e736221d29bf42b814c909"
-   }
-  },
-  {
-   "name": "firstlight_count_words: none",
-   "kind": "firstlight_count_words",
-   "input": {
-    "items": []
-   },
-   "expect": {
-    "words": ""
    }
   },
   {
@@ -521,7 +382,7 @@
     "changed": 0
    },
    "expect": {
-    "words": "Approve what this kernel ships built in? 1 item is waiting: 1 agent template. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 4a9a5f56ddf9.)"
+    "words": "Approve what this kernel ships built in? 1 item is waiting. Say \"what is built in\" first if you want to see the list. Your yes is kept for good as the approval on record for it, and it lets the kernel's own duties run. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -538,7 +399,7 @@
     "changed": 1
    },
    "expect": {
-    "words": "Approve what this kernel ships built in? 1 item is waiting: 1 agent template. It changed since your last approval. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 4a9a5f56ddf9.)"
+    "words": "Approve what this kernel ships built in? 1 item is waiting. It changed since your last approval. Say \"what is built in\" first if you want to see the list. Your yes is kept for good as the approval on record for it, and it lets the kernel's own duties run. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -551,11 +412,10 @@
       "name": "librarian.template",
       "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
      }
-    ],
-    "approval": "apv_0123456789abcdef@local"
+    ]
    },
    "expect": {
-    "words": "the 1 built-in item is approved \u2014 1 agent template. Your yes is now the approval on record for it (record apv_0123456789abcdef@local)"
+    "words": "the 1 built-in item is approved. Your yes is now the approval on record for it"
    }
   },
   {
@@ -577,7 +437,7 @@
     "changed": 0
    },
    "expect": {
-    "words": "Approve what this kernel ships built in? 2 items are waiting: 2 kernel watches. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List b9fdd0cfd65f.)"
+    "words": "Approve what this kernel ships built in? 2 items are waiting. Say \"what is built in\" first if you want to see the list. Your yes is kept for good as the approval on record for each of them, and it lets the kernel's own duties run. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -599,7 +459,7 @@
     "changed": 1
    },
    "expect": {
-    "words": "Approve what this kernel ships built in? 2 items are waiting: 2 kernel watches. 1 of them changed since your last approval; the other 1 is new. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List b9fdd0cfd65f.)"
+    "words": "Approve what this kernel ships built in? 2 items are waiting. 1 of them changed since your last approval; the other 1 is new. Say \"what is built in\" first if you want to see the list. Your yes is kept for good as the approval on record for each of them, and it lets the kernel's own duties run. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -621,7 +481,7 @@
     "changed": 2
    },
    "expect": {
-    "words": "Approve what this kernel ships built in? 2 items are waiting: 2 kernel watches. All of them changed since your last approval. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List b9fdd0cfd65f.)"
+    "words": "Approve what this kernel ships built in? 2 items are waiting. All of them changed since your last approval. Say \"what is built in\" first if you want to see the list. Your yes is kept for good as the approval on record for each of them, and it lets the kernel's own duties run. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -639,11 +499,10 @@
       "name": "cost",
       "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
      }
-    ],
-    "approval": "apv_0123456789abcdef@local"
+    ]
    },
    "expect": {
-    "words": "all 2 built-in items are approved \u2014 2 kernel watches. Your yes is now the approval on record for each of them (record apv_0123456789abcdef@local)"
+    "words": "all 2 built-in items are approved. Your yes is now the approval on record for each of them"
    }
   },
   {
@@ -690,7 +549,7 @@
     "changed": 0
    },
    "expect": {
-    "words": "Approve what this kernel ships built in? 7 items are waiting: 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List ca19d48a8959.)"
+    "words": "Approve what this kernel ships built in? 7 items are waiting. Say \"what is built in\" first if you want to see the list. Your yes is kept for good as the approval on record for each of them, and it lets the kernel's own duties run. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -737,7 +596,7 @@
     "changed": 1
    },
    "expect": {
-    "words": "Approve what this kernel ships built in? 7 items are waiting: 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. 1 of them changed since your last approval; the other 6 are new. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List ca19d48a8959.)"
+    "words": "Approve what this kernel ships built in? 7 items are waiting. 1 of them changed since your last approval; the other 6 are new. Say \"what is built in\" first if you want to see the list. Your yes is kept for good as the approval on record for each of them, and it lets the kernel's own duties run. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -784,7 +643,7 @@
     "changed": 7
    },
    "expect": {
-    "words": "Approve what this kernel ships built in? 7 items are waiting: 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. All of them changed since your last approval. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List ca19d48a8959.)"
+    "words": "Approve what this kernel ships built in? 7 items are waiting. All of them changed since your last approval. Say \"what is built in\" first if you want to see the list. Your yes is kept for good as the approval on record for each of them, and it lets the kernel's own duties run. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -827,11 +686,10 @@
       "name": "crew.v0.json",
       "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
      }
-    ],
-    "approval": "apv_0123456789abcdef@local"
+    ]
    },
    "expect": {
-    "words": "all 7 built-in items are approved \u2014 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. Your yes is now the approval on record for each of them (record apv_0123456789abcdef@local)"
+    "words": "all 7 built-in items are approved. Your yes is now the approval on record for each of them"
    }
   },
   {
@@ -878,7 +736,7 @@
     "changed": 0
    },
    "expect": {
-    "words": "Approve what this kernel ships built in? 7 items are waiting: 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List ca19d48a8959.)"
+    "words": "Approve what this kernel ships built in? 7 items are waiting. Say \"what is built in\" first if you want to see the list. Your yes is kept for good as the approval on record for each of them, and it lets the kernel's own duties run. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -925,7 +783,7 @@
     "changed": 1
    },
    "expect": {
-    "words": "Approve what this kernel ships built in? 7 items are waiting: 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. 1 of them changed since your last approval; the other 6 are new. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List ca19d48a8959.)"
+    "words": "Approve what this kernel ships built in? 7 items are waiting. 1 of them changed since your last approval; the other 6 are new. Say \"what is built in\" first if you want to see the list. Your yes is kept for good as the approval on record for each of them, and it lets the kernel's own duties run. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -972,7 +830,7 @@
     "changed": 7
    },
    "expect": {
-    "words": "Approve what this kernel ships built in? 7 items are waiting: 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. All of them changed since your last approval. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List ca19d48a8959.)"
+    "words": "Approve what this kernel ships built in? 7 items are waiting. All of them changed since your last approval. Say \"what is built in\" first if you want to see the list. Your yes is kept for good as the approval on record for each of them, and it lets the kernel's own duties run. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -1015,11 +873,10 @@
       "name": "librarian.template",
       "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
      }
-    ],
-    "approval": "apv_0123456789abcdef@local"
+    ]
    },
    "expect": {
-    "words": "all 7 built-in items are approved \u2014 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. Your yes is now the approval on record for each of them (record apv_0123456789abcdef@local)"
+    "words": "all 7 built-in items are approved. Your yes is now the approval on record for each of them"
    }
   },
   {
@@ -1374,25 +1231,20 @@
    "name": "firstlight_old_words: 2 old",
    "kind": "firstlight_old_words",
    "input": {
-    "n": 2,
-    "ids": [
-     "int_b",
-     "int_a"
-    ]
+    "n": 2
    },
    "expect": {
-    "words": "Approve the old records? 2 intentions were declared here before approvals were kept, so nothing shows who approved them. Your yes becomes one named approval that they all hang from: nothing is thrown away, and it is recorded as approved afterwards, not at the time. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 0bf3f24feebd.)"
+    "words": "Approve the old records? 2 intentions were declared here before approvals were kept, so nothing shows who approved them, and they do nothing until approved. Your yes becomes the approval on record for all of them. Nothing is thrown away, and the record says the approval came afterwards, not at the time. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
    "name": "firstlight_old_done_words: 2 old",
    "kind": "firstlight_old_done_words",
    "input": {
-    "n": 2,
-    "approval": "apv_9@local"
+    "n": 2
    },
    "expect": {
-    "words": "all 2 old intentions now hang from your approval of the old records (record apv_9@local)"
+    "words": "all 2 old intentions now have your approval on record"
    }
   },
   {
@@ -1411,24 +1263,20 @@
    "name": "firstlight_old_words: 1 old",
    "kind": "firstlight_old_words",
    "input": {
-    "n": 1,
-    "ids": [
-     "int_a"
-    ]
+    "n": 1
    },
    "expect": {
-    "words": "Approve the old records? 1 intention was declared here before approvals were kept, so nothing shows who approved it. Your yes becomes one named approval that it hangs from: nothing is thrown away, and it is recorded as approved afterwards, not at the time. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 8cc12235a756.)"
+    "words": "Approve the old records? 1 intention was declared here before approvals were kept, so nothing shows who approved it, and it does nothing until approved. Your yes becomes the approval on record for it. Nothing is thrown away, and the record says the approval came afterwards, not at the time. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
    "name": "firstlight_old_done_words: 1 old",
    "kind": "firstlight_old_done_words",
    "input": {
-    "n": 1,
-    "approval": "apv_9@local"
+    "n": 1
    },
    "expect": {
-    "words": "the 1 old intention now hangs from your approval of the old records (record apv_9@local)"
+    "words": "the 1 old intention now has your approval on record"
    }
   },
   {
@@ -1449,26 +1297,20 @@
    "name": "firstlight_old_words: 3 old",
    "kind": "firstlight_old_words",
    "input": {
-    "n": 3,
-    "ids": [
-     "int_a",
-     "int_b",
-     "int_c"
-    ]
+    "n": 3
    },
    "expect": {
-    "words": "Approve the old records? 3 intentions were declared here before approvals were kept, so nothing shows who approved them. Your yes becomes one named approval that they all hang from: nothing is thrown away, and it is recorded as approved afterwards, not at the time. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List b77fe9ab605e.)"
+    "words": "Approve the old records? 3 intentions were declared here before approvals were kept, so nothing shows who approved them, and they do nothing until approved. Your yes becomes the approval on record for all of them. Nothing is thrown away, and the record says the approval came afterwards, not at the time. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
    "name": "firstlight_old_done_words: 3 old",
    "kind": "firstlight_old_done_words",
    "input": {
-    "n": 3,
-    "approval": "apv_9@local"
+    "n": 3
    },
    "expect": {
-    "words": "all 3 old intentions now hang from your approval of the old records (record apv_9@local)"
+    "words": "all 3 old intentions now have your approval on record"
    }
   },
   {
@@ -1556,11 +1398,10 @@
     "name": "bob",
     "key": "criticality",
     "value": "high",
-    "before": null,
-    "approval": "apv_7@local"
+    "before": null
    },
    "expect": {
-    "words": "bob is now marked high criticality \u2014 your request is the approval on record (apv_7@local)"
+    "words": "bob is now marked high criticality \u2014 your request is the approval on record"
    }
   },
   {
@@ -1570,11 +1411,10 @@
     "name": "bob",
     "key": "criticality",
     "value": "high",
-    "before": "low",
-    "approval": "apv_7@local"
+    "before": "low"
    },
    "expect": {
-    "words": "bob is now marked high criticality (it was low) \u2014 your request is the approval on record (apv_7@local)"
+    "words": "bob is now marked high criticality (it was low) \u2014 your request is the approval on record"
    }
   },
   {
@@ -1584,11 +1424,10 @@
     "name": "bob",
     "key": "criticality",
     "value": "high",
-    "before": "high",
-    "approval": "apv_7@local"
+    "before": "high"
    },
    "expect": {
-    "words": "bob is now marked high criticality \u2014 your request is the approval on record (apv_7@local)"
+    "words": "bob is now marked high criticality \u2014 your request is the approval on record"
    }
   },
   {
@@ -1598,11 +1437,10 @@
     "name": "bob",
     "key": "classification",
     "value": "restricted",
-    "before": null,
-    "approval": "apv_7@local"
+    "before": null
    },
    "expect": {
-    "words": "bob is now classified restricted \u2014 your request is the approval on record (apv_7@local)"
+    "words": "bob is now classified restricted \u2014 your request is the approval on record"
    }
   },
   {
@@ -1612,11 +1450,10 @@
     "name": "bob",
     "key": "classification",
     "value": "internal",
-    "before": "public",
-    "approval": "apv_7@local"
+    "before": "public"
    },
    "expect": {
-    "words": "bob is now classified internal (it was public) \u2014 your request is the approval on record (apv_7@local)"
+    "words": "bob is now classified internal (it was public) \u2014 your request is the approval on record"
    }
   },
   {

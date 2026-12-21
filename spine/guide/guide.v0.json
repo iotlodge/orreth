@@ -392,7 +392,7 @@
         },
         {
           "say": "approve the old records",
-          "does": "The owner's word only. Intentions declared here before approvals were kept show nobody's approval, and do nothing until they have one. Your yes becomes the one approval they all hang from, recorded as given afterwards. Nothing is thrown away."
+          "does": "The owner's word only. Intentions declared here before approvals were kept show nobody's approval, and do nothing until they have one. Your yes becomes the approval on record for all of them, and the record says it came afterwards. Nothing is thrown away."
         },
         {
           "say": "(nothing to say) when you declare an intention",

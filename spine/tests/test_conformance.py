@@ -937,7 +937,7 @@ def test_fixture(contract, case):
     elif kind == "identity_approve_words":
         assert identities.approve_words(inp["rows"]) == exp["words"]
     elif kind == "identity_approved_words":      # what the kernel says once the owner's yes has landed
-        assert identities.approved_words(inp["rows"], inp["approval"]) == exp["words"]
+        assert identities.approved_words(inp["rows"]) == exp["words"]
     # ---- orreth.origin/1 (0.3.0 A2, canon 0012 §5: THE ORIGIN LAW) ----
     elif kind == "origin_mode":                  # the setting, read strictly: only `watch` turns the refusal off
         assert origin.mode_of(inp["raw"]) == exp["mode"]
@@ -964,12 +964,10 @@ def test_fixture(contract, case):
         assert inp["resiliency"] == dict(intent.RESILIENCY, runner="librarian") and inp["operating"] == operating.OPERATING
     elif kind == "firstlight_list_hash":
         assert firstlight.list_hash(inp["items"]) == exp["hash"]
-    elif kind == "firstlight_count_words":
-        assert firstlight.count_words(inp["items"]) == exp["words"]
     elif kind == "firstlight_approve_words":     # the whole question the owner is asked
         assert firstlight.approve_words(inp["items"], inp["changed"]) == exp["words"]
     elif kind == "firstlight_approved_words":
-        assert firstlight.approved_words(inp["items"], inp["approval"]) == exp["words"]
+        assert firstlight.approved_words(inp["items"]) == exp["words"]
     elif kind == "firstlight_awaiting_words":    # the heads-up while built-in items wait
         assert firstlight.awaiting_words(inp["n"], inp["mode"]) == exp["words"]
     elif kind == "firstlight_intention_reason":  # why an intention may not plan
@@ -979,15 +977,15 @@ def test_fixture(contract, case):
     elif kind == "firstlight_old_hash":
         assert firstlight.old_hash(inp["ids"]) == exp["hash"]
     elif kind == "firstlight_old_words":
-        assert firstlight.old_words(inp["n"], inp["ids"]) == exp["words"]
+        assert firstlight.old_words(inp["n"]) == exp["words"]
     elif kind == "firstlight_old_done_words":
-        assert firstlight.old_done_words(inp["n"], inp["approval"]) == exp["words"]
+        assert firstlight.old_done_words(inp["n"]) == exp["words"]
     elif kind == "identity_attr_refusal":        # the closed word lists (contracts/v1, LOCKED by JB)
         assert identities.attr_refusal(inp["key"], inp["value"]) == exp["refusal"]
     elif kind == "identity_attr_what":
         assert identities.what_of_attr(inp["did"], inp["key"], inp["value"]) == exp["hash"]
     elif kind == "identity_attr_words":
-        assert identities.attr_words(inp["name"], inp["key"], inp["value"], inp["before"], inp["approval"]) == exp["words"]
+        assert identities.attr_words(inp["name"], inp["key"], inp["value"], inp["before"]) == exp["words"]
     elif kind == "firstlight_names":
         f = firstlight
         assert {"list_format": f.LIST_FORMAT, "old_format": f.OLD_FORMAT, "approve_tool": f.APPROVE_TOOL,

@@ -427,7 +427,7 @@ pub async fn set_attr(g: &mut Ground, w: &World, who: &str, key: &str, value: &s
     .await?;
     approvals_live::add_event(&tx, &e).await?;
     tx.commit().await?;
-    let words = attr_words(&name, &key, &value, before.as_deref(), t(&a, "approval_id"));
+    let words = attr_words(&name, &key, &value, before.as_deref());
     Ok(json!({"did": did, "name": name, "key": key, "value": value, "approval": a["approval_id"], "words": words}))
 }
 
@@ -571,5 +571,5 @@ pub async fn approve_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str,
     if done.is_empty() {
         return Ok("everyone and everything on that list was already approved — nothing changed".into());
     }
-    Ok(crate::identities::approved_words(&done, &approval))
+    Ok(crate::identities::approved_words(&done))
 }

@@ -101,7 +101,7 @@ def test_a_new_build_makes_only_the_changed_item_wait(pg, world):
     held = firstlight.hold_approve(pg, person=world["me"])
     assert held["count"] == 1
     text = pg.execute("SELECT text FROM spine_asks WHERE ask_id = %s", (held["held"],)).fetchone()[0]
-    assert "1 item is waiting: 1 kernel file. It changed since your last approval." in text
+    assert "1 item is waiting. It changed since your last approval." in text
     second = _yes(pg, world, held)
     rows = {(r["kind"], r["name"]): r["approval"] for r in firstlight.listing(pg)["approved"]}
     assert rows[("file", "crew.v0.json")] == second and rows[("intention", "resiliency")] == first
@@ -139,7 +139,7 @@ def test_declaring_is_a_persons_yes_and_an_old_intention_waits_for_the_old_recor
     held = firstlight.hold_legacy(pg, person=me)
     assert held["count"] == 1
     approval = _yes(pg, world, held)
-    assert "the 1 old intention now hangs from your approval of the old records" in _reply(pg, held["held"])
+    assert "the 1 old intention now has your approval on record" in _reply(pg, held["held"])
     assert intent.get(pg, old["intention_id"])["origin"] == approval
     assert intent.get(pg, mine["intention_id"])["origin"] == yes["approval_id"]      # an approved one is never re-rooted
     with pytest.raises(firstlight.FirstLightRefused, match="no old records"):

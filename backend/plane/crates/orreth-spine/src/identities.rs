@@ -145,18 +145,17 @@ pub fn approve_words(rows: &[Value]) -> String {
     format!(
         "Approve everyone and everything on the waiting list? That is {} in all: {}. Your yes is recorded for good \
          as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the \
-         default, and doing nothing cancels. Three wrong tries put this to rest. (List {}.)",
+         default, and doing nothing cancels. Three wrong tries put this to rest.",
         rows.len(),
-        count_words(rows),
-        &list_hash(rows)[7..19]
+        count_words(rows)
     )
 }
 
 /// What the kernel says once the owner's yes has landed.
-pub fn approved_words(rows: &[Value], approval: &str) -> String {
+pub fn approved_words(rows: &[Value]) -> String {
     let n = rows.len();
     format!(
-        "{} on the list {} approved — {}. Your yes is now the approval on record for {} (record {approval})",
+        "{} on the list {} approved — {}. Your yes is now the approval on record for {}",
         if n == 1 { "the 1".to_string() } else { format!("all {n}") },
         if n == 1 { "is" } else { "are" },
         count_words(rows),
@@ -188,15 +187,15 @@ pub fn what_of_attr(did: &str, key: &str, value: &str) -> String {
 }
 
 /// What the kernel says once an attribute is set.
-pub fn attr_words(name: &str, key: &str, value: &str, before: Option<&str>, approval: &str) -> String {
+pub fn attr_words(name: &str, key: &str, value: &str, before: Option<&str>) -> String {
     let was = match before {
         Some(b) if !b.is_empty() && b != value => format!(" (it was {b})"),
         _ => String::new(),
     };
     if key == "criticality" {
-        return format!("{name} is now marked {value} criticality{was} — your request is the approval on record ({approval})");
+        return format!("{name} is now marked {value} criticality{was} — your request is the approval on record");
     }
-    format!("{name} is now classified {value}{was} — your request is the approval on record ({approval})")
+    format!("{name} is now classified {value}{was} — your request is the approval on record")
 }
 
 /// A person owns themself; every other self takes the approver as its owner

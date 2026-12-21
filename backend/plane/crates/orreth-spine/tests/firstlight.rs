@@ -231,7 +231,7 @@ async fn what_the_kernel_ships_waits_for_the_owner_and_every_intention_stands_on
     let (_, seen) = knock(port, "GET", "/builtins", None, &jb).await;
     assert_eq!(seen["old_records"], json!(1), "{seen}");
     let (reply, legacy, _) = approve(port, "/legacy/approve", &jb, &jb_secret).await;
-    assert!(reply.contains("the 1 old intention now hangs from your approval of the old records"), "{reply}");
+    assert!(reply.contains("the 1 old intention now has your approval on record"), "{reply}");
     assert_eq!(intent_live::get(&g, &u, &old_id).await.unwrap().unwrap()["origin"], json!(legacy));
     assert_eq!(intent_live::get(&g, &u, &mine_id).await.unwrap().unwrap()["origin"], a["approval_id"], "an approved one is never re-rooted");
     let (s, r) = knock(port, "POST", "/legacy/approve", Some(&json!({})), &jb).await;

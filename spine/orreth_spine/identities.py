@@ -139,14 +139,14 @@ def approve_words(rows: list[dict]) -> str:
     return (f"Approve everyone and everything on the waiting list? That is {n} in all: {count_words(rows)}. "
             "Your yes is recorded for good as the approval behind each of them. "
             "Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. "
-            f"Three wrong tries put this to rest. (List {list_hash(rows)[7:19]}.)")
+            "Three wrong tries put this to rest.")
 
 
-def approved_words(rows: list[dict], approval: str) -> str:
+def approved_words(rows: list[dict]) -> str:
     """What the kernel says once the owner's yes has landed."""
     n = len(rows)
     return (f"{'the 1' if n == 1 else f'all {n}'} on the list {'is' if n == 1 else 'are'} approved — {count_words(rows)}. "
-            f"Your yes is now the approval on record for {'it' if n == 1 else 'each of them'} (record {approval})")
+            f"Your yes is now the approval on record for {'it' if n == 1 else 'each of them'}")
 
 
 # -- attributes (0.3.0 A2b; the closed word lists are contracts/v1/attributes.schema.json, LOCKED by JB 2026-12-20) --
@@ -171,12 +171,12 @@ def what_of_attr(did: str, key: str, value: str) -> str:
     return ev.content_hash({"v": "orreth.identity-attr/1", "did": did, "key": key, "value": value})
 
 
-def attr_words(name: str, key: str, value: str, before: str | None, approval: str) -> str:
+def attr_words(name: str, key: str, value: str, before: str | None) -> str:
     """What the kernel says once an attribute is set."""
     was = f" (it was {before})" if before and before != value else ""
     if key == "criticality":
-        return f"{name} is now marked {value} criticality{was} — your request is the approval on record ({approval})"
-    return f"{name} is now classified {value}{was} — your request is the approval on record ({approval})"
+        return f"{name} is now marked {value} criticality{was} — your request is the approval on record"
+    return f"{name} is now classified {value}{was} — your request is the approval on record"
 
 
 def may_take_owner(kind: str) -> bool:
@@ -449,7 +449,7 @@ def set_attr(conn, who: str, key: str, value: str, *, by: str) -> dict:
 
     outbox.commit_with_outbox(conn, ev.encode(e), e["message_id"], domain)
     return {"did": row["did"], "name": row["name"], "key": key, "value": value, "approval": a["approval_id"],
-            "words": attr_words(row["name"], key, value, before["value"], a["approval_id"])}
+            "words": attr_words(row["name"], key, value, before["value"])}
 
 
 # -- the seated request --
@@ -539,4 +539,4 @@ def approve_in(conn, args: dict, *, by: str, ask: str) -> str:
         outbox.add_row(cur, ev.encode(e), e["message_id"])
     if not done:
         return "everyone and everything on that list was already approved — nothing changed"
-    return approved_words(done, approval)
+    return approved_words(done)

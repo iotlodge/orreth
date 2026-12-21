@@ -99,45 +99,6 @@ pub fn list_hash(items: &[Value]) -> String {
     content_hash(&json!({"v": LIST_FORMAT, "items": list}))
 }
 
-fn noun(kind: &str, one: bool) -> &'static str {
-    match (kind, one) {
-        ("intention", true) => "kernel duty",
-        ("intention", false) => "kernel duties",
-        ("watch", true) => "kernel watch",
-        ("watch", false) => "kernel watches",
-        ("schedule", true) => "kernel schedule",
-        ("schedule", false) => "kernel schedules",
-        ("file", true) => "kernel file",
-        ("file", false) => "kernel files",
-        ("template", true) => "agent template",
-        ("template", false) => "agent templates",
-        ("binding", true) => "agent wiring",
-        ("binding", false) => "agent wirings",
-        ("policy", true) => "policy",
-        ("policy", false) => "policies",
-        ("graph", true) => "agent graph",
-        ("graph", false) => "agent graphs",
-        ("golden", true) => "test set",
-        ("golden", false) => "test sets",
-        ("prompt", true) => "prompt",
-        ("prompt", false) => "prompts",
-        ("skill", true) => "skill",
-        _ => "skills",
-    }
-}
-
-/// `2 kernel duties, 7 kernel watches, 11 agent templates` — in the list's order of kinds.
-pub fn count_words(items: &[Value]) -> String {
-    KINDS
-        .iter()
-        .filter_map(|k| {
-            let n = items.iter().filter(|i| s(i, "kind") == *k).count();
-            (n > 0).then(|| format!("{n} {}", noun(k, n == 1)))
-        })
-        .collect::<Vec<_>>()
-        .join(", ")
-}
-
 /// The whole question the owner is asked. `changed` = how many of the items
 /// replace one approved before (the rest are new).
 pub fn approve_words(items: &[Value], changed: usize) -> String {
@@ -155,24 +116,23 @@ pub fn approve_words(items: &[Value], changed: usize) -> String {
     } else {
         " All of them changed since your last approval.".to_string()
     };
+    let one = n == 1;
     format!(
-        "Approve what this kernel ships built in? {n} {} {} waiting: {}.{since} Your yes is recorded for good as the \
-         approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or \
-         your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. \
-         (List {}.)",
-        if n == 1 { "item" } else { "items" },
-        if n == 1 { "is" } else { "are" },
-        count_words(items),
-        &list_hash(items)[7..19]
+        "Approve what this kernel ships built in? {n} {} {} waiting.{since} Say \"what is built in\" first if you \
+         want to see the list. Your yes is kept for good as the approval on record for {}, and it lets the kernel's \
+         own duties run. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing \
+         cancels. Three wrong tries put this to rest.",
+        if one { "item" } else { "items" },
+        if one { "is" } else { "are" },
+        if one { "it" } else { "each of them" }
     )
 }
 
-pub fn approved_words(items: &[Value], approval: &str) -> String {
+pub fn approved_words(items: &[Value]) -> String {
     let n = items.len();
     format!(
-        "{} approved — {}. Your yes is now the approval on record for {} (record {approval})",
+        "{} approved. Your yes is now the approval on record for {}",
         if n == 1 { "the 1 built-in item is".to_string() } else { format!("all {n} built-in items are") },
-        count_words(items),
         if n == 1 { "it" } else { "each of them" }
     )
 }
@@ -216,24 +176,25 @@ pub fn old_hash(intention_ids: &[String]) -> String {
     content_hash(&json!({"v": OLD_FORMAT, "intentions": ids}))
 }
 
-pub fn old_words(n: usize, ids: &[String]) -> String {
+pub fn old_words(n: usize) -> String {
     let one = n == 1;
     format!(
         "Approve the old records? {n} intention{} {} declared here before approvals were kept, so nothing shows who \
-         approved {}. Your yes becomes one named approval that {} from: nothing is thrown away, and it is recorded \
-         as approved afterwards, not at the time. Confirm with your passkey or your six-digit code. Cancel is the \
-         default, and doing nothing cancels. Three wrong tries put this to rest. (List {}.)",
+         approved {}, and {} nothing until approved. Your yes becomes the approval on record for {}. Nothing is \
+         thrown away, and the record says the approval came afterwards, not at the time. Confirm with your passkey \
+         or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest.",
         if one { "" } else { "s" },
         if one { "was" } else { "were" },
         if one { "it" } else { "them" },
-        if one { "it hangs" } else { "they all hang" },
-        &old_hash(ids)[7..19]
+        if one { "it does" } else { "they do" },
+        if one { "it" } else { "all of them" }
     )
 }
 
-pub fn old_done_words(n: usize, approval: &str) -> String {
-    format!(
-        "{} from your approval of the old records (record {approval})",
-        if n == 1 { "the 1 old intention now hangs".to_string() } else { format!("all {n} old intentions now hang") }
-    )
+pub fn old_done_words(n: usize) -> String {
+    if n == 1 {
+        "the 1 old intention now has your approval on record".to_string()
+    } else {
+        format!("all {n} old intentions now have your approval on record")
+    }
 }

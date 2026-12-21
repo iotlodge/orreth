@@ -706,7 +706,7 @@
     ]
    },
    "expect": {
-    "words": "Approve everyone and everything on the waiting list? That is 9 in all: 1 person, 1 agent, 2 built-in agents, 2 tools, 1 service, 1 AI model, 1 kernel. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 8b7f7b8083a8.)"
+    "words": "Approve everyone and everything on the waiting list? That is 9 in all: 1 person, 1 agent, 2 built-in agents, 2 tools, 1 service, 1 AI model, 1 kernel. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -901,7 +901,7 @@
     ]
    },
    "expect": {
-    "words": "Approve everyone and everything on the waiting list? That is 9 in all: 1 person, 1 agent, 2 built-in agents, 2 tools, 1 service, 1 AI model, 1 kernel. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 8b7f7b8083a8.)"
+    "words": "Approve everyone and everything on the waiting list? That is 9 in all: 1 person, 1 agent, 2 built-in agents, 2 tools, 1 service, 1 AI model, 1 kernel. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -952,7 +952,7 @@
     ]
    },
    "expect": {
-    "words": "Approve everyone and everything on the waiting list? That is 1 in all: 1 built-in agent. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 2dd8fb164182.)"
+    "words": "Approve everyone and everything on the waiting list? That is 1 in all: 1 built-in agent. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -1021,7 +1021,7 @@
     ]
    },
    "expect": {
-    "words": "Approve everyone and everything on the waiting list? That is 2 in all: 2 built-in agents. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 046eb7759632.)"
+    "words": "Approve everyone and everything on the waiting list? That is 2 in all: 2 built-in agents. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -1098,7 +1098,7 @@
     ]
    },
    "expect": {
-    "words": "Approve everyone and everything on the waiting list? That is 1 in all: 1 built-in agent. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 2dd8fb164182.)"
+    "words": "Approve everyone and everything on the waiting list? That is 1 in all: 1 built-in agent. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest."
    }
   },
   {
@@ -1263,11 +1263,10 @@
       "name": "kernel",
       "born_at": "2026-12-01T09:59:00.000Z"
      }
-    ],
-    "approval": "apv_0123456789abcdef@local"
+    ]
    },
    "expect": {
-    "words": "all 9 on the list are approved \u2014 1 person, 1 agent, 2 built-in agents, 2 tools, 1 service, 1 AI model, 1 kernel. Your yes is now the approval on record for each of them (record apv_0123456789abcdef@local)"
+    "words": "all 9 on the list are approved \u2014 1 person, 1 agent, 2 built-in agents, 2 tools, 1 service, 1 AI model, 1 kernel. Your yes is now the approval on record for each of them"
    }
   },
   {
@@ -1281,11 +1280,10 @@
       "name": "security",
       "born_at": "2026-12-01T10:00:00.000Z"
      }
-    ],
-    "approval": "apv_0123456789abcdef@local"
+    ]
    },
    "expect": {
-    "words": "the 1 on the list is approved \u2014 1 built-in agent. Your yes is now the approval on record for it (record apv_0123456789abcdef@local)"
+    "words": "the 1 on the list is approved \u2014 1 built-in agent. Your yes is now the approval on record for it"
    }
   }
  ]

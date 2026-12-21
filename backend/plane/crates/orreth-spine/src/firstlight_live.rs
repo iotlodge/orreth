@@ -205,7 +205,7 @@ pub async fn approve_in(tx: &Transaction<'_>, w: &World, args: &Value, ask: &str
     if done.is_empty() {
         return Ok("everything on that list was already approved — nothing changed".into());
     }
-    Ok(approved_words(&done, &approval))
+    Ok(approved_words(&done))
 }
 
 /// The waiting built-in items this self is made of right now (by the wear
@@ -306,7 +306,7 @@ pub async fn hold_legacy(g: &mut Ground, w: &World, person: &str, session: Optio
     let held = proof_live::hold_kernel_act(
         g,
         w,
-        &old_words(old.len(), &old),
+        &old_words(old.len()),
         person,
         LEGACY_TOOL,
         json!({"intentions": old, "list_hash": hash}),
@@ -343,5 +343,5 @@ pub async fn legacy_in(tx: &Transaction<'_>, w: &World, args: &Value, ask: &str)
     if n == 0 {
         return Ok("every intention on that list already had an approval — nothing changed".into());
     }
-    Ok(old_done_words(n as usize, &approval))
+    Ok(old_done_words(n as usize))
 }

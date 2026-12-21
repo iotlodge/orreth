@@ -45,14 +45,6 @@ KERNEL = "the kernel"
 
 KINDS = ("intention", "watch", "schedule", "file", "template", "binding", "policy", "graph", "golden",
          "prompt", "skill")
-_SINGLE = {"intention": "kernel duty", "watch": "kernel watch", "schedule": "kernel schedule",
-           "file": "kernel file", "template": "agent template", "binding": "agent wiring",
-           "policy": "policy", "graph": "agent graph", "golden": "test set", "prompt": "prompt",
-           "skill": "skill"}
-_PLURAL = {"intention": "kernel duties", "watch": "kernel watches", "schedule": "kernel schedules",
-           "file": "kernel files", "template": "agent templates", "binding": "agent wirings",
-           "policy": "policies", "graph": "agent graphs", "golden": "test sets", "prompt": "prompts",
-           "skill": "skills"}
 FILES = ("crew.v0.json", "tools.v0.json", "levers.v0.json")
 # the kernel's seven watches at light: name · metric · comparison · threshold as words (never a number: one byte form on both kernels)
 WATCHES = (("trust", "trust", "<", "1.0"), ("recall", "recall", "<", "1.0"), ("efficiency", "efficiency", "<", "1.0"),
@@ -61,6 +53,7 @@ WATCHES = (("trust", "trust", "<", "1.0"), ("recall", "recall", "<", "1.0"), ("e
            ("key_checks_failed", "key_checks_failed", ">", "0"))
 SCHEDULE = {"name": "harness-golden", "kind": "kernel", "words": "run the harness against my golden set",
             "every_s": 1800}
+
 
 NOTHING_AWAITS = "nothing built in is waiting — you have already approved everything this kernel ships"
 OWNER_ONLY = "only the owner of this world can approve the kernel's built-in list"
@@ -100,16 +93,6 @@ def list_hash(items: list[dict]) -> str:
         {"kind": k, "name": n, "hash": h} for k, n, h in sorted(_key(i) for i in items)]})
 
 
-def count_words(items: list[dict]) -> str:
-    """`2 kernel duties, 7 kernel watches, 11 agent templates` — in the list's order of kinds."""
-    out = []
-    for k in KINDS:
-        n = sum(1 for i in items if i["kind"] == k)
-        if n:
-            out.append(f"{n} {_SINGLE[k] if n == 1 else _PLURAL[k]}")
-    return ", ".join(out)
-
-
 def approve_words(items: list[dict], changed: int) -> str:
     """The whole question the owner is asked. `changed` = how many of the items
     replace one approved before (the rest are new)."""
@@ -120,16 +103,18 @@ def approve_words(items: list[dict], changed: int) -> str:
         since = (f" {changed} of them changed since your last approval; the other {n - changed} "
                  f"{'is' if n - changed == 1 else 'are'} new." if changed < n
                  else (" It changed since your last approval." if n == 1 else " All of them changed since your last approval."))
-    return (f"Approve what this kernel ships built in? {n} {what} {'is' if n == 1 else 'are'} waiting: {count_words(items)}.{since} "
-            "Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. "
+    return (f"Approve what this kernel ships built in? {n} {what} {'is' if n == 1 else 'are'} waiting.{since} "
+            "Say \"what is built in\" first if you want to see the list. "
+            f"Your yes is kept for good as the approval on record for {'it' if n == 1 else 'each of them'}, "
+            "and it lets the kernel's own duties run. "
             "Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. "
-            f"Three wrong tries put this to rest. (List {list_hash(items)[7:19]}.)")
+            "Three wrong tries put this to rest.")
 
 
-def approved_words(items: list[dict], approval: str) -> str:
+def approved_words(items: list[dict]) -> str:
     n = len(items)
-    return (f"{'the 1 built-in item is' if n == 1 else f'all {n} built-in items are'} approved — {count_words(items)}. "
-            f"Your yes is now the approval on record for {'it' if n == 1 else 'each of them'} (record {approval})")
+    return (f"{'the 1 built-in item is' if n == 1 else f'all {n} built-in items are'} approved. "
+            f"Your yes is now the approval on record for {'it' if n == 1 else 'each of them'}")
 
 
 def awaiting_words(n: int, mode: str) -> str:
@@ -163,18 +148,20 @@ def old_hash(intention_ids: list[str]) -> str:
     return ev.content_hash({"v": OLD_FORMAT, "intentions": sorted(intention_ids)})
 
 
-def old_words(n: int, ids: list[str]) -> str:
-    return (f"Approve the old records? {n} intention{'' if n == 1 else 's'} {'was' if n == 1 else 'were'} declared here "
-            "before approvals were kept, so nothing shows who approved "
-            f"{'it' if n == 1 else 'them'}. Your yes becomes one named approval that {'it hangs' if n == 1 else 'they all hang'} from: "
-            "nothing is thrown away, and it is recorded as approved afterwards, not at the time. "
+def old_words(n: int) -> str:
+    one = n == 1
+    return (f"Approve the old records? {n} intention{'' if one else 's'} {'was' if one else 'were'} declared here "
+            f"before approvals were kept, so nothing shows who approved {'it' if one else 'them'}, "
+            f"and {'it does' if one else 'they do'} nothing until approved. "
+            f"Your yes becomes the approval on record for {'it' if one else 'all of them'}. "
+            "Nothing is thrown away, and the record says the approval came afterwards, not at the time. "
             "Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. "
-            f"Three wrong tries put this to rest. (List {old_hash(ids)[7:19]}.)")
+            "Three wrong tries put this to rest.")
 
 
-def old_done_words(n: int, approval: str) -> str:
-    return (f"{'the 1 old intention now hangs' if n == 1 else f'all {n} old intentions now hang'} from your approval "
-            f"of the old records (record {approval})")
+def old_done_words(n: int) -> str:
+    return ("the 1 old intention now has your approval on record" if n == 1
+            else f"all {n} old intentions now have your approval on record")
 
 
 # ---- the ground ------------------------------------------------------------------------------------
@@ -331,7 +318,7 @@ def approve_in(conn, args: dict, *, by: str, ask: str) -> str:
     _root_kernel(cur, u)
     if not done:
         return "everything on that list was already approved — nothing changed"
-    return approved_words(done, approval)
+    return approved_words(done)
 
 
 def blocked(conn, did: str) -> list[str]:
@@ -417,7 +404,7 @@ def hold_legacy(conn, *, person: str, session: str | None = None) -> dict:
     if not old:
         raise FirstLightRefused(NOTHING_OLD)
     held = proof.hold_kernel_act(
-        conn, text=old_words(len(old), old), person=person, tool=LEGACY_TOOL,
+        conn, text=old_words(len(old)), person=person, tool=LEGACY_TOOL,
         args={"intentions": old, "list_hash": old_hash(old)},
         level=APPROVE_LEVEL, session=session, cls=APPROVE_CLASS)
     return {"held": held, "level": APPROVE_LEVEL, "class": APPROVE_CLASS, "count": len(old), "list_hash": old_hash(old)}
@@ -441,4 +428,4 @@ def legacy_in(conn, args: dict, *, by: str, ask: str) -> str:
     n = cur.rowcount
     if not n:
         return "every intention on that list already had an approval — nothing changed"
-    return old_done_words(n, approval)
+    return old_done_words(n)
