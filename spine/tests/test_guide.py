@@ -40,7 +40,7 @@ COMMAND_HEADS = (
     "how the kernel", "how does the kernel", "the map",                         # THE STUDIO sp9c: HOW THE KERNEL WORKS (canon 0011 §4c)
     "put ",                                                                     # THE STUDIO sp10: ONE WORD TO WORK (canon 0011 §5)
     "open the studio", "close the studio", "studio",                           # THE STUDIO's name (canon 0011 §1, the fourth claim proven 2026-10-16)
-    "add this device", "my devices", "remove device",                          # 0.3.0 A0b: THE PASSKEY ON THE GROUND (canon 0012 §3a)
+    "add a passkey", "my passkeys", "remove passkey", "add this device", "my devices", "remove device",                          # 0.3.0 A0b: THE PASSKEY ON THE GROUND (canon 0012 §3a)
 )
 # lines the glass hears through a body or a door, not a parser — named, never silently skipped
 BODY_OR_DOOR = (

@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "title": "THE GUIDE · what you can say here, and what happens",
   "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
   "sections": [
@@ -179,8 +179,8 @@
           "does": "The act runs on your word and wears proof L2; a grave act asks for your authenticator's code instead (\"enroll my authenticator\" once). Every yes is stored as an approval: what was approved, by whom, at which level, and what the proof was."
         },
         {
-          "say": "(Confirm with this device)",
-          "does": "Shown beside the click or the code once you hold a passkey here (“add this device”). Your device asks for your fingerprint, face or PIN and signs the approval itself; the reply says “on your device's signature”. Where a grave act wants your code, your device takes its place; where it wants a second person, they sign with theirs. The code and the click still work, and the record says which proof was given."
+          "say": "(Confirm with your passkey)",
+          "does": "Shown beside the click or the code once you hold a passkey here (“add a passkey”). Your device asks for your fingerprint, face or PIN and signs this one approval; it may call that “signing in” — those are your device's words, and it is signing the approval shown in the chat. The reply says “on your device's signature” and the settled line says “yes, signed with a passkey”. Where a grave act wants your code, your passkey takes its place; where it wants a second person, they sign with theirs. The code and the click still work, and the record says which proof was given."
         },
         {
           "say": "expected impact?",
@@ -335,28 +335,28 @@
     {
       "id": "devices",
       "when": "chat",
-      "title": "Your devices — a passkey is your key, and it stays on your device",
-      "lead": "A passkey is a key your own phone or laptop makes and keeps. The kernel stores only the public half, so it can check your signature and can never sign for you. Once a device holds your passkey here, you confirm a held act with a touch — fingerprint, face or PIN — and the approval is stored with your device's signature, which any kernel that knows the public half can check again by itself. Adding or removing a device is itself an approval, given on your six-digit code. A passkey is bound to this Console's web address by name, so open the Console at http://localhost:4600 on a laptop, never at 127.0.0.1. Your six-digit code keeps working everywhere as the fallback.",
+      "title": "Your passkeys — a key your own devices keep, and the kernel never holds",
+      "lead": "A passkey is a key your own phone or laptop makes and keeps. The kernel stores only the public half, so it can check your signature and can never sign for you. Once you hold a passkey here, you confirm a held act with a touch — fingerprint, face or PIN — and the approval is stored with the signature, which any kernel that knows the public half can check again by itself. A passkey is not always tied to one machine: Apple and Google save a passkey to your account, so one made on your laptop also works from your phone, and removing it here removes it for all of them. A hardware security key keeps its passkey on itself only. Adding or removing a passkey is itself an approval, given on your six-digit code. A passkey is bound to this Console's web address by name, so open the Console at http://localhost:4600 on a laptop, never at 127.0.0.1. Your six-digit code keeps working everywhere as the fallback.",
       "entries": [
         {
-          "say": "add this device · add this device as my laptop",
-          "does": "Type the code your authenticator shows; your device asks for your fingerprint, face or PIN and makes the key. From then on a held act shows “Confirm with this device”."
+          "say": "add a passkey · add a passkey as my laptop",
+          "does": "Type the code your authenticator shows; your device asks for your fingerprint, face or PIN (it may call this “signing in”) and makes the key. Unnamed, it is called by where it was made (“made on Mac”). From then on a held act shows “Confirm with your passkey”. “add this device” is heard too."
         },
         {
-          "say": "my devices",
-          "does": "Every device that holds or held your passkey here: its name, when it was added, and whether it still stands. The key itself is never shown."
+          "say": "my passkeys",
+          "does": "Every passkey you hold or held here: its name, when it was added, and whether it still stands. The key itself is never shown. “my devices” is heard too."
         },
         {
-          "say": "remove device my laptop",
-          "does": "On your code: the device signs nothing more here. What it signed before stays in the record and still checks. (Another person removing your lost device is not built yet — remove it yourself from a device you still hold.)"
+          "say": "remove passkey my laptop",
+          "does": "On your code: that passkey signs nothing more here, from any device that holds it. What it signed before stays in the record and still checks. Use the exact name “my passkeys” shows. (Another person removing your lost passkey is not built yet.)"
         },
         {
-          "say": "(a held act) Confirm with this device",
+          "say": "(a held act) Confirm with your passkey",
           "does": "The kernel writes down exactly what you are approving and its content hash; your device signs that statement; the act runs and the reply says it was your device's signature."
         },
         {
           "say": "(not built yet)",
-          "does": "Taking your seat with a passkey (the seat still asks for the six-digit code) · a push to your phone when something waits for you · one passkey known across several cells."
+          "does": "Taking your seat with a passkey (the seat still asks for the six-digit code) · asking for a key that cannot be copied, for the gravest acts · a push to your phone when something waits for you · one passkey known across several cells."
         }
       ]
     },

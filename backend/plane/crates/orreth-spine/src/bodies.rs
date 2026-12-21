@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam · 2026-09-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: a seat's `at` — the level it stands on; `manifest` reads the levels; a body is born with its level as `SPINE_SCOPE` · 2026-10-05
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W155: a seat carries its binding's mind; the crew card reads the template as the body wears it · 2026-12-21
 //! THE BODIES' SEAM (canon 0004 · 0008's end shape · 0005 P7 sp6): the kernel
 //! SPAWNS and GOVERNS the crew as processes. Each seat of the one crew
 //! manifest (`spine/crew.v0.json`, read by both spines) becomes ONE process —
@@ -87,6 +88,9 @@ pub struct Seat {
     pub template: PathBuf,
     pub binding: Option<PathBuf>,
     pub template_json: Value,
+    /// W155: the mind a binding names for this seat (`bindings/<pull>.v0.json` → `mind`), which the
+    /// living body wears IN PLACE of its template's (`resident.py`, THE STUDIO sp11). None = the template's.
+    pub binding_mind: Option<Value>,
     /// Phase 8 sp1: the level this seat stands on, relative to the universe (`f:ops` · `f:ops/r:bob`); none = the universe.
     pub at: Option<String>,
 }
@@ -144,6 +148,7 @@ pub fn crew(spine: &Path) -> Result<Vec<Seat>, RoadError> {
             .filter(|b| !b.trim().is_empty())
             .map(|b| spine.join(b.trim()));
         let mut name = tj["name"].as_str().unwrap_or("").to_string();
+        let mut binding_mind = None;
         if let Some(b) = &binding {
             let bj: Value = serde_json::from_str(&std::fs::read_to_string(b).map_err(|e| {
                 RoadError::Refused(format!(
@@ -157,6 +162,9 @@ pub fn crew(spine: &Path) -> Result<Vec<Seat>, RoadError> {
             if let Some(n) = bj["name"].as_str() {
                 name = n.to_string();
             }
+            if bj["mind"].as_object().is_some_and(|m| !m.is_empty()) {
+                binding_mind = Some(bj["mind"].clone());
+            }
         }
         out.push(Seat {
             name,
@@ -164,6 +172,7 @@ pub fn crew(spine: &Path) -> Result<Vec<Seat>, RoadError> {
             template,
             binding,
             template_json: tj,
+            binding_mind,
             at: s["at"]
                 .as_str()
                 .map(str::trim)
@@ -339,6 +348,7 @@ impl Bodies {
             template: PathBuf::from(format!("shelf:{}", crate::crafts::craft_name(name, "template").unwrap_or_default())),
             binding: None,
             template_json: manifest,
+            binding_mind: None,
             at: Some(at.to_string()),
         };
         {
@@ -406,6 +416,7 @@ impl Bodies {
             template: PathBuf::from("experiment"),
             binding: None,
             template_json: exp["candidate"].clone(),
+            binding_mind: None,
             at: Some(room.clone()),
         };
         let args = vec!["--experiment".to_string(), exp_id.clone()];
@@ -1048,8 +1059,22 @@ impl Bodies {
     pub fn templates(&self) -> HashMap<String, Value> {
         self.all_seats()
             .iter()
-            .map(|s| (s.name.clone(), s.template_json.clone()))
+            .map(|s| (s.name.clone(), s.worn()))
             .collect()
+    }
+}
+
+impl Seat {
+    /// W155: the template as the living body wears it — a binding's `mind` in place of the
+    /// template's (the reference: `Resident.__init__`). The crew card's LLM line reads THIS, so
+    /// both doors say one reason for one body (rule 7). `template_json` itself stays the file's
+    /// own content: its hash is what the body is held to.
+    pub fn worn(&self) -> Value {
+        let mut t = self.template_json.clone();
+        if let (Some(m), Some(o)) = (&self.binding_mind, t.as_object_mut()) {
+            o.insert("mind".into(), m.clone());
+        }
+        t
     }
 }
 

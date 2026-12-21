@@ -353,7 +353,10 @@ pub async fn light(cfg: Config) -> Result<Lit, RoadError> {
             .map(|seats| {
                 seats
                     .into_iter()
-                    .map(|s| (s.name, s.template_json))
+                    .map(|s| {
+                        let worn = s.worn(); // W155: a binding's mind in place of the template's
+                        (s.name, worn)
+                    })
                     .collect()
             })
             .unwrap_or_default(),
