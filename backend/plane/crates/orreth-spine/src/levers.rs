@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL · 2026-09-27
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp2: `PULLED` · `pulled_payload` · `pulled_fact` — the kernel's pull is a fact on the feed · 2026-09-28
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W174: the dossier says the day of a moment that is not today · W173: the hand-over opens in plain words · 2026-12-21
 //! `orreth.levers/1` — the pure half of `orreth_spine.levers` (P7 sp8 row 3c,
 //! THE REMEDIATION RAIL): every governed act the kernel itself can pull is
 //! DECLARED as data in `spine/levers.v0.json` beside `tools.v0.json`, read by
@@ -321,7 +322,9 @@ pub fn ago_words(s: Option<i64>) -> String {
     plural(s / 3600, "hour")
 }
 
-fn hms(iso: &Value) -> String {
+/// W174 (2026-12-21): when the dossier says what day it is (`today`) and the
+/// moment is on another day, the day is said too.
+fn hms(iso: &Value, today: Option<&str>) -> String {
     let Some(s) = iso.as_str() else {
         return "?".into();
     };
@@ -329,10 +332,13 @@ fn hms(iso: &Value) -> String {
         return "?".into();
     }
     let chars: Vec<char> = s.chars().collect();
-    if chars.len() >= 19 && chars[10] == 'T' {
-        chars[11..19].iter().collect()
-    } else {
-        s.to_string()
+    if !(chars.len() >= 19 && chars[10] == 'T') {
+        return s.to_string();
+    }
+    let (day, time): (String, String) = (chars[..10].iter().collect(), chars[11..19].iter().collect());
+    match today {
+        Some(t) if !t.is_empty() && t != day => format!("{day} {time}"),
+        _ => time,
     }
 }
 
@@ -364,11 +370,12 @@ fn str_or(v: &Value, or: &str) -> String {
 /// — six lines, each a plain sentence. Pure: every clock and every "ago" is
 /// already in the value.
 pub fn dossier_words(d: &Value) -> String {
+    let day = d["today"].as_str(); // W174: the day the dossier was read
     let w = &d["watch"];
     let since = if w["since"].as_str().is_some_and(|s| !s.is_empty()) {
         format!(
             ", since {} ({})",
-            hms(&w["since"]),
+            hms(&w["since"], day),
             ago_words(w["since_s"].as_f64().map(|f| f as i64))
         )
     } else {
@@ -391,7 +398,7 @@ pub fn dossier_words(d: &Value) -> String {
                     format!(
                         "{} at {} (value {})",
                         python_str(&x["to"]),
-                        hms(&x["at"]),
+                        hms(&x["at"], day),
                         python_str(&x["value"])
                     )
                 })
@@ -433,7 +440,7 @@ pub fn dossier_words(d: &Value) -> String {
         .as_array()
         .map(|a| {
             a.iter()
-                .map(|x| format!("{} {}", hms(&x["at"]), python_str(&x["words"])))
+                .map(|x| format!("{} {}", hms(&x["at"], day), python_str(&x["words"])))
                 .collect()
         })
         .unwrap_or_default();
@@ -459,7 +466,7 @@ pub fn dossier_words(d: &Value) -> String {
         };
         out.push(format!(
             "THE LAST TIME IT WENT RED: {} — {pulled}; {}{note}.",
-            hms(&last["at"]),
+            hms(&last["at"], day),
             str_or(&last["outcome"], "still open")
         ));
     } else {
@@ -554,27 +561,29 @@ pub fn pulled_words(lever: &str, args: &Value, because: &str, result: &str) -> S
     )
 }
 
+pub const NOTES_FOLLOW: &str = "The kernel's own notes follow, for the record.";
+
 pub fn handed_words(watch: &str, tried: &[Value], dossier_text: &str) -> String {
     let what: Vec<String> = tried
         .iter()
         .map(|t| with_args(t["lever"].as_str().unwrap_or_default(), &t["args"]))
         .collect();
     let what = if what.is_empty() {
-        "no lever".to_string()
+        "nothing".to_string()
     } else {
         what.join(" · ")
     };
     format!(
-        "Watch {} is still red after the kernel tried {what}. The kernel has no other lever for it — this one \
-         is yours. What the kernel read on the ground:\n{dossier_text}",
+        "This needs you. The check {} is still showing a problem after the kernel tried to fix it itself, and it has \
+         nothing else to try. {NOTES_FOLLOW}\nWHAT THE KERNEL TRIED: {what}.\n{dossier_text}",
         repr_str(watch)
     )
 }
 
 pub fn notice_words(watch: &str, because: &str, dossier_text: &str) -> String {
     format!(
-        "Watch {} is red and no lever the kernel holds fits it — the planner's reason: {because}. This one is \
-         yours. What the kernel read on the ground:\n{dossier_text}",
+        "This needs you. The check {} is showing a problem and the kernel has no fix of its own that fits it, so \
+         nothing more is being done about it until you look. {NOTES_FOLLOW}\nWHY NO FIX FITS: {because}.\n{dossier_text}",
         repr_str(watch)
     )
 }

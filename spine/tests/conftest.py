@@ -28,6 +28,9 @@ def _queue_ns():
     # 0.3.0 A2 THE ORIGIN LAW: the suite's bodies act the moment they join, with no owner to approve them, so the
     # session runs with the law WATCHING (recorded, nothing refused); the law's own proof (test_origin.py) enforces
     os.environ.setdefault("SPINE_ORIGIN_LAW", "watch")
+    # W173: the relight's grace would hide a test's never-alive body for the session's first 90 s — off here;
+    # its own law is held by the fixture (`relight_waking`) and test_monitor's proof
+    os.environ.setdefault("SPINE_RELIGHT_GRACE_S", "0")
     yield
     try:                                            # the perf cure (2026-09-29): the session's residue on the
         from orreth_spine import prune              # brokers — its topics, its queues, the empty test groups —
@@ -43,6 +46,7 @@ def _queue_ns():
     os.environ.pop("SPINE_SCOPE", None)
     os.environ.pop("SPINE_GRADE_LIVE", None)
     os.environ.pop("SPINE_ORIGIN_LAW", None)
+    os.environ.pop("SPINE_RELIGHT_GRACE_S", None)
 
 
 @pytest.fixture(scope="session")

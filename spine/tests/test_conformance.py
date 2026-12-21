@@ -647,6 +647,10 @@ def test_fixture(contract, case):
         assert got == exp["text"]
     elif kind == "ago_words":
         assert levers.ago_words(inp["s"]) == exp["text"]
+    elif kind == "relight_waking":               # W173: a body not yet up since the kernel lit is waking, not dormant
+        assert monitor.waking(inp["seen_alive"], inp["lit_for_s"], inp["grace_s"]) == exp["waking"]
+    elif kind == "relight_grace":                # W173: the grace's setting, read
+        assert monitor.relight_grace_from(inp["raw"]) == exp["grace_s"]
     elif kind == "pulled_fact":                  # panel sp2: orreth.lever.pulled.v1 — the kernel's pull, a fact on the feed
         e = levers.pulled_fact(inp["ask_id"], inp["lever"], inp["args"], inp["because"], inp["held"], inp["intention_id"],
                                inp["person"], scope=inp["scope"])

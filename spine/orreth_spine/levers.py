@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL · 2026-09-27
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp2: `PULLED` · `pulled_payload` · `pulled_fact`; `pull` mints the fact with the turn's record · 2026-09-28
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W174: the dossier says the day of a moment that is not today · W173: the hand-over opens in plain words · 2026-12-21
 """The remediation rail (canon 0005, P7 sp8 row 3c): the half of the
 Resiliency loop that ACTS.
 
@@ -172,12 +173,16 @@ def read_lever(reply: str | None) -> dict | None:
 
 # ---- the dossier in words (a) -----------------------------------------------------------
 
-def _hms(iso: str | None) -> str:
-    """`2026-09-27T20:11:03.120+00:00` → `20:11:03`; anything else as given."""
+def _hms(iso: str | None, today: str | None = None) -> str:
+    """`2026-09-27T20:11:03.120+00:00` → `20:11:03`; anything else as given.
+    W174 (2026-12-21): when the dossier says what day it is (`today`,
+    `YYYY-MM-DD`) and the moment is on another day, the day is said too —
+    `2026-10-10 19:52:01` — so an act two months old never reads as today's."""
     if not iso:
         return "?"
-    t = iso[11:19] if len(iso) >= 19 and iso[10] == "T" else iso
-    return t
+    if not (len(iso) >= 19 and iso[10] == "T"):
+        return iso
+    return iso[11:19] if not today or iso[:10] == today else f"{iso[:10]} {iso[11:19]}"
 
 
 def ago_words(s: float | int | None) -> str:
@@ -205,23 +210,24 @@ def dossier_words(d: dict) -> str:
     went red, what was tried this time. Pure: every clock and every
     'ago' is already in the dict."""
     w = d["watch"]
-    since = f", since {_hms(w.get('since'))} ({ago_words(w.get('since_s'))})" if w.get("since") else ""
+    day = d.get("today")                                  # W174: the day the dossier was read; another day's moment says its day
+    since = f", since {_hms(w.get('since'), day)} ({ago_words(w.get('since_s'))})" if w.get("since") else ""
     out = [f"THE WATCH: {w['name']!r} is {w['state']} — red when {w['metric']} {w['op']} {w['threshold']}, "
            f"now {w['value']}{since}."]
     r = d.get("readings") or []
-    out.append("WHAT IT SAW LATELY: " + (" · ".join(f"{x['to']} at {_hms(x['at'])} (value {x['value']})" for x in r)
+    out.append("WHAT IT SAW LATELY: " + (" · ".join(f"{x['to']} at {_hms(x['at'], day)} (value {x['value']})" for x in r)
                                          if r else "nothing before this") + ".")
     s = d.get("subjects") or []
     out.append("WHO IT NAMES: " + ("; ".join(f"{x['name']} ({x['kind']}) — {x['state']}" for x in s)
                                    if s else "no one by name — the metric is the world's") + ".")
     a = d.get("acts") or []
-    out.append("THE LAST ACTS ON THEM: " + (" · ".join(f"{_hms(x['at'])} {x['words']}" for x in a)
+    out.append("THE LAST ACTS ON THEM: " + (" · ".join(f"{_hms(x['at'], day)} {x['words']}" for x in a)
                                             if a else "none recorded") + ".")
     last = d.get("last_red")
     if last:
         pulled = (f"the kernel pulled {last['lever']} {_args_words(last.get('args'))}".rstrip()
                   if last.get("lever") and last["lever"] != NONE else "no lever was pulled")
-        out.append(f"THE LAST TIME IT WENT RED: {_hms(last['at'])} — {pulled}; "
+        out.append(f"THE LAST TIME IT WENT RED: {_hms(last['at'], day)} — {pulled}; "
                    f"{last.get('outcome') or 'still open'}"
                    + (f" ({last['note']})" if last.get("note") else "") + ".")
     else:
@@ -289,16 +295,22 @@ def pulled_fact(ask_id: str, lever: str, args: dict | None, because: str, held: 
                             authority_chain=[person, KERNEL] if person != KERNEL else [KERNEL])
 
 
+NOTES_FOLLOW = "The kernel's own notes follow, for the record."
+
+
 def handed_words(watch: str, tried: list[dict], dossier_text: str) -> str:
-    """The human is told, with the dossier attached, when the levers did not cure the red."""
-    what = " · ".join(f"{t['lever']} {_args_words(t.get('args'))}".rstrip() for t in tried) or "no lever"
-    return (f"Watch {watch!r} is still red after the kernel tried {what}. The kernel has no other lever "
-            f"for it — this one is yours. What the kernel read on the ground:\n{dossier_text}")
+    """The person is told, in plain words first (W173 · JB's larger-crayons rule),
+    when what the kernel tried did not fix the problem; the notes follow."""
+    what = " · ".join(f"{t['lever']} {_args_words(t.get('args'))}".rstrip() for t in tried) or "nothing"
+    return (f"This needs you. The check {watch!r} is still showing a problem after the kernel tried to fix it "
+            f"itself, and it has nothing else to try. {NOTES_FOLLOW}\n"
+            f"WHAT THE KERNEL TRIED: {what}.\n{dossier_text}")
 
 
 def notice_words(watch: str, because: str, dossier_text: str) -> str:
-    return (f"Watch {watch!r} is red and no lever the kernel holds fits it — the planner's reason: "
-            f"{because}. This one is yours. What the kernel read on the ground:\n{dossier_text}")
+    return (f"This needs you. The check {watch!r} is showing a problem and the kernel has no fix of its own that "
+            f"fits it, so nothing more is being done about it until you look. {NOTES_FOLLOW}\n"
+            f"WHY NO FIX FITS: {because}.\n{dossier_text}")
 
 
 # ---- the forensic turn: the dossier from the ground (a) --------------------------------------
@@ -430,8 +442,9 @@ def forensic(conn, watch_id: str, *, episode: str | None = None, bodies: list[di
         cur.execute("SELECT lever, lever_args, outcome FROM spine_intent_turns WHERE episode = %s"
                     " AND lever IS NOT NULL ORDER BY at", (episode,))
         tried = [{"lever": l, "args": json.loads(a or "{}"), "outcome": o} for l, a, o in cur.fetchall()]
+    cur.execute("SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD')")    # W174: the ground's own day
     return {"watch": watch, "readings": readings, "subjects": subjects, "acts": acts,
-            "last_red": last_red, "tried": tried}
+            "last_red": last_red, "tried": tried, "today": cur.fetchone()[0]}
 
 
 # ---- the kernel as the remediation runner (c) --------------------------------------------------

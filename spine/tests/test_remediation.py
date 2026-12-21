@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL · 2026-09-27
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W173: the hand-over's plain words · 2026-12-21
 """THE REMEDIATION RAIL's laws on the Python reference (canon 0005, P7 sp8
 row 3c): (a) the FORENSIC TURN hands the planner a dossier read off the
 ground, and the levers this door serves, in place of a marker id; (b) the
@@ -170,8 +171,8 @@ def test_no_lever_fits_tells_the_human_with_the_dossier_and_a_green_on_its_own_i
     assert row["outcome"] is None                                              # the red still stands
     n = glass.ask_view(pg, f["notice"])
     assert n["served_by"] == "the kernel" and n["status"] == "replied" and n["session"] == r["session"]
-    assert n["reply"].startswith("Watch \"a body's lease lapsed\" is red and no lever the kernel holds fits it")
-    assert "the dormant body is a thread of the Bridge" in n["reply"] and "This one is yours." in n["reply"]
+    assert n["reply"].startswith("This needs you. The check \"a body's lease lapsed\" is showing a problem and the kernel has no fix of its own")   # W173: plain words first
+    assert "WHY NO FIX FITS: the dormant body is a thread of the Bridge" in n["reply"] and levers.NOTES_FOLLOW in n["reply"]
     assert "WHO IT NAMES: librarian (body) — dormant" in n["reply"]            # the dossier attached
     assert _markers(pg, "observation", r["marker"]) == \
         ["no lever fits watch \"a body's lease lapsed\" — the planner's reason: the dormant body is a thread of the Bridge"]
@@ -240,7 +241,7 @@ def test_a_lever_this_door_does_not_serve_is_said_honestly(pg, monkeypatch):
     assert f["lever"] is None
     assert _markers(pg, "observation", r["marker"]) == \
         ["the planner named body.restart for watch \"a body's lease lapsed\" — a lever this door does not serve"]
-    assert "This one is yours." in glass.ask_view(pg, f["notice"])["reply"]
+    assert "This needs you." in glass.ask_view(pg, f["notice"])["reply"]
 
 
 # ---- (c) · (d) a consequential lever holds; a cancel is recorded; a green withdraws the hold ------------
@@ -323,9 +324,9 @@ def test_still_red_plans_once_more_with_what_was_tried_then_hands_the_human_the_
     assert a2["outcome"] == "still-red" and a2["handed"].startswith("ask_")
     handed = glass.ask_view(pg, a2["handed"])
     assert handed["served_by"] == "the kernel" and handed["session"] == r["session"]
-    assert handed["reply"].startswith("Watch \"a body's lease lapsed\" is still red after the kernel tried "
-                                      "service.check name=weather · service.check name=weather. "
-                                      "The kernel has no other lever for it — this one is yours.")
+    assert handed["reply"].startswith("This needs you. The check \"a body's lease lapsed\" is still showing a problem "
+                                      "after the kernel tried to fix it itself, and it has nothing else to try.")   # W173
+    assert "WHAT THE KERNEL TRIED: service.check name=weather · service.check name=weather." in handed["reply"]
     assert "WHO IT NAMES: librarian (body) — dormant" in handed["reply"]
     assert intent.turn(pg)["attributed"] == [] and len(_turn_rows(pg, r["intention_id"])) == 2   # no third
     [c] = [c for c in harness.checks(pg) if c["name"] == "every red is answered and every green attributed"]

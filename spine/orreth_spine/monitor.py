@@ -10,6 +10,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (W86): THE WATCH'S REST — `rest_watch` recorded on the row (schema 3), the judge and the snapshot read the ACTIVE watches; the asks left WAITING listed in the snapshot for their stop · 2026-09-29
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (2026-10-08): `ground_connections` watchable (METRICS 20 → 21) · the snapshot's `ground` — the lines held now, the ceiling, the kernel's reserve, the seats · 2026-10-08
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W173 (JB 2026-12-21): THE RELIGHT'S GRACE — a body not yet up since this kernel lit is waking, not dormant (`waking`) · 2026-12-21
 """The Monitoring workspace's ground (canon 0001: "if it's monitoring, it
 goes here"): the live snapshot of the Operating State — rails, benches,
 bodies, asks, the last harness run — and the WATCHES: named checks the
@@ -29,7 +30,9 @@ red."""
 from __future__ import annotations
 
 import json
+import os
 import re
+import time
 
 from . import ids
 from . import doors, envelope as ev, outbox, presence
@@ -260,6 +263,32 @@ def _stable(conn) -> dict:
         return {"minds": [], "assignments": [], "error": f"{type(e).__name__}: {e}"}
 
 
+RELIGHT_GRACE_S = 90.0
+_LIT = time.monotonic()             # when this process lit
+_SEEN_ALIVE: set[str] = set()       # the bodies this process has seen alive since
+
+
+def relight_grace_from(raw: str | None) -> float:
+    """The relight's grace in seconds from the setting's raw value (90 unless set; 0 turns it off)."""
+    if raw is None:
+        return RELIGHT_GRACE_S
+    try:
+        return max(0.0, float(raw.strip()))
+    except ValueError:
+        return RELIGHT_GRACE_S
+
+
+def relight_grace_s() -> float:
+    return relight_grace_from(os.environ.get("SPINE_RELIGHT_GRACE_S"))
+
+
+def waking(seen_alive: bool, lit_for_s: float, grace_s: float) -> bool:
+    """W173: is a body that is not alive still WAKING (not yet a dormancy)?
+    Only one this kernel has not seen alive since it lit, and only within the
+    grace (conformance `relight_waking`)."""
+    return (not seen_alive) and lit_for_s < grace_s
+
+
 def snapshot(conn, *, rails: bool = True) -> dict:
     """The Operating State, live, for this world."""
     from . import ground                             # lazily: no import cycle
@@ -274,7 +303,12 @@ def snapshot(conn, *, rails: bool = True) -> dict:
     # person's word (the agent ladder, rule 11) is dormant by design, never a dormancy to cure — it leaves the count
     from . import experiments
     at_rest = {s["name"] for s in experiments.seats(conn) if s.get("state") in ("rested", "decommissioned")}
-    dormant = [b for b in bodies if not b["alive"] and b["name"] not in at_rest]
+    # W173 (JB, 2026-12-21): a body that has not yet come up since THIS kernel lit is waking, not dormant —
+    # for the relight's grace; a body seen alive since the light and then gone is dormant at once
+    _SEEN_ALIVE.update(b["name"] for b in alive)
+    lit_for = time.monotonic() - _LIT
+    dormant = [b for b in bodies if not b["alive"] and b["name"] not in at_rest
+               and not waking(b["name"] in _SEEN_ALIVE, lit_for, relight_grace_s())]
     lag = outbox.outbox_lag(conn)
     cur.execute("SELECT template, version, passed, failed, ran_at FROM spine_harness_runs"
                 " WHERE scope = %s ORDER BY ran_at DESC LIMIT 1", (ev.universe(),)) \

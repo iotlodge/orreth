@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel), walk #7's wounds · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c: a green on its own is an improvement too (self-healed) · 2026-09-27
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: a confirm's answer names the stored approval and its proof · 2026-12-20
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W173: the relight's grace, proven on the ground · 2026-12-21
 """The kernel cures of walk #7 (docs/rearch/baselines/after-walk-2026-09-17.md,
 "Walk #7"), each a law in the suite: W14 a watch's state follows its
 metric and the loop wakes on the red TRANSITION alone; W8 a runner that
@@ -459,3 +460,25 @@ def test_w5_the_stop_of_any_intention_asks_for_the_code_first(pg, monkeypatch):
                          by="the kernel", interests=[intent.WATCH_RED], planner="planner")
     with pytest.raises(proof.ProofRequired):
         intent.stop(pg, k2["intention_id"], by=me, proof="L3-code")
+
+
+def test_w173_a_body_not_yet_up_since_the_relight_is_waking_and_one_that_went_down_is_dormant(pg, monkeypatch):
+    """W173 (JB, 2026-12-21): for the relight's grace a body this kernel has not
+    yet seen alive is waking, not dormant — no red, nobody is handed a start-up;
+    a body seen alive and then gone is dormant at once; after the grace a body
+    that never came up is dormant."""
+    import secrets as _s
+    import time as _t
+    from orreth_spine import presence
+    monkeypatch.setenv("SPINE_SCOPE", f"u:w173-{_s.token_hex(4)}")
+    monkeypatch.setenv("SPINE_RELIGHT_GRACE_S", "90")
+    monkeypatch.setattr(monitor, "_LIT", _t.monotonic())
+    monkeypatch.setattr(monitor, "_SEEN_ALIVE", set())
+    slow, quick = "did:orreth:agent:" + _s.token_hex(16), "did:orreth:agent:" + _s.token_hex(16)
+    presence.renew(pg, slow, "slow", "resident", ttl_s=0)                 # lapsed while the kernel was down
+    presence.renew(pg, quick, "quick", "resident", ttl_s=60)
+    assert monitor.snapshot(pg, rails=False)["values"]["bodies_dormant"] == 0     # slow is waking
+    presence.renew(pg, quick, "quick", "resident", ttl_s=0)               # seen alive, then gone
+    assert monitor.snapshot(pg, rails=False)["values"]["bodies_dormant"] == 1     # quick, at once
+    monkeypatch.setattr(monitor, "_LIT", _t.monotonic() - 91)             # the grace is over
+    assert monitor.snapshot(pg, rails=False)["values"]["bodies_dormant"] == 2

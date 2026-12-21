@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL · 2026-09-27
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp2: `pull` mints `orreth.lever.pulled.v1` with the turn's record, one transaction · 2026-09-28
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W174: the dossier carries the ground's own day · 2026-12-21
 //! The ground half of `orreth_spine.levers` (P7 sp8 row 3c, THE REMEDIATION
 //! RAIL): the FORENSIC TURN (`forensic` — the dossier read off the ground, no
 //! mind), the KERNEL AS THE REMEDIATION RUNNER (`pull` — a routine lever run
@@ -353,9 +354,11 @@ pub async fn forensic(
                 "outcome": r.get::<_, Option<String>>(2)}));
         }
     }
+    // W174: the ground's own day — a moment on another day says its day in the dossier's words
+    let today: String = g.client().query_one("SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD')", &[]).await?.get(0);
     Ok(
         json!({"watch": watch, "readings": readings, "subjects": subjects, "acts": acts,
-              "last_red": last_red, "tried": tried}),
+              "last_red": last_red, "tried": tried, "today": today}),
     )
 }
 

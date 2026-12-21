@@ -271,12 +271,22 @@ def link_of(links: dict, source: str, did: str, name: str) -> str | None:
     return found[0][1] if found else None
 
 
+def _read_tables(conn) -> None:
+    """W176 (2026-12-21): the sweep reads eight other modules' tables. A kernel's
+    ground has them all (the migrator); a ground lit piecemeal (a lone test)
+    may not — so the sweep stands them itself, once per ground per process."""
+    from . import approvals, cells, desk, experiments, proof, resident, seat, services
+    for m in (resident, experiments, services, proof, seat, cells, desk, approvals):
+        m.ensure_schema(conn)
+
+
 def sweep(conn) -> dict:
     """Bring the record current: every self the ground knows gets its one row;
     a self's state follows its seat, its shelf entry or its code; an awaiting
     self whose yes has since landed is linked to it. Safe to run from either
     kernel at any time — a row is written once, and each change wears one event."""
     ensure_schema(conn); outbox.ensure_schema(conn)
+    _read_tables(conn)
     u, cell, now = ev.universe(), ids.here(), ev.now_iso()
     made = {"born": 0, "moved": 0, "approved": 0}
     with conn.transaction():

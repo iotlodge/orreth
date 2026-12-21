@@ -6,6 +6,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass (JB's screenshots 2026-09-29): the farm's six values and THE STABLE's face ported from the reference (the pulse read $0 over a metered crew — nine values where the reference carries fifteen); the meter read BY WORLD on both; the roster folded one row per name · 2026-09-29
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (W86): THE WATCH'S REST — `rest_watch` recorded on the row (schema 3), the judge and the snapshot read the ACTIVE watches; the asks left WAITING listed in the snapshot for their stop · 2026-09-29
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (2026-10-08): `ground_connections` watchable · the snapshot's `ground` (the lines held now, the ceiling, the kernel's reserve, the seats) · 2026-10-08
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W173: THE RELIGHT'S GRACE — a body not yet seen alive since this kernel lit is waking, not dormant · 2026-12-21
 //! The Monitoring workspace's ground — `orreth_spine.monitor` (canon 0001:
 //! "if it's monitoring, it goes here"): the live snapshot of the Operating
 //! State — rails, benches, bodies, asks, the last harness run — and the
@@ -337,6 +338,11 @@ async fn stable_face(g: &Ground, scope: &str) -> Value {
 /// The Operating State, live, for this world — `monitor.snapshot`, field for
 /// field: the rails read only when `rails` is asked (the door asks; the judge
 /// does not).
+/// When this process lit, and the bodies (by world and name) it has seen alive since (W173: the relight's grace).
+static LIT: std::sync::LazyLock<std::time::Instant> = std::sync::LazyLock::new(std::time::Instant::now);
+static SEEN_ALIVE: std::sync::LazyLock<std::sync::Mutex<std::collections::HashSet<String>>> =
+    std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashSet::new()));
+
 pub async fn snapshot(g: &Ground, w: &World, rails: bool) -> Result<Value, RoadError> {
     let scope = &w.scope;
     let mut asks = Map::new();
@@ -373,12 +379,26 @@ pub async fn snapshot(g: &Ground, w: &World, rails: bool) -> Result<Value, RoadE
         .unwrap_or_default();
     #[cfg(not(feature = "bridge"))]
     let starting: std::collections::HashSet<String> = Default::default(); // no crew to spawn without the bridge: nothing is starting
+    // W173 (JB, 2026-12-21): a body this kernel has not yet seen alive since it lit is WAKING, not dormant, for the
+    // relight's grace — the `starting` set above misses a body the crew has not reached yet, and one whose process
+    // is up but whose lease is not renewed; a body seen alive since the light and then gone is dormant at once
+    let lit_for = LIT.elapsed().as_secs_f64();
+    let grace = watch::relight_grace_from(std::env::var("SPINE_RELIGHT_GRACE_S").ok().as_deref());
+    let seen: std::collections::HashSet<String> = {
+        let mut seen = SEEN_ALIVE.lock().unwrap_or_else(|e| e.into_inner());
+        for b in bodies.iter().filter(|b| b["alive"] == json!(true)) {
+            if let Some(n) = b["name"].as_str() {
+                seen.insert(format!("{scope}/{n}"));
+            }
+        }
+        seen.clone()
+    };
     let dormant = bodies
         .iter()
         .filter(|b| b["alive"] != json!(true))
         .filter(|b| {
             let n = b["name"].as_str().unwrap_or_default();
-            !at_rest.contains(n) && !starting.contains(n)
+            !at_rest.contains(n) && !starting.contains(n) && !watch::waking(seen.contains(&format!("{scope}/{n}")), lit_for, grace)
         })
         .count();
     let lag = outbox_lag(g).await?;

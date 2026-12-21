@@ -494,6 +494,168 @@
    }
   },
   {
+   "name": "dossier_words: W174 - the same day says only the time (today 2026-09-27)",
+   "kind": "dossier_words",
+   "input": {
+    "dossier": {
+     "watch": {
+      "name": "a body's lease lapsed",
+      "metric": "bodies_dormant",
+      "op": ">",
+      "threshold": 0.0,
+      "value": 1,
+      "state": "red",
+      "since": "2026-09-27T20:11:03.120+00:00",
+      "since_s": 40
+     },
+     "readings": [
+      {
+       "at": "2026-09-27T20:11:03.120+00:00",
+       "to": "red",
+       "value": 1
+      },
+      {
+       "at": "2026-09-27T19:58:10+00:00",
+       "to": "green",
+       "value": 0
+      }
+     ],
+     "subjects": [
+      {
+       "kind": "body",
+       "name": "echo",
+       "state": "dormant \u2014 its lease lapsed 40 seconds ago; PARKED by the kernel: it died 3 times"
+      },
+      {
+       "kind": "crew",
+       "name": "alive",
+       "state": "librarian, planner"
+      }
+     ],
+     "acts": [
+      {
+       "at": "2026-09-27T20:10:59+00:00",
+       "words": "the kernel parked echo after 3 deaths"
+      },
+      {
+       "at": "2026-09-27T19:58:02+00:00",
+       "words": "the kernel pulled body.restart name=echo \u2192 cured"
+      }
+     ],
+     "last_red": {
+      "at": "2026-09-27T19:57:40+00:00",
+      "lever": "body.restart",
+      "args": {
+       "name": "echo"
+      },
+      "outcome": "cured",
+      "note": "watch 'a body's lease lapsed' went green after the kernel pulled body.restart name=echo \u2014 the planner's reason: it was parked"
+     },
+     "tried": [
+      {
+       "lever": "service.check",
+       "args": {
+        "name": "weather"
+       },
+       "outcome": "still-red"
+      },
+      {
+       "lever": "body.restart",
+       "args": {
+        "name": "echo"
+       },
+       "outcome": null
+      }
+     ],
+     "today": "2026-09-27"
+    }
+   },
+   "expect": {
+    "text": "THE WATCH: \"a body's lease lapsed\" is red \u2014 red when bodies_dormant > 0.0, now 1, since 20:11:03 (40 seconds ago).\nWHAT IT SAW LATELY: red at 20:11:03 (value 1) \u00b7 green at 19:58:10 (value 0).\nWHO IT NAMES: echo (body) \u2014 dormant \u2014 its lease lapsed 40 seconds ago; PARKED by the kernel: it died 3 times; alive (crew) \u2014 librarian, planner.\nTHE LAST ACTS ON THEM: 20:10:59 the kernel parked echo after 3 deaths \u00b7 19:58:02 the kernel pulled body.restart name=echo \u2192 cured.\nTHE LAST TIME IT WENT RED: 19:57:40 \u2014 the kernel pulled body.restart name=echo; cured (watch 'a body's lease lapsed' went green after the kernel pulled body.restart name=echo \u2014 the planner's reason: it was parked).\nTRIED THIS TIME: service.check name=weather \u2192 still-red \u00b7 body.restart name=echo \u2192 no change yet."
+   }
+  },
+  {
+   "name": "dossier_words: W174 - another day says its day (today 2026-12-21)",
+   "kind": "dossier_words",
+   "input": {
+    "dossier": {
+     "watch": {
+      "name": "a body's lease lapsed",
+      "metric": "bodies_dormant",
+      "op": ">",
+      "threshold": 0.0,
+      "value": 1,
+      "state": "red",
+      "since": "2026-09-27T20:11:03.120+00:00",
+      "since_s": 40
+     },
+     "readings": [
+      {
+       "at": "2026-09-27T20:11:03.120+00:00",
+       "to": "red",
+       "value": 1
+      },
+      {
+       "at": "2026-09-27T19:58:10+00:00",
+       "to": "green",
+       "value": 0
+      }
+     ],
+     "subjects": [
+      {
+       "kind": "body",
+       "name": "echo",
+       "state": "dormant \u2014 its lease lapsed 40 seconds ago; PARKED by the kernel: it died 3 times"
+      },
+      {
+       "kind": "crew",
+       "name": "alive",
+       "state": "librarian, planner"
+      }
+     ],
+     "acts": [
+      {
+       "at": "2026-09-27T20:10:59+00:00",
+       "words": "the kernel parked echo after 3 deaths"
+      },
+      {
+       "at": "2026-09-27T19:58:02+00:00",
+       "words": "the kernel pulled body.restart name=echo \u2192 cured"
+      }
+     ],
+     "last_red": {
+      "at": "2026-09-27T19:57:40+00:00",
+      "lever": "body.restart",
+      "args": {
+       "name": "echo"
+      },
+      "outcome": "cured",
+      "note": "watch 'a body's lease lapsed' went green after the kernel pulled body.restart name=echo \u2014 the planner's reason: it was parked"
+     },
+     "tried": [
+      {
+       "lever": "service.check",
+       "args": {
+        "name": "weather"
+       },
+       "outcome": "still-red"
+      },
+      {
+       "lever": "body.restart",
+       "args": {
+        "name": "echo"
+       },
+       "outcome": null
+      }
+     ],
+     "today": "2026-12-21"
+    }
+   },
+   "expect": {
+    "text": "THE WATCH: \"a body's lease lapsed\" is red \u2014 red when bodies_dormant > 0.0, now 1, since 2026-09-27 20:11:03 (40 seconds ago).\nWHAT IT SAW LATELY: red at 2026-09-27 20:11:03 (value 1) \u00b7 green at 2026-09-27 19:58:10 (value 0).\nWHO IT NAMES: echo (body) \u2014 dormant \u2014 its lease lapsed 40 seconds ago; PARKED by the kernel: it died 3 times; alive (crew) \u2014 librarian, planner.\nTHE LAST ACTS ON THEM: 2026-09-27 20:10:59 the kernel parked echo after 3 deaths \u00b7 2026-09-27 19:58:02 the kernel pulled body.restart name=echo \u2192 cured.\nTHE LAST TIME IT WENT RED: 2026-09-27 19:57:40 \u2014 the kernel pulled body.restart name=echo; cured (watch 'a body's lease lapsed' went green after the kernel pulled body.restart name=echo \u2014 the planner's reason: it was parked).\nTRIED THIS TIME: service.check name=weather \u2192 still-red \u00b7 body.restart name=echo \u2192 no change yet."
+   }
+  },
+  {
    "name": "dossier_words: a bare dossier",
    "kind": "dossier_words",
    "input": {
@@ -698,7 +860,20 @@
     "dossier_text": "THE WATCH: ..."
    },
    "expect": {
-    "text": "Watch \"a body's lease lapsed\" is still red after the kernel tried service.check name=weather \u00b7 body.restart name=echo. The kernel has no other lever for it \u2014 this one is yours. What the kernel read on the ground:\nTHE WATCH: ..."
+    "text": "This needs you. The check \"a body's lease lapsed\" is still showing a problem after the kernel tried to fix it itself, and it has nothing else to try. The kernel's own notes follow, for the record.\nWHAT THE KERNEL TRIED: service.check name=weather \u00b7 body.restart name=echo.\nTHE WATCH: ..."
+   }
+  },
+  {
+   "name": "outcome_words: handed, W173 - nothing tried",
+   "kind": "outcome_words",
+   "input": {
+    "outcome": "handed",
+    "watch": "a body's lease lapsed",
+    "tried": [],
+    "dossier_text": "THE WATCH: ..."
+   },
+   "expect": {
+    "text": "This needs you. The check \"a body's lease lapsed\" is still showing a problem after the kernel tried to fix it itself, and it has nothing else to try. The kernel's own notes follow, for the record.\nWHAT THE KERNEL TRIED: nothing.\nTHE WATCH: ..."
    }
   },
   {
@@ -711,7 +886,7 @@
     "dossier_text": "THE WATCH: ..."
    },
    "expect": {
-    "text": "Watch 'asks left waiting' is red and no lever the kernel holds fits it \u2014 the planner's reason: the waiting ask needs a body. This one is yours. What the kernel read on the ground:\nTHE WATCH: ..."
+    "text": "This needs you. The check 'asks left waiting' is showing a problem and the kernel has no fix of its own that fits it, so nothing more is being done about it until you look. The kernel's own notes follow, for the record.\nWHY NO FIX FITS: the waiting ask needs a body.\nTHE WATCH: ..."
    }
   },
   {
@@ -879,6 +1054,316 @@
     ],
     "correlation_id": "int_0a1b2c",
     "bytes": "{\"authority_chain\":[\"did:orreth:person:jb\",\"the kernel\"],\"correlation_id\":\"int_0a1b2c\",\"message_id\":\"msg_0000000000000000000000d2\",\"message_kind\":\"event\",\"occurred_at\":\"2026-09-28T17:03:00.000Z\",\"payload\":{\"args\":{\"kind\":\"tool\",\"name\":\"weather\"},\"because\":\"the tool failed three probes\",\"hash\":\"sha256:91991fd584f7eb34077aa902206971813d30c9bcc5dec7ffe9abdbeb8ac88a0f\",\"held\":true,\"intention\":\"int_0a1b2c\",\"lever\":\"service.retire\",\"ref\":\"ask_h0ld0000000000000\"},\"scope_path\":\"u:dev\",\"specversion\":\"orreth.transport/1\",\"type\":\"orreth.lever.pulled.v1\",\"universe_id\":\"u:dev\"}"
+   }
+  },
+  {
+   "name": "relight_waking: seen alive True / lit 0.0 s / grace 90.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": true,
+    "lit_for_s": 0.0,
+    "grace_s": 90.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive True / lit 0.0 s / grace 0.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": true,
+    "lit_for_s": 0.0,
+    "grace_s": 0.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive True / lit 45.5 s / grace 90.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": true,
+    "lit_for_s": 45.5,
+    "grace_s": 90.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive True / lit 45.5 s / grace 0.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": true,
+    "lit_for_s": 45.5,
+    "grace_s": 0.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive True / lit 89.9 s / grace 90.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": true,
+    "lit_for_s": 89.9,
+    "grace_s": 90.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive True / lit 89.9 s / grace 0.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": true,
+    "lit_for_s": 89.9,
+    "grace_s": 0.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive True / lit 90.0 s / grace 90.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": true,
+    "lit_for_s": 90.0,
+    "grace_s": 90.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive True / lit 90.0 s / grace 0.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": true,
+    "lit_for_s": 90.0,
+    "grace_s": 0.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive True / lit 400.0 s / grace 90.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": true,
+    "lit_for_s": 400.0,
+    "grace_s": 90.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive True / lit 400.0 s / grace 0.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": true,
+    "lit_for_s": 400.0,
+    "grace_s": 0.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive False / lit 0.0 s / grace 90.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": false,
+    "lit_for_s": 0.0,
+    "grace_s": 90.0
+   },
+   "expect": {
+    "waking": true
+   }
+  },
+  {
+   "name": "relight_waking: seen alive False / lit 0.0 s / grace 0.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": false,
+    "lit_for_s": 0.0,
+    "grace_s": 0.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive False / lit 45.5 s / grace 90.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": false,
+    "lit_for_s": 45.5,
+    "grace_s": 90.0
+   },
+   "expect": {
+    "waking": true
+   }
+  },
+  {
+   "name": "relight_waking: seen alive False / lit 45.5 s / grace 0.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": false,
+    "lit_for_s": 45.5,
+    "grace_s": 0.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive False / lit 89.9 s / grace 90.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": false,
+    "lit_for_s": 89.9,
+    "grace_s": 90.0
+   },
+   "expect": {
+    "waking": true
+   }
+  },
+  {
+   "name": "relight_waking: seen alive False / lit 89.9 s / grace 0.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": false,
+    "lit_for_s": 89.9,
+    "grace_s": 0.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive False / lit 90.0 s / grace 90.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": false,
+    "lit_for_s": 90.0,
+    "grace_s": 90.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive False / lit 90.0 s / grace 0.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": false,
+    "lit_for_s": 90.0,
+    "grace_s": 0.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive False / lit 400.0 s / grace 90.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": false,
+    "lit_for_s": 400.0,
+    "grace_s": 90.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_waking: seen alive False / lit 400.0 s / grace 0.0",
+   "kind": "relight_waking",
+   "input": {
+    "seen_alive": false,
+    "lit_for_s": 400.0,
+    "grace_s": 0.0
+   },
+   "expect": {
+    "waking": false
+   }
+  },
+  {
+   "name": "relight_grace: None",
+   "kind": "relight_grace",
+   "input": {
+    "raw": null
+   },
+   "expect": {
+    "grace_s": 90.0
+   }
+  },
+  {
+   "name": "relight_grace: '0'",
+   "kind": "relight_grace",
+   "input": {
+    "raw": "0"
+   },
+   "expect": {
+    "grace_s": 0.0
+   }
+  },
+  {
+   "name": "relight_grace: '30'",
+   "kind": "relight_grace",
+   "input": {
+    "raw": "30"
+   },
+   "expect": {
+    "grace_s": 30.0
+   }
+  },
+  {
+   "name": "relight_grace: ' 12.5 '",
+   "kind": "relight_grace",
+   "input": {
+    "raw": " 12.5 "
+   },
+   "expect": {
+    "grace_s": 12.5
+   }
+  },
+  {
+   "name": "relight_grace: '-5'",
+   "kind": "relight_grace",
+   "input": {
+    "raw": "-5"
+   },
+   "expect": {
+    "grace_s": 0.0
+   }
+  },
+  {
+   "name": "relight_grace: 'soon'",
+   "kind": "relight_grace",
+   "input": {
+    "raw": "soon"
+   },
+   "expect": {
+    "grace_s": 90.0
+   }
+  },
+  {
+   "name": "relight_grace: ''",
+   "kind": "relight_grace",
+   "input": {
+    "raw": ""
+   },
+   "expect": {
+    "grace_s": 90.0
    }
   }
  ]

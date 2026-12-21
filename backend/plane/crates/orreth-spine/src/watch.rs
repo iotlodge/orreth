@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: door_p95_ms · pool_busy · pool_waiting watchable · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp1: POISON-PARKING — the dispatcher parks a poison with its evidence and HOLDS at it until a person advances it · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass (JB's screenshots 2026-09-29): the farm's six metrics join the vocabulary — one list on both kernels, pinned by `watch_metrics` · 2026-09-29
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W173: `waking` · `relight_grace_from`, the relight's grace, pure · 2026-12-21
 //! `orreth.watch/1` — the pure half of `orreth_spine.monitor`: the SENSE of a
 //! watch (W14 — RED when `value op threshold` holds now, green otherwise),
 //! its human sentence, and the monitor's offer read from its words (W22).
@@ -59,6 +60,23 @@ pub const OPS: [&str; 5] = ["<=", ">=", "<", ">", "=="];
 
 /// The sense of a watch, in one place: `Some(true)` = RED — the watched
 /// condition holds now. An op not in [`OPS`] is `None` (Python's `KeyError`).
+pub const RELIGHT_GRACE_S: f64 = 90.0;
+
+/// W173 (JB, 2026-12-21): is a body that is not alive still WAKING (not yet a
+/// dormancy)? Only one this kernel has not seen alive since it lit, and only
+/// within the grace (`monitor.waking`; conformance `relight_waking`).
+pub fn waking(seen_alive: bool, lit_for_s: f64, grace_s: f64) -> bool {
+    !seen_alive && lit_for_s < grace_s
+}
+
+/// The relight's grace in seconds from the setting's raw value (`SPINE_RELIGHT_GRACE_S`; 90 unless set; 0 turns it off).
+pub fn relight_grace_from(raw: Option<&str>) -> f64 {
+    match raw {
+        None => RELIGHT_GRACE_S,
+        Some(r) => r.trim().parse::<f64>().map(|v| v.max(0.0)).unwrap_or(RELIGHT_GRACE_S),
+    }
+}
+
 pub fn judge(op: &str, value: f64, threshold: f64) -> Option<bool> {
     Some(match op {
         "<=" => value <= threshold,
