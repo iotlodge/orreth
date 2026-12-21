@@ -613,11 +613,14 @@ pub async fn meter(
         None => services_live::mind_did(g.client(), scope, model).await?,
     };
     let (tin, tout) = (tokens_in as i32, tokens_out as i32);
+    // 0.3.0 A3 THE STAMP: a thought for no ask — the kernel's stands on its duty, any other self's on its birth
+    let (marker, root, origin) = crate::chain_live::of_actor(g.client(), scope, did).await?;
     g.client()
         .execute(
             "INSERT INTO spine_meter (did, model, tokens_in, tokens_out, at, service, usd, stall, request_id, ok, \
-             note, scope) VALUES ($1, $2, $3, $4, clock_timestamp(), $5, $6, $7, $8, $9, $10, $11)",
-            &[&did, &model, &tin, &tout, &service, &usd, &stall, &request_id, &ok, &note, &scope],
+             note, scope, marker, root, origin) VALUES ($1, $2, $3, $4, clock_timestamp(), $5, $6, $7, $8, $9, $10, $11, \
+             $12, $13, $14)",
+            &[&did, &model, &tin, &tout, &service, &usd, &stall, &request_id, &ok, &note, &scope, &marker, &root, &origin],
         )
         .await?;
     Ok(())

@@ -235,6 +235,14 @@ def _root_kernel(cur, u: str) -> None:
         "UPDATE spine_intentions i SET origin = b.approval FROM spine_builtins b"
         " WHERE i.scope = %s AND i.kind = 'kernel' AND b.scope = i.scope AND b.kind = 'intention'"
         " AND b.name = i.serves AND b.live AND i.origin IS DISTINCT FROM b.approval", (u,))
+    # 0.3.0 A3 THE STAMP: the intention's own stamp follows it, and work stamped while it waited now stands on the yes
+    cur.execute("UPDATE spine_markers m SET origin = i.origin FROM spine_intentions i WHERE i.scope = %s AND i.kind = 'kernel'"
+                " AND m.marker_id = i.marker AND m.origin IS DISTINCT FROM i.origin", (u,))
+    cur.execute("UPDATE spine_markers m SET origin = i.origin FROM spine_intentions i WHERE i.scope = %s AND i.kind = 'kernel'"
+                " AND i.origin IS NOT NULL AND m.root = i.marker AND m.origin IS NULL", (u,))
+    # … and an intention approved before stamps carried an origin (a ground from before schema 17) gives its own stamp that approval
+    cur.execute("UPDATE spine_markers m SET origin = i.origin FROM spine_intentions i WHERE i.scope = %s"
+                " AND i.origin IS NOT NULL AND m.marker_id = i.marker AND m.origin IS NULL", (u,))
 
 
 def _rows(conn, where: str = "") -> list[dict]:
@@ -428,4 +436,7 @@ def legacy_in(conn, args: dict, *, by: str, ask: str) -> str:
     n = cur.rowcount
     if not n:
         return "every intention on that list already had an approval — nothing changed"
+    cur.execute("UPDATE spine_markers m SET origin = %s FROM spine_intentions i WHERE i.scope = %s"      # 0.3.0 A3 THE STAMP
+                " AND i.intention_id = ANY(%s) AND i.origin = %s AND m.root = i.marker AND m.origin IS NULL",
+                (approval, u, old, approval))
     return old_done_words(n)

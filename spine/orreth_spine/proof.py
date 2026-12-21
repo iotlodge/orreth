@@ -464,7 +464,7 @@ def hold_kernel_act(conn, *, text: str, person: str, tool: str, args: dict,
         aggregate={"type": "ask", "id": ask_id, "sequence": 1}, marker=marker)
 
     def domain(cur):
-        markers.insert(cur, mid, "objective", None, ask_id, person)
+        markers.insert(cur, mid, "objective", None, ask_id, person, origin=None)   # 0.3.0 A3: a held act stands on nothing until its yes (chain.approve_ask)
         cur.execute(
             "INSERT INTO spine_asks (ask_id, text, person, status, reply, served_by, held,"
             " scope, session, marker) VALUES (%s, %s, %s, 'awaiting-confirm', %s, %s, %s, %s, %s, %s)",

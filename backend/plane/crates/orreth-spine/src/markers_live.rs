@@ -76,9 +76,18 @@ pub fn new_id() -> String {
     crate::world::mint_id("mk", 6)
 }
 
+/// 0.3.0 A3 THE STAMP: where a marker's `origin` (the approval its work stands on) comes from.
+pub enum Stamp<'a> {
+    /// Work it out: copied down from the parent, or the author's rule (`chain_live::origin_for`).
+    /// `what` is the content hash of the words a person's own stamp approves.
+    Auto { what: Option<&'a str> },
+    /// The caller knows it (an intention's declaration), or knows there is none yet (a held act).
+    Given(Option<&'a str>),
+}
+
 /// The marker row, inside a transaction someone else owns (the write path:
 /// the fact and its marker land together). The root is the parent's root,
-/// or itself.
+/// or itself; the origin is copied down or given by the author's rule.
 #[allow(clippy::too_many_arguments)]
 pub async fn insert(
     tx: &Transaction<'_>,
@@ -90,12 +99,31 @@ pub async fn insert(
     note: Option<&str>,
     scope: &str,
 ) -> Result<(), RoadError> {
+    insert_with(tx, marker_id, kind, parent, r#ref, by, note, scope, Stamp::Auto { what: None }).await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn insert_with(
+    tx: &Transaction<'_>,
+    marker_id: &str,
+    kind: &str,
+    parent: Option<&str>,
+    r#ref: &str,
+    by: &str,
+    note: Option<&str>,
+    scope: &str,
+    stamp: Stamp<'_>,
+) -> Result<(), RoadError> {
+    let (parent, origin): (Option<String>, Option<String>) = match stamp {
+        Stamp::Given(o) => (parent.map(str::to_string), o.map(str::to_string)),
+        Stamp::Auto { what } => crate::chain_live::origin_for(tx, scope, marker_id, kind, r#ref, by, parent, note, what).await?,
+    };
     tx.execute(
-        "INSERT INTO spine_markers (marker_id, kind, parent, ref, by_did, note, scope, root) \
+        "INSERT INTO spine_markers (marker_id, kind, parent, ref, by_did, note, scope, root, origin) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, coalesce((SELECT root FROM spine_markers WHERE \
-         marker_id = $8), $9))",
+         marker_id = $8), $9), $10)",
         &[
-            &marker_id, &kind, &parent, &r#ref, &by, &note, &scope, &parent, &marker_id,
+            &marker_id, &kind, &parent, &r#ref, &by, &note, &scope, &parent, &marker_id, &origin,
         ],
     )
     .await?;

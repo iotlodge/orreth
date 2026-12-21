@@ -634,6 +634,10 @@ def ensure_schema(conn) -> None:
         # P6.5 sp1: the hop names the SERVICE it called (the registry's DID)
         cur.execute("ALTER TABLE spine_tool_calls ADD COLUMN IF NOT EXISTS service text")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_tool_calls_did ON spine_tool_calls (did, call_id DESC)")   # schema 2 (the perf cure)
+        # 0.3.0 A3 THE STAMP (schema 17): the act carries the stamp it was done for, its root and the approval behind it
+        for col in ("marker", "root", "origin"):
+            cur.execute(f"ALTER TABLE spine_tool_calls ADD COLUMN IF NOT EXISTS {col} text")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_tool_calls_root ON spine_tool_calls (root) WHERE root IS NOT NULL")
 
 
 class ToolDoor:
@@ -708,6 +712,8 @@ class ToolDoor:
             try:
                 origin.check(conn, act="tool", actor=self.did, actor_name=self.name,
                              served=service, served_name=f"the {name} tool")
+                from . import chain              # 0.3.0 A3 THE STAMP: the work itself must reach a person's yes
+                chain.check(conn, act="tool", actor=self.did, actor_name=self.name, ask=self.ask, marker=self.marker)
             except origin.OriginRefused as e:
                 raise ToolRefused(e.words) from None
         cls = consequence_of(tool, args)
@@ -737,10 +743,12 @@ class ToolDoor:
         markers.ensure_schema(self._conn); outbox.ensure_schema(self._conn)   # DID when registered
         with self._conn.transaction():
             cur = self._conn.cursor()
+            from . import chain as _chain          # 0.3.0 A3 THE STAMP
             cur.execute(
-                "INSERT INTO spine_tool_calls (did, tool, args, ok, result, authority_chain, ask, service)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
-                (self.did, name, json.dumps(public), ok, result[:500], json.dumps(chain), self.ask, service))
+                "INSERT INTO spine_tool_calls (did, tool, args, ok, result, authority_chain, ask, service, marker, root, origin)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                (self.did, name, json.dumps(public), ok, result[:500], json.dumps(chain), self.ask, service,
+                 *_chain.stamp(cur, self.ask, self.did, self.marker)))
             marker = markers.as_env(self._conn, self.marker)
             if ok and name != "mark":            # an ACTION under the ask's
                 mid = markers.new_id()           # marker (0006); `mark` sets

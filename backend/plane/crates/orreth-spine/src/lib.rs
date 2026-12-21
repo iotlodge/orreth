@@ -105,6 +105,7 @@ pub mod operating; // Phase 8 sp5: THE OPERATING STATE — the pure laws
 pub mod chips; // Phase 8 sp6
 pub mod identities; // 0.3.0 A1 (canon 0012 §4.3): IDENTITIES BORN OF AN APPROVAL — the pure half
 pub mod origin; // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW — the pure half
+pub mod chain; // 0.3.0 A3 (canon 0012 §4.3): THE STAMP — the pure half
 pub mod firstlight; // 0.3.0 A2b (canon 0012 §4.5): FIRST LIGHT AND THE INTENTION'S APPROVAL — the pure half
 pub mod approvals; // 0.3.0 A0b (canon 0012 §3a): THE PASSKEY ON THE GROUND — the pure half
 pub mod benches; // Phase 8 sp8 THE BENCH (canon 0011): the pure laws — the name, the steps; sp10 ONE WORD TO WORK: the plan of the chain
@@ -176,6 +177,8 @@ pub mod chips_live; // Phase 8 sp6
 pub mod identities_live; // 0.3.0 A1 (canon 0012 §4.3): IDENTITIES BORN OF AN APPROVAL — one row per self, the sweep, the owner's one yes
 #[cfg(feature = "rails")]
 pub mod origin_live; // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW — the check at an act's entry, the record of what it refused
+#[cfg(feature = "rails")]
+pub mod chain_live; // 0.3.0 A3 (canon 0012 §4.3): THE STAMP on the ground — the origin a marker is written with
 #[cfg(feature = "rails")]
 pub mod firstlight_live; // 0.3.0 A2b (canon 0012 §4.5): FIRST LIGHT — the built-in list on the ground, the owner's yes, an intention's origin
 #[cfg(feature = "rails")]

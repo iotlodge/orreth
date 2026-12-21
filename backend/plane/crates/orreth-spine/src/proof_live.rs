@@ -466,7 +466,8 @@ pub async fn hold_kernel_act(
     );
     let session = session.map(str::to_string);
     outbox::commit_with_outbox(g, &raw, &message_id, None, async move |tx| {
-        markers_live::insert(tx, &mid2, "objective", None, &ask2, &person2, None, &scope)
+        // 0.3.0 A3 THE STAMP: a held act stands on nothing until its yes (`chain_live::approve_ask`)
+        markers_live::insert_with(tx, &mid2, "objective", None, &ask2, &person2, None, &scope, markers_live::Stamp::Given(None))
             .await
             .map_err(|e| RailError::Refused(e.to_string()))?;
         tx.execute(

@@ -1,0 +1,381 @@
+{
+ "contract": "orreth.chain/1",
+ "version": 0,
+ "generated_by": "Claude Fable 5.2 (claude-fable-5-2) from spine/orreth_spine/chain.py (0.3.0 A3)",
+ "generated_at": "2026-12-21",
+ "cases": [
+  {
+   "name": "chain_rule: did:orreth:person:jb",
+   "kind": "chain_rule",
+   "input": {
+    "by": "did:orreth:person:jb"
+   },
+   "expect": {
+    "rule": "person",
+    "person": true
+   }
+  },
+  {
+   "name": "chain_rule: the kernel",
+   "kind": "chain_rule",
+   "input": {
+    "by": "the kernel"
+   },
+   "expect": {
+    "rule": "kernel",
+    "person": false
+   }
+  },
+  {
+   "name": "chain_rule: did:orreth:agent:0123456789abcdef0123456789abcdef",
+   "kind": "chain_rule",
+   "input": {
+    "by": "did:orreth:agent:0123456789abcdef0123456789abcdef"
+   },
+   "expect": {
+    "rule": "self",
+    "person": false
+   }
+  },
+  {
+   "name": "chain_rule: empty",
+   "kind": "chain_rule",
+   "input": {
+    "by": ""
+   },
+   "expect": {
+    "rule": "self",
+    "person": false
+   }
+  },
+  {
+   "name": "chain_rule: did:orreth:kernel:00ff",
+   "kind": "chain_rule",
+   "input": {
+    "by": "did:orreth:kernel:00ff"
+   },
+   "expect": {
+    "rule": "self",
+    "person": false
+   }
+  },
+  {
+   "name": "chain_rule: jb",
+   "kind": "chain_rule",
+   "input": {
+    "by": "jb"
+   },
+   "expect": {
+    "rule": "self",
+    "person": false
+   }
+  },
+  {
+   "name": "chain_rule: did:orreth:person:",
+   "kind": "chain_rule",
+   "input": {
+    "by": "did:orreth:person:"
+   },
+   "expect": {
+    "rule": "person",
+    "person": true
+   }
+  },
+  {
+   "name": "chain_yes_kind: objective",
+   "kind": "chain_yes_kind",
+   "input": {
+    "kind": "objective"
+   },
+   "expect": {
+    "kind": "ask"
+   }
+  },
+  {
+   "name": "chain_yes_kind: thought",
+   "kind": "chain_yes_kind",
+   "input": {
+    "kind": "thought"
+   },
+   "expect": {
+    "kind": "ask"
+   }
+  },
+  {
+   "name": "chain_yes_kind: intention",
+   "kind": "chain_yes_kind",
+   "input": {
+    "kind": "intention"
+   },
+   "expect": {
+    "kind": "request"
+   }
+  },
+  {
+   "name": "chain_yes_kind: observation",
+   "kind": "chain_yes_kind",
+   "input": {
+    "kind": "observation"
+   },
+   "expect": {
+    "kind": "request"
+   }
+  },
+  {
+   "name": "chain_yes_kind: action",
+   "kind": "chain_yes_kind",
+   "input": {
+    "kind": "action"
+   },
+   "expect": {
+    "kind": "request"
+   }
+  },
+  {
+   "name": "chain_yes_kind: improvement",
+   "kind": "chain_yes_kind",
+   "input": {
+    "kind": "improvement"
+   },
+   "expect": {
+    "kind": "request"
+   }
+  },
+  {
+   "name": "chain_yes_kind: watch-red",
+   "kind": "chain_yes_kind",
+   "input": {
+    "kind": "watch-red"
+   },
+   "expect": {
+    "kind": "request"
+   }
+  },
+  {
+   "name": "chain_what_of: objective on ask_0011223344556677@local",
+   "kind": "chain_what_of",
+   "input": {
+    "kind": "objective",
+    "ref": "ask_0011223344556677@local",
+    "by": "did:orreth:person:jb",
+    "content": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   "expect": {
+    "hash": "sha256:b833685f1bd9a2acbb73139c8026c904a71e9aa0b0ff006b7645bcf4a1329f24"
+   }
+  },
+  {
+   "name": "chain_what_of: thought on ask_8899aabbccddeeff",
+   "kind": "chain_what_of",
+   "input": {
+    "kind": "thought",
+    "ref": "ask_8899aabbccddeeff",
+    "by": "did:orreth:person:quinn",
+    "content": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+   },
+   "expect": {
+    "hash": "sha256:13e219436f4608cfa9119ff99afeddf27bf1b84b47a882d78f0a943d19d0f536"
+   }
+  },
+  {
+   "name": "chain_what_of: intention on sch_0a0b0c0d0e0f",
+   "kind": "chain_what_of",
+   "input": {
+    "kind": "intention",
+    "ref": "sch_0a0b0c0d0e0f",
+    "by": "did:orreth:person:jb",
+    "content": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+   },
+   "expect": {
+    "hash": "sha256:8749a97e921963a5512c4180f9c4ca22eef954d78aa98e92a7d56988a7932f8f"
+   }
+  },
+  {
+   "name": "chain_what_of: improvement on ask_0011223344556677@local",
+   "kind": "chain_what_of",
+   "input": {
+    "kind": "improvement",
+    "ref": "ask_0011223344556677@local",
+    "by": "did:orreth:person:jb",
+    "content": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "expect": {
+    "hash": "sha256:642414238c957c9040e0128e714417c8605d9317522c6bcef88016199d610283"
+   }
+  },
+  {
+   "name": "chain_stamp_reason: ask True, stamp True, origin 'apv_0011223344556677@local', seam None",
+   "kind": "chain_stamp_reason",
+   "input": {
+    "ask_found": true,
+    "marker_found": true,
+    "origin": "apv_0011223344556677@local",
+    "seam_side": null
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "chain_stamp_reason: ask True, stamp True, origin None, seam None",
+   "kind": "chain_stamp_reason",
+   "input": {
+    "ask_found": true,
+    "marker_found": true,
+    "origin": null,
+    "seam_side": null
+   },
+   "expect": {
+    "reason": "origin-missing"
+   }
+  },
+  {
+   "name": "chain_stamp_reason: ask True, stamp True, origin '', seam None",
+   "kind": "chain_stamp_reason",
+   "input": {
+    "ask_found": true,
+    "marker_found": true,
+    "origin": "",
+    "seam_side": null
+   },
+   "expect": {
+    "reason": "origin-missing"
+   }
+  },
+  {
+   "name": "chain_stamp_reason: ask True, stamp False, origin None, seam None",
+   "kind": "chain_stamp_reason",
+   "input": {
+    "ask_found": true,
+    "marker_found": false,
+    "origin": null,
+    "seam_side": null
+   },
+   "expect": {
+    "reason": "chain-broken"
+   }
+  },
+  {
+   "name": "chain_stamp_reason: ask False, stamp False, origin None, seam None",
+   "kind": "chain_stamp_reason",
+   "input": {
+    "ask_found": false,
+    "marker_found": false,
+    "origin": null,
+    "seam_side": null
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "chain_stamp_reason: ask True, stamp True, origin None, seam origin",
+   "kind": "chain_stamp_reason",
+   "input": {
+    "ask_found": true,
+    "marker_found": true,
+    "origin": null,
+    "seam_side": "origin"
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "chain_stamp_reason: ask True, stamp False, origin None, seam origin",
+   "kind": "chain_stamp_reason",
+   "input": {
+    "ask_found": true,
+    "marker_found": false,
+    "origin": null,
+    "seam_side": "origin"
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "chain_stamp_reason: ask True, stamp True, origin None, seam home",
+   "kind": "chain_stamp_reason",
+   "input": {
+    "ask_found": true,
+    "marker_found": true,
+    "origin": null,
+    "seam_side": "home"
+   },
+   "expect": {
+    "reason": "origin-missing"
+   }
+  },
+  {
+   "name": "chain_stamp_reason: ask True, stamp True, origin 'apv_1', seam home",
+   "kind": "chain_stamp_reason",
+   "input": {
+    "ask_found": true,
+    "marker_found": true,
+    "origin": "apv_1",
+    "seam_side": "home"
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "chain_universe_of: u:dev",
+   "kind": "chain_universe_of",
+   "input": {
+    "scope": "u:dev"
+   },
+   "expect": {
+    "universe": "u:dev"
+   }
+  },
+  {
+   "name": "chain_universe_of: u:dev/floor-a/room-1",
+   "kind": "chain_universe_of",
+   "input": {
+    "scope": "u:dev/floor-a/room-1"
+   },
+   "expect": {
+    "universe": "u:dev"
+   }
+  },
+  {
+   "name": "chain_universe_of: u:dev/test",
+   "kind": "chain_universe_of",
+   "input": {
+    "scope": "u:dev/test"
+   },
+   "expect": {
+    "universe": "u:dev"
+   }
+  },
+  {
+   "name": "chain_names: the words both kernels share",
+   "kind": "chain_names",
+   "input": {},
+   "expect": {
+    "yes_format": "orreth.yes/1",
+    "kind_ask": "ask",
+    "kind_request": "request",
+    "yes_level": "L1",
+    "ask_kinds": [
+     "objective",
+     "thought"
+    ],
+    "person": "did:orreth:person:",
+    "kernel": "the kernel",
+    "duty": "operating-state",
+    "role": "act",
+    "origin_missing": "origin-missing",
+    "chain_broken": "chain-broken",
+    "from_another_cell": "origin",
+    "rules": [
+     "person",
+     "kernel",
+     "self"
+    ]
+   }
+  }
+ ]
+}

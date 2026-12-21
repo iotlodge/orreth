@@ -236,7 +236,7 @@ def declare(conn, words: str, *, serves: str, kind: str, by: str,
         aggregate={"type": "intention", "id": iid, "sequence": 1}, marker=marker)
 
     def domain(cur):
-        markers.insert(cur, mid, "intention", None, iid, by, words[:200])   # the root: WHY
+        markers.insert(cur, mid, "intention", None, iid, by, words[:200], origin=origin)   # the root: WHY · 0.3.0 A3: it carries the intention's approval
         cur.execute("INSERT INTO spine_sessions (session_id, person, scope, title, state)"
                     " VALUES (%s, %s, %s, %s, 'in')", (sid, by, ev.universe(), words[:120]))
         cur.execute(

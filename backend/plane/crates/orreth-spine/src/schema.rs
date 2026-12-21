@@ -38,7 +38,7 @@ use std::sync::LazyLock;
 /// (or past) its number runs no DDL at all — it VERIFIES that every table it declares
 /// stands, and refuses to light on a ground that lies. A kernel lighting beside a
 /// migrating one WAITS at the lock and then verifies (`Ground::ensure_all`).
-pub const SCHEMA_VERSION: i32 = 16; // 15: THE ORIGIN LAW — spine_origin_refusals, one row per self, act and reason the law refused or on watch would have (0.3.0 A2, canon 0012 §5, 2026-12-21) · 14: IDENTITIES BORN OF AN APPROVAL — spine_identities, one row per self: its birth, the approval behind it, its state (0.3.0 A1, canon 0012 §4.3, 2026-12-21) · 13: THE PASSKEY ON THE GROUND — spine_devices · spine_challenges · spine_approvals, a person's devices and every yes stored with its proof (0.3.0 A0b, canon 0012 §3a, 2026-12-20) · 12: THE REPLAY — spine_hops, every hop a compiled graph took, by the ask or by the run and its case (Phase 8 sp9b, canon 0011 §4b, 2026-10-13) · 11: THE TRUE GRAPH — spine_services.shape, a source's compiled shape read by the body that ran it (Phase 8 sp9, canon 0011 §4, 2026-10-13) · 10: THE BENCH — spine_benches, one effort one row, the wizard's place on the ground; spine_drafts.bench (Phase 8 sp8 THE STUDIO, canon 0011, 2026-10-13) · 9: THE TWO CHIPS — spine_keychecks, the standing key-check's record; the chips' evidence on an experiment's row (Phase 8 sp6, 2026-10-09) · 8: THE OPERATING STATE — spine_feedback · spine_includes · spine_grading, the meter's ask, a verdict on a live reply, an intention's watches (Phase 8 sp5, 2026-10-08) · 7: the experiments, the verdicts and the body seats — spine_experiments · spine_verdicts · spine_body_seats (THE EXPERIMENT AND THE CUT, Phase 8 sp4, 2026-10-07) · 2: the indexes (the perf cure, 2026-09-29) · 3: a watch's rest, a peer's forgetting (the honest glass sp2, 2026-09-29) · 4: an ask's resent_at (W91 THE BENCH SWEEP, 2026-10-02) · 5: the levels — spine_levels (THE PATH, Phase 8 sp1, 2026-10-05) · 6: the wear table and the draft shelf — spine_wear · spine_drafts (THE SHELF WIDENED, Phase 8 sp2, 2026-10-05)
+pub const SCHEMA_VERSION: i32 = 17; // 17: THE STAMP — spine_markers.origin and marker · root · origin on spine_tool_calls · spine_meter · spine_hops (0.3.0 A3, canon 0012 §4.3) · 16: FIRST LIGHT (spine_builtins · spine_identity_attrs · spine_intentions.origin) · 15: THE ORIGIN LAW — spine_origin_refusals, one row per self, act and reason the law refused or on watch would have (0.3.0 A2, canon 0012 §5, 2026-12-21) · 14: IDENTITIES BORN OF AN APPROVAL — spine_identities, one row per self: its birth, the approval behind it, its state (0.3.0 A1, canon 0012 §4.3, 2026-12-21) · 13: THE PASSKEY ON THE GROUND — spine_devices · spine_challenges · spine_approvals, a person's devices and every yes stored with its proof (0.3.0 A0b, canon 0012 §3a, 2026-12-20) · 12: THE REPLAY — spine_hops, every hop a compiled graph took, by the ask or by the run and its case (Phase 8 sp9b, canon 0011 §4b, 2026-10-13) · 11: THE TRUE GRAPH — spine_services.shape, a source's compiled shape read by the body that ran it (Phase 8 sp9, canon 0011 §4, 2026-10-13) · 10: THE BENCH — spine_benches, one effort one row, the wizard's place on the ground; spine_drafts.bench (Phase 8 sp8 THE STUDIO, canon 0011, 2026-10-13) · 9: THE TWO CHIPS — spine_keychecks, the standing key-check's record; the chips' evidence on an experiment's row (Phase 8 sp6, 2026-10-09) · 8: THE OPERATING STATE — spine_feedback · spine_includes · spine_grading, the meter's ask, a verdict on a live reply, an intention's watches (Phase 8 sp5, 2026-10-08) · 7: the experiments, the verdicts and the body seats — spine_experiments · spine_verdicts · spine_body_seats (THE EXPERIMENT AND THE CUT, Phase 8 sp4, 2026-10-07) · 2: the indexes (the perf cure, 2026-09-29) · 3: a watch's rest, a peer's forgetting (the honest glass sp2, 2026-09-29) · 4: an ask's resent_at (W91 THE BENCH SWEEP, 2026-10-02) · 5: the levels — spine_levels (THE PATH, Phase 8 sp1, 2026-10-05) · 6: the wear table and the draft shelf — spine_wear · spine_drafts (THE SHELF WIDENED, Phase 8 sp2, 2026-10-05)
 
 /// The version table itself — created before the version is read, under the same lock.
 pub const SCHEMA_DDL: &[&str] = &[
@@ -568,7 +568,25 @@ pub const FIRSTLIGHT_DDL: &[&str] = &[
 ];
 
 /// The tags and their DDL, in the order the road ensures them.
-pub const ROAD: [(&str, &[&str]); 31] = [
+/// 0.3.0 A3 THE STAMP (schema 17, canon 0012 §4.3): every marker carries the approval its work stands on, and the
+/// three act journals carry the stamp they were done for, its root and that approval.
+pub const CHAIN_DDL: &[&str] = &[
+    "ALTER TABLE spine_markers ADD COLUMN IF NOT EXISTS origin text",
+    "ALTER TABLE spine_tool_calls ADD COLUMN IF NOT EXISTS marker text",
+    "ALTER TABLE spine_tool_calls ADD COLUMN IF NOT EXISTS root text",
+    "ALTER TABLE spine_tool_calls ADD COLUMN IF NOT EXISTS origin text",
+    "CREATE INDEX IF NOT EXISTS spine_tool_calls_root ON spine_tool_calls (root) WHERE root IS NOT NULL",
+    "ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS marker text",
+    "ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS root text",
+    "ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS origin text",
+    "CREATE INDEX IF NOT EXISTS spine_meter_root ON spine_meter (root) WHERE root IS NOT NULL",
+    "ALTER TABLE spine_hops ADD COLUMN IF NOT EXISTS marker text",
+    "ALTER TABLE spine_hops ADD COLUMN IF NOT EXISTS root text",
+    "ALTER TABLE spine_hops ADD COLUMN IF NOT EXISTS origin text",
+    "CREATE INDEX IF NOT EXISTS spine_hops_root ON spine_hops (root) WHERE root IS NOT NULL",
+];
+
+pub const ROAD: [(&str, &[&str]); 32] = [
     ("resident", RESIDENT_DDL),
     ("markers", MARKERS_DDL),
     ("proof", PROOF_DDL),
@@ -602,6 +620,7 @@ pub const ROAD: [(&str, &[&str]); 31] = [
     ("identities", IDENTITIES_DDL), // 0.3.0 A1: IDENTITIES BORN OF AN APPROVAL — one row per self (schema 14)
     ("origin", ORIGIN_DDL), // 0.3.0 A2: THE ORIGIN LAW — what the law refused, or on watch would have (schema 15)
     ("firstlight", FIRSTLIGHT_DDL), // 0.3.0 A2b: FIRST LIGHT — the built-in list, attributes, an intention's origin (schema 16)
+    ("chain", CHAIN_DDL), // 0.3.0 A3: THE STAMP — origin on every marker, the stamp on every act
 ];
 
 /// Every table the ask road stands on, once per ground per process.

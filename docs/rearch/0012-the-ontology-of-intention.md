@@ -204,7 +204,10 @@ erDiagram
 (A0b) and `spine_identities` at schema 14 (A1, with `scope`, `home_cell`, `state_at`
 and `source` beside the fields below); `spine_origin_refusals` at schema 15 (A2, the
 record of what the origin law refused); `spine_builtins`, `spine_identity_attrs` and
-`spine_intentions.origin` at schema 16 (A2b). The other rows are still the proposal.*
+`spine_intentions.origin` at schema 16 (A2b); `spine_markers.origin` and `marker · root ·
+origin` on the three act journals at schema 17 (A3 — the journals carry the stamp's id
+as `marker`; `observation_id` comes with the observation records, A3b). The other rows
+are still the proposal.*
 
 Every row of every table below carries `scope`, `root` (the root intention) and
 `origin` (the approval). They are copied down on write so that any event anywhere
@@ -853,6 +856,8 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
 |---|---|---|
 | **A2 · the self is refused** | THE CHECK at the three places every act enters — the tool door (`tools.ToolDoor.call`), a thought (`think` and `think_acting` on every gateway lane), the kernel's own ping of an AI model (Python `services._probe`, Rust `services_live`'s probe) · two selves are checked for each act: the one acting, and the tool or AI model it uses · refused when a self has no row, no approved birth, or is rested or retired · the refusal comes before anything runs: no tool runs, no model is called, no journal or meter line is written · ONE FACE: one sentence whatever the reason · schema 15: `spine_origin_refusals`, one row per self, role, act, reason and setting, counted; the first of each wears the event `orreth.origin.refused.v1` · `GET /identities` gains `law` (the setting, its plain words, what was refused) · `GET /proof` gains `origin_law` · the Console · the guide (`orreth_spine.origin` · `origin.rs` + `origin_live.rs` · fixture `origin-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. |
 | **A2b · the intention's approval and first light** | An intention cannot be declared without an approval · the built-in list approved by the owner by hash, every kernel intention rooted to it · one approval for pre-0.3 intentions · `spine_identity_attrs` (`orreth_spine.firstlight` · `firstlight.rs` + `firstlight_live.rs` · fixture `firstlight-v0.json`) | **Built and proven on both kernels (2026-12-21).** Walked by JB the same day as far as the two approvals (36 built-in items and 2 old intentions approved on his dev ground, each signed by his passkey); the walk found W177 (the wording, cured). Whether work resumed after the yes was not shown in the walk. Details below, “A2b as built”. |
+| **A3 · the stamp** | Every “why” stamp carries the approval its work stands on, copied down on write · every tool call, model call and graph step carries its stamp, its root and that approval · an act for work that reaches no approval is refused (`orreth_spine.chain` · `chain.rs` + `chain_live.rs` · fixture `chain-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3 as built”. |
+| **A3b · objectives and observations as records** | `spine_objectives` · `spine_observations` with their state and how each is checked · `spine_evidence` · `spine_associations` (reuse) | **Not built.** |
 
 **The rules Fable chose at the build (JB's to overturn).**
 
@@ -970,6 +975,67 @@ firmware — a real intention, unknown to the kernel beforehand, taken from appr
 close through every part of this document (JB's lock, Q9).
 
 ---
+
+**A3 as built (2026-12-21) — the stamp.** A3 was cut in two on JB's lock: the stamp
+first (A3), objectives and observations as records next (A3b). JB's three locks at the
+open (question door):
+
+1. **Stamp first, tables next.** (Refused: all of it in one spoonful; tables first.) JB's
+   word with the lock: this depth, from any act down to its origin, is what gives the
+   kernel its power to respond as a living thing — it is the point, not plumbing.
+2. **A person's plain ask is their yes.** (Refused: a standing intention per person; an
+   ask must name an intention.)
+3. **The kernel's own notes hang under the kernel's own duties.** (Refused: leave them
+   loose and say so.)
+
+| What | How it stands |
+|---|---|
+| **The stamp carries the approval** | Schema 17: `spine_markers.origin`. When a stamp is written it copies its parent's origin. One read from any stamp reaches the approval. |
+| **A stamp with nothing to copy** | The author's rule gives it one. **A person:** their own yes — an approval is stored in the same transaction (kind `ask` for an ask, `request` for anything else; a click, level 1), naming the stamp. **The kernel:** the note is hung under the kernel's standing duty, the operating state, and stands on the owner's approval of the built-in list. **Any other self** (an agent's own routine work): the approval of that self's birth. |
+| **The acts** | `spine_tool_calls` · `spine_meter` · `spine_hops` gain `marker · root · origin`, written with the row. An act for an ask takes the ask's stamp; an act under a stamp but no ask takes that stamp; an act for neither takes the actor's rule (the kernel: its duty; an agent: its birth). |
+| **The check** | Where an agent would use a tool or think (`chain.check`, beside A2's check of the selves): the work's stamp must reach an approval. None: refused with the one face, reason `origin-missing`. The stamp not on the ground: `chain-broken`. Both are written to `spine_origin_refusals` (role `act`). On `watch` nothing is refused and the same row is written. |
+| **A yes that comes later** | A held act is stamped with nothing until its yes, then with that approval. The owner's yes over the built-in list or the old records reaches every stamp that was written while it waited. |
+| **What a person sees** | An ask's view carries `stands_on` (whose approval, how it was given). Under a finished reply the Console says, for example, “stands on your ask (your yes, by a click)”. “who lives here” names the two new reasons in plain words. Guide 0.23.0. |
+
+**The rules Fable chose at the build (JB's to overturn).**
+
+- **An agent's own work stands on the approval of its birth.** JB's locks covered a
+  person's ask and the kernel's notes. An agent also starts work nobody asked for in
+  the moment (its role's schedule, a keeper's check). That work traces to the person
+  who approved the agent, not to an intention. It is the weakest of the three rules:
+  it says who let the agent exist, not who wanted this piece of work.
+- **A person's yes names the stamp, not the ask.** So the approval found by an ask's id
+  is still only a yes to a held act, as before.
+- **A follow-up inside a session copies the first ask's approval** when it is written
+  under that ask; it does not store a second yes.
+- **Where a parent has no origin, the author's rule applies to the child.** So old work
+  from before schema 17 does not leave new work under it without an approval.
+- **An ask from another cell is not checked and gets no approval here.** Its yes lives
+  in the cell it came from; nothing local is invented for it (row H).
+- **The check runs in the agent's process**, which is the Python body on both kernels.
+  The Rust kernel writes the stamps and reaches late approvals; it has no tool door of
+  its own to check.
+
+**What A3 did NOT build, said plainly.**
+
+- **Objectives and observations are still stamps, not records.** No state, no “how it
+  is checked”, no evidence table, no associations. The journals carry the stamp's id,
+  not an observation's (A3b).
+- **`root` is the root stamp, which is an intention only when the work was under one.**
+  A plain ask's root is the ask itself (JB's lock 2), so “everything under this
+  intention” does not include plain asks.
+- **Old records are not back-filled.** Stamps and journal rows from before schema 17
+  carry no origin, except an approved intention's own stamp, which takes its approval
+  at the next light.
+- **An old schedule a person added before schema 17** has a stamp with no origin; each
+  time it fires, the ask is written under that person's name and stores a click as
+  their yes. A schedule added from now on stores one yes when it is added.
+- **A scheduled ask or a planner's ask is never refused at the door.** The refusal is
+  at the act (the tool, the thought). An ask that reaches no approval is filed and
+  answered with the refusal.
+- **Nothing is proven across two live cells** for stamps or approvals (row H).
+- **The write path does not refuse a row.** 0012 §5 puts the check in “the ground's
+  write path”; as built it is at the act's entry, like A2.
 
 ## 18. Questions for JB — each with why it is asked
 

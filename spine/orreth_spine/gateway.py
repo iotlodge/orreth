@@ -65,6 +65,10 @@ def ensure_schema(conn) -> None:
         # P7 sp7: the meter wears its world — the per-world roll-up (0009's open row)
         cur.execute("ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS scope text")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_meter_did ON spine_meter (did, meter_id DESC)")   # schema 2 (the perf cure)
+        # 0.3.0 A3 THE STAMP (schema 17): the thought carries the stamp it was done for, its root and the approval behind it
+        for col in ("marker", "root", "origin"):
+            cur.execute(f"ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS {col} text")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_meter_root ON spine_meter (root) WHERE root IS NOT NULL")
 
 
 def _scope() -> str:
@@ -81,15 +85,18 @@ def meter(conn, did: str, model: str, tokens_in: int, tokens_out: int, *,
     dollars, the stall, the gateway's request id, the honest failure."""
     from . import services
     service = services.mind_did(conn, model) if stall is None else services.stall_did(conn, stall)
+    from . import chain                          # 0.3.0 A3 THE STAMP
     with conn.transaction():
-        conn.cursor().execute(
+        cur = conn.cursor()
+        cur.execute(
             "INSERT INTO spine_meter (did, model, tokens_in, tokens_out, at, service, usd, stall, request_id, ok, note,"
-            " scope, ask) VALUES (%s, %s, %s, %s, clock_timestamp(), %s, %s, %s, %s, %s, %s, %s, %s)",
-            (did, model, tokens_in, tokens_out, service, usd, stall, request_id, ok, note, _scope(), ask))   # Phase 8 sp5: the ask it served
+            " scope, ask, marker, root, origin) VALUES (%s, %s, %s, %s, clock_timestamp(), %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            (did, model, tokens_in, tokens_out, service, usd, stall, request_id, ok, note, _scope(), ask,   # Phase 8 sp5: the ask it served
+             *chain.stamp(cur, ask, did)))
 
 
 def origin_refusal(conn, did: str, *, subject: str | None = None, model: str | None = None,
-                   stall: str | None = None, act: str = "think") -> str | None:
+                   stall: str | None = None, act: str = "think", ask: str | None = None) -> str | None:
     """0.3.0 A2 THE ORIGIN LAW at a thought's entry: the body thinking and the
     AI model it thinks with each need a person's yes behind their birth. The
     words a body says when it may not (the one face), or None when it may.
@@ -103,6 +110,8 @@ def origin_refusal(conn, did: str, *, subject: str | None = None, model: str | N
     try:
         origin.check(conn, act=act, actor=did, actor_name=subject,
                      served=served, served_name=f"the AI model {stall or model}")
+        from . import chain                      # 0.3.0 A3 THE STAMP: the work itself must reach a person's yes
+        chain.check(conn, act=act, actor=did, actor_name=subject, ask=ask)
     except origin.OriginRefused as e:
         return f"I cannot think right now — {e.words}"
     return None
@@ -248,7 +257,7 @@ class LiteLLMGateway:
         try:
             d = self._decide(conn, did=did, subject=subject, model=model, klass=klass, pin=pin)
             stall = d["stall"]
-            no = origin_refusal(conn, did, subject=subject, stall=stall)     # 0.3.0 A2: THE ORIGIN LAW
+            no = origin_refusal(conn, did, subject=subject, stall=stall, ask=ask)     # 0.3.0 A2: THE ORIGIN LAW · A3: THE STAMP
             if no:
                 return no
             key = self._key(conn, did, subject)
@@ -274,7 +283,7 @@ class LiteLLMGateway:
         try:
             d = self._decide(conn, did=did, subject=subject, model=model, klass=klass, pin=pin)
             stall = d["stall"]
-            no = origin_refusal(conn, did, subject=subject, stall=stall)     # 0.3.0 A2: THE ORIGIN LAW
+            no = origin_refusal(conn, did, subject=subject, stall=stall, ask=ask)     # 0.3.0 A2: THE ORIGIN LAW · A3: THE STAMP
             if no:
                 return no, []
             key = self._key(conn, did, subject)
@@ -342,7 +351,7 @@ class AnthropicGateway:
         landed through the door."""
         ensure_schema(conn)
         m = model or self.DEFAULT_MODEL
-        no = origin_refusal(conn, did, subject=subject, model=m)             # 0.3.0 A2: THE ORIGIN LAW
+        no = origin_refusal(conn, did, subject=subject, model=m, ask=ask)             # 0.3.0 A2: THE ORIGIN LAW · A3: THE STAMP
         if no:
             return no
         if on_delta is not None:
@@ -372,7 +381,7 @@ class AnthropicGateway:
         `on_delta` streams each round's words as they form."""
         from .tools import ConsequentialHold  # noqa: F401 (re-raise passes)
         m = model or self.DEFAULT_MODEL
-        no = origin_refusal(conn, did, subject=subject, model=m)             # 0.3.0 A2: THE ORIGIN LAW
+        no = origin_refusal(conn, did, subject=subject, model=m, ask=ask)             # 0.3.0 A2: THE ORIGIN LAW · A3: THE STAMP
         if no:
             return no, []
         messages = [{"role": "user", "content": prompt}]
@@ -425,7 +434,7 @@ class FakeGateway:
               on_delta=None, subject: str | None = None, klass: str | None = None,
               pin: str | None = None, ask: str | None = None) -> str:
         ensure_schema(conn)
-        no = origin_refusal(conn, did, subject=subject, model=model or self.DEFAULT_MODEL)   # 0.3.0 A2: THE ORIGIN LAW
+        no = origin_refusal(conn, did, subject=subject, model=model or self.DEFAULT_MODEL, ask=ask)   # 0.3.0 A2: THE ORIGIN LAW · A3: THE STAMP
         if no:
             return no
         self.calls.append({"system": system, "prompt": prompt, "subject": subject, "pin": pin})
@@ -454,7 +463,7 @@ class FakeActingGateway:
                      require: str | None = None) -> tuple[str, list[str]]:
         ensure_schema(conn)
         self.required = require                       # W116: the test reads what the body required
-        no = origin_refusal(conn, did, subject=subject, model=model or self.DEFAULT_MODEL)   # 0.3.0 A2: THE ORIGIN LAW
+        no = origin_refusal(conn, did, subject=subject, model=model or self.DEFAULT_MODEL, ask=ask)   # 0.3.0 A2: THE ORIGIN LAW · A3: THE STAMP
         if no:
             return no, []
         meter(conn, did, model or self.DEFAULT_MODEL, len(prompt.split()), 12, ask=ask)

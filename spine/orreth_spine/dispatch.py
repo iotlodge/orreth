@@ -154,7 +154,7 @@ def submit_ask(conn, text: str, *, person: str,
 
         def domain(cur, a=ask_id, t=target, w=payload.get("window"),
                    mk=marker_id, kd=ask_kind, pa=parent):
-            markers.insert(cur, mk, kd, pa, a, person)     # the fact and its
+            markers.insert(cur, mk, kd, pa, a, person, what=ev.content_hash(text))     # the fact and its
             cur.execute(                                   # marker, together
                 "INSERT INTO spine_asks (ask_id, text, person, target,"
                 " fanout, scope, time_window, session, state, marker, zone)"
@@ -433,6 +433,9 @@ def confirm_ask(conn, ask_id: str, *, approve: bool,
                         rabbit_url=rabbit_url, held=held)
             raise
         approvals.record(conn, approval)        # the yes is on the ground before the act it releases
+        from . import chain                     # 0.3.0 A3 THE STAMP: a held act that stood on no approval now stands on this one
+        with conn.transaction():
+            chain.approve_ask(conn.cursor(), ask_id, approval["approval_id"])
         if asker_step:
             held["code_ok"] = True
             if approval["proof"]["kind"] == "passkey":

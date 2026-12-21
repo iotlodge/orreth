@@ -24,6 +24,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: path_parse · path_child · mode_tighten · mode_dial · experiment_room · level_absolute · cascade_fold · rollup_merge · rollup_report · rollup_tier_score · level_fact · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: approvals-v0 (approval_label · approval_challenge_live · approval_tap_may · approval_proof_kind · approval_how_words · approval_names) · 2026-12-20
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the `origin_*` kinds (origin-v0) · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A3 THE STAMP (canon 0012 §4.3): the `chain_*` kinds (chain-v0) · 2026-12-21
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2b FIRST LIGHT (canon 0012 §4.5): the `firstlight_*` and `identity_attr_*` kinds (firstlight-v0) · 2026-12-21
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
@@ -36,7 +37,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, chain, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -986,6 +987,22 @@ def test_fixture(contract, case):
         assert identities.what_of_attr(inp["did"], inp["key"], inp["value"]) == exp["hash"]
     elif kind == "identity_attr_words":
         assert identities.attr_words(inp["name"], inp["key"], inp["value"], inp["before"]) == exp["words"]
+    elif kind == "chain_rule":                   # 0.3.0 A3 THE STAMP (chain-v0)
+        assert {"rule": chain.rule_of(inp["by"]), "person": chain.is_person(inp["by"])} == exp
+    elif kind == "chain_yes_kind":
+        assert chain.yes_kind(inp["kind"]) == exp["kind"]
+    elif kind == "chain_what_of":
+        assert chain.what_of(inp["kind"], inp["ref"], inp["by"], inp["content"]) == exp["hash"]
+    elif kind == "chain_stamp_reason":           # why an act for an ask may not go ahead
+        assert chain.stamp_reason(inp["ask_found"], inp["marker_found"], inp["origin"], inp["seam_side"]) == exp["reason"]
+    elif kind == "chain_universe_of":
+        assert chain.universe_of(inp["scope"]) == exp["universe"]
+    elif kind == "chain_names":
+        c = chain
+        assert {"yes_format": c.YES_FORMAT, "kind_ask": c.KIND_ASK, "kind_request": c.KIND_REQUEST, "yes_level": c.YES_LEVEL,
+                "ask_kinds": list(c.ASK_KINDS), "person": c.PERSON, "kernel": c.KERNEL, "duty": c.DUTY, "role": c.ROLE,
+                "origin_missing": c.ORIGIN_MISSING, "chain_broken": c.CHAIN_BROKEN,
+                "from_another_cell": c.FROM_ANOTHER_CELL, "rules": list(c.RULES)} == exp
     elif kind == "firstlight_names":
         f = firstlight
         assert {"list_format": f.LIST_FORMAT, "old_format": f.OLD_FORMAT, "approve_tool": f.APPROVE_TOOL,

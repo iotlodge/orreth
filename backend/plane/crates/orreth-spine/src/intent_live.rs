@@ -177,7 +177,8 @@ pub async fn declare(g: &mut Ground, w: &World, d: Declare) -> Result<Value, Roa
     };
     let (iid2, mid2, sid2, words2) = (iid.clone(), mid.clone(), sid.clone(), words.clone());
     outbox::commit_with_outbox(g, &raw, &message_id, None, async move |tx| {
-        markers_live::insert(tx, &mid2, "intention", None, &iid2, &by, Some(&note), &scope)
+        // 0.3.0 A3 THE STAMP: the root carries the intention's own approval
+        markers_live::insert_with(tx, &mid2, "intention", None, &iid2, &by, Some(&note), &scope, markers_live::Stamp::Given(origin.as_deref()))
             .await
             .map_err(|e| crate::rail_error::RailError::Refused(e.to_string()))?;
         let title: String = words2.chars().take(120).collect();

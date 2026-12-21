@@ -1918,6 +1918,7 @@ function renderOutcome(id, v, line){
     put("journey", `${esc(name)} took it on ${esc(v.scope || "?")}` +      // results
        (v.window ? ` · ${dayLabel(new Date(v.window.from))} → ${dayLabel(new Date(v.window.to))}` : "") +
        (read ? ` · ${esc(read)}` : "") +                                     // it read,
+       (standsWords(v) ? ` · ${esc(standsWords(v))}` : "") +                 // 0.3.0 A3 THE STAMP: whose yes this work stands on
        (v.proof && v.proof !== "L1" ? ` · ${esc(proofWords(v.proof, wasSigned(v)))}` : "") +      // the proof it wore (P6 sp1), in words (W167)
        ` · completed ${hhmm(v.replied_at)}` + (line._row || (v.proof && v.proof !== "L1") ? "" : ` (${secs(v.asked_at, v.replied_at)})`));  // when — W162: a held act's seconds were the person's own reading time, so they are not shown
   }
@@ -2427,6 +2428,15 @@ async function deviceWords(text){               // "add a passkey" · "my passke
   }, "Cancel (default)", () => sysline("the passkey stands — nothing changed"));
   return true;
 }
+function standsWords(v){                        // 0.3.0 A3 THE STAMP: the approval an ask's work stands on, in plain words
+  if (!("stands_on" in v)) return "";            // a kernel from before the stamp says nothing
+  const s = v.stands_on;
+  if (!s) return "no person's approval is behind this yet";
+  const HOW = {passkey: "a passkey", code: "a six-digit code", click: "a click"};
+  const who = s.by === PERSON ? "your" : (String(s.by || "").replace(/^did:orreth:person:/, "") || "someone") + "'s";
+  return s.own ? `stands on ${who} ask (${who === "your" ? "your" : "their"} yes, by a click)`
+               : `stands on ${who} approval` + (HOW[s.how] ? ` (by ${HOW[s.how]})` : "");
+}
 async function builtinWords(text){              // 0.3.0 A2b FIRST LIGHT: "what is built in" · "approve the built-in list" · "approve the old records" · "mark bob high" · "classify bob restricted"
   const list = /^(?:what(?: is|'s|’s) built[- ]in|(?:show |list )?the built[- ]in list|built[- ]ins?)\s*[.!?]?$/i.test(text);
   const approve = /^approve (?:the |what is )?built[- ]in(?: list| items)?\s*[.!]?$/i.test(text);
@@ -2504,7 +2514,10 @@ async function identityWords(text){             // 0.3.0 A1: "who lives here" �
     }).join("");
     const w = r.awaiting.length, a = r.identities.length, owner = r.owner === PERSON;
     const law = r.law || {mode: "enforce", words: "", refused: []}, watching = law.mode === "watch";
-    const WHY = {awaiting: "waiting for approval", rested: "resting", retired: "retired", unknown: "not known here"};
+    const WHY = {awaiting: "waiting for approval", rested: "resting", retired: "retired", unknown: "not known here",
+      "builtin-awaiting": "made of a built-in item that is waiting for approval",          // 0.3.0 A2b
+      "origin-missing": "the work had no person's approval behind it",                      // 0.3.0 A3 THE STAMP
+      "chain-broken": "the work's record could not be traced to an approval"};
     const stopped = (law.refused || []).filter(x => x.mode === law.mode).slice(0, 30);
     el("msg theirs", `<div class="who">the kernel</div><span class="stepwords"><b>Who lives here</b> — ${w + a} in all. ` +
       `${a} ${a === 1 ? "is" : "are"} approved by a person; ${w} ${w === 1 ? "is" : "are"} waiting for approval. Every one keeps a permanent record.</span>` +

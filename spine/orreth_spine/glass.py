@@ -159,6 +159,15 @@ def ask_view(conn, ask_id: str) -> dict | None:
             continue
         if e.get("type") == JOURNEY:
             notes.append(e.get("payload", {}).get("note", ""))
+    stands_on = None                 # 0.3.0 A3 THE STAMP: the approval this ask's work stands on — whose yes, and how it was given
+    if row[11]:
+        cur.execute("SELECT a.approval_id, a.by_person, a.what_kind, a.what_ref, a.level, a.proof, a.at"
+                    " FROM spine_markers m JOIN spine_approvals a ON a.approval_id = m.origin WHERE m.marker_id = %s",
+                    (row[11],))
+        s0 = cur.fetchone()
+        if s0:
+            stands_on = {"approval": s0[0], "by": s0[1], "kind": s0[2], "own": s0[3] == row[11], "level": s0[4],
+                         "how": (json.loads(s0[5]) or {}).get("kind"), "at": s0[6]}
     offer = None                     # walk #7: the monitor's OFFER, one click
     if row[2] == "replied" and row[3] and (row[5] == "monitor" or _name_of(conn, row[4]) == "monitor"):
         offer = monitor.offer_in(row[3])
@@ -179,6 +188,7 @@ def ask_view(conn, ask_id: str) -> dict | None:
             "window": json.loads(row[9]) if row[9] else None,  # P6
             "session": row[10],                                 # P20
             "marker": row[11], "origin": origin, "duty": duty,   # 0006 · 0007 · panel sp2
+            "stands_on": stands_on,                               # 0.3.0 A3: THE STAMP
             "proof": row[12] or "L1",                           # P6 sp1: the level the act wore
             "hold": ({"tool": h.get("tool"), "class": h.get("class", "consequential"),
                       **({"args": h["args"]} if isinstance(h.get("args"), dict) else {}),   # W73: a body at the desk is named by them

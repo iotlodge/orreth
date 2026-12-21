@@ -542,7 +542,9 @@ impl Seam {
             cell.to_string(),
         );
         outbox::commit_with_outbox(g, &raw, j["message_id"].as_str().unwrap_or_default(), None, async move |tx| {
-            crate::markers_live::insert(tx, &mk, "objective", pa.as_deref(), &a, &person, None, &sc)
+            // 0.3.0 A3 THE STAMP: an ask from another cell carries no approval this ground can read — its yes lives in
+            // the cell it came from (canon 0012 §17, row H); no approval is invented here
+            crate::markers_live::insert_with(tx, &mk, "objective", pa.as_deref(), &a, &person, None, &sc, crate::markers_live::Stamp::Given(None))
                 .await
                 .map_err(|e| RailError::Refused(e.to_string()))?;
             tx.execute(

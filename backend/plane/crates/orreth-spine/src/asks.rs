@@ -441,7 +441,8 @@ pub async fn submit_ask(g: &mut Ground, w: &World, s: Submit) -> Result<Submitte
             s.zone.clone().filter(|z| !z.is_empty()),
         );
         outbox::commit_with_outbox(g, &raw, &mid, None, async move |tx| {
-            markers_live::insert(tx, &mk, &kd, pa.as_deref(), &a, &person, None, &sc)
+            let what = crate::hash::content_hash(&json!(text)); // 0.3.0 A3 THE STAMP: a person's ask is their yes, over its words
+            markers_live::insert_with(tx, &mk, &kd, pa.as_deref(), &a, &person, None, &sc, markers_live::Stamp::Auto { what: Some(&what) })
                 .await
                 .map_err(rail)?;
             tx.execute(
@@ -530,7 +531,8 @@ async fn refuse_at_door(
         marker["parent"].as_str().map(str::to_string),
     );
     outbox::commit_with_outbox(g, &raw, &mid, None, async move |tx| {
-        markers_live::insert(tx, &mk, &kd, pa.as_deref(), &a, &p, None, &sc)
+        let what = crate::hash::content_hash(&json!(tx_text)); // 0.3.0 A3 THE STAMP
+        markers_live::insert_with(tx, &mk, &kd, pa.as_deref(), &a, &p, None, &sc, markers_live::Stamp::Auto { what: Some(&what) })
             .await
             .map_err(rail)?;
         tx.execute(
@@ -658,6 +660,8 @@ pub async fn confirm_ask(
         };
         // 0.3.0 A0b: the yes is on the ground before the act it releases
         crate::approvals_live::record(g, w, &made).await?;
+        // 0.3.0 A3 THE STAMP: a held act that stood on no approval now stands on this one
+        crate::chain_live::approve_ask(g.client(), ask_id, made["approval_id"].as_str().unwrap_or_default()).await?;
         if asker_step {
             held["code_ok"] = json!(true);
             if made["proof"]["kind"].as_str() == Some("passkey") {
@@ -1245,6 +1249,24 @@ pub async fn ask_view(g: &Ground, scope: &str, ask_id: &str) -> Result<Option<Va
             }
         }
     }
+    // 0.3.0 A3 THE STAMP: the approval this ask's work stands on — whose yes, and how it was given
+    let mut stands_on = Value::Null;
+    if let Some(mk) = &marker {
+        let s0 = g
+            .client()
+            .query_opt(
+                "SELECT a.approval_id, a.by_person, a.what_kind, a.what_ref, a.level, a.proof, a.at FROM spine_markers m \
+                 JOIN spine_approvals a ON a.approval_id = m.origin WHERE m.marker_id = $1",
+                &[mk],
+            )
+            .await?;
+        if let Some(s0) = s0 {
+            let proof: Value = serde_json::from_str(&s0.get::<_, String>(5)).unwrap_or(Value::Null);
+            stands_on = json!({"approval": s0.get::<_, String>(0), "by": s0.get::<_, String>(1), "kind": s0.get::<_, String>(2),
+                               "own": s0.get::<_, String>(3) == *mk, "level": s0.get::<_, String>(4),
+                               "how": proof["kind"], "at": s0.get::<_, String>(6)});
+        }
+    }
     let bodies = g
         .client()
         .query(
@@ -1317,6 +1339,7 @@ pub async fn ask_view(g: &Ground, scope: &str, ask_id: &str) -> Result<Option<Va
         "window": json_text(row.get::<_, Option<String>>(9).as_deref()),
         "session": row.get::<_, Option<String>>(10),
         "marker": marker, "origin": origin, "duty": duty,
+        "stands_on": stands_on, // 0.3.0 A3: THE STAMP
         "proof": proof.filter(|p| !p.is_empty()).unwrap_or_else(|| "L1".into()),
         "hold": hold, "journey": journey, "hops": hops,
     })))

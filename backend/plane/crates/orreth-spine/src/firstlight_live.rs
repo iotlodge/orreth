@@ -58,6 +58,26 @@ async fn root_kernel(tx: &Transaction<'_>, u: &str) -> Result<(), RoadError> {
         &[&u],
     )
     .await?;
+    // 0.3.0 A3 THE STAMP: the intention's own stamp follows it, and work stamped while it waited now stands on the yes
+    tx.execute(
+        "UPDATE spine_markers m SET origin = i.origin FROM spine_intentions i WHERE i.scope = $1 AND i.kind = 'kernel' \
+         AND m.marker_id = i.marker AND m.origin IS DISTINCT FROM i.origin",
+        &[&u],
+    )
+    .await?;
+    tx.execute(
+        "UPDATE spine_markers m SET origin = i.origin FROM spine_intentions i WHERE i.scope = $1 AND i.kind = 'kernel' \
+         AND i.origin IS NOT NULL AND m.root = i.marker AND m.origin IS NULL",
+        &[&u],
+    )
+    .await?;
+    // … and an intention approved before stamps carried an origin (a ground from before schema 17) gives its own stamp that approval
+    tx.execute(
+        "UPDATE spine_markers m SET origin = i.origin FROM spine_intentions i WHERE i.scope = $1 AND i.origin IS NOT NULL \
+         AND m.marker_id = i.marker AND m.origin IS NULL",
+        &[&u],
+    )
+    .await?;
     Ok(())
 }
 
@@ -343,5 +363,12 @@ pub async fn legacy_in(tx: &Transaction<'_>, w: &World, args: &Value, ask: &str)
     if n == 0 {
         return Ok("every intention on that list already had an approval — nothing changed".into());
     }
+    tx.execute(
+        // 0.3.0 A3 THE STAMP
+        "UPDATE spine_markers m SET origin = $1 FROM spine_intentions i WHERE i.scope = $2 AND i.intention_id = ANY($3) \
+         AND i.origin = $1 AND m.root = i.marker AND m.origin IS NULL",
+        &[&approval, &u, &old],
+    )
+    .await?;
     Ok(old_done_words(n as usize))
 }

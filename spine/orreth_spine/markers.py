@@ -66,6 +66,8 @@ def ensure_schema(conn) -> None:
         cur.execute("CREATE INDEX IF NOT EXISTS spine_markers_root ON spine_markers (scope, root)")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_markers_roots ON spine_markers (scope, at)"
                     " WHERE parent IS NULL")
+        # 0.3.0 A3 THE STAMP (schema 17): every marker carries the approval its work stands on, copied down on write
+        cur.execute("ALTER TABLE spine_markers ADD COLUMN IF NOT EXISTS origin text")
         cur.execute("SELECT 1 FROM spine_markers WHERE root IS NULL LIMIT 1")
         if cur.fetchone():                 # rows from before the column: once
             cur.execute(
@@ -148,15 +150,25 @@ def new_id() -> str:
     return ids.mint("mk", 6)
 
 
+STAMP = object()          # insert()'s default for `origin`: work it out (copied down, or the author's rule)
+
+
 def insert(cur, marker_id: str, kind: str, parent: str | None, ref: str,
-           by: str, note: str | None = None) -> None:
+           by: str, note: str | None = None, *, origin=STAMP, what: str | None = None) -> None:
     """The marker row, inside a transaction someone else owns (the write
-    path: the fact and its marker land together)."""
+    path: the fact and its marker land together). 0.3.0 A3 THE STAMP: the
+    row carries `origin`, the approval its work stands on — copied down from
+    its parent, or given by the author's rule (`chain.origin_for`). A caller
+    that knows the approval itself (an intention's declaration) passes it.
+    `what` is the content hash of the words a person's own stamp approves."""
+    if origin is STAMP:
+        from . import chain
+        parent, origin = chain.origin_for(cur, marker_id, kind, ref, by, parent, note, what)
     cur.execute(
-        "INSERT INTO spine_markers (marker_id, kind, parent, ref, by_did, note, scope, root)"
+        "INSERT INTO spine_markers (marker_id, kind, parent, ref, by_did, note, scope, root, origin)"
         " VALUES (%s, %s, %s, %s, %s, %s, %s,"
-        " coalesce((SELECT root FROM spine_markers WHERE marker_id = %s), %s))",
-        (marker_id, kind, parent, ref, by, note, ev.universe(), parent, marker_id))
+        " coalesce((SELECT root FROM spine_markers WHERE marker_id = %s), %s), %s)",
+        (marker_id, kind, parent, ref, by, note, ev.universe(), parent, marker_id, origin))
 
 
 def mint(conn, kind: str, ref: str, by: str, parent: str | None = None,

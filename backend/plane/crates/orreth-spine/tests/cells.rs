@@ -257,7 +257,10 @@ fn config(
         masters: String::new(),
         human_zone: "America/Denver".into(),
         bodies,
-        ephemeral: true,
+        // W156: a body here keeps its self across lives (its seed under this proof's own ORRETH_HOME). A self minted
+        // fresh at each life is a NEW key claiming a name its last life still holds, and the desk (W85: one name, one
+        // self) rightly holds that for a person's yes — which nobody in this proof gives.
+        ephemeral: false,
         spine: spine_dir(),
         cell: cell.into(),
         peers,

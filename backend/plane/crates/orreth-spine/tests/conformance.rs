@@ -27,13 +27,20 @@
 use orreth_spine::{
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
-    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight};
+    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// The kinds this crate has ported — one explicit list, so the report is honest.
 const PORTED_KINDS: &[&str] = &[
+    // 0.3.0 A3 (canon 0012 §4.3): THE STAMP (chain-v0)
+    "chain_rule",
+    "chain_yes_kind",
+    "chain_what_of",
+    "chain_stamp_reason",
+    "chain_universe_of",
+    "chain_names",
     // 0.3.0 A2b (canon 0012 §4.5): FIRST LIGHT AND THE INTENTION'S APPROVAL (firstlight-v0)
     "firstlight_entry",
     "firstlight_kernel_entries",
@@ -1672,6 +1679,31 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             s(&exp["words"]).to_string(),
             "words"
         ),
+        "chain_rule" => {
+            same!(chain::rule_of(s(&inp["by"])), s(&exp["rule"]), "rule");
+            same!(chain::is_person(s(&inp["by"])), exp["person"].as_bool().unwrap(), "person");
+        }
+        "chain_yes_kind" => same!(chain::yes_kind(s(&inp["kind"])), s(&exp["kind"]), "kind"),
+        "chain_what_of" => same!(
+            chain::what_of(s(&inp["kind"]), s(&inp["ref"]), s(&inp["by"]), s(&inp["content"])),
+            s(&exp["hash"]).to_string(),
+            "hash"
+        ),
+        "chain_stamp_reason" => same!(
+            chain::stamp_reason(inp["ask_found"].as_bool().unwrap(), inp["marker_found"].as_bool().unwrap(), inp["origin"].as_str(), inp["seam_side"].as_str()),
+            exp["reason"].as_str(),
+            "reason"
+        ),
+        "chain_universe_of" => same!(chain::universe_of(s(&inp["scope"])), s(&exp["universe"]), "universe"),
+        "chain_names" => {
+            let c = json!({
+                "yes_format": chain::YES_FORMAT, "kind_ask": chain::KIND_ASK, "kind_request": chain::KIND_REQUEST,
+                "yes_level": chain::YES_LEVEL, "ask_kinds": chain::ASK_KINDS, "person": chain::PERSON, "kernel": chain::KERNEL,
+                "duty": chain::DUTY, "role": chain::ROLE, "origin_missing": chain::ORIGIN_MISSING,
+                "chain_broken": chain::CHAIN_BROKEN, "from_another_cell": chain::FROM_ANOTHER_CELL, "rules": chain::RULES,
+            });
+            same!(c, exp.clone(), "the words");
+        }
         "firstlight_names" => {
             let f = json!({
                 "list_format": firstlight::LIST_FORMAT, "old_format": firstlight::OLD_FORMAT,

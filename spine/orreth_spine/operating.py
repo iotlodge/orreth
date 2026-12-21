@@ -247,6 +247,11 @@ DDL = (
     " ok boolean, in_hash text, out_hash text, landed_at timestamptz NOT NULL DEFAULT now())",
     "CREATE INDEX IF NOT EXISTS spine_hops_ref ON spine_hops (scope, ref, hop_id)",
     "CREATE INDEX IF NOT EXISTS spine_hops_run ON spine_hops (scope, run_id, case_no, hop_id)",
+    # 0.3.0 A3 THE STAMP (schema 17): the graph step carries the stamp it was done for, its root and the approval behind it
+    "ALTER TABLE spine_hops ADD COLUMN IF NOT EXISTS marker text",
+    "ALTER TABLE spine_hops ADD COLUMN IF NOT EXISTS root text",
+    "ALTER TABLE spine_hops ADD COLUMN IF NOT EXISTS origin text",
+    "CREATE INDEX IF NOT EXISTS spine_hops_root ON spine_hops (root) WHERE root IS NOT NULL",
 )
 
 
@@ -696,11 +701,14 @@ def record_hops(conn, ctx: dict | None, source: str, hops: list[dict]) -> None:
     scope = ev.universe()
     with conn.transaction():
         cur = conn.cursor()
+        from . import chain                      # 0.3.0 A3 THE STAMP: one read for the run, the same stamp on every step
+        stamp = chain.of_ask(cur, ctx.get("ask"))
         for h in hops:
-            cur.execute("INSERT INTO spine_hops (scope, ref, run_id, case_no, agent, source, node, ns, step, at, took_ms, ok, in_hash, out_hash)"
-                        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            cur.execute("INSERT INTO spine_hops (scope, ref, run_id, case_no, agent, source, node, ns, step, at, took_ms, ok, in_hash, out_hash,"
+                        " marker, root, origin) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                         (scope, ctx.get("ask"), ctx.get("run"), ctx.get("case"), ctx.get("agent"), source, h["node"],
-                         ":".join(h.get("ns") or []), h.get("step"), h.get("at"), h.get("took_ms"), h.get("ok"), h.get("in_hash"), h.get("out_hash")))
+                         ":".join(h.get("ns") or []), h.get("step"), h.get("at"), h.get("took_ms"), h.get("ok"), h.get("in_hash"), h.get("out_hash"),
+                         *stamp))
         if ctx.get("ask"):
             cur.execute("UPDATE spine_asks SET seq = seq + 1 WHERE ask_id = %s RETURNING seq", (ctx["ask"],))
             r = cur.fetchone()
