@@ -1097,16 +1097,22 @@ pub async fn settle_kernel_act_how(
     } else {
         let why = reason.unwrap_or("the human cancelled");
         let r = match reason {
-            Some(r) if r.starts_with("no word came") => crate::proof::EXPIRED_REPLY,
-            Some(_) => {
-                "Rested — three wrong proofs were given, so nothing was done. The act is at rest, \
-                 recorded; ask again when you are ready."
+            Some(r) if r.starts_with("no word came") => crate::proof::EXPIRED_REPLY.to_string(),
+            // W169 (W49's Python words, never ported): a proposal whose reason passed was withdrawn —
+            // nobody cancelled it and no proof was given
+            Some(r) if r.starts_with("withdrawn") => {
+                let mut c = r.chars();
+                let cap = c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default();
+                format!("{cap}. Nobody cancelled it and nothing was done; the proposal is kept in the record.")
             }
-            None => "Cancelled — nothing was done. Cancel is always the default here.",
+            Some(_) => "Rested — three wrong proofs were given, so nothing was done. The act is at rest, \
+                        recorded; ask again when you are ready."
+                .to_string(),
+            None => "Cancelled — nothing was done. Cancel is always the default here.".to_string(),
         };
         (
             format!("{KERNEL}: {why} — the {tool} act never ran (cancel is always the default)"),
-            r.to_string(),
+            r,
             "cancelled",
             "L1".to_string(),
         )

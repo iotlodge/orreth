@@ -42,6 +42,12 @@ const PORTED_KINDS: &[&str] = &[
     "identity_count_words",
     "identity_approve_words",
     "identity_may_take_owner",
+    "identity_approved_words",
+    // W168 · W169 · W166 (JB's A1 walk, 2026-12-21): the keeper's words and the whole questions (services-v0)
+    "health_plain",
+    "retire_proposal_words",
+    "withdrawn_words",
+    "whole_question",
     "identity_names",
     // 0.3.0 A0b (canon 0012 §3a): THE PASSKEY ON THE GROUND (approvals-v0)
     "approval_label",
@@ -2587,6 +2593,21 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "identity_approve_words" => {
             same!(identities::approve_words(inp["rows"].as_array().unwrap()), s(&exp["words"]), "the words");
         }
+        "identity_approved_words" => {
+            same!(identities::approved_words(inp["rows"].as_array().unwrap(), s(&inp["approval"])), s(&exp["words"]), "the words");
+        }
+        "health_plain" => same!(services::plain_health(inp["detail"].as_str()), s(&exp["words"]), "the words"),
+        "retire_proposal_words" => same!(
+            services::retire_proposal_words(s(&inp["who"]), s(&inp["name"]), s(&inp["kind"]), inp["n"].as_i64().unwrap(), inp["detail"].as_str()),
+            s(&exp["words"]),
+            "the words"
+        ),
+        "withdrawn_words" => same!(services::withdrawn_words(s(&inp["name"])), s(&exp["words"]), "the words"),
+        "whole_question" => same!(
+            orreth_spine::proof::whole_question(s(&inp["tool"]), s(&inp["person"])),
+            exp["whole"].as_bool().unwrap(),
+            "whole"
+        ),
         "identity_may_take_owner" => {
             same!(identities::may_take_owner(s(&inp["kind"])), exp["ok"].as_bool().unwrap(), "may");
         }

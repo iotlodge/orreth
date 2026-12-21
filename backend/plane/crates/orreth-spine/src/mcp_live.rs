@@ -663,19 +663,11 @@ pub async fn propose_retire(
             step.reason.unwrap_or_default()
         )));
     }
-    let why = row["last_health"]["detail"]
-        .as_str()
-        .filter(|d| !d.is_empty())
-        .unwrap_or("no answer")
-        .to_string();
+    let why = row["last_health"]["detail"].as_str().map(str::to_string);
     crate::proof_live::hold_kernel_act(
         g,
         w,
-        &format!(
-            "{who} proposes retiring the {name} {} — unhealthy across {n} check{} in a row ({why})",
-            python_str(&row["kind"]),
-            if n != 1 { "s" } else { "" }
-        ),
+        &crate::services::retire_proposal_words(who, name, &python_str(&row["kind"]), n, why.as_deref()),   // W168
         keeper,
         RETIRE_TOOL,
         json!({"name": name}),

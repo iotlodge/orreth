@@ -379,6 +379,264 @@
    "expect": {
     "bytes": "{\"authority_chain\":[\"did:orreth:person:jb\",\"the kernel\"],\"correlation_id\":\"ask_00000000000000aa\",\"marker\":{\"by\":\"did:orreth:person:jb\",\"id\":\"mk_000000000002\",\"kind\":\"action\",\"parent\":\"mk_0000000000ob\"},\"message_id\":\"msg_000000000000000000000002\",\"message_kind\":\"event\",\"occurred_at\":\"2026-09-22T12:05:00.000Z\",\"payload\":{\"by\":\"did:orreth:person:jb\",\"from\":\"healthy\",\"hash\":\"sha256:845484c281d4eaa8fa9a303fb2c2861529938fb6e814f05bc825cf13d40d7503\",\"kind\":\"tool\",\"name\":\"weather\",\"ref\":\"did:orreth:service:5d41402abc4b2a76b9719d911017c592\",\"state\":\"retired\",\"version\":1},\"scope_path\":\"u:dev\",\"specversion\":\"orreth.transport/1\",\"type\":\"orreth.service.retired.v1\",\"universe_id\":\"u:dev\"}"
    }
+  },
+  {
+   "name": "health_plain: None",
+   "kind": "health_plain",
+   "input": {
+    "detail": null
+   },
+   "expect": {
+    "words": "it gave no answer"
+   }
+  },
+  {
+   "name": "health_plain: ''",
+   "kind": "health_plain",
+   "input": {
+    "detail": ""
+   },
+   "expect": {
+    "words": "it gave no answer"
+   }
+  },
+  {
+   "name": "health_plain: '  '",
+   "kind": "health_plain",
+   "input": {
+    "detail": "  "
+   },
+   "expect": {
+    "words": "it gave no answer"
+   }
+  },
+  {
+   "name": "health_plain: 'litellm.APIConnectionError: OllamaException - Cannot co",
+   "kind": "health_plain",
+   "input": {
+    "detail": "litellm.APIConnectionError: OllamaException - Cannot connect to host REDACTED:11434 ssl:<ssl.SSLContext object a"
+   },
+   "expect": {
+    "words": "its server could not be reached \u2014 it may not be running"
+   }
+  },
+  {
+   "name": "health_plain: 'Connection refused'",
+   "kind": "health_plain",
+   "input": {
+    "detail": "Connection refused"
+   },
+   "expect": {
+    "words": "its server could not be reached \u2014 it may not be running"
+   }
+  },
+  {
+   "name": "health_plain: 'httpx.ConnectError: All connection attempts failed'",
+   "kind": "health_plain",
+   "input": {
+    "detail": "httpx.ConnectError: All connection attempts failed"
+   },
+   "expect": {
+    "words": "its server could not be reached \u2014 it may not be running"
+   }
+  },
+  {
+   "name": "health_plain: 'the read timed out after 20 s'",
+   "kind": "health_plain",
+   "input": {
+    "detail": "the read timed out after 20 s"
+   },
+   "expect": {
+    "words": "it took too long to answer"
+   }
+  },
+  {
+   "name": "health_plain: 'Request Timeout'",
+   "kind": "health_plain",
+   "input": {
+    "detail": "Request Timeout"
+   },
+   "expect": {
+    "words": "it took too long to answer"
+   }
+  },
+  {
+   "name": "health_plain: 'AuthenticationError: invalid x-api-key'",
+   "kind": "health_plain",
+   "input": {
+    "detail": "AuthenticationError: invalid x-api-key"
+   },
+   "expect": {
+    "words": "its key was not accepted"
+   }
+  },
+  {
+   "name": "health_plain: '401 Unauthorized'",
+   "kind": "health_plain",
+   "input": {
+    "detail": "401 Unauthorized"
+   },
+   "expect": {
+    "words": "its key was not accepted"
+   }
+  },
+  {
+   "name": "health_plain: 'RateLimitError: 429'",
+   "kind": "health_plain",
+   "input": {
+    "detail": "RateLimitError: 429"
+   },
+   "expect": {
+    "words": "it is being asked too often right now"
+   }
+  },
+  {
+   "name": "health_plain: \"model 'gemma9' not found\"",
+   "kind": "health_plain",
+   "input": {
+    "detail": "model 'gemma9' not found"
+   },
+   "expect": {
+    "words": "the model or its address was not found"
+   }
+  },
+  {
+   "name": "health_plain: \"gone from the server's list\"",
+   "kind": "health_plain",
+   "input": {
+    "detail": "gone from the server's list"
+   },
+   "expect": {
+    "words": "its server no longer offers it"
+   }
+  },
+  {
+   "name": "health_plain: 'the mind did not answer: I cannot think right now'",
+   "kind": "health_plain",
+   "input": {
+    "detail": "the mind did not answer: I cannot think right now"
+   },
+   "expect": {
+    "words": "it did not answer"
+   }
+  },
+  {
+   "name": "retire_proposal_words: gemma / mind / 3",
+   "kind": "retire_proposal_words",
+   "input": {
+    "who": "the stablekeeper",
+    "name": "gemma",
+    "kind": "mind",
+    "n": 3,
+    "detail": "litellm.APIConnectionError: OllamaException - Cannot connect to host REDACTED:11434 ssl:<ssl.SSLContext object a"
+   },
+   "expect": {
+    "words": "the stablekeeper proposes retiring the gemma AI model. It failed 3 checks in a row: its server could not be reached \u2014 it may not be running. Retiring takes it out of use; that is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms. If gemma starts answering again, this proposal is taken back on its own."
+   }
+  },
+  {
+   "name": "retire_proposal_words: echo / tool / 1",
+   "kind": "retire_proposal_words",
+   "input": {
+    "who": "the toolkeeper",
+    "name": "echo",
+    "kind": "tool",
+    "n": 1,
+    "detail": "gone from the server's list"
+   },
+   "expect": {
+    "words": "the toolkeeper proposes retiring the echo tool. It failed 1 check in a row: its server no longer offers it. Retiring takes it out of use; that is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms. If echo starts answering again, this proposal is taken back on its own."
+   }
+  },
+  {
+   "name": "retire_proposal_words: clock / service / 2",
+   "kind": "retire_proposal_words",
+   "input": {
+    "who": "the toolkeeper",
+    "name": "clock",
+    "kind": "service",
+    "n": 2,
+    "detail": null
+   },
+   "expect": {
+    "words": "the toolkeeper proposes retiring the clock service. It failed 2 checks in a row: it gave no answer. Retiring takes it out of use; that is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms. If clock starts answering again, this proposal is taken back on its own."
+   }
+  },
+  {
+   "name": "withdrawn_words: gemma",
+   "kind": "withdrawn_words",
+   "input": {
+    "name": "gemma"
+   },
+   "expect": {
+    "words": "withdrawn \u2014 gemma is answering again, so there is nothing to retire"
+   }
+  },
+  {
+   "name": "whole_question: join.admit / person",
+   "kind": "whole_question",
+   "input": {
+    "tool": "join.admit",
+    "person": "did:orreth:person:jb"
+   },
+   "expect": {
+    "whole": true
+   }
+  },
+  {
+   "name": "whole_question: identity.approve / person",
+   "kind": "whole_question",
+   "input": {
+    "tool": "identity.approve",
+    "person": "did:orreth:person:jb"
+   },
+   "expect": {
+    "whole": true
+   }
+  },
+  {
+   "name": "whole_question: service.retire / agent",
+   "kind": "whole_question",
+   "input": {
+    "tool": "service.retire",
+    "person": "did:orreth:agent:abab"
+   },
+   "expect": {
+    "whole": true
+   }
+  },
+  {
+   "name": "whole_question: service.retire / person",
+   "kind": "whole_question",
+   "input": {
+    "tool": "service.retire",
+    "person": "did:orreth:person:jb"
+   },
+   "expect": {
+    "whole": false
+   }
+  },
+  {
+   "name": "whole_question: intent.stop / agent",
+   "kind": "whole_question",
+   "input": {
+    "tool": "intent.stop",
+    "person": "did:orreth:agent:abab"
+   },
+   "expect": {
+    "whole": false
+   }
+  },
+  {
+   "name": "whole_question: mind.register / person",
+   "kind": "whole_question",
+   "input": {
+    "tool": "mind.register",
+    "person": "did:orreth:person:jb"
+   },
+   "expect": {
+    "whole": false
+   }
   }
  ]
 }

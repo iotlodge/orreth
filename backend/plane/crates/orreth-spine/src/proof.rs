@@ -277,6 +277,13 @@ pub fn otpauth_uri(person: &str, secret_b32: &str, issuer: &str) -> String {
     )
 }
 
+/// `proof.whole_question`: some holds bring their whole question with them, so
+/// the stock sentence is not wrapped around it — the join desk's (W74), an
+/// approval of births (W166) and a keeper's own proposal to retire (W168).
+pub fn whole_question(tool: &str, person: &str) -> bool {
+    matches!(tool, "join.admit" | "identity.approve") || (tool == "service.retire" && person.starts_with("did:orreth:agent:"))
+}
+
 /// The words the chat says when an act is held — plain, for a newcomer
 /// (charter P18). L2 keeps its own words in the resident; the kernel's L2 is
 /// the consequential one (P6.5 sp1); W23 (rule 11): the question never
@@ -284,7 +291,7 @@ pub fn otpauth_uri(person: &str, secret_b32: &str, issuer: &str) -> String {
 pub fn question_for(level: &str, what: &str, needs_code: bool) -> String {
     if level == "L3-master" && needs_code {
         return format!(
-            "This needs your code, then a second named person. {what} is grave: type the six \
+            "This needs proof that it is you, then a second named person. {what} is grave: type the six \
              digits from your authenticator and confirm; then a declared master — never you — \
              confirms it with a click. Cancel is the default, and doing nothing cancels. Three \
              wrong codes put this act to rest."
@@ -303,8 +310,8 @@ pub fn question_for(level: &str, what: &str, needs_code: bool) -> String {
         );
     }
     format!(
-        "This needs your code. {what} is grave — it is recorded, and you can rest it later. Type \
-         the six digits from your authenticator, then confirm — cancel is the default, and doing \
+        "This needs proof that it is you. {what} is grave — it is recorded, and you can rest it later. Type \
+         the six digits from your authenticator, then confirm (or use your passkey, if you have added one) — cancel is the default, and doing \
          nothing cancels. Three wrong codes put this act to rest."
     )
 }

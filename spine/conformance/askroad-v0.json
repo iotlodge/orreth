@@ -297,7 +297,7 @@
     "needs_code": true
    },
    "expect": {
-    "text": "This needs your code, then a second named person. Stopping the intention \u201ckeep the crew green\u201d is grave: type the six digits from your authenticator and confirm; then a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest."
+    "text": "This needs proof that it is you, then a second named person. Stopping the intention \u201ckeep the crew green\u201d is grave: type the six digits from your authenticator and confirm; then a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest."
    }
   },
   {
@@ -333,7 +333,7 @@
     "needs_code": false
    },
    "expect": {
-    "text": "This needs your code. Stopping the intention \u201cgreet me by name\u201d is grave \u2014 it is recorded, and you can rest it later. Type the six digits from your authenticator, then confirm \u2014 cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest."
+    "text": "This needs proof that it is you. Stopping the intention \u201cgreet me by name\u201d is grave \u2014 it is recorded, and you can rest it later. Type the six digits from your authenticator, then confirm (or use your passkey, if you have added one) \u2014 cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest."
    }
   },
   {

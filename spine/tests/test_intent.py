@@ -298,7 +298,7 @@ def test_the_intent_doors_and_the_rail_in_the_rig(pg, rig):
     s, body = post("/intentions/stop", {"intention_id": iid, "person": walker})   # W5: a human's stop is
     assert s == 202 and body["level"] == "L3-code" and body["held"].startswith("ask_")   # HELD for the code
     held = body["held"]
-    assert get(f"/ask/{held}")["hold"]["level"] == "L3-code" and "This needs your code" in get(f"/ask/{held}")["reply"]
+    assert get(f"/ask/{held}")["hold"]["level"] == "L3-code" and "This needs proof that it is you" in get(f"/ask/{held}")["reply"]
     assert [i for i in get("/intentions?kind=human")["intentions"] if i["intention_id"] == iid][0]["active"] is True
     from orreth_spine import proof
     made = {"secret": seats.secret_of(walker)}          # P7 sp8 row 3a: the walker was enrolled at their first knock (the seat)

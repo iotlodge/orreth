@@ -693,7 +693,7 @@ async fn shadow_two_kernels_beat_on_one_ground_one_beat_at_a_time() {
         hv["reply"]
             .as_str()
             .unwrap()
-            .starts_with("This needs your code. Stopping the human's intention"),
+            .starts_with("This needs proof that it is you. Stopping the human's intention"),
         "{}",
         hv["reply"]
     );

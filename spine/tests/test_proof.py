@@ -163,7 +163,7 @@ def test_the_kernels_intention_holds_for_a_master_and_the_asker_is_never_their_o
     status, served_by, held, reply = cur.fetchone()
     assert status == "awaiting-confirm" and served_by == proof.KERNEL
     assert json.loads(held)["level"] == "L3-master" and "second named person" in reply
-    assert "This needs your code, then" in reply                           # W5: the code comes first
+    assert "This needs proof that it is you, then" in reply                           # W5: the code comes first
     with pytest.raises(proof.NotConfirmed):                                # the master before the code: one face
         dispatch.confirm_ask(pg, ask_id, approve=True, person=master)
     _code_first(pg, ask_id, me, secret)
@@ -265,7 +265,7 @@ def test_l3_code_the_right_code_executes_and_the_record_wears_it(pg, tmp_path):
     cur = pg.cursor()
     cur.execute("SELECT status, reply, held FROM spine_asks WHERE ask_id = %s", (ask_id,))
     status, reply, held = cur.fetchone()
-    assert status == "awaiting-confirm" and reply.startswith("This needs your code")
+    assert status == "awaiting-confirm" and reply.startswith("This needs proof that it is you")
     assert json.loads(held)["level"] == "L3-code"
     hold_ev = [e for e in _events_for(pg, ask_id) if e["type"] == resident.CONFIRM_NEEDED]
     assert hold_ev[0]["payload"]["level"] == "L3-code" and hold_ev[0]["payload"]["class"] == "grave"

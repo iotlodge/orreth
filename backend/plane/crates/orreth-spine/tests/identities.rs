@@ -156,7 +156,7 @@ async fn every_self_has_a_row_and_the_owner_approves_the_awaiting_with_one_yes()
     assert_eq!(s, 202, "{r}");
     let (_, ask) = knock(port, "GET", &format!("/ask/{held}"), None, &jb).await;
     let reply = ask["reply"].as_str().unwrap_or_default();
-    assert!(reply.starts_with("Done, on your code") && reply.contains(&format!("the birth of {waiting} selves is approved")), "{ask}");
+    assert!(reply.starts_with("Done, on your code") && reply.contains(&format!("all {waiting} on the list are approved")), "{ask}");
 
     // 4. one approval stands behind every self that was on the list
     let (_, yes) = knock(port, "GET", &format!("/approvals?ref={held}"), None, &jb).await;

@@ -247,9 +247,10 @@ def test_the_keeper_proposes_after_n_strikes_and_never_retires_alone(pg, monkeyp
     assert v["status"] == "awaiting-confirm" and v["served_by"] == "the kernel" and v["person"] == keeper.identity.did
     assert v["hold"].pop("args") == {"name": "echo"}                                   # W73: the act's args ride the view
     assert v["hold"] == {"tool": "service.retire", "class": "consequential", "level": "L2"}
-    assert v["text"] == ("the toolkeeper proposes retiring the echo tool — unhealthy across 3 checks in a row "
-                         "(gone from the server's list)")
-    assert v["reply"].startswith("Are you sure? The toolkeeper proposes retiring the echo tool — unhealthy across 3 checks")
+    assert v["text"] == ("the toolkeeper proposes retiring the echo tool. It failed 3 checks in a row: its server no longer "       # W168: whole, in a person's words
+                         "offers it. Retiring takes it out of use; that is recorded, and you can restore it later. Cancel is the "
+                         "default; a deliberate click confirms. If echo starts answering again, this proposal is taken back on its own.")
+    assert v["reply"] == v["text"][0].upper() + v["text"][1:]                          # W168: asked as it stands, no stock sentence around it
     assert services.get(pg, "echo")["state"] == "unhealthy"           # proposed, not retired
     assert mcp.keeper_beat(pg, keeper=keeper.identity.did)["proposed"] == []   # one waits: no second
     assert harness.keeper_proposes(pg)["ok"] is True
@@ -417,6 +418,6 @@ def test_a_proposal_whose_reason_passed_withdraws_itself(pg, monkeypatch, tmp_pa
     assert services.get(pg, "echo")["state"] == "healthy"
     v = glass.ask_view(pg, p["held"])
     assert v["status"] != "awaiting-confirm"
-    assert "Withdrawn — the echo service answered its check and is healthy again; nothing to retire" in (v["reply"] or "")
+    assert "Withdrawn — echo is answering again, so there is nothing to retire. Nobody cancelled it" in (v["reply"] or "")
     assert glass.ask_view(pg, mine)["status"] == "awaiting-confirm"
     assert mcp.keeper_beat(pg, keeper=keeper.identity.did)["proposed"] == []

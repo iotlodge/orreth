@@ -1875,7 +1875,7 @@ function renderOutcome(id, v, line){
     m.appendChild(impactBar({kind: impactKind(hold.tool), ref: id, draft: {tool: hold.tool}, words: v.text}));
     m.appendChild(row); row.querySelector(".btn-cancel").focus();
     PENDING[id] = el("journey", step === "code" ? (level === "L3-master" ? "held — your code first, then a declared master's click · cancel is the default"
-                                                                            : "held — this needs your code · cancel is the default")
+                                                                            : "held — this needs proof that it is you: your six-digit code, or your passkey if you have added one · cancel is the default")   // W167
                               : step === "master" ? (v.person !== PERSON ? `held — ${whoIs(v.person)}'s code was right · your click as a declared master runs it · cancel is the default`
                                                                           : "held — this needs a second named person · cancel is the default")
                               : "held at the interlock — your word decides");
@@ -1888,9 +1888,11 @@ function renderOutcome(id, v, line){
     if (held && held.parentElement && held.parentElement.id === "pin") log.appendChild(held);
     if (held){                                                                                // W60 (walk #15, JB's seed): the settled question FOLDS to one soft line —
       const onClock = v.status === "cancelled" && /no word came/i.test(v.reply || "");                              // W68 (walk #19): the holds' fifteen minutes ran out — nobody cancelled
-      const said = v.status === "cancelled" ? (onClock ? "no word came — cancelled on the kernel's clock" : "you cancelled") : v.status === "replied" ? (line._tapped || /on your device's signature|signed by their device/.test(v.reply || "") ? "yes, signed with a passkey" : "you said yes") : v.status;   // W160   // the record keeps every word; nobody scrolls past a dead question
+      const takenBack = v.status === "cancelled" && /^withdrawn/i.test(v.reply || "");                              // W169: the kernel took its own proposal back — nobody cancelled
+      const rested = v.status === "cancelled" && /^rested/i.test(v.reply || "");
+      const said = v.status === "cancelled" ? (onClock ? "no word came — cancelled on the kernel's clock" : takenBack ? "the kernel took this proposal back — nobody cancelled it" : rested ? "put to rest after three wrong tries" : "you cancelled") : v.status === "replied" ? "you said yes" : v.status;   // the record keeps every word; nobody scrolls past a dead question
       held.className = "msg theirs folded-hold";
-      held.innerHTML = `<div class="who">the kernel</div><span class="meta">held at the interlock · ${esc(said)} · ${hhmm(v.replied_at || v.asked_at)} · ${v.status === "cancelled" ? "nothing ran, nothing was proved" : "proof " + esc(v.proof || "L1")} · recorded</span>`;   // W61 (walk #17): a cancel wears no proof level
+      held.innerHTML = `<div class="who">the kernel</div><span class="meta">held for your answer · ${esc(said)} · ${hhmm(v.replied_at || v.asked_at)} · ${v.status === "cancelled" ? "nothing was done" : esc(proofWords(v.proof, line._tapped || wasSigned(v)))} · recorded</span>`;   // W61 · W160 · W167: what was given, in words — never the level's code name
     }
   }
   const bubble = line._duty && v.status === "replied"
@@ -1899,7 +1901,7 @@ function renderOutcome(id, v, line){
   if (v.reply && !line._duty) bubble.prepend(copyBtn(() => stripMarks(v.reply)));            // W10
   if (v.reply && !line._duty && v.served_by !== "the kernel") bubble.appendChild(thumbs(id));   // Phase 8 sp5: Experience
   if (line._stopping && v.status === "replied")                                             // W5 · W20: the act's outcome
-    put("journey", `${VERB_DONE[line._verb || "stop"]} · “${esc(line._stopping)}” · proof ${esc(v.proof || "L1")} · recorded, never deleted`);
+    put("journey", `${VERB_DONE[line._verb || "stop"]} · “${esc(line._stopping)}” · ${esc(proofWords(v.proof, wasSigned(v)))} · recorded, never deleted`);
   if (v.status === "refused"){                                                              // W19: refused at the door
     put("journey", `refused at the door · ${hhmm(v.replied_at || v.asked_at)} · recorded, never in flight`); return; }
   if (v.offer && v.offer.ask){                                                              // the monitor's offer, one click
@@ -1915,8 +1917,8 @@ function renderOutcome(id, v, line){
     put("journey", `${esc(name)} took it on ${esc(v.scope || "?")}` +      // results
        (v.window ? ` · ${dayLabel(new Date(v.window.from))} → ${dayLabel(new Date(v.window.to))}` : "") +
        (read ? ` · ${esc(read)}` : "") +                                     // it read,
-       (v.proof && v.proof !== "L1" ? ` · proof ${esc(v.proof)}` : "") +      // the proof it wore (P6 sp1)
-       ` · completed ${hhmm(v.replied_at)} (${secs(v.asked_at, v.replied_at)})`);  // when
+       (v.proof && v.proof !== "L1" ? ` · ${esc(proofWords(v.proof, wasSigned(v)))}` : "") +      // the proof it wore (P6 sp1), in words (W167)
+       ` · completed ${hhmm(v.replied_at)}` + (line._row || (v.proof && v.proof !== "L1") ? "" : ` (${secs(v.asked_at, v.replied_at)})`));  // when — W162: a held act's seconds were the person's own reading time, so they are not shown
   }
 }
 function dutyBubble(name, v){              // W21: a duty's reply — the body · the note's first line · the stamp; a click opens the whole bubble
@@ -2014,6 +2016,12 @@ function sinceWords(iso){                          // W90 (walk #21): a "since" 
   const today = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
   const t = d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
   return today ? t : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${t}`;
+}
+function wasSigned(v){ return /on your device's signature|signed by their device/.test((v && v.reply) || ""); }
+function proofWords(level, signed){             // W167 (JB's A1 walk): say what was given, never the level's code name
+  return level === "L3-master" ? "proved by you, then confirmed by a second person"
+       : level === "L3-code" ? (signed ? "proved with a passkey" : "proved with a six-digit code")
+       : level === "L2" ? "confirmed with a deliberate click" : "confirmed with a click";
 }
 function secs(a, b){ return `${Math.max(0, (new Date(b) - new Date(a)) / 1000).toFixed(1)} s`; }
 
@@ -2407,32 +2415,44 @@ async function deviceWords(text){               // "add a passkey" · "my passke
   return true;
 }
 async function identityWords(text){             // 0.3.0 A1: "who lives here" — every self, its birth and the yes behind it · "approve the births" — the owner's one yes over the awaiting list
-  const list = /^(?:who lives here|identities|the identities|list the identities|who is awaiting(?: a yes)?|what is awaiting(?: a yes)?)\s*[.!?]?$/i.test(text);
-  const approve = /^approve (?:the |all the |all )?births\s*[.!]?$/i.test(text);
+  const list = /^(?:who lives here|identities|the identities|list the identities|(?:who|what) is (?:awaiting|waiting)(?: a yes| for a yes| for approval)?)\s*[.!?]?$/i.test(text);
+  const approve = /^approve (?:(?:the |all the |all )?births|the waiting list|everyone waiting)\s*[.!]?$/i.test(text);
   if (!list && !approve) return false;
   el("msg mine", esc(text));
-  const KIND = {person: "person", agent: "agent", firmware: "firmware body", tool: "tool", service: "service", mind: "mind", kernel: "kernel"};
   if (list){
     const r = await fetch("/identities").then(x => x.ok ? x.json() : null).catch(()=>null);
-    if (!r){ sysline("the identities door did not answer"); return true; }
-    const one = x => `<b>${esc(x.name)}</b> (${esc(KIND[x.kind] || x.kind)} · ${esc(x.state)} · born ${esc(sinceWords(x.born_at))})`;
-    const mine = r.owner === PERSON;
-    sysline(`every self on this ground has one record that is never deleted — ${r.identities.length} ${r.identities.length === 1 ? "has" : "have"} a person's yes behind ${r.identities.length === 1 ? "its" : "their"} birth, ${r.awaiting.length} ${r.awaiting.length === 1 ? "is" : "are"} awaiting one` +
-      (r.awaiting.length ? ` · <b>awaiting</b>: ${r.awaiting.map(one).join(" — ")} · an awaiting self still works; nothing is refused yet · ` +
-        (mine ? "say “approve the births” to give them one yes, on your code or your passkey" : "only the owner of this world can approve them")
-                         : " · nothing is awaiting") +
-      (r.identities.length ? ` · <b>approved</b>: ${r.identities.map(one).join(" — ")}` : ""));
+    if (!r){ sysline("the list of who lives here did not load — try again"); return true; }
+    // W164 (JB's A1 walk · "larger crayons"): a list a person can scan — grouped by kind, the waiting ones first,
+    // and (W165) the ones no longer serving folded away under each kind, each with its date
+    const GROUPS = [["person", "People"], ["agent", "Agents"], ["firmware", "Built-in agents"], ["tool", "Tools"], ["service", "Services"], ["mind", "AI models"], ["kernel", "The kernel"]];
+    const NOTE = {born: "new — not on duty yet", rested: "resting", probation: "on probation"};
+    const block = rows => GROUPS.map(([k, title]) => {
+      const mine = rows.filter(x => x.kind === k); if (!mine.length) return "";
+      const here = mine.filter(x => x.state !== "retired"), gone = mine.filter(x => x.state === "retired");
+      const twice = n => here.filter(x => x.name === n).length > 1;
+      const name = x => `<b>${esc(x.name)}</b>` + (NOTE[x.state] ? ` (${NOTE[x.state]})` : "") + (twice(x.name) ? ` (since ${esc(sinceWords(x.born_at))})` : "");
+      return `<div style="margin:.35em 0 0 1em"><span class="meta">${title} · ${mine.length}</span><br>` +
+        (here.length ? here.map(name).join(" · ") : "<i>none serving now</i>") +
+        (gone.length ? `<details style="margin-top:.2em"><summary class="meta">${gone.length} no longer serving — kept on the record</summary>${gone.map(x => `${esc(x.name)} (from ${esc(sinceWords(x.born_at))})`).join(" · ")}</details>` : "") + `</div>`;
+    }).join("");
+    const w = r.awaiting.length, a = r.identities.length, owner = r.owner === PERSON;
+    el("msg theirs", `<div class="who">the kernel</div><span class="stepwords"><b>Who lives here</b> — ${w + a} in all. ` +
+      `${a} ${a === 1 ? "is" : "are"} approved by a person; ${w} ${w === 1 ? "is" : "are"} waiting for approval. Every one keeps a permanent record.</span>` +
+      (w ? `<div style="margin-top:.6em"><b>Waiting for approval · ${w}</b>${block(r.awaiting)}</div>` +
+           `<div class="meta" style="margin-top:.4em">Anything waiting still works for now — nothing is blocked yet. ` +
+           (owner ? "Say “approve the births” to approve the whole waiting list with one yes." : "Only the owner of this world can approve them.") + `</div>` : "") +
+      (a ? `<div style="margin-top:.6em"><b>Approved · ${a}</b>${block(r.identities)}</div>` : ""));
     return true;
   }
   const r = await fetch("/identities/approve", {method:"POST", headers:{"content-type":"application/json"},
     body: JSON.stringify({session: SESSION || undefined})}).then(async x => ({s: x.status, b: await x.json().catch(()=>null)})).catch(()=>null);
   if (r && r.b && r.b.held){
-    PENDING[r.b.held] = el("journey", `approving ${r.b.count} ${r.b.count === 1 ? "birth" : "births"} is grave — the kernel holds it for your code or your passkey; say “who lives here” to read the list first…`);
+    PENDING[r.b.held] = el("journey", `the kernel is holding this for your passkey or your six-digit code — ${r.b.count} waiting for approval…`);
     const v = await fetch("/ask/" + r.b.held).then(x=>x.json()).catch(()=>null);   // the hold may have landed before its notice
     if (v && v.status === "awaiting-confirm") renderOutcome(r.b.held, v, PENDING[r.b.held]);
     return true;
   }
-  sysline(r && r.b && r.b.error ? esc(r.b.error) : "the identities door did not answer");
+  sysline(r && r.b && r.b.error ? esc(r.b.error) : "the approval did not go through — try again");
   return true;
 }
 async function enrollWords(text){             // "enroll my authenticator" · the old words "… with code 123456" still work as an alias · "enroll quinn" (the owner's word, P7 sp8 row 3)

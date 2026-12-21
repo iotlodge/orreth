@@ -596,9 +596,7 @@ pub async fn withdraw_stale_proposals(
     let ids: Vec<String> = rows.iter().map(|r| r.get(0)).collect();
     let mut out = Vec::new();
     for aid in ids {
-        let reason = format!(
-            "withdrawn — the {name} service answered its check and is healthy again; nothing to retire"
-        );
+        let reason = crate::services::withdrawn_words(name);
         match crate::asks::settle_kernel_act(g, w, &aid, false, KERNEL, None, Some(&reason)).await {
             Ok(_) => out.push(aid),
             Err(RoadError::NotConfirmed { .. }) => {}

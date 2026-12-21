@@ -432,7 +432,7 @@ pub async fn hold_kernel_act(
     };
     // W74 (walk #19): the desk's hold already says it all ("… a no turns it away. Cancel is the
     // default.") — the L2 wrapper ("is consequential … you can restore it later") is not for a join
-    let question = if tool == crate::desk::ADMIT_TOOL {
+    let question = if crate::proof::whole_question(tool, person) {   // W166 · W168
         capital.clone()
     } else {
         crate::proof::question_for(level, &capital, needs_code)

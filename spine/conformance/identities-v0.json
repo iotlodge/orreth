@@ -371,6 +371,58 @@
    }
   },
   {
+   "name": "identity_state: body / firmware / superseded / seat active (W165: a newer self wears the name)",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": "firmware",
+    "src_state": "superseded",
+    "seat_state": "active"
+   },
+   "expect": {
+    "state": "retired"
+   }
+  },
+  {
+   "name": "identity_state: body / agent / superseded / seat active (W165: a newer self wears the name)",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": "agent",
+    "src_state": "superseded",
+    "seat_state": "active"
+   },
+   "expect": {
+    "state": "retired"
+   }
+  },
+  {
+   "name": "identity_state: body / agent / superseded / seat None (W165: a newer self wears the name)",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": "agent",
+    "src_state": "superseded",
+    "seat_state": null
+   },
+   "expect": {
+    "state": "retired"
+   }
+  },
+  {
+   "name": "identity_state: body / firmware / superseded / seat decommissioned (W165: a newer self wears the name)",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": "firmware",
+    "src_state": "superseded",
+    "seat_state": "decommissioned"
+   },
+   "expect": {
+    "state": "retired"
+   }
+  },
+  {
    "name": "identity_person_name: did:orreth:person:jb",
    "kind": "identity_person_name",
    "input": {
@@ -589,7 +641,7 @@
     ]
    },
    "expect": {
-    "words": "1 person, 1 agent, 2 firmware bodies, 2 tools, 1 service, 1 mind, 1 kernel"
+    "words": "1 person, 1 agent, 2 built-in agents, 2 tools, 1 service, 1 AI model, 1 kernel"
    }
   },
   {
@@ -654,7 +706,7 @@
     ]
    },
    "expect": {
-    "words": "approving the birth of 9 selves \u2014 1 person, 1 agent, 2 firmware bodies, 2 tools, 1 service, 1 mind, 1 kernel; the list is 8b7f7b8083a8\u2026"
+    "words": "Approve everyone and everything on the waiting list? That is 9 in all: 1 person, 1 agent, 2 built-in agents, 2 tools, 1 service, 1 AI model, 1 kernel. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 8b7f7b8083a8.)"
    }
   },
   {
@@ -784,7 +836,7 @@
     ]
    },
    "expect": {
-    "words": "1 person, 1 agent, 2 firmware bodies, 2 tools, 1 service, 1 mind, 1 kernel"
+    "words": "1 person, 1 agent, 2 built-in agents, 2 tools, 1 service, 1 AI model, 1 kernel"
    }
   },
   {
@@ -849,7 +901,7 @@
     ]
    },
    "expect": {
-    "words": "approving the birth of 9 selves \u2014 1 person, 1 agent, 2 firmware bodies, 2 tools, 1 service, 1 mind, 1 kernel; the list is 8b7f7b8083a8\u2026"
+    "words": "Approve everyone and everything on the waiting list? That is 9 in all: 1 person, 1 agent, 2 built-in agents, 2 tools, 1 service, 1 AI model, 1 kernel. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 8b7f7b8083a8.)"
    }
   },
   {
@@ -883,7 +935,7 @@
     ]
    },
    "expect": {
-    "words": "1 firmware body"
+    "words": "1 built-in agent"
    }
   },
   {
@@ -900,7 +952,7 @@
     ]
    },
    "expect": {
-    "words": "approving the birth of 1 self \u2014 1 firmware body; the list is 2dd8fb164182\u2026"
+    "words": "Approve everyone and everything on the waiting list? That is 1 in all: 1 built-in agent. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 2dd8fb164182.)"
    }
   },
   {
@@ -946,7 +998,7 @@
     ]
    },
    "expect": {
-    "words": "2 firmware bodies"
+    "words": "2 built-in agents"
    }
   },
   {
@@ -969,7 +1021,7 @@
     ]
    },
    "expect": {
-    "words": "approving the birth of 2 selves \u2014 2 firmware bodies; the list is 046eb7759632\u2026"
+    "words": "Approve everyone and everything on the waiting list? That is 2 in all: 2 built-in agents. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 046eb7759632.)"
    }
   },
   {
@@ -1027,7 +1079,7 @@
     ]
    },
    "expect": {
-    "words": "1 firmware body"
+    "words": "1 built-in agent"
    }
   },
   {
@@ -1046,7 +1098,7 @@
     ]
    },
    "expect": {
-    "words": "approving the birth of 1 self \u2014 1 firmware body; the list is 2dd8fb164182\u2026"
+    "words": "Approve everyone and everything on the waiting list? That is 1 in all: 1 built-in agent. Your yes is recorded for good as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 2dd8fb164182.)"
    }
   },
   {
@@ -1148,8 +1200,92 @@
     "approve_class": "grave",
     "seated_level": "L1",
     "kind_identity": "identity",
-    "nothing_awaits": "no self is awaiting a yes \u2014 every birth on this ground already has a person's approval",
-    "owner_only": "only the owner of this world may approve births"
+    "nothing_awaits": "nothing is waiting for approval \u2014 everyone and everything here already has a person's yes",
+    "owner_only": "only the owner of this world can approve the waiting list"
+   }
+  },
+  {
+   "name": "identity_approved_words: all nine",
+   "kind": "identity_approved_words",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     },
+     {
+      "did": "did:orreth:agent:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "kind": "firmware",
+      "name": "identity",
+      "born_at": "2026-12-01T10:00:01.250Z"
+     },
+     {
+      "did": "did:orreth:agent:11111111111111111111111111111111",
+      "kind": "agent",
+      "name": "echo",
+      "born_at": "2026-12-01T10:00:02.000Z"
+     },
+     {
+      "did": "did:orreth:service:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "kind": "tool",
+      "name": "web.search",
+      "born_at": "2026-12-01T10:00:03.000Z"
+     },
+     {
+      "did": "did:orreth:service:1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "kind": "tool",
+      "name": "clock",
+      "born_at": "2026-12-01T10:00:03.100Z"
+     },
+     {
+      "did": "did:orreth:service:2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f",
+      "kind": "mind",
+      "name": "haiku",
+      "born_at": "2026-12-01T10:00:04.000Z"
+     },
+     {
+      "did": "did:orreth:service:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f",
+      "kind": "service",
+      "name": "notes",
+      "born_at": "2026-12-01T10:00:05.000Z"
+     },
+     {
+      "did": "did:orreth:person:jb",
+      "kind": "person",
+      "name": "jb",
+      "born_at": "2026-12-01T10:05:00.000Z"
+     },
+     {
+      "did": "did:orreth:kernel:77777777777777777777777777777777",
+      "kind": "kernel",
+      "name": "kernel",
+      "born_at": "2026-12-01T09:59:00.000Z"
+     }
+    ],
+    "approval": "apv_0123456789abcdef@local"
+   },
+   "expect": {
+    "words": "all 9 on the list are approved \u2014 1 person, 1 agent, 2 built-in agents, 2 tools, 1 service, 1 AI model, 1 kernel. Your yes is now the approval on record for each of them (record apv_0123456789abcdef@local)"
+   }
+  },
+  {
+   "name": "identity_approved_words: one",
+   "kind": "identity_approved_words",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     }
+    ],
+    "approval": "apv_0123456789abcdef@local"
+   },
+   "expect": {
+    "words": "the 1 on the list is approved \u2014 1 built-in agent. Your yes is now the approval on record for it (record apv_0123456789abcdef@local)"
    }
   }
  ]

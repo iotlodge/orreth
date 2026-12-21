@@ -55,6 +55,50 @@ impl Step {
     }
 }
 
+/// `services.plain_health` (W168 · JB 2026-12-21, "larger crayons"): why a
+/// check failed, in words a newcomer reads. The machine's own words stay on
+/// the service's health record.
+pub fn plain_health(detail: Option<&str>) -> &'static str {
+    const TABLE: [(&[&str], &str); 7] = [
+        (
+            &["cannot connect", "connection refused", "apiconnectionerror", "connecterror", "connection error", "all connection attempts failed"],
+            "its server could not be reached — it may not be running",
+        ),
+        (&["timeout", "timed out"], "it took too long to answer"),
+        (&["401", "authentication", "unauthorized", "api key", "api_key"], "its key was not accepted"),
+        (&["429", "rate limit", "ratelimit"], "it is being asked too often right now"),
+        (&["404", "not found", "notfound"], "the model or its address was not found"),
+        (&["gone from the server"], "its server no longer offers it"),
+        (&["did not answer", "no answer"], "it did not answer"),
+    ];
+    let low = detail.unwrap_or("").to_lowercase();
+    if low.trim().is_empty() {
+        return "it gave no answer";
+    }
+    TABLE
+        .iter()
+        .find(|(needles, _)| needles.iter().any(|n| low.contains(n)))
+        .map(|(_, words)| *words)
+        .unwrap_or("it gave an error instead of an answer")
+}
+
+/// `services.retire_proposal_words` (W168): a keeper's proposal, whole.
+pub fn retire_proposal_words(who: &str, name: &str, kind: &str, n: i64, detail: Option<&str>) -> String {
+    format!(
+        "{who} proposes retiring the {name} {}. It failed {n} check{} in a row: {}. Retiring takes it out of use; \
+         that is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms. If \
+         {name} starts answering again, this proposal is taken back on its own.",
+        if kind == "mind" { "AI model" } else { kind },
+        if n != 1 { "s" } else { "" },
+        plain_health(detail)
+    )
+}
+
+/// `services.withdrawn_words` (W169): why the kernel took a proposal back.
+pub fn withdrawn_words(name: &str) -> String {
+    format!("withdrawn — {name} is answering again, so there is nothing to retire")
+}
+
 /// `services.ladder_step`, word for word.
 pub fn ladder_step(state: Option<&str>, verb: &str) -> Step {
     if !VERBS.contains(&verb) {

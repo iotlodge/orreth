@@ -571,10 +571,9 @@ def propose_retire(conn, name: str, *, keeper: str, n: int, session: str | None 
     from .proof import hold_kernel_act
     row = services.get(conn, name)
     services._refuse_step(name, row["state"] if row else None, "retire")
-    why = (row.get("last_health") or {}).get("detail") or "no answer"
+    why = (row.get("last_health") or {}).get("detail")
     return hold_kernel_act(
-        conn, text=f"{who} proposes retiring the {name} {row['kind']} — unhealthy across "
-                   f"{n} check{'s' if n != 1 else ''} in a row ({why})",
+        conn, text=services.retire_proposal_words(who, name, row["kind"], n, why),       # W168: whole, in a person's words
         person=keeper, tool=services.RETIRE_TOOL, args={"name": name},
         level=services.RETIRE_LEVEL, session=session, cls=services.RETIRE_CLASS)
 

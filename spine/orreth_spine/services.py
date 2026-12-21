@@ -93,6 +93,49 @@ class ServiceRefused(ValueError):
 
 # ---- the ladder (the pure law; the fixture's) ------------------------------------------
 
+PLAIN_HEALTH = (                                   # W168 (JB 2026-12-21, "larger crayons"): a failed check said in a person's words
+    (("cannot connect", "connection refused", "apiconnectionerror", "connecterror", "connection error", "all connection attempts failed"),
+     "its server could not be reached — it may not be running"),
+    (("timeout", "timed out"), "it took too long to answer"),
+    (("401", "authentication", "unauthorized", "api key", "api_key"), "its key was not accepted"),
+    (("429", "rate limit", "ratelimit"), "it is being asked too often right now"),
+    (("404", "not found", "notfound"), "the model or its address was not found"),
+    (("gone from the server",), "its server no longer offers it"),
+    (("did not answer", "no answer"), "it did not answer"),
+)
+PLAIN_HEALTH_OTHER = "it gave an error instead of an answer"
+
+
+def plain_health(detail) -> str:
+    """Why a check failed, in words a newcomer reads. The machine's own words
+    stay on the service's health record; a person is never handed them."""
+    low = str(detail or "").lower()
+    if not low.strip():
+        return "it gave no answer"
+    for needles, words in PLAIN_HEALTH:
+        if any(n in low for n in needles):
+            return words
+    return PLAIN_HEALTH_OTHER
+
+
+KIND_WORDS = {"mind": "AI model"}                  # a mind is an AI model to a newcomer; a tool and a service keep their words
+
+
+def retire_proposal_words(who: str, name: str, kind: str, n: int, detail) -> str:
+    """W168: a keeper's proposal to retire, whole and in a person's words —
+    what it proposes, why, what retiring means, and what happens if nobody
+    answers. The kernel asks it as it stands."""
+    return (f"{who} proposes retiring the {name} {KIND_WORDS.get(kind, kind)}. It failed {n} "
+            f"check{'s' if n != 1 else ''} in a row: {plain_health(detail)}. Retiring takes it out of use; "
+            "that is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms. "
+            f"If {name} starts answering again, this proposal is taken back on its own.")
+
+
+def withdrawn_words(name: str) -> str:
+    """W169: why the kernel took back a keeper's proposal on its own."""
+    return f"withdrawn — {name} is answering again, so there is nothing to retire"
+
+
 def ladder_step(state: str | None, verb: str) -> dict:
     """The one legality: from `state` (None = not registered) may `verb`
     step, and to where? {ok, to, reason} — the reason names the step and
@@ -531,7 +574,7 @@ def withdraw_stale_proposals(conn, name: str) -> list[str]:
     for (aid,) in cur.fetchall():
         try:
             settle_kernel_act(conn, aid, approve=False, by=KERNEL,
-                              reason=f"withdrawn — the {name} service answered its check and is healthy again; nothing to retire")
+                              reason=withdrawn_words(name))
             out.append(aid)
         except NotConfirmed:
             pass

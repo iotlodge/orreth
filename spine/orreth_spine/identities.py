@@ -52,8 +52,8 @@ APPROVE_CLASS = "grave"
 SEATED_LEVEL = "L1"                # a seated request: no proof beyond the seat
 KIND_IDENTITY = "identity"
 PERSON_PREFIX = "did:orreth:person:"
-NOTHING_AWAITS = "no self is awaiting a yes — every birth on this ground already has a person's approval"
-OWNER_ONLY = "only the owner of this world may approve births"
+NOTHING_AWAITS = "nothing is waiting for approval — everyone and everything here already has a person's yes"
+OWNER_ONLY = "only the owner of this world can approve the waiting list"
 
 
 class IdentityRefused(ValueError):
@@ -76,10 +76,13 @@ def kind_of(source: str, src_kind: str | None) -> str:
 def state_of(source: str, src_kind: str | None, src_state: str | None, seat_state: str | None) -> str:
     """Where a self stands in its life, read from the ground. A body with a
     seat follows the seat; a crew body (firmware, resident) is on duty from its
-    first join; an engineered agent with no seat yet has only been tried. A
+    first join; an engineered agent with no seat yet has only been tried; a
+    body whose name a newer self now wears is retired (W165). A
     tool or a mind is active until retired. A person is active once their
     six-digit code is confirmed."""
     if source == "body":
+        if src_state == "superseded":          # W165: a newer self now serves under this name — this one will not serve again
+            return "retired"
         if seat_state == "decommissioned":
             return "retired"
         if seat_state in ("rested", "active"):
@@ -110,14 +113,15 @@ def list_hash(rows: list[dict]) -> str:
         for r in sorted(rows, key=lambda r: r["did"])]})
 
 
-_PLURAL = {"person": "people", "agent": "agents", "firmware": "firmware bodies", "tool": "tools",
-           "service": "services", "mind": "minds", "kernel": "kernels"}
-_SINGLE = {"person": "person", "agent": "agent", "firmware": "firmware body", "tool": "tool",
-           "service": "service", "mind": "mind", "kernel": "kernel"}
+# W164 · JB's word 2026-12-21 ("larger crayons"): everyday words — firmware is a built-in agent, a mind is an AI model
+_PLURAL = {"person": "people", "agent": "agents", "firmware": "built-in agents", "tool": "tools",
+           "service": "services", "mind": "AI models", "kernel": "kernels"}
+_SINGLE = {"person": "person", "agent": "agent", "firmware": "built-in agent", "tool": "tool",
+           "service": "service", "mind": "AI model", "kernel": "kernel"}
 
 
 def count_words(rows: list[dict]) -> str:
-    """`13 firmware bodies, 2 agents, 1 kernel` — in the contract's order of kinds."""
+    """`3 people, 2 agents, 13 built-in agents, 1 kernel` — in the contract's order of kinds."""
     out = []
     for k in KINDS:
         n = sum(1 for r in rows if r["kind"] == k)
@@ -127,10 +131,21 @@ def count_words(rows: list[dict]) -> str:
 
 
 def approve_words(rows: list[dict]) -> str:
-    """The held act named in words: what the owner is asked to say yes to."""
+    """The whole question the owner is asked (W166: the kernel's stock sentence
+    for a grave act said "you can rest it later", which is not true of an
+    approval — this question is shown as it is, unwrapped)."""
     n = len(rows)
-    return (f"approving the birth of {n} {'self' if n == 1 else 'selves'} — {count_words(rows)}; "
-            f"the list is {list_hash(rows)[7:19]}…")
+    return (f"Approve everyone and everything on the waiting list? That is {n} in all: {count_words(rows)}. "
+            "Your yes is recorded for good as the approval behind each of them. "
+            "Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. "
+            f"Three wrong tries put this to rest. (List {list_hash(rows)[7:19]}.)")
+
+
+def approved_words(rows: list[dict], approval: str) -> str:
+    """What the kernel says once the owner's yes has landed."""
+    n = len(rows)
+    return (f"{'the 1' if n == 1 else f'all {n}'} on the list {'is' if n == 1 else 'are'} approved — {count_words(rows)}. "
+            f"Your yes is now the approval on record for {'it' if n == 1 else 'each of them'} (record {approval})")
 
 
 def may_take_owner(kind: str) -> bool:
@@ -181,12 +196,16 @@ def _candidates(cur, u: str) -> list[tuple]:
     (source, did, name, src_kind, born_at, src_state, seat_state, owner hint)."""
     out = []
     cur.execute(
-        "SELECT 'body', j.did, j.name, j.kind, " + _TS.format("j.joined_at") + ", NULL, s.state, x.person"
+        "SELECT 'body', j.did, j.name, j.kind, " + _TS.format("j.joined_at") + ","
+        " CASE WHEN n.did <> j.did THEN 'superseded' END, s.state, x.person"     # W165: a newer self wears this name now
         " FROM (SELECT DISTINCT ON (did) did, name, kind, joined_at FROM spine_joins"
         "       WHERE (scope = %s OR scope LIKE %s || '/%%') AND did LIKE 'did:orreth:%%' ORDER BY did, join_id) j"
+        " JOIN (SELECT DISTINCT ON (name) name, did FROM spine_joins"
+        "       WHERE (scope = %s OR scope LIKE %s || '/%%') AND did LIKE 'did:orreth:%%' ORDER BY name, join_id DESC) n"
+        "   ON n.name = j.name"
         " LEFT JOIN spine_body_seats s ON s.name = j.name AND s.scope = %s"
         " LEFT JOIN LATERAL (SELECT person FROM spine_experiments WHERE agent = j.name AND scope = %s"
-        "                    ORDER BY opened_at LIMIT 1) x ON true", (u, u, u, u))
+        "                    ORDER BY opened_at LIMIT 1) x ON true", (u, u, u, u, u, u))
     out += cur.fetchall()
     cur.execute(
         "SELECT DISTINCT ON (did) 'service', did, name, kind, " + _TS.format("registered_at") + ", state, NULL,"
@@ -327,7 +346,7 @@ def listing(conn) -> dict:
     awaiting = [r for r in rows if not r["born_approval"]]
     return {"identities": born, "awaiting": awaiting,
             "list_hash": list_hash(awaiting) if awaiting else None,
-            "words": (f"{len(born)} approved, {len(awaiting)} awaiting a person's yes"
+            "words": (f"{len(born)} approved, {len(awaiting)} waiting for a person's yes"
                       + (f" — {count_words(awaiting)}" if awaiting else ""))}
 
 
@@ -416,8 +435,6 @@ def approve_in(conn, args: dict, *, by: str, ask: str) -> str:
                     (approval, owner, row["did"], u))
         e = _event(APPROVED, row, {"approval": approval, "by": by}, [by, "the kernel"])
         outbox.add_row(cur, ev.encode(e), e["message_id"])
-    n = len(done)
-    if not n:
-        return "every self on that list already had its yes — nothing changed"
-    return (f"the birth of {n} {'self' if n == 1 else 'selves'} is approved — {count_words(done)}; "
-            f"each now points to your yes ({approval})")
+    if not done:
+        return "everyone and everything on that list was already approved — nothing changed"
+    return approved_words(done, approval)

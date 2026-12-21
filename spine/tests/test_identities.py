@@ -86,7 +86,7 @@ def test_the_owner_approves_the_awaiting_list_with_one_yes_at_the_code_level(pg,
     late = _body(pg, "latecomer")                                                     # born after the list was shown
     out = dispatch.confirm_ask(pg, ask_id, approve=True, person=me, code=proof.totp(secret))
     status, reply = pg.execute("SELECT status, reply FROM spine_asks WHERE ask_id = %s", (ask_id,)).fetchone()
-    assert status == "replied" and "the birth of 5 selves is approved" in reply and reply.startswith("Done, on your code")
+    assert status == "replied" and "all 5 on the list are approved" in reply and reply.startswith("Done, on your code")
     (stored,) = approvals.of_ref(pg, ask_id)
     assert out["approval"] == stored["approval_id"]
     assert (stored["by_person"], stored["level"], stored["proof"]["kind"]) == (me, "L3-code", "code")
@@ -110,7 +110,7 @@ def test_a_cancel_approves_nothing_and_an_empty_list_is_said_plainly(pg, world):
     assert len(identities.listing(pg)["awaiting"]) == 2 and approvals.of_ref(pg, held["held"]) == []
     again = identities.hold_approve(pg, person=me)
     dispatch.confirm_ask(pg, again["held"], approve=True, person=me, code=proof.totp(world["secret"]))
-    with pytest.raises(identities.IdentityRefused, match="no self is awaiting"):
+    with pytest.raises(identities.IdentityRefused, match="nothing is waiting for approval"):
         identities.hold_approve(pg, person=me)
 
 
@@ -191,3 +191,17 @@ def test_a_self_follows_its_seat_and_its_shelf_entry_and_is_never_deleted(pg, wo
     assert gone["state"] == "retired" and gone["born_at"]                             # retired, and still on the record
     moves = [(e["payload"]["from"], e["payload"]["to"]) for e in _events_for(pg, scout) if e["type"] == identities.MOVED]
     assert moves == [("born", "active"), ("active", "rested"), ("rested", "retired")]
+
+
+def test_a_self_whose_name_a_newer_self_now_wears_is_retired(pg, world):
+    """W165 (JB's A1 walk): a crew seat re-homed under a new key leaves the old
+    self on the record — it was shown as "active" beside the self that serves."""
+    old = _body(pg, "planner")
+    identities.sweep(pg)
+    assert identities.get(pg, old)["state"] == "active"
+    new = _body(pg, "planner")                                                        # the same seat, a new key: a new self
+    assert identities.sweep(pg) == {"born": 1, "moved": 1, "approved": 0}
+    assert (identities.get(pg, old)["state"], identities.get(pg, new)["state"]) == ("retired", "active")
+    moved = [e for e in _events_for(pg, old) if e["type"] == identities.MOVED]
+    assert len(moved) == 1 and (moved[0]["payload"]["from"], moved[0]["payload"]["to"]) == ("active", "retired")
+    assert identities.sweep(pg) == {"born": 0, "moved": 0, "approved": 0}             # the old self's row is kept, never deleted

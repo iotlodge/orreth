@@ -407,7 +407,7 @@ def test_w5_the_stop_of_any_intention_asks_for_the_code_first(pg, monkeypatch):
     v = glass.ask_view(pg, ask_id)
     assert v["hold"].pop("args") == {"intention_id": h["intention_id"]}                # W73: the act's args ride the view
     assert v["hold"] == {"tool": "intent.stop", "class": "grave", "level": "L3-code"}   # the level IS the code
-    assert "This needs your code" in v["reply"]
+    assert "This needs proof that it is you" in v["reply"]
     with pytest.raises(proof.NotConfirmed):                                           # a wrong code: one face
         dispatch.confirm_ask(pg, ask_id, approve=True, person=me, code="000000")
     assert intent.get(pg, h["intention_id"])["active"] is True
@@ -432,7 +432,7 @@ def test_w5_the_stop_of_any_intention_asks_for_the_code_first(pg, monkeypatch):
                                 args={"intention_id": k["intention_id"]}, level="L3-master", needs_code=True)
     v = glass.ask_view(pg, kid)
     assert v["hold"]["needs_code"] is True and v["hold"]["code_ok"] is False
-    assert "This needs your code, then a second named person" in v["reply"]
+    assert "This needs proof that it is you, then a second named person" in v["reply"]
     hold_ev = [e for e in _events_for(pg, kid) if e["type"] == resident.CONFIRM_NEEDED]
     assert hold_ev[0]["payload"]["needs_code"] is True and hold_ev[0]["payload"]["level"] == "L3-master"
     with pytest.raises(proof.NotConfirmed):                                           # the master before the code

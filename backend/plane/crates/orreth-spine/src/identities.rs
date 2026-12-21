@@ -26,8 +26,8 @@ pub const SEATED_LEVEL: &str = "L1";
 pub const KIND_IDENTITY: &str = "identity";
 pub const PERSON_PREFIX: &str = "did:orreth:person:";
 pub const NOTHING_AWAITS: &str =
-    "no self is awaiting a yes — every birth on this ground already has a person's approval";
-pub const OWNER_ONLY: &str = "only the owner of this world may approve births";
+    "nothing is waiting for approval — everyone and everything here already has a person's yes";
+pub const OWNER_ONLY: &str = "only the owner of this world can approve the waiting list";
 
 /// What a self IS, from where the ground first met it. A DID never changes: a
 /// firmware body wears `did:orreth:agent:…` and a mind `did:orreth:service:…`;
@@ -51,6 +51,8 @@ pub fn kind_of(source: &str, src_kind: Option<&str>) -> String {
 /// six-digit code is confirmed.
 pub fn state_of(source: &str, src_kind: Option<&str>, src_state: Option<&str>, seat_state: Option<&str>) -> &'static str {
     match source {
+        // W165: a newer self now serves under this name — this one will not serve again
+        "body" if src_state == Some("superseded") => "retired",
         "body" => match seat_state {
             Some("decommissioned") => "retired",
             Some("rested") => "rested",
@@ -112,14 +114,14 @@ fn noun(kind: &str, n: usize) -> &'static str {
         ("person", false) => "people",
         ("agent", true) => "agent",
         ("agent", false) => "agents",
-        ("firmware", true) => "firmware body",
-        ("firmware", false) => "firmware bodies",
+        ("firmware", true) => "built-in agent", // W164 · "larger crayons": everyday words
+        ("firmware", false) => "built-in agents",
         ("tool", true) => "tool",
         ("tool", false) => "tools",
         ("service", true) => "service",
         ("service", false) => "services",
-        ("mind", true) => "mind",
-        ("mind", false) => "minds",
+        ("mind", true) => "AI model",
+        ("mind", false) => "AI models",
         ("kernel", true) => "kernel",
         _ => "kernels",
     }
@@ -137,14 +139,28 @@ pub fn count_words(rows: &[Value]) -> String {
         .join(", ")
 }
 
-/// The held act named in words: what the owner is asked to say yes to.
+/// The whole question the owner is asked (W166: the stock sentence for a
+/// grave act said "you can rest it later", which is not true of an approval).
 pub fn approve_words(rows: &[Value]) -> String {
-    let n = rows.len();
     format!(
-        "approving the birth of {n} {} — {}; the list is {}…",
-        if n == 1 { "self" } else { "selves" },
+        "Approve everyone and everything on the waiting list? That is {} in all: {}. Your yes is recorded for good \
+         as the approval behind each of them. Confirm with your passkey or your six-digit code. Cancel is the \
+         default, and doing nothing cancels. Three wrong tries put this to rest. (List {}.)",
+        rows.len(),
         count_words(rows),
         &list_hash(rows)[7..19]
+    )
+}
+
+/// What the kernel says once the owner's yes has landed.
+pub fn approved_words(rows: &[Value], approval: &str) -> String {
+    let n = rows.len();
+    format!(
+        "{} on the list {} approved — {}. Your yes is now the approval on record for {} (record {approval})",
+        if n == 1 { "the 1".to_string() } else { format!("all {n}") },
+        if n == 1 { "is" } else { "are" },
+        count_words(rows),
+        if n == 1 { "it" } else { "each of them" }
     )
 }
 

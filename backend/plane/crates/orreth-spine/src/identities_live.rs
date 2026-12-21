@@ -98,9 +98,12 @@ async fn candidates(tx: &Transaction<'_>, u: &str) -> Result<Vec<Candidate>, Roa
     let bodies = tx
         .query(
             &format!(
-                "SELECT j.did, j.name, j.kind, to_char(j.joined_at AT TIME ZONE 'UTC', {TS}), NULL::text, s.state, \
+                "SELECT j.did, j.name, j.kind, to_char(j.joined_at AT TIME ZONE 'UTC', {TS}), CASE WHEN n.did <> j.did \
+                 THEN 'superseded' END, s.state, \
                  x.person FROM (SELECT DISTINCT ON (did) did, name, kind, joined_at FROM spine_joins WHERE (scope = $1 \
-                 OR scope LIKE $1 || '/%') AND did LIKE 'did:orreth:%' ORDER BY did, join_id) j LEFT JOIN \
+                 OR scope LIKE $1 || '/%') AND did LIKE 'did:orreth:%' ORDER BY did, join_id) j JOIN (SELECT DISTINCT \
+                 ON (name) name, did FROM spine_joins WHERE (scope = $1 OR scope LIKE $1 || '/%') AND did LIKE \
+                 'did:orreth:%' ORDER BY name, join_id DESC) n ON n.name = j.name LEFT JOIN \
                  spine_body_seats s ON s.name = j.name AND s.scope = $1 LEFT JOIN LATERAL (SELECT person FROM \
                  spine_experiments WHERE agent = j.name AND scope = $1 ORDER BY opened_at LIMIT 1) x ON true"
             ),
@@ -339,7 +342,7 @@ pub async fn listing(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         .map(row)
         .collect();
     let (awaiting, born): (Vec<Value>, Vec<Value>) = rows.into_iter().partition(|r| r["born_approval"].is_null());
-    let mut words = format!("{} approved, {} awaiting a person's yes", born.len(), awaiting.len());
+    let mut words = format!("{} approved, {} waiting for a person's yes", born.len(), awaiting.len());
     if !awaiting.is_empty() {
         words.push_str(&format!(" — {}", count_words(&awaiting)));
     }
@@ -484,13 +487,8 @@ pub async fn approve_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str,
         let e = event(w, APPROVED, made, json!({"approval": approval, "by": by}), vec![by.to_string(), KERNEL.into()])?;
         emit(tx, &e).await?;
     }
-    let n = done.len();
-    if n == 0 {
-        return Ok("every self on that list already had its yes — nothing changed".into());
+    if done.is_empty() {
+        return Ok("everyone and everything on that list was already approved — nothing changed".into());
     }
-    Ok(format!(
-        "the birth of {n} {} is approved — {}; each now points to your yes ({approval})",
-        if n == 1 { "self" } else { "selves" },
-        count_words(&done)
-    ))
+    Ok(crate::identities::approved_words(&done, &approval))
 }

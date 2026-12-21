@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "title": "THE GUIDE · what you can say here, and what happens",
   "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
   "sections": [
@@ -363,16 +363,16 @@
     {
       "id": "identities",
       "when": "chat",
-      "title": "Who lives here — every self, its birth, and the person's yes behind it",
-      "lead": "Every self on this ground — a person, an agent, a firmware body, a tool, a mind, the kernel itself — has one record that is never deleted: what it is, when it was born, where it stands in its life, and the approval behind its birth. A self with no person's yes behind it is shown as awaiting. Nothing is refused yet for an awaiting self; that comes with a later step.",
+      "title": "Who lives here — everyone and everything on this world, and the person's yes behind each",
+      "lead": "Every person, agent, built-in agent, tool, service and AI model here — and the kernel itself — has one permanent record: what it is, when it started, whether it is still serving, and which person approved it. Anything no person has approved yet is shown as waiting for approval. Nothing waiting is blocked yet; that comes with a later step.",
       "entries": [
         {
           "say": "who lives here",
-          "does": "Every self on this ground: those with a person's yes behind their birth, and those still awaiting one. Each shows its kind, its state (born, active, rested, retired) and when it was born. “who is awaiting” is heard too."
+          "does": "A list grouped by kind — people, agents, built-in agents, tools, services, AI models — with the ones waiting for approval first. Ones that no longer serve are folded away under each kind and kept on the record. “who is waiting” is heard too."
         },
         {
           "say": "approve the births",
-          "does": "The owner's word only. The kernel holds the whole awaiting list for your code or your passkey; on your yes, one approval is stored over that exact list and every self on it points to it. A self born after the list was shown waits for its own yes. Cancel is the default."
+          "does": "The owner's word only. The kernel asks for your passkey or your six-digit code; on your yes, the whole waiting list is approved at once and your yes is recorded for good behind each one. Anything that arrives after the list was shown waits for its own yes. Cancel is the default. “approve the waiting list” is heard too."
         },
         {
           "say": "(nothing to say) register a tool · connect an MCP server · enroll a person",

@@ -373,7 +373,7 @@ def question_for(level: str, what: str, needs_code: bool = False) -> str:
     """The words the chat says when an act is held — plain, for a newcomer
     (charter P18). L2 keeps its own words in the resident."""
     if level == "L3-master" and needs_code:
-        return (f"This needs your code, then a second named person. {what} is grave: "
+        return (f"This needs proof that it is you, then a second named person. {what} is grave: "       # W167
                 "type the six digits from your authenticator and confirm; then a "
                 "declared master — never you — confirms it with a click. Cancel is the "
                 "default, and doing nothing cancels. Three wrong codes put this act to rest.")
@@ -386,9 +386,23 @@ def question_for(level: str, what: str, needs_code: bool = False) -> str:
                 "it later. Cancel is the default; a deliberate click confirms.")
     # W23 (rule 11): the question never claims the act is beyond undoing — a
     # grave act is recorded, and the human can rest what it started later
-    return (f"This needs your code. {what} is grave — it is recorded, and you can rest "
-            "it later. Type the six digits from your authenticator, then confirm — cancel "
+    # W167 (JB's A1 walk): the words said "your code" while a passkey stood beside it
+    return (f"This needs proof that it is you. {what} is grave — it is recorded, and you can rest "
+            "it later. Type the six digits from your authenticator, then confirm (or use your passkey, "
+            "if you have added one) — cancel "
             "is the default, and doing nothing cancels. Three wrong codes put this act to rest.")
+
+
+WHOLE_QUESTIONS = ("join.admit", "identity.approve")
+KEEPER_PREFIX = "did:orreth:agent:"
+
+
+def whole_question(tool: str, person: str) -> bool:
+    """Some holds bring their whole question with them, so the kernel's stock
+    sentence is not wrapped around it: the join desk's (W74), an approval of
+    births (W166 — "you can rest it later" is not true of one), and a
+    keeper's own proposal to retire (W168 — it reads as sentences)."""
+    return tool in WHOLE_QUESTIONS or (tool == "service.retire" and str(person).startswith(KEEPER_PREFIX))
 
 
 HOLD_TTL_MIN = 15                      # the interlock's window: "doing nothing cancels"
@@ -441,7 +455,7 @@ def hold_kernel_act(conn, *, text: str, person: str, tool: str, args: dict,
         held["needs_code"], held["code_ok"] = True, False
     capital = text[:1].upper() + text[1:]
     # W74 (walk #19): the desk's hold already says it all — no L2 wrapper mashed onto a join
-    question = capital if tool == "join.admit" else question_for(level, capital, needs_code=needs_code)
+    question = capital if whole_question(tool, person) else question_for(level, capital, needs_code=needs_code)   # W166 · W168
     n = ev.make_envelope(
         kind="event", type=CONFIRM_NEEDED, universe_id=ev.universe(), scope_path=ev.universe(),
         payload={"ref": ask_id, "hash": ev.content_hash(text), "tool": tool,
@@ -566,7 +580,7 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
             why = reason or "the human cancelled"
             note(f"{why} — the {held['tool']} act never ran (cancel is always the default)")
             reply = (EXPIRED_REPLY if reason and reason.startswith("no word came")
-                     else f"{reason[0].upper() + reason[1:]}. Nothing was done; the proposal is at rest, recorded."
+                     else f"{reason[0].upper() + reason[1:]}. Nobody cancelled it and nothing was done; the proposal is kept in the record."
                      if reason and reason.startswith("withdrawn")          # W49: a proposal whose reason passed
                      else "Rested — three wrong proofs were given, so nothing was done. The act "
                           "is at rest, recorded; ask again when you are ready." if reason

@@ -930,6 +930,16 @@ def test_fixture(contract, case):
         assert identities.count_words(inp["rows"]) == exp["words"]
     elif kind == "identity_approve_words":
         assert identities.approve_words(inp["rows"]) == exp["words"]
+    elif kind == "identity_approved_words":      # what the kernel says once the owner's yes has landed
+        assert identities.approved_words(inp["rows"], inp["approval"]) == exp["words"]
+    elif kind == "health_plain":                 # W168: why a check failed, in a person's words
+        assert services.plain_health(inp["detail"]) == exp["words"]
+    elif kind == "retire_proposal_words":        # W168: a keeper's proposal, whole
+        assert services.retire_proposal_words(inp["who"], inp["name"], inp["kind"], inp["n"], inp["detail"]) == exp["words"]
+    elif kind == "withdrawn_words":              # W169
+        assert services.withdrawn_words(inp["name"]) == exp["words"]
+    elif kind == "whole_question":               # W166 · W168: a hold that brings its whole question
+        assert proof.whole_question(inp["tool"], inp["person"]) == exp["whole"]
     elif kind == "identity_may_take_owner":
         assert identities.may_take_owner(inp["kind"]) == exp["ok"]
     elif kind == "identity_names":
