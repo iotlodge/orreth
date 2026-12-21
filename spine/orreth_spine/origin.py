@@ -157,7 +157,12 @@ def _reason(conn, did: str) -> str | None:
                 _SWEPT.add(key)
                 identities.sweep(conn)
                 row = identities.get(conn, did)
-    return reason_of(row is not None, (row or {}).get("born_approval"), (row or {}).get("state"))
+    reason = reason_of(row is not None, (row or {}).get("born_approval"), (row or {}).get("state"))
+    if reason is None:                               # 0.3.0 A2b: an approved self made of a built-in item the owner has not approved yet
+        from . import firstlight
+        if firstlight.blocked(conn, did):
+            return firstlight.BUILTIN_AWAITING
+    return reason
 
 
 def _record(conn, did: str, role: str, act: str, reason: str, m: str, name: str) -> None:

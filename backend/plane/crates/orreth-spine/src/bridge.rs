@@ -775,11 +775,18 @@ pub async fn light(cfg: Config) -> Result<Lit, RoadError> {
     // the intent rail's beat — Resiliency declared at boot, then a turn every 3 s, each on a borrowed line
     {
         let (w, stop, beats) = (w.clone(), stop.clone(), beats.clone());
+        let spine_home = cfg.spine.clone();
         tasks.push(tokio::spawn(async move {
             let mut declared = false;
             while !stop.load(Ordering::Relaxed) {
                 match beats.borrow().await {
                     Ok(mut g) => {
+                        if !declared {
+                            // 0.3.0 A2b: this build's built-in list written before anything is rooted to it
+                            if let Err(e) = crate::firstlight_live::sweep(&mut g, &w, &spine_home, true).await {
+                                eprintln!("the built-in list could not be written at boot: {e}");
+                            }
+                        }
                         let r = crate::intent::resiliency();
                         for attempt in 0..20 {
                             if declared {
@@ -1060,6 +1067,10 @@ fn router(app: Arc<App>) -> Router {
         .route("/approvals", get(approvals_door))
         .route("/identities", get(identities_door)) // 0.3.0 A1: every self — its birth, the yes behind it, who still awaits one
         .route("/identities/approve", post(identities_approve_post)) // THE ONE YES — the owner's, held for the code
+        .route("/identities/attr", post(identities_attr_post)) // 0.3.0 A2b: the owner marks a self's criticality or classification
+        .route("/builtins", get(builtins_door)) // 0.3.0 A2b: what this kernel ships built in — what has the owner's yes, what waits
+        .route("/builtins/approve", post(builtins_approve_post)) // FIRST LIGHT — the owner's yes over the waiting items, held for the code
+        .route("/legacy/approve", post(legacy_approve_post)) // THE OLD RECORDS — one approval the pre-0.3 intentions hang from
         .route("/enroll", post(enroll_post))
         .route("/enroll/confirm", post(enroll_confirm_post))
         .route("/seat", get(seat_get).post(seat_post)) // P7 sp8 row 3: the seat — the person's code in, the token out
@@ -1772,7 +1783,8 @@ async fn session_door(State(app): State<Arc<App>>, Path(id): Path<String>) -> Re
 async fn proof_door(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>) -> Response {
     let person = seated.person.clone();
     let out = async {
-        let g = ground(&app).await?;
+        let mut g = ground(&app).await?;
+        let waiting = crate::firstlight_live::awaiting_count(&mut g, &app.cfg.world, &app.cfg.spine).await?; // 0.3.0 A2b: built-in items still waiting for the owner's yes
         let enrolled = proof_live::enrolled(&g, scope(&app), &person).await?;
         let masters = proof_live::masters(&g, scope(&app)).await?;
         let owner = seat_live::owner(&g, scope(&app)).await?;
@@ -1780,6 +1792,7 @@ async fn proof_door(State(app): State<Arc<App>>, Extension(seated): Extension<Se
         Ok::<_, RoadError>(json!({"person": person, "enrolled": enrolled, "masters": masters, "owner": owner,
                                   "devices": devices, "rp_id": crate::approvals_live::rp(),
                                   "origin_law": crate::origin_live::mode(), // 0.3.0 A2: THE ORIGIN LAW — enforce, or only watching
+                                  "builtins_awaiting": waiting,
                                   "seat": {"seat_id": seated.seat_id, "role": seated.role, "expiry": seated.expiry}}))
     }
     .await;
@@ -2319,6 +2332,63 @@ async fn identities_approve_post(
     let out = async {
         let mut g = ground(&app).await?;
         crate::identities_live::hold_approve(&mut g, &app.cfg.world, &seated.person, s_opt(&p, "session").as_deref()).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(202, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /identities/attr` — 0.3.0 A2b: the owner marks a self's criticality or classification (closed lists).
+async fn identities_attr_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::identities_live::set_attr(&mut g, &app.cfg.world, &s_or(&p, "who", ""), &s_or(&p, "key", ""), &s_or(&p, "value", ""), &seated.person).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(201, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `GET /builtins` — 0.3.0 A2b: what this kernel ships built in, what has the owner's yes, and what waits.
+async fn builtins_door(State(app): State<Arc<App>>) -> Response {
+    let out = async {
+        let mut g = ground(&app).await?;
+        let mut seen = crate::firstlight_live::listing(&mut g, &app.cfg.world, &app.cfg.spine).await?;
+        seen["owner"] = json!(seat_live::owner(&g, scope(&app)).await?);
+        Ok::<_, RoadError>(seen)
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /builtins/approve` — 0.3.0 A2b, FIRST LIGHT: the owner approves the waiting built-in items, held for the code.
+async fn builtins_approve_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::firstlight_live::hold_approve(&mut g, &app.cfg.world, &app.cfg.spine, &seated.person, s_opt(&p, "session").as_deref()).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(202, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /legacy/approve` — 0.3.0 A2b, THE OLD RECORDS: one approval the pre-0.3 intentions hang from, held for the code.
+async fn legacy_approve_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::firstlight_live::hold_legacy(&mut g, &app.cfg.world, &seated.person, s_opt(&p, "session").as_deref()).await
     }
     .await;
     match out {

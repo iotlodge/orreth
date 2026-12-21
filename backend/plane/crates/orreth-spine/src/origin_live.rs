@@ -42,14 +42,19 @@ async fn reason(g: &mut Ground, w: &World, did: &str) -> Result<Option<&'static 
             row = identities_live::get(g, &w.scope, did).await?;
         }
     }
-    Ok(match &row {
+    let why = match &row {
         None => reason_of(false, None, None),
         Some(r) => reason_of(true, r["born_approval"].as_str(), r["state"].as_str()),
-    })
+    };
+    // 0.3.0 A2b: an approved self made of a built-in item the owner has not approved yet
+    if why.is_none() && !crate::firstlight_live::blocked(g, &w.scope, did).await?.is_empty() {
+        return Ok(Some(crate::firstlight::BUILTIN_AWAITING));
+    }
+    Ok(why)
 }
 
 /// One row per self, role, act, reason and setting, counted; the first wears one event.
-async fn record(g: &mut Ground, w: &World, did: &str, role: &str, act: &str, why: &str, m: &str, name: &str) -> Result<(), RoadError> {
+pub(crate) async fn record(g: &mut Ground, w: &World, did: &str, role: &str, act: &str, why: &str, m: &str, name: &str) -> Result<(), RoadError> {
     let tx = g.client_mut().transaction().await?;
     let n: i64 = tx
         .query_one(

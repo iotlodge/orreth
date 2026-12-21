@@ -1043,6 +1043,14 @@ pub async fn settle_kernel_act_how(
                 // 0.3.0 A1: THE ONE YES — the owner approves the awaiting births, by the list's hash
                 crate::identities_live::approve_in(&tx, w, &held["args"], &asker, ask_id).await?
             }
+            t if t == crate::firstlight::APPROVE_TOOL => {
+                // 0.3.0 A2b: FIRST LIGHT — the owner approves what the kernel ships built in, by the list's hash
+                crate::firstlight_live::approve_in(&tx, w, &held["args"], ask_id).await?
+            }
+            t if t == crate::firstlight::LEGACY_TOOL => {
+                // 0.3.0 A2b: THE OLD RECORDS — one approval the pre-0.3 intentions hang from
+                crate::firstlight_live::legacy_in(&tx, w, &held["args"], ask_id).await?
+            }
             "world.rehome" => {
                 // P7 sp7: the universe re-homed — its epoch advances, the old home may not commit
                 let to_cell = held["args"]["to_cell"]

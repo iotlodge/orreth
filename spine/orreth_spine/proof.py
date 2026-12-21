@@ -393,7 +393,7 @@ def question_for(level: str, what: str, needs_code: bool = False) -> str:
             "is the default, and doing nothing cancels. Three wrong codes put this act to rest.")
 
 
-WHOLE_QUESTIONS = ("join.admit", "identity.approve")
+WHOLE_QUESTIONS = ("join.admit", "identity.approve", "builtin.approve", "legacy.approve")
 KEEPER_PREFIX = "did:orreth:agent:"
 
 
@@ -553,6 +553,12 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
             elif held["tool"] == "identity.approve":     # 0.3.0 A1: THE ONE YES — the owner approves the awaiting births, by the list's hash
                 from . import identities
                 result = identities.approve_in(conn, held["args"], by=asker, ask=ask_id)
+            elif held["tool"] == "builtin.approve":      # 0.3.0 A2b: FIRST LIGHT — the owner approves what the kernel ships built in, by the list's hash
+                from . import firstlight
+                result = firstlight.approve_in(conn, held["args"], by=asker, ask=ask_id)
+            elif held["tool"] == "legacy.approve":       # 0.3.0 A2b: THE OLD RECORDS — one approval the pre-0.3 intentions hang from
+                from . import firstlight
+                result = firstlight.legacy_in(conn, held["args"], by=asker, ask=ask_id)
             elif held["tool"].startswith("mind."):        # P6.5 sp3: the Stable's acts — register · assign ·
                 from . import stable                     # unassign · refill · re-pin; the keeper proposed, the human cut
                 result = stable.settle(conn, held, asker=asker, ask_id=ask_id, parent_marker=row[3],

@@ -1,0 +1,1680 @@
+{
+ "contract": "orreth.firstlight/1",
+ "version": 0,
+ "generated_by": "Claude Fable 5.2 (claude-fable-5-2) from spine/orreth_spine/firstlight.py and identities.py (0.3.0 A2b)",
+ "generated_at": "2026-12-21",
+ "cases": [
+  {
+   "name": "firstlight_entry: template librarian.template",
+   "kind": "firstlight_entry",
+   "input": {
+    "kind": "template",
+    "name": "librarian.template",
+    "doc": {
+     "name": "librarian",
+     "kind": "resident"
+    }
+   },
+   "expect": {
+    "kind": "template",
+    "name": "librarian.template",
+    "hash": "sha256:727cc75d72d245dc916e573fe9cdd3a467a2100e4dbf2e1bd6226971be1195bf"
+   }
+  },
+  {
+   "name": "firstlight_entry: file crew.v0.json",
+   "kind": "firstlight_entry",
+   "input": {
+    "kind": "file",
+    "name": "crew.v0.json",
+    "doc": {
+     "seats": [
+      1,
+      2
+     ]
+    }
+   },
+   "expect": {
+    "kind": "file",
+    "name": "crew.v0.json",
+    "hash": "sha256:5cdf6fd777442e596536a0c917a208b70086e22b57786e4c634ce3fdbcc8d90d"
+   }
+  },
+  {
+   "name": "firstlight_entry: watch trust",
+   "kind": "firstlight_entry",
+   "input": {
+    "kind": "watch",
+    "name": "trust",
+    "doc": {
+     "name": "trust",
+     "op": "<"
+    }
+   },
+   "expect": {
+    "kind": "watch",
+    "name": "trust",
+    "hash": "sha256:640683e1810a9215d796b531c8013acb4a5319c5ce04fe38d9f5b2f70b3a27da"
+   }
+  },
+  {
+   "name": "firstlight_kernel_entries: the kernel's own duties, levers pinned",
+   "kind": "firstlight_kernel_entries",
+   "input": {
+    "resiliency": {
+     "words": "keep this world resilient: when a watch goes red, get it green",
+     "serves": "resiliency",
+     "interests": [
+      "watch-red"
+     ],
+     "planner": "planner",
+     "runner": "librarian"
+    },
+    "operating": {
+     "words": "keep this world's operating state at 1.0 \u2014 Trust \u00b7 Recall \u00b7 Efficiency \u00b7 Experience \u00b7 Cost: when a measurement goes red, get it green",
+     "serves": "operating-state",
+     "interests": [
+      "watch-red"
+     ],
+     "planner": "planner",
+     "runner": "critic",
+     "watches": [
+      "trust",
+      "recall",
+      "efficiency",
+      "experience",
+      "cost"
+     ]
+    },
+    "levers_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expect": {
+    "items": [
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:5661da72961b17a0d14aced4d162a6ee66eff3e477bd5cc6e8615e112dac2643"
+     },
+     {
+      "kind": "intention",
+      "name": "operating-state",
+      "hash": "sha256:058d5c05f9240537d9151dcdc34a643906ef1a6c435335f2b713bc59453e99e2"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:ec043d42068da76c7e82b1a8287565d32d40c493594ced288cc448aa2a2aea4b"
+     },
+     {
+      "kind": "watch",
+      "name": "recall",
+      "hash": "sha256:102d0ed29b5b89e3c38dacc8e38ef26c00b978a52a6fc1b4a33929a837eec591"
+     },
+     {
+      "kind": "watch",
+      "name": "efficiency",
+      "hash": "sha256:76843f985c26887843c8c3815f22bc4f9e742a8d397287b5eb9316a6d3f61112"
+     },
+     {
+      "kind": "watch",
+      "name": "experience",
+      "hash": "sha256:7856ca951dfae381bbba3d1786f12e6b59a6e9aab657425918c74728c076e7f2"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:7137c87170ca875fd61170ff51725331ede6765845595ef293c153fc629045bf"
+     },
+     {
+      "kind": "watch",
+      "name": "ground_connections",
+      "hash": "sha256:9d1b71221da6f6b77d970b470be294c47223495665841b76532fb82c25dab4d9"
+     },
+     {
+      "kind": "watch",
+      "name": "key_checks_failed",
+      "hash": "sha256:da0bab5e7fddc014447e454e6ab84968d245014489125b05dd4ebd3e879a5a15"
+     },
+     {
+      "kind": "schedule",
+      "name": "harness-golden",
+      "hash": "sha256:1b5babb8acb3e44f9f4093d005ac8e72fd73596e81a6c8d9080f61d3579e538f"
+     }
+    ]
+   }
+  },
+  {
+   "name": "firstlight_kernel_entries: the kernel's own duties, levers absent",
+   "kind": "firstlight_kernel_entries",
+   "input": {
+    "resiliency": {
+     "words": "keep this world resilient: when a watch goes red, get it green",
+     "serves": "resiliency",
+     "interests": [
+      "watch-red"
+     ],
+     "planner": "planner",
+     "runner": "librarian"
+    },
+    "operating": {
+     "words": "keep this world's operating state at 1.0 \u2014 Trust \u00b7 Recall \u00b7 Efficiency \u00b7 Experience \u00b7 Cost: when a measurement goes red, get it green",
+     "serves": "operating-state",
+     "interests": [
+      "watch-red"
+     ],
+     "planner": "planner",
+     "runner": "critic",
+     "watches": [
+      "trust",
+      "recall",
+      "efficiency",
+      "experience",
+      "cost"
+     ]
+    },
+    "levers_hash": null
+   },
+   "expect": {
+    "items": [
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:17c68eaacea12842de77ef4e5b43a4541d32fac5b049aa3dec36c2aef8c4caf7"
+     },
+     {
+      "kind": "intention",
+      "name": "operating-state",
+      "hash": "sha256:058d5c05f9240537d9151dcdc34a643906ef1a6c435335f2b713bc59453e99e2"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:ec043d42068da76c7e82b1a8287565d32d40c493594ced288cc448aa2a2aea4b"
+     },
+     {
+      "kind": "watch",
+      "name": "recall",
+      "hash": "sha256:102d0ed29b5b89e3c38dacc8e38ef26c00b978a52a6fc1b4a33929a837eec591"
+     },
+     {
+      "kind": "watch",
+      "name": "efficiency",
+      "hash": "sha256:76843f985c26887843c8c3815f22bc4f9e742a8d397287b5eb9316a6d3f61112"
+     },
+     {
+      "kind": "watch",
+      "name": "experience",
+      "hash": "sha256:7856ca951dfae381bbba3d1786f12e6b59a6e9aab657425918c74728c076e7f2"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:7137c87170ca875fd61170ff51725331ede6765845595ef293c153fc629045bf"
+     },
+     {
+      "kind": "watch",
+      "name": "ground_connections",
+      "hash": "sha256:9d1b71221da6f6b77d970b470be294c47223495665841b76532fb82c25dab4d9"
+     },
+     {
+      "kind": "watch",
+      "name": "key_checks_failed",
+      "hash": "sha256:da0bab5e7fddc014447e454e6ab84968d245014489125b05dd4ebd3e879a5a15"
+     },
+     {
+      "kind": "schedule",
+      "name": "harness-golden",
+      "hash": "sha256:1b5babb8acb3e44f9f4093d005ac8e72fd73596e81a6c8d9080f61d3579e538f"
+     }
+    ]
+   }
+  },
+  {
+   "name": "firstlight_list_hash: one",
+   "kind": "firstlight_list_hash",
+   "input": {
+    "items": [
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     }
+    ]
+   },
+   "expect": {
+    "hash": "sha256:4a9a5f56ddf9612f2d46197b589fe16ea95b5c51779b5533da53e7ee5d6bf0ac"
+   }
+  },
+  {
+   "name": "firstlight_count_words: one",
+   "kind": "firstlight_count_words",
+   "input": {
+    "items": [
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     }
+    ]
+   },
+   "expect": {
+    "words": "1 agent template"
+   }
+  },
+  {
+   "name": "firstlight_list_hash: two watches",
+   "kind": "firstlight_list_hash",
+   "input": {
+    "items": [
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     }
+    ]
+   },
+   "expect": {
+    "hash": "sha256:b9fdd0cfd65f135faedb5135f4c498f30e028b496bb19a4e8ec233cbbfd8ff92"
+   }
+  },
+  {
+   "name": "firstlight_count_words: two watches",
+   "kind": "firstlight_count_words",
+   "input": {
+    "items": [
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     }
+    ]
+   },
+   "expect": {
+    "words": "2 kernel watches"
+   }
+  },
+  {
+   "name": "firstlight_list_hash: all seven",
+   "kind": "firstlight_list_hash",
+   "input": {
+    "items": [
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     },
+     {
+      "kind": "policy",
+      "name": "covenant-policy.policy",
+      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     {
+      "kind": "skill",
+      "name": "x.skill",
+      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+     },
+     {
+      "kind": "file",
+      "name": "crew.v0.json",
+      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     }
+    ]
+   },
+   "expect": {
+    "hash": "sha256:ca19d48a89599d1bcf3a3ea743f413de0004bf971a59a21b89e0f82f8ca0f065"
+   }
+  },
+  {
+   "name": "firstlight_count_words: all seven",
+   "kind": "firstlight_count_words",
+   "input": {
+    "items": [
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     },
+     {
+      "kind": "policy",
+      "name": "covenant-policy.policy",
+      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     {
+      "kind": "skill",
+      "name": "x.skill",
+      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+     },
+     {
+      "kind": "file",
+      "name": "crew.v0.json",
+      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     }
+    ]
+   },
+   "expect": {
+    "words": "1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill"
+   }
+  },
+  {
+   "name": "firstlight_list_hash: reversed",
+   "kind": "firstlight_list_hash",
+   "input": {
+    "items": [
+     {
+      "kind": "file",
+      "name": "crew.v0.json",
+      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     },
+     {
+      "kind": "skill",
+      "name": "x.skill",
+      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+     },
+     {
+      "kind": "policy",
+      "name": "covenant-policy.policy",
+      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     }
+    ]
+   },
+   "expect": {
+    "hash": "sha256:ca19d48a89599d1bcf3a3ea743f413de0004bf971a59a21b89e0f82f8ca0f065"
+   }
+  },
+  {
+   "name": "firstlight_count_words: reversed",
+   "kind": "firstlight_count_words",
+   "input": {
+    "items": [
+     {
+      "kind": "file",
+      "name": "crew.v0.json",
+      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     },
+     {
+      "kind": "skill",
+      "name": "x.skill",
+      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+     },
+     {
+      "kind": "policy",
+      "name": "covenant-policy.policy",
+      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     }
+    ]
+   },
+   "expect": {
+    "words": "1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill"
+   }
+  },
+  {
+   "name": "firstlight_list_hash: none",
+   "kind": "firstlight_list_hash",
+   "input": {
+    "items": []
+   },
+   "expect": {
+    "hash": "sha256:1d3f65240fff509d5f1028bf6eb2cfd63b7c13c996e736221d29bf42b814c909"
+   }
+  },
+  {
+   "name": "firstlight_count_words: none",
+   "kind": "firstlight_count_words",
+   "input": {
+    "items": []
+   },
+   "expect": {
+    "words": ""
+   }
+  },
+  {
+   "name": "firstlight_approve_words: one, 0 changed",
+   "kind": "firstlight_approve_words",
+   "input": {
+    "items": [
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     }
+    ],
+    "changed": 0
+   },
+   "expect": {
+    "words": "Approve what this kernel ships built in? 1 item is waiting: 1 agent template. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 4a9a5f56ddf9.)"
+   }
+  },
+  {
+   "name": "firstlight_approve_words: one, 1 changed",
+   "kind": "firstlight_approve_words",
+   "input": {
+    "items": [
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     }
+    ],
+    "changed": 1
+   },
+   "expect": {
+    "words": "Approve what this kernel ships built in? 1 item is waiting: 1 agent template. It changed since your last approval. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 4a9a5f56ddf9.)"
+   }
+  },
+  {
+   "name": "firstlight_approved_words: one",
+   "kind": "firstlight_approved_words",
+   "input": {
+    "items": [
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     }
+    ],
+    "approval": "apv_0123456789abcdef@local"
+   },
+   "expect": {
+    "words": "the 1 built-in item is approved \u2014 1 agent template. Your yes is now the approval on record for it (record apv_0123456789abcdef@local)"
+   }
+  },
+  {
+   "name": "firstlight_approve_words: two watches, 0 changed",
+   "kind": "firstlight_approve_words",
+   "input": {
+    "items": [
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     }
+    ],
+    "changed": 0
+   },
+   "expect": {
+    "words": "Approve what this kernel ships built in? 2 items are waiting: 2 kernel watches. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List b9fdd0cfd65f.)"
+   }
+  },
+  {
+   "name": "firstlight_approve_words: two watches, 1 changed",
+   "kind": "firstlight_approve_words",
+   "input": {
+    "items": [
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     }
+    ],
+    "changed": 1
+   },
+   "expect": {
+    "words": "Approve what this kernel ships built in? 2 items are waiting: 2 kernel watches. 1 of them changed since your last approval; the other 1 is new. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List b9fdd0cfd65f.)"
+   }
+  },
+  {
+   "name": "firstlight_approve_words: two watches, 2 changed",
+   "kind": "firstlight_approve_words",
+   "input": {
+    "items": [
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     }
+    ],
+    "changed": 2
+   },
+   "expect": {
+    "words": "Approve what this kernel ships built in? 2 items are waiting: 2 kernel watches. All of them changed since your last approval. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List b9fdd0cfd65f.)"
+   }
+  },
+  {
+   "name": "firstlight_approved_words: two watches",
+   "kind": "firstlight_approved_words",
+   "input": {
+    "items": [
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     }
+    ],
+    "approval": "apv_0123456789abcdef@local"
+   },
+   "expect": {
+    "words": "all 2 built-in items are approved \u2014 2 kernel watches. Your yes is now the approval on record for each of them (record apv_0123456789abcdef@local)"
+   }
+  },
+  {
+   "name": "firstlight_approve_words: all seven, 0 changed",
+   "kind": "firstlight_approve_words",
+   "input": {
+    "items": [
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     },
+     {
+      "kind": "policy",
+      "name": "covenant-policy.policy",
+      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     {
+      "kind": "skill",
+      "name": "x.skill",
+      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+     },
+     {
+      "kind": "file",
+      "name": "crew.v0.json",
+      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     }
+    ],
+    "changed": 0
+   },
+   "expect": {
+    "words": "Approve what this kernel ships built in? 7 items are waiting: 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List ca19d48a8959.)"
+   }
+  },
+  {
+   "name": "firstlight_approve_words: all seven, 1 changed",
+   "kind": "firstlight_approve_words",
+   "input": {
+    "items": [
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     },
+     {
+      "kind": "policy",
+      "name": "covenant-policy.policy",
+      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     {
+      "kind": "skill",
+      "name": "x.skill",
+      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+     },
+     {
+      "kind": "file",
+      "name": "crew.v0.json",
+      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     }
+    ],
+    "changed": 1
+   },
+   "expect": {
+    "words": "Approve what this kernel ships built in? 7 items are waiting: 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. 1 of them changed since your last approval; the other 6 are new. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List ca19d48a8959.)"
+   }
+  },
+  {
+   "name": "firstlight_approve_words: all seven, 7 changed",
+   "kind": "firstlight_approve_words",
+   "input": {
+    "items": [
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     },
+     {
+      "kind": "policy",
+      "name": "covenant-policy.policy",
+      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     {
+      "kind": "skill",
+      "name": "x.skill",
+      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+     },
+     {
+      "kind": "file",
+      "name": "crew.v0.json",
+      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     }
+    ],
+    "changed": 7
+   },
+   "expect": {
+    "words": "Approve what this kernel ships built in? 7 items are waiting: 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. All of them changed since your last approval. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List ca19d48a8959.)"
+   }
+  },
+  {
+   "name": "firstlight_approved_words: all seven",
+   "kind": "firstlight_approved_words",
+   "input": {
+    "items": [
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     },
+     {
+      "kind": "policy",
+      "name": "covenant-policy.policy",
+      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     {
+      "kind": "skill",
+      "name": "x.skill",
+      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+     },
+     {
+      "kind": "file",
+      "name": "crew.v0.json",
+      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     }
+    ],
+    "approval": "apv_0123456789abcdef@local"
+   },
+   "expect": {
+    "words": "all 7 built-in items are approved \u2014 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. Your yes is now the approval on record for each of them (record apv_0123456789abcdef@local)"
+   }
+  },
+  {
+   "name": "firstlight_approve_words: reversed, 0 changed",
+   "kind": "firstlight_approve_words",
+   "input": {
+    "items": [
+     {
+      "kind": "file",
+      "name": "crew.v0.json",
+      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     },
+     {
+      "kind": "skill",
+      "name": "x.skill",
+      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+     },
+     {
+      "kind": "policy",
+      "name": "covenant-policy.policy",
+      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     }
+    ],
+    "changed": 0
+   },
+   "expect": {
+    "words": "Approve what this kernel ships built in? 7 items are waiting: 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List ca19d48a8959.)"
+   }
+  },
+  {
+   "name": "firstlight_approve_words: reversed, 1 changed",
+   "kind": "firstlight_approve_words",
+   "input": {
+    "items": [
+     {
+      "kind": "file",
+      "name": "crew.v0.json",
+      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     },
+     {
+      "kind": "skill",
+      "name": "x.skill",
+      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+     },
+     {
+      "kind": "policy",
+      "name": "covenant-policy.policy",
+      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     }
+    ],
+    "changed": 1
+   },
+   "expect": {
+    "words": "Approve what this kernel ships built in? 7 items are waiting: 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. 1 of them changed since your last approval; the other 6 are new. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List ca19d48a8959.)"
+   }
+  },
+  {
+   "name": "firstlight_approve_words: reversed, 7 changed",
+   "kind": "firstlight_approve_words",
+   "input": {
+    "items": [
+     {
+      "kind": "file",
+      "name": "crew.v0.json",
+      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     },
+     {
+      "kind": "skill",
+      "name": "x.skill",
+      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+     },
+     {
+      "kind": "policy",
+      "name": "covenant-policy.policy",
+      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     }
+    ],
+    "changed": 7
+   },
+   "expect": {
+    "words": "Approve what this kernel ships built in? 7 items are waiting: 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. All of them changed since your last approval. Your yes is recorded for good as the approval behind each of them, and the kernel's own duties are rooted to it. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List ca19d48a8959.)"
+   }
+  },
+  {
+   "name": "firstlight_approved_words: reversed",
+   "kind": "firstlight_approved_words",
+   "input": {
+    "items": [
+     {
+      "kind": "file",
+      "name": "crew.v0.json",
+      "hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     },
+     {
+      "kind": "skill",
+      "name": "x.skill",
+      "hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+     },
+     {
+      "kind": "policy",
+      "name": "covenant-policy.policy",
+      "hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     {
+      "kind": "watch",
+      "name": "cost",
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+     },
+     {
+      "kind": "watch",
+      "name": "trust",
+      "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+     },
+     {
+      "kind": "intention",
+      "name": "resiliency",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "kind": "template",
+      "name": "librarian.template",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+     }
+    ],
+    "approval": "apv_0123456789abcdef@local"
+   },
+   "expect": {
+    "words": "all 7 built-in items are approved \u2014 1 kernel duty, 2 kernel watches, 1 kernel file, 1 agent template, 1 policy, 1 skill. Your yes is now the approval on record for each of them (record apv_0123456789abcdef@local)"
+   }
+  },
+  {
+   "name": "firstlight_awaiting_words: 0 waiting on enforce",
+   "kind": "firstlight_awaiting_words",
+   "input": {
+    "n": 0,
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "everything this kernel ships built in has your approval"
+   }
+  },
+  {
+   "name": "firstlight_awaiting_words: 0 waiting on watch",
+   "kind": "firstlight_awaiting_words",
+   "input": {
+    "n": 0,
+    "mode": "watch"
+   },
+   "expect": {
+    "words": "everything this kernel ships built in has your approval"
+   }
+  },
+  {
+   "name": "firstlight_awaiting_words: 1 waiting on enforce",
+   "kind": "firstlight_awaiting_words",
+   "input": {
+    "n": 1,
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "1 built-in item is waiting for the owner's approval. Until then the kernel's own duties and the agents that use a waiting item do nothing \u2014 say \"what is built in\" to see the list and \"approve the built-in list\" to approve it."
+   }
+  },
+  {
+   "name": "firstlight_awaiting_words: 1 waiting on watch",
+   "kind": "firstlight_awaiting_words",
+   "input": {
+    "n": 1,
+    "mode": "watch"
+   },
+   "expect": {
+    "words": "1 built-in item is waiting for the owner's approval. This world is only watching, so nothing is stopped \u2014 say \"what is built in\" to see the list and \"approve the built-in list\" to approve it."
+   }
+  },
+  {
+   "name": "firstlight_awaiting_words: 2 waiting on enforce",
+   "kind": "firstlight_awaiting_words",
+   "input": {
+    "n": 2,
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "2 built-in items are waiting for the owner's approval. Until then the kernel's own duties and the agents that use a waiting item do nothing \u2014 say \"what is built in\" to see the list and \"approve the built-in list\" to approve it."
+   }
+  },
+  {
+   "name": "firstlight_awaiting_words: 2 waiting on watch",
+   "kind": "firstlight_awaiting_words",
+   "input": {
+    "n": 2,
+    "mode": "watch"
+   },
+   "expect": {
+    "words": "2 built-in items are waiting for the owner's approval. This world is only watching, so nothing is stopped \u2014 say \"what is built in\" to see the list and \"approve the built-in list\" to approve it."
+   }
+  },
+  {
+   "name": "firstlight_awaiting_words: 61 waiting on enforce",
+   "kind": "firstlight_awaiting_words",
+   "input": {
+    "n": 61,
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "61 built-in items are waiting for the owner's approval. Until then the kernel's own duties and the agents that use a waiting item do nothing \u2014 say \"what is built in\" to see the list and \"approve the built-in list\" to approve it."
+   }
+  },
+  {
+   "name": "firstlight_awaiting_words: 61 waiting on watch",
+   "kind": "firstlight_awaiting_words",
+   "input": {
+    "n": 61,
+    "mode": "watch"
+   },
+   "expect": {
+    "words": "61 built-in items are waiting for the owner's approval. This world is only watching, so nothing is stopped \u2014 say \"what is built in\" to see the list and \"approve the built-in list\" to approve it."
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: kernel origin=None item found=False approved=False",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "kernel",
+    "origin": null,
+    "item_found": false,
+    "item_approved": false
+   },
+   "expect": {
+    "reason": "builtin-awaiting"
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: kernel origin=None item found=True approved=False",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "kernel",
+    "origin": null,
+    "item_found": true,
+    "item_approved": false
+   },
+   "expect": {
+    "reason": "builtin-awaiting"
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: kernel origin=None item found=True approved=True",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "kernel",
+    "origin": null,
+    "item_found": true,
+    "item_approved": true
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: kernel origin=apv_1@local item found=False approved=False",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "kernel",
+    "origin": "apv_1@local",
+    "item_found": false,
+    "item_approved": false
+   },
+   "expect": {
+    "reason": "builtin-awaiting"
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: kernel origin=apv_1@local item found=True approved=False",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "kernel",
+    "origin": "apv_1@local",
+    "item_found": true,
+    "item_approved": false
+   },
+   "expect": {
+    "reason": "builtin-awaiting"
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: kernel origin=apv_1@local item found=True approved=True",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "kernel",
+    "origin": "apv_1@local",
+    "item_found": true,
+    "item_approved": true
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: human origin=None item found=False approved=False",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "human",
+    "origin": null,
+    "item_found": false,
+    "item_approved": false
+   },
+   "expect": {
+    "reason": "origin-missing"
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: human origin=None item found=True approved=False",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "human",
+    "origin": null,
+    "item_found": true,
+    "item_approved": false
+   },
+   "expect": {
+    "reason": "origin-missing"
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: human origin=None item found=True approved=True",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "human",
+    "origin": null,
+    "item_found": true,
+    "item_approved": true
+   },
+   "expect": {
+    "reason": "origin-missing"
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: human origin=apv_1@local item found=False approved=False",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "human",
+    "origin": "apv_1@local",
+    "item_found": false,
+    "item_approved": false
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: human origin=apv_1@local item found=True approved=False",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "human",
+    "origin": "apv_1@local",
+    "item_found": true,
+    "item_approved": false
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: human origin=apv_1@local item found=True approved=True",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "human",
+    "origin": "apv_1@local",
+    "item_found": true,
+    "item_approved": true
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: role origin=None item found=False approved=False",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "role",
+    "origin": null,
+    "item_found": false,
+    "item_approved": false
+   },
+   "expect": {
+    "reason": "origin-missing"
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: role origin=None item found=True approved=False",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "role",
+    "origin": null,
+    "item_found": true,
+    "item_approved": false
+   },
+   "expect": {
+    "reason": "origin-missing"
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: role origin=None item found=True approved=True",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "role",
+    "origin": null,
+    "item_found": true,
+    "item_approved": true
+   },
+   "expect": {
+    "reason": "origin-missing"
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: role origin=apv_1@local item found=False approved=False",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "role",
+    "origin": "apv_1@local",
+    "item_found": false,
+    "item_approved": false
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: role origin=apv_1@local item found=True approved=False",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "role",
+    "origin": "apv_1@local",
+    "item_found": true,
+    "item_approved": false
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "firstlight_intention_reason: role origin=apv_1@local item found=True approved=True",
+   "kind": "firstlight_intention_reason",
+   "input": {
+    "kind": "role",
+    "origin": "apv_1@local",
+    "item_found": true,
+    "item_approved": true
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "firstlight_what_of_intention: a person's intention",
+   "kind": "firstlight_what_of_intention",
+   "input": {
+    "id": "int_abc123@local",
+    "words": "keep the lights on",
+    "serves": "resiliency",
+    "kind": "human"
+   },
+   "expect": {
+    "hash": "sha256:9a1b9d42af6a5936931a3a29fc1376ea5dd2ec0ba70391810cababa7928be19b"
+   }
+  },
+  {
+   "name": "firstlight_old_hash: 2 old",
+   "kind": "firstlight_old_hash",
+   "input": {
+    "ids": [
+     "int_b",
+     "int_a"
+    ]
+   },
+   "expect": {
+    "hash": "sha256:0bf3f24feebdec4c3e6d063d1286bf46f941e2631300d719096cadddf2f5ac91"
+   }
+  },
+  {
+   "name": "firstlight_old_words: 2 old",
+   "kind": "firstlight_old_words",
+   "input": {
+    "n": 2,
+    "ids": [
+     "int_b",
+     "int_a"
+    ]
+   },
+   "expect": {
+    "words": "Approve the old records? 2 intentions were declared here before approvals were kept, so nothing shows who approved them. Your yes becomes one named approval that they all hang from: nothing is thrown away, and it is recorded as approved afterwards, not at the time. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 0bf3f24feebd.)"
+   }
+  },
+  {
+   "name": "firstlight_old_done_words: 2 old",
+   "kind": "firstlight_old_done_words",
+   "input": {
+    "n": 2,
+    "approval": "apv_9@local"
+   },
+   "expect": {
+    "words": "all 2 old intentions now hang from your approval of the old records (record apv_9@local)"
+   }
+  },
+  {
+   "name": "firstlight_old_hash: 1 old",
+   "kind": "firstlight_old_hash",
+   "input": {
+    "ids": [
+     "int_a"
+    ]
+   },
+   "expect": {
+    "hash": "sha256:8cc12235a756392d8297f063258815bf1814c31c903cb8bbc691ba2887f23081"
+   }
+  },
+  {
+   "name": "firstlight_old_words: 1 old",
+   "kind": "firstlight_old_words",
+   "input": {
+    "n": 1,
+    "ids": [
+     "int_a"
+    ]
+   },
+   "expect": {
+    "words": "Approve the old records? 1 intention was declared here before approvals were kept, so nothing shows who approved it. Your yes becomes one named approval that it hangs from: nothing is thrown away, and it is recorded as approved afterwards, not at the time. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List 8cc12235a756.)"
+   }
+  },
+  {
+   "name": "firstlight_old_done_words: 1 old",
+   "kind": "firstlight_old_done_words",
+   "input": {
+    "n": 1,
+    "approval": "apv_9@local"
+   },
+   "expect": {
+    "words": "the 1 old intention now hangs from your approval of the old records (record apv_9@local)"
+   }
+  },
+  {
+   "name": "firstlight_old_hash: 3 old",
+   "kind": "firstlight_old_hash",
+   "input": {
+    "ids": [
+     "int_a",
+     "int_b",
+     "int_c"
+    ]
+   },
+   "expect": {
+    "hash": "sha256:b77fe9ab605e223351192f5c0d9833c1ecaef8049beaeca24d108c7f03c3c862"
+   }
+  },
+  {
+   "name": "firstlight_old_words: 3 old",
+   "kind": "firstlight_old_words",
+   "input": {
+    "n": 3,
+    "ids": [
+     "int_a",
+     "int_b",
+     "int_c"
+    ]
+   },
+   "expect": {
+    "words": "Approve the old records? 3 intentions were declared here before approvals were kept, so nothing shows who approved them. Your yes becomes one named approval that they all hang from: nothing is thrown away, and it is recorded as approved afterwards, not at the time. Confirm with your passkey or your six-digit code. Cancel is the default, and doing nothing cancels. Three wrong tries put this to rest. (List b77fe9ab605e.)"
+   }
+  },
+  {
+   "name": "firstlight_old_done_words: 3 old",
+   "kind": "firstlight_old_done_words",
+   "input": {
+    "n": 3,
+    "approval": "apv_9@local"
+   },
+   "expect": {
+    "words": "all 3 old intentions now hang from your approval of the old records (record apv_9@local)"
+   }
+  },
+  {
+   "name": "identity_attr_refusal: criticality='high'",
+   "kind": "identity_attr_refusal",
+   "input": {
+    "key": "criticality",
+    "value": "high"
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "identity_attr_refusal: criticality='severe'",
+   "kind": "identity_attr_refusal",
+   "input": {
+    "key": "criticality",
+    "value": "severe"
+   },
+   "expect": {
+    "refusal": "criticality is one of low, medium, high, critical \u2014 not 'severe'"
+   }
+  },
+  {
+   "name": "identity_attr_refusal: classification='restricted'",
+   "kind": "identity_attr_refusal",
+   "input": {
+    "key": "classification",
+    "value": "restricted"
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "identity_attr_refusal: classification='secret'",
+   "kind": "identity_attr_refusal",
+   "input": {
+    "key": "classification",
+    "value": "secret"
+   },
+   "expect": {
+    "refusal": "classification is one of public, internal, confidential, restricted \u2014 not 'secret'"
+   }
+  },
+  {
+   "name": "identity_attr_refusal: colour='red'",
+   "kind": "identity_attr_refusal",
+   "input": {
+    "key": "colour",
+    "value": "red"
+   },
+   "expect": {
+    "refusal": "I can set two things: criticality and classification \u2014 not 'colour'"
+   }
+  },
+  {
+   "name": "identity_attr_refusal: criticality=''",
+   "kind": "identity_attr_refusal",
+   "input": {
+    "key": "criticality",
+    "value": ""
+   },
+   "expect": {
+    "refusal": "criticality is one of low, medium, high, critical \u2014 not ''"
+   }
+  },
+  {
+   "name": "identity_attr_what: one mark",
+   "kind": "identity_attr_what",
+   "input": {
+    "did": "did:orreth:agent:abc",
+    "key": "criticality",
+    "value": "high"
+   },
+   "expect": {
+    "hash": "sha256:a4f984ad26ff8ac17e403e2d87e38290530d54a374a96de7327e9bb713c29aef"
+   }
+  },
+  {
+   "name": "identity_attr_words: criticality high was None",
+   "kind": "identity_attr_words",
+   "input": {
+    "name": "bob",
+    "key": "criticality",
+    "value": "high",
+    "before": null,
+    "approval": "apv_7@local"
+   },
+   "expect": {
+    "words": "bob is now marked high criticality \u2014 your request is the approval on record (apv_7@local)"
+   }
+  },
+  {
+   "name": "identity_attr_words: criticality high was low",
+   "kind": "identity_attr_words",
+   "input": {
+    "name": "bob",
+    "key": "criticality",
+    "value": "high",
+    "before": "low",
+    "approval": "apv_7@local"
+   },
+   "expect": {
+    "words": "bob is now marked high criticality (it was low) \u2014 your request is the approval on record (apv_7@local)"
+   }
+  },
+  {
+   "name": "identity_attr_words: criticality high was high",
+   "kind": "identity_attr_words",
+   "input": {
+    "name": "bob",
+    "key": "criticality",
+    "value": "high",
+    "before": "high",
+    "approval": "apv_7@local"
+   },
+   "expect": {
+    "words": "bob is now marked high criticality \u2014 your request is the approval on record (apv_7@local)"
+   }
+  },
+  {
+   "name": "identity_attr_words: classification restricted was None",
+   "kind": "identity_attr_words",
+   "input": {
+    "name": "bob",
+    "key": "classification",
+    "value": "restricted",
+    "before": null,
+    "approval": "apv_7@local"
+   },
+   "expect": {
+    "words": "bob is now classified restricted \u2014 your request is the approval on record (apv_7@local)"
+   }
+  },
+  {
+   "name": "identity_attr_words: classification internal was public",
+   "kind": "identity_attr_words",
+   "input": {
+    "name": "bob",
+    "key": "classification",
+    "value": "internal",
+    "before": "public",
+    "approval": "apv_7@local"
+   },
+   "expect": {
+    "words": "bob is now classified internal (it was public) \u2014 your request is the approval on record (apv_7@local)"
+   }
+  },
+  {
+   "name": "firstlight_names: the words both kernels share",
+   "kind": "firstlight_names",
+   "input": {},
+   "expect": {
+    "list_format": "orreth.builtin-list/1",
+    "old_format": "orreth.old-records/1",
+    "approve_tool": "builtin.approve",
+    "legacy_tool": "legacy.approve",
+    "approve_level": "L3-code",
+    "approve_class": "grave",
+    "declared_level": "L1",
+    "kind_intention": "intention",
+    "role": "intention",
+    "act": "intent.plan",
+    "origin_missing": "origin-missing",
+    "builtin_awaiting": "builtin-awaiting",
+    "kinds": [
+     "intention",
+     "watch",
+     "schedule",
+     "file",
+     "template",
+     "binding",
+     "policy",
+     "graph",
+     "golden",
+     "prompt",
+     "skill"
+    ],
+    "files": [
+     "crew.v0.json",
+     "tools.v0.json",
+     "levers.v0.json"
+    ],
+    "nothing_awaits": "nothing built in is waiting \u2014 you have already approved everything this kernel ships",
+    "owner_only": "only the owner of this world can approve the kernel's built-in list",
+    "nothing_old": "there are no old records waiting \u2014 every intention here already has a person's approval behind it",
+    "owner_only_old": "only the owner of this world can approve the old records",
+    "attrs": {
+     "criticality": [
+      "low",
+      "medium",
+      "high",
+      "critical"
+     ],
+     "classification": [
+      "public",
+      "internal",
+      "confidential",
+      "restricted"
+     ]
+    },
+    "kind_attr": "attribute",
+    "attr_owner_only": "only the owner of this world can set how critical or how private someone or something is"
+   }
+  }
+ ]
+}

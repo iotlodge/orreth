@@ -342,6 +342,14 @@ pub async fn listing(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         .iter()
         .map(row)
         .collect();
+    let marks = attrs_now(g, &w.scope).await?; // 0.3.0 A2b: each self's attributes in force
+    let rows: Vec<Value> = rows
+        .into_iter()
+        .map(|mut r| {
+            r["attrs"] = marks.get(t(&r, "did")).cloned().unwrap_or_else(|| json!({}));
+            r
+        })
+        .collect();
     let (awaiting, born): (Vec<Value>, Vec<Value>) = rows.into_iter().partition(|r| r["born_approval"].is_null());
     let mut words = format!("{} approved, {} waiting for a person's yes", born.len(), awaiting.len());
     if !awaiting.is_empty() {
@@ -350,6 +358,77 @@ pub async fn listing(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     let hash = if awaiting.is_empty() { Value::Null } else { json!(list_hash(&awaiting)) };
     let law = crate::origin_live::report(g, &w.scope, awaiting.len() as i64).await?; // 0.3.0 A2: THE ORIGIN LAW — the setting, in plain words, and what it refused
     Ok(json!({"identities": born, "awaiting": awaiting, "law": law, "list_hash": hash, "words": words}))
+}
+
+// ---- attributes on the ground (0.3.0 A2b) -------------------------------------------------
+
+/// Every self's attributes in force — `{did: {key: value}}`.
+pub async fn attrs_now(g: &Ground, scope: &str) -> Result<std::collections::HashMap<String, Value>, RoadError> {
+    let mut out: std::collections::HashMap<String, Value> = std::collections::HashMap::new();
+    for r in g
+        .client()
+        .query("SELECT did, key, value FROM spine_identity_attrs WHERE scope = $1 AND valid_to IS NULL", &[&scope])
+        .await?
+    {
+        out.entry(r.get(0)).or_insert_with(|| json!({}))[r.get::<_, String>(1)] = json!(r.get::<_, String>(2));
+    }
+    Ok(out)
+}
+
+/// `POST /identities/attr`: the owner marks a self (by its name or its DID).
+/// The seated request is the yes (a click, level 1), stored with the change;
+/// the value before it is closed, never overwritten.
+pub async fn set_attr(g: &mut Ground, w: &World, who: &str, key: &str, value: &str, by: &str) -> Result<Value, RoadError> {
+    use crate::identities::{attr_refusal, attr_words, what_of_attr, ATTR_OWNER_ONLY, KIND_ATTR};
+    if seat_live::owner(g, &w.scope).await?.as_deref() != Some(by) {
+        return Err(RoadError::Refused(ATTR_OWNER_ONLY.into()));
+    }
+    let (key, value, who) = (key.trim().to_lowercase(), value.trim().to_lowercase(), who.trim());
+    if let Some(no) = attr_refusal(&key, &value) {
+        return Err(RoadError::Refused(no));
+    }
+    sweep(g, w).await?;
+    let found: Vec<Value> = g
+        .client()
+        .query(
+            &format!("SELECT {COLS} FROM spine_identities WHERE scope = $1 AND (did = $2 OR name = $2) AND state <> 'retired' ORDER BY born_at, did"),
+            &[&w.scope, &who],
+        )
+        .await?
+        .iter()
+        .map(row)
+        .collect();
+    if found.is_empty() {
+        return Err(RoadError::Refused(format!("nobody and nothing here is called '{who}' — \"who lives here\" lists the names")));
+    }
+    if found.len() > 1 {
+        return Err(RoadError::Refused(format!(
+            "{} here are called '{who}' — say which one by its DID (\"who lives here\" shows them)",
+            found.len()
+        )));
+    }
+    let (did, name) = (t(&found[0], "did").to_string(), t(&found[0], "name").to_string());
+    let a = approvals_live::approval(w, KIND_ATTR, &did, &what_of_attr(&did, &key, &value), by, SEATED_LEVEL, json!({"kind": "click"}));
+    let e = approvals_live::event(w, &a)?;
+    let tx = g.client_mut().transaction().await?;
+    let before: Option<String> = tx
+        .query_opt(
+            "UPDATE spine_identity_attrs SET valid_to = now() WHERE scope = $1 AND did = $2 AND key = $3 AND valid_to IS \
+             NULL RETURNING value",
+            &[&w.scope, &did, &key],
+        )
+        .await?
+        .map(|r| r.get(0));
+    approvals_live::insert(&tx, &a).await?;
+    tx.execute(
+        "INSERT INTO spine_identity_attrs (did, scope, key, value, set_by, approval) VALUES ($1, $2, $3, $4, $5, $6)",
+        &[&did, &w.scope, &key, &value, &by, &t(&a, "approval_id")],
+    )
+    .await?;
+    approvals_live::add_event(&tx, &e).await?;
+    tx.commit().await?;
+    let words = attr_words(&name, &key, &value, before.as_deref(), t(&a, "approval_id"));
+    Ok(json!({"did": did, "name": name, "key": key, "value": value, "approval": a["approval_id"], "words": words}))
 }
 
 // ---- the seated request ---------------------------------------------------------------

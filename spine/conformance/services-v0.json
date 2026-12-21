@@ -637,6 +637,28 @@
    "expect": {
     "whole": false
    }
+  },
+  {
+   "name": "whole_question: builtin.approve / person",
+   "kind": "whole_question",
+   "input": {
+    "tool": "builtin.approve",
+    "person": "did:orreth:person:jb"
+   },
+   "expect": {
+    "whole": true
+   }
+  },
+  {
+   "name": "whole_question: legacy.approve / person",
+   "kind": "whole_question",
+   "input": {
+    "tool": "legacy.approve",
+    "person": "did:orreth:person:jb"
+   },
+   "expect": {
+    "whole": true
+   }
   }
  ]
 }

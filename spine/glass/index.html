@@ -1671,6 +1671,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await mitlWords(text)) return;      // "summon MITL" · "what does the canon say …" (P6 sp3)
   if (given == null && await deviceWords(text)) return;    // "add this device" · "my devices" · "remove device …" (0.3.0 A0b)
   if (given == null && await identityWords(text)) return;  // "who lives here" · "approve the births" (0.3.0 A1: IDENTITIES BORN OF AN APPROVAL)
+  if (given == null && await builtinWords(text)) return;   // "what is built in" · "approve the built-in list" · "approve the old records" · "mark … high" · "classify … restricted" (0.3.0 A2b: FIRST LIGHT)
   if (given == null && includeWords(text)) return;         // the includes, by words
   if (given == null && await placementWords(text)) return; // "where does the librarian stand?" (P6 sp4)
   if (given == null && workspaceWords(text)) return;       // the pulls, by words
@@ -2354,6 +2355,13 @@ async function refreshDevices(){                // how many passkeys this seat's
     // W172 (JB's A2 walk, 2026-12-21): said as a thin grey line under the session's history, it was not seen — now the kernel's own card
     el("msg theirs", `<div class="who">the kernel</div><b>Heads up — the approval rule is only WATCHING in this world.</b><br>Anything still waiting for approval can keep working, and each time is written down. Say “who lives here” to see.`);
   }
+  if (st && st.builtins_awaiting > 0 && !window.__builtSaid){   // 0.3.0 A2b FIRST LIGHT: built-in items waiting for the owner's yes are said once per page, as the kernel's own card
+    window.__builtSaid = true;
+    const n = st.builtins_awaiting, mine = st.owner === PERSON;
+    el("msg theirs", `<div class="who">the kernel</div><b>${n} built-in ${n === 1 ? "item is" : "items are"} waiting for the owner's approval.</b><br>` +
+      (st.origin_law === "watch" ? "This world is only watching, so nothing is stopped. " : "Until then the kernel's own duties, and any agent that uses a waiting item, do nothing. ") +
+      `Say “what is built in” to see the list` + (mine ? ` and “approve the built-in list” to approve it.` : `. Only the owner can approve it.`));
+  }
   return DEVICES;
 }
 function deviceGuess(){                         // where the passkey was made — its first name; the person may give their own ("add a passkey as …")
@@ -2419,6 +2427,57 @@ async function deviceWords(text){               // "add a passkey" · "my passke
   }, "Cancel (default)", () => sysline("the passkey stands — nothing changed"));
   return true;
 }
+async function builtinWords(text){              // 0.3.0 A2b FIRST LIGHT: "what is built in" · "approve the built-in list" · "approve the old records" · "mark bob high" · "classify bob restricted"
+  const list = /^(?:what(?: is|'s|’s) built[- ]in|(?:show |list )?the built[- ]in list|built[- ]ins?)\s*[.!?]?$/i.test(text);
+  const approve = /^approve (?:the |what is )?built[- ]in(?: list| items)?\s*[.!]?$/i.test(text);
+  const old = /^approve the old records\s*[.!]?$/i.test(text);
+  const mark = text.match(/^mark ([\w:.@-]+) (?:as )?(low|medium|high|critical)(?: criticality)?\s*[.!]?$/i);
+  const cls = text.match(/^classify ([\w:.@-]+) (?:as )?(public|internal|confidential|restricted)\s*[.!]?$/i);
+  if (!list && !approve && !old && !mark && !cls) return false;
+  el("msg mine", esc(text));
+  if (mark || cls){
+    const m = mark || cls;
+    const r = await fetch("/identities/attr", {method:"POST", headers:{"content-type":"application/json"},
+      body: JSON.stringify({who: m[1], key: mark ? "criticality" : "classification", value: m[2].toLowerCase()})})
+      .then(async x => ({s: x.status, b: await x.json().catch(()=>null)})).catch(()=>null);
+    if (r && r.s === 201 && r.b) el("msg theirs", `<div class="who">the kernel</div>${esc(r.b.words)}`);
+    else sysline(r && r.b && r.b.error ? esc(r.b.error) : "that did not go through — try again");
+    return true;
+  }
+  if (list){
+    const r = await fetch("/builtins").then(x => x.ok ? x.json() : null).catch(()=>null);
+    if (!r){ sysline("the built-in list did not load — try again"); return true; }
+    const GROUPS = [["intention", "The kernel's own duties"], ["watch", "What the kernel watches"], ["schedule", "What the kernel runs on a schedule"],
+      ["file", "Kernel files (the crew, the tools, the levers)"], ["template", "Agent templates"], ["binding", "Agent wiring"], ["policy", "Policy"],
+      ["graph", "Agent graphs"], ["golden", "Test sets"], ["prompt", "Prompts"], ["skill", "Skills"]];
+    const block = (rows, waiting) => GROUPS.map(([k, title]) => {
+      const mine = rows.filter(x => x.kind === k); if (!mine.length) return "";
+      return `<div style="margin:.35em 0 0 1em"><span class="meta">${title} · ${mine.length}</span><br>` +
+        mine.map(x => `<b>${esc(x.name)}</b>` + (waiting ? (x.changed ? " (changed since you approved it)" : " (new)") : "")).join(" · ") + `</div>`;
+    }).join("");
+    const w = r.awaiting.length, a = r.approved.length, owner = r.owner === PERSON, watching = r.mode === "watch";
+    el("msg theirs", `<div class="who">the kernel</div><span class="stepwords"><b>What is built in</b> — ${w + a} items this kernel ships that steer how it and its agents behave. ` +
+      `${a} ${a === 1 ? "has" : "have"} the owner's approval; ${w} ${w === 1 ? "is" : "are"} waiting for it.</span>` +
+      (w ? `<div style="margin-top:.6em"><b>Waiting for approval · ${w}</b>${block(r.awaiting, true)}</div>` +
+           `<div class="meta" style="margin-top:.4em">` +
+           (watching ? "This world is only watching, so nothing is stopped. " : "Until they are approved, the kernel's own duties and any agent that uses a waiting item do nothing. ") +
+           (owner ? "Say “approve the built-in list” to approve them with one yes." : "Only the owner of this world can approve them.") + `</div>` : "") +
+      (r.old_records ? `<div style="margin-top:.6em"><b>Old records · ${r.old_records}</b><div class="meta" style="margin-left:1em">${r.old_records} intention${r.old_records === 1 ? " was" : "s were"} declared here before approvals were kept, and ${watching ? "would do" : "will do"} nothing until approved. ` +
+           (owner ? "Say “approve the old records” to put your approval behind them." : "Only the owner can approve them.") + `</div></div>` : "") +
+      (a ? `<details style="margin-top:.6em"><summary><b>Approved · ${a}</b></summary>${block(r.approved, false)}</details>` : ""));
+    return true;
+  }
+  const r = await fetch(old ? "/legacy/approve" : "/builtins/approve", {method:"POST", headers:{"content-type":"application/json"},
+    body: JSON.stringify({session: SESSION || undefined})}).then(async x => ({s: x.status, b: await x.json().catch(()=>null)})).catch(()=>null);
+  if (r && r.b && r.b.held){
+    PENDING[r.b.held] = el("journey", `the kernel is holding this for your passkey or your six-digit code — ${r.b.count} waiting for approval…`);
+    const v = await fetch("/ask/" + r.b.held).then(x=>x.json()).catch(()=>null);   // the hold may have landed before its notice
+    if (v && v.status === "awaiting-confirm") renderOutcome(r.b.held, v, PENDING[r.b.held]);
+    return true;
+  }
+  sysline(r && r.b && r.b.error ? esc(r.b.error) : "the approval did not go through — try again");
+  return true;
+}
 async function identityWords(text){             // 0.3.0 A1: "who lives here" — every self, its birth and the yes behind it · "approve the births" — the owner's one yes over the awaiting list
   const list = /^(?:who lives here|identities|the identities|list the identities|(?:who|what) is (?:awaiting|waiting)(?: a yes| for a yes| for approval)?)\s*[.!?]?$/i.test(text);
   const approve = /^approve (?:(?:the |all the |all )?births|the waiting list|everyone waiting)\s*[.!]?$/i.test(text);
@@ -2437,7 +2496,8 @@ async function identityWords(text){             // 0.3.0 A1: "who lives here" �
       const mine = rows.filter(x => x.kind === k); if (!mine.length) return "";
       const here = mine.filter(x => x.state !== "retired"), gone = mine.filter(x => x.state === "retired");
       const twice = n => here.filter(x => x.name === n).length > 1;
-      const name = x => `<b>${esc(x.name)}</b>` + (note(x) ? ` (${note(x)})` : "") + (twice(x.name) ? ` (since ${esc(sinceWords(x.born_at))})` : "");
+      const marks = x => { const m = x.attrs || {}; return [m.criticality ? `${m.criticality} criticality` : "", m.classification || ""].filter(Boolean).join(", "); };   // 0.3.0 A2b: the owner's marks
+      const name = x => `<b>${esc(x.name)}</b>` + (note(x) ? ` (${note(x)})` : "") + (marks(x) ? ` (${esc(marks(x))})` : "") + (twice(x.name) ? ` (since ${esc(sinceWords(x.born_at))})` : "");
       return `<div style="margin:.35em 0 0 1em"><span class="meta">${title} · ${mine.length}</span><br>` +
         (here.length ? here.map(name).join(" · ") : "<i>none serving now</i>") +
         (gone.length ? `<details style="margin-top:.2em"><summary class="meta">${gone.length} no longer serving — kept on the record</summary>${gone.map(x => `${esc(x.name)} (from ${esc(sinceWords(x.born_at))})`).join(" · ")}</details>` : "") + `</div>`;

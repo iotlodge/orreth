@@ -63,6 +63,7 @@ from . import operating as _op                                                  
 from . import benches as _bench                                                        # Phase 8 sp8: THE BENCH (canon 0011)
 from . import approvals, passkey as _passkey                                              # 0.3.0 A0b: THE PASSKEY ON THE GROUND (canon 0012 §3a)
 from . import origin as _origin                                                         # 0.3.0 A2: THE ORIGIN LAW (canon 0012 §5)
+from . import firstlight as _first                                                      # 0.3.0 A2b: FIRST LIGHT AND THE INTENTION'S APPROVAL (canon 0012 §4.5)
 from . import identities as _ident                                                      # 0.3.0 A1: IDENTITIES BORN OF AN APPROVAL (canon 0012 §4.3)
 from .rails import PG_DSN
 from .resident import ASK_RECEIVED, CONFIRM_NEEDED, JOURNEY, REPLY, PlacementRefused, Resident
@@ -748,6 +749,7 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                             "devices": len(approvals.devices(conn, person)),   # 0.3.0 A0b: how many passkeys stand
                                             "rp_id": _passkey.rp_id(),
                                             "origin_law": _origin.mode(),      # 0.3.0 A2: THE ORIGIN LAW — enforce, or only watching
+                                            "builtins_awaiting": _first.awaiting_count(conn),   # 0.3.0 A2b: built-in items still waiting for the owner's yes
                                             "seat": {"seat_id": who["seat_id"], "role": who["role"], "expiry": who["expiry"]}})
             if path == "/devices":                       # 0.3.0 A0b: THE PASSKEY ON THE GROUND — this person's own devices (never the keys)
                 with psycopg.connect(dsn, autocommit=True) as conn:
@@ -756,6 +758,9 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             if path == "/identities":                    # 0.3.0 A1: every self on this ground — its birth, the yes behind it, and who still awaits one
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, dict(_ident.listing(conn), owner=seat.owner(conn)))
+            if path == "/builtins":                      # 0.3.0 A2b: what this kernel ships built in — what has the owner's yes, what waits
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    return self._json(200, dict(_first.listing(conn), owner=seat.owner(conn)))
             if path == "/approvals":                     # every yes stored for one thing (?ref= a held ask, a device), each re-checked
                 from urllib.parse import parse_qs
                 ref = (parse_qs(self.path.partition("?")[2]).get("ref") or [""])[0]
@@ -1452,6 +1457,27 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                                                    session=str(p.get("session") or "") or None))
                 except _ident.IdentityRefused as e:
                     return self._json(400, {"error": str(e)})
+            if path == "/builtins/approve":               # 0.3.0 A2b: FIRST LIGHT — the owner approves the waiting built-in items, held for the code
+                try:
+                    with psycopg.connect(dsn, autocommit=True) as conn:
+                        return self._json(202, _first.hold_approve(conn, person=person,
+                                                                   session=str(p.get("session") or "") or None))
+                except _first.FirstLightRefused as e:
+                    return self._json(400, {"error": str(e)})
+            if path == "/legacy/approve":                 # 0.3.0 A2b: THE OLD RECORDS — one approval the pre-0.3 intentions hang from
+                try:
+                    with psycopg.connect(dsn, autocommit=True) as conn:
+                        return self._json(202, _first.hold_legacy(conn, person=person,
+                                                                  session=str(p.get("session") or "") or None))
+                except _first.FirstLightRefused as e:
+                    return self._json(400, {"error": str(e)})
+            if path == "/identities/attr":                # 0.3.0 A2b: the owner marks a self's criticality or classification
+                try:
+                    with psycopg.connect(dsn, autocommit=True) as conn:
+                        return self._json(201, _ident.set_attr(conn, str(p.get("who") or ""), str(p.get("key") or ""),
+                                                               str(p.get("value") or ""), by=person))
+                except _ident.IdentityRefused as e:
+                    return self._json(400, {"error": str(e)})
             if path == "/profile":                        # P7 sp8: "my name is …" · "I live in …" · "forget about me: …" — theirs to adjust (W58)
                 text = str(p.get("text") or "").strip()
                 if not text:
@@ -1819,6 +1845,7 @@ class BridgeRig:
             for _attempt in range(20):
                 try:
                     ground.ensure_all(conn)       # every ground at birth
+                    _first.sweep(conn, force=True)   # 0.3.0 A2b: this build's built-in list written before anything is rooted to it
                     intent.declared(conn, intent.RESILIENCY["words"],
                                     serves=intent.RESILIENCY["serves"], kind="kernel",
                                     by="the kernel", interests=intent.RESILIENCY["interests"],

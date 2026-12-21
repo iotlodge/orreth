@@ -281,7 +281,7 @@ pub fn otpauth_uri(person: &str, secret_b32: &str, issuer: &str) -> String {
 /// the stock sentence is not wrapped around it — the join desk's (W74), an
 /// approval of births (W166) and a keeper's own proposal to retire (W168).
 pub fn whole_question(tool: &str, person: &str) -> bool {
-    matches!(tool, "join.admit" | "identity.approve") || (tool == "service.retire" && person.starts_with("did:orreth:agent:"))
+    matches!(tool, "join.admit" | "identity.approve" | "builtin.approve" | "legacy.approve") || (tool == "service.retire" && person.starts_with("did:orreth:agent:"))
 }
 
 /// The words the chat says when an act is held — plain, for a newcomer

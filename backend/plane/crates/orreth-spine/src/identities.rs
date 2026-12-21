@@ -164,6 +164,41 @@ pub fn approved_words(rows: &[Value], approval: &str) -> String {
     )
 }
 
+// ---- attributes (0.3.0 A2b; the closed word lists are contracts/v1/attributes.schema.json, LOCKED by JB 2026-12-20) ----
+
+pub const ATTRS: [(&str, [&str; 4]); 2] = [
+    ("criticality", ["low", "medium", "high", "critical"]),
+    ("classification", ["public", "internal", "confidential", "restricted"]),
+];
+pub const KIND_ATTR: &str = "attribute";
+pub const ATTR_OWNER_ONLY: &str = "only the owner of this world can set how critical or how private someone or something is";
+
+/// Why an attribute cannot be set — or `None` when it can. The words are closed lists.
+pub fn attr_refusal(key: &str, value: &str) -> Option<String> {
+    let Some((_, words)) = ATTRS.iter().find(|(k, _)| *k == key) else {
+        let keys: Vec<&str> = ATTRS.iter().map(|(k, _)| *k).collect();
+        return Some(format!("I can set two things: {} — not '{key}'", keys.join(" and ")));
+    };
+    (!words.contains(&value)).then(|| format!("{key} is one of {} — not '{value}'", words.join(", ")))
+}
+
+/// The content hash of one attribute set: what the owner's request approves.
+pub fn what_of_attr(did: &str, key: &str, value: &str) -> String {
+    content_hash(&json!({"v": "orreth.identity-attr/1", "did": did, "key": key, "value": value}))
+}
+
+/// What the kernel says once an attribute is set.
+pub fn attr_words(name: &str, key: &str, value: &str, before: Option<&str>, approval: &str) -> String {
+    let was = match before {
+        Some(b) if !b.is_empty() && b != value => format!(" (it was {b})"),
+        _ => String::new(),
+    };
+    if key == "criticality" {
+        return format!("{name} is now marked {value} criticality{was} — your request is the approval on record ({approval})");
+    }
+    format!("{name} is now classified {value}{was} — your request is the approval on record ({approval})")
+}
+
 /// A person owns themself; every other self takes the approver as its owner
 /// when it has none.
 pub fn may_take_owner(kind: &str) -> bool {

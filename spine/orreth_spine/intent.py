@@ -96,6 +96,7 @@ def ensure_schema(conn) -> None:
         cur.execute("ALTER TABLE spine_intentions ADD COLUMN IF NOT EXISTS restarted_by text")
         cur.execute("ALTER TABLE spine_intentions ADD COLUMN IF NOT EXISTS restarted_at timestamptz")
         cur.execute("ALTER TABLE spine_intentions ADD COLUMN IF NOT EXISTS watches text")   # Phase 8 sp5: the metrics it takes
+        cur.execute("ALTER TABLE spine_intentions ADD COLUMN IF NOT EXISTS origin text")    # 0.3.0 A2b: the approval this intention is rooted to (none: it waits)
         # P7 sp8 row 3c: the remediation rail — the dossier the planner read, the lever the kernel
         # pulled (its args, the planner's reason, the hop's ask, when), the outcome attributed
         for col in ("dossier text", "watch text", "episode text", "tries int NOT NULL DEFAULT 1",
@@ -164,8 +165,8 @@ def read_words(text: str) -> dict:
 # ---- the record ----
 _COLS = ("intention_id, words, serves, kind, interests, planner, runner, every_s, gates,"
          " active, stopped_by, stopped_at, added_by, marker, session, next_at, last_at, added_at,"
-         " blocked_crew, blocked_note, restarted_by, restarted_at, watches")
-_NCOLS = 23
+         " blocked_crew, blocked_note, restarted_by, restarted_at, watches, origin")
+_NCOLS = 24
 
 
 def _dict(r) -> dict:
@@ -179,6 +180,7 @@ def _dict(r) -> dict:
             "last_at": r[16].isoformat() if r[16] else None, "added_at": r[17].isoformat(),
             "blocked": r[18] is not None, "blocked_note": r[19],
             "watches": json.loads(r[22]) if len(r) > 22 and r[22] else None,   # Phase 8 sp5: the metrics it takes
+            "origin": r[23] if len(r) > 23 else None,                # 0.3.0 A2b: the approval it is rooted to
             "restarted_by": r[20],                                    # W20: the reverse act
             "restarted_at": r[21].isoformat() if r[21] else None}
 
@@ -216,6 +218,13 @@ def declare(conn, words: str, *, serves: str, kind: str, by: str,
         if row:
             raise ValueError(duplicate_words(row[0], words))
     iid = ids.mint("int", 6)
+    # 0.3.0 A2b THE INTENTION'S APPROVAL: a person's intention is approved by the person declaring it (JB's lock:
+    # declaring is the yes), stored in this same transaction; a kernel intention takes its built-in item's
+    # approval, or none while the owner has not yet approved the built-in list (it then plans nothing).
+    from . import approvals, firstlight
+    approvals.ensure_schema(conn)
+    yes = None if kind == "kernel" else firstlight.declared_approval(iid, words, serves, kind, by)
+    origin = firstlight.kernel_origin(conn, serves) if kind == "kernel" else yes["approval_id"]
     mid = markers.new_id()
     sid = ids.mint("ses", 6)
     marker = {"kind": "intention", "id": mid, "parent": None, "by": by}
@@ -238,6 +247,11 @@ def declare(conn, words: str, *, serves: str, kind: str, by: str,
             (iid, words, serves, kind, json.dumps(interests), planner, runner, every_s,
              json.dumps(gates) if gates else None, by, ev.universe(), mid, sid,
              every_s, every_s or 0, json.dumps(list(watches)) if watches else None))
+        cur.execute("UPDATE spine_intentions SET origin = %s WHERE intention_id = %s", (origin, iid))
+        if yes is not None:
+            approvals._insert(cur, yes)
+            ye = approvals._event(yes)
+            outbox.add_row(cur, ev.encode(ye), ye["message_id"])
 
     outbox.commit_with_outbox(conn, ev.encode(e), e["message_id"], domain)
     return get(conn, iid)
@@ -440,6 +454,9 @@ def plan(conn, intention: dict, *, cause: dict | None, observed: str, dossier: d
         cur.execute("SELECT turn_id FROM spine_intent_turns WHERE cause = %s", (cause["id"],))
         if cur.fetchone():
             return {"planned": False, "intention_id": intention["intention_id"]}
+    from . import firstlight
+    if not firstlight.may_plan(conn, intention):     # 0.3.0 A2b: an intention with no approval behind it plans nothing
+        return {"planned": False, "unapproved": True, "intention_id": intention["intention_id"]}
     if _blocked(conn, intention):        # W8: the runner cannot act — nothing more until the crew changes
         return {"planned": False, "blocked": True, "intention_id": intention["intention_id"],
                 "note": intention.get("blocked_note")}

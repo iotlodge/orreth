@@ -5,15 +5,15 @@
  "generated_at": "2026-12-21",
  "cases": [
   {
-   "name": "schema_version: both kernels carry the same number - 15: THE ORIGIN LAW (spine_origin_refusals; 0.3.0 A2, canon 0012, 2026-12-21), after 14: IDENTITIES BORN OF AN APPROVAL (spine_identities; 0.3.0 A1, canon 0012, 2026-12-21), after 13: THE PASSKEY ON THE GROUND (spine_devices, spine_challenges, spine_approvals; 0.3.0 A0b, canon 0012, 2026-12-20), after 12, 11: THE TRUE GRAPH (spine_services.shape; Phase 8 sp9, canon 0011, 2026-10-13), after 10: THE BENCH, 9: THE TWO CHIPS, 8: THE OPERATING STATE, 7: the experiments, 6: the wear table and the draft shelf, 5: the levels, 4: the desk, 3: the seats, 2: the perf indexes, 1: the migrator's first",
+   "name": "schema_version: both kernels carry the same number - 16: FIRST LIGHT AND THE INTENTION'S APPROVAL (spine_builtins, spine_identity_attrs, spine_intentions.origin; 0.3.0 A2b, canon 0012, 2026-12-21), after 15: THE ORIGIN LAW (spine_origin_refusals; 0.3.0 A2, canon 0012, 2026-12-21), after 14: IDENTITIES BORN OF AN APPROVAL (spine_identities; 0.3.0 A1, canon 0012, 2026-12-21), after 13: THE PASSKEY ON THE GROUND (spine_devices, spine_challenges, spine_approvals; 0.3.0 A0b, canon 0012, 2026-12-20), after 12, 11: THE TRUE GRAPH (spine_services.shape; Phase 8 sp9, canon 0011, 2026-10-13), after 10: THE BENCH, 9: THE TWO CHIPS, 8: THE OPERATING STATE, 7: the experiments, 6: the wear table and the draft shelf, 5: the levels, 4: the desk, 3: the seats, 2: the perf indexes, 1: the migrator's first",
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 15
+    "version": 16
    }
   },
   {
-   "name": "schema_tables: every table both kernels stand on at this version, the version table among them - 57 tables at schema 15 (spine_origin_refusals joined at 0.3.0 A2; spine_identities joined at 0.3.0 A1; spine_devices, spine_challenges and spine_approvals at A0b)",
+   "name": "schema_tables: every table both kernels stand on at this version, the version table among them - 59 tables at schema 16 (spine_builtins and spine_identity_attrs joined at 0.3.0 A2b; spine_origin_refusals joined at 0.3.0 A2; spine_identities joined at 0.3.0 A1; spine_devices, spine_challenges and spine_approvals at A0b)",
    "kind": "schema_tables",
    "input": {},
    "expect": {
@@ -24,6 +24,7 @@
      "spine_authenticators",
      "spine_benches",
      "spine_body_seats",
+     "spine_builtins",
      "spine_challenges",
      "spine_desk",
      "spine_devices",
@@ -36,6 +37,7 @@
      "spine_heartbeat",
      "spine_hops",
      "spine_identities",
+     "spine_identity_attrs",
      "spine_inbox",
      "spine_includes",
      "spine_intent_turns",
@@ -76,7 +78,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 57
+    "count": 59
    }
   }
  ]

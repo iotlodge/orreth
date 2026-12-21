@@ -27,13 +27,30 @@
 use orreth_spine::{
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
-    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin};
+    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// The kinds this crate has ported — one explicit list, so the report is honest.
 const PORTED_KINDS: &[&str] = &[
+    // 0.3.0 A2b (canon 0012 §4.5): FIRST LIGHT AND THE INTENTION'S APPROVAL (firstlight-v0)
+    "firstlight_entry",
+    "firstlight_kernel_entries",
+    "firstlight_list_hash",
+    "firstlight_count_words",
+    "firstlight_approve_words",
+    "firstlight_approved_words",
+    "firstlight_awaiting_words",
+    "firstlight_intention_reason",
+    "firstlight_what_of_intention",
+    "firstlight_old_hash",
+    "firstlight_old_words",
+    "firstlight_old_done_words",
+    "identity_attr_refusal",
+    "identity_attr_what",
+    "identity_attr_words",
+    "firstlight_names",
     // W173 (2026-12-21): the relight's grace (levers-v0)
     "relight_waking",
     "relight_grace",
@@ -1602,6 +1619,78 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                 ),
             };
             same!(got, s(&exp["text"]).to_string(), "the outcome's words");
+        }
+        // ---- orreth.firstlight/1 (0.3.0 A2b, canon 0012 §4.5) ----
+        "firstlight_entry" => same!(firstlight::entry(s(&inp["kind"]), s(&inp["name"]), &inp["doc"]), exp.clone(), "the item"),
+        "firstlight_kernel_entries" => {
+            same!(
+                json!(firstlight::kernel_entries(&inp["resiliency"], &inp["operating"], inp["levers_hash"].as_str())),
+                exp["items"].clone(),
+                "the kernel's own duties"
+            );
+            // the fixture's two intentions ARE this kernel's own
+            let mut res = intent::resiliency();
+            res["runner"] = json!("librarian");
+            same!(res, inp["resiliency"].clone(), "resiliency");
+            same!(operating::operating(), inp["operating"].clone(), "the operating state");
+        }
+        "firstlight_list_hash" => same!(firstlight::list_hash(inp["items"].as_array().unwrap()), s(&exp["hash"]).to_string(), "hash"),
+        "firstlight_count_words" => same!(firstlight::count_words(inp["items"].as_array().unwrap()), s(&exp["words"]).to_string(), "words"),
+        "firstlight_approve_words" => same!(
+            firstlight::approve_words(inp["items"].as_array().unwrap(), inp["changed"].as_u64().unwrap() as usize),
+            s(&exp["words"]).to_string(),
+            "words"
+        ),
+        "firstlight_approved_words" => same!(
+            firstlight::approved_words(inp["items"].as_array().unwrap(), s(&inp["approval"])),
+            s(&exp["words"]).to_string(),
+            "words"
+        ),
+        "firstlight_awaiting_words" => same!(firstlight::awaiting_words(inp["n"].as_i64().unwrap(), s(&inp["mode"])), s(&exp["words"]).to_string(), "words"),
+        "firstlight_intention_reason" => same!(
+            firstlight::intention_reason(s(&inp["kind"]), inp["origin"].as_str(), inp["item_found"].as_bool().unwrap(), inp["item_approved"].as_bool().unwrap()),
+            exp["reason"].as_str(),
+            "reason"
+        ),
+        "firstlight_what_of_intention" => same!(
+            firstlight::what_of_intention(s(&inp["id"]), s(&inp["words"]), s(&inp["serves"]), s(&inp["kind"])),
+            s(&exp["hash"]).to_string(),
+            "hash"
+        ),
+        "firstlight_old_hash" | "firstlight_old_words" => {
+            let ids: Vec<String> = inp["ids"].as_array().unwrap().iter().map(|v| s(v).to_string()).collect();
+            if kind == "firstlight_old_hash" {
+                same!(firstlight::old_hash(&ids), s(&exp["hash"]).to_string(), "hash");
+            } else {
+                same!(firstlight::old_words(inp["n"].as_u64().unwrap() as usize, &ids), s(&exp["words"]).to_string(), "words");
+            }
+        }
+        "firstlight_old_done_words" => same!(
+            firstlight::old_done_words(inp["n"].as_u64().unwrap() as usize, s(&inp["approval"])),
+            s(&exp["words"]).to_string(),
+            "words"
+        ),
+        "identity_attr_refusal" => same!(identities::attr_refusal(s(&inp["key"]), s(&inp["value"])), exp["refusal"].as_str().map(str::to_string), "refusal"),
+        "identity_attr_what" => same!(identities::what_of_attr(s(&inp["did"]), s(&inp["key"]), s(&inp["value"])), s(&exp["hash"]).to_string(), "hash"),
+        "identity_attr_words" => same!(
+            identities::attr_words(s(&inp["name"]), s(&inp["key"]), s(&inp["value"]), inp["before"].as_str(), s(&inp["approval"])),
+            s(&exp["words"]).to_string(),
+            "words"
+        ),
+        "firstlight_names" => {
+            let f = json!({
+                "list_format": firstlight::LIST_FORMAT, "old_format": firstlight::OLD_FORMAT,
+                "approve_tool": firstlight::APPROVE_TOOL, "legacy_tool": firstlight::LEGACY_TOOL,
+                "approve_level": firstlight::APPROVE_LEVEL, "approve_class": firstlight::APPROVE_CLASS,
+                "declared_level": firstlight::DECLARED_LEVEL, "kind_intention": firstlight::KIND_INTENTION,
+                "role": firstlight::ROLE, "act": firstlight::ACT, "origin_missing": firstlight::ORIGIN_MISSING,
+                "builtin_awaiting": firstlight::BUILTIN_AWAITING, "kinds": firstlight::KINDS, "files": firstlight::FILES,
+                "nothing_awaits": firstlight::NOTHING_AWAITS, "owner_only": firstlight::OWNER_ONLY,
+                "nothing_old": firstlight::NOTHING_OLD, "owner_only_old": firstlight::OWNER_ONLY_OLD,
+                "attrs": identities::ATTRS.iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<serde_json::Map<_, _>>(),
+                "kind_attr": identities::KIND_ATTR, "attr_owner_only": identities::ATTR_OWNER_ONLY,
+            });
+            same!(f, exp.clone(), "the names");
         }
         "relight_waking" => same!(
             watch::waking(inp["seen_alive"].as_bool().unwrap(), inp["lit_for_s"].as_f64().unwrap(), inp["grace_s"].as_f64().unwrap()),

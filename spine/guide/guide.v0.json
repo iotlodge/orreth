@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "title": "THE GUIDE · what you can say here, and what happens",
   "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
   "sections": [
@@ -364,7 +364,7 @@
       "id": "identities",
       "when": "chat",
       "title": "Who lives here — everyone and everything on this world, and the person's yes behind each",
-      "lead": "Every person, agent, built-in agent, tool, service and AI model here — and the kernel itself — has one permanent record: what it is, when it started, whether it is still serving, and which person approved it. Anything no person has approved yet is shown as waiting for approval, and cannot work until it is approved: an agent waiting cannot use a tool or think, and a tool or an AI model waiting cannot be used. On a new world nothing works until the owner says yes once.",
+      "lead": "Every person, agent, built-in agent, tool, service and AI model here — and the kernel itself — has one permanent record: what it is, when it started, whether it is still serving, and which person approved it. Anything no person has approved yet is shown as waiting for approval, and cannot work until it is approved: an agent waiting cannot use a tool or think, and a tool or an AI model waiting cannot be used. On a new world nothing works until the owner says yes once. The same holds for what the kernel ships built in: the owner approves it once, and after an upgrade only what changed waits again.",
       "entries": [
         {
           "say": "who lives here",
@@ -383,8 +383,32 @@
           "does": "The reply says that it cannot work here right now — it is waiting for the owner's approval, or it is resting or retired. It is the same sentence whichever it was. “who lives here” shows which, and a short list of what was stopped so far. A world can be set to only watch (the kernel's SPINE_ORIGIN_LAW setting is “watch”): then nothing is stopped, each time is written down, and the Console says so when you sit down and in “who lives here”."
         },
         {
+          "say": "what is built in",
+          "does": "Everything this kernel ships that steers how it and its agents behave: the kernel's own duties, what it watches, its schedule, the crew, tools and levers files, and each built-in agent's template, wiring, policy, graph, test set, prompts and skills. The list shows which have the owner's approval and which are waiting. After an upgrade, only what changed waits again; everything you approved before keeps working."
+        },
+        {
+          "say": "approve the built-in list",
+          "does": "The owner's word only. The kernel asks for your passkey or your six-digit code; on your yes, every waiting built-in item is approved at once and the kernel's own duties stand on that approval. Until then the kernel's own duties do nothing, and an agent made from a waiting item cannot work. Cancel is the default."
+        },
+        {
+          "say": "approve the old records",
+          "does": "The owner's word only. Intentions declared here before approvals were kept show nobody's approval, and do nothing until they have one. Your yes becomes the one approval they all hang from, recorded as given afterwards. Nothing is thrown away."
+        },
+        {
+          "say": "(nothing to say) when you declare an intention",
+          "does": "Declaring it is your approval. It is recorded as a click, with your name, behind that intention for good."
+        },
+        {
+          "say": "mark echo high",
+          "does": "The owner's word only. Sets how critical someone or something is: low, medium, high or critical. Your request is the approval on record, and the earlier value is kept as history. “who lives here” shows it beside the name."
+        },
+        {
+          "say": "classify echo restricted",
+          "does": "The owner's word only. Sets how private someone or something is: public, internal, confidential or restricted. Kept the same way."
+        },
+        {
           "say": "(not built yet)",
-          "does": "An approval behind every intention, and the owner's one yes over the kernel's own built-in policies · setting a self's attributes (criticality, classification, who may see it) · probation · the same record known across several cells."
+          "does": "Probation · who may see what, by classification · more than one person's approval for the most critical things · the same record known across several cells."
         }
       ]
     },

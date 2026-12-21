@@ -149,6 +149,36 @@ def approved_words(rows: list[dict], approval: str) -> str:
             f"Your yes is now the approval on record for {'it' if n == 1 else 'each of them'} (record {approval})")
 
 
+# -- attributes (0.3.0 A2b; the closed word lists are contracts/v1/attributes.schema.json, LOCKED by JB 2026-12-20) --
+
+ATTRS = {"criticality": ("low", "medium", "high", "critical"),
+         "classification": ("public", "internal", "confidential", "restricted")}
+KIND_ATTR = "attribute"
+ATTR_OWNER_ONLY = "only the owner of this world can set how critical or how private someone or something is"
+
+
+def attr_refusal(key: str, value: str) -> str | None:
+    """Why an attribute cannot be set — or None when it can. The words are closed lists."""
+    if key not in ATTRS:
+        return f"I can set two things: {' and '.join(ATTRS)} — not '{key}'"
+    if value not in ATTRS[key]:
+        return f"{key} is one of {', '.join(ATTRS[key])} — not '{value}'"
+    return None
+
+
+def what_of_attr(did: str, key: str, value: str) -> str:
+    """The content hash of one attribute set: what the owner's request approves."""
+    return ev.content_hash({"v": "orreth.identity-attr/1", "did": did, "key": key, "value": value})
+
+
+def attr_words(name: str, key: str, value: str, before: str | None, approval: str) -> str:
+    """What the kernel says once an attribute is set."""
+    was = f" (it was {before})" if before and before != value else ""
+    if key == "criticality":
+        return f"{name} is now marked {value} criticality{was} — your request is the approval on record ({approval})"
+    return f"{name} is now classified {value}{was} — your request is the approval on record ({approval})"
+
+
 def may_take_owner(kind: str) -> bool:
     """A person owns themself; every other self takes the approver as its owner
     when it has none."""
@@ -174,6 +204,14 @@ def ensure_schema(conn) -> None:
             " PRIMARY KEY (did, scope))")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_identities_awaiting ON spine_identities (scope)"
                     " WHERE born_approval IS NULL")
+        # 0.3.0 A2b: a self's attributes, kept as history — the row in force has no `valid_to`
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS spine_identity_attrs ("
+            " attr_id bigserial PRIMARY KEY, did text NOT NULL, scope text NOT NULL, key text NOT NULL,"
+            " value text NOT NULL, set_by text NOT NULL, approval text NOT NULL,"
+            " valid_from timestamptz NOT NULL DEFAULT now(), valid_to timestamptz)")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_identity_attrs_now ON spine_identity_attrs (scope, did, key)"
+                    " WHERE valid_to IS NULL")
 
 
 _COLS = "did, kind, name, owner, home_cell, born_at, born_approval, state, state_at, source"
@@ -353,6 +391,8 @@ def listing(conn) -> dict:
     selves still awaiting one, and the hash of that awaiting list."""
     sweep(conn)
     rows = _all(conn)
+    marks = attrs_now(conn)                                     # 0.3.0 A2b: each self's attributes in force
+    rows = [dict(r, attrs=marks.get(r["did"], {})) for r in rows]
     born = [r for r in rows if r["born_approval"]]
     awaiting = [r for r in rows if not r["born_approval"]]
     from . import origin
@@ -361,6 +401,55 @@ def listing(conn) -> dict:
             "list_hash": list_hash(awaiting) if awaiting else None,
             "words": (f"{len(born)} approved, {len(awaiting)} waiting for a person's yes"
                       + (f" — {count_words(awaiting)}" if awaiting else ""))}
+
+
+# -- attributes on the ground (0.3.0 A2b) --
+
+def attrs_now(conn) -> dict:
+    """Every self's attributes in force — `{did: {key: value}}`."""
+    cur = conn.cursor()
+    cur.execute("SELECT did, key, value FROM spine_identity_attrs WHERE scope = %s AND valid_to IS NULL", (ev.universe(),))
+    out: dict = {}
+    for did, k, v in cur.fetchall():
+        out.setdefault(did, {})[k] = v
+    return out
+
+
+def set_attr(conn, who: str, key: str, value: str, *, by: str) -> dict:
+    """`POST /identities/attr`: the owner marks a self (by its name or its DID).
+    The seated request is the yes (a click, level 1), stored with the change;
+    the value before it is closed, never overwritten."""
+    from . import approvals, seat
+    ensure_schema(conn); seat.ensure_schema(conn); approvals.ensure_schema(conn); outbox.ensure_schema(conn)
+    if seat.owner(conn) != by:
+        raise IdentityRefused(ATTR_OWNER_ONLY)
+    key, value, who = str(key).strip().lower(), str(value).strip().lower(), str(who).strip()
+    no = attr_refusal(key, value)
+    if no:
+        raise IdentityRefused(no)
+    sweep(conn)
+    rows = [r for r in _all(conn) if (r["did"] == who or r["name"] == who) and r["state"] != "retired"]
+    if not rows:
+        raise IdentityRefused(f"nobody and nothing here is called '{who}' — \"who lives here\" lists the names")
+    if len(rows) > 1:
+        raise IdentityRefused(f"{len(rows)} here are called '{who}' — say which one by its DID (\"who lives here\" shows them)")
+    row = rows[0]
+    a = approvals._approval(KIND_ATTR, row["did"], what_of_attr(row["did"], key, value), by, SEATED_LEVEL, {"kind": "click"})
+    e = approvals._event(a)
+    before = {}
+
+    def domain(cur):
+        cur.execute("UPDATE spine_identity_attrs SET valid_to = now() WHERE scope = %s AND did = %s AND key = %s"
+                    " AND valid_to IS NULL RETURNING value", (ev.universe(), row["did"], key))
+        r = cur.fetchone()
+        before["value"] = r[0] if r else None
+        approvals._insert(cur, a)
+        cur.execute("INSERT INTO spine_identity_attrs (did, scope, key, value, set_by, approval) VALUES (%s, %s, %s, %s, %s, %s)",
+                    (row["did"], ev.universe(), key, value, by, a["approval_id"]))
+
+    outbox.commit_with_outbox(conn, ev.encode(e), e["message_id"], domain)
+    return {"did": row["did"], "name": row["name"], "key": key, "value": value, "approval": a["approval_id"],
+            "words": attr_words(row["name"], key, value, before["value"], a["approval_id"])}
 
 
 # -- the seated request --

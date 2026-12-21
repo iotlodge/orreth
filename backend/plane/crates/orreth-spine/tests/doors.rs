@@ -135,6 +135,10 @@ async fn the_four_doors_answer_on_the_rust_kernel_alone() {
         kafka: rails::kafka_bootstrap(),
     };
     let home = std::env::temp_dir().join(format!("orreth-doors-{tok}"));
+    // W173's grace is off here (found with W175): part 9 places a body on the ground by hand that this kernel
+    // never sees alive and reads it as dormant at once; with the grace on it is "waking" for ninety seconds.
+    // The grace itself is proven in the watch fixture (`relight_waking`) and the Python live proof.
+    std::env::set_var("SPINE_RELIGHT_GRACE_S", "0");
     let lit = light(Config {
         port: 0,
         world: world.clone(),
@@ -572,25 +576,22 @@ async fn the_four_doors_answer_on_the_rust_kernel_alone() {
                 .await
                 .unwrap();
         }
-        let (s, v) = knock(port, "GET", "/crew", None, &h).await; // a warm-up: the pool's line, the plan cache
-        assert_eq!(s, 200, "{v}");
-        // the kernel's own loops read the ground while we measure (the beats every few seconds), so
-        // the judgment is on the CREW DOOR'S OWN tables: each read a fixed few times however large
-        // the crew — the old door read the meter thirty times and the services sixty for thirty bodies
-        g.client()
-            .execute("SELECT pg_stat_force_next_flush()", &[])
-            .await
-            .unwrap(); // this connection's own inserts counted BEFORE the baseline
-        tokio::time::sleep(Duration::from_millis(1500)).await;
-        let before = table_reads(&g).await;
         let t0 = std::time::Instant::now();
-        let (s, v) = knock(port, "GET", "/crew", None, &h).await;
+        let (s, v) = knock(port, "GET", "/crew", None, &h).await; // the door itself: thirty cards, and its time
         let took = t0.elapsed();
         assert_eq!(s, 200, "{v}");
         assert_eq!(v["crew"].as_array().map(Vec::len), Some(30), "thirty cards");
-        tokio::time::sleep(Duration::from_millis(1500)).await;
-        let after = table_reads(&g).await;
-        let (_total, per) = reads_between(&before, &after);
+        // W175 (2026-12-21): the reads are counted on THIS PROOF'S OWN LINE, not across the whole ground.
+        // The count used to be the ground's own tally before and after one knock, and it leaked two ways:
+        // (i) a Postgres line reports its counts at most once a second and an idle line holds the rest for up to
+        // ten, so the kernel's lines carried the reads of this proof's EARLIER knocks into the window (read off the
+        // ground's statement log: five refusals queries in the quarter-second before the baseline, one inside it);
+        // (ii) the kernel's beats read the same tables all the while. It stayed under the bar only while each
+        // query counted once; once the refusals table held a histogram the planner probed its index four times per
+        // query to size the `LIKE` range, each query counted five, and 5 × 5 = 25 against a bar of 15.
+        // Now the door's one read (`sessions::crew_view`, the whole of the door's work) runs on this line, whose
+        // counts this proof can make Postgres report at once; it runs three times and each table's LEAST count
+        // is judged, so a beat's late report landing in one round cannot raise it.
         let own = [
             "spine_joins",
             "spine_leases",
@@ -599,14 +600,28 @@ async fn the_four_doors_answer_on_the_rust_kernel_alone() {
             "spine_mind_assignments",
             "spine_meter",
         ];
-        let mine: Vec<(String, i64)> = per
-            .iter()
-            .filter(|(t, _)| own.contains(&t.as_str()))
-            .cloned()
-            .collect();
-        let reads: i64 = mine.iter().map(|(_, d)| d).sum();
-        // the beats read joins and asks every second or so (about ten reads in the window); the old
-        // door's signature was a table read ONCE PER BODY — thirty here, sixty for the services
+        let mut least: std::collections::BTreeMap<String, i64> = std::collections::BTreeMap::new();
+        let mut per = Vec::new();
+        for round in 0..3 {
+            g.client().execute("SELECT pg_stat_force_next_flush()", &[]).await.unwrap();
+            let before = table_reads(&g).await;
+            // templates given, as the door gives them: without them the Stable's reads (minds, assignments, meter) are skipped
+            let cards = orreth_spine::sessions::crew_view(&g, &world.scope, Some(&std::collections::HashMap::new())).await.unwrap();
+            assert_eq!(cards.len(), 30, "thirty cards on the proof's own line");
+            g.client().execute("SELECT pg_stat_force_next_flush()", &[]).await.unwrap();
+            per = reads_between(&before, &table_reads(&g).await).1;
+            for t in own {
+                let d = per.iter().find(|(n, _)| n == t).map(|(_, d)| *d).unwrap_or(0);
+                let e = least.entry(t.to_string()).or_insert(d);
+                *e = if round == 0 { d } else { (*e).min(d) };
+            }
+        }
+        // a count of nothing passes every bar: the door reads each of these at least once, or nothing was measured
+        for t in ["spine_joins", "spine_leases", "spine_refusals", "spine_mind_assignments", "spine_meter"] {
+            assert!(least[t] > 0, "the crew door's read of {t} never reached the ground's counts: {least:?}");
+        }
+        let mine: Vec<(String, i64)> = least.into_iter().filter(|(_, d)| *d > 0).collect();
+        // the old door's signature was a table read ONCE PER BODY — thirty here, sixty for the services
         // W123 (2026-10-12, the dark-kernel proofs after THE ONE WALK): this proof read RED since the harness
         // door cure — "spine_meter 30 for thirty bodies" — and the bisect blamed no commit: the crew door's meter
         // read IS one query (`meter_lasts`: DISTINCT ON (did) … WHERE did = ANY($1) ORDER BY did, meter_id DESC),

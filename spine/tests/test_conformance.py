@@ -24,6 +24,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: path_parse · path_child · mode_tighten · mode_dial · experiment_room · level_absolute · cascade_fold · rollup_merge · rollup_report · rollup_tier_score · level_fact · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: approvals-v0 (approval_label · approval_challenge_live · approval_tap_may · approval_proof_kind · approval_how_words · approval_names) · 2026-12-20
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the `origin_*` kinds (origin-v0) · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2b FIRST LIGHT (canon 0012 §4.5): the `firstlight_*` and `identity_attr_*` kinds (firstlight-v0) · 2026-12-21
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -35,7 +36,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -955,6 +956,48 @@ def test_fixture(contract, case):
     elif kind == "origin_names":
         assert {"refused": origin.REFUSED, "modes": list(origin.MODES), "dial": origin.DIAL, "roles": list(origin.ROLES),
                 "acts": list(origin.ACTS), "reasons": list(origin.REASONS), "not_pinged": origin.NOT_PINGED} == exp
+    # ---- orreth.firstlight/1 (0.3.0 A2b, canon 0012 §4.5: FIRST LIGHT AND THE INTENTION'S APPROVAL) ----
+    elif kind == "firstlight_entry":             # one built-in item: what it is, its name, the hash of its words
+        assert firstlight.entry(inp["kind"], inp["name"], inp["doc"]) == exp
+    elif kind == "firstlight_kernel_entries":    # the kernel's own duties as items — the same bytes on both kernels
+        assert firstlight.kernel_entries(inp["resiliency"], inp["operating"], inp["levers_hash"]) == exp["items"]
+        assert inp["resiliency"] == dict(intent.RESILIENCY, runner="librarian") and inp["operating"] == operating.OPERATING
+    elif kind == "firstlight_list_hash":
+        assert firstlight.list_hash(inp["items"]) == exp["hash"]
+    elif kind == "firstlight_count_words":
+        assert firstlight.count_words(inp["items"]) == exp["words"]
+    elif kind == "firstlight_approve_words":     # the whole question the owner is asked
+        assert firstlight.approve_words(inp["items"], inp["changed"]) == exp["words"]
+    elif kind == "firstlight_approved_words":
+        assert firstlight.approved_words(inp["items"], inp["approval"]) == exp["words"]
+    elif kind == "firstlight_awaiting_words":    # the heads-up while built-in items wait
+        assert firstlight.awaiting_words(inp["n"], inp["mode"]) == exp["words"]
+    elif kind == "firstlight_intention_reason":  # why an intention may not plan
+        assert firstlight.intention_reason(inp["kind"], inp["origin"], inp["item_found"], inp["item_approved"]) == exp["reason"]
+    elif kind == "firstlight_what_of_intention":
+        assert firstlight.what_of_intention(inp["id"], inp["words"], inp["serves"], inp["kind"]) == exp["hash"]
+    elif kind == "firstlight_old_hash":
+        assert firstlight.old_hash(inp["ids"]) == exp["hash"]
+    elif kind == "firstlight_old_words":
+        assert firstlight.old_words(inp["n"], inp["ids"]) == exp["words"]
+    elif kind == "firstlight_old_done_words":
+        assert firstlight.old_done_words(inp["n"], inp["approval"]) == exp["words"]
+    elif kind == "identity_attr_refusal":        # the closed word lists (contracts/v1, LOCKED by JB)
+        assert identities.attr_refusal(inp["key"], inp["value"]) == exp["refusal"]
+    elif kind == "identity_attr_what":
+        assert identities.what_of_attr(inp["did"], inp["key"], inp["value"]) == exp["hash"]
+    elif kind == "identity_attr_words":
+        assert identities.attr_words(inp["name"], inp["key"], inp["value"], inp["before"], inp["approval"]) == exp["words"]
+    elif kind == "firstlight_names":
+        f = firstlight
+        assert {"list_format": f.LIST_FORMAT, "old_format": f.OLD_FORMAT, "approve_tool": f.APPROVE_TOOL,
+                "legacy_tool": f.LEGACY_TOOL, "approve_level": f.APPROVE_LEVEL, "approve_class": f.APPROVE_CLASS,
+                "declared_level": f.DECLARED_LEVEL, "kind_intention": f.KIND_INTENTION, "role": f.ROLE, "act": f.ACT,
+                "origin_missing": f.ORIGIN_MISSING, "builtin_awaiting": f.BUILTIN_AWAITING, "kinds": list(f.KINDS),
+                "files": list(f.FILES), "nothing_awaits": f.NOTHING_AWAITS, "owner_only": f.OWNER_ONLY,
+                "nothing_old": f.NOTHING_OLD, "owner_only_old": f.OWNER_ONLY_OLD,
+                "attrs": {k: list(v) for k, v in identities.ATTRS.items()}, "kind_attr": identities.KIND_ATTR,
+                "attr_owner_only": identities.ATTR_OWNER_ONLY} == exp
     elif kind == "health_plain":                 # W168: why a check failed, in a person's words
         assert services.plain_health(inp["detail"]) == exp["words"]
     elif kind == "retire_proposal_words":        # W168: a keeper's proposal, whole

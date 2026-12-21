@@ -30,7 +30,7 @@ use std::time::SystemTime;
 const COLS: &str =
     "intention_id, words, serves, kind, interests, planner, runner, every_s, gates, \
                     active, stopped_by, stopped_at, added_by, marker, session, next_at, last_at, \
-                    added_at, blocked_crew, blocked_note, restarted_by, restarted_at, watches";
+                    added_at, blocked_crew, blocked_note, restarted_by, restarted_at, watches, origin";
 
 fn dict(r: &tokio_postgres::Row) -> Value {
     let blocked_crew: Option<String> = r.get(18);
@@ -52,6 +52,7 @@ fn dict(r: &tokio_postgres::Row) -> Value {
         "restarted_by": r.get::<_, Option<String>>(20),
         "restarted_at": iso_opt(r.get::<_, Option<SystemTime>>(21)),
         "watches": json_text(r.get::<_, Option<String>>(22).as_deref()),   // Phase 8 sp5
+        "origin": r.get::<_, Option<String>>(23),   // 0.3.0 A2b: the approval it is rooted to
     })
 }
 
@@ -162,6 +163,18 @@ pub async fn declare(g: &mut Ground, w: &World, d: Declare) -> Result<Value, Roa
     let watches_text = d.watches.as_ref().filter(|w| !w.is_empty()).map(|w| serde_json::to_string(w).unwrap_or_else(|_| "[]".into()));
     let every: Option<i32> = d.every_s.map(|e| e as i32);
     let note = markers_live::note_head(&words);
+    // 0.3.0 A2b THE INTENTION'S APPROVAL: a person's intention is approved by the person declaring it (JB's lock:
+    // declaring is the yes), stored in this same transaction; a kernel intention takes its built-in item's
+    // approval, or none while the owner has not yet approved the built-in list (it then plans nothing).
+    let yes = (d.kind != "kernel").then(|| crate::firstlight_live::declared_approval(w, &iid, &words, &d.serves, &d.kind, &d.by));
+    let origin: Option<String> = match &yes {
+        Some(a) => a["approval_id"].as_str().map(str::to_string),
+        None => crate::firstlight_live::kernel_origin(g, &w.scope, &d.serves).await?,
+    };
+    let yes_event = match &yes {
+        Some(a) => Some(crate::approvals_live::event(w, a)?),
+        None => None,
+    };
     let (iid2, mid2, sid2, words2) = (iid.clone(), mid.clone(), sid.clone(), words.clone());
     outbox::commit_with_outbox(g, &raw, &message_id, None, async move |tx| {
         markers_live::insert(tx, &mid2, "intention", None, &iid2, &by, Some(&note), &scope)
@@ -185,6 +198,12 @@ pub async fn declare(g: &mut Ground, w: &World, d: Declare) -> Result<Value, Roa
             ],
         )
         .await?;
+        tx.execute("UPDATE spine_intentions SET origin = $1 WHERE intention_id = $2", &[&origin, &iid2]).await?;
+        if let (Some(a), Some(e)) = (&yes, &yes_event) {
+            let refused = |e: RoadError| crate::rail_error::RailError::Refused(e.to_string());
+            crate::approvals_live::insert(tx, a).await.map_err(refused)?;
+            crate::approvals_live::add_event(tx, e).await.map_err(refused)?;
+        }
         Ok(())
     })
     .await?;
@@ -220,10 +239,10 @@ pub async fn listing(
         .map(|r| {
             let mut d = dict(r);
             // Phase 8 sp5: COLS gained `watches` at 22 — the counts follow it
-            d["objectives"] = json!(r.get::<_, i64>(23));
-            d["observations"] = json!(r.get::<_, i64>(24));
-            d["turns"] = json!(r.get::<_, i64>(25));
-            d["last_outcome"] = json!(r.get::<_, Option<String>>(26)); // row 3c: the newest attributed outcome
+            d["objectives"] = json!(r.get::<_, i64>(24));
+            d["observations"] = json!(r.get::<_, i64>(25));
+            d["turns"] = json!(r.get::<_, i64>(26));
+            d["last_outcome"] = json!(r.get::<_, Option<String>>(27)); // row 3c: the newest attributed outcome
             d
         })
         .collect())
@@ -546,6 +565,10 @@ pub async fn plan(
         if seen.is_some() {
             return Ok(json!({"planned": false, "intention_id": iid}));
         }
+    }
+    if !crate::firstlight_live::may_plan(g, w, intention).await {
+        // 0.3.0 A2b: an intention with no approval behind it plans nothing
+        return Ok(json!({"planned": false, "unapproved": true, "intention_id": iid}));
     }
     if blocked(g, &w.scope, intention).await? {
         return Ok(

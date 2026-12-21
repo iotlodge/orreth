@@ -203,7 +203,8 @@ erDiagram
 *As built: `spine_devices` · `spine_challenges` · `spine_approvals` stand at schema 13
 (A0b) and `spine_identities` at schema 14 (A1, with `scope`, `home_cell`, `state_at`
 and `source` beside the fields below); `spine_origin_refusals` at schema 15 (A2, the
-record of what the origin law refused). The other rows are still the proposal.*
+record of what the origin law refused); `spine_builtins`, `spine_identity_attrs` and
+`spine_intentions.origin` at schema 16 (A2b). The other rows are still the proposal.*
 
 Every row of every table below carries `scope`, `root` (the root intention) and
 `origin` (the approval). They are copied down on write so that any event anywhere
@@ -275,6 +276,12 @@ flowchart TD
 *Corrected at A2 (JB's lock, 2026-12-21): before the owner's first yes nothing acts —
 no built-in agent, no AI model. The earlier line here said the kernel still served
 people's asks; it cannot, because the agents that would answer have no person's yes.*
+
+*Amended at A2b (JB's lock, 2026-12-21): a change does not make a whole new first
+light. Each item on the list is approved by its own hash; after a new build only the
+items that changed (or are new) wait for the owner's yes, and everything approved before
+keeps its approval and keeps working. The drawing above shows the first time; §17
+“A2b as built” has the rule as it stands.*
 
 A kernel intention is an intention like any other, with `class = kernel`. In prod its
 words cannot be edited; in a dev universe they can, under the Experiment.
@@ -845,7 +852,7 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
 | | What | State |
 |---|---|---|
 | **A2 · the self is refused** | THE CHECK at the three places every act enters — the tool door (`tools.ToolDoor.call`), a thought (`think` and `think_acting` on every gateway lane), the kernel's own ping of an AI model (Python `services._probe`, Rust `services_live`'s probe) · two selves are checked for each act: the one acting, and the tool or AI model it uses · refused when a self has no row, no approved birth, or is rested or retired · the refusal comes before anything runs: no tool runs, no model is called, no journal or meter line is written · ONE FACE: one sentence whatever the reason · schema 15: `spine_origin_refusals`, one row per self, role, act, reason and setting, counted; the first of each wears the event `orreth.origin.refused.v1` · `GET /identities` gains `law` (the setting, its plain words, what was refused) · `GET /proof` gains `origin_law` · the Console · the guide (`orreth_spine.origin` · `origin.rs` + `origin_live.rs` · fixture `origin-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. |
-| **A2b · the intention's approval and first light** | An intention cannot be declared without an approval · the built-in policy list approved by the owner by hash, every kernel intention rooted to it · one named approval for pre-0.3 facts · `spine_identity_attrs` | **Not built.** |
+| **A2b · the intention's approval and first light** | An intention cannot be declared without an approval · the built-in list approved by the owner by hash, every kernel intention rooted to it · one approval for pre-0.3 intentions · `spine_identity_attrs` (`orreth_spine.firstlight` · `firstlight.rs` + `firstlight_live.rs` · fixture `firstlight-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A2b as built”. |
 
 **The rules Fable chose at the build (JB's to overturn).**
 
@@ -882,7 +889,75 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
   watch first. Nothing migrates the setting.
 - **No person is refused.** A person's own acts (sitting, approving, a held yes) do not
   pass the three entries; a person's approval of themself is the owner's one yes (A1).
-- **Intentions.** Declaring one still needs no approval (A2b).
+- **Intentions.** Declaring one still needs no approval (A2b). *(Built at A2b, below.)*
+
+**A2b as built (2026-12-21) — first light and the intention's approval.** JB's three
+locks at the open (question door):
+
+1. **Declaring is the yes.** A seated person who declares an intention has approved it.
+   The approval is stored in the same transaction (kind `intention`, a click, level 1)
+   and the intention points to it. (Refused: a passkey for every intention; a passkey
+   only when critical.)
+2. **Only the changed items wait.** After a new build, items already approved keep their
+   approval and keep working; each changed or new item waits for the owner's yes.
+   (Refused: any change stops everything the kernel owns; run at once and ask loudly.)
+3. **The list is everything that steers behaviour.** (Refused: the kernel's own duties
+   only.)
+
+| What | How it stands |
+|---|---|
+| **The built-in list** | 36 items in this build, each `{kind, name, hash}`: the kernel's two intentions (Resiliency's item carries the levers file's hash) · its seven watches · its one schedule · three files (`crew.v0.json` · `tools.v0.json` · `levers.v0.json`) · every shipped craft (templates, bindings, the covenant policy, graphs, golden sets, prompts, skills) by the shelf's own pin. Both kernels compute the same list from the same files (checked: one list hash). |
+| **On the ground** | Schema 16: `spine_builtins` — one row per item AND hash, `live` (this build ships it), `approval`. A changed item is a new row; the old row and its approval are kept. Written at light, before the kernel declares its intentions. |
+| **The owner's yes** | `POST /builtins/approve` — owner only, held at level 3 (`builtin.approve`), over the hash of the waiting items. On the yes each waiting row points to the approval stored for that held act. A list altered after it was shown approves nothing. |
+| **A kernel intention** | Is rooted to the approval of its item (`spine_intentions.origin`). While the item waits, the intention plans nothing. |
+| **A person's intention** | Carries the declaring person's approval from birth. |
+| **Old intentions** | Those with no approval plan nothing. `POST /legacy/approve` — owner only, held at level 3 (`legacy.approve`) — puts one approval behind them. |
+| **The check** | Where an intention would act: the plan (`intent.plan` · `intent_live::plan`). The stop is written to `spine_origin_refusals` (role `intention`, reason `builtin-awaiting` or `origin-missing`). On `watch` nothing is stopped and the same row is written. |
+| **An agent made of a waiting item** | The origin check (A2) now also reads what the self wears (`spine_wear`): if its template, wiring, policy, graph or test set is a waiting built-in item, it is refused with the one face (reason `builtin-awaiting`). |
+| **Attributes** | `spine_identity_attrs`, kept as history (the row in force has no `valid_to`). `POST /identities/attr` — owner only; the request is the yes (kind `attribute`, a click, level 1). Two keys, the closed lists of `contracts/v1`: criticality and classification. “who lives here” shows them. |
+| **The Console and the guide** | “what is built in” · “approve the built-in list” · “approve the old records” · “mark echo high” · “classify echo restricted” · a card from the kernel when a person sits down while built-in items wait. `GET /builtins`; `GET /proof` gains `builtins_awaiting`. Guide 0.22.0. |
+
+**The rules Fable chose at the build (JB's to overturn).**
+
+- **The old records get no second approval record.** 0012 said “one named legacy
+  approval”. `contracts/v1` allows a proof to be a passkey signature, a code or click,
+  or a standing policy — and a passkey signs exactly one statement. Minting a second
+  approval named `legacy` would mean copying a signature onto a statement it did not
+  sign. So the approval the old intentions hang from is the one stored for the held act
+  `legacy.approve`; the act's name is the name. No change to `contracts/v1` was needed.
+- **The old records are intentions only, for now.** Other pre-0.3 facts (asks, acts)
+  reach an approval through their intention once A3 stamps them.
+- **Approval is by item, the yes is over the list.** One yes approves every waiting
+  item; the hash signed is the list's.
+- **A kernel intention whose words change in a new build** becomes a new intention row
+  (it is registered once by its words). The old row keeps running only while this
+  build's item for the same duty is approved; in practice both wait until the yes.
+- **The law's setting is the same one.** `SPINE_ORIGIN_LAW=watch` covers intentions and
+  built-in items too. The test suites still run on watch.
+- **Attributes are owner-only and a click.** Nothing reads them yet to refuse anything.
+
+**What A2b did NOT build, said plainly.**
+
+- **A waiting watch, schedule, prompt, skill or kernel file pauses nothing by itself.**
+  It is listed, fingerprinted and waits for the yes. What is paused today: a kernel
+  intention whose own item waits (Resiliency also waits when the levers file changes),
+  and an agent that wears a waiting template, wiring, policy, graph or test set. A
+  changed prompt or skill that no template pins by hash stops nobody. A changed crew
+  file or tools list stops nobody.
+- **A changed covenant policy stops every agent that wears it** — nearly all of them —
+  until the yes. That follows from the lock; it is said here so it is no surprise.
+- **Declaring is not refused for anyone.** A person's declaration always carries their
+  approval; there is no door where an unapproved intention could be declared and then
+  refused. Stopping, restarting and editing an intention were not changed.
+- **A standing policy as an approval** (`via_policy`, the contract's `PolicyProof`) is
+  still not written by anything.
+- **Attributes enforce nothing.** Criticality does not yet set the proof a yes needs,
+  and classification does not yet limit who sees what (A5). Intentions and observations
+  carry no attributes yet (A3).
+- **More than one person's approval for the gravest things** (JB's seed with W170) is
+  not built.
+- **The Rust kernel has no `POST /intentions` door** (older than A2b); a person declares
+  through the chat on both kernels.
 
 Fable's recommended order: **A0–A5, then F2 and F1, then B (firmware written fresh in
 Rust), then H, C, D, E, G.** A must be first: everything else writes into its tables.
