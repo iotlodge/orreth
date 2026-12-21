@@ -1,0 +1,423 @@
+# PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL — one row per self, its birth and the person's yes behind it · 2026-12-21
+"""IDENTITIES BORN OF AN APPROVAL (canon 0012 §4.1 the origin of life · §17 A1).
+
+Before A1 a self was a DID string scattered over the ground: a body in
+`spine_joins`, a tool or a mind in `spine_services`, a person in
+`spine_authenticators`, the kernel in `spine_world`. Nothing said when a self
+was born or which person said yes to it.
+
+- `spine_identities` — one row per self, for ever: what it is, when it was
+  born, the approval behind its birth, and where it stands in its life
+  (born · active · probation · rested · retired). Never deleted.
+- THE SWEEP (`sweep`) brings that record current from the ground's own
+  tables. The fact of a birth stays where it always was (the join, the
+  registration, the enrolment, each written in its own transaction); the
+  sweep gives it its one row, links the yes that is already on the ground
+  (a held act a person confirmed), and follows rest · retire · restore.
+- A self with no person's yes behind it is AWAITING. It is recorded at once
+  and shown as awaiting, never hidden (JB's lock, 2026-12-21).
+- THE ONE YES (`hold_approve` → `approve_in`): the world's owner reads the
+  awaiting list and says yes once, at the code level; one approval stands
+  over that exact list and every self on it points to it.
+- THE SEATED REQUEST (`seated`): a birth through a door only a governing
+  person may use (register a tool, connect an MCP server, enrol a person) is
+  approved by that request, recorded as a click — what it was, never more
+  (JB's lock, 2026-12-21).
+
+A1 RECORDS. It refuses nothing: an awaiting self still acts. The origin law
+that refuses an act by an unborn self arrives with A2.
+
+The reference half of `identities.rs` + `identities_live.rs`; the pure half
+is held by the fixture `identities-v0.json` on both kernels.
+"""
+from __future__ import annotations
+
+import json
+
+from . import envelope as ev
+from . import ids
+from . import outbox
+
+BORN = "orreth.identity.born.v1"
+APPROVED = "orreth.identity.approved.v1"
+MOVED = "orreth.identity.state.v1"
+
+KINDS = ("person", "agent", "firmware", "tool", "service", "mind", "kernel")
+STATES = ("born", "active", "probation", "rested", "retired")
+SOURCES = ("body", "service", "person", "kernel")
+
+APPROVE_TOOL = "identity.approve"
+APPROVE_LEVEL = "L3-code"          # canon 0012 §4.5: the owner's yes over a list is given at level 3
+APPROVE_CLASS = "grave"
+SEATED_LEVEL = "L1"                # a seated request: no proof beyond the seat
+KIND_IDENTITY = "identity"
+PERSON_PREFIX = "did:orreth:person:"
+NOTHING_AWAITS = "no self is awaiting a yes — every birth on this ground already has a person's approval"
+OWNER_ONLY = "only the owner of this world may approve births"
+
+
+class IdentityRefused(ValueError):
+    """A refusal in plain words (the owner's door)."""
+
+
+# ---- the pure half (fixture `identities-v0.json`) -----------------------------------
+
+def kind_of(source: str, src_kind: str | None) -> str:
+    """What a self IS, from where the ground first met it. A DID never changes:
+    a firmware body wears `did:orreth:agent:…` and a mind `did:orreth:service:…`;
+    the truth of the kind is this field."""
+    if source == "body":
+        return "firmware" if src_kind == "firmware" else "agent"
+    if source == "service":
+        return src_kind if src_kind in ("tool", "mind") else "service"
+    return source if source in ("person", "kernel") else "agent"
+
+
+def state_of(source: str, src_kind: str | None, src_state: str | None, seat_state: str | None) -> str:
+    """Where a self stands in its life, read from the ground. A body with a
+    seat follows the seat; a crew body (firmware, resident) is on duty from its
+    first join; an engineered agent with no seat yet has only been tried. A
+    tool or a mind is active until retired. A person is active once their
+    six-digit code is confirmed."""
+    if source == "body":
+        if seat_state == "decommissioned":
+            return "retired"
+        if seat_state in ("rested", "active"):
+            return seat_state
+        return "active" if src_kind in ("firmware", "resident") else "born"
+    if source == "service":
+        return "retired" if src_state == "retired" else "active"
+    if source == "person":
+        return "active" if src_state == "confirmed" else "born"
+    return "active"
+
+
+def person_name(did: str) -> str:
+    return did[len(PERSON_PREFIX):] if did.startswith(PERSON_PREFIX) else did
+
+
+def what_of_identity(did: str, kind: str, name: str, home_cell: str) -> str:
+    """The content hash of one birth: what a seated request approves."""
+    return ev.content_hash({"v": "orreth.identity/1", "did": did, "kind": kind, "name": name,
+                            "home_cell": home_cell})
+
+
+def list_hash(rows: list[dict]) -> str:
+    """The content hash of an awaiting list: what the owner's one yes stands
+    over. Order never matters; the list is sorted by DID."""
+    return ev.content_hash({"v": "orreth.identity-list/1", "identities": [
+        {"did": r["did"], "kind": r["kind"], "name": r["name"], "born_at": r["born_at"]}
+        for r in sorted(rows, key=lambda r: r["did"])]})
+
+
+_PLURAL = {"person": "people", "agent": "agents", "firmware": "firmware bodies", "tool": "tools",
+           "service": "services", "mind": "minds", "kernel": "kernels"}
+_SINGLE = {"person": "person", "agent": "agent", "firmware": "firmware body", "tool": "tool",
+           "service": "service", "mind": "mind", "kernel": "kernel"}
+
+
+def count_words(rows: list[dict]) -> str:
+    """`13 firmware bodies, 2 agents, 1 kernel` — in the contract's order of kinds."""
+    out = []
+    for k in KINDS:
+        n = sum(1 for r in rows if r["kind"] == k)
+        if n:
+            out.append(f"{n} {_SINGLE[k] if n == 1 else _PLURAL[k]}")
+    return ", ".join(out)
+
+
+def approve_words(rows: list[dict]) -> str:
+    """The held act named in words: what the owner is asked to say yes to."""
+    n = len(rows)
+    return (f"approving the birth of {n} {'self' if n == 1 else 'selves'} — {count_words(rows)}; "
+            f"the list is {list_hash(rows)[7:19]}…")
+
+
+def may_take_owner(kind: str) -> bool:
+    """A person owns themself; every other self takes the approver as its owner
+    when it has none."""
+    return kind != "person"
+
+
+# ---- the ground ----------------------------------------------------------------------
+
+_TS = "to_char({} AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"')"
+
+
+def ensure_schema(conn) -> None:
+    if not outbox.once(conn, "identities"):
+        return
+    with conn.transaction():
+        cur = conn.cursor()
+        cur.execute("SELECT pg_advisory_xact_lock(742199)")  # DDL race guard
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS spine_identities ("
+            " did text NOT NULL, scope text NOT NULL, kind text NOT NULL, name text NOT NULL, owner text,"
+            " home_cell text NOT NULL, born_at text NOT NULL, born_approval text, state text NOT NULL,"
+            " state_at text NOT NULL, source text NOT NULL, recorded_at timestamptz NOT NULL DEFAULT now(),"
+            " PRIMARY KEY (did, scope))")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_identities_awaiting ON spine_identities (scope)"
+                    " WHERE born_approval IS NULL")
+
+
+_COLS = "did, kind, name, owner, home_cell, born_at, born_approval, state, state_at, source"
+
+
+def _row(r) -> dict:
+    return {"did": r[0], "kind": r[1], "name": r[2], "owner": r[3], "home_cell": r[4], "born_at": r[5],
+            "born_approval": r[6], "state": r[7], "state_at": r[8], "source": r[9]}
+
+
+def _event(type_: str, row: dict, payload: dict, chain: list) -> dict:
+    return ev.make_envelope(
+        kind="event", type=type_, universe_id=ev.universe(), scope_path=ev.universe(),
+        payload={"ref": row["did"],
+                 "hash": what_of_identity(row["did"], row["kind"], row["name"], row["home_cell"]), **payload},
+        correlation_id=row["did"], authority_chain=chain)
+
+
+def _candidates(cur, u: str) -> list[tuple]:
+    """Every self the ground knows, from its own tables:
+    (source, did, name, src_kind, born_at, src_state, seat_state, owner hint)."""
+    out = []
+    cur.execute(
+        "SELECT 'body', j.did, j.name, j.kind, " + _TS.format("j.joined_at") + ", NULL, s.state, x.person"
+        " FROM (SELECT DISTINCT ON (did) did, name, kind, joined_at FROM spine_joins"
+        "       WHERE (scope = %s OR scope LIKE %s || '/%%') AND did LIKE 'did:orreth:%%' ORDER BY did, join_id) j"
+        " LEFT JOIN spine_body_seats s ON s.name = j.name AND s.scope = %s"
+        " LEFT JOIN LATERAL (SELECT person FROM spine_experiments WHERE agent = j.name AND scope = %s"
+        "                    ORDER BY opened_at LIMIT 1) x ON true", (u, u, u, u))
+    out += cur.fetchall()
+    cur.execute(
+        "SELECT DISTINCT ON (did) 'service', did, name, kind, " + _TS.format("registered_at") + ", state, NULL,"
+        " CASE WHEN by_did LIKE 'did:orreth:person:%%' THEN by_did END"
+        " FROM spine_services WHERE scope = %s AND did LIKE 'did:orreth:%%' ORDER BY did, registered_at", (u,))
+    out += cur.fetchall()
+    cur.execute(
+        "SELECT 'person', p.person, NULL, NULL, " + _TS.format("min(p.at)") + ","
+        " CASE WHEN EXISTS (SELECT 1 FROM spine_authenticators a WHERE a.person = p.person AND a.scope = %s"
+        "   AND a.confirmed_at IS NOT NULL AND a.retired_at IS NULL) THEN 'confirmed' ELSE 'pending' END, NULL, NULL"
+        " FROM (SELECT person, enrolled_at AS at FROM spine_authenticators WHERE scope = %s"
+        "       UNION ALL SELECT person, declared_at FROM spine_owner WHERE scope = %s"
+        "       UNION ALL SELECT person, declared_at FROM spine_masters WHERE scope = %s) p"
+        " WHERE p.person LIKE 'did:orreth:person:%%' GROUP BY p.person", (u, u, u, u))
+    out += cur.fetchall()
+    cur.execute(
+        "SELECT 'kernel', kernel, 'kernel', NULL, " + _TS.format("opened_at") + ", NULL, NULL, NULL"
+        " FROM spine_world WHERE scope = %s AND kernel LIKE 'did:orreth:%%'", (u,))
+    out += cur.fetchall()
+    return out
+
+
+_AT = "to_char(a.recorded_at AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISSUS') || a.approval_id"
+
+
+def _links(cur, u: str) -> dict:
+    """Every yes already on the ground that could stand behind a birth, read in
+    four queries however many selves there are: a seated request for the self
+    itself (by DID), or the held act a person confirmed that brought it — the
+    Experiment that first tried an agent (by name), the join desk's hold (by
+    DID), a mind's registration (by name). The earliest wins."""
+    out = {"own": {}, "body_name": {}, "body_did": {}, "service_name": {}}
+
+    def fold(key: str, sql: str, params: tuple) -> None:
+        cur.execute(sql, params)
+        for k, at, approval in cur.fetchall():
+            if k is not None and (k not in out[key] or at < out[key][k][0]):
+                out[key][k] = (at, approval)
+
+    fold("own", f"SELECT a.what_ref, {_AT}, a.approval_id FROM spine_approvals a"
+                " WHERE a.scope = %s AND a.what_kind = %s", (u, KIND_IDENTITY))
+    fold("body_name", f"SELECT x.agent, {_AT}, a.approval_id FROM spine_experiments x JOIN spine_approvals a"
+                      " ON a.what_ref = x.ask AND a.scope = x.scope AND a.what_kind = 'ask' WHERE x.scope = %s", (u,))
+    fold("body_did", f"SELECT d.did, {_AT}, a.approval_id FROM spine_desk d JOIN spine_approvals a"
+                     " ON a.what_ref = d.ask_id AND a.scope = d.scope AND a.what_kind = 'ask' WHERE d.scope = %s", (u,))
+    fold("service_name", f"SELECT k.held::json->'args'->>'name', {_AT}, a.approval_id FROM spine_asks k"
+                         " JOIN spine_approvals a ON a.what_ref = k.ask_id AND a.scope = k.scope AND a.what_kind = 'ask'"
+                         " WHERE k.scope = %s AND k.served_by = 'the kernel' AND k.status = 'replied'"
+                         " AND k.held LIKE '%%\"mind.register\"%%' AND k.held::json->>'tool' = 'mind.register'", (u,))
+    return out
+
+
+def link_of(links: dict, source: str, did: str, name: str) -> str | None:
+    """The yes for one birth, from what `_links` read: a seated request for this
+    very self first; else the earliest held act that brought it."""
+    own = links["own"].get(did)
+    if own:
+        return own[1]
+    found = ([links["body_name"].get(name), links["body_did"].get(did)] if source == "body"
+             else [links["service_name"].get(name)] if source == "service" else [])
+    found = sorted(f for f in found if f)
+    return found[0][1] if found else None
+
+
+def sweep(conn) -> dict:
+    """Bring the record current: every self the ground knows gets its one row;
+    a self's state follows its seat, its shelf entry or its code; an awaiting
+    self whose yes has since landed is linked to it. Safe to run from either
+    kernel at any time — a row is written once, and each change wears one event."""
+    ensure_schema(conn); outbox.ensure_schema(conn)
+    u, cell, now = ev.universe(), ids.here(), ev.now_iso()
+    made = {"born": 0, "moved": 0, "approved": 0}
+    with conn.transaction():
+        cur = conn.cursor()
+        cur.execute("SELECT pg_advisory_xact_lock(742200)")       # one sweep at a time on a ground
+        cur.execute(f"SELECT {_COLS} FROM spine_identities WHERE scope = %s", (u,))
+        have = {r[0]: _row(r) for r in cur.fetchall()}
+        found = _candidates(cur, u)
+        links = (_links(cur, u) if any(c[1] not in have or have[c[1]]["born_approval"] is None for c in found)
+                 else None)                                       # read only when some self is new or still awaiting
+        for source, did, name, src_kind, born_at, src_state, seat_state, owner in found:
+            kind = kind_of(source, src_kind)
+            state = state_of(source, src_kind, src_state, seat_state)
+            name = name or person_name(did)
+            row = have.get(did)
+            if row is None:
+                approval = link_of(links, source, did, name)
+                row = {"did": did, "kind": kind, "name": name, "owner": owner if may_take_owner(kind) else None,
+                       "home_cell": cell, "born_at": born_at, "born_approval": approval, "state": state,
+                       "state_at": now, "source": source}
+                cur.execute(
+                    f"INSERT INTO spine_identities ({_COLS}, scope) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                    " ON CONFLICT DO NOTHING",
+                    (did, kind, name, row["owner"], cell, born_at, approval, state, now, source, u))
+                if cur.rowcount == 1:
+                    e = _event(BORN, row, {"kind": kind, "name": name, "born_at": born_at, "state": state,
+                                           "approval": approval}, ["the kernel"])
+                    outbox.add_row(cur, ev.encode(e), e["message_id"])
+                    made["born"] += 1
+                continue
+            if row["state"] != state and row["state"] != "probation":     # probation is set and lifted by A5, never by the sweep
+                cur.execute("UPDATE spine_identities SET state = %s, state_at = %s WHERE did = %s AND scope = %s",
+                            (state, now, did, u))
+                e = _event(MOVED, row, {"from": row["state"], "to": state}, ["the kernel"])
+                outbox.add_row(cur, ev.encode(e), e["message_id"])
+                made["moved"] += 1
+            if row["born_approval"] is None:
+                approval = link_of(links, source, did, name)
+                if approval:
+                    cur.execute("UPDATE spine_identities SET born_approval = %s WHERE did = %s AND scope = %s"
+                                " AND born_approval IS NULL", (approval, did, u))
+                    e = _event(APPROVED, row, {"approval": approval}, ["the kernel"])
+                    outbox.add_row(cur, ev.encode(e), e["message_id"])
+                    made["approved"] += 1
+    return made
+
+
+def get(conn, did: str) -> dict | None:
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute(f"SELECT {_COLS} FROM spine_identities WHERE did = %s AND scope = %s", (did, ev.universe()))
+    r = cur.fetchone()
+    return _row(r) if r else None
+
+
+def _all(conn) -> list[dict]:
+    cur = conn.cursor()
+    cur.execute(f"SELECT {_COLS} FROM spine_identities WHERE scope = %s ORDER BY born_at, did", (ev.universe(),))
+    return [_row(r) for r in cur.fetchall()]
+
+
+def listing(conn) -> dict:
+    """The door's answer: every self with a person's yes behind its birth, the
+    selves still awaiting one, and the hash of that awaiting list."""
+    sweep(conn)
+    rows = _all(conn)
+    born = [r for r in rows if r["born_approval"]]
+    awaiting = [r for r in rows if not r["born_approval"]]
+    return {"identities": born, "awaiting": awaiting,
+            "list_hash": list_hash(awaiting) if awaiting else None,
+            "words": (f"{len(born)} approved, {len(awaiting)} awaiting a person's yes"
+                      + (f" — {count_words(awaiting)}" if awaiting else ""))}
+
+
+# -- the seated request --
+
+def seated(conn, did: str, by: str) -> dict | None:
+    """A birth through a governing person's door: the request is the yes. One
+    approval, recorded as a click, lands with the link in one transaction. A
+    self that already has its yes is left as it is (None)."""
+    from . import approvals
+    if not str(by or "").startswith(PERSON_PREFIX):
+        return None
+    sweep(conn)
+    approvals.ensure_schema(conn)
+    with conn.transaction():
+        cur = conn.cursor()
+        cur.execute(f"SELECT {_COLS} FROM spine_identities WHERE did = %s AND scope = %s FOR UPDATE",
+                    (did, ev.universe()))
+        r = cur.fetchone()
+        if r is None or r[6] is not None:
+            return None
+        row = _row(r)
+        a = approvals._approval(KIND_IDENTITY, did, what_of_identity(did, row["kind"], row["name"], row["home_cell"]),
+                                by, SEATED_LEVEL, {"kind": "click"})
+        approvals._insert(cur, a)
+        owner = row["owner"] or (by if may_take_owner(row["kind"]) else None)
+        cur.execute("UPDATE spine_identities SET born_approval = %s, owner = %s WHERE did = %s AND scope = %s",
+                    (a["approval_id"], owner, did, ev.universe()))
+        for e in (approvals._event(a), _event(APPROVED, row, {"approval": a["approval_id"], "by": by}, [by])):
+            outbox.add_row(cur, ev.encode(e), e["message_id"])
+    return dict(row, born_approval=a["approval_id"], owner=owner)
+
+
+def seated_service(conn, name: str, by: str) -> dict | None:
+    """The seated request for a tool, a store, a source or an MCP server just registered by name."""
+    cur = conn.cursor()
+    cur.execute("SELECT did FROM spine_services WHERE name = %s AND scope = %s", (name, ev.universe()))
+    r = cur.fetchone()
+    return seated(conn, r[0], by) if r and str(r[0]).startswith("did:orreth:") else None
+
+
+# -- the one yes over the list --
+
+def hold_approve(conn, *, person: str, session: str | None = None) -> dict:
+    """`POST /identities/approve`: the awaiting list as it stands now, held for
+    the owner's yes at the code level. The held act carries the list and its
+    hash, so the stored approval stands over exactly that list."""
+    from . import proof, seat
+    seat.ensure_schema(conn)
+    if seat.owner(conn) != person:
+        raise IdentityRefused(OWNER_ONLY)
+    awaiting = listing(conn)["awaiting"]
+    if not awaiting:
+        raise IdentityRefused(NOTHING_AWAITS)
+    held = proof.hold_kernel_act(
+        conn, text=approve_words(awaiting), person=person, tool=APPROVE_TOOL,
+        args={"dids": sorted(r["did"] for r in awaiting), "list_hash": list_hash(awaiting)},
+        level=APPROVE_LEVEL, session=session, cls=APPROVE_CLASS)
+    return {"held": held, "level": APPROVE_LEVEL, "class": APPROVE_CLASS, "count": len(awaiting),
+            "list_hash": list_hash(awaiting)}
+
+
+def approve_in(conn, args: dict, *, by: str, ask: str) -> str:
+    """The owner said yes: every self on the list that is still awaiting now
+    points to the approval stored for this held act. Runs inside the settling
+    transaction. The list must still hash to what was shown."""
+    u = ev.universe()
+    cur = conn.cursor()
+    cur.execute("SELECT approval_id FROM spine_approvals WHERE scope = %s AND what_kind = 'ask' AND what_ref = %s"
+                " ORDER BY recorded_at DESC, approval_id DESC LIMIT 1", (u, ask))
+    r = cur.fetchone()
+    if r is None:
+        from .proof import NotConfirmed
+        raise NotConfirmed()                      # no stored yes: nothing is approved
+    approval = r[0]
+    dids = [str(d) for d in (args.get("dids") or [])]
+    cur.execute(f"SELECT {_COLS} FROM spine_identities WHERE scope = %s AND did = ANY(%s) FOR UPDATE", (u, dids))
+    listed = [_row(x) for x in cur.fetchall()]
+    if len(listed) != len(dids) or list_hash(listed) != args.get("list_hash"):
+        from .proof import NotConfirmed
+        raise NotConfirmed()                      # the list is not the one that was shown
+    done = [x for x in listed if x["born_approval"] is None]
+    for row in done:
+        owner = row["owner"] or (by if may_take_owner(row["kind"]) else None)
+        cur.execute("UPDATE spine_identities SET born_approval = %s, owner = %s WHERE did = %s AND scope = %s",
+                    (approval, owner, row["did"], u))
+        e = _event(APPROVED, row, {"approval": approval, "by": by}, [by, "the kernel"])
+        outbox.add_row(cur, ev.encode(e), e["message_id"])
+    n = len(done)
+    if not n:
+        return "every self on that list already had its yes — nothing changed"
+    return (f"the birth of {n} {'self' if n == 1 else 'selves'} is approved — {count_words(done)}; "
+            f"each now points to your yes ({approval})")

@@ -1057,6 +1057,8 @@ fn router(app: Arc<App>) -> Router {
         .route("/devices/finish", post(devices_finish_post))
         .route("/devices/remove", post(devices_remove_post))
         .route("/approvals", get(approvals_door))
+        .route("/identities", get(identities_door)) // 0.3.0 A1: every self — its birth, the yes behind it, who still awaits one
+        .route("/identities/approve", post(identities_approve_post)) // THE ONE YES — the owner's, held for the code
         .route("/enroll", post(enroll_post))
         .route("/enroll/confirm", post(enroll_confirm_post))
         .route("/seat", get(seat_get).post(seat_post)) // P7 sp8 row 3: the seat — the person's code in, the token out
@@ -2290,6 +2292,39 @@ async fn devices_door(State(app): State<Arc<App>>, Extension(seated): Extension<
     }
 }
 
+/// `GET /identities` — 0.3.0 A1: every self on this ground — its birth, the yes behind it, and who still awaits one.
+async fn identities_door(State(app): State<Arc<App>>) -> Response {
+    let out = async {
+        let mut g = ground(&app).await?;
+        let mut seen = crate::identities_live::listing(&mut g, &app.cfg.world).await?;
+        seen["owner"] = json!(seat_live::owner(&g, scope(&app)).await?);
+        Ok::<_, RoadError>(seen)
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /identities/approve` — 0.3.0 A1, THE ONE YES: the owner approves the awaiting births, held for the code.
+async fn identities_approve_post(
+    State(app): State<Arc<App>>,
+    Extension(seated): Extension<Seated>,
+    body: Bytes,
+) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::identities_live::hold_approve(&mut g, &app.cfg.world, &seated.person, s_opt(&p, "session").as_deref()).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(202, v),
+        Err(e) => refuse(e),
+    }
+}
+
 /// `GET /approvals?ref=` — every yes stored for one thing, each re-checked.
 async fn approvals_door(State(app): State<Arc<App>>, Query(q): Query<HashMap<String, String>>) -> Response {
     let r#ref = q.get("ref").cloned().unwrap_or_default();
@@ -2401,7 +2436,12 @@ async fn enroll_post(
         if !seat_live::may_enroll(&g, scope(&app), actor.as_ref(), &person).await? {
             return Err(RoadError::NotConfirmed { rest: false });
         }
-        proof_live::enroll(&mut g, &app.cfg.world, &person, code.as_deref()).await
+        let made = proof_live::enroll(&mut g, &app.cfg.world, &person, code.as_deref()).await?;
+        // 0.3.0 A1: a governing seat enrolled another person — that request is the yes to the person's birth
+        if let Some(a) = actor.as_ref().filter(|a| a.govern && a.person != person) {
+            crate::identities_live::seated(&mut g, &app.cfg.world, &person, &a.person).await?;
+        }
+        Ok(made)
     }
     .await;
     match out {
@@ -3581,10 +3621,21 @@ async fn services_post(
         match path.as_str() {
             "/services/mcp" => {
                 let made = crate::mcp_live::register_server(&mut g, w, &name, &s_or(&p, "locator", ""), &person, &secrets, placement).await?;
+                // 0.3.0 A1: the seated request is the yes to each birth — the server and every tool it newly brought
+                let mut born = vec![made["server"]["name"].as_str().unwrap_or_default().to_string()];
+                born.extend(made["tools"]["new"].as_array().into_iter().flatten().map(|t| match t.as_str() {
+                    Some(n) => n.to_string(),
+                    None => t["name"].as_str().unwrap_or_default().to_string(),
+                }));
+                for n in &born {
+                    crate::identities_live::seated_service(&mut g, w, n, &person).await?;
+                }
                 Ok::<_, RoadError>((201, json!({"service": made["server"], "tools": made["tools"], "info": made["info"]})))
             }
             "/services" => {
                 let made = services_live::register(&mut g, w, &name, &s_or(&p, "kind", ""), &p["manifest"], &person, placement, &secrets).await?;
+                // 0.3.0 A1: the seated request is the yes to this birth
+                crate::identities_live::seated_service(&mut g, w, made["name"].as_str().unwrap_or_default(), &person).await?;
                 Ok((201, json!({"service": made})))
             }
             "/services/version" => {

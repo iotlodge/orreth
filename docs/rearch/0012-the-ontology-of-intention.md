@@ -200,6 +200,10 @@ erDiagram
 
 ### 4.3 The shapes on the ground (schema 13 — a proposal)
 
+*As built: `spine_devices` · `spine_challenges` · `spine_approvals` stand at schema 13
+(A0b) and `spine_identities` at schema 14 (A1, with `scope`, `home_cell`, `state_at`
+and `source` beside the fields below). The other rows are still the proposal.*
+
 Every row of every table below carries `scope`, `root` (the root intention) and
 `origin` (the approval). They are copied down on write so that any event anywhere
 reaches its intention in one lookup, not a walk.
@@ -766,6 +770,59 @@ the person's six-digit code; "another person removes a lost device" needs level 
   authenticator. No human has yet touched a real fingerprint reader for it — that is
   JB's walk.
 - **The maker's attestation of a device** is not checked (unchanged from A0).
+
+**A1 as built (2026-12-21) — identities born of an approval.** JB's two locks at the
+open of the spoonful (the question door, 2026-12-21):
+
+1. **A self with no person's yes behind its birth gets one yes over the list.** It is
+   recorded at once and shown as *awaiting*. The owner reads the list and says yes once;
+   one approval is stored over the hash of that exact list. No approval is ever made
+   without a person in it. (Refused: the kernel stamping built-in and pre-0.3 selves
+   itself — the exception lock 2 ruled out.)
+2. **A seated request is the yes.** A birth through a door only a governing person may
+   use — register a tool or a service, connect an MCP server, enrol another person — is
+   approved by that request, stored as an approval whose proof is `click` at level `L1`.
+
+| | What | State |
+|---|---|---|
+| **A1 · identities and their birth** | schema 14: `spine_identities` (`did · scope · kind · name · owner · home_cell · born_at · born_approval · state · state_at · source`), one row per self, never deleted · THE SWEEP: the record is brought current from the ground's own tables (`spine_joins` · `spine_services` · `spine_authenticators` · `spine_owner` · `spine_masters` · `spine_world`), on the kernel's own beat and at each read · the yes already on the ground is linked (the Experiment that first tried an agent, the join desk's hold, a mind's registration) · the state follows the seat and the shelf (rested · retired · restored) · THE ONE YES: `POST /identities/approve`, the owner's, held at `L3-code` (code or passkey), over the list's hash · THE SEATED REQUEST at the three doors · `GET /identities` · the Console (“who lives here” · “approve the births”) · the guide (`orreth_spine.identities` · `identities.rs` + `identities_live.rs` · fixture `identities-v0.json`) | **Built and proven on both kernels (2026-12-21). Walked by JB the same day: PASS** (71 selves approved with one yes, signed by his passkey; W164–W167 open in 0005). |
+
+**The rules Fable chose at the build (JB's to overturn).**
+
+- **The row is written by a sweep, not inside the birth's own transaction.** The fact of
+  a birth stays where it always was (the join, the registration, the enrolment). The
+  sweep gives it its row within one beat or one read, with `born_at` taken from that
+  fact, never from the sweep's clock. One place in each kernel, no change to the bodies,
+  the shelf or the seat. A2's origin law will check the row at the moment of an act.
+- **A DID is never rewritten.** A firmware body wears `did:orreth:agent:…` and a mind or
+  a tool `did:orreth:service:…`, as they always have. What a self IS is the `kind`
+  field. `contracts/v1` was not changed.
+- **`state` is the life, the approval is its own field.** `born` = known and not yet
+  serving (an agent only tried; a person whose code is not confirmed). An awaiting self
+  keeps the state its life gives it. The door shows approved selves in the contract's
+  `Identity` shape and awaiting ones in their own list.
+- **Only the world's owner gives the one yes**, at level 3. The owner's own birth is on
+  that first list: it is the one approval a person gives to themself, and nothing
+  stands above it.
+- **Who the owner of a self is.** The person who opened its Experiment or registered
+  it; else the person whose yes approved its birth. A person has no owner.
+- **A self born after the list was shown is not on it** and waits for its own yes. A
+  list altered after it was shown approves nothing.
+
+**What A1 did NOT build, said plainly.**
+
+- **Nothing is refused.** An awaiting self still acts. The origin law that refuses an
+  act by a self with no approved birth is A2; the `unborn-actor` detection is A5.
+- **Attributes.** `spine_identity_attrs` (§4.3) is not created: nothing reads an
+  attribute until A2, so it is built with the spoonful that sets and enforces them.
+- **Probation.** The state exists in the word list; nothing sets it until A5.
+- **A crew body's birth is not held at the door.** Firmware is seated from the crew
+  file before any person exists; it awaits the owner's yes like the rest. First light
+  (A2) is where the built-in manifest is approved by hash.
+- **A join admitted on a ticket or a standing welcome** has no approval and awaits.
+- **Across cells.** `home_cell` is recorded; nothing carries an identity over the seam (H).
+- **The Python reference serves no join desk** (older than A1): a desk hold's approval
+  is linked by both kernels' sweeps, and only the Rust kernel can create one.
 
 Fable's recommended order: **A0–A5, then F2 and F1, then B (firmware written fresh in
 Rust), then H, C, D, E, G.** A must be first: everything else writes into its tables.

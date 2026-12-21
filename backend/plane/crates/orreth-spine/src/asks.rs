@@ -1039,6 +1039,10 @@ pub async fn settle_kernel_act_how(
                 // a new life from the shelf, never a revival
                 crate::experiments_live::restore_in(&tx, w, &held["args"], &asker, Some(ask_id), marker_id.as_deref()).await?
             }
+            t if t == crate::identities::APPROVE_TOOL => {
+                // 0.3.0 A1: THE ONE YES — the owner approves the awaiting births, by the list's hash
+                crate::identities_live::approve_in(&tx, w, &held["args"], &asker, ask_id).await?
+            }
             "world.rehome" => {
                 // P7 sp7: the universe re-homed — its epoch advances, the old home may not commit
                 let to_cell = held["args"]["to_cell"]

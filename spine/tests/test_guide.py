@@ -41,6 +41,7 @@ COMMAND_HEADS = (
     "put ",                                                                     # THE STUDIO sp10: ONE WORD TO WORK (canon 0011 §5)
     "open the studio", "close the studio", "studio",                           # THE STUDIO's name (canon 0011 §1, the fourth claim proven 2026-10-16)
     "add a passkey", "my passkeys", "remove passkey", "add this device", "my devices", "remove device",                          # 0.3.0 A0b: THE PASSKEY ON THE GROUND (canon 0012 §3a)
+    "who lives here", "approve the births",                                      # 0.3.0 A1: IDENTITIES BORN OF AN APPROVAL (canon 0012 §4.3)
 )
 # lines the glass hears through a body or a door, not a parser — named, never silently skipped
 BODY_OR_DOOR = (

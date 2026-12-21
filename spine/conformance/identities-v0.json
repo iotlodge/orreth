@@ -1,0 +1,1156 @@
+{
+ "contract": "orreth.identities/1",
+ "version": 0,
+ "generated_by": "orreth_spine.identities (the Python reference) - 0.3.0 spoonful A1 (canon 0012 s4.3): IDENTITIES BORN OF AN APPROVAL - what a self is, where it stands in its life, the hash of one birth and of an awaiting list, the words of the owner's one yes",
+ "generated_at": "2026-12-21T16:00:00Z",
+ "cases": [
+  {
+   "name": "identity_kind: body / firmware",
+   "kind": "identity_kind",
+   "input": {
+    "source": "body",
+    "src_kind": "firmware"
+   },
+   "expect": {
+    "kind": "firmware"
+   }
+  },
+  {
+   "name": "identity_kind: body / resident",
+   "kind": "identity_kind",
+   "input": {
+    "source": "body",
+    "src_kind": "resident"
+   },
+   "expect": {
+    "kind": "agent"
+   }
+  },
+  {
+   "name": "identity_kind: body / agent",
+   "kind": "identity_kind",
+   "input": {
+    "source": "body",
+    "src_kind": "agent"
+   },
+   "expect": {
+    "kind": "agent"
+   }
+  },
+  {
+   "name": "identity_kind: body / None",
+   "kind": "identity_kind",
+   "input": {
+    "source": "body",
+    "src_kind": null
+   },
+   "expect": {
+    "kind": "agent"
+   }
+  },
+  {
+   "name": "identity_kind: service / tool",
+   "kind": "identity_kind",
+   "input": {
+    "source": "service",
+    "src_kind": "tool"
+   },
+   "expect": {
+    "kind": "tool"
+   }
+  },
+  {
+   "name": "identity_kind: service / mind",
+   "kind": "identity_kind",
+   "input": {
+    "source": "service",
+    "src_kind": "mind"
+   },
+   "expect": {
+    "kind": "mind"
+   }
+  },
+  {
+   "name": "identity_kind: service / mcp",
+   "kind": "identity_kind",
+   "input": {
+    "source": "service",
+    "src_kind": "mcp"
+   },
+   "expect": {
+    "kind": "service"
+   }
+  },
+  {
+   "name": "identity_kind: service / store",
+   "kind": "identity_kind",
+   "input": {
+    "source": "service",
+    "src_kind": "store"
+   },
+   "expect": {
+    "kind": "service"
+   }
+  },
+  {
+   "name": "identity_kind: service / source",
+   "kind": "identity_kind",
+   "input": {
+    "source": "service",
+    "src_kind": "source"
+   },
+   "expect": {
+    "kind": "service"
+   }
+  },
+  {
+   "name": "identity_kind: person / None",
+   "kind": "identity_kind",
+   "input": {
+    "source": "person",
+    "src_kind": null
+   },
+   "expect": {
+    "kind": "person"
+   }
+  },
+  {
+   "name": "identity_kind: kernel / None",
+   "kind": "identity_kind",
+   "input": {
+    "source": "kernel",
+    "src_kind": null
+   },
+   "expect": {
+    "kind": "kernel"
+   }
+  },
+  {
+   "name": "identity_kind: stranger / None",
+   "kind": "identity_kind",
+   "input": {
+    "source": "stranger",
+    "src_kind": null
+   },
+   "expect": {
+    "kind": "agent"
+   }
+  },
+  {
+   "name": "identity_state: body / firmware / None / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": "firmware",
+    "src_state": null,
+    "seat_state": null
+   },
+   "expect": {
+    "state": "active"
+   }
+  },
+  {
+   "name": "identity_state: body / resident / None / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": "resident",
+    "src_state": null,
+    "seat_state": null
+   },
+   "expect": {
+    "state": "active"
+   }
+  },
+  {
+   "name": "identity_state: body / agent / None / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": "agent",
+    "src_state": null,
+    "seat_state": null
+   },
+   "expect": {
+    "state": "born"
+   }
+  },
+  {
+   "name": "identity_state: body / None / None / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": null,
+    "src_state": null,
+    "seat_state": null
+   },
+   "expect": {
+    "state": "born"
+   }
+  },
+  {
+   "name": "identity_state: body / agent / None / seat active",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": "agent",
+    "src_state": null,
+    "seat_state": "active"
+   },
+   "expect": {
+    "state": "active"
+   }
+  },
+  {
+   "name": "identity_state: body / agent / None / seat rested",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": "agent",
+    "src_state": null,
+    "seat_state": "rested"
+   },
+   "expect": {
+    "state": "rested"
+   }
+  },
+  {
+   "name": "identity_state: body / agent / None / seat decommissioned",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": "agent",
+    "src_state": null,
+    "seat_state": "decommissioned"
+   },
+   "expect": {
+    "state": "retired"
+   }
+  },
+  {
+   "name": "identity_state: body / firmware / None / seat rested",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": "firmware",
+    "src_state": null,
+    "seat_state": "rested"
+   },
+   "expect": {
+    "state": "rested"
+   }
+  },
+  {
+   "name": "identity_state: body / agent / None / seat something-new",
+   "kind": "identity_state",
+   "input": {
+    "source": "body",
+    "src_kind": "agent",
+    "src_state": null,
+    "seat_state": "something-new"
+   },
+   "expect": {
+    "state": "born"
+   }
+  },
+  {
+   "name": "identity_state: service / tool / registered / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "service",
+    "src_kind": "tool",
+    "src_state": "registered",
+    "seat_state": null
+   },
+   "expect": {
+    "state": "active"
+   }
+  },
+  {
+   "name": "identity_state: service / mind / healthy / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "service",
+    "src_kind": "mind",
+    "src_state": "healthy",
+    "seat_state": null
+   },
+   "expect": {
+    "state": "active"
+   }
+  },
+  {
+   "name": "identity_state: service / mcp / unhealthy / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "service",
+    "src_kind": "mcp",
+    "src_state": "unhealthy",
+    "seat_state": null
+   },
+   "expect": {
+    "state": "active"
+   }
+  },
+  {
+   "name": "identity_state: service / tool / versioned / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "service",
+    "src_kind": "tool",
+    "src_state": "versioned",
+    "seat_state": null
+   },
+   "expect": {
+    "state": "active"
+   }
+  },
+  {
+   "name": "identity_state: service / store / retired / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "service",
+    "src_kind": "store",
+    "src_state": "retired",
+    "seat_state": null
+   },
+   "expect": {
+    "state": "retired"
+   }
+  },
+  {
+   "name": "identity_state: person / None / confirmed / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "person",
+    "src_kind": null,
+    "src_state": "confirmed",
+    "seat_state": null
+   },
+   "expect": {
+    "state": "active"
+   }
+  },
+  {
+   "name": "identity_state: person / None / pending / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "person",
+    "src_kind": null,
+    "src_state": "pending",
+    "seat_state": null
+   },
+   "expect": {
+    "state": "born"
+   }
+  },
+  {
+   "name": "identity_state: person / None / None / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "person",
+    "src_kind": null,
+    "src_state": null,
+    "seat_state": null
+   },
+   "expect": {
+    "state": "born"
+   }
+  },
+  {
+   "name": "identity_state: kernel / None / None / seat None",
+   "kind": "identity_state",
+   "input": {
+    "source": "kernel",
+    "src_kind": null,
+    "src_state": null,
+    "seat_state": null
+   },
+   "expect": {
+    "state": "active"
+   }
+  },
+  {
+   "name": "identity_person_name: did:orreth:person:jb",
+   "kind": "identity_person_name",
+   "input": {
+    "did": "did:orreth:person:jb"
+   },
+   "expect": {
+    "name": "jb"
+   }
+  },
+  {
+   "name": "identity_person_name: did:orreth:person:ana-2",
+   "kind": "identity_person_name",
+   "input": {
+    "did": "did:orreth:person:ana-2"
+   },
+   "expect": {
+    "name": "ana-2"
+   }
+  },
+  {
+   "name": "identity_person_name: jb",
+   "kind": "identity_person_name",
+   "input": {
+    "did": "jb"
+   },
+   "expect": {
+    "name": "jb"
+   }
+  },
+  {
+   "name": "identity_person_name: did:orreth:agent:00ff",
+   "kind": "identity_person_name",
+   "input": {
+    "did": "did:orreth:agent:00ff"
+   },
+   "expect": {
+    "name": "did:orreth:agent:00ff"
+   }
+  },
+  {
+   "name": "identity_what: firmware security@local",
+   "kind": "identity_what",
+   "input": {
+    "did": "did:orreth:agent:abababababababababababababababab",
+    "kind": "firmware",
+    "name": "security",
+    "home_cell": "local"
+   },
+   "expect": {
+    "hash": "sha256:ff5a3ceff8fe8d0a82b564327d4499b06201d3b99f28730768b21fe9165a13c7"
+   }
+  },
+  {
+   "name": "identity_what: tool web.search@eu1",
+   "kind": "identity_what",
+   "input": {
+    "did": "did:orreth:service:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+    "kind": "tool",
+    "name": "web.search",
+    "home_cell": "eu1"
+   },
+   "expect": {
+    "hash": "sha256:67929af294292a9c6be4ce6e16981925e144192a5c6d8d1dddfaf11c68ca3461"
+   }
+  },
+  {
+   "name": "identity_what: person jb@local",
+   "kind": "identity_what",
+   "input": {
+    "did": "did:orreth:person:jb",
+    "kind": "person",
+    "name": "jb",
+    "home_cell": "local"
+   },
+   "expect": {
+    "hash": "sha256:30c3eeee3b55fbb5b80f02612a8c688a77d7002bf7dafc6e5d4691e93cfd0a9a"
+   }
+  },
+  {
+   "name": "identity_what: kernel kernel@us-west_2",
+   "kind": "identity_what",
+   "input": {
+    "did": "did:orreth:kernel:77777777777777777777777777777777",
+    "kind": "kernel",
+    "name": "kernel",
+    "home_cell": "us-west_2"
+   },
+   "expect": {
+    "hash": "sha256:acc2fb224e90780ef412c93830c6dad7ecf4186cc490f7c653a04eb08c3a9618"
+   }
+  },
+  {
+   "name": "identity_list_hash: all nine",
+   "kind": "identity_list_hash",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     },
+     {
+      "did": "did:orreth:agent:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "kind": "firmware",
+      "name": "identity",
+      "born_at": "2026-12-01T10:00:01.250Z"
+     },
+     {
+      "did": "did:orreth:agent:11111111111111111111111111111111",
+      "kind": "agent",
+      "name": "echo",
+      "born_at": "2026-12-01T10:00:02.000Z"
+     },
+     {
+      "did": "did:orreth:service:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "kind": "tool",
+      "name": "web.search",
+      "born_at": "2026-12-01T10:00:03.000Z"
+     },
+     {
+      "did": "did:orreth:service:1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "kind": "tool",
+      "name": "clock",
+      "born_at": "2026-12-01T10:00:03.100Z"
+     },
+     {
+      "did": "did:orreth:service:2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f",
+      "kind": "mind",
+      "name": "haiku",
+      "born_at": "2026-12-01T10:00:04.000Z"
+     },
+     {
+      "did": "did:orreth:service:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f",
+      "kind": "service",
+      "name": "notes",
+      "born_at": "2026-12-01T10:00:05.000Z"
+     },
+     {
+      "did": "did:orreth:person:jb",
+      "kind": "person",
+      "name": "jb",
+      "born_at": "2026-12-01T10:05:00.000Z"
+     },
+     {
+      "did": "did:orreth:kernel:77777777777777777777777777777777",
+      "kind": "kernel",
+      "name": "kernel",
+      "born_at": "2026-12-01T09:59:00.000Z"
+     }
+    ]
+   },
+   "expect": {
+    "hash": "sha256:8b7f7b8083a8ff154084303486aef4afb74e4f8976d8291ac3b6223061718675"
+   }
+  },
+  {
+   "name": "identity_count_words: all nine",
+   "kind": "identity_count_words",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     },
+     {
+      "did": "did:orreth:agent:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "kind": "firmware",
+      "name": "identity",
+      "born_at": "2026-12-01T10:00:01.250Z"
+     },
+     {
+      "did": "did:orreth:agent:11111111111111111111111111111111",
+      "kind": "agent",
+      "name": "echo",
+      "born_at": "2026-12-01T10:00:02.000Z"
+     },
+     {
+      "did": "did:orreth:service:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "kind": "tool",
+      "name": "web.search",
+      "born_at": "2026-12-01T10:00:03.000Z"
+     },
+     {
+      "did": "did:orreth:service:1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "kind": "tool",
+      "name": "clock",
+      "born_at": "2026-12-01T10:00:03.100Z"
+     },
+     {
+      "did": "did:orreth:service:2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f",
+      "kind": "mind",
+      "name": "haiku",
+      "born_at": "2026-12-01T10:00:04.000Z"
+     },
+     {
+      "did": "did:orreth:service:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f",
+      "kind": "service",
+      "name": "notes",
+      "born_at": "2026-12-01T10:00:05.000Z"
+     },
+     {
+      "did": "did:orreth:person:jb",
+      "kind": "person",
+      "name": "jb",
+      "born_at": "2026-12-01T10:05:00.000Z"
+     },
+     {
+      "did": "did:orreth:kernel:77777777777777777777777777777777",
+      "kind": "kernel",
+      "name": "kernel",
+      "born_at": "2026-12-01T09:59:00.000Z"
+     }
+    ]
+   },
+   "expect": {
+    "words": "1 person, 1 agent, 2 firmware bodies, 2 tools, 1 service, 1 mind, 1 kernel"
+   }
+  },
+  {
+   "name": "identity_approve_words: all nine",
+   "kind": "identity_approve_words",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     },
+     {
+      "did": "did:orreth:agent:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "kind": "firmware",
+      "name": "identity",
+      "born_at": "2026-12-01T10:00:01.250Z"
+     },
+     {
+      "did": "did:orreth:agent:11111111111111111111111111111111",
+      "kind": "agent",
+      "name": "echo",
+      "born_at": "2026-12-01T10:00:02.000Z"
+     },
+     {
+      "did": "did:orreth:service:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "kind": "tool",
+      "name": "web.search",
+      "born_at": "2026-12-01T10:00:03.000Z"
+     },
+     {
+      "did": "did:orreth:service:1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "kind": "tool",
+      "name": "clock",
+      "born_at": "2026-12-01T10:00:03.100Z"
+     },
+     {
+      "did": "did:orreth:service:2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f",
+      "kind": "mind",
+      "name": "haiku",
+      "born_at": "2026-12-01T10:00:04.000Z"
+     },
+     {
+      "did": "did:orreth:service:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f",
+      "kind": "service",
+      "name": "notes",
+      "born_at": "2026-12-01T10:00:05.000Z"
+     },
+     {
+      "did": "did:orreth:person:jb",
+      "kind": "person",
+      "name": "jb",
+      "born_at": "2026-12-01T10:05:00.000Z"
+     },
+     {
+      "did": "did:orreth:kernel:77777777777777777777777777777777",
+      "kind": "kernel",
+      "name": "kernel",
+      "born_at": "2026-12-01T09:59:00.000Z"
+     }
+    ]
+   },
+   "expect": {
+    "words": "approving the birth of 9 selves \u2014 1 person, 1 agent, 2 firmware bodies, 2 tools, 1 service, 1 mind, 1 kernel; the list is 8b7f7b8083a8\u2026"
+   }
+  },
+  {
+   "name": "identity_list_hash: reversed (order never matters)",
+   "kind": "identity_list_hash",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:kernel:77777777777777777777777777777777",
+      "kind": "kernel",
+      "name": "kernel",
+      "born_at": "2026-12-01T09:59:00.000Z"
+     },
+     {
+      "did": "did:orreth:person:jb",
+      "kind": "person",
+      "name": "jb",
+      "born_at": "2026-12-01T10:05:00.000Z"
+     },
+     {
+      "did": "did:orreth:service:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f",
+      "kind": "service",
+      "name": "notes",
+      "born_at": "2026-12-01T10:00:05.000Z"
+     },
+     {
+      "did": "did:orreth:service:2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f",
+      "kind": "mind",
+      "name": "haiku",
+      "born_at": "2026-12-01T10:00:04.000Z"
+     },
+     {
+      "did": "did:orreth:service:1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "kind": "tool",
+      "name": "clock",
+      "born_at": "2026-12-01T10:00:03.100Z"
+     },
+     {
+      "did": "did:orreth:service:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "kind": "tool",
+      "name": "web.search",
+      "born_at": "2026-12-01T10:00:03.000Z"
+     },
+     {
+      "did": "did:orreth:agent:11111111111111111111111111111111",
+      "kind": "agent",
+      "name": "echo",
+      "born_at": "2026-12-01T10:00:02.000Z"
+     },
+     {
+      "did": "did:orreth:agent:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "kind": "firmware",
+      "name": "identity",
+      "born_at": "2026-12-01T10:00:01.250Z"
+     },
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "expect": {
+    "hash": "sha256:8b7f7b8083a8ff154084303486aef4afb74e4f8976d8291ac3b6223061718675"
+   }
+  },
+  {
+   "name": "identity_count_words: reversed (order never matters)",
+   "kind": "identity_count_words",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:kernel:77777777777777777777777777777777",
+      "kind": "kernel",
+      "name": "kernel",
+      "born_at": "2026-12-01T09:59:00.000Z"
+     },
+     {
+      "did": "did:orreth:person:jb",
+      "kind": "person",
+      "name": "jb",
+      "born_at": "2026-12-01T10:05:00.000Z"
+     },
+     {
+      "did": "did:orreth:service:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f",
+      "kind": "service",
+      "name": "notes",
+      "born_at": "2026-12-01T10:00:05.000Z"
+     },
+     {
+      "did": "did:orreth:service:2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f",
+      "kind": "mind",
+      "name": "haiku",
+      "born_at": "2026-12-01T10:00:04.000Z"
+     },
+     {
+      "did": "did:orreth:service:1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "kind": "tool",
+      "name": "clock",
+      "born_at": "2026-12-01T10:00:03.100Z"
+     },
+     {
+      "did": "did:orreth:service:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "kind": "tool",
+      "name": "web.search",
+      "born_at": "2026-12-01T10:00:03.000Z"
+     },
+     {
+      "did": "did:orreth:agent:11111111111111111111111111111111",
+      "kind": "agent",
+      "name": "echo",
+      "born_at": "2026-12-01T10:00:02.000Z"
+     },
+     {
+      "did": "did:orreth:agent:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "kind": "firmware",
+      "name": "identity",
+      "born_at": "2026-12-01T10:00:01.250Z"
+     },
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "expect": {
+    "words": "1 person, 1 agent, 2 firmware bodies, 2 tools, 1 service, 1 mind, 1 kernel"
+   }
+  },
+  {
+   "name": "identity_approve_words: reversed (order never matters)",
+   "kind": "identity_approve_words",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:kernel:77777777777777777777777777777777",
+      "kind": "kernel",
+      "name": "kernel",
+      "born_at": "2026-12-01T09:59:00.000Z"
+     },
+     {
+      "did": "did:orreth:person:jb",
+      "kind": "person",
+      "name": "jb",
+      "born_at": "2026-12-01T10:05:00.000Z"
+     },
+     {
+      "did": "did:orreth:service:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f",
+      "kind": "service",
+      "name": "notes",
+      "born_at": "2026-12-01T10:00:05.000Z"
+     },
+     {
+      "did": "did:orreth:service:2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f",
+      "kind": "mind",
+      "name": "haiku",
+      "born_at": "2026-12-01T10:00:04.000Z"
+     },
+     {
+      "did": "did:orreth:service:1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "kind": "tool",
+      "name": "clock",
+      "born_at": "2026-12-01T10:00:03.100Z"
+     },
+     {
+      "did": "did:orreth:service:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "kind": "tool",
+      "name": "web.search",
+      "born_at": "2026-12-01T10:00:03.000Z"
+     },
+     {
+      "did": "did:orreth:agent:11111111111111111111111111111111",
+      "kind": "agent",
+      "name": "echo",
+      "born_at": "2026-12-01T10:00:02.000Z"
+     },
+     {
+      "did": "did:orreth:agent:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "kind": "firmware",
+      "name": "identity",
+      "born_at": "2026-12-01T10:00:01.250Z"
+     },
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "expect": {
+    "words": "approving the birth of 9 selves \u2014 1 person, 1 agent, 2 firmware bodies, 2 tools, 1 service, 1 mind, 1 kernel; the list is 8b7f7b8083a8\u2026"
+   }
+  },
+  {
+   "name": "identity_list_hash: one",
+   "kind": "identity_list_hash",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "expect": {
+    "hash": "sha256:2dd8fb164182d6bf4a80b7d6ba71e7a9667a6638bb7e74e957807333e2eef5de"
+   }
+  },
+  {
+   "name": "identity_count_words: one",
+   "kind": "identity_count_words",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "expect": {
+    "words": "1 firmware body"
+   }
+  },
+  {
+   "name": "identity_approve_words: one",
+   "kind": "identity_approve_words",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "expect": {
+    "words": "approving the birth of 1 self \u2014 1 firmware body; the list is 2dd8fb164182\u2026"
+   }
+  },
+  {
+   "name": "identity_list_hash: two firmware",
+   "kind": "identity_list_hash",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     },
+     {
+      "did": "did:orreth:agent:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "kind": "firmware",
+      "name": "identity",
+      "born_at": "2026-12-01T10:00:01.250Z"
+     }
+    ]
+   },
+   "expect": {
+    "hash": "sha256:046eb77596321b3578a8738c3324ba76a93ea7879bb1b476ab2ff213f730b390"
+   }
+  },
+  {
+   "name": "identity_count_words: two firmware",
+   "kind": "identity_count_words",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     },
+     {
+      "did": "did:orreth:agent:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "kind": "firmware",
+      "name": "identity",
+      "born_at": "2026-12-01T10:00:01.250Z"
+     }
+    ]
+   },
+   "expect": {
+    "words": "2 firmware bodies"
+   }
+  },
+  {
+   "name": "identity_approve_words: two firmware",
+   "kind": "identity_approve_words",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z"
+     },
+     {
+      "did": "did:orreth:agent:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "kind": "firmware",
+      "name": "identity",
+      "born_at": "2026-12-01T10:00:01.250Z"
+     }
+    ]
+   },
+   "expect": {
+    "words": "approving the birth of 2 selves \u2014 2 firmware bodies; the list is 046eb7759632\u2026"
+   }
+  },
+  {
+   "name": "identity_list_hash: none",
+   "kind": "identity_list_hash",
+   "input": {
+    "rows": []
+   },
+   "expect": {
+    "hash": "sha256:92878da7c18ba4cf163b802c3175e9a8402a1a48854b7612a0d15b673d719bca"
+   }
+  },
+  {
+   "name": "identity_count_words: none",
+   "kind": "identity_count_words",
+   "input": {
+    "rows": []
+   },
+   "expect": {
+    "words": ""
+   }
+  },
+  {
+   "name": "identity_list_hash: a row with extra fields",
+   "kind": "identity_list_hash",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z",
+      "state": "active",
+      "owner": null
+     }
+    ]
+   },
+   "expect": {
+    "hash": "sha256:2dd8fb164182d6bf4a80b7d6ba71e7a9667a6638bb7e74e957807333e2eef5de"
+   }
+  },
+  {
+   "name": "identity_count_words: a row with extra fields",
+   "kind": "identity_count_words",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z",
+      "state": "active",
+      "owner": null
+     }
+    ]
+   },
+   "expect": {
+    "words": "1 firmware body"
+   }
+  },
+  {
+   "name": "identity_approve_words: a row with extra fields",
+   "kind": "identity_approve_words",
+   "input": {
+    "rows": [
+     {
+      "did": "did:orreth:agent:abababababababababababababababab",
+      "kind": "firmware",
+      "name": "security",
+      "born_at": "2026-12-01T10:00:00.000Z",
+      "state": "active",
+      "owner": null
+     }
+    ]
+   },
+   "expect": {
+    "words": "approving the birth of 1 self \u2014 1 firmware body; the list is 2dd8fb164182\u2026"
+   }
+  },
+  {
+   "name": "identity_may_take_owner: person",
+   "kind": "identity_may_take_owner",
+   "input": {
+    "kind": "person"
+   },
+   "expect": {
+    "ok": false
+   }
+  },
+  {
+   "name": "identity_may_take_owner: agent",
+   "kind": "identity_may_take_owner",
+   "input": {
+    "kind": "agent"
+   },
+   "expect": {
+    "ok": true
+   }
+  },
+  {
+   "name": "identity_may_take_owner: firmware",
+   "kind": "identity_may_take_owner",
+   "input": {
+    "kind": "firmware"
+   },
+   "expect": {
+    "ok": true
+   }
+  },
+  {
+   "name": "identity_may_take_owner: tool",
+   "kind": "identity_may_take_owner",
+   "input": {
+    "kind": "tool"
+   },
+   "expect": {
+    "ok": true
+   }
+  },
+  {
+   "name": "identity_may_take_owner: service",
+   "kind": "identity_may_take_owner",
+   "input": {
+    "kind": "service"
+   },
+   "expect": {
+    "ok": true
+   }
+  },
+  {
+   "name": "identity_may_take_owner: mind",
+   "kind": "identity_may_take_owner",
+   "input": {
+    "kind": "mind"
+   },
+   "expect": {
+    "ok": true
+   }
+  },
+  {
+   "name": "identity_may_take_owner: kernel",
+   "kind": "identity_may_take_owner",
+   "input": {
+    "kind": "kernel"
+   },
+   "expect": {
+    "ok": true
+   }
+  },
+  {
+   "name": "identity_names: the words both kernels share",
+   "kind": "identity_names",
+   "input": {},
+   "expect": {
+    "born": "orreth.identity.born.v1",
+    "approved": "orreth.identity.approved.v1",
+    "moved": "orreth.identity.state.v1",
+    "kinds": [
+     "person",
+     "agent",
+     "firmware",
+     "tool",
+     "service",
+     "mind",
+     "kernel"
+    ],
+    "states": [
+     "born",
+     "active",
+     "probation",
+     "rested",
+     "retired"
+    ],
+    "approve_tool": "identity.approve",
+    "approve_level": "L3-code",
+    "approve_class": "grave",
+    "seated_level": "L1",
+    "kind_identity": "identity",
+    "nothing_awaits": "no self is awaiting a yes \u2014 every birth on this ground already has a person's approval",
+    "owner_only": "only the owner of this world may approve births"
+   }
+  }
+ ]
+}

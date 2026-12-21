@@ -61,6 +61,7 @@ from . import chips as _chips                                                   
 from . import operating as _op                                                         # Phase 8 sp5: THE OPERATING STATE
 from . import benches as _bench                                                        # Phase 8 sp8: THE BENCH (canon 0011)
 from . import approvals, passkey as _passkey                                              # 0.3.0 A0b: THE PASSKEY ON THE GROUND (canon 0012 §3a)
+from . import identities as _ident                                                      # 0.3.0 A1: IDENTITIES BORN OF AN APPROVAL (canon 0012 §4.3)
 from .rails import PG_DSN
 from .resident import ASK_RECEIVED, CONFIRM_NEEDED, JOURNEY, REPLY, PlacementRefused, Resident
 
@@ -749,6 +750,9 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, {"person": person, "rp_id": _passkey.rp_id(),
                                             "devices": approvals.devices(conn, person, retired=True)})
+            if path == "/identities":                    # 0.3.0 A1: every self on this ground — its birth, the yes behind it, and who still awaits one
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    return self._json(200, dict(_ident.listing(conn), owner=seat.owner(conn)))
             if path == "/approvals":                     # every yes stored for one thing (?ref= a held ask, a device), each re-checked
                 from urllib.parse import parse_qs
                 ref = (parse_qs(self.path.partition("?")[2]).get("ref") or [""])[0]
@@ -1406,6 +1410,8 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                 conn, name, str(p.get("locator") or ""), by=person,
                                 secrets_with=p.get("secrets_with") or None,
                                 placement=p.get("placement") or None, home=services_home)
+                            for born in [made["server"], *(made["tools"].get("new") or [])]:   # 0.3.0 A1: the seated request is the yes to each birth
+                                _ident.seated_service(conn, born["name"] if isinstance(born, dict) else str(born), person)
                             return self._json(201, {"service": made["server"], "tools": made["tools"],
                                                     "info": made["info"]})
                         if path == "/services":                       # register
@@ -1413,6 +1419,7 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                 conn, name, str(p.get("kind") or ""), p.get("manifest"), by=person,
                                 placement=p.get("placement") or None,
                                 secrets_with=p.get("secrets_with") or None, home=services_home)
+                            _ident.seated_service(conn, made["name"], person)   # 0.3.0 A1: the seated request is the yes to this birth
                             return self._json(201, {"service": made})
                         if path == "/services/version":
                             made = services.version(conn, name, p.get("manifest"), by=person)
@@ -1435,6 +1442,13 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                         return self._json(201, {"service": made})
                 except services.ServiceRefused as e:
                     return self._json(400, {"error": str(e)})
+            if path == "/identities/approve":             # 0.3.0 A1: THE ONE YES — the owner approves the awaiting births, held for the code
+                try:
+                    with psycopg.connect(dsn, autocommit=True) as conn:
+                        return self._json(202, _ident.hold_approve(conn, person=person,
+                                                                   session=str(p.get("session") or "") or None))
+                except _ident.IdentityRefused as e:
+                    return self._json(400, {"error": str(e)})
             if path == "/profile":                        # P7 sp8: "my name is …" · "I live in …" · "forget about me: …" — theirs to adjust (W58)
                 text = str(p.get("text") or "").strip()
                 if not text:
@@ -1454,6 +1468,8 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                         if not seat.may_enroll(conn, who, target):
                             raise proof.NotConfirmed()
                         made = proof.enroll(conn, target, code=str(p.get("code") or "") or None)
+                        if who and who.get("govern") and who["person"] != target:   # 0.3.0 A1: a governing seat enrolled another person —
+                            _ident.seated(conn, target, who["person"])              # that request is the yes to the person's birth
                 except proof.NotConfirmed:                # re-enrolling is grave: the old code; another's is the owner's word
                     return self._json(403, dict(proof.ONE_FACE))
                 return self._json(201, made)

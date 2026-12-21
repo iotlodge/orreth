@@ -52,7 +52,7 @@ fn text(v: &Value) -> String {
 
 // ---- approvals ----------------------------------------------------------------------
 
-fn approval(w: &World, what_kind: &str, what_ref: &str, what_hash: &str, by: &str, level: &str, proof: Value) -> Value {
+pub(crate) fn approval(w: &World, what_kind: &str, what_ref: &str, what_hash: &str, by: &str, level: &str, proof: Value) -> Value {
     json!({"approval_id": mint_id("apv", 8), "what_kind": what_kind, "what_ref": what_ref, "what_hash": what_hash,
            "by_person": by, "level": level, "scope": w.scope, "at": envelope::now_iso(), "proof": proof,
            "expires": null})
@@ -63,7 +63,7 @@ pub fn weak(w: &World, ask_id: &str, held: &Value, by: &str, level: &str, kind: 
     approval(w, KIND_ASK, ask_id, &passkey::what_of_hold(ask_id, held), by, level, json!({"kind": kind}))
 }
 
-async fn insert(tx: &Transaction<'_>, a: &Value) -> Result<(), RoadError> {
+pub(crate) async fn insert(tx: &Transaction<'_>, a: &Value) -> Result<(), RoadError> {
     tx.execute(
         "INSERT INTO spine_approvals (approval_id, what_kind, what_ref, what_hash, by_person, level, scope, at, \
          proof, expires) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
@@ -84,7 +84,7 @@ async fn insert(tx: &Transaction<'_>, a: &Value) -> Result<(), RoadError> {
     Ok(())
 }
 
-fn event(w: &World, a: &Value) -> Result<Value, RoadError> {
+pub(crate) fn event(w: &World, a: &Value) -> Result<Value, RoadError> {
     Ok(Mint {
         kind: "event".into(),
         r#type: APPROVAL_RECORDED.into(),
@@ -100,7 +100,7 @@ fn event(w: &World, a: &Value) -> Result<Value, RoadError> {
     .mint()?)
 }
 
-async fn add_event(tx: &Transaction<'_>, e: &Value) -> Result<(), RoadError> {
+pub(crate) async fn add_event(tx: &Transaction<'_>, e: &Value) -> Result<(), RoadError> {
     outbox::add_row(tx, &envelope::encode(e)?, e["message_id"].as_str().unwrap_or_default()).await?;
     Ok(())
 }

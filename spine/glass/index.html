@@ -1670,6 +1670,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await exportWords(text)) return;    // "export compliance …" (P6 sp2)
   if (given == null && await mitlWords(text)) return;      // "summon MITL" · "what does the canon say …" (P6 sp3)
   if (given == null && await deviceWords(text)) return;    // "add this device" · "my devices" · "remove device …" (0.3.0 A0b)
+  if (given == null && await identityWords(text)) return;  // "who lives here" · "approve the births" (0.3.0 A1: IDENTITIES BORN OF AN APPROVAL)
   if (given == null && includeWords(text)) return;         // the includes, by words
   if (given == null && await placementWords(text)) return; // "where does the librarian stand?" (P6 sp4)
   if (given == null && workspaceWords(text)) return;       // the pulls, by words
@@ -2403,6 +2404,35 @@ async function deviceWords(text){               // "add a passkey" · "my passke
     await refreshDevices();
     stepDone(msg, row, `the passkey “${esc(r.b.label)}” is removed — it signs nothing more · recorded as approval ${esc(r.b.approval)}`);
   }, "Cancel (default)", () => sysline("the passkey stands — nothing changed"));
+  return true;
+}
+async function identityWords(text){             // 0.3.0 A1: "who lives here" — every self, its birth and the yes behind it · "approve the births" — the owner's one yes over the awaiting list
+  const list = /^(?:who lives here|identities|the identities|list the identities|who is awaiting(?: a yes)?|what is awaiting(?: a yes)?)\s*[.!?]?$/i.test(text);
+  const approve = /^approve (?:the |all the |all )?births\s*[.!]?$/i.test(text);
+  if (!list && !approve) return false;
+  el("msg mine", esc(text));
+  const KIND = {person: "person", agent: "agent", firmware: "firmware body", tool: "tool", service: "service", mind: "mind", kernel: "kernel"};
+  if (list){
+    const r = await fetch("/identities").then(x => x.ok ? x.json() : null).catch(()=>null);
+    if (!r){ sysline("the identities door did not answer"); return true; }
+    const one = x => `<b>${esc(x.name)}</b> (${esc(KIND[x.kind] || x.kind)} · ${esc(x.state)} · born ${esc(sinceWords(x.born_at))})`;
+    const mine = r.owner === PERSON;
+    sysline(`every self on this ground has one record that is never deleted — ${r.identities.length} ${r.identities.length === 1 ? "has" : "have"} a person's yes behind ${r.identities.length === 1 ? "its" : "their"} birth, ${r.awaiting.length} ${r.awaiting.length === 1 ? "is" : "are"} awaiting one` +
+      (r.awaiting.length ? ` · <b>awaiting</b>: ${r.awaiting.map(one).join(" — ")} · an awaiting self still works; nothing is refused yet · ` +
+        (mine ? "say “approve the births” to give them one yes, on your code or your passkey" : "only the owner of this world can approve them")
+                         : " · nothing is awaiting") +
+      (r.identities.length ? ` · <b>approved</b>: ${r.identities.map(one).join(" — ")}` : ""));
+    return true;
+  }
+  const r = await fetch("/identities/approve", {method:"POST", headers:{"content-type":"application/json"},
+    body: JSON.stringify({session: SESSION || undefined})}).then(async x => ({s: x.status, b: await x.json().catch(()=>null)})).catch(()=>null);
+  if (r && r.b && r.b.held){
+    PENDING[r.b.held] = el("journey", `approving ${r.b.count} ${r.b.count === 1 ? "birth" : "births"} is grave — the kernel holds it for your code or your passkey; say “who lives here” to read the list first…`);
+    const v = await fetch("/ask/" + r.b.held).then(x=>x.json()).catch(()=>null);   // the hold may have landed before its notice
+    if (v && v.status === "awaiting-confirm") renderOutcome(r.b.held, v, PENDING[r.b.held]);
+    return true;
+  }
+  sysline(r && r.b && r.b.error ? esc(r.b.error) : "the identities door did not answer");
   return true;
 }
 async function enrollWords(text){             // "enroll my authenticator" · the old words "… with code 123456" still work as an alias · "enroll quinn" (the owner's word, P7 sp8 row 3)

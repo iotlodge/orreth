@@ -26,13 +26,23 @@
 use orreth_spine::{
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
-    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey, approvals};
+    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey, approvals, identities};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// The kinds this crate has ported — one explicit list, so the report is honest.
 const PORTED_KINDS: &[&str] = &[
+    // 0.3.0 A1 (canon 0012 §4.3): IDENTITIES BORN OF AN APPROVAL (identities-v0)
+    "identity_kind",
+    "identity_state",
+    "identity_person_name",
+    "identity_what",
+    "identity_list_hash",
+    "identity_count_words",
+    "identity_approve_words",
+    "identity_may_take_owner",
+    "identity_names",
     // 0.3.0 A0b (canon 0012 §3a): THE PASSKEY ON THE GROUND (approvals-v0)
     "approval_label",
     "approval_challenge_live",
@@ -2551,6 +2561,43 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             let h = s(&inp["hex"]);
             let raw: Vec<u8> = (0..h.len() / 2).map(|i| u8::from_str_radix(&h[2 * i..2 * i + 2], 16).unwrap()).collect();
             same!(passkey::b64u(&raw), s(&exp["text"]), "the text");
+        }
+        "identity_kind" => {
+            same!(identities::kind_of(s(&inp["source"]), inp["src_kind"].as_str()), s(&exp["kind"]), "the kind");
+        }
+        "identity_state" => {
+            same!(
+                identities::state_of(s(&inp["source"]), inp["src_kind"].as_str(), inp["src_state"].as_str(), inp["seat_state"].as_str()),
+                s(&exp["state"]),
+                "the state"
+            );
+        }
+        "identity_person_name" => {
+            same!(identities::person_name(s(&inp["did"])), s(&exp["name"]), "the name");
+        }
+        "identity_what" => {
+            same!(identities::what_of_identity(s(&inp["did"]), s(&inp["kind"]), s(&inp["name"]), s(&inp["home_cell"])), s(&exp["hash"]), "the hash");
+        }
+        "identity_list_hash" => {
+            same!(identities::list_hash(inp["rows"].as_array().unwrap()), s(&exp["hash"]), "the hash");
+        }
+        "identity_count_words" => {
+            same!(identities::count_words(inp["rows"].as_array().unwrap()), s(&exp["words"]), "the words");
+        }
+        "identity_approve_words" => {
+            same!(identities::approve_words(inp["rows"].as_array().unwrap()), s(&exp["words"]), "the words");
+        }
+        "identity_may_take_owner" => {
+            same!(identities::may_take_owner(s(&inp["kind"])), exp["ok"].as_bool().unwrap(), "may");
+        }
+        "identity_names" => {
+            let got = json!({"born": identities::BORN, "approved": identities::APPROVED, "moved": identities::MOVED,
+                             "kinds": identities::KINDS, "states": identities::STATES,
+                             "approve_tool": identities::APPROVE_TOOL, "approve_level": identities::APPROVE_LEVEL,
+                             "approve_class": identities::APPROVE_CLASS, "seated_level": identities::SEATED_LEVEL,
+                             "kind_identity": identities::KIND_IDENTITY, "nothing_awaits": identities::NOTHING_AWAITS,
+                             "owner_only": identities::OWNER_ONLY});
+            same!(got, exp.clone(), "the names");
         }
         "approval_label" => {
             same!(approvals::label_of(&inp["text"]), s(&exp["label"]), "the label");

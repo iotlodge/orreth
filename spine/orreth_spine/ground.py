@@ -104,15 +104,16 @@ TAGS = ("outbox", "inbox", "heartbeat", "projector", "resident", "gateway", "too
         "operating",                                     # Phase 8 sp5: feedback, the includes, the grading; the meter's ask, the intention's watches
         "chips",                                         # Phase 8 sp6: THE TWO CHIPS — the key-checks
         "benches",                                       # Phase 8 sp8: THE BENCH (canon 0011) — one effort, one row; the drafts' bench column
-        "approvals")                                     # 0.3.0 A0b: THE PASSKEY ON THE GROUND — devices, challenges, approvals (canon 0012 §3a)
+        "approvals",                                     # 0.3.0 A0b: THE PASSKEY ON THE GROUND — devices, challenges, approvals (canon 0012 §3a)
+        "identities")                                    # 0.3.0 A1: IDENTITIES BORN OF AN APPROVAL — one row per self (canon 0012 §4.3)
 # re-base sp1: `heartbeat` (the rig's breath stood its table unguarded before), `stable` (its
 # tag was orphaned — the Stable's tables were born inside a request, the very thing the law
 # forbids) and `desk` (the machine join desk, the Rust kernel's table) join the one list.
 
-SCHEMA_VERSION = 13         # 13: THE PASSKEY ON THE GROUND — spine_devices · spine_challenges · spine_approvals, a person's devices and every yes stored with its proof (0.3.0 A0b, canon 0012 §3a, 2026-12-20); 12: THE REPLAY — spine_hops, every hop a compiled graph took, by the ask or by the run and its case (Phase 8 sp9b, canon 0011 §4b, 2026-10-13); 11: THE TRUE GRAPH — spine_services.shape, a source's compiled shape read by the body that ran it (Phase 8 sp9, canon 0011 §4, 2026-10-13); 10: THE BENCH — spine_benches, one effort one row, the wizard's place on the ground; spine_drafts.bench (Phase 8 sp8 THE STUDIO, canon 0011, 2026-10-13); 9: THE TWO CHIPS — spine_keychecks, the standing key-check's record (Phase 8 sp6, 2026-10-09); 8: THE OPERATING STATE — spine_feedback · spine_includes · spine_grading, the meter's ask, a verdict on a live reply, an intention's watches (Phase 8 sp5, 2026-10-08) · THE MIGRATOR: bumped in BOTH kernels whenever any DDL statement changes (2: the indexes, the perf cure 2026-09-29; 3: a watch's rest · a peer's forgetting, the honest glass sp2 2026-09-29; 4: an ask's resent_at, W91 THE BENCH SWEEP 2026-10-02; 5: the levels — spine_levels, THE PATH, Phase 8 sp1 2026-10-05; 6: the wear table and the draft shelf — spine_wear · spine_drafts, THE SHELF WIDENED, Phase 8 sp2 2026-10-05; 7: the experiments, the verdicts and the body seats — spine_experiments · spine_verdicts · spine_body_seats, THE EXPERIMENT AND THE CUT, Phase 8 sp4 2026-10-07)
+SCHEMA_VERSION = 14         # 14: IDENTITIES BORN OF AN APPROVAL — spine_identities, one row per self: its birth, the approval behind it, its state (0.3.0 A1, canon 0012 §4.3, 2026-12-21); 13: THE PASSKEY ON THE GROUND — spine_devices · spine_challenges · spine_approvals, a person's devices and every yes stored with its proof (0.3.0 A0b, canon 0012 §3a, 2026-12-20); 12: THE REPLAY — spine_hops, every hop a compiled graph took, by the ask or by the run and its case (Phase 8 sp9b, canon 0011 §4b, 2026-10-13); 11: THE TRUE GRAPH — spine_services.shape, a source's compiled shape read by the body that ran it (Phase 8 sp9, canon 0011 §4, 2026-10-13); 10: THE BENCH — spine_benches, one effort one row, the wizard's place on the ground; spine_drafts.bench (Phase 8 sp8 THE STUDIO, canon 0011, 2026-10-13); 9: THE TWO CHIPS — spine_keychecks, the standing key-check's record (Phase 8 sp6, 2026-10-09); 8: THE OPERATING STATE — spine_feedback · spine_includes · spine_grading, the meter's ask, a verdict on a live reply, an intention's watches (Phase 8 sp5, 2026-10-08) · THE MIGRATOR: bumped in BOTH kernels whenever any DDL statement changes (2: the indexes, the perf cure 2026-09-29; 3: a watch's rest · a peer's forgetting, the honest glass sp2 2026-09-29; 4: an ask's resent_at, W91 THE BENCH SWEEP 2026-10-02; 5: the levels — spine_levels, THE PATH, Phase 8 sp1 2026-10-05; 6: the wear table and the draft shelf — spine_wear · spine_drafts, THE SHELF WIDENED, Phase 8 sp2 2026-10-05; 7: the experiments, the verdicts and the body seats — spine_experiments · spine_verdicts · spine_body_seats, THE EXPERIMENT AND THE CUT, Phase 8 sp4 2026-10-07)
 TABLES = (                  # every table both kernels stand on at this version (fixture `schema_tables`)
     "spine_aggregate_cursor", "spine_approvals", "spine_asks", "spine_authenticators", "spine_benches", "spine_body_seats", "spine_challenges", "spine_desk", "spine_devices", "spine_digests", "spine_drafts",
-    "spine_experiments", "spine_feedback", "spine_grading", "spine_harness_runs", "spine_hops", "spine_heartbeat", "spine_inbox", "spine_includes", "spine_intent_turns", "spine_intentions",
+    "spine_experiments", "spine_feedback", "spine_grading", "spine_harness_runs", "spine_hops", "spine_heartbeat", "spine_identities", "spine_inbox", "spine_includes", "spine_intent_turns", "spine_intentions",
     "spine_joins", "spine_keychecks", "spine_leases", "spine_levels", "spine_marker_kinds", "spine_markers", "spine_masters", "spine_memories",
     "spine_meter", "spine_mind_assignments", "spine_mind_keys", "spine_mitl", "spine_occurrences",
     "spine_outbox", "spine_owner", "spine_parked", "spine_peers", "spine_profile", "spine_proof_attempts",
@@ -130,7 +131,7 @@ class GroundRefused(RuntimeError):
 
 
 def _modules():
-    from . import (approvals, benches, cells, chips, crafts, desk, digest, experiments, gateway, harness, heartbeat, inbox, intent, levels, markers,
+    from . import (approvals, benches, cells, chips, crafts, desk, digest, experiments, gateway, harness, heartbeat, identities, inbox, intent, levels, markers,
                    mitl, monitor, operating, outbox, placement, presence, profile, projector, proof, resident, scheduler,
                    seat, services, stable, store, tools)
     return (outbox, inbox, heartbeat, projector, resident, gateway, tools, store, markers,
@@ -140,7 +141,8 @@ def _modules():
             operating,                                   # Phase 8 sp5: THE OPERATING STATE
             chips,                                       # Phase 8 sp6: THE TWO CHIPS — the key-checks
             benches,                                     # Phase 8 sp8: THE BENCH — after crafts (its column on the drafts table)
-            approvals)                                   # 0.3.0 A0b: THE PASSKEY ON THE GROUND — devices, challenges, approvals
+            approvals,                                   # 0.3.0 A0b: THE PASSKEY ON THE GROUND — devices, challenges, approvals
+            identities)                                  # 0.3.0 A1: IDENTITIES BORN OF AN APPROVAL — after every table its sweep reads
 
 
 _MIGRATED: dict[str, dict] = {}     # this PROCESS's verdict per ground (DSN + search_path): once, never per tick

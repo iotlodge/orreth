@@ -752,6 +752,8 @@ def crew_shape_hash(shape: list) -> str:
 def _turn(conn) -> dict:
     from . import markers, proof
     expired = proof.expire_holds(conn)       # W35's boundary: a hold with no word ages out — cancel is the default
+    from . import identities
+    identities.sweep(conn)                   # 0.3.0 A1: every self the ground knows keeps its one row, on the kernel's own beat
     observed = []
     from . import operating
     for w in _watch_transitions(conn):

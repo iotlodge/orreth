@@ -435,6 +435,28 @@
    "expect": {
     "door": "GET /approvals"
    }
+  },
+  {
+   "name": "door_name: GET /identities (0.3.0 A1)",
+   "kind": "door_name",
+   "input": {
+    "method": "GET",
+    "path": "/identities"
+   },
+   "expect": {
+    "door": "GET /identities"
+   }
+  },
+  {
+   "name": "door_name: POST /identities/approve (0.3.0 A1)",
+   "kind": "door_name",
+   "input": {
+    "method": "POST",
+    "path": "/identities/approve"
+   },
+   "expect": {
+    "door": "POST /identities/approve"
+   }
   }
  ]
 }

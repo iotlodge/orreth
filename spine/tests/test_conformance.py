@@ -34,7 +34,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, identities, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -915,5 +915,29 @@ def test_fixture(contract, case):
                 "label_max": approvals.LABEL_MAX, "default_label": approvals.DEFAULT_LABEL,
                 "device_level": approvals.DEVICE_LEVEL,
                 "kinds": [approvals.KIND_ASK, approvals.KIND_DEVICE, approvals.KIND_DEVICE_REMOVAL]} == exp
+    # ---- orreth.identities/1 (0.3.0 A1, canon 0012 §4.3: IDENTITIES BORN OF AN APPROVAL) ----
+    elif kind == "identity_kind":                # what a self is, from where the ground first met it
+        assert identities.kind_of(inp["source"], inp["src_kind"]) == exp["kind"]
+    elif kind == "identity_state":               # where a self stands in its life
+        assert identities.state_of(inp["source"], inp["src_kind"], inp["src_state"], inp["seat_state"]) == exp["state"]
+    elif kind == "identity_person_name":
+        assert identities.person_name(inp["did"]) == exp["name"]
+    elif kind == "identity_what":                # the hash of one birth
+        assert identities.what_of_identity(inp["did"], inp["kind"], inp["name"], inp["home_cell"]) == exp["hash"]
+    elif kind == "identity_list_hash":           # the hash the owner's one yes stands over
+        assert identities.list_hash(inp["rows"]) == exp["hash"]
+    elif kind == "identity_count_words":
+        assert identities.count_words(inp["rows"]) == exp["words"]
+    elif kind == "identity_approve_words":
+        assert identities.approve_words(inp["rows"]) == exp["words"]
+    elif kind == "identity_may_take_owner":
+        assert identities.may_take_owner(inp["kind"]) == exp["ok"]
+    elif kind == "identity_names":
+        assert {"born": identities.BORN, "approved": identities.APPROVED, "moved": identities.MOVED,
+                "kinds": list(identities.KINDS), "states": list(identities.STATES),
+                "approve_tool": identities.APPROVE_TOOL, "approve_level": identities.APPROVE_LEVEL,
+                "approve_class": identities.APPROVE_CLASS, "seated_level": identities.SEATED_LEVEL,
+                "kind_identity": identities.KIND_IDENTITY, "nothing_awaits": identities.NOTHING_AWAITS,
+                "owner_only": identities.OWNER_ONLY} == exp
     else:
         pytest.fail(f"unknown case kind {kind!r} in {contract}")

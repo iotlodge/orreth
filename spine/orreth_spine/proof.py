@@ -536,6 +536,9 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
             elif held["tool"] == "body.restore":         # a new life from the shelf, never a revival
                 from . import experiments
                 result = experiments.restore_in(conn, held["args"], by=asker, ask=ask_id, marker=row[3])
+            elif held["tool"] == "identity.approve":     # 0.3.0 A1: THE ONE YES — the owner approves the awaiting births, by the list's hash
+                from . import identities
+                result = identities.approve_in(conn, held["args"], by=asker, ask=ask_id)
             elif held["tool"].startswith("mind."):        # P6.5 sp3: the Stable's acts — register · assign ·
                 from . import stable                     # unassign · refill · re-pin; the keeper proposed, the human cut
                 result = stable.settle(conn, held, asker=asker, ask_id=ask_id, parent_marker=row[3],

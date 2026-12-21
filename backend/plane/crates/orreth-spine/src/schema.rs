@@ -37,7 +37,7 @@ use std::sync::LazyLock;
 /// (or past) its number runs no DDL at all — it VERIFIES that every table it declares
 /// stands, and refuses to light on a ground that lies. A kernel lighting beside a
 /// migrating one WAITS at the lock and then verifies (`Ground::ensure_all`).
-pub const SCHEMA_VERSION: i32 = 13; // 13: THE PASSKEY ON THE GROUND — spine_devices · spine_challenges · spine_approvals, a person's devices and every yes stored with its proof (0.3.0 A0b, canon 0012 §3a, 2026-12-20) · 12: THE REPLAY — spine_hops, every hop a compiled graph took, by the ask or by the run and its case (Phase 8 sp9b, canon 0011 §4b, 2026-10-13) · 11: THE TRUE GRAPH — spine_services.shape, a source's compiled shape read by the body that ran it (Phase 8 sp9, canon 0011 §4, 2026-10-13) · 10: THE BENCH — spine_benches, one effort one row, the wizard's place on the ground; spine_drafts.bench (Phase 8 sp8 THE STUDIO, canon 0011, 2026-10-13) · 9: THE TWO CHIPS — spine_keychecks, the standing key-check's record; the chips' evidence on an experiment's row (Phase 8 sp6, 2026-10-09) · 8: THE OPERATING STATE — spine_feedback · spine_includes · spine_grading, the meter's ask, a verdict on a live reply, an intention's watches (Phase 8 sp5, 2026-10-08) · 7: the experiments, the verdicts and the body seats — spine_experiments · spine_verdicts · spine_body_seats (THE EXPERIMENT AND THE CUT, Phase 8 sp4, 2026-10-07) · 2: the indexes (the perf cure, 2026-09-29) · 3: a watch's rest, a peer's forgetting (the honest glass sp2, 2026-09-29) · 4: an ask's resent_at (W91 THE BENCH SWEEP, 2026-10-02) · 5: the levels — spine_levels (THE PATH, Phase 8 sp1, 2026-10-05) · 6: the wear table and the draft shelf — spine_wear · spine_drafts (THE SHELF WIDENED, Phase 8 sp2, 2026-10-05)
+pub const SCHEMA_VERSION: i32 = 14; // 14: IDENTITIES BORN OF AN APPROVAL — spine_identities, one row per self: its birth, the approval behind it, its state (0.3.0 A1, canon 0012 §4.3, 2026-12-21) · 13: THE PASSKEY ON THE GROUND — spine_devices · spine_challenges · spine_approvals, a person's devices and every yes stored with its proof (0.3.0 A0b, canon 0012 §3a, 2026-12-20) · 12: THE REPLAY — spine_hops, every hop a compiled graph took, by the ask or by the run and its case (Phase 8 sp9b, canon 0011 §4b, 2026-10-13) · 11: THE TRUE GRAPH — spine_services.shape, a source's compiled shape read by the body that ran it (Phase 8 sp9, canon 0011 §4, 2026-10-13) · 10: THE BENCH — spine_benches, one effort one row, the wizard's place on the ground; spine_drafts.bench (Phase 8 sp8 THE STUDIO, canon 0011, 2026-10-13) · 9: THE TWO CHIPS — spine_keychecks, the standing key-check's record; the chips' evidence on an experiment's row (Phase 8 sp6, 2026-10-09) · 8: THE OPERATING STATE — spine_feedback · spine_includes · spine_grading, the meter's ask, a verdict on a live reply, an intention's watches (Phase 8 sp5, 2026-10-08) · 7: the experiments, the verdicts and the body seats — spine_experiments · spine_verdicts · spine_body_seats (THE EXPERIMENT AND THE CUT, Phase 8 sp4, 2026-10-07) · 2: the indexes (the perf cure, 2026-09-29) · 3: a watch's rest, a peer's forgetting (the honest glass sp2, 2026-09-29) · 4: an ask's resent_at (W91 THE BENCH SWEEP, 2026-10-02) · 5: the levels — spine_levels (THE PATH, Phase 8 sp1, 2026-10-05) · 6: the wear table and the draft shelf — spine_wear · spine_drafts (THE SHELF WIDENED, Phase 8 sp2, 2026-10-05)
 
 /// The version table itself — created before the version is read, under the same lock.
 pub const SCHEMA_DDL: &[&str] = &[
@@ -534,8 +534,17 @@ pub const APPROVALS_DDL: &[&str] = &[
     "CREATE INDEX IF NOT EXISTS spine_approvals_ref ON spine_approvals (what_ref, scope)",
 ];
 
+/// `identities.ensure_schema` — 0.3.0 A1 IDENTITIES BORN OF AN APPROVAL (canon 0012 §4.3, schema 14): one
+/// row per self — what it is, when it was born, the approval behind its birth, where it stands in its life.
+pub const IDENTITIES_DDL: &[&str] = &[
+    "CREATE TABLE IF NOT EXISTS spine_identities ( did text NOT NULL, scope text NOT NULL, kind text NOT NULL, name text NOT NULL, \
+     owner text, home_cell text NOT NULL, born_at text NOT NULL, born_approval text, state text NOT NULL, state_at text NOT NULL, \
+     source text NOT NULL, recorded_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (did, scope))",
+    "CREATE INDEX IF NOT EXISTS spine_identities_awaiting ON spine_identities (scope) WHERE born_approval IS NULL",
+];
+
 /// The tags and their DDL, in the order the road ensures them.
-pub const ROAD: [(&str, &[&str]); 28] = [
+pub const ROAD: [(&str, &[&str]); 29] = [
     ("resident", RESIDENT_DDL),
     ("markers", MARKERS_DDL),
     ("proof", PROOF_DDL),
@@ -566,6 +575,7 @@ pub const ROAD: [(&str, &[&str]); 28] = [
     ("chips", CHIPS_DDL), // Phase 8 sp6: THE TWO CHIPS — the key-checks; the chips' evidence on the experiment's row (schema 9)
     ("benches", BENCHES_DDL), // Phase 8 sp8: THE BENCH — one effort, one row; the drafts' bench column (schema 10)
     ("approvals", APPROVALS_DDL), // 0.3.0 A0b: THE PASSKEY ON THE GROUND — devices, challenges, approvals (schema 13)
+    ("identities", IDENTITIES_DDL), // 0.3.0 A1: IDENTITIES BORN OF AN APPROVAL — one row per self (schema 14)
 ];
 
 /// Every table the ask road stands on, once per ground per process.

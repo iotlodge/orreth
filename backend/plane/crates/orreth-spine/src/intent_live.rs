@@ -1035,6 +1035,8 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
 async fn turn_inner(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     // W35's boundary: a hold with no word ages out — cancel is the default
     let expired = crate::proof_live::expire_holds(g, w, crate::proof::HOLD_TTL_MIN).await?;
+    // 0.3.0 A1: every self the ground knows keeps its one row, on the kernel's own beat
+    crate::identities_live::sweep(g, w).await?;
     let mut observed = Vec::new();
     let turned: Vec<Value> = crate::monitor::judge(g, w)
         .await?

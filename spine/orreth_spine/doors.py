@@ -41,6 +41,7 @@ KNOWN = frozenset((
     "benches",          # Phase 8 sp8: THE BENCH — one effort, one place (canon 0011)
     "hops",             # Phase 8 sp9b: THE REPLAY — the hops a compiled graph took (canon 0011 §4b)
     "devices", "approvals",   # 0.3.0 A0b: THE PASSKEY ON THE GROUND — a person's devices · every stored yes (canon 0012 §3a)
+    "identities",       # 0.3.0 A1: IDENTITIES BORN OF AN APPROVAL — every self, its birth and its yes (canon 0012 §4.3)
     "map",              # THE STUDIO sp9c: HOW THE KERNEL WORKS — the kernel's own map (canon 0011 §4c)
 ))
 _ID_AFTER = frozenset(("ask", "fact", "session", "digest", "join", "benches"))

@@ -1,19 +1,19 @@
 {
  "contract": "orreth.schema/1",
  "version": 0,
- "generated_by": "orreth_spine.ground (the Python reference) - rearch row 4, re-base sp1: THE MIGRATOR (lock 2); version 11 by Phase 8 sp9 THE TRUE GRAPH (canon 0011); version 13 by 0.3.0 A0b THE PASSKEY ON THE GROUND (canon 0012 s3a)",
- "generated_at": "2026-12-20",
+ "generated_by": "orreth_spine.ground (the Python reference) - rearch row 4, re-base sp1: THE MIGRATOR (lock 2); version 11 by Phase 8 sp9 THE TRUE GRAPH (canon 0011); version 13 by 0.3.0 A0b THE PASSKEY ON THE GROUND (canon 0012 s3a); version 14 by 0.3.0 A1 IDENTITIES BORN OF AN APPROVAL (canon 0012 s4.3)",
+ "generated_at": "2026-12-21",
  "cases": [
   {
-   "name": "schema_version: both kernels carry the same number - 13: THE PASSKEY ON THE GROUND (spine_devices, spine_challenges, spine_approvals; 0.3.0 A0b, canon 0012, 2026-12-20), after 12, 11: THE TRUE GRAPH (spine_services.shape; Phase 8 sp9, canon 0011, 2026-10-13), after 10: THE BENCH, 9: THE TWO CHIPS, 8: THE OPERATING STATE, 7: the experiments, 6: the wear table and the draft shelf, 5: the levels, 4: the desk, 3: the seats, 2: the perf indexes, 1: the migrator's first",
+   "name": "schema_version: both kernels carry the same number - 14: IDENTITIES BORN OF AN APPROVAL (spine_identities; 0.3.0 A1, canon 0012, 2026-12-21), after 13: THE PASSKEY ON THE GROUND (spine_devices, spine_challenges, spine_approvals; 0.3.0 A0b, canon 0012, 2026-12-20), after 12, 11: THE TRUE GRAPH (spine_services.shape; Phase 8 sp9, canon 0011, 2026-10-13), after 10: THE BENCH, 9: THE TWO CHIPS, 8: THE OPERATING STATE, 7: the experiments, 6: the wear table and the draft shelf, 5: the levels, 4: the desk, 3: the seats, 2: the perf indexes, 1: the migrator's first",
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 13
+    "version": 14
    }
   },
   {
-   "name": "schema_tables: every table both kernels stand on at this version, the version table among them - 52 tables at schema 12 (spine_hops joined at sp9b THE REPLAY; no table joined at sp9 - a column on spine_services; spine_benches at sp8)",
+   "name": "schema_tables: every table both kernels stand on at this version, the version table among them - 56 tables at schema 14 (spine_identities joined at 0.3.0 A1; spine_devices, spine_challenges and spine_approvals at A0b)",
    "kind": "schema_tables",
    "input": {},
    "expect": {
@@ -35,6 +35,7 @@
      "spine_harness_runs",
      "spine_heartbeat",
      "spine_hops",
+     "spine_identities",
      "spine_inbox",
      "spine_includes",
      "spine_intent_turns",
@@ -74,7 +75,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 55
+    "count": 56
    }
   }
  ]

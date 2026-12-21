@@ -82,6 +82,7 @@ pub const KNOWN: &[&str] = &[
     "hops",    // Phase 8 sp9b: THE REPLAY — the hops a compiled graph took (canon 0011 §4b)
     "devices", // 0.3.0 A0b: THE PASSKEY ON THE GROUND — a person's devices (canon 0012 §3a)
     "approvals", // 0.3.0 A0b: every stored yes
+    "identities", // 0.3.0 A1: IDENTITIES BORN OF AN APPROVAL — every self, its birth and its yes (canon 0012 §4.3)
     "map",     // THE STUDIO sp9c: HOW THE KERNEL WORKS — the kernel's own map (canon 0011 §4c)
 ];
 
