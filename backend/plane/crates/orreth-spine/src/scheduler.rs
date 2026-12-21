@@ -172,24 +172,11 @@ pub async fn notes_for(
             "SELECT a.reply FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref WHERE \
              o.schedule_id = $1 AND a.status = 'replied' AND a.reply IS NOT NULL AND a.replied_at > \
              now() - interval '24 hours' ORDER BY a.replied_at DESC LIMIT $2",
-            &[&schedule_id, &limit],
+            &[&schedule_id, &(limit.max(1) * 8)], // W179: read past the lines that are not notes
         )
         .await?;
-    Ok(rows
-        .iter()
-        .filter_map(|r| {
-            let rp: Option<String> = r.get(0);
-            let first = rp
-                .unwrap_or_default()
-                .trim()
-                .split('\n')
-                .next()
-                .unwrap_or("")
-                .trim()
-                .to_string();
-            (!first.is_empty()).then_some(first)
-        })
-        .collect())
+    let replies: Vec<String> = rows.iter().map(|r| r.get::<_, Option<String>>(0).unwrap_or_default()).collect();
+    Ok(crate::ask::duty_notes(&replies, limit.max(0) as usize))
 }
 
 /// The last run's clock in the human's zone — `3:07 PM` (Python's

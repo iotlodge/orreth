@@ -415,6 +415,108 @@
    "expect": {
     "why": null
    }
+  },
+  {
+   "name": "duty_notes: a refusal kept as a reply is not a note (JB's screenshot) (W179)",
+   "kind": "duty_notes",
+   "input": {
+    "replies": [
+     "I cannot think right now \u2014 librarian cannot work here right now. It is waiting for the owner's approval, or it is resting or retired. The owner can say \"who lives here\" to see which, and \"approve the births\" to approve those that are waiting.",
+     "nothing new since 13:35 UTC.",
+     "nothing new since 13:35 UTC."
+    ],
+    "limit": 3
+   },
+   "expect": {
+    "notes": []
+   }
+  },
+  {
+   "name": "duty_notes: the notes behind the lines that are not notes are found (W179)",
+   "kind": "duty_notes",
+   "input": {
+    "replies": [
+     "I cannot think right now \u2014 librarian cannot work here right now. It is waiting for the owner's approval, or it is resting or retired. The owner can say \"who lives here\" to see which, and \"approve the births\" to approve those that are waiting.",
+     "Nothing new since 6:12 PM.",
+     "JB asked for the weather twice.\nmore",
+     "I am out of fuel \u2014 the day's budget is spent.",
+     "JB asked for the weather twice.",
+     "  **Two asks named Denver.**  "
+    ],
+    "limit": 3
+   },
+   "expect": {
+    "notes": [
+     "JB asked for the weather twice.",
+     "**Two asks named Denver.**"
+    ]
+   }
+  },
+  {
+   "name": "duty_notes: a self-introduction is not a note \u00b7 the limit holds (W179)",
+   "kind": "duty_notes",
+   "input": {
+    "replies": [
+     "I am librarian \u2014 the librarian, a firmware body of Orreth.",
+     "one",
+     "two",
+     "three",
+     "four"
+    ],
+    "limit": 3
+   },
+   "expect": {
+    "notes": [
+     "one",
+     "two",
+     "three"
+    ]
+   }
+  },
+  {
+   "name": "duty_notes: nothing at all (W179)",
+   "kind": "duty_notes",
+   "input": {
+    "replies": [],
+    "limit": 3
+   },
+   "expect": {
+    "notes": []
+   }
+  },
+  {
+   "name": "duty_notes: blank and missing replies (W179)",
+   "kind": "duty_notes",
+   "input": {
+    "replies": [
+     "",
+     "   \n  ",
+     "kept"
+    ],
+    "limit": 3
+   },
+   "expect": {
+    "notes": [
+     "kept"
+    ]
+   }
+  },
+  {
+   "name": "duty_text: a long note is cut at a whole word and says so (W179)",
+   "kind": "duty_text",
+   "input": {
+    "text": "Review the day.",
+    "every_s": 3600,
+    "since": "2:29 PM",
+    "notes": [
+     "The weather was asked for twice before noon and once after, each time for Denver, and each answer came from the same source, which is worth keeping in mind for tomorrow morning.",
+     "short"
+    ]
+   },
+   "expect": {
+    "cadence": "hourly",
+    "text": "\u201cReview the day.\u201d \u2014 your hourly duty (every 3600 s) \u00b7 since 2:29 PM \u00b7 your earlier notes today: The weather was asked for twice before noon and once after, each time for Denver, and each answer came from the same source, which is worth keeping in mind\u2026 \u00b7 short"
+   }
   }
  ]
 }

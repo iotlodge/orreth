@@ -122,6 +122,8 @@ def test_fixture(contract, case):
     elif kind == "duty_text":                    # W21: a duty is framed as a duty
         assert scheduler.cadence_words(inp["every_s"]) == exp["cadence"]
         assert scheduler.duty_text(inp["text"], inp["every_s"], inp["since"], inp["notes"]) == exp["text"]
+    elif kind == "duty_notes":                   # W179: a refusal, a failed thought or "nothing new" is not a note
+        assert scheduler.duty_notes(inp["replies"], inp.get("limit", 3)) == exp["notes"]
     elif kind == "refused_words":                # W21: a reply that OPENS as a refusal
         assert harness.refused_words(inp["reply"]) is exp["refused"]
     elif kind == "sweep_words":                  # W91 THE BENCH SWEEP: dispatched again once · rested after the second miss

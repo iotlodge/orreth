@@ -168,6 +168,7 @@ const PORTED_KINDS: &[&str] = &[
     "stop_demand",
     "restart_demand",
     "duty_text",
+    "duty_notes",
     "refused_words",
     "not_a_plan",
     "gateway_models",
@@ -540,6 +541,10 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                 s(&exp["text"]),
                 "duty text"
             );
+        }
+        "duty_notes" => {
+            let got = ask::duty_notes(&strings(&inp["replies"]), inp["limit"].as_u64().unwrap_or(3) as usize);
+            same!(json!(got), exp["notes"].clone(), "duty notes");
         }
         "refused_words" => same!(
             ask::refused_words(opt_str(&inp["reply"])),

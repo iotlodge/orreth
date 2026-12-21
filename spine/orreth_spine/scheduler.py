@@ -18,6 +18,7 @@ the window since its last run, and the runner's own earlier notes — never
 the bare sentence a twelfth time, as if a human re-asked it."""
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 
 from . import ids
@@ -80,9 +81,44 @@ def duty_text(text: str, every_s: int, since: str | None, notes: list[str]) -> s
     head = (f"“{words}” — your duty {cadence} (every {int(every_s)} s)" if cadence.startswith("every")
             else f"“{words}” — your {cadence} duty (every {int(every_s)} s)")
     window = f"since {since}" if since else "your first run"
-    lines = [" ".join((n or "").split())[:160] for n in (notes or [])][:3]
+    lines = [_cut(" ".join((n or "").split())) for n in (notes or [])][:3]
     tail = ("your earlier notes today: " + " · ".join(lines)) if lines else "no earlier notes today"
     return f"{head} · {window} · {tail}"
+
+
+NOTE_MAX = 160
+NOTHING_NEW_RE = re.compile(r"^nothing new since\b", re.I)
+
+
+def _cut(line: str) -> str:
+    """W179: a note too long for its line ends at a whole word and says it
+    was cut — never mid-word."""
+    if len(line) <= NOTE_MAX:
+        return line
+    head = line[:NOTE_MAX - 1]
+    return (head.rsplit(" ", 1)[0] if " " in head else head).rstrip(" .,;:—-") + "…"
+
+
+def duty_notes(replies: list[str | None], limit: int = 3) -> list[str]:
+    """W179: which of a duty's earlier replies are NOTES worth handing back
+    to its runner (conformance `duty_notes`). The first line of each, newest
+    first — but never a failed thought, a refusal or a self-introduction
+    (`harness.not_a_plan`: the runner did no work, there is nothing to build
+    on, and the sentence is stale the moment the cause is gone), never the
+    one-line "nothing new since …" (it says nothing, and a runner that reads
+    it copies its old time forward), and never the same line twice."""
+    from . import harness
+    out: list[str] = []
+    for rp in replies or []:
+        first = (rp or "").strip().split("\n", 1)[0].strip()
+        folded = " ".join(first.split())
+        if not folded or harness.not_a_plan(first) or NOTHING_NEW_RE.match(folded.lstrip("*#-> \"“'")):
+            continue
+        if folded not in out:
+            out.append(folded)
+        if len(out) >= limit:
+            break
+    return out
 
 
 def _clock(at: datetime | None, zone: str) -> str | None:
@@ -97,19 +133,15 @@ def _clock(at: datetime | None, zone: str) -> str | None:
 
 def notes_for(conn, schedule_id: str, *, limit: int = 3) -> list[str]:
     """The runner's own earlier notes on this duty — the first line of
-    each replied occurrence, newest first, today (the last 24 h)."""
+    each replied occurrence, newest first, today (the last 24 h); only the
+    lines that are notes (`duty_notes`, W179)."""
     cur = conn.cursor()
     cur.execute(
         "SELECT a.reply FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref"
         " WHERE o.schedule_id = %s AND a.status = 'replied' AND a.reply IS NOT NULL"
         " AND a.replied_at > now() - interval '24 hours'"
-        " ORDER BY a.replied_at DESC LIMIT %s", (schedule_id, limit))
-    out = []
-    for (rp,) in cur.fetchall():
-        first = (rp or "").strip().split("\n", 1)[0].strip()
-        if first:
-            out.append(first)
-    return out
+        " ORDER BY a.replied_at DESC LIMIT %s", (schedule_id, max(limit, 1) * 8))   # W179: read past the lines that are not notes
+    return duty_notes([rp for (rp,) in cur.fetchall()], limit)
 
 
 def add(conn, runner: str, kind: str, text: str, every_s: int, by: str,

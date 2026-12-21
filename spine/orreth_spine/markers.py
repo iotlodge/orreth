@@ -44,6 +44,9 @@ def ensure_schema(conn) -> None:
     from .outbox import once
     if not once(conn, "markers"):
         return
+    from . import approvals, outbox   # 0.3.0 A3: a person's stamp stores their yes and its fact — the tables they land in stand first
+    outbox.ensure_schema(conn)
+    approvals.ensure_schema(conn)
     with conn.transaction():
         cur = conn.cursor()
         cur.execute("SELECT pg_advisory_xact_lock(742199)")  # DDL race guard

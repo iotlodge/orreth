@@ -377,6 +377,47 @@ pub fn cadence_words(every_s: i64) -> String {
     }
 }
 
+pub const NOTE_MAX: usize = 160;
+static NOTHING_NEW_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^nothing new since\b").unwrap());
+
+/// W179: a note too long for its line ends at a whole word and says it was
+/// cut — never mid-word.
+pub fn cut_note(line: &str) -> String {
+    if line.chars().count() <= NOTE_MAX {
+        return line.to_string();
+    }
+    let head: String = line.chars().take(NOTE_MAX - 1).collect();
+    let kept = match head.rfind(' ') {
+        Some(i) => &head[..i],
+        None => head.as_str(),
+    };
+    format!("{}…", kept.trim_end_matches([' ', '.', ',', ';', ':', '—', '-']))
+}
+
+/// W179: which of a duty's earlier replies are NOTES worth handing back to
+/// its runner — mirrors `scheduler.duty_notes`, pinned by the conformance
+/// fixture `duty_notes`. The first line of each, newest first; never a failed
+/// thought, a refusal or a self-introduction (`not_a_plan`), never the
+/// one-line "nothing new since …", never the same line twice.
+pub fn duty_notes<S: AsRef<str>>(replies: &[S], limit: usize) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for rp in replies {
+        let first = rp.as_ref().trim().split('\n').next().unwrap_or("").trim();
+        let folded = fold_ws(first);
+        let head = folded.trim_start_matches(|c: char| "*#-> \"“'".contains(c));
+        if folded.is_empty() || not_a_plan(Some(first)).is_some() || NOTHING_NEW_RE.is_match(head) {
+            continue;
+        }
+        if !out.contains(&folded) {
+            out.push(folded);
+        }
+        if out.len() >= limit {
+            break;
+        }
+    }
+    out
+}
+
 /// W21: the framing of a duty's occurrence — `“<the duty's words>” — your
 /// <cadence> duty (every N s) · since <the last run's time> | your first run ·
 /// your earlier notes today: <one line each, newest first, at most 3, each cut
@@ -398,11 +439,7 @@ pub fn duty_text<S: AsRef<str>>(
         Some(s) if !s.is_empty() => format!("since {s}"),
         _ => "your first run".to_string(),
     };
-    let lines: Vec<String> = notes
-        .iter()
-        .take(3)
-        .map(|n| fold_ws(n.as_ref()).chars().take(160).collect())
-        .collect();
+    let lines: Vec<String> = notes.iter().take(3).map(|n| cut_note(&fold_ws(n.as_ref()))).collect();
     let tail = if lines.is_empty() {
         "no earlier notes today".to_string()
     } else {
@@ -498,6 +535,6 @@ mod tests {
         let long = "x".repeat(200);
         let t = duty_text("  sweep  ", 60, None, &[long.as_str(), "b", "c", "d"]);
         assert!(t.starts_with("“sweep” — your duty every 1 minute (every 60 s) · your first run · your earlier notes today: "));
-        assert!(t.ends_with(&format!("{} · b · c", "x".repeat(160))));
+        assert!(t.ends_with(&format!("{}… · b · c", "x".repeat(159)))); // W179: a cut note says it was cut
     }
 }

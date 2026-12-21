@@ -52,6 +52,28 @@ def test_a_human_schedule_occurs_as_an_ask_on_the_rail_and_rests_on_record(pg, m
     assert scheduler.tick(pg) == []                      # at rest, it never occurs
 
 
+def test_a_refusal_kept_as_a_reply_is_never_handed_back_as_a_note(pg, monkeypatch):
+    """W179 (JB's screenshot 2026-12-21): the duty ran while its runner was
+    rightly refused; the refusal sentence was the ask's reply, and an hour
+    later it came back as "your earlier notes today" and was summarised as
+    news. A refusal, a failed thought and the one-line "nothing new since …"
+    are not notes; the same line is never handed back twice."""
+    from orreth_spine import origin
+    monkeypatch.setenv("SPINE_SCOPE", "u:law-" + secrets.token_hex(3))
+    sid = scheduler.add(pg, "echo", "human", "review the day", every_s=60, by=ME)
+    refusal = "I cannot think right now — " + origin.refused_words("echo")
+    for reply in ("the weather was asked for twice", "nothing new since 13:35 UTC.", "nothing new since 13:35 UTC.", refusal):
+        pg.cursor().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = %s", (sid,))
+        [o] = scheduler.tick(pg)
+        pg.cursor().execute("UPDATE spine_asks SET status = 'replied', reply = %s, replied_at = now() WHERE ask_id = %s",
+                            (reply, o["ref"]))
+    assert scheduler.notes_for(pg, sid) == ["the weather was asked for twice"]
+    pg.cursor().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = %s", (sid,))
+    [o] = scheduler.tick(pg)
+    text = glass.ask_view(pg, o["ref"])["text"]
+    assert text.endswith("your earlier notes today: the weather was asked for twice") and "cannot" not in text
+
+
 def test_the_beat_belongs_to_one_kernel_at_a_time(pg, monkeypatch):
     """P7 sp4, the loops' shadow law: two kernels stand on one ground (the
     Python Bridge and the Rust bridge, in shadow) and both run the
