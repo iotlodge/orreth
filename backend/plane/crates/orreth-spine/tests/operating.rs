@@ -126,6 +126,7 @@ async fn the_operating_state_is_measured_watched_and_the_grader_hears_live_repli
     .unwrap();
     std::env::set_var("SPINE_CREW", &crew);
 
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let lit = light(Config {
         port: 0,
         world: world.clone(),

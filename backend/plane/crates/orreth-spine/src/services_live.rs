@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam · 2026-09-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 walk #19, W71: a mind's check writes a stall the gateway no longer lists back from the ladder and pings again · 2026-09-27
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp2 THE SHELF WIDENED: the craft kinds on the one shelf — addressed, never minted; a source's repo form; the crafts seeded at light · 2026-10-05
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): a model with no person's yes is not pinged · 2026-12-21
 //! The services registry on the ground — `orreth_spine.services` ported
 //! (P6.5 sp1 · 0009 §3 "one ladder, two keepers" · 0018 services as
 //! identities · 0059 the env-secrets law): ONE registry for tool · mcp ·
@@ -805,6 +806,13 @@ pub async fn probe(
             python_str(&row["did"])
         };
         let route = python_str(&m["route"]);
+        // 0.3.0 A2 THE ORIGIN LAW: a model with no person's yes is not pinged — not checked, never "failed"
+        let own = python_str(&row["did"]);
+        let served_name = format!("the AI model {name}");
+        let actor_name = if who == own { Some(name.as_str()) } else { None };
+        if crate::origin_live::check(g, w, "ping", &who, actor_name, Some((own.as_str(), served_name.as_str()))).await.is_some() {
+            return Ok((None, crate::origin::NOT_PINGED.into()));
+        }
         let mut pinged = gw.ping(g, &w.scope, &who, &name, &name, &route).await;
         // W71 (walk #19, 2026-09-27): the ladder is the truth — a stall the gateway no longer
         // lists ("Invalid model name") is written back from its manifest and pinged once more

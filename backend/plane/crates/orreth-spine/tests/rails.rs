@@ -507,6 +507,7 @@ fn spine_dir() -> std::path::PathBuf {
 
 /// Run the Python reference in the spine's own venv, on THIS test's benches.
 async fn python(tok: &str, code: &str) -> String {
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let out = tokio::process::Command::new("uv")
         .args(["run", "--quiet", "python", "-c", code])
         .current_dir(spine_dir())

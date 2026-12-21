@@ -2349,6 +2349,10 @@ async function refreshDevices(){                // how many passkeys this seat's
   if (!PERSON){ DEVICES = 0; return 0; }
   const st = await fetch("/proof").then(x => x.ok ? x.json() : null).catch(()=>null);
   DEVICES = st && typeof st.devices === "number" ? st.devices : 0;
+  if (st && st.origin_law === "watch" && !window.__lawSaid){   // 0.3.0 A2 THE ORIGIN LAW: a world where the law only watches says so, once per page
+    window.__lawSaid = true;
+    sysline("Heads up: the approval rule is only WATCHING in this world — anything still waiting for approval can keep working, and each time is written down. Say “who lives here” to see.");
+  }
   return DEVICES;
 }
 function deviceGuess(){                         // where the passkey was made — its first name; the person may give their own ("add a passkey as …")
@@ -2438,11 +2442,18 @@ async function identityWords(text){             // 0.3.0 A1: "who lives here" �
         (gone.length ? `<details style="margin-top:.2em"><summary class="meta">${gone.length} no longer serving — kept on the record</summary>${gone.map(x => `${esc(x.name)} (from ${esc(sinceWords(x.born_at))})`).join(" · ")}</details>` : "") + `</div>`;
     }).join("");
     const w = r.awaiting.length, a = r.identities.length, owner = r.owner === PERSON;
+    const law = r.law || {mode: "enforce", words: "", refused: []}, watching = law.mode === "watch";
+    const WHY = {awaiting: "waiting for approval", rested: "resting", retired: "retired", unknown: "not known here"};
+    const stopped = (law.refused || []).filter(x => x.mode === law.mode).slice(0, 30);
     el("msg theirs", `<div class="who">the kernel</div><span class="stepwords"><b>Who lives here</b> — ${w + a} in all. ` +
       `${a} ${a === 1 ? "is" : "are"} approved by a person; ${w} ${w === 1 ? "is" : "are"} waiting for approval. Every one keeps a permanent record.</span>` +
       (w ? `<div style="margin-top:.6em"><b>Waiting for approval · ${w}</b>${block(r.awaiting)}</div>` +
-           `<div class="meta" style="margin-top:.4em">Anything waiting still works for now — nothing is blocked yet. ` +
+           `<div class="meta" style="margin-top:.4em">` +      // 0.3.0 A2 THE ORIGIN LAW: the waiting cannot work (or, on watch, the kernel says it is only watching)
+           (watching ? "" : "Anyone and anything waiting cannot work until it is approved. ") +
            (owner ? "Say “approve the births” to approve the whole waiting list with one yes." : "Only the owner of this world can approve them.") + `</div>` : "") +
+      (watching ? `<div style="margin-top:.6em"><b>Heads up:</b> ${esc(law.words)}</div>` : "") +
+      (stopped.length ? `<details style="margin-top:.4em"><summary class="meta">${watching ? "Let through while watching" : "Stopped so far"} · ${stopped.length}</summary>` +
+        stopped.map(x => `${esc(x.name)} — ${esc(WHY[x.reason] || x.reason)}, ${x.n} ${x.n === 1 ? "time" : "times"}`).join("<br>") + `</details>` : "") +
       (a ? `<div style="margin-top:.6em"><b>Approved · ${a}</b>${block(r.identities)}</div>` : ""));
     return true;
   }

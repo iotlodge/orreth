@@ -241,6 +241,7 @@ async fn shadow_an_ask_through_the_rust_door_is_served_by_the_python_librarian_a
     let reply = format!("The whole answer from the Python librarian, marker {tok}.");
 
     // ---- the Python residents on their benches, the Python dispatcher held
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let mut py = tokio::process::Command::new("uv")
         .args(["run", "--quiet", "python", "-u", "-c", LAUNCHER])
         .current_dir(spine_dir())
@@ -279,6 +280,7 @@ async fn shadow_an_ask_through_the_rust_door_is_served_by_the_python_librarian_a
         .expect("the Python rig printed its port");
 
     // ---- the Rust bridge, in-process, on the same ground
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let lit = light(Config {
         port: 0,
         world: world.clone(),

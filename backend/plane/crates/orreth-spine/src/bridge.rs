@@ -13,6 +13,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: `GET /levels` · `GET /levels/context` · `POST /levels/open` (held at L2) · the manifest's levels declared at light · the mode said at light · 2026-10-05
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (JB's word 2026-10-08): the kernel's beats borrow from ONE private two-line pool instead of each holding a connection for life; the doors' pool sheds idle lines; the relay and the dispatcher name theirs · 2026-10-08
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): the device doors (`/devices…`), `/confirm/begin`, a device's signature at `/confirm`, `/approvals` · 2026-12-20
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): `/proof` says the law's setting · 2026-12-21
 //! The Rust bridge — the doors and the feed of `orreth_spine.glass` +
 //! `bridgefeed` on axum, lit in SHADOW on :4601 beside the Python Bridge on
 //! :4600, both on one ground. It serves the SAME page (`spine/glass/index.html`
@@ -1778,6 +1779,7 @@ async fn proof_door(State(app): State<Arc<App>>, Extension(seated): Extension<Se
         let devices = crate::approvals_live::devices(&g, scope(&app), &person, false).await?.len(); // 0.3.0 A0b: how many passkeys stand
         Ok::<_, RoadError>(json!({"person": person, "enrolled": enrolled, "masters": masters, "owner": owner,
                                   "devices": devices, "rp_id": crate::approvals_live::rp(),
+                                  "origin_law": crate::origin_live::mode(), // 0.3.0 A2: THE ORIGIN LAW — enforce, or only watching
                                   "seat": {"seat_id": seated.seat_id, "role": seated.role, "expiry": seated.expiry}}))
     }
     .await;

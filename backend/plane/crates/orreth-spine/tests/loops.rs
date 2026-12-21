@@ -250,6 +250,7 @@ async fn shadow_two_kernels_beat_on_one_ground_one_beat_at_a_time() {
     let objective = format!("Serve the waiting ask and confirm the bench is drained ({tok}).");
 
     // ---- the Python kernel, whole but for its dispatcher — its loops beat
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let mut py = tokio::process::Command::new("uv")
         .args(["run", "--quiet", "python", "-u", "-c", LAUNCHER])
         .current_dir(spine_dir())
@@ -284,6 +285,7 @@ async fn shadow_two_kernels_beat_on_one_ground_one_beat_at_a_time() {
         .expect("the Python rig printed its port");
 
     // ---- the Rust kernel, in-process, on the same ground — its loops beat too
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let lit = light(Config {
         port: 0,
         world: world.clone(),

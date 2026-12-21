@@ -7,6 +7,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 2, the tool door moves: the declarations are DATA (`spine/tools.v0.json`) both kernels read; the executors bind to them here · 2026-09-26
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE STUDIO sp11 THE AGENT MAKES IT ALL (canon 0011 §6): the bench tool · the draft tool files on a bench · 2026-10-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the door checks the body and the tool before anything runs · 2026-12-21
 """The tool door v0 (canon 0004): a resident acts only through a
 governed door.
 
@@ -702,6 +703,13 @@ class ToolDoor:
         if service and services.state_of(conn, "tool", name) == "retired":
             raise ToolRefused(f"the {name} tool is retired on this shelf — at rest, never deleted; "
                               f"the human restores it (\"restore the {name} tool\") before it serves again")
+        from . import origin                     # 0.3.0 A2 THE ORIGIN LAW: the body acting and the tool it uses each need a person's yes behind their birth
+        if conn is not None:                     # a door with no ground (the pure hold test) has no record to read
+            try:
+                origin.check(conn, act="tool", actor=self.did, actor_name=self.name,
+                             served=service, served_name=f"the {name} tool")
+            except origin.OriginRefused as e:
+                raise ToolRefused(e.words) from None
         cls = consequence_of(tool, args)
         if cls != "routine" and not confirmed:
             # the proof demand rises to meet the consequence (P12):

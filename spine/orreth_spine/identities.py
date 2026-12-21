@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL — one row per self, its birth and the person's yes behind it · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the list says where the law stands (`law`) · 2026-12-21
 """IDENTITIES BORN OF AN APPROVAL (canon 0012 §4.1 the origin of life · §17 A1).
 
 Before A1 a self was a DID string scattered over the ground: a body in
@@ -24,8 +25,8 @@ was born or which person said yes to it.
   approved by that request, recorded as a click — what it was, never more
   (JB's lock, 2026-12-21).
 
-A1 RECORDS. It refuses nothing: an awaiting self still acts. The origin law
-that refuses an act by an unborn self arrives with A2.
+A1 RECORDS; the refusal is A2's: `origin.check` reads this record at an act's
+entry and refuses a self with no approved birth (canon 0012 §5).
 
 The reference half of `identities.rs` + `identities_live.rs`; the pure half
 is held by the fixture `identities-v0.json` on both kernels.
@@ -344,7 +345,9 @@ def listing(conn) -> dict:
     rows = _all(conn)
     born = [r for r in rows if r["born_approval"]]
     awaiting = [r for r in rows if not r["born_approval"]]
+    from . import origin
     return {"identities": born, "awaiting": awaiting,
+            "law": origin.report(conn, len(awaiting)),          # 0.3.0 A2: THE ORIGIN LAW — the setting, in plain words, and what it refused
             "list_hash": list_hash(awaiting) if awaiting else None,
             "words": (f"{len(born)} approved, {len(awaiting)} waiting for a person's yes"
                       + (f" — {count_words(awaiting)}" if awaiting else ""))}

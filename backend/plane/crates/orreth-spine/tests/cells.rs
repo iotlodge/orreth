@@ -376,6 +376,7 @@ async fn two_cells_on_one_box_route_home_park_resume_and_fence() {
     let (home_a, home_b) = (home.join("kernel-a"), home.join("kernel-b"));
 
     // ---- 1. two cells lit: B seats the echo, A seats nobody (it asks)
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let lit_b = light(config(
         &world_b,
         port_b,
@@ -726,6 +727,7 @@ async fn two_cells_on_one_box_route_home_park_resume_and_fence() {
         v["journey"].as_array().unwrap().last().unwrap(),
         peer(&card_a, "pb")["words"]
     );
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let lit_b = light(config(
         &world_b,
         port_b,

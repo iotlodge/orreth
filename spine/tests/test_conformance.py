@@ -23,6 +23,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W92: not_a_plan pinned · 2026-10-02
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: path_parse · path_child · mode_tighten · mode_dial · experiment_room · level_absolute · cascade_fold · rollup_merge · rollup_report · rollup_tier_score · level_fact · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: approvals-v0 (approval_label · approval_challenge_live · approval_tap_may · approval_proof_kind · approval_how_words · approval_names) · 2026-12-20
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the `origin_*` kinds (origin-v0) · 2026-12-21
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -34,7 +35,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, identities, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -932,6 +933,24 @@ def test_fixture(contract, case):
         assert identities.approve_words(inp["rows"]) == exp["words"]
     elif kind == "identity_approved_words":      # what the kernel says once the owner's yes has landed
         assert identities.approved_words(inp["rows"], inp["approval"]) == exp["words"]
+    # ---- orreth.origin/1 (0.3.0 A2, canon 0012 §5: THE ORIGIN LAW) ----
+    elif kind == "origin_mode":                  # the setting, read strictly: only `watch` turns the refusal off
+        assert origin.mode_of(inp["raw"]) == exp["mode"]
+    elif kind == "origin_reason":                # why a self may not take part in an act
+        assert origin.reason_of(inp["found"], inp["born_approval"], inp["state"]) == exp["reason"]
+    elif kind == "origin_short_name":
+        assert origin.short_name(inp["did"]) == exp["name"]
+    elif kind == "origin_refused_words":         # the one face
+        assert origin.refused_words(inp["name"]) == exp["words"]
+    elif kind == "origin_cannot_think_words":
+        assert origin.cannot_think_words(inp["name"]) == exp["words"]
+    elif kind == "origin_law_words":             # what the list says about the law
+        assert origin.law_words(inp["mode"], inp["awaiting"], inp["would"]) == exp["words"]
+    elif kind == "origin_what":
+        assert origin.what_of_refusal(inp["did"], inp["role"], inp["act"], inp["reason"]) == exp["hash"]
+    elif kind == "origin_names":
+        assert {"refused": origin.REFUSED, "modes": list(origin.MODES), "dial": origin.DIAL, "roles": list(origin.ROLES),
+                "acts": list(origin.ACTS), "reasons": list(origin.REASONS), "not_pinged": origin.NOT_PINGED} == exp
     elif kind == "health_plain":                 # W168: why a check failed, in a person's words
         assert services.plain_health(inp["detail"]) == exp["words"]
     elif kind == "retire_proposal_words":        # W168: a keeper's proposal, whole

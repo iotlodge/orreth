@@ -4,6 +4,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 walk #19, W71: a mind's check writes a stall the gateway no longer lists back from the ladder and pings again · 2026-09-27
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp2 THE SHELF WIDENED: the craft kinds (template · prompt · skill · policy · graph · binding · golden) on the one shelf — addressed, never minted; a source's repo form; "in use by N" · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): a model with no person's yes is not pinged · 2026-12-21
 """The services registry v0 (canon 0005 P6.5 sp1 · 0009 §3 "one ladder, two
 keepers" · 0018 services as identities · 0059 the env-secrets law).
 
@@ -478,6 +479,12 @@ def _probe(conn, row: dict, gateway, by: str = KERNEL) -> tuple[bool | None, str
         # a pinned mind that does not answer refuses, never climbs (0019); the honest word
         # the lane returns ("I cannot think …") is the verdict, never a stack
         who = by if str(by).startswith("did:") else row["did"]
+        from . import origin                         # 0.3.0 A2 THE ORIGIN LAW: a model with no person's yes is not pinged — not checked, never "failed"
+        try:
+            origin.check(conn, act="ping", actor=who, actor_name=row["name"] if who == row["did"] else None,
+                         served=row["did"], served_name=f"the AI model {row['name']}")
+        except origin.OriginRefused:
+            return None, origin.NOT_PINGED
         try:
             said = gateway.think(conn, did=who, system="Answer with one word.", prompt="ping",
                                  model=m.get("model"), max_tokens=1, pin=row["name"])

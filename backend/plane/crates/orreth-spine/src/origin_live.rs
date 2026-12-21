@@ -1,0 +1,143 @@
+// PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A2 (canon 0012 §4.1 · §5 · §17): THE ORIGIN LAW, the ground half · 2026-12-21
+//! THE ORIGIN LAW — the ground half (`orreth_spine.origin`, law for law; the
+//! table is the reference's, word for word: `schema::ORIGIN_DDL`).
+//!
+//! - [`check`] stands at an act's entry. This kernel performs one act of its
+//!   own — the ping of an AI model (`services_live`'s probe); every tool call
+//!   and every other thought is a Python body's, checked by the reference's
+//!   tool door and gateway, which read the same setting and the same table.
+//! - A refusal wears one face; the reason goes to `spine_origin_refusals`,
+//!   one row per self, role, act, reason and setting, counted, and the first
+//!   of each wears one event.
+//! - On `watch` nothing is refused and everything that would have been is
+//!   recorded; [`report`] says so in plain words wherever the list is read.
+
+use crate::approvals_live;
+use crate::envelope::Mint;
+use crate::ground::Ground;
+use crate::identities_live;
+use crate::origin::{law_words, mode_of, reason_of, refused_words, short_name, what_of_refusal, DIAL, ENFORCE, REFUSED, UNKNOWN, WATCH};
+use crate::world::{RoadError, World};
+use serde_json::{json, Value};
+use std::collections::HashSet;
+use std::sync::{LazyLock, Mutex};
+
+const TS: &str = "'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'";
+
+/// (scope, did): this process swept once for a self it could not find.
+static SWEPT: LazyLock<Mutex<HashSet<(String, String)>>> = LazyLock::new(|| Mutex::new(HashSet::new()));
+
+pub fn mode() -> &'static str {
+    mode_of(std::env::var(DIAL).ok().as_deref())
+}
+
+/// Read the self's row; a self with no row yet (it joined since the last
+/// sweep) gets one sweep, once per process, before it is called unknown.
+async fn reason(g: &mut Ground, w: &World, did: &str) -> Result<Option<&'static str>, RoadError> {
+    let mut row = identities_live::get(g, &w.scope, did).await?;
+    if row.is_none() && did.starts_with("did:orreth:") {
+        let first = SWEPT.lock().map(|mut s| s.insert((w.scope.clone(), did.to_string()))).unwrap_or(true);
+        if first {
+            identities_live::sweep(g, w).await?;
+            row = identities_live::get(g, &w.scope, did).await?;
+        }
+    }
+    Ok(match &row {
+        None => reason_of(false, None, None),
+        Some(r) => reason_of(true, r["born_approval"].as_str(), r["state"].as_str()),
+    })
+}
+
+/// One row per self, role, act, reason and setting, counted; the first wears one event.
+async fn record(g: &mut Ground, w: &World, did: &str, role: &str, act: &str, why: &str, m: &str, name: &str) -> Result<(), RoadError> {
+    let tx = g.client_mut().transaction().await?;
+    let n: i64 = tx
+        .query_one(
+            "INSERT INTO spine_origin_refusals (scope, did, role, act, reason, mode, name) VALUES ($1, $2, $3, $4, $5, $6, $7) \
+             ON CONFLICT (scope, did, role, act, reason, mode) DO UPDATE SET n = spine_origin_refusals.n + 1, \
+             last_at = now(), name = EXCLUDED.name RETURNING n",
+            &[&w.scope, &did, &role, &act, &why, &m, &name],
+        )
+        .await?
+        .get(0);
+    if n == 1 {
+        let e = Mint {
+            kind: "event".into(),
+            r#type: REFUSED.into(),
+            universe_id: w.scope.clone(),
+            scope_path: w.scope.clone(),
+            payload: json!({"ref": did, "hash": what_of_refusal(did, role, act, why), "role": role, "act": act,
+                            "reason": why, "mode": m, "name": name}),
+            correlation_id: Some(did.to_string()),
+            authority_chain: Some(vec!["the kernel".into()]),
+            ..Default::default()
+        }
+        .mint()?;
+        approvals_live::add_event(&tx, &e).await?;
+    }
+    tx.commit().await?;
+    Ok(())
+}
+
+/// THE CHECK, at an act's entry. `Some(words)` — the one face — when the law
+/// enforces and a self taking part may not; `None` when the act may go on (on
+/// watch it is recorded first). A ground that cannot be read refuses when
+/// the law enforces (the law fails shut) and lets through on watch.
+pub async fn check(
+    g: &mut Ground,
+    w: &World,
+    act: &str,
+    actor: &str,
+    actor_name: Option<&str>,
+    served: Option<(&str, &str)>,
+) -> Option<String> {
+    let m = mode();
+    let mut parties: Vec<(&str, &str, Option<&str>)> = vec![(crate::origin::ACTOR, actor, actor_name)];
+    if let Some((did, name)) = served {
+        parties.push((crate::origin::SERVED, did, Some(name)));
+    }
+    for (role, did, name) in parties {
+        let why = match reason(g, w, did).await {
+            Ok(None) => continue,
+            Ok(Some(r)) => r,
+            Err(_) if m == WATCH => continue,
+            Err(_) => UNKNOWN,
+        };
+        let name = name.map(str::to_string).unwrap_or_else(|| short_name(did));
+        let _ = record(g, w, did, role, act, why, m, &name).await; // a record that cannot be written never lets an act through
+        if m == ENFORCE {
+            return Some(refused_words(&name));
+        }
+    }
+    None
+}
+
+pub async fn refusals(g: &Ground, scope: &str) -> Result<Vec<Value>, RoadError> {
+    Ok(g
+        .client()
+        .query(
+            &format!(
+                "SELECT did, name, role, act, reason, mode, n, to_char(first_at AT TIME ZONE 'UTC', {TS}), \
+                 to_char(last_at AT TIME ZONE 'UTC', {TS}) FROM spine_origin_refusals WHERE scope = $1 \
+                 ORDER BY last_at DESC, did, role, act, reason, mode LIMIT 200"
+            ),
+            &[&scope],
+        )
+        .await?
+        .iter()
+        .map(|r| {
+            json!({"did": r.get::<_, String>(0), "name": r.get::<_, String>(1), "role": r.get::<_, String>(2),
+                   "act": r.get::<_, String>(3), "reason": r.get::<_, String>(4), "mode": r.get::<_, String>(5),
+                   "n": r.get::<_, i64>(6), "first_at": r.get::<_, String>(7), "last_at": r.get::<_, String>(8)})
+        })
+        .collect())
+}
+
+/// What the list says about the law: the setting, the plain words, and what
+/// was refused (or, on watch, let through) so far.
+pub async fn report(g: &Ground, scope: &str, awaiting: i64) -> Result<Value, RoadError> {
+    let rows = refusals(g, scope).await?;
+    let m = mode();
+    let would: i64 = rows.iter().filter(|r| r["mode"] == WATCH).map(|r| r["n"].as_i64().unwrap_or(0)).sum();
+    Ok(json!({"mode": m, "words": law_words(m, awaiting, would), "refused": rows}))
+}

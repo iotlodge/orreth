@@ -1,0 +1,944 @@
+{
+ "contract": "orreth.origin/1",
+ "version": 0,
+ "generated_by": "orreth_spine.origin (the Python reference) - 0.3.0 spoonful A2 (canon 0012 s5): THE ORIGIN LAW - the setting read strictly, why a self may not take part in an act, the one face of the refusal, what the list says about the law",
+ "generated_at": "2026-12-21T20:00:00Z",
+ "cases": [
+  {
+   "name": "origin_mode: None",
+   "kind": "origin_mode",
+   "input": {
+    "raw": null
+   },
+   "expect": {
+    "mode": "enforce"
+   }
+  },
+  {
+   "name": "origin_mode: ''",
+   "kind": "origin_mode",
+   "input": {
+    "raw": ""
+   },
+   "expect": {
+    "mode": "enforce"
+   }
+  },
+  {
+   "name": "origin_mode: 'enforce'",
+   "kind": "origin_mode",
+   "input": {
+    "raw": "enforce"
+   },
+   "expect": {
+    "mode": "enforce"
+   }
+  },
+  {
+   "name": "origin_mode: 'watch'",
+   "kind": "origin_mode",
+   "input": {
+    "raw": "watch"
+   },
+   "expect": {
+    "mode": "watch"
+   }
+  },
+  {
+   "name": "origin_mode: ' Watch '",
+   "kind": "origin_mode",
+   "input": {
+    "raw": " Watch "
+   },
+   "expect": {
+    "mode": "watch"
+   }
+  },
+  {
+   "name": "origin_mode: 'WATCH'",
+   "kind": "origin_mode",
+   "input": {
+    "raw": "WATCH"
+   },
+   "expect": {
+    "mode": "watch"
+   }
+  },
+  {
+   "name": "origin_mode: 'off'",
+   "kind": "origin_mode",
+   "input": {
+    "raw": "off"
+   },
+   "expect": {
+    "mode": "enforce"
+   }
+  },
+  {
+   "name": "origin_mode: '0'",
+   "kind": "origin_mode",
+   "input": {
+    "raw": "0"
+   },
+   "expect": {
+    "mode": "enforce"
+   }
+  },
+  {
+   "name": "origin_mode: 'false'",
+   "kind": "origin_mode",
+   "input": {
+    "raw": "false"
+   },
+   "expect": {
+    "mode": "enforce"
+   }
+  },
+  {
+   "name": "origin_mode: 'watching'",
+   "kind": "origin_mode",
+   "input": {
+    "raw": "watching"
+   },
+   "expect": {
+    "mode": "enforce"
+   }
+  },
+  {
+   "name": "origin_mode: 'none'",
+   "kind": "origin_mode",
+   "input": {
+    "raw": "none"
+   },
+   "expect": {
+    "mode": "enforce"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval None / born",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": null,
+    "state": "born"
+   },
+   "expect": {
+    "reason": "awaiting"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval None / active",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": null,
+    "state": "active"
+   },
+   "expect": {
+    "reason": "awaiting"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval None / probation",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": null,
+    "state": "probation"
+   },
+   "expect": {
+    "reason": "awaiting"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval None / rested",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": null,
+    "state": "rested"
+   },
+   "expect": {
+    "reason": "awaiting"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval None / retired",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": null,
+    "state": "retired"
+   },
+   "expect": {
+    "reason": "awaiting"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval None / None",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": null,
+    "state": null
+   },
+   "expect": {
+    "reason": "awaiting"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval '' / born",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": "",
+    "state": "born"
+   },
+   "expect": {
+    "reason": "awaiting"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval '' / active",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": "",
+    "state": "active"
+   },
+   "expect": {
+    "reason": "awaiting"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval '' / probation",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": "",
+    "state": "probation"
+   },
+   "expect": {
+    "reason": "awaiting"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval '' / rested",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": "",
+    "state": "rested"
+   },
+   "expect": {
+    "reason": "awaiting"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval '' / retired",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": "",
+    "state": "retired"
+   },
+   "expect": {
+    "reason": "awaiting"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval '' / None",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": "",
+    "state": null
+   },
+   "expect": {
+    "reason": "awaiting"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval 'apv_1@local' / born",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": "apv_1@local",
+    "state": "born"
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval 'apv_1@local' / active",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": "apv_1@local",
+    "state": "active"
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval 'apv_1@local' / probation",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": "apv_1@local",
+    "state": "probation"
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval 'apv_1@local' / rested",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": "apv_1@local",
+    "state": "rested"
+   },
+   "expect": {
+    "reason": "rested"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval 'apv_1@local' / retired",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": "apv_1@local",
+    "state": "retired"
+   },
+   "expect": {
+    "reason": "retired"
+   }
+  },
+  {
+   "name": "origin_reason: found True / approval 'apv_1@local' / None",
+   "kind": "origin_reason",
+   "input": {
+    "found": true,
+    "born_approval": "apv_1@local",
+    "state": null
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval None / born",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": null,
+    "state": "born"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval None / active",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": null,
+    "state": "active"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval None / probation",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": null,
+    "state": "probation"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval None / rested",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": null,
+    "state": "rested"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval None / retired",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": null,
+    "state": "retired"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval None / None",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": null,
+    "state": null
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval '' / born",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": "",
+    "state": "born"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval '' / active",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": "",
+    "state": "active"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval '' / probation",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": "",
+    "state": "probation"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval '' / rested",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": "",
+    "state": "rested"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval '' / retired",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": "",
+    "state": "retired"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval '' / None",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": "",
+    "state": null
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval 'apv_1@local' / born",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": "apv_1@local",
+    "state": "born"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval 'apv_1@local' / active",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": "apv_1@local",
+    "state": "active"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval 'apv_1@local' / probation",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": "apv_1@local",
+    "state": "probation"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval 'apv_1@local' / rested",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": "apv_1@local",
+    "state": "rested"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval 'apv_1@local' / retired",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": "apv_1@local",
+    "state": "retired"
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_reason: found False / approval 'apv_1@local' / None",
+   "kind": "origin_reason",
+   "input": {
+    "found": false,
+    "born_approval": "apv_1@local",
+    "state": null
+   },
+   "expect": {
+    "reason": "unknown"
+   }
+  },
+  {
+   "name": "origin_short_name: 'did:orreth:agent:abababababababababababababababab'",
+   "kind": "origin_short_name",
+   "input": {
+    "did": "did:orreth:agent:abababababababababababababababab"
+   },
+   "expect": {
+    "name": "abababababab"
+   }
+  },
+  {
+   "name": "origin_short_name: 'did:orreth:person:jb'",
+   "kind": "origin_short_name",
+   "input": {
+    "did": "did:orreth:person:jb"
+   },
+   "expect": {
+    "name": "jb"
+   }
+  },
+  {
+   "name": "origin_short_name: 'plain'",
+   "kind": "origin_short_name",
+   "input": {
+    "did": "plain"
+   },
+   "expect": {
+    "name": "plain"
+   }
+  },
+  {
+   "name": "origin_short_name: ''",
+   "kind": "origin_short_name",
+   "input": {
+    "did": ""
+   },
+   "expect": {
+    "name": "this one"
+   }
+  },
+  {
+   "name": "origin_short_name: 'did:orreth:service:'",
+   "kind": "origin_short_name",
+   "input": {
+    "did": "did:orreth:service:"
+   },
+   "expect": {
+    "name": "this one"
+   }
+  },
+  {
+   "name": "origin_refused_words: allen",
+   "kind": "origin_refused_words",
+   "input": {
+    "name": "allen"
+   },
+   "expect": {
+    "words": "allen cannot work here right now. It is waiting for the owner's approval, or it is resting or retired. The owner can say \"who lives here\" to see which, and \"approve the births\" to approve those that are waiting."
+   }
+  },
+  {
+   "name": "origin_cannot_think_words: allen",
+   "kind": "origin_cannot_think_words",
+   "input": {
+    "name": "allen"
+   },
+   "expect": {
+    "words": "I cannot think right now \u2014 allen cannot work here right now. It is waiting for the owner's approval, or it is resting or retired. The owner can say \"who lives here\" to see which, and \"approve the births\" to approve those that are waiting."
+   }
+  },
+  {
+   "name": "origin_refused_words: the clock tool",
+   "kind": "origin_refused_words",
+   "input": {
+    "name": "the clock tool"
+   },
+   "expect": {
+    "words": "the clock tool cannot work here right now. It is waiting for the owner's approval, or it is resting or retired. The owner can say \"who lives here\" to see which, and \"approve the births\" to approve those that are waiting."
+   }
+  },
+  {
+   "name": "origin_cannot_think_words: the clock tool",
+   "kind": "origin_cannot_think_words",
+   "input": {
+    "name": "the clock tool"
+   },
+   "expect": {
+    "words": "I cannot think right now \u2014 the clock tool cannot work here right now. It is waiting for the owner's approval, or it is resting or retired. The owner can say \"who lives here\" to see which, and \"approve the births\" to approve those that are waiting."
+   }
+  },
+  {
+   "name": "origin_refused_words: the AI model haiku",
+   "kind": "origin_refused_words",
+   "input": {
+    "name": "the AI model haiku"
+   },
+   "expect": {
+    "words": "the AI model haiku cannot work here right now. It is waiting for the owner's approval, or it is resting or retired. The owner can say \"who lives here\" to see which, and \"approve the births\" to approve those that are waiting."
+   }
+  },
+  {
+   "name": "origin_cannot_think_words: the AI model haiku",
+   "kind": "origin_cannot_think_words",
+   "input": {
+    "name": "the AI model haiku"
+   },
+   "expect": {
+    "words": "I cannot think right now \u2014 the AI model haiku cannot work here right now. It is waiting for the owner's approval, or it is resting or retired. The owner can say \"who lives here\" to see which, and \"approve the births\" to approve those that are waiting."
+   }
+  },
+  {
+   "name": "origin_law_words: enforce / 0 waiting / 0 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "enforce",
+    "awaiting": 0,
+    "would": 0
+   },
+   "expect": {
+    "words": "Everyone and everything here has a person's approval and may work."
+   }
+  },
+  {
+   "name": "origin_law_words: enforce / 0 waiting / 1 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "enforce",
+    "awaiting": 0,
+    "would": 1
+   },
+   "expect": {
+    "words": "Everyone and everything here has a person's approval and may work."
+   }
+  },
+  {
+   "name": "origin_law_words: enforce / 0 waiting / 42 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "enforce",
+    "awaiting": 0,
+    "would": 42
+   },
+   "expect": {
+    "words": "Everyone and everything here has a person's approval and may work."
+   }
+  },
+  {
+   "name": "origin_law_words: enforce / 1 waiting / 0 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "enforce",
+    "awaiting": 1,
+    "would": 0
+   },
+   "expect": {
+    "words": "The 1 still waiting cannot work until the owner approves it (say \"approve the births\")."
+   }
+  },
+  {
+   "name": "origin_law_words: enforce / 1 waiting / 1 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "enforce",
+    "awaiting": 1,
+    "would": 1
+   },
+   "expect": {
+    "words": "The 1 still waiting cannot work until the owner approves it (say \"approve the births\")."
+   }
+  },
+  {
+   "name": "origin_law_words: enforce / 1 waiting / 42 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "enforce",
+    "awaiting": 1,
+    "would": 42
+   },
+   "expect": {
+    "words": "The 1 still waiting cannot work until the owner approves it (say \"approve the births\")."
+   }
+  },
+  {
+   "name": "origin_law_words: enforce / 13 waiting / 0 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "enforce",
+    "awaiting": 13,
+    "would": 0
+   },
+   "expect": {
+    "words": "The 13 still waiting cannot work until the owner approves them (say \"approve the births\")."
+   }
+  },
+  {
+   "name": "origin_law_words: enforce / 13 waiting / 1 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "enforce",
+    "awaiting": 13,
+    "would": 1
+   },
+   "expect": {
+    "words": "The 13 still waiting cannot work until the owner approves them (say \"approve the births\")."
+   }
+  },
+  {
+   "name": "origin_law_words: enforce / 13 waiting / 42 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "enforce",
+    "awaiting": 13,
+    "would": 42
+   },
+   "expect": {
+    "words": "The 13 still waiting cannot work until the owner approves them (say \"approve the births\")."
+   }
+  },
+  {
+   "name": "origin_law_words: watch / 0 waiting / 0 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "watch",
+    "awaiting": 0,
+    "would": 0
+   },
+   "expect": {
+    "words": "The approval rule is only WATCHING in this world: anyone and anything still waiting for approval can keep working, and each time is written down."
+   }
+  },
+  {
+   "name": "origin_law_words: watch / 0 waiting / 1 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "watch",
+    "awaiting": 0,
+    "would": 1
+   },
+   "expect": {
+    "words": "The approval rule is only WATCHING in this world: anyone and anything still waiting for approval can keep working, and each time is written down. So far 1 act went ahead that the rule would have stopped."
+   }
+  },
+  {
+   "name": "origin_law_words: watch / 0 waiting / 42 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "watch",
+    "awaiting": 0,
+    "would": 42
+   },
+   "expect": {
+    "words": "The approval rule is only WATCHING in this world: anyone and anything still waiting for approval can keep working, and each time is written down. So far 42 acts went ahead that the rule would have stopped."
+   }
+  },
+  {
+   "name": "origin_law_words: watch / 1 waiting / 0 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "watch",
+    "awaiting": 1,
+    "would": 0
+   },
+   "expect": {
+    "words": "The approval rule is only WATCHING in this world: anyone and anything still waiting for approval can keep working, and each time is written down."
+   }
+  },
+  {
+   "name": "origin_law_words: watch / 1 waiting / 1 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "watch",
+    "awaiting": 1,
+    "would": 1
+   },
+   "expect": {
+    "words": "The approval rule is only WATCHING in this world: anyone and anything still waiting for approval can keep working, and each time is written down. So far 1 act went ahead that the rule would have stopped."
+   }
+  },
+  {
+   "name": "origin_law_words: watch / 1 waiting / 42 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "watch",
+    "awaiting": 1,
+    "would": 42
+   },
+   "expect": {
+    "words": "The approval rule is only WATCHING in this world: anyone and anything still waiting for approval can keep working, and each time is written down. So far 42 acts went ahead that the rule would have stopped."
+   }
+  },
+  {
+   "name": "origin_law_words: watch / 13 waiting / 0 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "watch",
+    "awaiting": 13,
+    "would": 0
+   },
+   "expect": {
+    "words": "The approval rule is only WATCHING in this world: anyone and anything still waiting for approval can keep working, and each time is written down."
+   }
+  },
+  {
+   "name": "origin_law_words: watch / 13 waiting / 1 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "watch",
+    "awaiting": 13,
+    "would": 1
+   },
+   "expect": {
+    "words": "The approval rule is only WATCHING in this world: anyone and anything still waiting for approval can keep working, and each time is written down. So far 1 act went ahead that the rule would have stopped."
+   }
+  },
+  {
+   "name": "origin_law_words: watch / 13 waiting / 42 let through",
+   "kind": "origin_law_words",
+   "input": {
+    "mode": "watch",
+    "awaiting": 13,
+    "would": 42
+   },
+   "expect": {
+    "words": "The approval rule is only WATCHING in this world: anyone and anything still waiting for approval can keep working, and each time is written down. So far 42 acts went ahead that the rule would have stopped."
+   }
+  },
+  {
+   "name": "origin_what: actor / tool / awaiting",
+   "kind": "origin_what",
+   "input": {
+    "did": "did:orreth:agent:abababababababababababababababab",
+    "role": "actor",
+    "act": "tool",
+    "reason": "awaiting"
+   },
+   "expect": {
+    "hash": "sha256:4c00bb75c97fdf31300ed5cc4d39584bc70e70ebe12365495abb0fe0507abe9b"
+   }
+  },
+  {
+   "name": "origin_what: served / think / retired",
+   "kind": "origin_what",
+   "input": {
+    "did": "did:orreth:service:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "role": "served",
+    "act": "think",
+    "reason": "retired"
+   },
+   "expect": {
+    "hash": "sha256:47dcfe0354687615caa40a7c8f2066610a1c72447333b1355f23d594a89d3789"
+   }
+  },
+  {
+   "name": "origin_what: actor / ping / unknown",
+   "kind": "origin_what",
+   "input": {
+    "did": "did:orreth:service:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "role": "actor",
+    "act": "ping",
+    "reason": "unknown"
+   },
+   "expect": {
+    "hash": "sha256:36d19306969f8e65169a7e8385df7b46e0f11dd31dc1a3686fb7046dff792818"
+   }
+  },
+  {
+   "name": "origin_names: the words both kernels share",
+   "kind": "origin_names",
+   "input": {},
+   "expect": {
+    "refused": "orreth.origin.refused.v1",
+    "modes": [
+     "enforce",
+     "watch"
+    ],
+    "dial": "SPINE_ORIGIN_LAW",
+    "roles": [
+     "actor",
+     "served"
+    ],
+    "acts": [
+     "tool",
+     "think",
+     "ping"
+    ],
+    "reasons": [
+     "unknown",
+     "awaiting",
+     "rested",
+     "retired"
+    ],
+    "not_pinged": "not checked \u2014 it is waiting for the owner's approval, or it is resting or retired"
+   }
+  }
+ ]
+}

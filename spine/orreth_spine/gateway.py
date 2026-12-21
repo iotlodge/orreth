@@ -3,6 +3,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the meter reads the ladder (the mind's service DID) · 2026-09-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, THE GATEWAY: every mind through LiteLLM with the body's own key; the meter in dollars · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: the meter wears its world (scope) · 2026-09-25
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): every lane checks the body and the AI model before a thought (`origin_refusal`) · 2026-12-21
 """The gateway lane v0 (canon 0004): no mind thinks off-meter.
 
 Every model call in the new world goes through here: the thought runs,
@@ -85,6 +86,26 @@ def meter(conn, did: str, model: str, tokens_in: int, tokens_out: int, *,
             "INSERT INTO spine_meter (did, model, tokens_in, tokens_out, at, service, usd, stall, request_id, ok, note,"
             " scope, ask) VALUES (%s, %s, %s, %s, clock_timestamp(), %s, %s, %s, %s, %s, %s, %s, %s)",
             (did, model, tokens_in, tokens_out, service, usd, stall, request_id, ok, note, _scope(), ask))   # Phase 8 sp5: the ask it served
+
+
+def origin_refusal(conn, did: str, *, subject: str | None = None, model: str | None = None,
+                   stall: str | None = None, act: str = "think") -> str | None:
+    """0.3.0 A2 THE ORIGIN LAW at a thought's entry: the body thinking and the
+    AI model it thinks with each need a person's yes behind their birth. The
+    words a body says when it may not (the one face), or None when it may.
+    No meter line is written: nothing was thought."""
+    from . import origin, services
+    served = None
+    if stall is not None:
+        served = services.stall_did(conn, stall)
+    elif model is not None:
+        served = services.mind_did(conn, model)
+    try:
+        origin.check(conn, act=act, actor=did, actor_name=subject,
+                     served=served, served_name=f"the AI model {stall or model}")
+    except origin.OriginRefused as e:
+        return f"I cannot think right now — {e.words}"
+    return None
 
 
 class MindUnavailable(RuntimeError):
@@ -227,6 +248,9 @@ class LiteLLMGateway:
         try:
             d = self._decide(conn, did=did, subject=subject, model=model, klass=klass, pin=pin)
             stall = d["stall"]
+            no = origin_refusal(conn, did, subject=subject, stall=stall)     # 0.3.0 A2: THE ORIGIN LAW
+            if no:
+                return no
             key = self._key(conn, did, subject)
             text, _calls, usage, headers = self._complete(
                 {"model": stall, "max_tokens": max_tokens,
@@ -250,6 +274,9 @@ class LiteLLMGateway:
         try:
             d = self._decide(conn, did=did, subject=subject, model=model, klass=klass, pin=pin)
             stall = d["stall"]
+            no = origin_refusal(conn, did, subject=subject, stall=stall)     # 0.3.0 A2: THE ORIGIN LAW
+            if no:
+                return no, []
             key = self._key(conn, did, subject)
         except (MindUnavailable, Drained, GatewayRefused) as e:
             return self._honest(conn, did=did, subject=subject, e=e, stall=stall), []
@@ -315,6 +342,9 @@ class AnthropicGateway:
         landed through the door."""
         ensure_schema(conn)
         m = model or self.DEFAULT_MODEL
+        no = origin_refusal(conn, did, subject=subject, model=m)             # 0.3.0 A2: THE ORIGIN LAW
+        if no:
+            return no
         if on_delta is not None:
             with self._client.messages.stream(
                     model=m, max_tokens=max_tokens, system=system,
@@ -342,6 +372,9 @@ class AnthropicGateway:
         `on_delta` streams each round's words as they form."""
         from .tools import ConsequentialHold  # noqa: F401 (re-raise passes)
         m = model or self.DEFAULT_MODEL
+        no = origin_refusal(conn, did, subject=subject, model=m)             # 0.3.0 A2: THE ORIGIN LAW
+        if no:
+            return no, []
         messages = [{"role": "user", "content": prompt}]
         notes: list[str] = []
         for _round in range(max_rounds):
@@ -392,6 +425,9 @@ class FakeGateway:
               on_delta=None, subject: str | None = None, klass: str | None = None,
               pin: str | None = None, ask: str | None = None) -> str:
         ensure_schema(conn)
+        no = origin_refusal(conn, did, subject=subject, model=model or self.DEFAULT_MODEL)   # 0.3.0 A2: THE ORIGIN LAW
+        if no:
+            return no
         self.calls.append({"system": system, "prompt": prompt, "subject": subject, "pin": pin})
         if on_delta is not None:
             for w in self.reply.split(" "):
@@ -418,6 +454,9 @@ class FakeActingGateway:
                      require: str | None = None) -> tuple[str, list[str]]:
         ensure_schema(conn)
         self.required = require                       # W116: the test reads what the body required
+        no = origin_refusal(conn, did, subject=subject, model=model or self.DEFAULT_MODEL)   # 0.3.0 A2: THE ORIGIN LAW
+        if no:
+            return no, []
         meter(conn, did, model or self.DEFAULT_MODEL, len(prompt.split()), 12, ask=ask)
         notes, last = [], ""
         for step in self.script:

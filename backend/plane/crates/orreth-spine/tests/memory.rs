@@ -227,6 +227,7 @@ async fn shadow_two_kernels_read_one_record_and_sign_as_one_self() {
     std::env::set_var("SPINE_KERNEL_HOME", &kernel_home); // ONE seed, both spines
 
     // ---- the Python kernel, whole
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let mut py = tokio::process::Command::new("uv")
         .args(["run", "--quiet", "python", "-u", "-c", LAUNCHER])
         .current_dir(spine_dir())
@@ -266,6 +267,7 @@ async fn shadow_two_kernels_read_one_record_and_sign_as_one_self() {
         .expect("the Python kernel's DID");
 
     // ---- the Rust kernel, in-process, on the same ground
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let lit = light(Config {
         port: 0,
         world: world.clone(),

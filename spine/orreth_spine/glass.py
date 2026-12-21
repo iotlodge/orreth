@@ -22,6 +22,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W91 THE BENCH SWEEP: the bench beat in the reference · 2026-10-02
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: `GET /levels` · `GET /levels/context` · `POST /levels/open` (held at L2) · the manifest's levels declared at light · each seat on its level · the crew, asks and residents views within the universe · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): the device doors (`/devices…`), `/confirm/begin`, a device's signature at `/confirm`, `/approvals` · 2026-12-20
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): `/proof` says the law's setting · 2026-12-21
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -61,6 +62,7 @@ from . import chips as _chips                                                   
 from . import operating as _op                                                         # Phase 8 sp5: THE OPERATING STATE
 from . import benches as _bench                                                        # Phase 8 sp8: THE BENCH (canon 0011)
 from . import approvals, passkey as _passkey                                              # 0.3.0 A0b: THE PASSKEY ON THE GROUND (canon 0012 §3a)
+from . import origin as _origin                                                         # 0.3.0 A2: THE ORIGIN LAW (canon 0012 §5)
 from . import identities as _ident                                                      # 0.3.0 A1: IDENTITIES BORN OF AN APPROVAL (canon 0012 §4.3)
 from .rails import PG_DSN
 from .resident import ASK_RECEIVED, CONFIRM_NEEDED, JOURNEY, REPLY, PlacementRefused, Resident
@@ -745,6 +747,7 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                             "masters": proof.masters(conn), "owner": seat.owner(conn),
                                             "devices": len(approvals.devices(conn, person)),   # 0.3.0 A0b: how many passkeys stand
                                             "rp_id": _passkey.rp_id(),
+                                            "origin_law": _origin.mode(),      # 0.3.0 A2: THE ORIGIN LAW — enforce, or only watching
                                             "seat": {"seat_id": who["seat_id"], "role": who["role"], "expiry": who["expiry"]}})
             if path == "/devices":                       # 0.3.0 A0b: THE PASSKEY ON THE GROUND — this person's own devices (never the keys)
                 with psycopg.connect(dsn, autocommit=True) as conn:

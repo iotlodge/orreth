@@ -184,6 +184,7 @@ async fn the_path_a_floor_declared_a_body_seated_on_it_seen_from_the_universe_an
     .unwrap();
     std::env::set_var("SPINE_CREW", &crew);
 
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let lit = light(Config {
         port: 0,
         world: world.clone(),

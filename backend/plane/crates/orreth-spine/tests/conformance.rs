@@ -14,6 +14,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (2026-10-08): `seats_budget` · `seat_honor` · `ground_watch` · 2026-10-08
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W92: not_a_plan pinned · 2026-10-02
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: the levels' eleven kinds (levels-v0) · 2026-10-05
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the `origin_*` kinds (origin-v0) · 2026-12-21
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -26,13 +27,22 @@
 use orreth_spine::{
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
-    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey, approvals, identities};
+    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// The kinds this crate has ported — one explicit list, so the report is honest.
 const PORTED_KINDS: &[&str] = &[
+    // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW (origin-v0)
+    "origin_mode",
+    "origin_reason",
+    "origin_short_name",
+    "origin_refused_words",
+    "origin_cannot_think_words",
+    "origin_law_words",
+    "origin_what",
+    "origin_names",
     // 0.3.0 A1 (canon 0012 §4.3): IDENTITIES BORN OF AN APPROVAL (identities-v0)
     "identity_kind",
     "identity_state",
@@ -2595,6 +2605,30 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         }
         "identity_approved_words" => {
             same!(identities::approved_words(inp["rows"].as_array().unwrap(), s(&inp["approval"])), s(&exp["words"]), "the words");
+        }
+        "origin_mode" => same!(origin::mode_of(inp["raw"].as_str()), s(&exp["mode"]), "the mode"),
+        "origin_reason" => same!(
+            json!(origin::reason_of(inp["found"].as_bool().unwrap(), inp["born_approval"].as_str(), inp["state"].as_str())),
+            exp["reason"].clone(),
+            "the reason"
+        ),
+        "origin_short_name" => same!(origin::short_name(s(&inp["did"])), s(&exp["name"]), "the name"),
+        "origin_refused_words" => same!(origin::refused_words(s(&inp["name"])), s(&exp["words"]), "the words"),
+        "origin_cannot_think_words" => same!(origin::cannot_think_words(s(&inp["name"])), s(&exp["words"]), "the words"),
+        "origin_law_words" => same!(
+            origin::law_words(s(&inp["mode"]), inp["awaiting"].as_i64().unwrap(), inp["would"].as_i64().unwrap()),
+            s(&exp["words"]),
+            "the words"
+        ),
+        "origin_what" => same!(
+            origin::what_of_refusal(s(&inp["did"]), s(&inp["role"]), s(&inp["act"]), s(&inp["reason"])),
+            s(&exp["hash"]),
+            "the hash"
+        ),
+        "origin_names" => {
+            let got = json!({"refused": origin::REFUSED, "modes": origin::MODES, "dial": origin::DIAL, "roles": origin::ROLES,
+                             "acts": origin::ACTS, "reasons": origin::REASONS, "not_pinged": origin::NOT_PINGED});
+            same!(got, exp.clone(), "the names");
         }
         "health_plain" => same!(services::plain_health(inp["detail"].as_str()), s(&exp["words"]), "the words"),
         "retire_proposal_words" => same!(

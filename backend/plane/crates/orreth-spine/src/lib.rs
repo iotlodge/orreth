@@ -8,6 +8,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3, the gate: seat (pure) · seat_live (the owner, the seats, the ceilings) · 2026-09-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): the modules `approvals` (pure) and `approvals_live` (the ground) · 2026-12-20
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A1 (canon 0012 §4.3): the modules `identities` (pure) and `identities_live` (the ground) · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 (canon 0012 §5): the modules `origin` (pure) and `origin_live` (the ground) · 2026-12-21
 //! `orreth-spine` — the kernel's pure laws in Rust, ported from the Python spine
 //! (`spine/orreth_spine/`) against the conformance suite (canon 0008).
 //!
@@ -103,6 +104,7 @@ pub mod experiments; // Phase 8 sp4: THE EXPERIMENT AND THE CUT — the pure law
 pub mod operating; // Phase 8 sp5: THE OPERATING STATE — the pure laws
 pub mod chips; // Phase 8 sp6
 pub mod identities; // 0.3.0 A1 (canon 0012 §4.3): IDENTITIES BORN OF AN APPROVAL — the pure half
+pub mod origin; // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW — the pure half
 pub mod approvals; // 0.3.0 A0b (canon 0012 §3a): THE PASSKEY ON THE GROUND — the pure half
 pub mod benches; // Phase 8 sp8 THE BENCH (canon 0011): the pure laws — the name, the steps; sp10 ONE WORD TO WORK: the plan of the chain
 pub mod levers;
@@ -171,6 +173,8 @@ pub mod operating_live; // Phase 8 sp5: the five measured, the watches and the i
 pub mod chips_live; // Phase 8 sp6
 #[cfg(feature = "rails")]
 pub mod identities_live; // 0.3.0 A1 (canon 0012 §4.3): IDENTITIES BORN OF AN APPROVAL — one row per self, the sweep, the owner's one yes
+#[cfg(feature = "rails")]
+pub mod origin_live; // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW — the check at an act's entry, the record of what it refused
 #[cfg(feature = "rails")]
 pub mod approvals_live; // 0.3.0 A0b (canon 0012 §3a): THE PASSKEY ON THE GROUND — devices, challenges, every yes stored
 #[cfg(feature = "rails")] // W147 (2026-10-16): the gate every live module wears — without it a feature-less `cargo test` never compiled since sp8

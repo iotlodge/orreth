@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P1 sp1, the durability boundary (M1) · 2026-09-16
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 lock 5, one rig per test session; the rig yields to a test that serves its own bodies · 2026-09-27
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2: the session's worlds pruned from the ground at its end · 2026-09-29
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW: the session runs with the law watching · 2026-12-21
 """The ground fixture: a throwaway schema per test session so every run
 starts clean. Skips politely when the rig is down — unless
 SPINE_REQUIRE_PG is set (CI sets it: there, no ground means FAIL, never
@@ -24,6 +25,9 @@ def _queue_ns():
     # Phase 8 sp5: the session's rig grades no live replies on its own beat — the grader's asks would ride every
     # test's benches (and spend); the Operating State's proof turns the dial on for itself
     os.environ.setdefault("SPINE_GRADE_LIVE", "0")
+    # 0.3.0 A2 THE ORIGIN LAW: the suite's bodies act the moment they join, with no owner to approve them, so the
+    # session runs with the law WATCHING (recorded, nothing refused); the law's own proof (test_origin.py) enforces
+    os.environ.setdefault("SPINE_ORIGIN_LAW", "watch")
     yield
     try:                                            # the perf cure (2026-09-29): the session's residue on the
         from orreth_spine import prune              # brokers — its topics, its queues, the empty test groups —
@@ -38,6 +42,7 @@ def _queue_ns():
     os.environ.pop("SPINE_QUEUE_NS", None)
     os.environ.pop("SPINE_SCOPE", None)
     os.environ.pop("SPINE_GRADE_LIVE", None)
+    os.environ.pop("SPINE_ORIGIN_LAW", None)
 
 
 @pytest.fixture(scope="session")

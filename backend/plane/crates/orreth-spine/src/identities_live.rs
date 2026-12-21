@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL, the ground half · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the list says where the law stands (`law`) · 2026-12-21
 //! IDENTITIES BORN OF AN APPROVAL — the ground half (`orreth_spine.identities`,
 //! law for law; the table is the reference's, word for word:
 //! `schema::IDENTITIES_DDL`).
@@ -15,7 +16,7 @@
 //! - [`seated`]: a birth through a governing person's door is approved by that
 //!   request, recorded as a click (JB's lock, 2026-12-21).
 //!
-//! A1 records. It refuses nothing: the origin law arrives with A2.
+//! A1 records; the refusal is A2's: [`crate::origin_live::check`] reads this record.
 
 use crate::approvals_live;
 use crate::envelope::{self, Mint};
@@ -347,7 +348,8 @@ pub async fn listing(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         words.push_str(&format!(" — {}", count_words(&awaiting)));
     }
     let hash = if awaiting.is_empty() { Value::Null } else { json!(list_hash(&awaiting)) };
-    Ok(json!({"identities": born, "awaiting": awaiting, "list_hash": hash, "words": words}))
+    let law = crate::origin_live::report(g, &w.scope, awaiting.len() as i64).await?; // 0.3.0 A2: THE ORIGIN LAW — the setting, in plain words, and what it refused
+    Ok(json!({"identities": born, "awaiting": awaiting, "law": law, "list_hash": hash, "words": words}))
 }
 
 // ---- the seated request ---------------------------------------------------------------

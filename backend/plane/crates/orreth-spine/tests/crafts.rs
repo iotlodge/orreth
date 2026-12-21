@@ -137,6 +137,7 @@ async fn the_shelf_widened_crafts_addressed_the_wear_rows_written_and_a_draft_cu
     .unwrap();
     std::env::set_var("SPINE_CREW", &crew);
 
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let lit = light(Config {
         port: 0,
         world: world.clone(),

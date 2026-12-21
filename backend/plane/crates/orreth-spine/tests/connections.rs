@@ -172,6 +172,7 @@ async fn the_crew_idle_leaves_the_ground_holding_the_kernels_lines_alone_and_a_s
     .unwrap();
     std::env::set_var("SPINE_CREW", &crew);
 
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // 0.3.0 A2 THE ORIGIN LAW: this proof's bodies act with no owner to approve them — the law watches here; tests/origin.rs enforces it
     let lit = light(Config {
         port: 0,
         world: world.clone(),

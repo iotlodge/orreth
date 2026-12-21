@@ -202,7 +202,8 @@ erDiagram
 
 *As built: `spine_devices` · `spine_challenges` · `spine_approvals` stand at schema 13
 (A0b) and `spine_identities` at schema 14 (A1, with `scope`, `home_cell`, `state_at`
-and `source` beside the fields below). The other rows are still the proposal.*
+and `source` beside the fields below); `spine_origin_refusals` at schema 15 (A2, the
+record of what the origin law refused). The other rows are still the proposal.*
 
 Every row of every table below carries `scope`, `root` (the root intention) and
 `origin` (the approval). They are copied down on write so that any event anywhere
@@ -265,11 +266,15 @@ flowchart TD
     B[A kernel is born or upgraded] --> M[The kernel reads its built-in policy manifest:<br/>every firmware and organ policy, each with its hash]
     M --> S[It shows the owner the list and what changed since the last one]
     S --> Y{The owner's yes<br/>at level 3}
-    Y -- no --> D[The kernel serves people's asks only.<br/>No kernel intention runs.]
+    Y -- no --> D[Nothing acts. Only the kernel's own fixed replies answer:<br/>who lives here, approve the births, passkeys.]
     Y -- yes --> A[One approval is recorded over the manifest's hash]
     A --> K[Each policy becomes a kernel intention rooted to that approval]
     K --> R[Read-only in prod. A change is a release, and a new first light.]
 ```
+
+*Corrected at A2 (JB's lock, 2026-12-21): before the owner's first yes nothing acts —
+no built-in agent, no AI model. The earlier line here said the kernel still served
+people's asks; it cannot, because the agents that would answer have no person's yes.*
 
 A kernel intention is an intention like any other, with `class = kernel`. In prod its
 words cannot be edited; in a dev universe they can, under the Experiment.
@@ -702,7 +707,7 @@ One spoonful per session, each proven on both kernels before the next.
 
 | Phase | Spoonfuls |
 |---|---|
-| **A — The ground of origin** | A1 identities and their birth · A2 approvals, the origin law, first light · A3 objectives, observations, associations, acts stamped · A4 the query door and the Analyzer on it · A5 detections, probation, levels 4–5 |
+| **A — The ground of origin** | A1 identities and their birth · A2 the origin law: an unapproved self is refused · A2b an intention's approval and first light · A3 objectives, observations, associations, acts stamped · A4 the query door and the Analyzer on it · A5 detections, probation, levels 4–5 |
 | **B — Firmware on duty** | B1 the Rust graph runner and hull, held by fixtures · B2 the structured policy, skills that bring tools, the policy mint · B3 the thirteen moved under their policies, golden sets · B4 architect, intentops, knowledge keeper, debater; pause and quiesce |
 | **C — The decision rail** | C1 the interface, the record, a local backend · C2 question sets and thresholds in policy · C3 standings and calibration |
 | **D — Knowledge** | D1 the byte store, the person's area, upload · D2 intake and minting · D3 meaning · D4 the wiki and cited answers |
@@ -823,6 +828,61 @@ open of the spoonful (the question door, 2026-12-21):
 - **Across cells.** `home_cell` is recorded; nothing carries an identity over the seam (H).
 - **The Python reference serves no join desk** (older than A1): a desk hold's approval
   is linked by both kernels' sweeps, and only the Rust kernel can create one.
+
+**A2 as built (2026-12-21) — the origin law: an unapproved self is refused.** A2 is
+built as two, like A0. JB's three locks at the open of the spoonful (the question door,
+2026-12-21):
+
+1. **Before the owner's first yes, nothing acts.** The built-in agents and the AI models
+   wait like everyone else. Only the kernel's own fixed replies answer. (Refused: letting
+   the built-ins act unapproved; a grace window.)
+2. **One setting, said loudly.** `SPINE_ORIGIN_LAW` is `enforce` unless it is exactly the
+   word `watch`. On `watch` nothing is refused, every act that would have been is
+   recorded, and the Console says so when a person sits down and in “who lives here”.
+3. **The cut.** A2 = the self is refused. A2b = an intention needs an approval, first
+   light over the built-in policy list, the one named approval for pre-0.3 facts.
+
+| | What | State |
+|---|---|---|
+| **A2 · the self is refused** | THE CHECK at the three places every act enters — the tool door (`tools.ToolDoor.call`), a thought (`think` and `think_acting` on every gateway lane), the kernel's own ping of an AI model (Python `services._probe`, Rust `services_live`'s probe) · two selves are checked for each act: the one acting, and the tool or AI model it uses · refused when a self has no row, no approved birth, or is rested or retired · the refusal comes before anything runs: no tool runs, no model is called, no journal or meter line is written · ONE FACE: one sentence whatever the reason · schema 15: `spine_origin_refusals`, one row per self, role, act, reason and setting, counted; the first of each wears the event `orreth.origin.refused.v1` · `GET /identities` gains `law` (the setting, its plain words, what was refused) · `GET /proof` gains `origin_law` · the Console · the guide (`orreth_spine.origin` · `origin.rs` + `origin_live.rs` · fixture `origin-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. |
+| **A2b · the intention's approval and first light** | An intention cannot be declared without an approval · the built-in policy list approved by the owner by hash, every kernel intention rooted to it · one named approval for pre-0.3 facts · `spine_identity_attrs` | **Not built.** |
+
+**The rules Fable chose at the build (JB's to overturn).**
+
+- **The check stands at the entry, not at the ground's insert.** §5 says the write path;
+  the journals are written after an act has run, so a check there would refuse too late.
+  One function in each kernel, called from the three entries.
+- **The tool and the AI model are checked too**, not only the one acting. An approved
+  agent cannot use a tool or a model that no person approved. A built-in tool that was
+  never registered on the shelf has no self and is not checked.
+- **A self with no row gets one sweep before it is called unknown** (once per process),
+  because A1's record is written by a sweep and a body may act in the same second it joins.
+- **The law fails shut.** If the record cannot be read while the law enforces, the act is
+  refused. On watch it goes ahead.
+- **A model that may not be used is “not checked”, never “failed”.** The health ping is
+  skipped, so a keeper does not propose retiring a model that is only waiting.
+- **Probation passes.** A5 holds it.
+- **The refusal's record is the detection for now.** The security firmware's book that
+  reads it, and who is told, are A5.
+- **The test suites run on watch.** About 240 Python tests and twelve Rust test files
+  start bodies that act at once with no owner. `tests/conftest.py` and those Rust files
+  set the setting; `test_origin.py` and `tests/origin.rs` enforce.
+
+**What A2 did NOT build, said plainly.**
+
+- **An ask is not refused at the door.** A person who asks an unapproved agent gets its
+  refusal as the reply (“I cannot think right now — …”), after the ask was delivered.
+- **Rest and retirement are read from the record, which follows the seat within one beat
+  or one read.** An agent rested a moment ago may pass the check until the next sweep.
+- **The hops journal has no check of its own.** A hop only follows a thought that was
+  checked.
+- **Connecting to an MCP server to list its tools, and a tool's own health check, are
+  not held as acts.**
+- **A world upgraded with unapproved selves stops them at once** unless it is started on
+  watch first. Nothing migrates the setting.
+- **No person is refused.** A person's own acts (sitting, approving, a held yes) do not
+  pass the three entries; a person's approval of themself is the owner's one yes (A1).
+- **Intentions.** Declaring one still needs no approval (A2b).
 
 Fable's recommended order: **A0–A5, then F2 and F1, then B (firmware written fresh in
 Rust), then H, C, D, E, G.** A must be first: everything else writes into its tables.
