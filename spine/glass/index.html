@@ -2426,11 +2426,13 @@ async function identityWords(text){             // 0.3.0 A1: "who lives here" �
     // and (W165) the ones no longer serving folded away under each kind, each with its date
     const GROUPS = [["person", "People"], ["agent", "Agents"], ["firmware", "Built-in agents"], ["tool", "Tools"], ["service", "Services"], ["mind", "AI models"], ["kernel", "The kernel"]];
     const NOTE = {born: "new — not on duty yet", rested: "resting", probation: "on probation"};
+    const BORN = {agent: "tried, not promoted", person: "set up, has never signed in"};        // W171 (JB 2026-12-21): "new — not on duty yet" told nobody what these were
+    const note = x => x.state === "born" ? (BORN[x.kind] || NOTE.born) : NOTE[x.state];
     const block = rows => GROUPS.map(([k, title]) => {
       const mine = rows.filter(x => x.kind === k); if (!mine.length) return "";
       const here = mine.filter(x => x.state !== "retired"), gone = mine.filter(x => x.state === "retired");
       const twice = n => here.filter(x => x.name === n).length > 1;
-      const name = x => `<b>${esc(x.name)}</b>` + (NOTE[x.state] ? ` (${NOTE[x.state]})` : "") + (twice(x.name) ? ` (since ${esc(sinceWords(x.born_at))})` : "");
+      const name = x => `<b>${esc(x.name)}</b>` + (note(x) ? ` (${note(x)})` : "") + (twice(x.name) ? ` (since ${esc(sinceWords(x.born_at))})` : "");
       return `<div style="margin:.35em 0 0 1em"><span class="meta">${title} · ${mine.length}</span><br>` +
         (here.length ? here.map(name).join(" · ") : "<i>none serving now</i>") +
         (gone.length ? `<details style="margin-top:.2em"><summary class="meta">${gone.length} no longer serving — kept on the record</summary>${gone.map(x => `${esc(x.name)} (from ${esc(sinceWords(x.born_at))})`).join(" · ")}</details>` : "") + `</div>`;
