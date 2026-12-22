@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P2 sp3, the soul checkpoint · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: every tool use of a body on probation is held for a governing person · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp2, the tool hop wears the chain (AG-7) · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the hop wears the SERVICE DID; a retired tool refuses · 2026-09-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp2, the Tools keeper: MCP-born tools through the one door; the `services` tool; a class by the arguments · 2026-09-23
@@ -147,13 +148,14 @@ class ConsequentialHold(Exception):
     the hard way, in-hour.)"""
 
     def __init__(self, tool: str, tool_args: dict, *,
-                 consequence: str = "consequential", level: str = "L2"):
+                 consequence: str = "consequential", level: str = "L2", probation: bool = False):
         super().__init__(f"the {tool} act is {consequence} — held for the "
                          f"human's confirmation at {level} (cancel is the default)")
         self.tool = tool
         self.tool_args = dict(tool_args)
         self.consequence = consequence    # P6 sp1: the class the act wears
         self.level = level                # and the proof it demands
+        self.probation = probation        # 0.3.0 A5b: held because the body is on probation — a governing person's yes
 
 
 def consequence_of(tool: dict, args: dict | None = None) -> str:
@@ -745,13 +747,20 @@ class ToolDoor:
             except origin.OriginRefused as e:
                 raise ToolRefused(e.words) from None
         cls = consequence_of(tool, args)
+        benched = False                          # 0.3.0 A5b PROBATION: every tool use of a body on probation waits for a governing person
+        if conn is not None and not confirmed:
+            from . import identities
+            benched = identities.on_probation(conn, self.did)
+        if benched and cls == "routine":
+            from .proof import level_for
+            raise ConsequentialHold(name, args, consequence="consequential", level=level_for("consequential"), probation=True)
         if cls != "routine" and not confirmed:
             # the proof demand rises to meet the consequence (P12):
             # consequential → L2 · grave → L3 (a code; or a master when
             # the tool says so — the seam for the gravest acts)
             from .proof import level_for
             raise ConsequentialHold(name, args, consequence=cls,
-                                    level=level_for(cls, master=bool(tool.get("master"))))
+                                    level=level_for(cls, master=bool(tool.get("master"))), probation=benched)
         try:
             if tool.get("mcp"):           # P6.5 sp2: tools/call through the one MCP door
                 from . import mcp

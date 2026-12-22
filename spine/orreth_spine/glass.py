@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a · A5b: the detections doors, the probation door, removal the owner's alone · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: THE CLOCK at every door (the reference has no pool; `pool` reads null) · 2026-09-28
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the shelf's doors (`/services…`); the built-ins registered and probed at boot · 2026-09-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp2, the Tools keeper born with the rig; its beat; the reference clock by the dial · 2026-09-23
@@ -202,6 +203,7 @@ def ask_view(conn, ask_id: str) -> dict | None:
             "hold": ({"tool": h.get("tool"), "class": h.get("class", "consequential"),
                       **({"args": h["args"]} if isinstance(h.get("args"), dict) else {}),   # W73: a body at the desk is named by them
                       "level": h.get("level", "L2"),                 # what the hold demands
+                      **({"probation": True} if h.get("probation") else {}),   # 0.3.0 A5b: held because the agent is on probation
                       **({"needs_code": True, "code_ok": bool(h.get("code_ok"))}   # W5: the asker's
                          if h.get("needs_code") else {})}            # code, then the master
                      if row[2] == "awaiting-confirm" and (h := json.loads(row[13] or "{}")) else None),
@@ -1180,6 +1182,15 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     except levels.LevelRefused as e:
                         return self._json(400, {"error": str(e)})
                 return self._json(202, made)
+            if path == "/identities/probation":         # 0.3.0 A5b PROBATION: a governing person puts an agent on probation, or lifts it
+                if not (who and who.get("govern")):
+                    return self._json(403, dict(proof.ONE_FACE))
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    try:
+                        return self._json(200, _ident.set_probation(conn, str(p.get("name") or ""), bool(p.get("on")), by=person,
+                                                                    why=str(p.get("why") or "") or None, did=str(p.get("did") or "") or None))
+                    except _ident.IdentityRefused as e:
+                        return self._json(400, {"error": str(e)})
             if path == "/detections/seen":             # A5a: a governing person marks what they were shown as seen (nothing is removed)
                 if not (who and who.get("govern")):
                     return self._json(403, dict(proof.ONE_FACE))
@@ -1213,6 +1224,8 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     if not proof.governs(conn, person):
                         return self._json(403, {"error": "these are a governing seat's acts — yours reads and writes"})
+                    if path == "/bodies/decommission" and seat.owner(conn) != person:   # 0.3.0 A5b (JB's lock): removal is the owner's alone
+                        return self._json(403, {"error": _xp.OWNER_ONLY_DECOM})
                     sess = str(p.get("session") or "") or None
                     try:
                         if path == "/experiments/promote":

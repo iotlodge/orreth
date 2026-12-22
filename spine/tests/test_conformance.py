@@ -1110,6 +1110,17 @@ def test_fixture(contract, case):
         assert services.withdrawn_words(inp["name"]) == exp["words"]
     elif kind == "whole_question":               # W166 · W168: a hold that brings its whole question
         assert proof.whole_question(inp["tool"], inp["person"]) == exp["whole"]
+    elif kind == "identity_kept_state":          # 0.3.0 A5b PROBATION: what the sweep writes
+        assert identities.kept_state(inp["old"], inp["derived"]) == exp["state"]
+    elif kind == "identity_probation_refusal":
+        assert identities.probation_refusal(inp["name"], inp["kind"], inp["state"], inp["on"], inp["why"]) == exp["words"]
+    elif kind == "identity_probation_words":
+        assert identities.probation_words(inp["name"], inp["on"]) == exp["words"]
+    elif kind == "identity_probation_hold_words":
+        assert identities.probation_hold_words(inp["name"], inp["tool"]) == exp["words"]
+    elif kind == "identity_probation_names":
+        assert {"benchable": list(identities.BENCHABLE), "why_max": identities.WHY_MAX,
+                "govern_only": identities.PROBATION_GOVERN_ONLY, "owner_only_decom": experiments.OWNER_ONLY_DECOM} == exp
     elif kind == "identity_may_take_owner":
         assert identities.may_take_owner(inp["kind"]) == exp["ok"]
     elif kind == "identity_names":

@@ -255,7 +255,7 @@ flowchart LR
     classDef hold fill:#f3a09a,stroke:#b3261e,color:#3b0906
 ```
 
-**What 0.3.0 has not built.** Probation and escalation levels 4 and 5 (the rest of phase A's last step; its first piece, one book of what the approval rules stopped, is built);
+**What 0.3.0 has not built.** Escalation levels 4 and 5 (the rest of phase A's last step; its first two pieces are built: one book of what the approval rules stopped, and probation for an agent);
 firmware on duty under structured policies, and the architect, intent-ops, knowledge and debater
 bodies (phase B); the decision rail (C); the byte store, upload and meaning (D); partitions and
 admission for thousands of intentions at once (E); typed results, stored notices and the inbox
@@ -282,7 +282,7 @@ Every row is on the register with its evidence.
   again, never written off as refused (0.3.0). Every seated body is re-challenged on a cadence to prove it is who
   and what it says (the standing key-check), and a failed check is a watch.
 - **The ground and the rails.** A versioned schema the first kernel migrates and the next verifies
-  (fifty-two tables at schema 12 at 0.2.1, sixty-five at schema 24 on the 0.3.0 branch; one writer
+  (fifty-two tables at schema 12 at 0.2.1, sixty-five at schema 25 on the 0.3.0 branch; one writer
   ever); the outbox as a queue with retention, each row naming its world so that two worlds on one
   ground never carry off each other's facts (0.3.0); the feed on thirty-three topics; every door
   clocked (p50/p95) and every knock pooled.

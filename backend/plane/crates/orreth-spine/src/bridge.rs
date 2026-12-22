@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a · A5b: the detections doors, the probation door, removal the owner's alone · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: THE POOL at every door (`ground` borrows a line) · THE CLOCK middleware · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: the schedule and intent loops as tasks · /monitor · /schedules · /harness · /intentions/stop|restart · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp5, memory and the export · 2026-09-24
@@ -1079,6 +1080,7 @@ fn router(app: Arc<App>) -> Router {
         .route("/approvals", get(approvals_door))
         .route("/identities", get(identities_door)) // 0.3.0 A1: every self — its birth, the yes behind it, who still awaits one
         .route("/identities/approve", post(identities_approve_post)) // THE ONE YES — the owner's, held for the code
+        .route("/identities/probation", post(identities_probation_post)) // 0.3.0 A5b PROBATION: a governing person's word
         .route("/identities/attr", post(identities_attr_post)) // 0.3.0 A2b: the owner marks a self's criticality or classification
         .route("/objectives", get(objectives_door)) // 0.3.0 A3b THE RECORDS: what was wanted here, and whether it happened
         .route("/queries", get(queries_door)) // 0.3.0 A4c THE KEPT LOOKUP: what agents looked up; never the rows
@@ -3241,6 +3243,24 @@ async fn feedback_door(State(app): State<Arc<App>>, Extension(seated): Extension
     }
 }
 
+/// `POST /identities/probation {name, on, why?}` — 0.3.0 A5b: a governing person puts an agent on probation, or lifts it.
+async fn identities_probation_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    if !seated.govern {
+        return answer(403, json!({"error": "not confirmed"}));
+    }
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::identities_live::set_probation(&mut g, &app.cfg.world, &s_or(&p, "name", ""), truthy(&p["on"]), &seated.person, s_opt(&p, "why").as_deref(), s_opt(&p, "did").as_deref()).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(RoadError::Refused(words)) => answer(400, json!({"error": words})),
+        Err(e) => refuse(e),
+    }
+}
+
 /// `GET /detections` — 0.3.0 A5a THE DETECTIONS BOOK: everything the approval rules stopped, for a governing seat.
 async fn detections_door(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>) -> Response {
     if !seated.govern {
@@ -3358,7 +3378,13 @@ async fn bodies_rung(
         }
         let tool = match path.as_str() {
             "/bodies/rest" => crate::experiments::REST_TOOL,
-            "/bodies/decommission" => crate::experiments::DECOM_TOOL,
+            "/bodies/decommission" => {
+                // 0.3.0 A5b (JB's lock): removal is the owner's alone
+                if crate::seat_live::owner(&g, &w.scope).await?.as_deref() != Some(person.as_str()) {
+                    return Err(RoadError::Forbidden(crate::experiments::OWNER_ONLY_DECOM.into()));
+                }
+                crate::experiments::DECOM_TOOL
+            }
             _ => crate::experiments::RESTORE_TOOL,
         };
         let name = s_or(&p, "name", "").trim().to_lowercase();

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: a probation hold is released by a governing person alone; the ask view shows it · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: the APPROVE of a kernel-held act runs intent.stop · intent.restart · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: the APPROVE of service.retire and the Stable's acts (mind.*) settles here · 2026-09-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: name_of shared with the seam · the world.rehome act settles here · 2026-09-25
@@ -621,6 +622,11 @@ pub async fn confirm_ask(
             return Err(RoadError::NotConfirmed { rest: false });
         }
     }
+    // 0.3.0 A5b PROBATION: a body on probation is released by a GOVERNING person alone — the asker's own
+    // yes is not enough (the one face). A no is anyone's who could have said yes before (rule 11).
+    if approve && held_row.is_some() && crate::py::truthy(&held["probation"]) && !crate::desk_live::governs(g.client(), &w.scope, person).await? {
+        return Err(RoadError::NotConfirmed { rest: false });
+    }
     let mut approval: Option<Value> = None;
     if approve {
         let Some(h) = &held_row else {
@@ -796,6 +802,9 @@ pub async fn confirm_begin(g: &mut Ground, w: &World, ask_id: &str, person: &str
     let level = held["level"].as_str().filter(|l| !l.is_empty()).unwrap_or("L2").to_string();
     if person != asker && level != "L3-master" && !crate::desk_live::governs(g.client(), &w.scope, person).await? {
         return Err(refused());
+    }
+    if crate::py::truthy(&held["probation"]) && !crate::desk_live::governs(g.client(), &w.scope, person).await? {
+        return Err(refused()); // 0.3.0 A5b: a governing person's yes alone
     }
     if !approvals::tap_may(
         &level,
@@ -1307,6 +1316,9 @@ pub async fn ask_view(g: &Ground, scope: &str, ask_id: &str) -> Result<Option<Va
             if h["needs_code"].as_bool() == Some(true) {
                 v["needs_code"] = json!(true);
                 v["code_ok"] = json!(h["code_ok"].as_bool() == Some(true));
+            }
+            if crate::py::truthy(&h["probation"]) {
+                v["probation"] = json!(true); // 0.3.0 A5b: held because the agent is on probation
             }
             if h["args"].is_object() {
                 v["args"] = h["args"].clone(); // W73 (walk #19): the glass names a body at the desk by them

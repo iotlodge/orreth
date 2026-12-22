@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.32.0",
+  "version": "0.33.0",
   "title": "THE GUIDE · what you can say here, and what happens",
   "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
   "sections": [
@@ -696,7 +696,7 @@
         },
         {
           "say": "decommission bob",
-          "does": "The grave, held at L3 (your code), for a RESTED body only: its lease, its bench, its gateway key and its mind assignment removed; its schedules, watches and intentions rested; its wear links closed. Its DID, its joins and its record STAY. The crafts nobody wears any more are pruned by the beat, never now."
+          "does": "Only the owner of this world can do this (since 0.3.0; a person who may govern can rest an agent instead). The grave, held at L3 (your code), for a RESTED body only: its lease, its bench, its gateway key and its mind assignment removed; its schedules, watches and intentions rested; its wear links closed. Its DID, its joins and its record STAY. The crafts nobody wears any more are pruned by the beat, never now."
         },
         {
           "say": "restore bob",
@@ -725,6 +725,10 @@
         {
           "say": "read detections · detections seen",
           "does": "For a person who may govern this world. \"read detections\" lists what the approval rules stopped, new first: who it was, what it tried, and why (it has no approval, it is resting or retired, it is not known here, or the work has no person's approval behind it). Each line counts how many times. The Monitor shows a red line while any is new. \"detections seen\" marks what you were just shown as seen; nothing is removed, and the same stop happening again shows as new again. Agents cannot read this list. Not detected yet: an agent acting above its allowed level, and a refused reuse of earlier work."
+        },
+        {
+          "say": "put scout on probation because it keeps repeating itself · lift scout's probation",
+          "does": "For a person who may govern this world. Probation benches an agent without resting or retiring it: it can still think and reply, but every tool it uses waits in the chat for a yes from a person who may govern. The asker's own yes is not enough. You must give a reason; it is kept and shown beside the agent in \"who lives here\". \"lift scout's probation\" ends it. The kernel never puts an agent on probation by itself. Retiring an agent for good (\"decommission scout\") is the owner's alone, with the six-digit code."
         },
         {
           "say": "summon critic · dismiss critic · summon bob",

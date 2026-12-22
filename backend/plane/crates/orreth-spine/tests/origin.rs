@@ -14,7 +14,7 @@
 
 use orreth_spine::bridge::{glass_path, light, Config};
 use orreth_spine::world::{token_hex, World};
-use orreth_spine::{origin, origin_live, proof, proof_live, rails};
+use orreth_spine::{identities, origin, origin_live, proof, proof_live, rails};
 use serde_json::{json, Value};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -169,6 +169,60 @@ async fn a_self_with_no_yes_is_refused_until_the_owner_approves_and_watch_only_r
     assert_eq!((row["n"].as_i64(), row["new"].as_i64(), again["new"].as_i64()), (Some(2), Some(1), Some(1)), "it happened again: new again, the count kept: {again}");
     assert_eq!(again["detections"][0]["did"], json!(never), "what is new comes first");
     assert!(by_did(&again["detections"], &kernel).unwrap()["seen_by"].as_str().is_some_and(|p| p.ends_with(":jb")), "{again}");
+
+    // 2c. 0.3.0 A5b PROBATION: a governing person's word, with a reason; the list shows it and the sweep keeps it;
+    //     a tool use held for probation is released by a governing person alone; removal is the owner's alone
+    let (s, no) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "scout", "on": true, "why": "x"})), &ann).await;
+    assert_eq!((s, &no), (403, &json!({"error": "not confirmed"})));
+    let scout = format!("did:orreth:agent:{}", token_hex(16));
+    g.client()
+        .execute(
+            "INSERT INTO spine_identities (did, kind, name, home_cell, born_at, born_approval, state, state_at, source, scope) \
+             VALUES ($1, 'agent', 'scout', 'local', '2026-12-22T00:00:00.000Z', 'apr_proof', 'active', '2026-12-22T00:00:00.000Z', 'body', $2)",
+            &[&scout, &world.scope],
+        )
+        .await
+        .unwrap();
+    let (s, no) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "nobody", "on": true, "why": "x"})), &jb).await;
+    assert_eq!((s, &no["error"]), (400, &json!(identities::probation_refusal("nobody", None, None, true, Some("x")))), "{no}");
+    let (s, no) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "scout", "on": true})), &jb).await;
+    assert_eq!((s, &no["error"]), (400, &json!("Say why, so the reason is on record: put scout on probation because <your reason>")), "{no}");
+    let (s, on) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "scout", "on": true, "why": "it kept writing the same note"})), &jb).await;
+    assert_eq!((s, &on["state"], &on["did"], &on["words"]), (200, &json!("probation"), &json!(scout), &json!(identities::probation_words("scout", true))), "{on}");
+    let (s, no) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "scout", "on": true, "why": "again"})), &jb).await;
+    assert_eq!((s, &no["error"]), (400, &json!("scout is already on probation.")));
+    let (_, seen) = knock(port, "GET", "/identities", None, &jb).await;
+    let row = by_did(&seen["identities"], &scout).expect("scout is on the list");
+    assert_eq!((&row["state"], &row["probation"]["why"]), (&json!("probation"), &json!("it kept writing the same note")), "the list sweeps, and keeps a person's word: {row}");
+    assert!(row["probation"]["by"].as_str().is_some_and(|p| p.ends_with(":jb")) && row["probation"]["at"].is_string(), "{row}");
+    let held_ask = format!("ask_{}", token_hex(8));
+    g.client()
+        .execute(
+            "INSERT INTO spine_asks (ask_id, text, person, scope, status, held) VALUES ($1, 'keep a note', 'did:orreth:person:ann', $2, 'awaiting-confirm', $3)",
+            &[&held_ask, &world.scope, &json!({"tool": "acquire", "args": {}, "class": "consequential", "level": "L2", "probation": true}).to_string()],
+        )
+        .await
+        .unwrap();
+    let (s, view) = knock(port, "GET", &format!("/ask/{held_ask}"), None, &ann).await;
+    assert_eq!((s, &view["hold"]["probation"], &view["hold"]["level"]), (200, &json!(true), &json!("L2")), "{view}");
+    let (s, no) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held_ask, "approve": true})), &ann).await;
+    assert_eq!((s, &no), (403, &json!({"error": "not confirmed"})), "the asker's own yes does not release a probation hold");
+    let (_, view) = knock(port, "GET", &format!("/ask/{held_ask}"), None, &ann).await;
+    assert_eq!(view["status"], json!("awaiting-confirm"), "{view}");
+    g.client()
+        .execute("INSERT INTO spine_masters (person, declared_by, scope) VALUES ('did:orreth:person:mia', 'did:orreth:person:jb', $1)", &[&world.scope])
+        .await
+        .unwrap();
+    let (mia_wire, _) = sit(port, "mia", Some(jb_wire.as_str())).await;
+    let mia = [("authorization", mia_wire.as_str())];
+    let (s, no) = knock(port, "POST", "/bodies/decommission", Some(&json!({"name": "scout"})), &mia).await;
+    assert_eq!((s, &no["error"]), (403, &json!(orreth_spine::experiments::OWNER_ONLY_DECOM)), "removal is the owner's alone: {no}");
+    let (s, yes) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held_ask, "approve": true})), &mia).await;
+    assert!(s == 200 || s == 202, "a governing person's yes releases it: {s} {yes}");
+    let (s, off) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "scout", "on": false})), &mia).await;
+    assert_eq!((s, &off["state"], &off["words"]), (200, &json!("active"), &json!(identities::probation_words("scout", false))), "{off}");
+    let (s, no) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "scout", "on": false})), &jb).await;
+    assert_eq!((s, &no["error"]), (400, &json!("scout is not on probation.")));
 
     // 3. the owner's one yes: the same self passes
     let (s, r) = knock(port, "POST", "/identities/approve", Some(&json!({})), &jb).await;

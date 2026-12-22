@@ -100,6 +100,11 @@ const PORTED_KINDS: &[&str] = &[
     "identity_count_words",
     "identity_approve_words",
     "identity_may_take_owner",
+    "identity_kept_state",
+    "identity_probation_refusal",
+    "identity_probation_words",
+    "identity_probation_hold_words",
+    "identity_probation_names",
     "identity_approved_words",
     // W168 · W169 · W166 (JB's A1 walk, 2026-12-21): the keeper's words and the whole questions (services-v0)
     "health_plain",
@@ -2926,6 +2931,19 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             exp["whole"].as_bool().unwrap(),
             "whole"
         ),
+        "identity_kept_state" => same!(identities::kept_state(inp["old"].as_str(), s(&inp["derived"])), s(&exp["state"]), "the state"),
+        "identity_probation_refusal" => same!(
+            json!(identities::probation_refusal(s(&inp["name"]), inp["kind"].as_str(), inp["state"].as_str(), inp["on"].as_bool().unwrap(), inp["why"].as_str())),
+            exp["words"].clone(),
+            "the words"
+        ),
+        "identity_probation_words" => same!(identities::probation_words(s(&inp["name"]), inp["on"].as_bool().unwrap()), s(&exp["words"]), "the words"),
+        "identity_probation_hold_words" => same!(identities::probation_hold_words(s(&inp["name"]), s(&inp["tool"])), s(&exp["words"]), "the words"),
+        "identity_probation_names" => {
+            let got = json!({"benchable": identities::BENCHABLE, "why_max": identities::WHY_MAX, "govern_only": identities::PROBATION_GOVERN_ONLY,
+                             "owner_only_decom": orreth_spine::experiments::OWNER_ONLY_DECOM});
+            same!(got, exp.clone(), "the names");
+        }
         "identity_may_take_owner" => {
             same!(identities::may_take_owner(s(&inp["kind"])), exp["ok"].as_bool().unwrap(), "may");
         }

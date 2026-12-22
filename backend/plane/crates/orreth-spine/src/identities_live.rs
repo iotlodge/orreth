@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL, the ground half · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: the sweep keeps it, the list shows its reason, a governing person sets and lifts it · 2026-12-22
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the list says where the law stands (`law`) · 2026-12-21
 //! IDENTITIES BORN OF AN APPROVAL — the ground half (`orreth_spine.identities`,
 //! law for law; the table is the reference's, word for word:
@@ -294,8 +295,9 @@ pub async fn sweep(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
             }
             continue;
         };
-        // probation is set and lifted by A5, never by the sweep
-        if t(old, "state") != state && t(old, "state") != "probation" {
+        // A5b: probation is a person's word; it gives way only to rest and retirement
+        let state = crate::identities::kept_state(old["state"].as_str(), &state).to_string();
+        if t(old, "state") != state {
             tx.execute(
                 "UPDATE spine_identities SET state = $1, state_at = $2 WHERE did = $3 AND scope = $4",
                 &[&state, &now, &c.did, &u],
@@ -350,6 +352,24 @@ pub async fn listing(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
             r
         })
         .collect();
+    let mut rows = rows;
+    if rows.iter().any(|r| r["state"] == "probation") {
+        // 0.3.0 A5b: the reason, who said it and when
+        let why = g
+            .client()
+            .query(
+                "SELECT did, probation_why, probation_by, to_char(probation_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') \
+                 FROM spine_identities WHERE scope = $1 AND state = 'probation'",
+                &[&w.scope],
+            )
+            .await?;
+        for p in &why {
+            let did: String = p.get(0);
+            if let Some(r) = rows.iter_mut().find(|r| r["did"] == json!(did)) {
+                r["probation"] = json!({"why": p.get::<_, Option<String>>(1), "by": p.get::<_, Option<String>>(2), "at": p.get::<_, Option<String>>(3)});
+            }
+        }
+    }
     let (awaiting, born): (Vec<Value>, Vec<Value>) = rows.into_iter().partition(|r| r["born_approval"].is_null());
     let mut words = format!("{} approved, {} waiting for a person's yes", born.len(), awaiting.len());
     if !awaiting.is_empty() {
@@ -572,4 +592,74 @@ pub async fn approve_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str,
         return Ok("everyone and everything on that list was already approved — nothing changed".into());
     }
     Ok(crate::identities::approved_words(&done))
+}
+
+// -- probation on the ground (0.3.0 A5b) --
+
+/// `identities.set_probation`: a governing person puts an agent on probation, or lifts it. The move is a
+/// fact; the reason stays on the ground (the fact says only that one was given).
+/// A name can be worn by more than one self: the newest one still serving is meant, unless `did` names one exactly.
+pub async fn set_probation(g: &mut Ground, w: &World, name: &str, on: bool, by: &str, why: Option<&str>, did: Option<&str>) -> Result<Value, RoadError> {
+    use crate::identities::{probation_refusal, probation_words};
+    let mut name = name.trim().to_string();
+    let exact = did.map(str::trim).filter(|d| !d.is_empty());
+    let why = why.map(str::trim).filter(|s| !s.is_empty());
+    sweep(g, w).await?;
+    let did = {
+        let tx = g.client_mut().transaction().await?;
+        let found = match exact {
+            Some(d) => {
+                tx.query_opt(&format!("SELECT {COLS} FROM spine_identities WHERE scope = $1 AND did = $2 FOR UPDATE"), &[&w.scope, &d])
+                    .await?
+            }
+            None => {
+                tx.query_opt(
+                    &format!(
+                        "SELECT {COLS} FROM spine_identities WHERE scope = $1 AND name = $2 \
+                         ORDER BY (state = 'retired'), born_at DESC, did LIMIT 1 FOR UPDATE"
+                    ),
+                    &[&w.scope, &name],
+                )
+                .await?
+            }
+        };
+        let old = found.as_ref().map(row);
+        if let Some(d) = exact {
+            name = old.as_ref().map(|r| t(r, "name").to_string()).unwrap_or_else(|| if name.is_empty() { d.to_string() } else { name.clone() });
+        }
+        let name = name.as_str();
+        if let Some(no) = probation_refusal(name, old.as_ref().and_then(|r| r["kind"].as_str()), old.as_ref().and_then(|r| r["state"].as_str()), on, why) {
+            return Err(RoadError::Refused(no));
+        }
+        let old = old.expect("a refusal covers the missing row");
+        let did = t(&old, "did").to_string();
+        let now = crate::envelope::now_iso();
+        if on {
+            tx.execute(
+                "UPDATE spine_identities SET state = 'probation', state_at = $1, probation_why = $2, probation_by = $3, \
+                 probation_at = now() WHERE did = $4 AND scope = $5",
+                &[&now, &why, &by, &did, &w.scope],
+            )
+            .await?;
+        } else {
+            tx.execute("UPDATE spine_identities SET state = 'active', state_at = $1 WHERE did = $2 AND scope = $3", &[&now, &did, &w.scope])
+                .await?;
+        }
+        let e = event(
+            w,
+            MOVED,
+            &old,
+            json!({"from": old["state"], "to": if on { "probation" } else { "active" }, "by": by, "has_why": why.is_some()}),
+            vec![by.to_string(), KERNEL.into()],
+        )?;
+        emit(&tx, &e).await?;
+        tx.commit().await?;
+        did
+    };
+    if !on {
+        sweep(g, w).await?; // back to where the ground says it stands (born, active)
+    }
+    let state = get(g, &w.scope, &did).await?.map(|r| r["state"].clone()).unwrap_or(Value::Null);
+    let name = get(g, &w.scope, &did).await?.map(|r| t(&r, "name").to_string()).unwrap_or(name);
+    Ok(json!({"name": name, "did": did, "state": state, "words": probation_words(&name, on)}))
 }

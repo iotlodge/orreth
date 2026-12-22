@@ -14,7 +14,9 @@ from tests import seats  # P7 sp8 row 3: every door reads the person from the SE
 
 import pytest
 
-from orreth_spine import dispatch, envelope as ev, gateway, glass, resident, tools
+import psycopg
+
+from orreth_spine import dispatch, envelope as ev, gateway, glass, proof, resident, tools
 
 from tests.test_mind import _rails_up  # noqa: E402
 
@@ -284,3 +286,54 @@ def test_the_detections_doors_answer_a_governing_seat_alone_and_the_monitor_coun
     assert seats.post(rig.port, "/detections/seen", {}, person=ann) == (403, {"error": "not confirmed"})
     card = json.loads(_get(rig.port, "/monitor")[1])["detections"]
     assert set(card) == {"new", "total", "words"}
+
+
+@rails
+def test_probation_holds_a_tool_use_for_a_governing_person_and_the_askers_yes_is_not_enough(pg, monkeypatch):
+    """0.3.0 A5b PROBATION through the Console's doors, in a world of this proof's own (the session's
+    world holds many librarians, and its own is recorded as retired there): a governing person
+    benches the librarian by name; its next tool use waits and the chat says why; the asker's own
+    yes does not release it (the one face), a governing person's does; lifting ends it. Removal is
+    the owner's alone."""
+    from tests.test_resident import _purge_queue
+    _purge_queue()
+    monkeypatch.setenv("SPINE_SCOPE", "u:bench-" + secrets.token_hex(3))
+    rig = glass.BridgeRig(gateway=None, port=0, home=None).start()
+    try:
+        assert rig.wait_ready(30)
+        ann = "ann-" + secrets.token_hex(3)
+        assert seats.post(rig.port, "/identities/probation", {"name": "librarian", "on": True, "why": "x"}, person=ann) == (403, {"error": "not confirmed"})
+        assert seats.post(rig.port, "/bodies/decommission", {"name": "librarian"}, person=ann)[0] == 403
+        mia = "did:orreth:person:mia-" + secrets.token_hex(3)
+        with psycopg.connect(rig.dsn, autocommit=True) as conn:            # a declared master: may govern, is not the owner
+            proof.declare_master(conn, mia, by="the proof's word")
+        s, no = seats.post(rig.port, "/bodies/decommission", {"name": "librarian"}, person=mia)
+        assert (s, no["error"]) == (403, "Only the owner of this world can retire an agent for good. A person who may govern can rest it instead.")
+        s, no = seats.post(rig.port, "/identities/probation", {"name": "librarian", "on": True})
+        assert s == 400 and no["error"].startswith("Say why")
+        me = rig.resident.identity.did
+        s, done = seats.post(rig.port, "/identities/probation", {"name": "librarian", "on": True, "why": "a proof of the hold"})
+        assert s == 200 and (done["state"], done["did"]) == ("probation", me) and "every tool it uses now waits" in done["words"], done
+        s, listed = seats.get(rig.port, "/identities")
+        row = next(r for r in listed["identities"] + listed["awaiting"] if r["did"] == me)
+        assert (row["state"], row["probation"]["why"]) == ("probation", "a proof of the hold")
+        tok = secrets.token_hex(4)
+        rig.resident.gateway = gateway.FakeActingGateway(script=[("tool", "acquire", {"key": f"n-{tok}", "text": "a note"}), ("text", "kept: {result}")])
+        s, filed = seats.post(rig.port, "/ask", {"text": f"Keep note {tok}.", "to": ["librarian"]}, person=ann)
+        ask_id = filed["ids"][0]
+        view = _wait_status(rig.port, ask_id, ("awaiting-confirm",))
+        assert view["reply"].startswith("librarian is on probation, so its use of the acquire tool waits for a person who may govern.")
+        assert view["hold"]["probation"] is True and view["hold"]["level"] == "L2"
+        assert seats.post(rig.port, "/confirm", {"ask_id": ask_id, "approve": True}, person=ann) == (403, {"error": "not confirmed"})
+        assert seats.get(rig.port, "/ask/" + ask_id)[1]["status"] == "awaiting-confirm"   # the asker's own yes released nothing
+        s, ok = seats.post(rig.port, "/confirm", {"ask_id": ask_id, "approve": True}, person=mia)   # a master governs: their yes releases it
+        assert s in (200, 202), ok
+        view = _wait_status(rig.port, ask_id, ("replied",))
+        assert view["hold"] is None and "on probation" not in view["reply"], view["reply"]   # the tool ran on the governing person's yes
+        s, lifted = seats.post(rig.port, "/identities/probation", {"did": me, "on": False})
+        assert s == 200 and lifted["state"] != "probation" and lifted["name"] == "librarian", lifted
+        rig.resident.gateway = gateway.FakeActingGateway(script=[("tool", "acquire", {"key": f"m-{tok}", "text": "a note"}), ("text", "kept: {result}")])
+        s, filed = seats.post(rig.port, "/ask", {"text": f"Keep another note {tok}.", "to": ["librarian"]})
+        _wait_status(rig.port, filed["ids"][0], ("replied",))                            # no hold once it is lifted
+    finally:
+        rig.stop()

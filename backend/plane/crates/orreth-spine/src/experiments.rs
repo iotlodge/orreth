@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp4, THE EXPERIMENT AND THE CUT: the pure laws · 2026-10-07
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b: removal is the owner's alone (the words) · 2026-12-22
 //! THE EXPERIMENT AND THE CUT (canon 0010 §5 · 0005 Phase 8 sp4), PURE — the laws
 //! `orreth_spine.experiments` keeps, word for word (fixture `experiments-v0.json`): the
 //! experiment room's name, the arms in words, the opening's words, the reviewers' ask and the
@@ -23,6 +24,8 @@ pub const ACT_CLASS: &str = "consequential";
 pub const OPEN_LEVEL: &str = "L2";
 pub const REST_LEVEL: &str = "L2";
 pub const DECOM_LEVEL: &str = "L3-code";
+/// 0.3.0 A5b (JB's lock): removal is the owner's alone.
+pub const OWNER_ONLY_DECOM: &str = "Only the owner of this world can retire an agent for good. A person who may govern can rest it instead.";
 pub const RESTORE_LEVEL: &str = "L2";
 pub const EXPERIMENT_OPENED: &str = "orreth.experiment.opened.v1";
 pub const EXPERIMENT_PROPOSED: &str = "orreth.experiment.proposed.v1";

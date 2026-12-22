@@ -907,6 +907,7 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
 | **A4e · the Analyzer on the lookup door** | The Console's Analyzer reads the kept records through `POST /query`: purposes, what was asked under each, what was checked, shown and done · every list names the lookup that made it and can be run again in the chat · the stop levers and the kernel's own notes stay · no kernel change, no new table, no model (`spine/glass/index.html` · guide 0.29.0) | **Built 2026-12-22 on JB's lock (“the view first”).** Seen by Fable in a browser on a test world; not yet walked by JB. Details below, “A4e as built”. An Analyzer agent that answers plain-words questions with the `lookup` tool is the next spoonful. |
 | **A4f · the Analyzer agent** | A fourteenth built-in agent, `analyzer`: it answers a person's plain question about the record by writing lookups with the `lookup` tool, and holds no other tool · opening the Analyzer puts the chat in focus on it · under its answer the kernel lists the exact lookups it ran (`spine/bindings/analyzer.v0.json` · `spine/crew.v0.json` · `query.shown` · `query.starting_notes` · guide 0.30.0) | **Built 2026-12-22; proven with a scripted mind on the Python body** (`test_query.py`). The Console's focus seen by Fable in a headless browser. Not tried with a real model, not walked by JB. Details below, “A4f as built”. |
 | **A5a · the detections book** | Every time the approval rules stop something, it is one line of one book: named as §5 names it (`unborn-actor` · `origin-missing` · `chain-broken`) and said in a plain sentence · a person who may govern reads it (`GET /detections`, “read detections”) and marks it seen (`POST /detections/seen`, “detections seen”); nothing is removed · the Monitor shows one red line while any is new · no agent can read it and no AI model runs (`origin.py` · `origin_live.rs` · fixture `origin-v0.json` · schema 24) |
+| **A5b · probation and removal** | A person who may govern puts an agent on probation with a reason, and lifts it (`POST /identities/probation`, “put scout on probation because …” · “lift scout's probation”) · on probation the agent still thinks and replies, and every tool use is held for a governing person's yes; the asker's own yes does not release it · the reason is kept and shown in “who lives here” · the kernel never benches anyone itself · removal (“decommission”) is the owner's alone, with the six-digit code (`identities.py` · `identities_live.rs` · `tools.py` · `dispatch.py` · `asks.rs` · fixture `identities-v0.json` · schema 25) |
 | **A3c · no work without an intention** | Every objective names an intention: a chat is a weak intention · a duty is one, approved with its agent · asks outside both are kept per author · older work waits for the owner's yes (`objectives.py` · `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3c as built”. |
 
 **The rules Fable chose at the build (JB's to overturn).**
@@ -1150,6 +1151,44 @@ from another cell (its intention is kept in the cell it came from).
 - **The extended intention columns** (parent, class, owner, criticality, budget,
   state) and the intention's lifecycle of §4.4 are not built.
 - **Nothing is proven across two live cells** (row H).
+
+**A5b as built (2026-12-22) — probation and removal.** JB's three locks at the open (question
+door): “a governing person only”, “every tool use”, “the owner and the six-digit code”.
+(Refused: the kernel proposing or benching on its own; holding only tools that change
+something; holding thinking too; a master retiring an agent; leaving removal for level 4.)
+
+- **Probation is a person's word.** A person who may govern says it, with a reason (required,
+  300 characters at most), and lifts it. Both happen at once and each is a fact. The fact says
+  who and that a reason was given; the reason itself stays on the ground and is shown in
+  “who lives here”. Only agents and built-in agents can be benched.
+- **What is held.** Every tool use by an agent on probation, at the tool door, before anything
+  runs. It rides the hold that already existed (level 2), marked as probation. The chat says
+  why it waits and whose yes it needs. A tool that was already held for its own consequence
+  keeps its own level and also needs the governing person.
+- **Whose yes.** A person who may govern, and nobody else: the asker's own yes is refused with
+  the one face, by code and by passkey. A no is still taken from the asker.
+- **The sweep keeps it.** Probation stands over `born` and `active` and gives way when the agent
+  rests or retires (before this, the sweep would have left a retired agent on probation for
+  ever). Lifting returns the agent to where the ground says it stands.
+- **A name, or the exact self.** A name can be worn by more than one self; the newest one still
+  serving is meant, and the door also takes a DID.
+- **Removal already stood** as “decommission” (a rested agent, the six-digit code). What changed:
+  it is now the owner's alone. A master is refused in plain words and told they can rest it.
+- **One more read at the tool door.** Each tool use by any agent now reads its own identity row
+  once more (by primary key).
+
+**Not built.** The kernel proposing probation from the detections book or the measurements ·
+a time limit on probation · a list of what a benched agent was held on · telling the agent's
+own model that it is on probation. Lifting needs no reason. A built-in agent that never holds a
+seat cannot be decommissioned, as before.
+
+**Proven.** Python: the rules, the hold, the sweep and the fact (`test_origin.py`); through the
+doors with a real body in a world of its own, the asker refused, a master releasing, a master
+refused removal (`test_glass.py`). Rust: the door, the list, the confirm rule for a staged hold,
+a master refused removal (`tests/origin.rs`). Thirty-three shared fixture cases. In a headless
+browser: the six chat replies and the reason in the list, no page errors. Not proven: a real
+model under probation; the passkey path of the governing-only rule (built on both kernels, no
+proof). JB has not walked it.
 
 **A5a as built (2026-12-22) — the detections book.** JB's three locks at the open (question
 door): “detections book first”, “a red alarm and a list”, “people who may govern”. (Refused:

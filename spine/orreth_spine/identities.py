@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL — one row per self, its birth and the person's yes behind it · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION (canon 0012 §4.4): a governing person puts an agent on probation and lifts it; the sweep keeps it · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the list says where the law stands (`law`) · 2026-12-21
 """IDENTITIES BORN OF AN APPROVAL (canon 0012 §4.1 the origin of life · §17 A1).
 
@@ -190,6 +191,54 @@ def may_take_owner(kind: str) -> bool:
 _TS = "to_char({} AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"')"
 
 
+# ---- 0.3.0 A5b PROBATION (canon 0012 §4.4): the pure half ----------------------------------------
+
+BENCHABLE = ("agent", "firmware")      # the kinds a person can put on probation: the bodies that use tools
+WHY_MAX = 300
+PROBATION_GOVERN_ONLY = "Only a person who may govern this world can put an agent on probation or lift it."
+
+
+def kept_state(old: str | None, derived: str) -> str:
+    """What the sweep writes. Probation is a person's word: it stands over
+    `born` and `active`, and gives way when the self rests or retires."""
+    return "probation" if old == "probation" and derived in ("born", "active") else derived
+
+
+def probation_refusal(name: str, kind: str | None, state: str | None, on: bool, why: str | None) -> str | None:
+    """Why this word cannot be done, in plain words — or None when it can."""
+    if kind is None:
+        return f"I cannot find an agent named {name} here. Say \"who lives here\" to see the names."
+    if kind not in BENCHABLE:
+        return f"Only an agent can be put on probation. {name} is listed here as: {_SINGLE.get(kind, kind)}."
+    if not on:
+        return None if state == "probation" else f"{name} is not on probation."
+    if state == "probation":
+        return f"{name} is already on probation."
+    if state == "rested":
+        return f"{name} is resting, so it is not working. Restore it first if you want it working on probation."
+    if state == "retired":
+        return f"{name} is retired and does not work here any more."
+    why = (why or "").strip()
+    if not why:
+        return f"Say why, so the reason is on record: put {name} on probation because <your reason>"
+    if len(why) > WHY_MAX:
+        return f"Keep the reason under {WHY_MAX} characters."
+    return None
+
+
+def probation_words(name: str, on: bool) -> str:
+    if on:
+        return (f"{name} is on probation. It can still think and reply, but every tool it uses now waits for a yes "
+                f"from a person who may govern. Say \"lift {name}'s probation\" to end it.")
+    return f"{name}'s probation is lifted. It may use its tools again without asking."
+
+
+def probation_hold_words(name: str, tool: str) -> str:
+    """What the chat says when a tool use waits because of probation."""
+    return (f"{name} is on probation, so its use of the {tool} tool waits for a person who may govern. "
+            "Yes lets this one use go ahead; no stops it.")
+
+
 def ensure_schema(conn) -> None:
     if not outbox.once(conn, "identities"):
         return
@@ -212,6 +261,10 @@ def ensure_schema(conn) -> None:
             " valid_from timestamptz NOT NULL DEFAULT now(), valid_to timestamptz)")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_identity_attrs_now ON spine_identity_attrs (scope, did, key)"
                     " WHERE valid_to IS NULL")
+        # 0.3.0 A5b PROBATION (schema 25): the person's reason, who said it and when — kept after it is lifted
+        cur.execute("ALTER TABLE spine_identities ADD COLUMN IF NOT EXISTS probation_why text")
+        cur.execute("ALTER TABLE spine_identities ADD COLUMN IF NOT EXISTS probation_by text")
+        cur.execute("ALTER TABLE spine_identities ADD COLUMN IF NOT EXISTS probation_at timestamptz")
 
 
 _COLS = "did, kind, name, owner, home_cell, born_at, born_approval, state, state_at, source"
@@ -355,7 +408,8 @@ def sweep(conn) -> dict:
                     outbox.add_row(cur, ev.encode(e), e["message_id"])
                     made["born"] += 1
                 continue
-            if row["state"] != state and row["state"] != "probation":     # probation is set and lifted by A5, never by the sweep
+            state = kept_state(row["state"], state)   # A5b: probation is a person's word; it gives way only to rest and retirement
+            if row["state"] != state:
                 cur.execute("UPDATE spine_identities SET state = %s, state_at = %s WHERE did = %s AND scope = %s",
                             (state, now, did, u))
                 e = _event(MOVED, row, {"from": row["state"], "to": state}, ["the kernel"])
@@ -393,6 +447,13 @@ def listing(conn) -> dict:
     rows = _all(conn)
     marks = attrs_now(conn)                                     # 0.3.0 A2b: each self's attributes in force
     rows = [dict(r, attrs=marks.get(r["did"], {})) for r in rows]
+    if any(r["state"] == "probation" for r in rows):            # 0.3.0 A5b: the reason, who said it and when
+        cur = conn.cursor()
+        cur.execute("SELECT did, probation_why, probation_by, to_char(probation_at AT TIME ZONE 'UTC',"
+                    " 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') FROM spine_identities WHERE scope = %s AND state = 'probation'",
+                    (ev.universe(),))
+        why = {r[0]: {"why": r[1], "by": r[2], "at": r[3]} for r in cur.fetchall()}
+        rows = [dict(r, probation=why[r["did"]]) if r["did"] in why else r for r in rows]
     born = [r for r in rows if r["born_approval"]]
     awaiting = [r for r in rows if not r["born_approval"]]
     from . import origin
@@ -401,6 +462,52 @@ def listing(conn) -> dict:
             "list_hash": list_hash(awaiting) if awaiting else None,
             "words": (f"{len(born)} approved, {len(awaiting)} waiting for a person's yes"
                       + (f" — {count_words(awaiting)}" if awaiting else ""))}
+
+
+# -- probation on the ground (0.3.0 A5b) --
+
+def on_probation(conn, did: str) -> bool:
+    """One small read at the tool door: is this self on probation here?"""
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute("SELECT 1 FROM spine_identities WHERE did = %s AND scope = %s AND state = 'probation'", (did, ev.universe()))
+    return cur.fetchone() is not None
+
+
+def set_probation(conn, name: str, on: bool, *, by: str, why: str | None = None, did: str | None = None) -> dict:
+    """A governing person puts an agent on probation, or lifts it. The state
+    moves at once and the move is a fact; the reason stays on the ground (the
+    fact says only that one was given). Lifting returns the self to where the
+    ground says it stands. A name can be worn by more than one self: the newest
+    one still serving is meant, unless `did` names one exactly."""
+    name = str(name or "").strip()
+    why = (why or "").strip() or None
+    sweep(conn)
+    with conn.transaction():
+        cur = conn.cursor()
+        if did:
+            cur.execute(f"SELECT {_COLS} FROM spine_identities WHERE scope = %s AND did = %s FOR UPDATE", (ev.universe(), did))
+        else:
+            cur.execute(f"SELECT {_COLS} FROM spine_identities WHERE scope = %s AND name = %s"
+                        " ORDER BY (state = 'retired'), born_at DESC, did LIMIT 1 FOR UPDATE", (ev.universe(), name))
+        r = cur.fetchone()
+        row = _row(r) if r else None
+        name = row["name"] if row and did else (name or str(did or ""))
+        no = probation_refusal(name, row["kind"] if row else None, row["state"] if row else None, on, why)
+        if no:
+            raise IdentityRefused(no)
+        to = "probation" if on else "active"
+        if on:
+            cur.execute("UPDATE spine_identities SET state = 'probation', state_at = %s, probation_why = %s, probation_by = %s,"
+                        " probation_at = now() WHERE did = %s AND scope = %s", (ev.now_iso(), why, by, row["did"], ev.universe()))
+        else:
+            cur.execute("UPDATE spine_identities SET state = 'active', state_at = %s WHERE did = %s AND scope = %s",
+                        (ev.now_iso(), row["did"], ev.universe()))
+        e = _event(MOVED, row, {"from": row["state"], "to": to, "by": by, "has_why": bool(why)}, [by, "the kernel"])
+        outbox.add_row(cur, ev.encode(e), e["message_id"])
+    if not on:
+        sweep(conn)                                             # back to where the ground says it stands (born, active)
+    return {"name": name, "did": row["did"], "state": get(conn, row["did"])["state"], "words": probation_words(name, on)}
 
 
 # -- attributes on the ground (0.3.0 A2b) --

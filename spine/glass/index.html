@@ -2898,7 +2898,8 @@ async function identityWords(text){             // 0.3.0 A1: "who lives here" �
     const GROUPS = [["person", "People"], ["agent", "Agents"], ["firmware", "Built-in agents"], ["tool", "Tools"], ["service", "Services"], ["mind", "AI models"], ["kernel", "The kernel"]];
     const NOTE = {born: "new — not on duty yet", rested: "resting", probation: "on probation"};
     const BORN = {agent: "tried, not promoted", person: "set up, has never signed in"};        // W171 (JB 2026-12-21): "new — not on duty yet" told nobody what these were
-    const note = x => x.state === "born" ? (BORN[x.kind] || NOTE.born) : NOTE[x.state];
+    const note = x => x.state === "born" ? (BORN[x.kind] || NOTE.born)
+      : x.state === "probation" ? NOTE.probation + (x.probation && x.probation.why ? ": " + esc(x.probation.why) : "") : NOTE[x.state];   // 0.3.0 A5b: the person's reason
     const block = rows => GROUPS.map(([k, title]) => {
       const mine = rows.filter(x => x.kind === k); if (!mine.length) return "";
       const here = mine.filter(x => x.state !== "retired"), gone = mine.filter(x => x.state === "retired");
@@ -3479,6 +3480,21 @@ async function serviceWords(text){                 // "what services are here?" 
     if (!x){ sysline(`no open experiment on ${esc(m[1])} — say “show the experiments”`); return true; }
     const r = await fetch("/experiments/decline", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({experiment_id: x.experiment_id, person: PERSON})}).then(x=>x.json()).catch(()=>null);
     sysline(r && r.words ? esc(r.words) : (r && r.error ? esc(r.error) : "the experiments door did not answer"));
+    return true;
+  }
+  // 0.3.0 A5b PROBATION: "put scout on probation because <why>" · "lift scout's probation" (a governing person's)
+  const typed = text.trim();
+  const bench = typed.match(/^put\s+(?:the\s+)?(?:agent\s+)?([a-z0-9_-]+)\s+on\s+probation(?:[\s,:—-]*(?:because\s+)?(.+))?$/i);
+  const lift = bench ? null : (typed.match(/^(?:lift|end)\s+(?:the\s+)?probation\s+(?:on|of|for)\s+([a-z0-9_-]+)$/i)
+    || typed.match(/^(?:lift|end)\s+([a-z0-9_-]+?)(?:'s|’s)\s+probation$/i) || typed.match(/^take\s+([a-z0-9_-]+)\s+off\s+probation$/i));
+  if (bench || lift){
+    el("msg mine", esc(text)); toggleChat(true);
+    const body = bench ? {name: bench[1].toLowerCase(), on: true, why: (bench[2] || "").trim()} : {name: lift[1].toLowerCase(), on: false};
+    const res = await fetch("/identities/probation", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify(body)}).catch(()=>null);
+    const r = res ? await res.json().catch(()=>null) : null;
+    if (!res || !r){ sysline("the probation door did not answer — try again"); return true; }
+    el("msg theirs", `<div class="who">the kernel</div>` + esc(res.status === 403 ? "Only a person who may govern this world can put an agent on probation or lift it."
+      : res.ok ? r.words : (r.error || "I could not do that.")));
     return true;
   }
   m = t.match(/^(rest|decommission|restore)\s+(?:the\s+)?(?:body\s+|agent\s+)?([a-z0-9_-]+)$/);

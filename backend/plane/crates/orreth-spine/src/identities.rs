@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL, the pure half · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION (canon 0012 §4.4): the sweep's rule, the refusals and the words · 2026-12-22
 //! IDENTITIES BORN OF AN APPROVAL — the pure half (canon 0012 §4.1 the origin
 //! of life · `orreth_spine.identities`, law for law; fixture
 //! `identities-v0.json`).
@@ -202,4 +203,75 @@ pub fn attr_words(name: &str, key: &str, value: &str, before: Option<&str>) -> S
 /// when it has none.
 pub fn may_take_owner(kind: &str) -> bool {
     kind != "person"
+}
+
+// ---- 0.3.0 A5b PROBATION (canon 0012 §4.4): the pure half --------------------------------------------
+
+/// The kinds a person can put on probation: the bodies that use tools.
+pub const BENCHABLE: [&str; 2] = ["agent", "firmware"];
+pub const WHY_MAX: usize = 300;
+pub const PROBATION_GOVERN_ONLY: &str = "Only a person who may govern this world can put an agent on probation or lift it.";
+
+/// `identities.kept_state`: probation is a person's word — it stands over `born` and `active`, and gives way to rest and retirement.
+pub fn kept_state<'a>(old: Option<&str>, derived: &'a str) -> &'a str {
+    if old == Some("probation") && (derived == "born" || derived == "active") {
+        "probation"
+    } else {
+        derived
+    }
+}
+
+fn single(kind: &str) -> &str {
+    match kind {
+        "firmware" => "built-in agent",
+        "mind" => "AI model",
+        other => other,
+    }
+}
+
+/// `identities.probation_refusal`: why this word cannot be done, in plain words — or None when it can.
+pub fn probation_refusal(name: &str, kind: Option<&str>, state: Option<&str>, on: bool, why: Option<&str>) -> Option<String> {
+    let Some(kind) = kind else {
+        return Some(format!("I cannot find an agent named {name} here. Say \"who lives here\" to see the names."));
+    };
+    if !BENCHABLE.contains(&kind) {
+        return Some(format!("Only an agent can be put on probation. {name} is listed here as: {}.", single(kind)));
+    }
+    if !on {
+        return if state == Some("probation") { None } else { Some(format!("{name} is not on probation.")) };
+    }
+    match state {
+        Some("probation") => return Some(format!("{name} is already on probation.")),
+        Some("rested") => return Some(format!("{name} is resting, so it is not working. Restore it first if you want it working on probation.")),
+        Some("retired") => return Some(format!("{name} is retired and does not work here any more.")),
+        _ => {}
+    }
+    let why = why.unwrap_or("").trim();
+    if why.is_empty() {
+        return Some(format!("Say why, so the reason is on record: put {name} on probation because <your reason>"));
+    }
+    if why.chars().count() > WHY_MAX {
+        return Some(format!("Keep the reason under {WHY_MAX} characters."));
+    }
+    None
+}
+
+/// `identities.probation_words`.
+pub fn probation_words(name: &str, on: bool) -> String {
+    if on {
+        format!(
+            "{name} is on probation. It can still think and reply, but every tool it uses now waits for a yes \
+             from a person who may govern. Say \"lift {name}'s probation\" to end it."
+        )
+    } else {
+        format!("{name}'s probation is lifted. It may use its tools again without asking.")
+    }
+}
+
+/// `identities.probation_hold_words`: what the chat says when a tool use waits because of probation.
+pub fn probation_hold_words(name: &str, tool: &str) -> String {
+    format!(
+        "{name} is on probation, so its use of the {tool} tool waits for a person who may govern. \
+         Yes lets this one use go ahead; no stops it."
+    )
 }

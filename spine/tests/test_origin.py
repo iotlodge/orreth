@@ -200,3 +200,49 @@ def test_the_detections_book_names_each_stop_and_a_governing_person_marks_it_see
     assert (row["n"], row["new"], again["new"], again["total"]) == (3, 1, 1, 2)
     assert again["detections"][0] == row                                 # what is new comes first
     assert origin.detections_tally(pg)["words"] == '1 new. Say "read detections" to see it, then "detections seen" to clear this.'
+
+
+# ---- 0.3.0 A5b PROBATION (canon 0012 §4.4) ---------------------------------------------------------
+
+def test_an_agent_on_probation_has_every_tool_use_held_until_it_is_lifted(pg, world):
+    """A governing person's word, with a reason. On probation every tool use is held (the hold says
+    so); a confirmed use runs; the sweep keeps probation; lifting returns the agent to its work."""
+    scout = _body(pg, "scout")
+    door = _door(pg, scout)
+    assert identities.seated(pg, scout, world["me"])["born_approval"]
+    door.call("acquire", {"key": "k", "text": "before"})
+    for name, on, why, words in (
+            ("nobody", True, "x", 'I cannot find an agent named nobody here. Say "who lives here" to see the names.'),
+            ("scout", True, "", "Say why, so the reason is on record: put scout on probation because <your reason>"),
+            ("scout", True, "x" * 301, "Keep the reason under 300 characters."),
+            ("scout", False, None, "scout is not on probation.")):
+        with pytest.raises(identities.IdentityRefused) as e:
+            identities.set_probation(pg, name, on, by=world["me"], why=why)
+        assert str(e.value) == words
+    done = identities.set_probation(pg, "scout", True, by=world["me"], why="it kept writing the same note")
+    assert (done["state"], done["did"]) == ("probation", scout) and done["words"] == identities.probation_words("scout", True)
+    with pytest.raises(identities.IdentityRefused) as e:
+        identities.set_probation(pg, "scout", True, by=world["me"], why="again")
+    assert str(e.value) == "scout is already on probation."
+    with pytest.raises(tools.ConsequentialHold) as h:
+        door.call("acquire", {"key": "k", "text": "held"})
+    assert (h.value.probation, h.value.level, h.value.consequence, h.value.tool) == (True, "L2", "consequential", "acquire")
+    assert _journal(pg, scout) == 1                                      # nothing ran
+    identities.sweep(pg)
+    assert identities.get(pg, scout)["state"] == "probation"            # the sweep keeps a person's word
+    row = next(r for r in identities.listing(pg)["identities"] if r["did"] == scout)
+    assert (row["probation"]["why"], row["probation"]["by"]) == ("it kept writing the same note", world["me"]) and row["probation"]["at"]
+    door.call("acquire", {"key": "k", "text": "a person said yes"}, confirmed=True)
+    assert _journal(pg, scout) == 2
+    moved = [x["payload"] for x in _events_for(pg, scout) if x["type"] == identities.MOVED and x["payload"].get("to") == "probation"]
+    assert len(moved) == 1 and moved[0]["by"] == world["me"] and moved[0]["has_why"] is True and "why" not in moved[0]
+    lifted = identities.set_probation(pg, "scout", False, by=world["me"])
+    assert lifted["state"] != "probation" and lifted["words"] == "scout's probation is lifted. It may use its tools again without asking."
+    door.call("acquire", {"key": "k", "text": "after"})
+    assert _journal(pg, scout) == 3
+    with pytest.raises(identities.IdentityRefused) as e:                 # a person is not an agent
+        identities.set_probation(pg, identities.person_name(world["me"]), True, by=world["me"], why="x")
+    assert str(e.value).startswith("Only an agent can be put on probation.")
+    assert [identities.kept_state(o, d) for o, d in (("probation", "active"), ("probation", "born"), ("probation", "rested"),
+                                                     ("probation", "retired"), ("active", "rested"), (None, "born"))] \
+        == ["probation", "probation", "rested", "retired", "rested", "born"]

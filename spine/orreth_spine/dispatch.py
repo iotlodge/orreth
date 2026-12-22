@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P2 sp1, the body is born · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: a probation hold is released by a governing person alone · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp3, a body never confirms (one face) · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel), walk #7's W5 · W12 · W19 · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: the dispatcher listens on the cell's topic · 2026-09-25
@@ -412,6 +413,10 @@ def confirm_ask(conn, ask_id: str, *, approve: bool,
     # mind "on your word". L3-master's second person is judged by the masters below.
     if row is not None and person != row[3] and level != "L3-master" and not proof.governs(conn, person):
         raise proof.NotConfirmed()
+    # 0.3.0 A5b PROBATION: a body on probation is released by a GOVERNING person alone — the asker's
+    # own yes is not enough (the one face). A no is anyone's who could have said yes before (rule 11).
+    if approve and row is not None and held.get("probation") and not proof.governs(conn, person):
+        raise proof.NotConfirmed()
     approval = None
     if approve:
         if row is None or row[4] != "awaiting-confirm":
@@ -511,6 +516,8 @@ def confirm_begin(conn, ask_id: str, *, person: str) -> dict:
     held = json.loads(row[0])
     level = held.get("level") or "L2"
     if person != row[1] and level != "L3-master" and not proof.governs(conn, person):
+        raise proof.NotConfirmed()
+    if held.get("probation") and not proof.governs(conn, person):     # 0.3.0 A5b: a governing person's yes alone
         raise proof.NotConfirmed()
     if not approvals.tap_may(level, bool(held.get("needs_code")), bool(held.get("code_ok")), person == row[1]):
         raise proof.NotConfirmed()

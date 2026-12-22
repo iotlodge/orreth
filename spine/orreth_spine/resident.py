@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P2 sp1, the body is born · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: a hold says when it is for probation, and whose yes it needs · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp3, MITL recalls the canon it wears · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp4, placement enforced at birth · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel), walk #7's W8 · W12 · W16 · W17 · 2026-09-21
@@ -1081,7 +1082,8 @@ class Resident:
                             reply = W26_WORDS
                 except ConsequentialHold as h:
                     return {"hold": {"tool": h.tool, "args": h.tool_args,
-                                     "class": h.consequence, "level": h.level},
+                                     "class": h.consequence, "level": h.level,
+                                     **({"probation": True} if getattr(h, "probation", False) else {})},   # 0.3.0 A5b
                             "steps": s["steps"] + node_step
                             + [f"the {h.tool} act is {h.consequence} — "
                                "held at the interlock for the human"
@@ -1341,6 +1343,9 @@ class Resident:
             else:                                # P6 sp1: the demand rises
                 from .proof import question_for
                 question = question_for(held["level"], f"The {held['tool']} act")
+            if held.get("probation"):            # 0.3.0 A5b: say why it waits, and whose yes it needs
+                from .identities import probation_hold_words
+                question = probation_hold_words(self.name, held["tool"]) + " " + question
             cur.execute(
                 "UPDATE spine_asks SET status = 'awaiting-confirm',"
                 " reply = %s, served_by = %s, held = %s WHERE ask_id = %s",

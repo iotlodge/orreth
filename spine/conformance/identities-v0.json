@@ -1285,6 +1285,429 @@
    "expect": {
     "words": "the 1 on the list is approved \u2014 1 built-in agent. Your yes is now the approval on record for it"
    }
+  },
+  {
+   "name": "identity_kept_state: probation / active",
+   "kind": "identity_kept_state",
+   "input": {
+    "old": "probation",
+    "derived": "active"
+   },
+   "expect": {
+    "state": "probation"
+   }
+  },
+  {
+   "name": "identity_kept_state: probation / born",
+   "kind": "identity_kept_state",
+   "input": {
+    "old": "probation",
+    "derived": "born"
+   },
+   "expect": {
+    "state": "probation"
+   }
+  },
+  {
+   "name": "identity_kept_state: probation / rested",
+   "kind": "identity_kept_state",
+   "input": {
+    "old": "probation",
+    "derived": "rested"
+   },
+   "expect": {
+    "state": "rested"
+   }
+  },
+  {
+   "name": "identity_kept_state: probation / retired",
+   "kind": "identity_kept_state",
+   "input": {
+    "old": "probation",
+    "derived": "retired"
+   },
+   "expect": {
+    "state": "retired"
+   }
+  },
+  {
+   "name": "identity_kept_state: active / rested",
+   "kind": "identity_kept_state",
+   "input": {
+    "old": "active",
+    "derived": "rested"
+   },
+   "expect": {
+    "state": "rested"
+   }
+  },
+  {
+   "name": "identity_kept_state: born / active",
+   "kind": "identity_kept_state",
+   "input": {
+    "old": "born",
+    "derived": "active"
+   },
+   "expect": {
+    "state": "active"
+   }
+  },
+  {
+   "name": "identity_kept_state: None / born",
+   "kind": "identity_kept_state",
+   "input": {
+    "old": null,
+    "derived": "born"
+   },
+   "expect": {
+    "state": "born"
+   }
+  },
+  {
+   "name": "identity_kept_state: rested / active",
+   "kind": "identity_kept_state",
+   "input": {
+    "old": "rested",
+    "derived": "active"
+   },
+   "expect": {
+    "state": "active"
+   }
+  },
+  {
+   "name": "identity_probation_refusal: nobody / None / None / on / why 1",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "nobody",
+    "kind": null,
+    "state": null,
+    "on": true,
+    "why": "x"
+   },
+   "expect": {
+    "words": "I cannot find an agent named nobody here. Say \"who lives here\" to see the names."
+   }
+  },
+  {
+   "name": "identity_probation_refusal: jb / person / active / on / why 1",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "jb",
+    "kind": "person",
+    "state": "active",
+    "on": true,
+    "why": "x"
+   },
+   "expect": {
+    "words": "Only an agent can be put on probation. jb is listed here as: person."
+   }
+  },
+  {
+   "name": "identity_probation_refusal: claude-x / mind / active / on / why 1",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "claude-x",
+    "kind": "mind",
+    "state": "active",
+    "on": true,
+    "why": "x"
+   },
+   "expect": {
+    "words": "Only an agent can be put on probation. claude-x is listed here as: AI model."
+   }
+  },
+  {
+   "name": "identity_probation_refusal: weather / tool / active / lift / why None",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "weather",
+    "kind": "tool",
+    "state": "active",
+    "on": false,
+    "why": null
+   },
+   "expect": {
+    "words": "Only an agent can be put on probation. weather is listed here as: tool."
+   }
+  },
+  {
+   "name": "identity_probation_refusal: thing / widget / active / on / why 1",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "thing",
+    "kind": "widget",
+    "state": "active",
+    "on": true,
+    "why": "x"
+   },
+   "expect": {
+    "words": "Only an agent can be put on probation. thing is listed here as: widget."
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / active / on / why 29",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "active",
+    "on": true,
+    "why": "it kept writing the same note"
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / born / on / why 10",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "born",
+    "on": true,
+    "why": "  padded  "
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "identity_probation_refusal: grader / firmware / active / on / why 1",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "grader",
+    "kind": "firmware",
+    "state": "active",
+    "on": true,
+    "why": "x"
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / probation / on / why 1",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "probation",
+    "on": true,
+    "why": "x"
+   },
+   "expect": {
+    "words": "scout is already on probation."
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / rested / on / why 1",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "rested",
+    "on": true,
+    "why": "x"
+   },
+   "expect": {
+    "words": "scout is resting, so it is not working. Restore it first if you want it working on probation."
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / retired / on / why 1",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "retired",
+    "on": true,
+    "why": "x"
+   },
+   "expect": {
+    "words": "scout is retired and does not work here any more."
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / active / on / why None",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "active",
+    "on": true,
+    "why": null
+   },
+   "expect": {
+    "words": "Say why, so the reason is on record: put scout on probation because <your reason>"
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / active / on / why 3",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "active",
+    "on": true,
+    "why": "   "
+   },
+   "expect": {
+    "words": "Say why, so the reason is on record: put scout on probation because <your reason>"
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / active / on / why 300",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "active",
+    "on": true,
+    "why": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / active / on / why 301",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "active",
+    "on": true,
+    "why": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "expect": {
+    "words": "Keep the reason under 300 characters."
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / active / on / why 300",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "active",
+    "on": true,
+    "why": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / probation / lift / why None",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "probation",
+    "on": false,
+    "why": null
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / active / lift / why None",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "active",
+    "on": false,
+    "why": null
+   },
+   "expect": {
+    "words": "scout is not on probation."
+   }
+  },
+  {
+   "name": "identity_probation_refusal: scout / agent / rested / lift / why 1",
+   "kind": "identity_probation_refusal",
+   "input": {
+    "name": "scout",
+    "kind": "agent",
+    "state": "rested",
+    "on": false,
+    "why": "x"
+   },
+   "expect": {
+    "words": "scout is not on probation."
+   }
+  },
+  {
+   "name": "identity_probation_words: scout / True",
+   "kind": "identity_probation_words",
+   "input": {
+    "name": "scout",
+    "on": true
+   },
+   "expect": {
+    "words": "scout is on probation. It can still think and reply, but every tool it uses now waits for a yes from a person who may govern. Say \"lift scout's probation\" to end it."
+   }
+  },
+  {
+   "name": "identity_probation_words: scout / False",
+   "kind": "identity_probation_words",
+   "input": {
+    "name": "scout",
+    "on": false
+   },
+   "expect": {
+    "words": "scout's probation is lifted. It may use its tools again without asking."
+   }
+  },
+  {
+   "name": "identity_probation_words: bob / True",
+   "kind": "identity_probation_words",
+   "input": {
+    "name": "bob",
+    "on": true
+   },
+   "expect": {
+    "words": "bob is on probation. It can still think and reply, but every tool it uses now waits for a yes from a person who may govern. Say \"lift bob's probation\" to end it."
+   }
+  },
+  {
+   "name": "identity_probation_hold_words: scout / acquire",
+   "kind": "identity_probation_hold_words",
+   "input": {
+    "name": "scout",
+    "tool": "acquire"
+   },
+   "expect": {
+    "words": "scout is on probation, so its use of the acquire tool waits for a person who may govern. Yes lets this one use go ahead; no stops it."
+   }
+  },
+  {
+   "name": "identity_probation_hold_words: librarian / weather",
+   "kind": "identity_probation_hold_words",
+   "input": {
+    "name": "librarian",
+    "tool": "weather"
+   },
+   "expect": {
+    "words": "librarian is on probation, so its use of the weather tool waits for a person who may govern. Yes lets this one use go ahead; no stops it."
+   }
+  },
+  {
+   "name": "identity_probation_names: the words both kernels share",
+   "kind": "identity_probation_names",
+   "input": {},
+   "expect": {
+    "benchable": [
+     "agent",
+     "firmware"
+    ],
+    "why_max": 300,
+    "govern_only": "Only a person who may govern this world can put an agent on probation or lift it.",
+    "owner_only_decom": "Only the owner of this world can retire an agent for good. A person who may govern can rest it instead."
+   }
   }
  ]
 }
