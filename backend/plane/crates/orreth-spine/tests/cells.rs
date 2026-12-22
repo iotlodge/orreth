@@ -956,5 +956,13 @@ async fn two_cells_on_one_box_route_home_park_resume_and_fence() {
             .batch_execute(&format!("DROP ROLE {role}"))
             .await;
     }
-    println!("cells · dark: both cells stopped whole; the proof's grounds dropped");
+    // W187 (2026-12-22): the two cells' topics and queues leave the brokers with the proof (124 topics a run stayed behind)
+    for ns in [format!("a{tok}"), format!("b{tok}")] {
+        let _ = tokio::process::Command::new("uv")
+            .args(["run", "--quiet", "python", "-m", "orreth_spine.prune", &ns])
+            .current_dir(spine_dir())
+            .output()
+            .await;
+    }
+    println!("cells · dark: both cells stopped whole; the proof's grounds dropped; the brokers swept");
 }

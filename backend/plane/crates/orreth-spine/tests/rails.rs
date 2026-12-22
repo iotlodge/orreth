@@ -526,6 +526,7 @@ async fn the_heartbeat_rides_all_three_rails() {
         events_ms.as_secs_f64() * 1e3,
         rails::serve_queue(&ns, Some("echo"))
     );
+    sweep_brokers(&[ns.clone()], &[format!("orreth.test-{tok}.heartbeat.v1")]).await;
     drop_ground(&g, &tok).await;
 }
 
@@ -533,6 +534,23 @@ async fn the_heartbeat_rides_all_three_rails() {
 
 fn spine_dir() -> std::path::PathBuf {
     std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../spine")
+}
+
+/// W187 (2026-12-22): a proof's residue on the brokers leaves with it — the topics and the queues
+/// that wear its namespace (the Python reference's own pruner knows both), and any bare topic it made.
+/// A whole run used to leave 126 topics and 6 queues behind; 25,111 topics had piled up on the rig.
+async fn sweep_brokers(namespaces: &[String], bare_topics: &[String]) {
+    if !bare_topics.is_empty() {
+        let refs: Vec<&str> = bare_topics.iter().map(String::as_str).collect();
+        let _ = orreth_spine::events::delete_topics(&rails::kafka_bootstrap(), &refs).await;
+    }
+    for ns in namespaces {
+        let _ = tokio::process::Command::new("uv")
+            .args(["run", "--quiet", "python", "-m", "orreth_spine.prune", ns])
+            .current_dir(spine_dir())
+            .output()
+            .await;
+    }
 }
 
 /// Run the Python reference in the spine's own venv, on THIS test's benches.
@@ -1065,6 +1083,7 @@ async fn the_bench_sweep_dispatches_a_waiting_ask_again_once_then_rests_it() {
         "at rest, the sweep passes it by"
     );
     println!("rails · THE BENCH SWEEP: a 200 s orphan dispatched again once (the command back on echo's road, a journey line), rested with words after the second span (reply + journey on the rail), the young ask untouched");
+    sweep_brokers(&[format!("b{tok}")], &[]).await;
     drop_ground(&g, &tok).await;
 }
 
@@ -1218,6 +1237,7 @@ async fn poison_parks_visibly_and_the_dispatcher_holds_until_a_person_advances()
     stop.store(true, Ordering::Relaxed);
     let _ = tokio::time::timeout(Duration::from_secs(15), task).await;
     println!("rails · poison-parking: parked:{id} with 23 bytes of evidence and its fact, the good ask held behind it, advanced on a person's word, then dispatched");
+    sweep_brokers(&[format!("p{tok}")], &[]).await;
     drop_ground(&g, &tok).await;
 }
 
