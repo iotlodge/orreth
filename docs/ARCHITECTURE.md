@@ -2,7 +2,8 @@
 
 <!-- PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — THE REFRESH SEASON step 5, the repo's face (JB 2026-09-30: "an Architecture markdown that has nice professional graphs … light/dark") · 2026-09-30.
      The diagrams are hand-drawn SVG in docs/images, one light and one dark file each, chosen by the reader's own theme.
-     Amended: THE OPERATING STATE on the face (JB 2026-10-19): §1 the operating state and the loop that keeps it (a Mermaid drawing GitHub renders in the reader's theme), §10 THE STUDIO, the 0.2.1 counts · 2026-10-19 -->
+     Amended: THE OPERATING STATE on the face (JB 2026-10-19): §1 the operating state and the loop that keeps it (a Mermaid drawing GitHub renders in the reader's theme), §10 THE STUDIO, the 0.2.1 counts · 2026-10-19
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — a head start on 0.3.0 (JB 2026-12-22: "maybe even the ARCHITECTURE markdown as well … I love the graphs, especially the colored ones"): §11 the ontology of intention, with four coloured Mermaid drawings; the ANALYZER row, §4's passkey, §5's states, §7's two worlds on one ground, §8's counts, §9's Analyzer · 2026-12-22 -->
 
 **Orreth is a kernel for fleets of agents, built to keep their operating state continuously
 measured and continuously improving.** It holds the rigid control an operating system holds for
@@ -13,8 +14,9 @@ the unit of control. And the point of all that rigid control is a scorecard: fiv
 the top of the kernel, read live off what the agents do, obeyed at every act, and closed as a loop
 that improves the agents themselves.
 
-This page is the map of kernel **0.2.1** as it runs today: what exists, how it fits, and the laws
-each part is built to keep. It draws only machinery that runs; the standing register of what is
+This page is the map of kernel **0.2.1** as it runs today, and of what the third era, **0.3.0**,
+has added so far on the branch `rearch/foundation` (§11, and marked *0.3.0* wherever it touches an
+earlier section): what exists, how it fits, and the laws each part is built to keep. It draws only machinery that runs; the standing register of what is
 proven, partial or owed is [`design/the-honest-boundary.md`](design/the-honest-boundary.md), and a
 claim not on that page is a claim we do not make. The book at [docs.orreth.ai](https://docs.orreth.ai)
 teaches the same world for a reader who wants to run it; [demo.orreth.ai](https://demo.orreth.ai)
@@ -122,7 +124,7 @@ the agent's next life where the owner says. The next life's replies feed the sam
 ```mermaid
 flowchart TB
     subgraph AGENTS["what the agents do — in chat · on assigned work · on events"]
-        reply["a reply, signed"]
+        reply["a reply, recorded"]
         hop["a hop, timed"]
         thought["a thought, through the gateway"]
     end
@@ -211,11 +213,11 @@ carries them:
 | Organ | What it is | Its doors |
 |---|---|---|
 | **DESK** | Who is seated and who may come in — the seat a person takes with a code from their authenticator, and the join desk every body walks through. | `/seat` · `/enroll` · `/join` |
-| **GROUND** | The kernel's memory: one Postgres database, one schema with one writer ever, fifty-two tables at schema 12 — every ask, reply, fact, lease, watch, meter line, verdict, thumb and hop. | `/recall` · `/export` · `/fact/:id` · `/parked` |
+| **GROUND** | The kernel's memory: one Postgres database, one schema with one writer ever, fifty-two tables at schema 12 at 0.2.1, sixty-five at schema 22 on the 0.3.0 branch — every ask, reply, fact, lease, watch, meter line, verdict, thumb and hop. | `/recall` · `/export` · `/fact/:id` · `/parked` |
 | **GATEWAY** | The meter: LiteLLM, run and managed by the kernel. Every body has its own virtual key wearing its budget; every answer comes back with its cost. | `/minds` · `/minds/spend` |
 | **SHELF** | Every service the kernel governs — tools, MCP servers, stores, sources and minds — and every craft a body is made of — templates, prompts, skills, policies, graphs, bindings and golden sets, addressed by name and pin, never a self — on one lifecycle ladder: registered → versioned → healthy or unhealthy → retired. The wear table says which body wears which craft at which version; a draft lives under its author until the cut. A graph declaration may branch (a way out wears `when`: the hull's edge · the ask's words · the last reply; one default at most; forward only), and the body's hull picks the way out as the run goes. | `/services` · `/wear` · `/drafts` |
 | **MONITOR** | The operating state, live: the rails, the bodies, the asks, the watches, the health checks, the harness, and every lever. | `/monitor` · `/harness` · `/levers` · `/bodies` |
-| **ANALYZER** | Everything born in the chat, grouped by origin — intentions, the objectives under them, in flight and done — read from the ground. | `/analyzer` · `/intentions` · `/markers` |
+| **ANALYZER** | Everything born in the chat, grouped by origin — intentions, the objectives under them, in flight and done — read from the ground. On the 0.3.0 branch every list it shows is a lookup in the kernel's own lookup language, shown beside the list (§11). | `/analyzer` · `/intentions` · `/markers` · `/query` |
 
 **The five rails** are the kernel's embedded loops, each breathing on the ground and each a segment
 on the panel that lights when a fact passes:
@@ -328,6 +330,11 @@ The laws: **joining is a governed request**; **a keypair is a self** — the sam
 the same self, life after life, and a new DID per run is a defect; **scopes only narrow**;
 **refusal wears one face**, so a prober learns nothing from how it was refused.
 
+*0.3.0.* A person can add a **passkey** — a key their own phone or laptop keeps — and answer a
+hold with its signature. Taking a seat is still the six-digit code. Every yes, by passkey, code or
+click, is stored as an **approval** with its proof, and it never claims a stronger proof than it
+had (§11).
+
 ---
 
 ## 5 · Memory — four memories, one truth
@@ -347,6 +354,9 @@ compliance export.
 On 0.1.0 the Record, recall by key and by window, sessions with their digests, the profile and the
 export stand on both kernels. Understanding is lexical; the embedding lane, the purge and the
 long-objective resume are owed and say so on the register.
+
+*0.3.0.* Every objective and observation keeps **every state it has held**, with when and why,
+in a table that is never updated. "What was true then" is a read, not a reconstruction (§11).
 
 ---
 
@@ -393,6 +403,35 @@ home and is answered there. Under partition the ask parks in plain words and res
 peer returns; the stop rides the seam first. A re-homed universe advances its **epoch** and the
 old home refuses to serve. A second cell is one command: `scripts/dev.sh cell two`.
 
+*0.3.0 — two worlds on one ground.* Sealed cells have a database each. But two kernels can also
+be pointed at the same database, and until 2026-12-22 either one's publisher would carry off the
+other's facts: a reply was published to the wrong world's topics and the right world's Console
+never heard of it. Each row waiting to be published now says its world, and each publisher sends
+only its own. The suites run on a database of their own for the same reason.
+
+```mermaid
+flowchart LR
+    subgraph GROUND["one ground"]
+        outbox["the outbox<br/>each row says its world"]:::record
+    end
+    a["world A's publisher"]:::kernel
+    b["world B's publisher"]:::kernel
+    ta["world A's topics"]:::body
+    tb["world B's topics"]:::body
+    ga["world A's Console"]:::person
+    gb["world B's Console"]:::person
+    outbox -->|"A's rows only"| a --> ta --> ga
+    outbox -->|"B's rows only"| b --> tb --> gb
+    classDef person fill:#f5c563,stroke:#9a6a00,color:#1b1400
+    classDef kernel fill:#b9a5f5,stroke:#5b3fc4,color:#150b3a
+    classDef body fill:#7fd6e6,stroke:#0f7f95,color:#04262d
+    classDef record fill:#a8e0b0,stroke:#2f8a45,color:#06250e
+    classDef hold fill:#f3a09a,stroke:#b3261e,color:#3b0906
+```
+
+This is proven by both kernels' suites; two lit kernels on one ground have not been walked end to
+end.
+
 ---
 
 ## 8 · Two kernels, one law
@@ -400,12 +439,21 @@ old home refuses to serve. A second cell is one command: `scripts/dev.sh cell tw
 The Python **reference** (`spine/orreth_spine`, the Bridge on `:4601`) is the same kernel written
 first. It is not a fallback; it is the yardstick. Every law is pinned by a conformance fixture both
 kernels must pass unchanged (`spine/conformance/*.json`, thirty-two fixtures; the Python suite at
-1,419 green on the dark rig at 0.2.1, the Rust workspace and the conformance run green beside it), and the SDK (`agents/orreth-agent-sdk`, Apache-2.0) is held to the
+1,419 green on the dark rig at 0.2.1, the Rust workspace and the conformance run green beside it;
+forty-one fixtures, 2,503 Python proofs and 26 Rust groups green on the 0.3.0 branch, 2026-12-22), and the SDK (`agents/orreth-agent-sdk`, Apache-2.0) is held to the
 reference's bytes by a parity test. Canonical bytes are the contract: sorted keys, compact
 separators, ASCII — byte-identical across the SDK, the reference and the kernel. The crypto
 surface — the kernel's own seed and signature, the seat's mint and verification, the desk's proof,
-the envelope and the canonical bytes — and the wire schemas in `contracts/v0` change only on the
-owner's explicit word.
+the envelope and the canonical bytes, and since 0.3.0 the passkey — and the wire schemas in
+`contracts/v0` and `contracts/v1` change only on the owner's explicit word.
+
+The ground wears one number, its schema version. A kernel that finds the ground below its own
+number runs the changes; one that finds it level only checks. So a new column always comes with a
+raised number on both kernels and in the fixture. On 2026-12-22 one was added without it, an
+existing ground never got the column, and a newly lit kernel refused every write for two minutes;
+the crew, turned away at the door, was never started again. Both are cured: the number is raised,
+and a body whose knock the kernel's own door could not answer is now started again after a wait,
+never written off as refused. The second cure is proven on the body's side only.
 
 ---
 
@@ -416,7 +464,7 @@ room's mimic panel: **geometry is what is declared** (the organs, every socket, 
 is what is happening** (a segment lights when a fact passes, then fades), **colour is who did it**
 (amber a person, cyan a body, violet the kernel, red a watch or a hold). Three soft toggles —
 ARCHITECTURE, OPERATIONS, PERFORMANCE — layer the same drawing. The CREW and MONITOR pulls, the
-ANALYZER hatch and THE STUDIO (§10) are the same truth from the same doors, and every row is a
+ANALYZER hatch (on the 0.3.0 branch, drawn from the lookup language of §11) and THE STUDIO (§10) are the same truth from the same doors, and every row is a
 door. The MONITOR pull is the operating state live: the pulse (what the world spent today), the
 peers, the minds, the health checks, the rails, every body, the asks left waiting, the
 MEASUREMENTS card (§1) above the WATCHES card, the key-checks, and the harness; every lever a
@@ -483,11 +531,168 @@ hop a body walks is also a row the operating state reads.
 
 ---
 
+## 11 · The ontology of intention — one origin for everything (0.3.0, in the making)
+
+0.2.1 said in words that a person's intention is the origin of everything the kernel does. It did
+not hold it in the ground: a body could act with no person's yes behind its birth, work could be
+filed under no purpose, and nothing could walk from an act back to the person who wanted it. 0.3.0
+makes it a law the ground enforces (canon [`rearch/0012`](rearch/0012-the-ontology-of-intention.md)).
+**Phase A, the ground of origin, is built on both kernels.** Phases B to H are designed and not
+built; they are listed at the end of this section.
+
+In every drawing here, **amber is a person, green is a record on the ground, cyan is a body,
+violet is the kernel, red is a refusal or a hold** — the same colours THE PANEL uses.
+
+### The chain, from a yes to an act
+
+```mermaid
+flowchart TB
+    person["a person, seated"]:::person
+    approval["an APPROVAL<br/>a yes, stored with its proof:<br/>passkey · code · click"]:::record
+    identity["an IDENTITY<br/>a body · a tool · a mind · a person"]:::body
+    intention["an INTENTION<br/>a purpose — a chat is a weak one"]:::record
+    objective["an OBJECTIVE<br/>every ask"]:::record
+    observation["an OBSERVATION<br/>how we will know"]:::record
+    evidence["EVIDENCE<br/>what was shown, hashed, with a verdict"]:::record
+    act["an ACT<br/>a tool call · a thought · a lookup<br/>stamped with its origin"]:::body
+    states["every STATE it held<br/>when, and why"]:::kernel
+    stranger["a self with no yes behind it"]:::hold
+    law["THE ORIGIN LAW<br/>refused, and recorded"]:::hold
+    person -->|"says yes"| approval
+    approval -->|"is the birth of"| identity
+    approval -->|"is the origin of"| intention
+    intention --> objective
+    objective --> observation
+    observation --> evidence
+    identity -->|"does"| act
+    act -->|"serves"| objective
+    objective -.-> states
+    observation -.-> states
+    stranger -->|"tries to act"| law
+    classDef person fill:#f5c563,stroke:#9a6a00,color:#1b1400
+    classDef kernel fill:#b9a5f5,stroke:#5b3fc4,color:#150b3a
+    classDef body fill:#7fd6e6,stroke:#0f7f95,color:#04262d
+    classDef record fill:#a8e0b0,stroke:#2f8a45,color:#06250e
+    classDef hold fill:#f3a09a,stroke:#b3261e,color:#3b0906
+```
+
+| The thing | What it is | Where it lives |
+|---|---|---|
+| **Approval** | A person's yes, stored with its proof (a passkey's signature, a six-digit code, or a click), the hash of exactly what was approved, and the level it was given at. Any cell can check a passkey's yes again. | `spine_approvals` |
+| **Identity** | One row per self — a body, a tool, a mind, a person — with its birth, the approval behind it and its state. | `spine_identities` |
+| **Intention** | A purpose. Declaring one is the yes. A chat is a weak intention of its own; a body's standing duty is one, approved with the body. | `spine_intentions` |
+| **Objective** | Every ask, with a state. No objective is filed under nothing. | `spine_objectives` |
+| **Observation** | How we will know the objective was met. The kernel writes one plain observation for each; richer ones come with phase B. | `spine_observations` |
+| **Evidence** | What was shown for an observation: a hash and a verdict, never a second copy of the words. | `spine_evidence` |
+| **Act** | A tool call, a thought, a graph step. Each is stamped with the work it served, that work's root, and the approval the work stands on. | `spine_tool_calls` · `spine_meter` · `spine_hops` |
+| **State** | Every state an objective or observation has held, with when and why. Never updated. | `spine_states` |
+| **Link** | A person's statement that two things belong together (`reuses`, `derived-from`), stored with their yes. | `spine_associations` |
+
+### The origin law
+
+```mermaid
+flowchart TB
+    act["a body is about to act<br/>a tool call · a thought · a ping of a mind"]:::body
+    check{"is there an approved birth<br/>behind the body, AND behind<br/>the tool or mind it uses?"}:::kernel
+    runs["the act runs<br/>and is stamped with its origin"]:::record
+    refused["REFUSED before anything runs<br/>no tool, no model, no meter line"]:::hold
+    row["one row: who · what · why · the setting"]:::record
+    watch["on WATCH: nothing is refused,<br/>the row is written all the same,<br/>and the Console says so loudly"]:::person
+    act --> check
+    check -->|"yes"| runs
+    check -->|"no"| refused --> row
+    check -.->|"no, and the setting is watch"| watch --> row
+    classDef person fill:#f5c563,stroke:#9a6a00,color:#1b1400
+    classDef kernel fill:#b9a5f5,stroke:#5b3fc4,color:#150b3a
+    classDef body fill:#7fd6e6,stroke:#0f7f95,color:#04262d
+    classDef record fill:#a8e0b0,stroke:#2f8a45,color:#06250e
+    classDef hold fill:#f3a09a,stroke:#b3261e,color:#3b0906
+```
+
+The check stands at the three places every act enters: the tool door, a thought on any gateway
+lane, and the kernel's own ping of a mind. A refusal says one sentence whatever the reason
+(refusal wears one face). On a new world **nothing acts before the owner's first yes**: what the
+kernel ships with — its agents, tools, minds, policies and standing duties — is shown as one list,
+and the owner approves that exact list by its hash. After a new build, items already approved keep
+working and only the changed ones wait. The setting is one word, `SPINE_ORIGIN_LAW`: it enforces
+unless it is exactly `watch`.
+
+### The lookup language
+
+Because every link is stored, the record can be walked. The kernel has a small read-only language
+for it, `orreth.query/1`, with no model in it:
+
+```
+from <a thing | a kind of thing where …>  [walk <up | down | a kind>]
+     [where <field> = <value> and …]  [since | until | at <time>]
+     [show <fields>]  [limit <n>]  [newest]
+
+from <one intention | objective | observation>  correlate <content | within <span>>
+```
+
+```mermaid
+flowchart LR
+    who["a person in the chat<br/>or an agent's lookup tool"]:::person
+    ask["one lookup, in words<br/>from … walk … where … at …"]:::record
+    plan["the PLAN<br/>parsed, hashed — no model runs"]:::kernel
+    sql["one read, cut to this world<br/>500 rows at most"]:::kernel
+    rows["the rows<br/>and a hash of them"]:::record
+    kept["an agent's lookup is KEPT<br/>who · why · plan · hashes<br/>never the rows"]:::body
+    analyzer["THE ANALYZER<br/>every list is a lookup you can read"]:::person
+    bad["a badly written lookup<br/>told why in plain words, nothing runs"]:::hold
+    who --> ask --> plan --> sql --> rows
+    ask -.-> bad
+    rows --> analyzer
+    rows --> kept
+    classDef person fill:#f5c563,stroke:#9a6a00,color:#1b1400
+    classDef kernel fill:#b9a5f5,stroke:#5b3fc4,color:#150b3a
+    classDef body fill:#7fd6e6,stroke:#0f7f95,color:#04262d
+    classDef record fill:#a8e0b0,stroke:#2f8a45,color:#06250e
+    classDef hold fill:#f3a09a,stroke:#b3261e,color:#3b0906
+```
+
+- **A walk** reads stored links: `from obj_… walk up` goes from an ask to its intention and the
+  approval above it; `from did:… walk acts where tool = lookup` lists what a body did.
+- **`at <time>`** answers what was true then, from the kept states.
+- **A correlation** is a claim, not a fact: two named methods (the same content; made within a
+  span of time) propose candidates with a score and write nothing. Only a person can keep one, as
+  a link; the kernel checks the method for that pair itself before storing it.
+- **A person's lookup is not stored** — it can be asked again. **An agent's is kept**: who asked,
+  for which work, the plan, a hash of the plan and of the result, and never the rows. The agent's
+  mind is shown the rows marked as data, not instructions.
+- **The Analyzer** in the Console draws purposes, chats, the newest asks, and what was checked,
+  shown and done under each — every list from one lookup, printed beside it, that a person can run
+  again in the chat with "look up:".
+- **Many readers, one settle.** Before a lookup reads, the kernel brings the records up to date
+  (about 12 ms, the same whatever the world's size). Readers that arrive together share one such
+  pass instead of each running their own.
+
+### What phase A has not done, and what comes after
+
+Built and proven by both kernels' suites, but **not yet walked by the owner** beyond the first
+approvals: the refusal, the stamp, the records, the states, the lookup language, the kept lookup,
+the correlation and the Analyzer on it. Not built: probation and escalation levels 4 and 5 (A5);
+an agent that answers plain-words questions with the lookup tool; the lookup `across cells`.
+
+| Phase | What it is | State |
+|---|---|---|
+| **A — the ground of origin** | approvals · identities · the origin law · objectives, observations, evidence · the lookup language and the Analyzer | built, except A5 |
+| **B — firmware on duty** | a graph runner in Rust · structured policies · skills that bring tools · the architect, intent-ops, knowledge and debater bodies · pause and quiesce | designed |
+| **C — the decision rail** | question sets, thresholds, standings | designed |
+| **D — knowledge** | a byte store, upload, meaning, cited answers | designed |
+| **E — scale** | partitions by root, budgets, admission — thousands of intentions at once | designed |
+| **F — the experience** | typed results in windows, stored notices, the inbox, a yes from the phone | designed |
+| **G — evolution** | a closed piece of work scored, reused, minted | designed |
+| **H — the ontology over the seam** | identities, approvals and lookups known across cells | designed |
+
+---
+
 ## Where to read next
 
 - [`design/the-honest-boundary.md`](design/the-honest-boundary.md) — the standing register: proven, partial, parked, with the evidence named.
 - [`rearch/0005-v1-scope-and-build-plan.md`](rearch/0005-v1-scope-and-build-plan.md) — the build plan and the walks that proved each row.
 - [`rearch/0010-the-workshop.md`](rearch/0010-the-workshop.md) · [`rearch/0011-the-studio.md`](rearch/0011-the-studio.md) — the Engineered Agents phase: the operating state's canon (0010 §7) and the Studio's.
-- [`rearch/0001`–`0011`](rearch/) — the canon of this world: the experience charter, transport, memory, agent, markers, intent, the port, the old world carried, the Workshop, the Studio.
+- [`rearch/0012-the-ontology-of-intention.md`](rearch/0012-the-ontology-of-intention.md) — 0.3.0: the design, the owner's locks, and what each spoonful built.
+- [`rearch/0001`–`0012`](rearch/) — the canon of this world: the experience charter, transport, memory, agent, markers, intent, the port, the old world carried, the Workshop, the Studio, the Ontology of Intention.
 - [`design/0000`–`0017`](design/) — the constitution the covenant enforces; [`.claude/skills/orreth-covenant`](../.claude/skills/orreth-covenant/SKILL.md) — the hard rules every model coding here holds to.
 - [docs.orreth.ai](https://docs.orreth.ai) — the book: run it, watch it, build a body of your own.
