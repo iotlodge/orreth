@@ -943,6 +943,186 @@
    "expect": {
     "place": null
    }
+  },
+  {
+   "name": "profile_words: 'remember that I now live in Bailey Colorado and NOT Payson AZ' (W181)",
+   "kind": "profile_words",
+   "input": {
+    "text": "remember that I now live in Bailey Colorado and NOT Payson AZ"
+   },
+   "expect": {
+    "act": "tell",
+    "field": "place",
+    "value": "Bailey Colorado"
+   }
+  },
+  {
+   "name": "profile_words: 'I now live in Bailey, Colorado' (W181)",
+   "kind": "profile_words",
+   "input": {
+    "text": "I now live in Bailey, Colorado"
+   },
+   "expect": {
+    "act": "tell",
+    "field": "place",
+    "value": "Bailey, Colorado"
+   }
+  },
+  {
+   "name": "profile_words: 'I moved to Bailey, Colorado' (W181)",
+   "kind": "profile_words",
+   "input": {
+    "text": "I moved to Bailey, Colorado"
+   },
+   "expect": {
+    "act": "tell",
+    "field": "place",
+    "value": "Bailey, Colorado"
+   }
+  },
+  {
+   "name": "profile_words: \"I've just moved to Bailey Colorado.\" (W181)",
+   "kind": "profile_words",
+   "input": {
+    "text": "I've just moved to Bailey Colorado."
+   },
+   "expect": {
+    "act": "tell",
+    "field": "place",
+    "value": "Bailey Colorado"
+   }
+  },
+  {
+   "name": "profile_words: 'I have moved to Bailey Colorado' (W181)",
+   "kind": "profile_words",
+   "input": {
+    "text": "I have moved to Bailey Colorado"
+   },
+   "expect": {
+    "act": "tell",
+    "field": "place",
+    "value": "Bailey Colorado"
+   }
+  },
+  {
+   "name": "profile_words: 'please remember I live in Bailey Colorado now' (W181)",
+   "kind": "profile_words",
+   "input": {
+    "text": "please remember I live in Bailey Colorado now"
+   },
+   "expect": {
+    "act": "tell",
+    "field": "place",
+    "value": "Bailey Colorado"
+   }
+  },
+  {
+   "name": "profile_words: 'I live in Bailey, not Payson' (W181)",
+   "kind": "profile_words",
+   "input": {
+    "text": "I live in Bailey, not Payson"
+   },
+   "expect": {
+    "act": "tell",
+    "field": "place",
+    "value": "Bailey"
+   }
+  },
+  {
+   "name": "profile_words: 'Remember that my home is now Bailey, Colorado, no longer Payson' (W181)",
+   "kind": "profile_words",
+   "input": {
+    "text": "Remember that my home is now Bailey, Colorado, no longer Payson"
+   },
+   "expect": {
+    "act": "tell",
+    "field": "place",
+    "value": "Bailey, Colorado"
+   }
+  },
+  {
+   "name": "profile_words: 'I live in Nottingham' (W181)",
+   "kind": "profile_words",
+   "input": {
+    "text": "I live in Nottingham"
+   },
+   "expect": {
+    "act": "tell",
+    "field": "place",
+    "value": "Nottingham"
+   }
+  },
+  {
+   "name": "profile_words: 'I no longer live in Payson' (W181)",
+   "kind": "profile_words",
+   "input": {
+    "text": "I no longer live in Payson"
+   },
+   "expect": {
+    "act": null,
+    "field": null,
+    "value": null
+   }
+  },
+  {
+   "name": "profile_words: 'remember that I am allergic to peanuts' (W181)",
+   "kind": "profile_words",
+   "input": {
+    "text": "remember that I am allergic to peanuts"
+   },
+   "expect": {
+    "act": null,
+    "field": null,
+    "value": null
+   }
+  },
+  {
+   "name": "profile_words: 'remember to water the plants' (W181)",
+   "kind": "profile_words",
+   "input": {
+    "text": "remember to water the plants"
+   },
+   "expect": {
+    "act": null,
+    "field": null,
+    "value": null
+   }
+  },
+  {
+   "name": "profile_seat: nothing told (W181)",
+   "kind": "profile_seat",
+   "input": {
+    "person": "did:orreth:person:jb",
+    "words": "nothing yet \u2014 you have told this ground nothing about yourself",
+    "rode": false
+   },
+   "expect": {
+    "words": "THE HUMAN you serve is jb. They have told this ground nothing about themselves yet \u2014 if their place, clock or name matters to the ask, say so plainly and invite them to say \"I live in \u2026\", \"my name is \u2026\" or \"remember about me: \u2026\". You cannot change their profile; only they can, in their own words. If they tell you something about themselves (where they live, their name, their clock), you may keep it as a note, but then say plainly that it is only a note, that their profile has not changed, and give them the words that change it: \"I live in \u2026\", \"my name is \u2026\", \"my time zone is \u2026\" or \"remember about me: \u2026\"."
+   }
+  },
+  {
+   "name": "profile_seat: told (W181)",
+   "kind": "profile_seat",
+   "input": {
+    "person": "did:orreth:person:jb",
+    "words": "you told me: you live in Bailey, Colorado",
+    "rode": false
+   },
+   "expect": {
+    "words": "THE HUMAN you serve is jb \u2014 their own profile, in their own provenance: you told me: you live in Bailey, Colorado. Sovereign: honor it, never recite it unasked; when the ask turns on their place or clock, use these. You cannot change their profile; only they can, in their own words. If they tell you something about themselves (where they live, their name, their clock), you may keep it as a note, but then say plainly that it is only a note, that their profile has not changed, and give them the words that change it: \"I live in \u2026\", \"my name is \u2026\", \"my time zone is \u2026\" or \"remember about me: \u2026\"."
+   }
+  },
+  {
+   "name": "profile_seat: rode over the seam (W181)",
+   "kind": "profile_seat",
+   "input": {
+    "person": "visitor",
+    "words": "you told me: your name is V",
+    "rode": true
+   },
+   "expect": {
+    "words": "THE HUMAN you serve is visitor \u2014 their own profile, in their own provenance (it rode here with the ask, from their home cell): you told me: your name is V. Sovereign: honor it, never recite it unasked; when the ask turns on their place or clock, use these. You cannot change their profile; only they can, in their own words. If they tell you something about themselves (where they live, their name, their clock), you may keep it as a note, but then say plainly that it is only a note, that their profile has not changed, and give them the words that change it: \"I live in \u2026\", \"my name is \u2026\", \"my time zone is \u2026\" or \"remember about me: \u2026\"."
+   }
   }
  ]
 }

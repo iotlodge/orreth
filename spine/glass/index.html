@@ -1,5 +1,6 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
      Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #20 cures: W78 the kernel's own hop drawn from its reply · W79 the BODIES card reads the kernel's process state (life · PARKED words) · W81 the Analyzer row's words no longer squeezed by its meta · the row's "last red" chip · 2026-09-28
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W181 (the profile hears a move said plainly) · A4e THE ANALYZER ON THE LOOKUP DOOR (the band reads the kept records through POST /query) · 2026-12-22
      Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (W85 · W86 · W87): BODIES one row per name with the earlier selves counted · WATCHES with the author and "rest it" · ASKS lists the asks left waiting, each with "stop it" · PEERS with "forget it" · 2026-09-29
      Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (JB: "clean up the monitor pull … a bit chaotic"): the Monitoring pull wider, ONE anatomy for every card — a title with its summary on the right, aligned rows (label · a dim sub-line · a status pill · a lever column), tabular numbers, short clocks, the pulse as a stat strip · 2026-09-29
      Amended: Claude Fable 5.1 (claude-fable-5-1) — THE TOUR (JB's ask, 2026-09-29 night: "a really nice soft line guide for the Panel itself … non-engineer terms … do it yourself, work with firmware/residents assisted, or simply ask it to take the lead … we want them to want to explore"): a soft line drawn around one region of the LIVE panel at a time with a plain-words card beside it, a "try it" that puts words in the chat and never sends them, ← → and Esc; opened from TOUR on the sill or by saying "tour" · 2026-09-29
@@ -234,6 +235,9 @@
   .brow .stop{color:var(--dim);font-size:10.5px;cursor:pointer;flex:none;
     border:1px dashed var(--seam);border-radius:5px;padding:1px 7px}
   .brow .stop:hover{color:var(--amber);border-color:var(--amber-dim)}
+  .an-foot .stop{color:var(--dim);font-size:10.5px;cursor:pointer;border:1px dashed var(--seam);border-radius:5px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+  .an-foot .stop:hover{color:var(--amber);border-color:var(--amber-dim)}
+  .an-foot code{color:var(--ink)}
   .twig{padding:4px 8px 4px 26px;font-size:12px;border-bottom:1px solid var(--seam-soft);
     display:flex;gap:10px;align-items:baseline;cursor:pointer}
   .twig .k{color:var(--amber);letter-spacing:.15em;font-size:10.5px;flex:none;width:92px}
@@ -796,11 +800,11 @@
     <a class="tog" href="https://github.com/iotlodge/orreth" target="_blank" rel="noopener" title="THE SOURCE — the kernel is public: read it, run it, star it on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>STAR IT</a>
     <span id="specband" title="this page is a photograph: every number, every body, every fact was read from a kernel that really ran, at the moment named here — the feed replays its captured minutes on a loop; you may look at everything and move nothing">…</span>
     <button class="tog wall-only" onclick="toggleChat()" title="the chat — every reply arrives whole">CHAT ▾</button>
-    <button class="tog wall-only" onclick="toggleBand()" title="the Analyzer — everything born in the chat, by origin">ANALYZER ▴</button>
+    <button class="tog wall-only" onclick="toggleBand()" title="the Analyzer — what this world is for, what was asked, and what was done for it">ANALYZER ▴</button>
     <button class="tog wall-only" onclick="toggleWorkshop()" title="the Studio — where a craft is authored">WORKSHOP ▸</button>
   </div>
   <div class="strip"></div>
-  <div id="floor" onclick="toggleBand()" title="the Analyzer — everything born in the chat, by origin">A N A L Y Z E R ▴</div>
+  <div id="floor" onclick="toggleBand()" title="the Analyzer — what this world is for, what was asked, and what was done for it">A N A L Y Z E R ▴</div>
 </div>
 
 <div id="crew-tab" onclick="toggleCrew()" title="the crew — every body in this world, both sides">C R E W</div>
@@ -858,7 +862,7 @@
 </div>
 
 <div id="band">
-  <header onclick="toggleBand(false)" style="cursor:pointer" title="close the Analyzer">ANALYZER · everything born in the chat, by origin — intentions · objectives · in flight and done · every row a door · ▾ close</header>
+  <header onclick="toggleBand(false)" style="cursor:pointer" title="close the Analyzer">ANALYZER · what this world is for, what was asked, and what was checked, shown and done for it — read from the record, by lookups you can run again · every row a door · ▾ close</header>
   <div id="band-rows"></div>
 </div>
 
@@ -1185,7 +1189,7 @@ const TOUR = [
    words: ["The operating state, live: the pulse (what the world spent today), the peers, the language models, the health checks, the rails, every body, the asks left waiting, the watches, and the harness. Every lever a person can pull is on it — rest a watch, stop an ask, let a peer go — and each is recorded, never deleted."],
    try: "open the monitor"},
   {at: "#floor", title: "The ANALYZER hatch",
-   words: ["Lift the floor and you see everything born in the chat by its origin: your intentions, the objectives under them, what is in flight and what is done. It is the kernel's own account of what it is doing for you."]},
+   words: ["Lift the floor and you see what this world is kept for, what was asked under each purpose, and what was checked, shown and done for it. It is read straight from the kernel's record. Each list names the lookup that made it, so you can run the same lookup yourself in the chat. Nothing here uses a model, and nothing here changes anything."]},
   {at: "#space", title: "Three ways to work",
    words: ["Do it yourself: you build or bring your own agent and seat it here under the same laws. Work with the crew: you and the residents and firmware craft the words, the skills and the plan together — MITL at your elbow. Or ask the kernel to take the lead: say what you want kept true, and the rails bring in the planner, the critic and the crew to observe, plan, act and report.",
            "In every one of the three, a consequential act holds until a person says yes. The dial is how much of the engineering you do — never whether a person is in the loop."],
@@ -1331,36 +1335,237 @@ let LAST_ORIGIN = null;           // the origin last opened here: "follow up on 
 let BAND_OPEN = null;             // the row open in the Analyzer: it survives a repaint (walk #6)
 let BAND_OBS_OPEN = false;        // W6: the observations fold, remembered across repaints
 const counts = o => Object.entries(o.counts || {}).map(([k, n]) => `${n} ${k}${n > 1 ? "s" : ""}`).join(" · ");
-async function loadBand(){                     // P25: origins, from the ground — no body asked
-  const r = await fetch("/analyzer").then(x=>x.json()).catch(()=>null);
-  if (!r) return;
+/* ---- 0.3.0 A4e THE ANALYZER ON THE LOOKUP DOOR (canon 0012 §7 · §17; JB's lock 2026-12-22: "the view first").
+   The band reads the kept records through POST /query: what this world is for, what was asked under each purpose,
+   what was checked, what was shown and what was done. Every list names the lookup that made it, so anything on
+   screen can be run again in the chat. No model runs and nothing is changed. The stop levers, the waiting words and
+   the kernel's own notes (thoughts, alarms, marks) still come from /intentions and /analyzer. ---- */
+const AN_SECTIONS = [
+  {key: "purposes", title: "PURPOSES · what this world is kept for — the kernel's and yours",
+   q: "from intentions where type != chat and type != direct and type != before newest limit 100",
+   none: "none yet — say “keep this world resilient: when a watch goes red, get it green”"},
+  {key: "asked", title: "NEWEST ASKS · the last twenty things asked here, whatever they were asked for",
+   q: "from objectives newest limit 20", none: "nothing has been asked here yet"},
+  {key: "chats", title: "CHATS · each chat is a purpose of its own, and what you ask in it is filed under it",
+   q: "from intentions where type = chat newest limit 30", none: ""},
+  {key: "other", title: "OTHER WORK · asked outside a chat, and work from before purposes were kept",
+   q: "from intentions where type != chat and type != human and type != kernel and type != role newest limit 30", none: ""},
+];
+const AN_STATE = {running: "being worked on", planned: "waiting", met: "done", fulfilled: "done", failed: "did not succeed",
+                  stopped: "stopped", active: "standing", ok: "worked", shows: "it backs the check"};
+const AN_KIND = {objective: "ASKED", observation: "CHECKED", evidence: "SHOWN", act: "DONE"};
+const AN_YES = {L1: "a plain yes", L2: "a confirmed yes"};
+async function anLookup(q){                    // one lookup through the door: its rows, whether there were more, or why not
+  const res = await fetch("/query", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({query: q})}).catch(()=>null);
+  const r = res ? await res.json().catch(()=>null) : null;
+  if (!res || !r) return {rows: [], dark: true};
+  if (!res.ok) return {rows: [], error: r.error || "that lookup was refused"};
+  return {rows: r.rows || [], more: !!r.more};
+}
+function anWhen(at){                           // today's moments by the clock, older ones with their day
+  if (!at) return "";
+  const d = new Date(at);
+  return (d.toDateString() === new Date().toDateString() ? "" : String(at).slice(0, 10) + " ") + hhmm(at);
+}
+function anWho(d){ return !d ? "" : d === PERSON ? "you" : whoIs(d); }
+function anCut(s, n){ s = String(s || "").replace(/\s+/g, " "); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; }
+function anFoot(q, id, kind){                  // the lookup behind a list, and the other lookups worth a click
+  const more = kind === "objective"
+    ? [["what led to this", `from ${id} walk up`], ["the states it has held", `from ${id} walk states`], ["what else may belong with it", `from ${id} correlate content`]]
+    : kind === "intention" ? [["what else may belong with it", `from ${id} correlate content`]] : [];
+  return `<div class="meta an-foot" style="padding:6px 26px 2px">the lookup behind this list: <code>${esc(q)}</code> ` +
+    [["run it in the chat", q]].concat(more).map(([label, x]) => `<span class="stop" data-q="${esc(x)}" title="look up: ${esc(x)} — it only reads, and no model is used">${esc(label)}</span>`).join(" ") + `</div>`;
+}
+function anWire(d){                            // the doors inside an open row: lookups into the chat, folds, the kernel's notes
+  d.querySelectorAll("[data-q]").forEach(b => b.onclick = e => { e.stopPropagation(); toggleChat(true); lookupWords("look up: " + b.dataset.q); });
+  d.querySelectorAll("[data-fold]").forEach(f => { if (f.dataset.notes !== undefined) return; f.onclick = e => {
+    e.stopPropagation(); const box = f.nextElementSibling; box.hidden = !box.hidden;
+    f.textContent = (box.hidden ? "▸ " : "▾ ") + f.dataset.fold; }; });
+  d.querySelectorAll("[data-ask]").forEach(tw => { if (tw.dataset.ask) tw.onclick = async e => {
+    e.stopPropagation();
+    const v = await fetch("/ask/" + tw.dataset.ask).then(x=>x.json()).catch(()=>null);
+    if (!v) return; toggleChat(true);
+    el("msg mine", `<em>from the Analyzer → ${esc(v.target || "any")}</em><div class="meta">${esc(v.text)}</div>`);
+    const m2 = el("msg theirs", `<div class="who">${esc(NAMES[v.served_by] || v.target || "orreth")}</div>` +   // the reply, WHOLE
+       (v.reply ? cite(plain(v.reply)) : `<i>${esc(v.status)} — still on its way</i>`));
+    if (v.reply) m2.prepend(copyBtn(() => stripMarks(v.reply))); }; });   // W10
+  d.querySelectorAll("[data-obj]").forEach(tw => tw.onclick = async e => {    // something asked under a purpose: its record opens under it
+    e.stopPropagation();
+    if (tw._open){ tw._open.remove(); tw._open = null; if (BAND_OPEN) BAND_OPEN.obj = null; return; }
+    if (BAND_OPEN) BAND_OPEN.obj = tw.dataset.obj;                 // the ask open under a purpose is reopened after a repaint
+    const o = {id: tw.dataset.obj, ref: tw.dataset.ref, words: tw.dataset.words};
+    const box = document.createElement("div"); box.style.paddingLeft = "14px"; box.innerHTML = await anAskedHtml(o);
+    anWire(box); tw.after(box); tw._open = box; });
+  d.querySelectorAll("[data-notes]").forEach(f => f.onclick = async e => {    // the kernel's own notes under a purpose, read when asked for
+    e.stopPropagation(); const box = f.nextElementSibling;
+    if (!box.dataset.read){
+      const t = await fetch("/analyzer?origin=" + encodeURIComponent(f.dataset.notes)).then(x=>x.json()).catch(()=>null);
+      const twigs = t ? t.tree.filter(m => m.id !== f.dataset.notes) : [];
+      box.innerHTML = !t ? `<div class="meta" style="padding:4px 26px">the notes did not load — try again</div>`
+        : twigs.length ? foldTree(t.tree, f.dataset.notes) : `<div class="meta" style="padding:4px 26px">no notes under it yet</div>`;
+      if (t) box.dataset.read = "1";
+      anWire(box);
+    }
+    box.hidden = !box.hidden; f.textContent = (box.hidden ? "▸ " : "▾ ") + f.dataset.fold; });
+}
+async function anAskedHtml(o){                 // one thing asked: what was checked, shown and done for it, as a tree
+  const q = `from ${o.id} walk down limit 200`;
+  const f = await anLookup(q);
+  if (f.dark || f.error) return `<div class="meta" style="padding:4px 26px">${esc(f.error || "the lookup did not answer — try again")}</div>`;
+  const kids = {};
+  for (const m of f.rows) if (m.id !== o.id) (kids[m.under] = kids[m.under] || []).push(m);
+  const twig = (m, depth) => {
+    const words = m.kind === "evidence" ? "a result was recorded" : anCut(m.words, 160);
+    const state = AN_STATE[m.state] || m.state || "";
+    const ask = m.kind === "objective" && String(m.ref || "").startsWith("ask_") ? m.ref : "";
+    return `<div class="twig" data-ask="${esc(ask)}" title="${esc(m.id)}${m.kind === "evidence" ? " · " + esc(m.words || "") : ""}" style="padding-left:${14 + depth * 14}px${ask ? "" : ";cursor:default"}">` +
+      `<span class="k">${AN_KIND[m.kind] || esc(m.kind)}</span><span class="w">${esc(words)}</span>` +
+      `<span class="meta">${[esc(state), m.by ? esc(anWho(m.by)) : "", anWhen(m.at)].filter(Boolean).join(" · ")}</span></div>`;
+  };
+  const render = (id, depth) => {
+    const list = kids[id] || [], acts = list.filter(m => m.kind === "act"), rest = list.filter(m => m.kind !== "act");
+    let html = rest.map(m => twig(m, depth) + render(m.id, depth + 1)).join("");
+    if (acts.length > 4){                                        // a long run of steps folds, never lost
+      const bad = acts.filter(m => m.state === "failed").length;
+      const label = `${acts.length} things were done for it${bad ? ` · ${bad} did not work` : ""} · click to open`;
+      html += `<div class="folded" data-fold="${esc(label)}" style="padding-left:${26 + depth * 14}px">▸ ${esc(label)}</div><div hidden>${acts.map(m => twig(m, depth)).join("")}</div>`;
+    } else html += acts.map(m => twig(m, depth)).join("");
+    return html;
+  };
+  const tree = render(o.id, 0);
+  const answer = String(o.ref || "").startsWith("ask_")
+    ? `<div class="twig" data-ask="${esc(o.ref)}" style="padding-left:14px"><span class="k">ANSWER</span><span class="w">read the whole answer in the chat</span><span class="meta">click</span></div>` : "";
+  return (tree || `<div class="meta" style="padding:4px 26px">nothing is recorded under it yet</div>`) + answer +
+    (f.more ? `<div class="meta" style="padding:4px 26px">There is more than fits here. Run the lookup in the chat and narrow it.</div>` : "") + anFoot(q, o.id, "objective");
+}
+let BAND_BUSY = false, BAND_AGAIN = false, BAND_SIG = null;
+async function loadBand(){                     // one read at a time: a call made while one is being read runs once, after it
+  if (BAND_BUSY){ BAND_AGAIN = true; return; }
+  BAND_BUSY = true;
+  try { await readBand(); }
+  finally { BAND_BUSY = false; if (BAND_AGAIN){ BAND_AGAIN = false; loadBand(); } }
+}
+async function readBand(){
+  const [found, r, ints] = await Promise.all([
+    Promise.all(AN_SECTIONS.map(s => anLookup(s.q))),
+    fetch("/analyzer").then(x=>x.json()).catch(()=>null),
+    PANEL.INTS && PANEL.INTS.length ? {intentions: PANEL.INTS} : fetch("/intentions").then(x=>x.json()).catch(()=>null)]);   // the panel keeps these fresh
   const box = document.getElementById("band-rows"); const keep = box.scrollTop;
+  const sig = JSON.stringify([found, r && r.origins, ints && ints.intentions, BAND_OPEN && !bandOpenRow ? BAND_OPEN : 0]);
+  if (sig === BAND_SIG && box.childElementCount) return;          // nothing moved: what the person has open stays as it is
+  BAND_SIG = sig;
   box.innerHTML = ""; bandOpenRow = null;
-  const ints = r.origins.filter(o => o.kind === "intention"), objs = r.origins.filter(o => o.kind === "objective");
-  const obs = r.origins.filter(o => o.kind !== "intention" && o.kind !== "objective");   // W6: never an objective
+  const origins = (r && r.origins) || [];
+  const byRoot = {}, byRef = {}, extra = {};
+  for (const o of origins){ byRoot[o.root] = o; byRef[o.ref] = o; }
+  for (const i of (ints && ints.intentions) || []) extra[i.intention_id] = i;
   const head = (t, cls) => { const d = document.createElement("h5"); d.className = "origin-h" + (cls ? " " + cls : ""); d.textContent = t; box.appendChild(d); return d; };
-  head("INTENTIONS · standing purposes — the kernel's and yours");
-  if (!ints.length) box.insertAdjacentHTML("beforeend",
-    `<div class="meta" style="padding:4px 8px">none yet — say “keep this world resilient: when a watch goes red, get it green”</div>`);
-  for (const o of ints) box.appendChild(originRow(o));
-  head("OBJECTIVES · what was asked to be done — in flight and done");
-  if (!objs.length) box.insertAdjacentHTML("beforeend", `<div class="meta" style="padding:4px 8px">nothing asked yet</div>`);
-  for (const o of objs) box.appendChild(originRow(o));
-  if (obs.length){                                  // observations · actions · loose thoughts: folded, never lost
-    const h = head(`OBSERVATIONS · ${obs.length} recorded — actions, observations and loose thoughts · ▸ click to open`);
+  if (found.every(f => f.dark))
+    box.insertAdjacentHTML("beforeend", `<div class="meta" style="padding:6px 8px">The record could not be read just now, so purposes and asks are not shown. Close and open the Analyzer to try again.</div>`);
+  AN_SECTIONS.forEach((s, n) => {
+    const f = found[n];
+    if (f.dark || (!f.rows.length && !f.error && !s.none)) return;
+    head(s.title);
+    if (f.error){ box.insertAdjacentHTML("beforeend", `<div class="meta" style="padding:4px 8px">${esc(f.error)}</div>`); return; }
+    if (!f.rows.length){ box.insertAdjacentHTML("beforeend", `<div class="meta" style="padding:4px 8px">${s.none}</div>`); return; }
+    for (const o of f.rows){
+      const x = extra[o.id] || null;
+      box.appendChild(recordRow(o, s.key, x, o.kind === "objective" ? byRef[o.ref] : x && byRoot[x.marker]));
+    }
+    box.insertAdjacentHTML("beforeend", `<div class="meta an-foot" style="padding:3px 8px 0">${f.more ? "There are more than are shown. " : ""}the lookup behind this list: <code>${esc(s.q)}</code> <span class="stop" data-q="${esc(s.q)}" title="look up: ${esc(s.q)} — it only reads, and no model is used">run it in the chat</span></div>`);
+  });
+  anWire(box);
+  const notes = origins.filter(o => o.kind !== "intention" && o.kind !== "objective");   // W6: never an objective
+  if (notes.length){                                // the kernel's loose notes: folded, never lost
+    const h = head(`NOTES · ${notes.length} kept by the kernel — actions, observations and loose thoughts · ▸ click to open`);
     h.style.cursor = "pointer";
     const wrap = document.createElement("div"); wrap.hidden = !BAND_OBS_OPEN;
-    for (const o of obs) wrap.appendChild(originRow(o));
+    for (const o of notes) wrap.appendChild(originRow(o));
     h.onclick = () => { wrap.hidden = !wrap.hidden; BAND_OBS_OPEN = !wrap.hidden; };
     box.appendChild(wrap);
   }
   await markersView(box, loadBand);            // 0006 → block 11: lineage lives here
-  if (BAND_OPEN){                              // the row the human had open stays open
-    const row = box.querySelector(`[data-root="${BAND_OPEN.root}"]`);
-    const o = r.origins.find(x => x.root === BAND_OPEN.root);
-    if (row && o) await (o.kind === "intention" ? expandOrigin(row, o, true) : expandRow(row, o.ref, true));
+  if (BAND_OPEN){                              // the row the human had open stays open (and the running board's click lands here)
+    const rows = [...box.querySelectorAll(".brow")];
+    const row = rows.find(x => BAND_OPEN.id && x.dataset.id === BAND_OPEN.id) || rows.find(x => BAND_OPEN.root && x.dataset.root === BAND_OPEN.root);
+    if (row && row._open) await row._open(true);
+    else if (row){ const o = byRoot[row.dataset.root]; if (o) await (o.kind === "intention" ? expandOrigin(row, o, true) : expandRow(row, o.ref, true)); }
+    if (row && !keep) row.scrollIntoView({block: "nearest"});
   }
-  box.scrollTop = keep;
+  box.scrollTop = keep || box.scrollTop;
+}
+function recordRow(o, section, x, og){         // one kept record as a row: a purpose, or something asked
+  const row = document.createElement("div"); row.className = "brow"; row.dataset.id = o.id;
+  const root = (og && og.root) || (x && x.marker) || ""; row.dataset.root = root;
+  const isInt = o.kind === "intention", standing = o.state === "active";
+  const duty = !!(og && og.serves === "schedule");
+  const lever = isInt && section === "purposes" && x && !duty;
+  const meta = isInt
+    ? [x ? `${x.serves || ""} · ${x.kind || ""}` : section === "chats" ? "a chat" : "", !standing ? "at rest" : og && og.blocked ? "standing · waiting" : "standing",
+       duty && og.cadence ? `${og.cadence} · ${og.runs || 0} run${og.runs === 1 ? "" : "s"}${og.last_at ? " · last " + hhmm(og.last_at) : ""}` : "",   // W21: the duty's cadence
+       og ? counts(og) : "", anWhen(o.at)]
+    : [AN_STATE[o.state] || o.state || "", o.by ? "asked by " + anWho(o.by) : "", anWhen(o.at)];
+  row.innerHTML =
+    `<span class="dot ${isInt ? (standing ? "received" : "cancelled") : ({met: "replied", failed: "failed", stopped: "cancelled"}[o.state] || "received")}"></span>` +
+    `<span class="snip">${esc(o.words || o.id)}</span>` +
+    `<span class="meta">${meta.filter(Boolean).map(esc).join(" · ")}</span>` +
+    (isInt && og && og.blocked ? `<span class="blocked" title="${esc(og.blocked_note || "")}">waiting for a crew that can act: ${esc(og.blocked_note || "")}</span>` : "") +   // W6
+    (isInt && og && og.last_outcome ? `<span class="meta" title="${esc(og.last_outcome)}"> · last red: ${esc(String(og.last_outcome).split(" — ")[0])}</span>` : "") +   // row 3c
+    (lever ? (standing
+        ? `<span class="stop" data-stop="${esc(o.id)}" title="rule 11: recorded, never deleted — the stop asks for your code in the chat">stop</span>`
+        : `<span class="stop" data-restart="${esc(o.id)}" title="W20: the reverse of the stop — a new recorded fact, the history whole; it asks for your code in the chat">restart</span>`) : "");
+  row._open = quiet => isInt ? openPurpose(row, o, og, quiet) : openAsked(row, o, og, quiet);
+  row.onclick = e => { const lv = {ref: o.id, words: o.words};
+                       if (e.target.dataset.stop) return stopIntention(e.target, lv);
+                       if (e.target.dataset.restart) return restartIntention(e.target, lv);
+                       LAST_ORIGIN = root ? {marker: root, words: o.words || o.id} : null;
+                       if (BAND_OPEN && BAND_OPEN.id === o.id){ BAND_OPEN = null;   // a second click closes
+                         if (bandOpenRow){ bandOpenRow.remove(); bandOpenRow = null; } return; }
+                       BAND_OPEN = {id: o.id, root}; BAND_SIG = null;
+                       row._open(false); };
+  return row;
+}
+async function openPurpose(row, o, og, quiet){ // a purpose opens: the yes it stands on, and what was asked under it, newest first
+  if (bandOpenRow){ bandOpenRow.remove(); bandOpenRow = null; }
+  const q = `from ${o.id} walk objectives newest limit 25`;
+  const [asked, yes] = await Promise.all([anLookup(q), anLookup(`from ${o.id} walk approvals`)]);
+  if (BAND_OPEN && BAND_OPEN.id !== o.id) return;                 // another row was opened while this one was being read
+  const root = row.dataset.root || null;
+  if (!quiet) pushFocus({kind: "intention", id: o.id, name: null, window: null, marker: root,
+                         label: `the purpose · ${esc(o.words || o.id)}`});
+  const d = document.createElement("div"); d.className = "bexpand"; d.style.padding = "4px 0 8px";
+  const y = yes.rows[0];
+  let html = `<div class="meta" style="padding:4px 26px">` + (y
+      ? `It stands on ${esc(AN_YES[y.state] || "a yes with proof of who gave it")} from ${esc(anWho(y.by) || "a person")}${y.at ? ", " + esc(anWhen(y.at)) : ""}.`
+      : yes.dark || yes.error ? "The yes it stands on could not be read just now." : "No person's yes is recorded for it yet. If it is from before approvals were kept, the owner can say “approve the old records”.") + `</div>`;
+  if (og && og.blocked) html += `<div class="meta" style="padding:4px 26px;color:var(--red-ink)">waiting for a crew that can act: ${esc(og.blocked_note || "")} — it plans again when a body joins or declares a tool</div>`;
+  if (asked.dark || asked.error) html += `<div class="meta" style="padding:4px 26px">${esc(asked.error || "the lookup did not answer — try again")}</div>`;
+  else if (!asked.rows.length) html += `<div class="meta" style="padding:4px 26px">nothing has been asked under it yet</div>`;
+  else html += asked.rows.map(m => `<div class="twig" data-obj="${esc(m.id)}" data-ref="${esc(m.ref || "")}" data-words="${esc(m.words || "")}" title="${esc(m.id)} · click to see what was checked, shown and done for it" style="padding-left:14px">` +
+      `<span class="k">ASKED</span><span class="w">${esc(anCut(m.words, 200))}</span>` +
+      `<span class="meta">${[esc(AN_STATE[m.state] || m.state || ""), m.by ? "by " + esc(anWho(m.by)) : "", anWhen(m.at)].filter(Boolean).join(" · ")}</span></div>`).join("") +
+    (asked.more ? `<div class="meta" style="padding:4px 26px">These are the newest 25; there are more. Run the lookup in the chat to see further back.</div>` : "");
+  if (root){ const label = "the kernel's own notes under it (thoughts, alarms, marks) · click to open";
+    html += `<div class="folded" data-notes="${esc(root)}" data-fold="${esc(label)}" style="padding-left:26px">▸ ${esc(label)}</div><div hidden></div>`; }
+  d.innerHTML = html + anFoot(q, o.id, "intention");
+  anWire(d);
+  row.after(d); bandOpenRow = d;
+  const was = BAND_OPEN && BAND_OPEN.obj && [...d.querySelectorAll("[data-obj]")].find(x => x.dataset.obj === BAND_OPEN.obj);
+  if (was) was.click();
+}
+async function openAsked(row, o, og, quiet){   // something asked opens: its record, then its answer and journey as before
+  if (bandOpenRow){ bandOpenRow.remove(); bandOpenRow = null; }
+  const isAsk = String(o.ref || "").startsWith("ask_");
+  const [html, v] = await Promise.all([anAskedHtml(o), isAsk ? fetch("/ask/" + o.ref).then(x=>x.json()).catch(()=>null) : null]);
+  if (BAND_OPEN && BAND_OPEN.id !== o.id) return;
+  if (v && !quiet) pushFocus({kind: "ask", id: o.ref, name: NAMES[v.served_by] || v.target || null, marker: v.marker,
+                              window: v.window ? {from: new Date(v.window.from), to: new Date(v.window.to)} : null});
+  if (v && v.marker) LAST_ORIGIN = {marker: v.marker, words: o.words || o.id};
+  const d = document.createElement("div"); d.className = "bexpand"; d.style.padding = "4px 0 8px";
+  d.innerHTML = html;
+  if (v){ const a = askBlock(v); a.style.padding = "6px 26px 0"; d.insertBefore(a, d.querySelector(".an-foot")); }
+  anWire(d);
+  row.after(d); bandOpenRow = d;
 }
 function originRow(o){
   const row = document.createElement("div"); row.className = "brow"; row.dataset.root = o.root;
@@ -1419,17 +1624,7 @@ async function expandOrigin(row, o, quiet){   // an intention's tree, in words
     : `<div class="meta" style="padding:4px 26px">nothing under it yet — it plans when it observes</div>`;
   if (o.blocked) d.insertAdjacentHTML("afterbegin",
     `<div class="meta" style="padding:4px 26px;color:var(--red-ink)">waiting for a crew that can act: ${esc(o.blocked_note || "")} — it plans again when a body joins or declares a tool</div>`);
-  d.querySelectorAll("[data-fold]").forEach(f => f.onclick = e => {           // W6: thoughts open on a click
-    e.stopPropagation(); const box = f.nextElementSibling; box.hidden = !box.hidden;
-    f.textContent = (box.hidden ? "▸ " : "▾ ") + f.dataset.fold; });
-  d.querySelectorAll("[data-ask]").forEach(tw => { if (tw.dataset.ask) tw.onclick = async e => {
-    e.stopPropagation();
-    const v = await fetch("/ask/" + tw.dataset.ask).then(x=>x.json()).catch(()=>null);
-    if (!v) return; toggleChat(true);
-    el("msg mine", `<em>from the Analyzer → ${esc(v.target || "any")}</em><div class="meta">${esc(v.text)}</div>`);
-    const m2 = el("msg theirs", `<div class="who">${esc(NAMES[v.served_by] || v.target || "orreth")}</div>` +   // the reply, WHOLE
-       (v.reply ? cite(plain(v.reply)) : `<i>${esc(v.status)} — still on its way</i>`));
-    if (v.reply) m2.prepend(copyBtn(() => stripMarks(v.reply))); }; });   // W10
+  anWire(d);                                 // folds and asks: the same doors as every open row
   row.after(d); bandOpenRow = d;
 }
 function foldTree(tree, root){                // W6: the wall becomes a tree — repeats fold with a count,
@@ -1467,15 +1662,8 @@ function foldTree(tree, root){                // W6: the wall becomes a tree —
   };
   return render(kids[root] || [], 0);
 }
-async function expandRow(row, id, quiet){
-  if (bandOpenRow){ bandOpenRow.remove(); bandOpenRow = null; }
-  const v = await fetch("/ask/" + id).then(x=>x.json()).catch(()=>null);
-  if (!v) return;
-  if (!quiet) pushFocus({kind: "ask", id, name: NAMES[v.served_by] || v.target || null, marker: v.marker,
-                         window: v.window ? {from: new Date(v.window.from),
-                                             to: new Date(v.window.to)} : null});
+function askBlock(v){                           // an ask's answer and its journey, with its stop while it is on the road
   const d = document.createElement("div");
-  d.className = "bexpand";
   d.textContent = v.reply || "(still on its way)";
   const j = document.createElement("div");
   j.className = "journey-notes";
@@ -1488,6 +1676,16 @@ async function expandRow(row, id, quiet){
     j.appendChild(a);
   }
   d.appendChild(j);
+  return d;
+}
+async function expandRow(row, id, quiet){
+  if (bandOpenRow){ bandOpenRow.remove(); bandOpenRow = null; }
+  const v = await fetch("/ask/" + id).then(x=>x.json()).catch(()=>null);
+  if (!v) return;
+  if (!quiet) pushFocus({kind: "ask", id, name: NAMES[v.served_by] || v.target || null, marker: v.marker,
+                         window: v.window ? {from: new Date(v.window.from),
+                                             to: new Date(v.window.to)} : null});
+  const d = askBlock(v); d.className = "bexpand";
   row.after(d); bandOpenRow = d;      // the result renders RIGHT HERE
 }
 
@@ -1684,7 +1882,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await deskWords(text)) return;      // "who is at the door?" — the join desk (P7 sp8 row 3b)
   if (given == null && (await stopRoutedWords(text) || await stopWords(text))) return;      // "stop the kernel's … intention"
   if (given == null && guideWords(text)) return;           // "guide" · "help" · "?" — THE GUIDE, opened to where you are (walk #13, JB's seed)
-  if (given == null && await profileWords(text)) return;   // "my name is …" · "I live in …" · "what do you know about me?" · "forget about me: …" (P7 sp8, W58)
+  if (given == null && await profileWords(text)) return;   // "my name is …" · "I live in …" · "I moved to …" · "what do you know about me?" · "forget about me: …" (P7 sp8, W58)
   if (given == null && await serviceWords(text)) return;   // the shelf: "what services are here?" · "retire the weather tool" · "check the services" (P6.5 sp1)
   if (given == null && followWords(text)) return;          // a child of an origin (P25)
   const kind = given == null ? (KIND_PIN || proposeKind(text)) : undefined;   // P23
@@ -2984,7 +3182,7 @@ const SERVICE_KINDS = {service: null, services: null, tool: "tool", tools: "tool
                        policy: "policy", policies: "policy", graph: "graph", graphs: "graph", binding: "binding", bindings: "binding",
                        golden: "golden", goldens: "golden", craft: "craft", crafts: "craft"};
 /* ---- the human's own profile (P7 sp8, W58): what you tell this ground about yourself, in your words, provenance-labeled ---- */
-const PROFILE_RX = /^(?:my name is|call me|i am |i'm |i live in|i live at|i am in|i'm in|i am living in|i'm living in|my (?:place|home|town) is|my (?:time ?zone|zone|clock) is|i am on|i'm on|remember about me|about me:|my profile|what do you know about me|show (?:me )?my profile|read my profile|who am i|forget (?:about me|my|that|about))/i;
+const PROFILE_RX = /^(?:(?:please )?remember (?:that )?(?:i |i'm |i've |my (?:place|home|town) )|i now live|i currently live|i (?:have )?(?:just |recently )?moved to|i've (?:just |recently )?moved to|my name is|call me|i am |i'm |i live in|i live at|i am in|i'm in|i am living in|i'm living in|my (?:place|home|town) is|my (?:time ?zone|zone|clock) is|i am on|i'm on|remember about me|about me:|my profile|what do you know about me|show (?:me )?my profile|read my profile|who am i|forget (?:about me|my|that|about))/i;
 async function profileWords(text){
   const t = text.trim();
   if (!PROFILE_RX.test(t)) return false;
@@ -5853,7 +6051,7 @@ function inspectOrgan(id){
   if (id === "monitor") inspect("the monitor", ["watches · health checks · the harness · the levers", "—", "—", "—",
       (s.watches || []).map(x => `${x.name} ${x.red ? "RED" : "green"}`).join(" · ") || "no watches", PANEL.LEVERS ? `${PANEL.LEVERS.length} levers the kernel can pull` : "—"],
       [["open the monitor", () => toggleMonitor(true), true], ["run the harness", () => { toggleMonitor(true); fetch("/harness/run", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({template: "librarian"})}).catch(()=>null); }]]);
-  if (id === "analyzer") inspect("the analyzer", ["everything born in the chat, by origin", "—", "—", "—",
+  if (id === "analyzer") inspect("the analyzer", ["what this world is for, what was asked, and what was done for it — read from the record", "—", "—", "—",
       PANEL.INTS.filter(i => i.active !== false).map(i => `“${(i.words || "").slice(0, 30)}”`).join(" · ") || "no intention standing", `${PANEL.ORIG.length} origins`],
       [["open the analyzer", () => toggleBand(true), true]]);
 }
@@ -5882,7 +6080,7 @@ function connectFeed(){
     onNotice(n);
     if (band.classList.contains("open") && !bandTimer)   // P17: one state,
       bandTimer = setTimeout(() => { bandTimer = null;   // every lens
-                                     loadBand(); }, 400);
+                                     loadBand(); }, 1500);   // A4e: the band reads the record by lookups — a beat and a half, never every notice
     refreshPulls(); };
   src.addEventListener("delta", e => onDelta(JSON.parse(e.data)));
   src.addEventListener("resync", () => {          // the ring moved on without this glass: the still panel is read whole again

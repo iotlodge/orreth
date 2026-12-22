@@ -904,6 +904,7 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
 | **A4b · the walk** | The lookup language `orreth.query/1` · text → plan → one read-only statement, cut to the universe · `POST /query` · the Console word “look up:” (`query.py` · `query.rs` · fixture `query-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A4b as built”. The kept lookup and the agents' tool followed as A4c. |
 | **A4c · the kept lookup** | An agent's lookup is kept: who, for which work and intention, the plan, the result's hash; never the rows (`spine_queries`, schema 20) · the built-in tool `lookup` · a kept lookup run again · `GET /queries` · the Console words “what was looked up” and “look up again:” | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A4c as built”. A4d followed. |
 | **A4d · the correlation** | `from <one thing> correlate <content \| within 10m>`: two named, versioned methods (`exact.content/1`, `window/1`) propose candidates with a score and record nothing · a person keeps one with a link that names how it was found; the kernel checks the method for that pair itself and stores the method and its score with the link and its yes (schema 21) · the Console words “look up: … correlate …” and “link: …” · both kernels, held by `query-v0.json` (273 cases). Built and proven; not yet walked by JB. See “A4d as built”. Next in A4: the Analyzer on this door. |
+| **A4e · the Analyzer on the lookup door** | The Console's Analyzer reads the kept records through `POST /query`: purposes, what was asked under each, what was checked, shown and done · every list names the lookup that made it and can be run again in the chat · the stop levers and the kernel's own notes stay · no kernel change, no new table, no model (`spine/glass/index.html` · guide 0.29.0) | **Built 2026-12-22 on JB's lock (“the view first”).** Seen by Fable in a browser on a test world; not yet walked by JB. Details below, “A4e as built”. An Analyzer agent that answers plain-words questions with the `lookup` tool is the next spoonful. |
 | **A3c · no work without an intention** | Every objective names an intention: a chat is a weak intention · a duty is one, approved with its agent · asks outside both are kept per author · older work waits for the owner's yes (`objectives.py` · `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3c as built”. |
 
 **The rules Fable chose at the build (JB's to overturn).**
@@ -1147,6 +1148,35 @@ from another cell (its intention is kept in the cell it came from).
 - **The extended intention columns** (parent, class, owner, criticality, budget,
   state) and the intention's lifecycle of §4.4 are not built.
 - **Nothing is proven across two live cells** (row H).
+
+**A4e as built (2026-12-22) — the Analyzer on the lookup door.** JB's lock at the open
+(question door): “the view first”. The Analyzer was, and is, a view in the Console, not an
+agent. Until now it drew the 0.2 marker tree from its own door. It now draws the 0.3
+records, and every list it shows comes from a lookup in the language of §7.
+
+| What | How it stands |
+|---|---|
+| **Purposes** | `from intentions where type != chat and type != direct and type != before newest limit 100`: the kernel's and people's standing purposes. A purpose keeps its stop and restart, its waiting words, its last alarm and a duty's cadence; those still come from `GET /intentions` and `GET /analyzer`, joined by the intention's id and its marker. |
+| **Newest asks** | `from objectives newest limit 20`. |
+| **Chats** | `from intentions where type = chat newest limit 30`: each chat is a purpose of its own (A3c). |
+| **Other work** | Asks made outside a chat, and work from before purposes were kept. |
+| **A purpose opened** | The yes it stands on (`from <it> walk approvals`), then what was asked under it, newest 25 (`from <it> walk objectives newest limit 25`). The kernel's own notes under it (thoughts, alarms, marks) are read only when their fold is clicked. |
+| **Something asked, opened** | `from <it> walk down limit 200`, drawn as a tree: what was checked, what was shown, what was done. More than four steps under one check fold into one line. Then its answer and journey, as before. |
+| **Every list** | Names the lookup behind it, with “run it in the chat”. Something asked also offers “what led to this” (`walk up`), “the states it has held” (`walk states`) and “what else may belong with it” (`correlate content`). They run in the chat through the same word a person types, “look up: …”. |
+
+Decisions Fable made alone, for JB to see: **nothing was removed.** The old tree is still
+reachable as “the kernel's own notes” under a purpose and as the NOTES fold, because thoughts,
+alarms and marks are not records in §4.3 yet · **the language was not widened.** A lookup
+cannot show an intention's type, so the band asks one lookup per section instead of one
+for all · **a chat, a direct ask and older work have no stop here**: they are kept by the
+kernel, not managed by it · the row a person had open, and the running board's click, still
+land on the right row after a repaint.
+
+What this does not do: the Analyzer answers no question in plain words; that is the agent,
+next. The counts on the panel's Analyzer organ still come from the old door. The band asks
+four lookups when it opens and two when a row opens; each lookup first brings the records
+up to date (`objectives.settle`), as every lookup does. Timings on the dev ground are in the
+honest-boundary row.
 
 **A4d as built (2026-12-22) — the correlation.** The second kind of statement in §7: a
 claim that two things belong together when no stored link says so, made by a named,

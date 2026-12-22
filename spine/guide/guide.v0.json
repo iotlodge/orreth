@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "title": "THE GUIDE · what you can say here, and what happens",
   "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
   "sections": [
@@ -272,11 +272,19 @@
       "id": "analyzer",
       "when": "band",
       "title": "The Analyzer",
-      "lead": "Everything born in the chat, by origin: intentions, objectives, in flight and done. Every row is a door.",
+      "lead": "What this world is kept for, what was asked under each purpose, and what was checked, shown and done for it. It is read from the kernel's record by lookups, with no model, and it changes nothing. Each list names the lookup that made it, so you can run it again in the chat. Every row is a door.",
       "entries": [
         {
-          "say": "(click a row)",
-          "does": "Its tree in words; an objective's row puts the chat in focus on it."
+          "say": "(click a purpose)",
+          "does": "The yes it stands on, then what was asked under it, newest first (the newest 25). The kernel's own notes under it (thoughts, alarms, marks) open on a click. A purpose of yours or the kernel's keeps its stop."
+        },
+        {
+          "say": "(click something asked)",
+          "does": "What was checked, what was shown and what was done for it, as a tree, then its answer. It also puts the chat in focus on it. Long runs of steps fold; a click opens them."
+        },
+        {
+          "say": "(click “run it in the chat” · “what led to this” · “the states it has held” · “what else may belong with it”)",
+          "does": "Runs that lookup in the chat, in the lookup language, so you can see it, change it and run it again. “What else may belong with it” only proposes; nothing is linked until you say so."
         },
         {
           "say": "mark this as improvement: the echo should say 'hello, friend' first · mark this as an improvement: …",
@@ -451,8 +459,8 @@
           "does": "Your name, trusted on your word. The newest word wins; the old one stays in the record."
         },
         {
-          "say": "I live in Boulder, Colorado · my place is Payson, Arizona",
-          "does": "Your place, in your words. The kernel looks its coordinates and clock up once (Open-Meteo, no key) and keeps them beside your words as “I observed” — the weather tool then answers for YOUR place, never a fixed point. With no place told, it says so rather than reading someone else's weather."
+          "say": "I live in Boulder, Colorado · my place is Payson, Arizona · I moved to Bailey, Colorado · remember that I now live in Bailey, Colorado",
+          "does": "Your place, in your words. The kernel looks its coordinates and clock up once (Open-Meteo, no key) and keeps them beside your words as “I observed” — the weather tool then answers for YOUR place, never a fixed point. With no place told, it says so rather than reading someone else's weather. Say it again when you move: the newest place wins, and the old one stays in the record. Only your own words change your profile; an agent can keep a note about you, but a note is not your profile."
         },
         {
           "say": "my time zone is America/Denver · my clock is Europe/Paris",

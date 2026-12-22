@@ -249,6 +249,7 @@ const PORTED_KINDS: &[&str] = &[
     "profile_label",
     "profile_slice",
     "place_default",
+    "profile_seat",
     "mcp_request",
     "mcp_tool_manifest",
     "mcp_server_manifest",
@@ -2774,6 +2775,17 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                 profile::place_default(&claims),
                 exp["place"],
                 "the default place"
+            );
+        }
+        "profile_seat" => {
+            same!(
+                profile::seat_words(
+                    s(&inp["person"]),
+                    s(&inp["words"]),
+                    inp["rode"].as_bool().unwrap_or(false)
+                ),
+                s(&exp["words"]).to_string(),
+                "the seat words"
             );
         }
         // ---- orreth.passkey/1 (0.3.0 A0, canon 0012 §3a: THE PASSKEY LAW) ----

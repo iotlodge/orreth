@@ -103,6 +103,8 @@ def test_fixture(contract, case):
         assert profile.slice_words(inp["claims"]) == exp["words"]
     elif kind == "place_default":                # the weather tool's default, or null
         assert profile.place_default(inp["claims"]) == exp["place"]
+    elif kind == "profile_seat":                 # slot 1 as a body reads it: who the human is, and that a note is not their profile (W181)
+        assert profile.seat_line(inp["person"], inp["words"], inp["rode"]) == exp["words"]
     # ---- orreth.proof/1 (P6 sp1): the code, the ladder, the level a class demands ----
     elif kind == "totp":
         assert proof.totp(inp["secret"], inp["time"]) == exp["code"]

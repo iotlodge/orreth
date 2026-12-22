@@ -357,3 +357,27 @@ def test_a_correlation_it_does_not_understand_is_refused_in_plain_words(text, wo
 def test_a_correlations_words_read_back_to_the_same_plan(text):
     plan = query.parse(text, "2026-12-22T12:00:00Z")
     assert query.words(plan) == text and query.parse(query.words(plan), "2026-12-22T12:00:00Z") == plan
+
+
+# ---- 0.3.0 A4e THE ANALYZER ON THE LOOKUP DOOR: the Console's Analyzer asks only lookups the language accepts ----
+
+def test_every_lookup_the_analyzer_asks_is_one_the_language_accepts():
+    """The Analyzer band (glass/index.html) reads the records through the
+    lookup door alone. Every lookup written in the page (the four section
+    lists, and the ones built for an opened purpose or ask) must compile,
+    read-only, cut to the universe, so the page can never show a list the
+    door would refuse."""
+    import re
+    from pathlib import Path
+    page = (Path(__file__).resolve().parents[1] / "glass" / "index.html").read_text()
+    band = page[page.index("const AN_SECTIONS = ["):page.index("function originRow(o){")]
+    asked = re.findall(r'q: "(from [^"]+)"', band) + re.findall(r"`(from \$\{(?:o\.)?id\}[^`]*)`", band)
+    assert len(re.findall(r'q: "(from [^"]+)"', band)) == 4, "the band's four section lists"
+    assert len(asked) >= 9, asked
+    for sample in ("int_0123456789abcdef@local", "obj_0123456789abcdef@local"):
+        for text in asked:
+            if "${" in text and (("walk up" in text or "walk states" in text or "walk down" in text) != sample.startswith("obj_")) \
+                    and "correlate" not in text:
+                continue                                  # a purpose's lookups for a purpose, an ask's for an ask
+            made = query.compile_text(re.sub(r"\$\{(?:o\.)?id\}", sample, text), "2026-12-22T00:00:00Z", "u:x", "local")
+            assert made["sql"].lstrip("( ").upper().startswith(("SELECT", "WITH")) and "u:x" in made["params"], text

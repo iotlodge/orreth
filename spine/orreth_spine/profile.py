@@ -70,6 +70,10 @@ NOTHING_WORDS = ("those words tell me nothing about you — say \"my name is …
                  "\"my time zone is …\", \"remember about me: …\", \"what do you know about me?\" "
                  "or \"forget about me: …\"")
 NONE_YET = "nothing yet — you have told this ground nothing about yourself"
+SEAT_NOTE = (" You cannot change their profile; only they can, in their own words. If they tell you something about themselves "
+             "(where they live, their name, their clock), you may keep it as a note, but then say plainly that it is only a note, "
+             "that their profile has not changed, and give them the words that change it: \"I live in …\", \"my name is …\", "
+             "\"my time zone is …\" or \"remember about me: …\".")   # W181: a note is not the profile, and a body says so
 
 
 class ProfileRefused(Exception):
@@ -80,7 +84,9 @@ class ProfileRefused(Exception):
 
 _READ = re.compile(r"^(?:what do you know about me|show (?:me )?my profile|read my profile|my profile|who am i)\s*\??$", re.I)
 _NAME = re.compile(r"^(?:my name is|call me|i am|i'm)\s+(?P<v>[^,.;:!?]{1,60}?)\s*[.!]?$", re.I)
-_PLACE = re.compile(r"^(?:i live in|i'm in|i am in|my place is|my home is|my town is|i live at|i am living in|i'm living in)\s+(?P<v>[^;:!?]{1,120}?)\s*[.!]?$", re.I)
+# W181 (JB's walk 2026-12-22): a person also says it as "remember that I now live in …", "I moved to …", "… now",
+# and may add what is no longer true ("… and NOT Payson AZ"): the lead and that tail are heard, never kept as the place
+_PLACE = re.compile(r"^(?:please\s+)?(?:remember\s+(?:that\s+)?)?(?:i (?:now |currently )?live in|i live at|i'm (?:now )?in|i am (?:now )?in|my (?:place|home|town) is(?: now)?|i am (?:now )?living in|i'm (?:now )?living in|i (?:have )?(?:just |recently )?moved to|i've (?:just |recently )?moved to)\s+(?P<v>[^;:!?]{1,120}?)(?:\s+now)?(?:,?\s+(?:and\s+|but\s+)?(?:not|no longer)\s+(?:in\s+)?[^;:!?]{1,120})?\s*[.!]?$", re.I)
 _ZONE = re.compile(r"^(?:my (?:time ?zone|zone|clock) is|i am on|i'm on)\s+(?P<v>[A-Za-z_]+(?:/[A-Za-z0-9_+\-]+){1,2}|UTC|GMT)\s*[.!]?$", re.I)
 _CLAIM = re.compile(r"^(?:remember about me|about me|my profile)\s*:\s*(?P<v>.{1,240}?)\s*$", re.I)
 _FORGET_FIELD = re.compile(r"^forget (?:about me:\s*)?my (?P<f>name|place|zone|time ?zone|home|town|clock)\s*[.!]?$", re.I)
@@ -501,13 +507,20 @@ def seat_words(conn, ask_id: str | None, person: str | None = None) -> str:
     who = person or person_of(conn, ask_id) or "did:orreth:person:unknown"
     rode = carried(conn, ask_id)
     words = rode["words"] if rode and rode.get("words") else (slice_words(claims(conn, who)) if conn is not None else NONE_YET)
+    return seat_line(who, words, bool(rode))
+
+
+def seat_line(person: str, words: str, rode: bool) -> str:
+    """The seat words, pure (conformance `profile_seat`): who the human is,
+    what they told, and that a body cannot change their profile; a note it
+    keeps is a note, and it says so (W181)."""
     if words == NONE_YET:
-        return (f"THE HUMAN you serve is {short(who)}. They have told this ground nothing about themselves yet — "
+        return (f"THE HUMAN you serve is {short(person)}. They have told this ground nothing about themselves yet — "
                 "if their place, clock or name matters to the ask, say so plainly and invite them to say "
-                "\"I live in …\", \"my name is …\" or \"remember about me: …\".")
+                "\"I live in …\", \"my name is …\" or \"remember about me: …\"." + SEAT_NOTE)
     where = " (it rode here with the ask, from their home cell)" if rode else ""
-    return (f"THE HUMAN you serve is {short(who)} — their own profile, in their own provenance{where}: {words}. "
-            "Sovereign: honor it, never recite it unasked; when the ask turns on their place or clock, use these.")
+    return (f"THE HUMAN you serve is {short(person)} — their own profile, in their own provenance{where}: {words}. "
+            "Sovereign: honor it, never recite it unasked; when the ask turns on their place or clock, use these." + SEAT_NOTE)
 
 
 def place_for_ask(conn, ask_id: str | None) -> dict | None:

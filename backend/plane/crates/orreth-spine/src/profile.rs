@@ -37,6 +37,11 @@ pub const NOTHING_WORDS: &str = "those words tell me nothing about you — say \
                                  \"my time zone is …\", \"remember about me: …\", \"what do you know about me?\" \
                                  or \"forget about me: …\"";
 pub const NONE_YET: &str = "nothing yet — you have told this ground nothing about yourself";
+/// W181: a note is not the profile, and a body says so (the reference's `SEAT_NOTE`).
+pub const SEAT_NOTE: &str = " You cannot change their profile; only they can, in their own words. If they tell you something about themselves \
+                             (where they live, their name, their clock), you may keep it as a note, but then say plainly that it is only a note, \
+                             that their profile has not changed, and give them the words that change it: \"I live in …\", \"my name is …\", \
+                             \"my time zone is …\" or \"remember about me: …\".";
 
 static READ: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)^(?:what do you know about me|show (?:me )?my profile|read my profile|my profile|who am i)\s*\??$").unwrap()
@@ -44,8 +49,11 @@ static READ: LazyLock<Regex> = LazyLock::new(|| {
 static NAME: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)^(?:my name is|call me|i am|i'm)\s+(?P<v>[^,.;:!?]{1,60}?)\s*[.!]?$").unwrap()
 });
+/// W181 (JB's walk 2026-12-22): a person also says it as "remember that I now
+/// live in …", "I moved to …", "… now", and may add what is no longer true
+/// ("… and NOT Payson AZ"): the lead and that tail are heard, never kept as the place.
 static PLACE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)^(?:i live in|i'm in|i am in|my place is|my home is|my town is|i live at|i am living in|i'm living in)\s+(?P<v>[^;:!?]{1,120}?)\s*[.!]?$").unwrap()
+    Regex::new(r"(?i)^(?:please\s+)?(?:remember\s+(?:that\s+)?)?(?:i (?:now |currently )?live in|i live at|i'm (?:now )?in|i am (?:now )?in|my (?:place|home|town) is(?: now)?|i am (?:now )?living in|i'm (?:now )?living in|i (?:have )?(?:just |recently )?moved to|i've (?:just |recently )?moved to)\s+(?P<v>[^;:!?]{1,120}?)(?:\s+now)?(?:,?\s+(?:and\s+|but\s+)?(?:not|no longer)\s+(?:in\s+)?[^;:!?]{1,120})?\s*[.!]?$").unwrap()
 });
 static ZONE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)^(?:my (?:time ?zone|zone|clock) is|i am on|i'm on)\s+(?P<v>[A-Za-z_]+(?:/[A-Za-z0-9_+\-]+){1,2}|UTC|GMT)\s*[.!]?$").unwrap()
@@ -270,7 +278,7 @@ pub fn seat_words(person: &str, words: &str, rode: bool) -> String {
         return format!(
             "THE HUMAN you serve is {who}. They have told this ground nothing about themselves yet — \
              if their place, clock or name matters to the ask, say so plainly and invite them to say \
-             \"I live in …\", \"my name is …\" or \"remember about me: …\"."
+             \"I live in …\", \"my name is …\" or \"remember about me: …\".{SEAT_NOTE}"
         );
     }
     let where_ = if rode {
@@ -280,6 +288,6 @@ pub fn seat_words(person: &str, words: &str, rode: bool) -> String {
     };
     format!(
         "THE HUMAN you serve is {who} — their own profile, in their own provenance{where_}: {words}. \
-         Sovereign: honor it, never recite it unasked; when the ask turns on their place or clock, use these."
+         Sovereign: honor it, never recite it unasked; when the ask turns on their place or clock, use these.{SEAT_NOTE}"
     )
 }

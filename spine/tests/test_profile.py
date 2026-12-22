@@ -123,7 +123,8 @@ def test_every_body_reads_the_profile_first_and_a_carried_slice_wins(pg, monkeyp
     profile.say(pg, ME, "my name is JB", geocoder=None)
     words = profile.seat_words(pg, a0)
     assert words.startswith("THE HUMAN you serve is jb — their own profile, in their own provenance: you told me: your name is JB · you live in Boulder, Colorado — I observed:")
-    assert words.endswith("Sovereign: honor it, never recite it unasked; when the ask turns on their place or clock, use these.")
+    assert "Sovereign: honor it, never recite it unasked; when the ask turns on their place or clock, use these." in words
+    assert words.endswith(profile.SEAT_NOTE)       # W181: a body is told a note is not the profile
     # the carried slice (the seam's column) wins, and says it rode here
     stranger = "did:orreth:person:visitor"
     a1 = _ask(pg, "echo, say HERON", person=stranger)
@@ -135,6 +136,22 @@ def test_every_body_reads_the_profile_first_and_a_carried_slice_wins(pg, monkeyp
     assert "(it rode here with the ask, from their home cell)" in profile.seat_words(pg, a1)
     assert profile.place_for_ask(pg, a1)["lat"] == BOULDER["lat"]
     assert profile.carry(pg, stranger) is None                            # nothing told, nothing carried
+
+
+def test_a_move_said_plainly_changes_the_profile(pg, monkeypatch):
+    """W181 (JB's walk 2026-12-22): "remember that I now live in … and NOT …"
+    is heard as the person's place; the newest place wins everywhere a
+    body or the weather tool reads it; the old one stays in the record."""
+    _scope(monkeypatch)
+    a0 = _ask(pg, "what is the weather?")
+    profile.say(pg, ME, "I live in Payson, Arizona", geocoder=None)
+    made = profile.say(pg, ME, "remember that I now live in Boulder, Colorado and NOT Payson AZ", geocoder=_geo)
+    assert made["act"] == "tell" and made["told"]["field"] == "place" and made["told"]["value"] == "Boulder, Colorado"
+    assert profile.portrait(pg, ME)["place"] == "Boulder, Colorado"
+    assert profile.place_for_ask(pg, a0)["lat"] == BOULDER["lat"]
+    words = profile.seat_words(pg, a0)
+    assert "you live in Boulder, Colorado" in words and "Payson" not in words
+    assert [c["value"] for c in profile.claims(pg, ME) if c["asserted_by"] == "human"] == ["Boulder, Colorado", "Payson, Arizona"]
 
 
 def test_the_clock_reads_the_profile_ahead_of_the_dial(pg, monkeypatch):
