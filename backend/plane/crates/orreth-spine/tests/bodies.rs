@@ -15,8 +15,8 @@
 //! times in the window is PARKED — said in plain words, a fact on the outbox
 //! — and the human's lever restarts it; the Stable's doors answer from the
 //! Rust kernel; and at dark every body is stopped WHOLE — nothing left
-//! running. With no rig it prints "rails not up — skipped by name"; beside a
-//! live Bridge on :4600 it refuses to run. The bodies think with the fake
+//! running. With no rig it prints "rails not up — skipped by name"; 
+//! since W188 (2026-12-22) it runs beside a lit kernel, on the tests' own ground. The bodies think with the fake
 //! mind (the gateway dial points at a dark port) — no spend.
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3, the gate: the proof SITS before it knocks (the ceremony through the doors) · 2026-09-26
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL: the kernel cures the parked echo itself, the green attributed · 2026-09-27
@@ -239,10 +239,8 @@ async fn the_rust_kernel_alone_seats_and_governs_the_crew() {
     if !rig_up("the_rust_kernel_alone_seats_and_governs_the_crew") {
         return;
     }
-    if port_open(4600) || port_open(4601) {
-        println!("a kernel holds :4600 or the reference :4601 — the bodies proof refuses to run beside a live rig (stop it: scripts/dev.sh kernel stop · scripts/dev.sh reference stop)");
-        return;
-    }
+    // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
+    // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
     let world = World {
         scope: format!("u:bodies-{tok}"),

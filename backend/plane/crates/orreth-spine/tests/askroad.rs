@@ -18,7 +18,7 @@
 //! to two benches, the proof doors' one face, a rolled session, and the
 //! feed's notice — all through the Rust door alone, as a browser would.
 //! With no rig it prints "rails not up — skipped by name" and passes green
-//! without proving anything; beside a live Bridge on :4600 it refuses to run.
+//! without proving anything; since W188 (2026-12-22) it runs beside a lit kernel, on the tests' own ground.
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3, the gate: the proof SITS before it knocks (the ceremony through the doors) · 2026-09-26
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2: the proof's world pruned from the ground at its end (`ground::prune_scope`) · 2026-09-29
 
@@ -226,10 +226,8 @@ async fn shadow_an_ask_through_the_rust_door_is_served_by_the_python_librarian_a
     if !rig_up("shadow_an_ask_through_the_rust_door") {
         return;
     }
-    if port_open(4600) || port_open(4601) {
-        println!("a kernel holds :4600 or the reference :4601 — the shadow proof refuses to run beside a live rig (stop it: scripts/dev.sh kernel stop · scripts/dev.sh reference stop)");
-        return;
-    }
+    // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
+    // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
     let world = World {
         scope: format!("u:shadow-{tok}"),

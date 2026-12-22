@@ -13,7 +13,7 @@
 //! them go; the Monitor counts the ground's lines (`values.ground_connections`),
 //! the snapshot's `ground` card says the budget, and the kernel's sixth watch
 //! stands beside the five. With no rig it prints "rails not up — skipped by
-//! name"; beside a live kernel it refuses to run.
+//! name"; since W188 (2026-12-22) it runs beside a lit kernel, on the tests' own ground.
 
 #![cfg(feature = "bridge")]
 
@@ -135,10 +135,8 @@ async fn the_crew_idle_leaves_the_ground_holding_the_kernels_lines_alone_and_a_s
     if !rig_up("the_crew_idle_leaves_the_ground_holding_the_kernels_lines_alone_and_a_serve_takes_two") {
         return;
     }
-    if port_open(4600) || port_open(4601) {
-        println!("a kernel holds :4600 or the reference :4601 — the connections proof refuses to run beside a live rig (stop it: scripts/dev.sh kernel stop · scripts/dev.sh reference stop)");
-        return;
-    }
+    // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
+    // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
     let u = format!("u:lines-{tok}");
     let world = World {

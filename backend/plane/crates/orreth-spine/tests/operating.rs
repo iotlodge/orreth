@@ -91,10 +91,8 @@ async fn the_operating_state_is_measured_watched_and_the_grader_hears_live_repli
     if !rig_up("the_operating_state_is_measured_watched_and_the_grader_hears_live_replies") {
         return;
     }
-    if port_open(4600) || port_open(4601) {
-        println!("a kernel holds :4600 or the reference :4601 — the operating proof refuses to run beside a live rig (stop it: scripts/dev.sh kernel stop · scripts/dev.sh reference stop)");
-        return;
-    }
+    // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
+    // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
     let u = format!("u:op-{tok}");
     let world = World {

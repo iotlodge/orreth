@@ -20,7 +20,7 @@
 //! record's own transaction) — and restarted the same way; the kernel's
 //! Resiliency stop is held for code-then-master and cancelled. With no rig it
 //! prints "rails not up — skipped by name" and passes green without proving
-//! anything; beside a live Bridge on :4600 it refuses to run.
+//! anything; since W188 (2026-12-22) it runs beside a lit kernel, on the tests' own ground.
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3, the gate: the proof SITS before it knocks (the ceremony through the doors) · 2026-09-26
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c: the planner reads the dossier · 2026-09-27
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: the pool reuses its lines · the doors timed on both kernels · 2026-09-28
@@ -235,10 +235,8 @@ async fn shadow_two_kernels_beat_on_one_ground_one_beat_at_a_time() {
     if !rig_up("shadow_two_kernels_beat_on_one_ground") {
         return;
     }
-    if port_open(4600) || port_open(4601) {
-        println!("a kernel holds :4600 or the reference :4601 — the shadow proof refuses to run beside a live rig (stop it: scripts/dev.sh kernel stop · scripts/dev.sh reference stop)");
-        return;
-    }
+    // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
+    // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
     let world = World {
         scope: format!("u:loops-{tok}"),

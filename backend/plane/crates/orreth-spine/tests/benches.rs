@@ -72,10 +72,8 @@ async fn a_bench_is_one_effort_one_place_under_the_seat() {
     if !rig_up("a_bench_is_one_effort_one_place_under_the_seat") {
         return;
     }
-    if port_open(4600) || port_open(4601) {
-        println!("a kernel holds :4600 or the reference :4601 — the bench proof refuses to run beside a live rig (stop it: scripts/dev.sh kernel stop · scripts/dev.sh reference stop)");
-        return;
-    }
+    // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
+    // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
     let world = World { scope: format!("u:bench-{tok}"), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
     let home = std::env::temp_dir().join(format!("orreth-benches-{tok}"));
