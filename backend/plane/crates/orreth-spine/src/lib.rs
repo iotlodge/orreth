@@ -106,6 +106,7 @@ pub mod chips; // Phase 8 sp6
 pub mod identities; // 0.3.0 A1 (canon 0012 §4.3): IDENTITIES BORN OF AN APPROVAL — the pure half
 pub mod origin; // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW — the pure half
 pub mod chain; // 0.3.0 A3 (canon 0012 §4.3): THE STAMP — the pure half
+pub mod query; // 0.3.0 A4b (canon 0012 §7): THE WALK — the lookup language: text → plan → one read-only statement (pure)
 pub mod objectives; // 0.3.0 A3b (canon 0012 §4.2–§4.6): THE RECORDS — the pure half
 pub mod firstlight; // 0.3.0 A2b (canon 0012 §4.5): FIRST LIGHT AND THE INTENTION'S APPROVAL — the pure half
 pub mod approvals; // 0.3.0 A0b (canon 0012 §3a): THE PASSKEY ON THE GROUND — the pure half

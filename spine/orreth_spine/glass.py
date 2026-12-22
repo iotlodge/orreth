@@ -1512,6 +1512,13 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                                          to_id=str(p.get("to_id") or ""), relation=str(p.get("relation") or "")))
                 except _obj.Refused as e:
                     return self._json(400, {"error": str(e)})
+            if path == "/query":                          # 0.3.0 A4b THE WALK: a lookup — read-only, compiled, cut to this universe
+                from . import query as _query
+                try:
+                    with psycopg.connect(dsn, autocommit=True) as conn:
+                        return self._json(200, _query.run(conn, str(p.get("query") or "")))
+                except _query.QueryRefused as e:
+                    return self._json(400, {"error": str(e)})
             if path == "/identities/attr":                # 0.3.0 A2b: the owner marks a self's criticality or classification
                 try:
                     with psycopg.connect(dsn, autocommit=True) as conn:

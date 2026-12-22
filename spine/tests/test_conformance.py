@@ -1008,6 +1008,21 @@ def test_fixture(contract, case):
                 "weak": list(o.WEAK), "before_words": o.BEFORE_WORDS, "direct_words": o.DIRECT_WORDS,
                 "chat_words": o.CHAT_WORDS, "from_another_cell": o.FROM_ANOTHER_CELL,
                 "intention_kept": o.INTENTION_KEPT, "made": o.MADE, "by_ask": o.BY_ASK, "by_link": o.BY_LINK} == exp
+    elif kind == "query_compile":                # 0.3.0 A4b THE WALK (query-v0): the text → its plan, its one statement, its values
+        from orreth_spine import query
+        try:
+            got = query.compile_text(inp["text"], inp["now"], inp["universe"], inp["cell"])
+        except query.QueryRefused as e:
+            got = {"refused": str(e)}
+        assert got == exp
+    elif kind == "query_shape":
+        from orreth_spine import query
+        assert query.shape(query.parse(inp["text"], inp["now"]), [tuple(r) for r in inp["rows"]]) == exp
+    elif kind == "query_names":
+        from orreth_spine import query as q
+        assert {"language": q.LANGUAGE, "fields": list(q.FIELDS), "kinds": list(q.KINDS), "chain": list(q.CHAIN),
+                "max_text": q.MAX_TEXT, "limit": q.LIMIT, "max_limit": q.MAX_LIMIT, "max_conds": q.MAX_CONDS,
+                "max_value": q.MAX_VALUE, "depth": q.DEPTH, "help": q.HELP} == exp
     elif kind == "objectives_kept":              # 0.3.0 A4a: what the fact of a kept intention says
         assert objectives.kept_payload(inp["intention_id"], inp["words"], inp["kind"], inp["origin"], inp["session"]) == exp
     elif kind == "objectives_cause":

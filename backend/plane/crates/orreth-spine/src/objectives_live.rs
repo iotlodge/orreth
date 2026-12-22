@@ -410,6 +410,18 @@ pub async fn history(c: &Client, thing_id: &str) -> Result<Value, RoadError> {
         .collect::<Vec<_>>()))
 }
 
+/// 0.3.0 A4b THE WALK: answer a lookup on this ground, cut to this universe. Read-only: one SELECT.
+pub async fn lookup(c: &Client, scope: &str, text: &str, now: Option<&str>) -> Result<Value, RoadError> {
+    settle(c, scope, None, BATCH).await?; // the records are brought up to date before they are read
+    let now = now.map(str::to_string).unwrap_or_else(crate::envelope::now_iso);
+    let plan = crate::query::parse(text, &now).map_err(crate::world::refused)?;
+    let (sql, params) = crate::query::compile_plan(&plan, universe_of(scope), &cell()).map_err(crate::world::refused)?;
+    let args: Vec<&(dyn tokio_postgres::types::ToSql + Sync)> = params.iter().map(|p| p as &(dyn tokio_postgres::types::ToSql + Sync)).collect();
+    let rows = c.query(sql.as_str(), &args).await?;
+    let fetched: Vec<Vec<Option<String>>> = rows.iter().map(|r| (0..9).map(|i| r.get::<_, Option<String>>(i)).collect()).collect();
+    Ok(crate::query::shape(&plan, &fetched))
+}
+
 /// What state this record was in at a moment — None before it existed.
 pub async fn state_at(c: &Client, thing_id: &str, at: SystemTime) -> Result<Option<String>, RoadError> {
     Ok(c.query_opt("SELECT state FROM spine_states WHERE thing_id = $1 AND at <= $2 ORDER BY at DESC, n DESC LIMIT 1", &[&thing_id, &at]).await?.map(|r| r.get(0)))

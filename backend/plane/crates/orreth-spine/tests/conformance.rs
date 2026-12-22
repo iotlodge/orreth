@@ -42,6 +42,10 @@ const PORTED_KINDS: &[&str] = &[
     "objectives_names",
     "objectives_whose",
     "objectives_kept",
+    // 0.3.0 A4b (canon 0012 §7): THE WALK (query-v0)
+    "query_compile",
+    "query_shape",
+    "query_names",
     "objectives_cause",
     "chain_rule",
     "chain_yes_kind",
@@ -1722,6 +1726,23 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                 "from_another_cell": o::FROM_ANOTHER_CELL, "intention_kept": o::INTENTION_KEPT, "made": o::MADE,
                 "by_ask": o::BY_ASK, "by_link": o::BY_LINK});
             same!(got, exp.clone(), "the closed lists");
+        }
+        "query_compile" => {
+            let got = orreth_spine::query::compile_text(s(&inp["text"]), s(&inp["now"]), s(&inp["universe"]), s(&inp["cell"]))
+                .unwrap_or_else(|e| json!({"refused": e}));
+            same!(got, exp.clone(), "the plan, its statement, its values");
+        }
+        "query_shape" => {
+            let plan = orreth_spine::query::parse(s(&inp["text"]), s(&inp["now"])).unwrap();
+            let rows: Vec<Vec<Option<String>>> =
+                inp["rows"].as_array().unwrap().iter().map(|r| r.as_array().unwrap().iter().map(|v| v.as_str().map(str::to_string)).collect()).collect();
+            same!(orreth_spine::query::shape(&plan, &rows), exp.clone(), "the answer");
+        }
+        "query_names" => {
+            use orreth_spine::query as q;
+            let got = json!({"language": q::LANGUAGE, "fields": q::FIELDS, "kinds": q::KINDS, "chain": q::CHAIN, "max_text": q::MAX_TEXT, "limit": q::LIMIT,
+                             "max_limit": q::MAX_LIMIT, "max_conds": q::MAX_CONDS, "max_value": q::MAX_VALUE, "depth": q::DEPTH, "help": q::HELP});
+            same!(got, exp.clone(), "the names");
         }
         "objectives_kept" => same!(
             objectives::kept_payload(s(&inp["intention_id"]), s(&inp["words"]), s(&inp["kind"]), inp["origin"].as_str(), inp["session"].as_str()),

@@ -267,6 +267,25 @@ async fn every_ask_is_an_objective_with_a_state() {
         .get(0);
     assert_eq!(said_once, 1, "the chat's intention is one fact on the rail");
 
-    println!("objectives · every ask an objective with the kernel's one observation · the reply settled them and its evidence was kept · a failed thought settled as failed · a person's link was their yes and moved the state · the law's refusals were plain · a chat, a duty and older work each has its intention (A3c) · every state held is kept with when and why, and a kept intention is a fact (A4a)");
+    // 8. A4b THE WALK: a lookup walks the stored links — up to the yes the work stands on, and through every state held; it only reads
+    let (code, up) = knock(port, "POST", "/query", Some(&json!({"query": format!("from {oid} walk up")})), &jb).await;
+    let kinds: Vec<&str> = up["rows"].as_array().unwrap().iter().map(|r| r["kind"].as_str().unwrap()).collect();
+    assert_eq!((code, kinds), (200, vec!["objective", "intention", "approval"]), "{up}");
+    assert_eq!(up["rows"][2]["id"], up["rows"][0]["origin"], "the last step is the yes the work stands on: {up}");
+    let (_, held) = knock(port, "POST", "/query", Some(&json!({"query": format!("from {oid} walk states show state, words")})), &jb).await;
+    assert_eq!(held["rows"], json!([{"state": "running", "words": "made"}, {"state": "met", "words": "ask:replied"}]), "{held}");
+    let (_, by_ask) = knock(port, "POST", "/query", Some(&json!({"query": format!("from {old} walk down")})), &jb).await;
+    let down: Vec<&str> = by_ask["rows"].as_array().unwrap().iter().map(|r| r["kind"].as_str().unwrap()).collect();
+    assert!(down.contains(&"objective") && down.contains(&"observation") && down.contains(&"evidence"), "{by_ask}");
+    let (_, then) = knock(port, "POST", "/query", Some(&json!({"query": format!("from {oid} at 2001-01-01")})), &jb).await;
+    assert_eq!((then["count"].clone(), then["more"].clone()), (json!(0), json!(false)), "before it existed there is nothing: {then}");
+    let again = objectives_live::lookup(c, &u, &format!("from {oid} walk up"), up["plan"]["now"].as_str()).await.unwrap();
+    assert_eq!((&again["plan_hash"], &again["result_hash"]), (&up["plan_hash"], &up["result_hash"]), "the same plan gives the same rows");
+    let (code, no) = knock(port, "POST", "/query", Some(&json!({"query": "what happened"})), &jb).await;
+    assert!(code == 400 && no["error"].as_str().unwrap().starts_with("a lookup begins with “from”"), "{no}");
+    let (code, _) = knock(port, "POST", "/query", Some(&json!({"query": format!("from {oid}")})), &[]).await;
+    assert_ne!(code, 200, "a lookup is for a seated person");
+
+    println!("objectives · every ask an objective with the kernel's one observation · the reply settled them and its evidence was kept · a failed thought settled as failed · a person's link was their yes and moved the state · the law's refusals were plain · a chat, a duty and older work each has its intention (A3c) · every state held is kept with when and why, and a kept intention is a fact (A4a) · a lookup walked up to the yes, through the states, and only read (A4b)");
     lit.stop().await;
 }

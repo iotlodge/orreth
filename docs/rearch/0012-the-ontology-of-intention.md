@@ -900,7 +900,8 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
 | **A2b · the intention's approval and first light** | An intention cannot be declared without an approval · the built-in list approved by the owner by hash, every kernel intention rooted to it · one approval for pre-0.3 intentions · `spine_identity_attrs` (`orreth_spine.firstlight` · `firstlight.rs` + `firstlight_live.rs` · fixture `firstlight-v0.json`) | **Built and proven on both kernels (2026-12-21).** Walked by JB the same day as far as the two approvals (36 built-in items and 2 old intentions approved on his dev ground, each signed by his passkey); the walk found W177 (the wording, cured). Whether work resumed after the yes was not shown in the walk. Details below, “A2b as built”. |
 | **A3 · the stamp** | Every “why” stamp carries the approval its work stands on, copied down on write · every tool call, model call and graph step carries its stamp, its root and that approval · an act for work that reaches no approval is refused (`orreth_spine.chain` · `chain.rs` + `chain_live.rs` · fixture `chain-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3 as built”. |
 | **A3b · the records** | Every ask is an objective with a state · the kernel writes and checks one plain observation for each · what was shown is kept as evidence · every act names the observation it fulfils · a person's link between two things is stored with their yes (`orreth_spine.objectives` · `objectives.rs` + `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3b as built”. |
-| **A4a · the ground under “at”** | Every state a record has held is kept with when and why (`spine_states`, schema 19) · “what was true then” is a read · a kept intention is a fact on the rail | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A4a as built”. The rest of A4 (the language, the door, the Analyzer) is next. |
+| **A4a · the ground under “at”** | Every state a record has held is kept with when and why (`spine_states`, schema 19) · “what was true then” is a read · a kept intention is a fact on the rail | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A4a as built”. The language and its door followed as A4b. |
+| **A4b · the walk** | The lookup language `orreth.query/1` · text → plan → one read-only statement, cut to the universe · `POST /query` · the Console word “look up:” (`query.py` · `query.rs` · fixture `query-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A4b as built”. Next in A4: the recorded query and the agents' query tool, the correlation methods, the Analyzer on this door. |
 | **A3c · no work without an intention** | Every objective names an intention: a chat is a weak intention · a duty is one, approved with its agent · asks outside both are kept per author · older work waits for the owner's yes (`objectives.py` · `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3c as built”. |
 
 **The rules Fable chose at the build (JB's to overturn).**
@@ -1144,6 +1145,51 @@ from another cell (its intention is kept in the cell it came from).
 - **The extended intention columns** (parent, class, owner, criticality, budget,
   state) and the intention's lifecycle of §4.4 are not built.
 - **Nothing is proven across two live cells** (row H).
+
+**A4b as built (2026-12-21) — the walk.** The lookup half of §7, under JB's locks 1
+and 3–5: a read-only language over the links the kernel already stores. No model runs.
+
+```
+from <a thing | a kind of thing where …>  [walk <up | down | a kind>]
+     [where <field> = <value> and …]  [since | until | at <time>]
+     [show <fields>]  [limit <n>]  [newest]
+```
+
+| Part | What it is |
+|---|---|
+| **A thing** | One id. Its kind is read from how it begins: `int_` intention · `obj_` objective · `obs_` observation · `evd_` evidence · `call_` `meter_` `hop_` act · `apv_` approval · `asc_` link · `did:` identity · `ask_` the objective of that ask · `ses_` the intention of that chat. |
+| **A kind** | intentions · objectives · observations · evidence · acts · approvals · links · identities, with its own `where`. States are reached from a thing (`walk states`). |
+| **Walk up** | From any piece of work to everything above it, in order: the act, its observation, its objective (and each objective that one is filed under, to a depth of 8), its intention, and last the approval the work stands on. |
+| **Walk down** | From an intention, an objective or an observation to everything done for it. From an approval: everything that stands on that yes. From an identity: what that self asked for and did. |
+| **Walk a kind** | Only that kind, reached the same way. |
+| **Every row** | The same nine fields whatever the kind: `kind · id · words · state · by · at · origin · under · ref`. Each kind adds its own for `where` (an intention's `type`, `serves`; an act's `tool`; evidence's `verdict`; …). |
+| **Time** | `since 7d` · `until 2026-12-01` · `at 2026-12-01T14:30Z`. `at` shows only what existed then, with the state it held then (from `spine_states`, A4a); a state filter is judged as of then. |
+| **The plan** | The parsed lookup, with the moment it was made (`now`). “since 7d” is measured from that moment, so the plan run again gives the same rows. The answer carries the plan, the plan's hash and the hash of its rows. |
+| **The statement** | The plan compiles to ONE `SELECT`. Every table it reads is cut to the asker's universe inside the statement. Every value is passed apart from the statement, never written into it. Both kernels produce the same statement, character for character, for the 118 lookups in `query-v0.json` (72 compiled, 46 refused; 4 more cases hold the answer's shape and the names). |
+| **Refusal** | What is not understood is refused in plain words with one line of help. A lookup that may see nothing answers exactly as one that finds nothing (rule 4). |
+| **Budgets** | 2,000 characters · 8 conditions · 100 rows unless asked, 500 at most (the answer says when there are more) · objectives under objectives to a depth of 8. Refused when the lookup is read, before anything runs. |
+| **The door** | `POST /query {"query": "…"}` for a seated person. The statement itself is never returned. In the Console: “look up: from … walk …”; the guide teaches it (0.25.0). |
+
+Decisions Fable made alone, for JB to see: the Console word is “look up:” (a bare
+“from …” would have swallowed ordinary asks) · `from acts` and a walk down to acts read
+only the acts done for recorded work, because the tool-call journal has no universe of
+its own and reading it whole took over a second; everything a self did, filed or not, is
+reached from that self (`from did:… walk acts`) · `category` is accepted for `serves`.
+
+Measured, read-only, on the shared dev ground (142,161 tool calls; the largest world on
+it holds 23 objectives): a walk up from an act 3 ms · a walk down from an intention
+5 ms · the rest under 8 ms. This is NOT the §7 target (“under 100 ms at ten thousand
+intentions”): no world that large exists to measure on.
+
+Not built in A4b: recording a lookup (JB's lock 2: only agents' and reasoned ones) and
+the agents' query tool · the correlation methods · finding by meaning (lock 4; the
+grammar has no word for it yet) · the saved lookup as an observation's “how” (lock 5,
+phase B) · the Analyzer on this door · classification limits inside a universe (A5):
+today the cut is the universe only, so every seated person of a universe sees all of
+it · “or” and comparisons other than `=` and `!=` · an intention's and an identity's
+past states. The Python kernel's door has no proof through the wire (its language and
+its run are proven; the Rust door is proven through the wire). The Console word passed
+a syntax check only and has not been seen in a browser.
 
 **A4a as built (2026-12-21) — the ground under “at”.** JB's lock 3 for A4: the two
 faults the A4 design discussion exposed are fixed inside A4, before the language.

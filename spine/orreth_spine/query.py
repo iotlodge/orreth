@@ -1,0 +1,581 @@
+# PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A4b (canon 0012 §7 · §17): THE WALK · 2026-12-21
+"""THE WALK: the lookup language (canon 0012 §7; JB's design locks 2026-12-21).
+
+    from <a thing | a kind of thing where …>  [walk <up | down | a kind>]
+         [where <field> = <value> and …] [since|until|at <time>] [show <fields>]
+         [limit <n>] [newest]
+
+A lookup is a walk over stored links. No model runs. It is read-only: the
+text is parsed to a PLAN, the plan is compiled to one SQL statement over the
+kernel's own tables, and free SQL is never accepted. Every table the
+statement reads is cut to the asker's universe inside the statement, so a
+lookup that may see nothing answers exactly as one that finds nothing.
+
+The plan is the reproducible thing: it carries the time it was made (`now`),
+so "since 7d" means the same seven days whenever the plan is run again. An
+answer carries its plan, the plan's hash and the hash of its rows.
+
+Both kernels compile the same text to the same statement, character for
+character (fixture `query-v0.json`). This module is pure except `run`."""
+from __future__ import annotations
+
+import re
+
+from . import envelope as ev
+from . import ids
+
+LANGUAGE = "orreth.query/1"
+MAX_TEXT = 2000                      # the budgets (JB's design, the laws the build must hold): refused when compiled
+LIMIT = 100
+MAX_LIMIT = 500
+MAX_CONDS = 8
+MAX_VALUE = 200
+DEPTH = 8                            # how far a walk follows objectives filed under objectives
+FIELDS = ("kind", "id", "words", "state", "by", "at", "origin", "under", "ref")
+CHAIN = ("intention", "objective", "observation", "evidence", "act")       # the kinds work is made of, top down
+KINDS = CHAIN + ("approval", "link", "identity", "state")
+PLURAL = {"intentions": "intention", "objectives": "objective", "observations": "observation", "evidence": "evidence",
+          "acts": "act", "approvals": "approval", "links": "link", "identities": "identity", "states": "state"}
+PREFIX = (("int_", "intention"), ("obj_", "objective"), ("obs_", "observation"), ("evd_", "evidence"), ("call_", "act"),
+          ("meter_", "act"), ("hop_", "act"), ("apv_", "approval"), ("asc_", "link"), ("did:", "identity"),
+          ("ask_", "objective"), ("ses_", "intention"))
+EXTRA = {"intention": ("type", "serves", "chat"), "objective": ("intention", "parent", "ask"),
+         "observation": ("objective", "how"), "evidence": ("observation", "act", "verdict", "hash"),
+         "act": ("observation", "ask", "tool"), "approval": ("about", "what", "level"),
+         "link": ("from", "to", "relation"), "identity": ("type", "owner", "name"), "state": ("thing",)}
+ALIAS = {"category": "serves"}
+WORDS = ("from", "walk", "where", "and", "since", "until", "at", "show", "limit", "newest", "oldest")
+UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}
+HELP = ("A lookup reads: from <a thing> walk <what to find>. For example: from int_… walk down · "
+        "from did:… walk acts since 7d · from objectives where state = failed")
+_TIME = re.compile(r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?Z)?$")
+_AGO = re.compile(r"^(\d{1,6})([smhdw])$")
+_ID = re.compile(r"^[A-Za-z0-9_:@.\-]{1,200}$")
+_TS = "to_char({} AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')"
+_COLS = "kind, id, words, state, by_did, at, origin, under, ref"
+
+
+class QueryRefused(ValueError):
+    """The lookup was not understood, or asks for more than a lookup may — in plain words."""
+
+
+# ---- the parse: text → plan ----------------------------------------------------------------------
+
+def tokens(text: str) -> list[tuple[str, bool]]:
+    """The words of a lookup: (text, was it quoted). `=`, `!=` and `,` stand alone."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c.isspace():
+            i += 1
+        elif c == '"':
+            j = text.find('"', i + 1)
+            if j < 0:
+                raise QueryRefused("a quote was opened and never closed. " + HELP)
+            out.append((text[i + 1:j], True))
+            i = j + 1
+        elif c == "!" and text[i:i + 2] == "!=":
+            out.append(("!=", False))
+            i += 2
+        elif c in "=,":
+            out.append((c, False))
+            i += 1
+        elif c == "!":
+            raise QueryRefused("I did not understand “!”. To say “is not”, write !=. " + HELP)
+        else:
+            j = i
+            while j < n and not text[j].isspace() and text[j] not in '=,!"':
+                j += 1
+            out.append((text[i:j], False))
+            i = j
+    return out
+
+
+def kind_of(thing: str) -> str | None:
+    for prefix, kind in PREFIX:
+        if thing.startswith(prefix):
+            return kind
+    return None
+
+
+def _fields(kind: str | None) -> tuple:
+    return FIELDS + (EXTRA[kind] if kind else ())
+
+
+def _time(word: str) -> dict:
+    m = _AGO.match(word)
+    if m:
+        return {"ago": int(m.group(1)) * UNITS[m.group(2)]}
+    if _TIME.match(word):
+        return {"time": word if "T" in word else word + "T00:00Z"}
+    raise QueryRefused(f"I did not understand the time “{word}”. Write how long ago (10m, 2h, 7d) or a date "
+                       "(2026-12-01, or 2026-12-01T14:30Z).")
+
+
+def parse(text: str, now: str) -> dict:
+    """The lookup's words → its plan. `now` is the moment the plan is made (ISO, UTC)."""
+    text = str(text or "").strip()
+    if len(text) > MAX_TEXT:
+        raise QueryRefused(f"that lookup is too long (more than {MAX_TEXT} characters).")
+    t = tokens(text)
+
+    def word(i: int) -> str | None:
+        return t[i][0].lower() if i < len(t) and not t[i][1] else None
+
+    def conds(i: int, kind: str | None) -> tuple[list, int]:
+        out = []
+        while True:
+            if i + 2 >= len(t) or t[i][1] or word(i + 1) not in ("=", "!="):
+                raise QueryRefused("after “where” I expect a field, = or !=, and a value (where state = failed). " + HELP)
+            f = ALIAS.get(t[i][0].lower(), t[i][0].lower())
+            if f == "at" or f not in _fields(kind):
+                raise QueryRefused(f"I cannot filter by “{t[i][0]}” here. I can filter by: " +
+                                   ", ".join(x for x in _fields(kind) if x != "at") + ". For time, use since, until or at.")
+            if len(t[i + 2][0]) > MAX_VALUE:
+                raise QueryRefused("that value is too long.")
+            out.append([f, t[i + 1][0], t[i + 2][0]])
+            i += 3
+            if word(i) != "and":
+                break
+            i += 1
+        if len(out) > MAX_CONDS:
+            raise QueryRefused(f"that is too many conditions (more than {MAX_CONDS}).")
+        return out, i
+
+    if word(0) != "from" or len(t) < 2:
+        raise QueryRefused("a lookup begins with “from”. " + HELP)
+    i = 1
+    if word(i) in PLURAL and not (word(i) == "evidence" and i + 1 < len(t) and kind_of(t[i + 1][0]) == "evidence"):
+        origin = {"kind": PLURAL[word(i)], "where": []}
+        i += 1
+        if word(i) == "where":
+            origin["where"], i = conds(i + 1, origin["kind"])
+    else:
+        named = None
+        if word(i) in KINDS and i + 1 < len(t) and word(i + 1) not in WORDS:
+            named, i = word(i), i + 1
+        if i >= len(t):
+            raise QueryRefused("after “from” I expect a thing or a kind of thing. " + HELP)
+        thing = t[i][0]
+        kind = kind_of(thing)
+        if kind is None or not _ID.match(thing) or t[i][1]:
+            raise QueryRefused(f"I do not know what kind of thing “{thing}” is. Give its id (int_…, obj_…, obs_…, evd_…, "
+                               "call_…, apv_…, asc_…, ask_…, ses_…, did:…) or a kind (intentions, objectives, …).")
+        if named and named != kind:
+            raise QueryRefused(f"“{thing}” is not {_a(named)}; it is {_a(kind)}.")
+        if kind == "act":
+            try:
+                ids.counter_of(thing, ids.here())
+            except ids.IdRefused:
+                raise QueryRefused(f"I do not know the act “{thing}”. An act is named like call_41@local.") from None
+        origin = {"kind": kind, "id": thing}
+        i += 1
+    plan = {"language": LANGUAGE, "from": origin, "walk": None, "where": [], "since": None, "until": None, "at": None,
+            "show": list(FIELDS), "limit": LIMIT, "order": "oldest", "now": now}
+    if word(i) == "walk":
+        target = word(i + 1)
+        if target not in ("up", "down") and target not in PLURAL:
+            raise QueryRefused("after “walk” I expect up, down, or a kind: " + ", ".join(PLURAL) + ".")
+        plan["walk"] = target if target in ("up", "down") else PLURAL[target]
+        i += 2
+    found = plan["walk"] if plan["walk"] in KINDS else (None if plan["walk"] else origin["kind"])
+    seen = set()
+    while i < len(t):
+        w = word(i)
+        if w in seen or (w in ("newest", "oldest") and seen & {"newest", "oldest"}):
+            raise QueryRefused(f"“{w}” was said twice.")
+        seen.add(w)
+        if w == "where":
+            plan["where"], i = conds(i + 1, found)
+        elif w in ("since", "until", "at"):
+            if i + 1 >= len(t):
+                raise QueryRefused(f"after “{w}” I expect a time (10m, 7d, 2026-12-01).")
+            plan[w] = _time(t[i + 1][0])
+            i += 2
+        elif w == "show":
+            shown, i, expect = [], i + 1, True          # a field is the first word after “show”, or follows a comma
+            while i < len(t) and (expect or t[i][0] == ","):
+                if t[i][0] == ",":
+                    expect = True
+                else:
+                    f = t[i][0].lower()
+                    if f not in FIELDS:
+                        raise QueryRefused(f"I cannot show “{t[i][0]}”. I can show: " + ", ".join(FIELDS) + ".")
+                    if f not in shown:
+                        shown.append(f)
+                    expect = False
+                i += 1
+            if not shown:
+                raise QueryRefused("after “show” I expect what to show: " + ", ".join(FIELDS) + ".")
+            plan["show"] = shown
+        elif w == "limit":
+            n = t[i + 1][0] if i + 1 < len(t) else ""
+            if not n.isdigit() or not 1 <= int(n) <= MAX_LIMIT:
+                raise QueryRefused(f"a limit is a number from 1 to {MAX_LIMIT}.")
+            plan["limit"] = int(n)
+            i += 2
+        elif w in ("newest", "oldest"):
+            plan["order"] = w
+            i += 1
+        else:
+            raise QueryRefused(f"I did not understand “{t[i][0]}”. " + HELP)
+    if plan["walk"] is None and "where" in origin:        # with no walk the kind's own filter is the answer's filter,
+        plan["where"] = origin["where"] + plan["where"]   # so "at" reads it as of that moment
+        origin["where"] = []
+        if len(plan["where"]) > MAX_CONDS:
+            raise QueryRefused(f"that is too many conditions (more than {MAX_CONDS}).")
+    if plan["at"] and (plan["since"] or plan["until"]):
+        raise QueryRefused("“at” asks what was true at one moment; it cannot be used with since or until.")
+    return plan
+
+
+def _a(kind: str) -> str:
+    return ("an " if kind[0] in "aeio" else "a ") + kind
+
+
+# ---- the compile: plan → one statement ------------------------------------------------------------
+
+class _P:
+    """The statement's values, in the order they are named ($1, $2, …)."""
+
+    def __init__(self) -> None:
+        self.values: list[str] = []
+
+    def __call__(self, value) -> str:
+        self.values.append(str(value))
+        return f"${len(self.values)}::text"
+
+
+def _norm(kind: str, p: _P, u: str, cell: str, one: str | None = None, under: str | None = None) -> str:
+    """One kind of thing as a table with the same nine columns (and its own
+    extra ones), cut to the universe. `one` narrows acts to a single act and
+    `under` to the acts done for some observations, so that each journal is
+    read by its own index and never whole."""
+    if kind == "intention":
+        return ("(SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE"
+                " 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under,"
+                " x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x"
+                f" WHERE x.scope = {p(u)})")
+    if kind == "objective":
+        return ("(SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did,"
+                " x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref,"
+                " x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x"
+                f" WHERE x.universe = {p(u)})")
+    if kind == "observation":
+        return ("(SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state,"
+                " x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how"
+                f" FROM spine_observations x WHERE x.universe = {p(u)})")
+    if kind == "evidence":
+        return ("(SELECT 'evidence'::text AS kind, x.evidence_id AS id, x.hash AS words, x.verdict AS state,"
+                " NULL::text AS by_did, x.at, x.origin, x.observation_id AS under, x.act_ref AS ref,"
+                " x.observation_id AS observation, x.act_ref AS act, x.verdict, x.hash FROM spine_evidence x"
+                f" WHERE x.universe = {p(u)})")
+    if kind == "act":
+        journal, n = (None, None)
+        if one is not None:
+            journal, n, _ = ids.counter_of(one, cell)
+
+        def narrow(column: str) -> str:
+            if journal:
+                return f" WHERE t.{column} = {p(n)}::bigint"
+            return f" WHERE t.observation_id IS NOT NULL AND t.observation_id IN {under}" if under else ""
+        parts = []
+        if journal in (None, "call"):
+            parts.append(
+                f"SELECT 'call_' || t.call_id || '@' || {p(cell)} AS id, t.tool AS words, CASE WHEN t.ok THEN 'ok' ELSE"
+                " 'failed' END AS state, t.did AS by_did, t.at, t.origin, t.observation_id AS under, t.ask AS ref,"
+                " t.tool AS tool, coalesce((SELECT b.universe FROM spine_observations b WHERE b.observation_id ="
+                " t.observation_id), (SELECT m.scope FROM spine_markers m WHERE m.marker_id = t.marker)) AS u"
+                " FROM spine_tool_calls t" + narrow("call_id"))
+        if journal in (None, "meter"):
+            parts.append(
+                f"SELECT 'meter_' || t.meter_id || '@' || {p(cell)} AS id, 'model call: ' || t.model AS words, CASE WHEN"
+                " coalesce(t.ok, true) THEN 'ok' ELSE 'failed' END AS state, t.did AS by_did, t.at, t.origin,"
+                " t.observation_id AS under, t.ask AS ref, 'model'::text AS tool, split_part(t.scope, '/', 1) AS u"
+                " FROM spine_meter t" + narrow("meter_id"))
+        if journal in (None, "hop"):
+            parts.append(
+                f"SELECT 'hop_' || t.hop_id || '@' || {p(cell)} AS id, 'graph step: ' || coalesce(t.node, '') AS words,"
+                " CASE WHEN coalesce(t.ok, true) THEN 'ok' ELSE 'failed' END AS state, t.agent AS by_did,"
+                " coalesce(t.landed_at, t.at) AS at, t.origin, t.observation_id AS under, t.ref AS ref,"
+                " 'graph'::text AS tool, split_part(t.scope, '/', 1) AS u"
+                " FROM spine_hops t" + narrow("hop_id"))
+        return ("(SELECT 'act'::text AS kind, j.id, j.words, j.state, j.by_did, j.at, j.origin, j.under, j.ref,"
+                " j.under AS observation, j.ref AS ask, j.tool FROM (" + " UNION ALL ".join(parts) +
+                f") j WHERE j.u = {p(u)})")
+    if kind == "approval":
+        return ("(SELECT 'approval'::text AS kind, x.approval_id AS id, x.what_kind AS words, x.level AS state,"
+                " x.by_person AS by_did, nullif(x.at, '')::timestamptz AS at, NULL::text AS origin, NULL::text AS under,"
+                " x.what_ref AS ref, x.what_ref AS about, x.what_kind AS what, x.level FROM spine_approvals x"
+                f" WHERE x.scope = {p(u)})")
+    if kind == "link":
+        return ("(SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did,"
+                " x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\","
+                f" x.relation FROM spine_associations x WHERE x.scope = {p(u)})")
+    if kind == "identity":
+        return ("(SELECT 'identity'::text AS kind, x.did AS id, x.name AS words, x.state, x.owner AS by_did,"
+                " nullif(x.born_at, '')::timestamptz AS at, x.born_approval AS origin, NULL::text AS under, x.kind AS ref,"
+                f" x.kind AS type, x.owner, x.name FROM spine_identities x WHERE x.scope = {p(u)})")
+    if kind == "state":
+        return ("(SELECT 'state'::text AS kind, x.thing_id AS id, x.cause AS words, x.state, NULL::text AS by_did, x.at,"
+                " NULL::text AS origin, x.thing_id AS under, x.thing_kind AS ref, x.thing_id AS thing FROM spine_states x"
+                f" WHERE x.universe = {p(u)})")
+    raise QueryRefused(f"I do not know the kind “{kind}”.")
+
+
+_COL = {"by": "by_did", "from": '"from"', "to": '"to"'}
+_LEVEL = {"intention": 0, "objective": 1, "observation": 2, "evidence": 3, "act": 3}
+_PARENT = {"objective": "intention", "observation": "objective", "evidence": "observation", "act": "observation"}
+_AT_LEVEL = {0: "intention", 1: "objective", 2: "observation"}
+
+
+def _where(conds: list, alias: str, p: _P) -> list[str]:
+    return [f"{alias}.{_COL.get(f, f)} {'=' if op == '=' else 'IS DISTINCT FROM'} {p(v)}" for f, op, v in conds]
+
+
+def compile_plan(plan: dict, universe: str, cell: str) -> dict:
+    """The plan → the one statement that answers it, and its values."""
+    p = _P()
+    u = universe
+    origin = plan["from"]
+    K = origin["kind"]
+    walk = plan["walk"]
+
+    def N(kind: str) -> str:
+        if kind == "act":                         # the acts done for this universe's recorded work: each journal by its index
+            return _norm("act", p, u, cell, under=f"(SELECT b.id FROM {_norm('observation', p, u, cell)} b)")
+        return _norm(kind, p, u, cell)
+
+    def every_act() -> str:                       # everything a self did, filed under work or not: read by who did it
+        return _norm("act", p, u, cell)
+
+    def start() -> str:                           # the ids the walk begins from; made afresh each time it is named
+        if "id" not in origin:
+            w = _where(origin["where"], "o", p)
+            return f"(SELECT o.id FROM {N(K)} o" + (" WHERE " + " AND ".join(w) if w else "") + ")"
+        thing = origin["id"]
+        if thing.startswith("ask_"):
+            return f"(SELECT o.id FROM {N('objective')} o WHERE o.ask = {p(thing)})"
+        if thing.startswith("ses_"):
+            return f"(SELECT o.id FROM {N('intention')} o WHERE o.chat = {p(thing)})"
+        return f"({p(thing)})"
+
+    def self_rows(a: str = "n") -> str:
+        if K == "act" and "id" in origin:
+            return f"{_norm('act', p, u, cell, origin['id'])} {a} WHERE {a}.id = {p(origin['id'])}"
+        if "id" not in origin and not origin["where"]:
+            return f"{N(K)} {a}"
+        return f"{N(K)} {a} WHERE {a}.id IN {start()}"
+
+    def own_ids() -> str:                         # the same ids, but for one act read by its own number, never by a scan
+        if K == "act" and "id" in origin:
+            return f"(SELECT n.id FROM {self_rows()})"
+        return start()
+
+    def below(ids_: str) -> str:                  # an objective and every objective filed under it
+        return (f"(WITH RECURSIVE d(id, n) AS (SELECT o.id, 0 FROM {N('objective')} o WHERE o.id IN {ids_}"
+                f" UNION ALL SELECT c.id, d.n + 1 FROM {N('objective')} c JOIN d ON c.parent = d.id WHERE d.n < {DEPTH})"
+                " SELECT id FROM d)")
+
+    def above(ids_: str) -> str:                  # an objective and every objective it is filed under
+        return (f"(WITH RECURSIVE d(id, n) AS (SELECT o.id, 0 FROM {N('objective')} o WHERE o.id IN {ids_}"
+                f" UNION ALL SELECT c.parent, d.n + 1 FROM {N('objective')} c JOIN d ON c.id = d.id"
+                f" WHERE d.n < {DEPTH} AND c.parent IS NOT NULL) SELECT id FROM d)")
+
+    def parent_of(kind: str, ids_: str) -> str:
+        if kind == "act" and K == "act" and "id" in origin:
+            return f"(SELECT n.{_PARENT[kind]} FROM {self_rows()})"
+        return f"(SELECT n.{_PARENT[kind]} FROM {N(kind)} n WHERE n.id IN {ids_})"
+
+    def reach(target: str) -> str:                # the ids of `target` on the chain from the origin
+        level, kind, goal = _LEVEL[K], K, _LEVEL[target]
+        one_act = K == "act" and "id" in origin
+        if (goal < level or (goal == level and target != kind)) and one_act:
+            ids_, kind, level = parent_of("act", ""), "observation", 2      # one act is read by its own number
+        else:
+            ids_ = own_ids()
+            if K == "objective" and goal >= level:
+                ids_ = below(ids_)
+            if goal == level and target != kind:  # evidence ↔ acts meet at their observation
+                ids_, kind, level = parent_of(kind, ids_), "observation", 2
+        while level > goal:
+            ids_ = parent_of(kind, ids_)
+            level -= 1
+            kind = _AT_LEVEL[level]
+        while level < goal:
+            level += 1
+            kind = target if level == goal else _AT_LEVEL[level]
+            ids_ = f"(SELECT n.id FROM {N(kind)} n WHERE n.{_PARENT[kind]} IN {ids_})"
+        return ids_
+
+    def did_objectives() -> str:                  # what a self asked for, and what it worked on
+        return (f"(SELECT o.id FROM {N('objective')} o WHERE o.by_did IN {start()} OR o.id IN (SELECT b.objective FROM"
+                f" {N('observation')} b WHERE b.id IN (SELECT a.observation FROM {every_act()} a WHERE a.by_did IN {start()})))")
+
+    def rows(target: str) -> str:                 # the rows of one kind reached from the origin
+        if target == K and K in CHAIN and K != "objective":
+            return self_rows()
+        if K in CHAIN and target == "act":        # the acts done for the observations reached: each journal by its own index
+            return f"{_norm('act', p, u, cell, under=reach('observation'))} n"
+        if K in CHAIN and target in CHAIN:
+            return f"{N(target)} n WHERE n.id IN {reach(target)}"
+        if target == "approval" and K != "approval":
+            return f"{N('approval')} n WHERE n.id IN (SELECT o.origin FROM {self_rows('o')})"
+        if target == "state" and K in ("objective", "observation"):
+            return f"{N('state')} n WHERE n.id IN {own_ids()}"
+        if target == "link" and K in ("intention", "objective", "observation"):
+            return f"{N('link')} n WHERE n.under IN {own_ids()} OR n.ref IN {own_ids()}"
+        if target == "identity" and K != "identity" and K != "state":
+            return f"{N('identity')} n WHERE n.id IN (SELECT o.by_did FROM {self_rows('o')})"
+        if K == "identity":
+            if target == "act":
+                return f"{every_act()} n WHERE n.by_did IN {start()}"
+            if target == "objective":
+                return f"{N('objective')} n WHERE n.id IN {did_objectives()}"
+            if target == "observation":
+                return (f"{N('observation')} n WHERE n.by_did IN {start()} OR n.id IN (SELECT a.observation FROM"
+                        f" {every_act()} a WHERE a.by_did IN {start()})")
+            if target == "intention":
+                return (f"{N('intention')} n WHERE n.by_did IN {start()} OR n.id IN (SELECT o.intention FROM"
+                        f" {N('objective')} o WHERE o.id IN {did_objectives()})")
+            if target == "identity":
+                return self_rows()
+        if K == "approval":
+            if target == "approval":
+                return self_rows()
+            if target == "act":                   # the acts done for the work that stands on this yes
+                under = f"(SELECT b.id FROM {N('observation')} b WHERE b.origin IN {start()})"
+                return f"{_norm('act', p, u, cell, under=under)} n"
+            if target in CHAIN or target in ("identity", "link"):
+                return f"{N(target)} n WHERE n.origin IN {start()}"
+        if K == "link":
+            if target == "link":
+                return self_rows()
+            if target in ("intention", "objective", "observation"):
+                return (f"{N(target)} n WHERE n.id IN (SELECT o.under FROM {N('link')} o WHERE o.id IN {start()})"
+                        f" OR n.id IN (SELECT o.ref FROM {N('link')} o WHERE o.id IN {start()})")
+        if K == "state" and target == "state":
+            return self_rows()
+        raise QueryRefused(f"I cannot walk from {_a(K)} to {PLURAL_OF[target]}.")
+
+    def part(target: str, level: int) -> str:
+        return f"SELECT {_COLS}, {level} AS lvl FROM {rows(target)}"
+
+    if walk in (None, "up", "down") and K == "state":
+        raise QueryRefused("states are found from a thing: from obj_… walk states.")
+    if walk is None:
+        body = f"SELECT * FROM {self_rows()}"
+    elif walk == "up":
+        if K not in CHAIN:
+            raise QueryRefused(f"I can walk up from a piece of work (an intention, an objective, an observation, evidence, "
+                               f"an act), not from {_a(K)}.")
+        parts = []
+        if K == "objective":
+            parts.append(f"SELECT {_COLS}, 0 AS lvl FROM {N('objective')} n WHERE n.id IN {above(own_ids())}")
+        else:
+            parts.append(f"SELECT {_COLS}, 0 AS lvl FROM {self_rows()}")
+            if K in ("evidence", "act"):
+                parts.append(part("observation", 1))
+            if K != "intention":
+                parts.append(f"SELECT {_COLS}, 2 AS lvl FROM {N('objective')} n WHERE n.id IN {above(reach('objective'))}")
+        if K != "intention":
+            parts.append(part("intention", 3))
+        parts.append(part("approval", 4))
+        body = " UNION ALL ".join(parts)
+    elif walk == "down":
+        if K == "intention":
+            order = ["intention", "objective", "observation", "evidence", "act"]
+        elif K == "objective":
+            order = ["objective", "observation", "evidence", "act"]
+        elif K == "observation":
+            order = ["observation", "evidence", "act"]
+        elif K in ("evidence", "act"):
+            order = [K]
+        elif K == "approval":
+            order = ["approval", "identity", "intention", "objective", "observation", "evidence", "act"]
+        elif K == "identity":
+            order = ["identity", "intention", "objective", "observation", "act"]
+        else:
+            raise QueryRefused(f"I cannot walk down from {_a(K)}.")
+        body = " UNION ALL ".join(part(k, n) for n, k in enumerate(order))
+    else:
+        body = f"SELECT * FROM {rows(walk)}"
+
+    def moment(t: dict) -> str:
+        if "ago" in t:
+            return f"({p(plan['now'])}::timestamptz - make_interval(secs => {int(t['ago'])}))"
+        return f"{p(t['time'])}::timestamptz"
+
+    def state() -> str:                           # the state as it was at the plan's moment, where states are kept
+        if not plan["at"]:
+            return "r.state"
+        return ("coalesce((SELECT h.state FROM spine_states h WHERE h.thing_id = r.id AND h.at <= " + moment(plan["at"]) +
+                " ORDER BY h.at DESC, h.n DESC LIMIT 1), r.state)")
+
+    filters = []
+    for f, op, v in plan["where"]:
+        col = state() if f == "state" else f"r.{_COL.get(f, f)}"
+        filters.append(f"{col} {'=' if op == '=' else 'IS DISTINCT FROM'} {p(v)}")
+    if plan["since"]:
+        filters.append(f"r.at >= {moment(plan['since'])}")
+    for key in ("until", "at"):
+        if plan[key]:
+            filters.append(f"r.at <= {moment(plan[key])}")
+    way = "DESC" if plan["order"] == "newest" else "ASC"
+    order = (f"r.lvl, r.at {way} NULLS LAST" if walk == "up" else f"r.at {way} NULLS LAST") + ", r.kind, r.id"
+    sql = (f"SELECT r.kind, r.id, r.words, {state()} AS state, r.by_did, {_TS.format('r.at')} AS at, r.origin, r.under, r.ref"
+           f" FROM ({body}) r" + (" WHERE " + " AND ".join(filters) if filters else "") +
+           f" ORDER BY {order} LIMIT {int(plan['limit']) + 1}")
+    return _renumber(sql, p.values)
+
+
+def _renumber(sql: str, values: list[str]) -> dict:
+    """The statement's values numbered in the order the statement names them: $1, $2, … with none unused."""
+    out, params, i = [], [], 0
+    while i < len(sql):
+        if sql[i] == "$" and i + 1 < len(sql) and sql[i + 1].isdigit():
+            j = i + 1
+            while j < len(sql) and sql[j].isdigit():
+                j += 1
+            params.append(values[int(sql[i + 1:j]) - 1])
+            out.append(f"${len(params)}")
+            i = j
+        else:
+            out.append(sql[i])
+            i += 1
+    return {"sql": "".join(out), "params": params}
+
+
+PLURAL_OF = {v: k for k, v in PLURAL.items()}
+
+
+def compile_text(text: str, now: str, universe: str, cell: str) -> dict:
+    """The whole pure road, as the fixture holds it: the plan, its statement, its values — or the refusal."""
+    plan = parse(text, now)
+    return {"plan": plan, **compile_plan(plan, universe, cell)}
+
+
+def shape(plan: dict, fetched: list) -> dict:
+    """The answer: the rows as the plan shows them, whether there were more, and the two hashes."""
+    more = len(fetched) > plan["limit"]
+    rows = [{f: r[FIELDS.index(f)] for f in plan["show"]} for r in fetched[:plan["limit"]]]
+    return {"language": LANGUAGE, "plan": plan, "plan_hash": ev.content_hash(plan), "rows": rows, "count": len(rows),
+            "more": more, "result_hash": ev.content_hash(rows)}
+
+
+# ---- the run ----------------------------------------------------------------------------------------
+
+_PLACE = re.compile(r"\$(\d+)")
+
+
+def run(conn, text: str, *, now: str | None = None) -> dict:
+    """Answer a lookup on this ground, cut to this universe. Read-only: one SELECT."""
+    from datetime import datetime, timezone
+    from . import objectives
+    objectives.ensure_schema(conn)
+    objectives.settle(conn)                        # the records are brought up to date before they are read
+    now = now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    made = compile_text(text, now, ev.universe(), ids.here())
+    cur = conn.cursor()
+    cur.execute(_PLACE.sub("%s", made["sql"]), made["params"])
+    return shape(made["plan"], cur.fetchall())

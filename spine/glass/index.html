@@ -1671,6 +1671,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await mitlWords(text)) return;      // "summon MITL" · "what does the canon say …" (P6 sp3)
   if (given == null && await deviceWords(text)) return;    // "add this device" · "my devices" · "remove device …" (0.3.0 A0b)
   if (given == null && await identityWords(text)) return;  // "who lives here" · "approve the births" (0.3.0 A1: IDENTITIES BORN OF AN APPROVAL)
+  if (given == null && await lookupWords(text)) return;    // "look up: from … walk …" (0.3.0 A4b: THE WALK)
   if (given == null && await recordWords(text)) return;    // "what was asked" · "what was asked that failed" (0.3.0 A3b: THE RECORDS)
   if (given == null && await builtinWords(text)) return;   // "what is built in" · "approve the built-in list" · "approve the old records" · "mark … high" · "classify … restricted" (0.3.0 A2b: FIRST LIGHT)
   if (given == null && includeWords(text)) return;         // the includes, by words
@@ -2437,6 +2438,29 @@ function standsWords(v){                        // 0.3.0 A3 THE STAMP: the appro
   const who = s.by === PERSON ? "your" : (String(s.by || "").replace(/^did:orreth:person:/, "") || "someone") + "'s";
   return s.own ? `stands on ${who} ask (${who === "your" ? "your" : "their"} yes, by a click)`
                : `stands on ${who} approval` + (HOW[s.how] ? ` (by ${HOW[s.how]})` : "");
+}
+async function lookupWords(text){                // 0.3.0 A4b THE WALK: "look up: from <a thing> walk <what to find>" — read-only, no model
+  const m = text.match(/^look ?up\s*:\s*([\s\S]+)$/i);
+  if (!m) return false;
+  el("msg mine", esc(text));
+  const res = await fetch("/query", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({query: m[1].trim()})}).catch(()=>null);
+  const r = res ? await res.json().catch(()=>null) : null;
+  if (!res || !r){ sysline("the lookup did not answer — try again"); return true; }
+  if (!res.ok){ el("msg theirs", `<div class="who">the kernel</div>${esc(r.error || "I could not read that lookup.")}`); return true; }
+  const KIND = {intention: "an intention", objective: "something asked", observation: "a check", evidence: "what was shown", act: "something done",
+                approval: "a yes", link: "a link", identity: "someone here", state: "a state it held"};
+  const who = d => !d ? "" : d === PERSON ? "you" : String(d).replace(/^did:orreth:person:/, "").replace(/^did:orreth:\w+:(.{6}).*/, "agent $1…");
+  const rows = (r.rows || []).map(o => {
+    const words = String(o.words || "").replace(/\s+/g, " ");
+    const small = [o.id, who(o.by) ? "by " + who(o.by) : "", o.at ? hhmm(o.at) + " " + String(o.at).slice(0, 10) : ""].filter(Boolean).join(" · ");
+    return `<div class="note"><b>${esc(KIND[o.kind] || o.kind || "")}</b>` + (o.state ? ` · ${esc(o.state)}` : "") +
+      (words ? ` · ${esc(words.length > 120 ? words.slice(0, 119).replace(/\s+\S*$/, "") + "…" : words)}` : "") +
+      (small ? `<br><span style="opacity:.7">${esc(small)}</span>` : "") + `</div>`;
+  });
+  el("msg theirs", `<div class="who">the kernel</div>` +
+    (rows.length ? `Found ${r.count}${r.more ? " and there are more (add “limit 500”, or narrow it)" : ""}. Nothing was changed, and no model was used.` + rows.join("")
+                 : "Nothing was found. Either there is nothing there, or it is not yours to see."));
+  return true;
 }
 async function recordWords(text){                // 0.3.0 A3b THE RECORDS: "what was asked" · "what was asked that failed / is running / was stopped / is waiting / is done"
   const m = text.match(/^what was (?:asked|wanted)(?: (?:that|which))?(?: (?:is|was|has))?(?: (failed|running|stopped|waiting|done|met|planned))?\s*[.!?]?$/i);
