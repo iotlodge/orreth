@@ -142,3 +142,40 @@ def test_the_bodys_knock_walks_the_desk_and_collects_its_lease():
 
 def test_the_body_signs_the_bytes_the_old_sdk_signed():
     assert ev.canonical(desk.challenge_payload("did:x", "n")) == b'{"did":"did:x","join_nonce":"n"}'
+
+
+def test_a_door_that_cannot_answer_is_not_a_refusal():
+    """W186 (2026-12-22): for two minutes the ground refused every write.
+    Each body's knock got a 500 from the kernel's door, the body read that
+    as "turned away" and exited as REFUSED, and the kernel never restarts a
+    refusal: the whole crew stayed down for good, in silence. A door that
+    cannot answer is the kernel's fault. The knock says so (`DoorDark`),
+    and a no is still a no."""
+    import pytest
+    from orreth_spine import body
+
+    class _Dark(BaseHTTPRequestHandler):
+        answer = 500
+
+        def log_message(self, *a):
+            pass
+
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("content-length") or 0))
+            raw = json.dumps({"error": "the ground refused"}).encode()
+            self.send_response(type(self).answer); self.send_header("content-length", str(len(raw))); self.end_headers()
+            self.wfile.write(raw)
+
+    srv = HTTPServer(("127.0.0.1", 0), _Dark)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        knock = lambda: desk.knock(f"http://127.0.0.1:{srv.server_port}", SCOUT, name="scout", kind="resident",   # noqa: E731
+                                   template_hash="sha256:abc", policy_hash="sha256:def", wait_s=2, poll_s=0.05)
+        with pytest.raises(desk.DoorDark):
+            knock()
+        _Dark.answer = 403                                   # an answered no is still a no
+        assert knock() is None
+    finally:
+        srv.shutdown(); srv.server_close()
+    assert desk.unanswered(500) and desk.unanswered(503) and not desk.unanswered(403) and not desk.unanswered(None)
+    assert body.EXIT_DOOR_DARK not in (body.EXIT_STOPPED, body.EXIT_REFUSED, body.EXIT_NO_POLICY)

@@ -75,6 +75,7 @@ def joined_fact(name: str, did: str, kind: str, life: int, nature: str | None, s
 EXIT_STOPPED = 0                                  # stopped whole on the kernel's word
 EXIT_REFUSED = 3                                  # refused at birth (placement) — terminal, never restarted
 EXIT_NO_POLICY = 4                                # no covenant policy — terminal (AG-3)
+EXIT_DOOR_DARK = 5                                # W186: the kernel's door could not answer — NOT a refusal; the kernel starts this body again
 
 PARK_STRIKES = 3                                  # deaths inside the window that park a body
 PARK_WINDOW_S = 300                               # the window
@@ -336,9 +337,13 @@ def serve(template, binding, policy, *, stop: threading.Event, ready: threading.
         # human's word) or its standing welcome, else waits for a governing seat's yes; then collects
         # its lease. Turned away → refused at birth, never restarted (the fact is on the ground).
         from . import desk
-        lease = desk.knock(door, r.identity, name=r.name, kind=r.kind, template_hash=r.template_hash,
-                           policy_hash=r.policy["hash"], ticket=os.environ.get(desk.SPAWN_TICKET_DIAL), say=_say,
-                           scope=r.scope)          # Phase 8 sp1: at MY level (the seat's, from SPINE_SCOPE)
+        try:
+            lease = desk.knock(door, r.identity, name=r.name, kind=r.kind, template_hash=r.template_hash,
+                               policy_hash=r.policy["hash"], ticket=os.environ.get(desk.SPAWN_TICKET_DIAL), say=_say,
+                               scope=r.scope)          # Phase 8 sp1: at MY level (the seat's, from SPINE_SCOPE)
+        except desk.DoorDark as e:                 # W186: the door's own fault is no refusal — the kernel starts me again
+            _say(f"{r.name} could not join: the kernel's door could not answer ({e}) — to be started again")
+            return EXIT_DOOR_DARK
         if lease is None:
             _say(f"{r.name} was turned away at the door — never started")
             return EXIT_REFUSED
@@ -425,9 +430,13 @@ def trial(experiment_id: str, policy) -> int:
             from .resident import Resident
             probe = Resident(exp["candidate"], gateway=gateway, home=home, scope=exp["room"])
             probe.load_policy(policy)
-            lease = desk.knock(door, probe.identity, name=probe.name, kind=probe.kind, template_hash=probe.template_hash,
-                               policy_hash=probe.policy["hash"], ticket=os.environ.get(desk.SPAWN_TICKET_DIAL), say=_say,
-                               scope=exp["room"])
+            try:
+                lease = desk.knock(door, probe.identity, name=probe.name, kind=probe.kind, template_hash=probe.template_hash,
+                                   policy_hash=probe.policy["hash"], ticket=os.environ.get(desk.SPAWN_TICKET_DIAL), say=_say,
+                                   scope=exp["room"])
+            except desk.DoorDark as e:             # W186
+                _say(f"{probe.name}'s trial life could not join: the kernel's door could not answer ({e})")
+                return EXIT_DOOR_DARK
             if lease is None:
                 _say(f"{probe.name}'s trial life was turned away at the door — never started")
                 return EXIT_REFUSED

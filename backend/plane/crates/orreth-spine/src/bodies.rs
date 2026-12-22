@@ -24,7 +24,7 @@
 //! seed) and the world's benches are swept of a prior life's leftovers.
 
 use crate::body::{
-    park_rule, parked_payload, parked_words, EXIT_NO_POLICY, EXIT_REFUSED, KERNEL, PARKED,
+    backoff_s, door_dark_words, park_rule, parked_payload, parked_words, EXIT_NO_POLICY, EXIT_REFUSED, KERNEL, PARKED,
     PARK_STRIKES, PARK_WINDOW_S,
 };
 use crate::envelope::{self, Mint};
@@ -707,6 +707,7 @@ impl Bodies {
     /// One body's whole governed life, life after life.
     async fn govern(self: Arc<Self>, seat0: Seat) {
         let wake = self.wake_of(&seat0.name);
+        let mut door_tries: i64 = 0; // W186: knocks the kernel's own door could not answer (no death, no strike)
         loop {
             if self.stop.load(Ordering::Relaxed) {
                 break;
@@ -857,6 +858,27 @@ impl Bodies {
                 }
                 _ => {}
             }
+            // W186 (2026-12-22): the kernel's own door could not answer this body's knock (the ground was
+            // refusing, say). That is the kernel's fault, not a refusal of the body and not a death of its
+            // own: it is started again, waiting longer each time up to the cap, and is never parked for it.
+            // Before this a two-minute fault on the ground left the whole crew down for good, in silence.
+            if code == Some(crate::body::EXIT_DOOR_DARK) {
+                door_tries += 1;
+                let wait = backoff_s(door_tries);
+                let words = door_dark_words(&seat.name, door_tries, wait);
+                self.set(&seat.name, |s| {
+                    s.state = "restarting";
+                    s.exit = code;
+                    s.words = words.clone();
+                });
+                eprintln!("  [kernel] {words}");
+                let end = tokio::time::Instant::now() + Duration::from_secs_f64(wait);
+                while tokio::time::Instant::now() < end && !self.stop.load(Ordering::Relaxed) {
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+                continue;
+            }
+            door_tries = 0;
             let at = now();
             let (rule, deaths, last) = {
                 let mut i = self.inner.lock().unwrap_or_else(|p| p.into_inner());

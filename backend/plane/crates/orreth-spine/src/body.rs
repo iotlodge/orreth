@@ -44,6 +44,16 @@ pub const EXIT_STOPPED: i32 = 0;
 pub const EXIT_REFUSED: i32 = 3;
 /// No covenant policy — terminal (AG-3).
 pub const EXIT_NO_POLICY: i32 = 4;
+/// W186 (2026-12-22): the kernel's door could not answer the body's knock (the kernel's
+/// own fault) — NOT a refusal. The body is started again like any other death.
+pub const EXIT_DOOR_DARK: i32 = 5;
+
+/// What the roster says of a body whose knock the kernel's own door could not answer (W186).
+pub fn door_dark_words(name: &str, tries: i64, wait_s: f64) -> String {
+    format!(
+        "{name} could not join: the kernel's own door could not answer it (try {tries}). This is the kernel's fault, not {name}'s. Starting it again in {wait_s:.0} s"
+    )
+}
 
 pub const PARK_STRIKES: i64 = 3;
 pub const PARK_WINDOW_S: i64 = 300;

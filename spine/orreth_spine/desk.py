@@ -208,6 +208,19 @@ def hold_words(name: str, kind: str, template_hash: str, days: int) -> str:
 # ---- the body's side of the knock -------------------------------------------------------
 
 
+class DoorDark(Exception):
+    """W186 (2026-12-22): the kernel's door could not ANSWER this body (a
+    fault on the kernel's side: 500 and above) — which is not a no. A body
+    that meets this is started again by the kernel; a body that was told no
+    is not."""
+
+
+def unanswered(status) -> bool:
+    """A door that could not answer (its own fault), as against one that
+    answered no: a status of 500 and above."""
+    return isinstance(status, int) and status >= 500
+
+
 def knock(door: str, identity, *, name: str, kind: str, template_hash: str, policy_hash: str,
           ticket: str | None = None, wait_s: float = 600.0, poll_s: float = 1.0, say=None,
           scope: str | None = None) -> dict | None:
@@ -215,7 +228,8 @@ def knock(door: str, identity, *, name: str, kind: str, template_hash: str, poli
     (a spawn ticket or a standing welcome answers at once; else a governing seat's
     click) → collect the lease with the same key. Returns `{lease, wire, lease_id,
     expiry, admitted_by, join}` or None when the door turned this body away (or never
-    answered within `wait_s`)."""
+    answered within `wait_s`). Raises `DoorDark` when the door could not answer at
+    all (W186): that is the kernel's fault, never a refusal of this body."""
     import http.client
     from urllib.parse import urlsplit
     u = urlsplit(door.rstrip("/"))
@@ -241,11 +255,15 @@ def knock(door: str, identity, *, name: str, kind: str, template_hash: str, poli
     if ticket:
         ask["ticket"] = ticket
     st, a = call("POST", "/join", ask)
+    if unanswered(st):
+        raise DoorDark(f"{st}: {a}")
     if st != 201 or not isinstance(a, dict) or not a.get("nonce"):
         say(f"{name} was not challenged at the door ({st}: {a})")
         return None
     jid, nonce = a["id"], a["nonce"]
     st, p = call("POST", "/join/prove", {"id": jid, "did": identity.did, "sig": proof_of(identity, nonce)})
+    if unanswered(st):
+        raise DoorDark(f"{st}: {p}")
     if st != 200 or not isinstance(p, dict):
         say(f"{name} was turned away at the door ({st}: {p})")
         return None
@@ -267,6 +285,8 @@ def knock(door: str, identity, *, name: str, kind: str, template_hash: str, poli
         say(f"{name} did not join: {status or 'no answer'} at the door")
         return None
     st, c = call("POST", "/join/lease", {"id": jid, "did": identity.did, "sig": collect_sig(identity, jid, nonce)})
+    if unanswered(st):
+        raise DoorDark(f"{st}: {c}")
     if st != 200 or not isinstance(c, dict) or not c.get("wire"):
         say(f"{name} could not collect its lease ({st}: {c})")
         return None
