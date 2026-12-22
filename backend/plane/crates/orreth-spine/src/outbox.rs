@@ -41,10 +41,12 @@ where
 {
     let tx = g.client_mut().transaction().await?;
     if let Some(budget) = budget {
+        // the backlog of the world this row belongs to
+        let world = universe_of(raw);
         let pending: i64 = tx
             .query_one(
-                "SELECT count(*) FROM spine_outbox WHERE published_at IS NULL",
-                &[],
+                "SELECT count(*) FROM spine_outbox WHERE published_at IS NULL                  AND ($1::text IS NULL OR universe = $1 OR universe IS NULL)",
+                &[&world],
             )
             .await?
             .get(0);
@@ -62,11 +64,30 @@ where
 /// that must land state + events atomically (the inbox's apply-once effects).
 pub async fn add_row(tx: &Transaction<'_>, raw: &[u8], message_id: &str) -> Result<(), RailError> {
     tx.execute(
-        "INSERT INTO spine_outbox (message_id, body) VALUES ($1, $2)",
-        &[&message_id, &raw],
+        "INSERT INTO spine_outbox (message_id, body, universe) VALUES ($1, $2, $3)",
+        &[&message_id, &raw, &universe_of(raw)],
     )
     .await?;
     Ok(())
+}
+
+/// EACH PUBLISHER SENDS ONLY ITS OWN WORLD'S ROWS (2026-12-22, JB's yes; found at W183).
+/// Every kernel and rig on one ground writes to this one table. A publisher used to take
+/// ANY unpublished row, whichever world it belonged to, and send it to its OWN topics: one
+/// world could carry off another's notice, and that world's Console never heard it. Now a
+/// row says its world when it is written, and the publisher, the backlog count and the
+/// write budget are cut to one world. A row with no world recorded (written before this,
+/// or not a fact at all) may still be taken by anyone, so nothing is stranded.
+///
+/// The world a fact's bytes say it belongs to (the first part of its `universe_id`), or
+/// `None` when the bytes are not a fact.
+pub fn universe_of(raw: &[u8]) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_slice(raw).ok()?;
+    let u = v.get("universe_id")?.as_str()?;
+    if u.is_empty() {
+        return None;
+    }
+    Some(u.split('/').next().unwrap_or(u).to_string())
 }
 
 /// `SPINE_OUTBOX_KEEP_DAYS`: how long a PUBLISHED row stays readable through the fact door
@@ -147,12 +168,18 @@ pub async fn facts_by_ids(
 }
 
 pub async fn outbox_lag(g: &Ground) -> Result<Lag, RailError> {
+    outbox_lag_of(g, None).await
+}
+
+/// The same meter, cut to one world (`None`: every world on this ground).
+pub async fn outbox_lag_of(g: &Ground, universe: Option<&str>) -> Result<Lag, RailError> {
     let row = g
         .client()
         .query_one(
             "SELECT count(*), extract(epoch FROM (now() - min(committed_at)))::float8 \
-             FROM spine_outbox WHERE published_at IS NULL",
-            &[],
+             FROM spine_outbox WHERE published_at IS NULL \
+             AND ($1::text IS NULL OR universe = $1 OR universe IS NULL)",
+            &[&universe],
         )
         .await?;
     Ok(Lag {
@@ -215,12 +242,24 @@ pub async fn relay_once<S: Sink>(
     sink: &mut S,
     batch: i64,
 ) -> Result<Relayed, RailError> {
+    relay_once_of(g, sink, batch, None).await
+}
+
+/// The same pass, cut to one world: another world's rows are left for its own publisher
+/// (`None`: every world on this ground — a proof's own ground, never a lit kernel).
+pub async fn relay_once_of<S: Sink>(
+    g: &Ground,
+    sink: &mut S,
+    batch: i64,
+    universe: Option<&str>,
+) -> Result<Relayed, RailError> {
     let rows = g
         .client()
         .query(
             "SELECT outbox_id, message_id, body FROM spine_outbox WHERE published_at IS NULL \
+             AND ($2::text IS NULL OR universe = $2 OR universe IS NULL) \
              ORDER BY outbox_id LIMIT $1 FOR UPDATE SKIP LOCKED",
-            &[&batch],
+            &[&batch, &universe],
         )
         .await?;
     let (mut published, mut attempts) = (0usize, 0usize);

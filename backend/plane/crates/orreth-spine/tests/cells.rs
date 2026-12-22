@@ -325,7 +325,7 @@ async fn two_cells_on_one_box_route_home_park_resume_and_fence() {
             .unwrap();
     }
     // the seal the rig applies (`dev.sh cell`): PUBLIC enters no database of ours
-    for d in ["spine", "litellm", "postgres"] {
+    for d in ["spine", "spine_test", "litellm", "postgres"] {
         let _ = g0
             .client()
             .batch_execute(&format!("REVOKE CONNECT ON DATABASE {d} FROM PUBLIC"))

@@ -2331,9 +2331,27 @@ async function settleWatch(id){               // W129 (JB, 2026-10-13: "your yes
   if (PENDING[id] && /on its way/.test(PENDING[id].textContent)) PENDING[id].textContent += " — no word yet after 90 s; the ask stands open: say “what is waiting?” or reload, nothing is lost";
 }
 function rereadPending(){                     // W129 (ii): the feed is back after a gap — what settled meanwhile is read through the door
-  for (const id of Object.keys(PENDING)){ const line = PENDING[id]; if (!line || !line._row) continue;
-    askRead(id, true).then(v => { if (v && v.status !== "awaiting-confirm" && PENDING[id] === line) renderOutcome(id, v, line); }); }
+  for (const id of Object.keys(PENDING)){ const line = PENDING[id]; if (!line) continue;   // W183: every waiting line, not only a held one
+    askRead(id, true).then(v => { if (v && (line._row ? v.status !== "awaiting-confirm" : ASK_SETTLED.has(v.status)) && PENDING[id] === line) renderOutcome(id, v, line); }); }
 }
+/* W183 (JB's walk 2026-12-22): a finished reply stayed in the "…thinking aloud" sketch — no copy button, no thumbs, the
+   thinking and the answer run together. The answer was stored whole; the one notice that says "it is answered" never
+   reached this page, and nothing else ever looked. Now the page looks for itself: a line that has waited more than
+   eight seconds is read through the ask's own door every five seconds (four at most each time), and the stored
+   answer replaces the sketch. It costs nothing while nothing waits. */
+const ASK_SETTLED = new Set(["replied", "refused", "cancelled", "awaiting-confirm"]);
+async function pendingSweep(){
+  const now = Date.now(); let read = 0;
+  for (const id of Object.keys(PENDING)){
+    const line = PENDING[id]; if (!line || line._row) continue;          // a held line has its own watch (W129)
+    if (!line._since){ line._since = now; continue; }
+    if (now - line._since < 8000 || read >= 4) continue;
+    read++;
+    const v = await askRead(id, true);
+    if (v && ASK_SETTLED.has(v.status) && PENDING[id] === line) renderOutcome(id, v, line);
+  }
+}
+setInterval(pendingSweep, 5000);
 
 function offerSummarize(fan){
   const f = FANS[fan];

@@ -250,6 +250,8 @@ const PORTED_KINDS: &[&str] = &[
     "profile_slice",
     "place_default",
     "profile_seat",
+    "place_tries",
+    "place_pick",
     "mcp_request",
     "mcp_tool_manifest",
     "mcp_server_manifest",
@@ -2776,6 +2778,14 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                 exp["place"],
                 "the default place"
             );
+        }
+        "place_tries" => {
+            let got: Vec<Value> = profile::place_tries(s(&inp["place"])).into_iter().map(|(n, r)| json!({"name": n, "rest": r})).collect();
+            same!(json!(got), exp["tries"], "the ways a place is asked of the map");
+        }
+        "place_pick" => {
+            let results = inp["results"].as_array().cloned().unwrap_or_default();
+            same!(json!(profile::place_pick(&results, s(&inp["rest"]))), exp["index"], "the match that is meant");
         }
         "profile_seat" => {
             same!(

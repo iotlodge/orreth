@@ -23,7 +23,7 @@ use crate::ask::ASK_RECEIVED;
 use crate::envelope::{self, Mint};
 use crate::ground::Ground;
 use crate::invoke;
-use crate::outbox::{self, outbox_lag};
+use crate::outbox;
 use crate::presence;
 use crate::rails::serve_queue;
 use crate::watch::{self, judge as judge_one, reads, turned_payload, METRICS, OPS, WATCH_TURNED};
@@ -401,7 +401,7 @@ pub async fn snapshot(g: &Ground, w: &World, rails: bool) -> Result<Value, RoadE
             !at_rest.contains(n) && !starting.contains(n) && !watch::waking(seen.contains(&format!("{scope}/{n}")), lit_for, grace)
         })
         .count();
-    let lag = outbox_lag(g).await?;
+    let lag = outbox::outbox_lag_of(g, Some(crate::chain::universe_of(scope))).await?; // this world's backlog
     let last = last_harness(g, scope).await?;
     // row 4, panel sp3: the doors this process served (their p50 · p95 over the window) and
     // the pool's strain — read in-process, so the judge and the levers see what the door shows

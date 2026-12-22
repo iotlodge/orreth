@@ -11,8 +11,22 @@ import secrets
 
 import pytest
 
-DSN = os.environ.get(
-    "SPINE_PG", "postgresql://orreth:orreth-dev@localhost:5433/spine")
+# THE TESTS' OWN GROUND (2026-12-22, JB's yes; found at W183). The suite used to run on the same database a lit
+# kernel uses, and its publishers could carry off that kernel's notices. Now it runs on `spine_test`, a database
+# of its own on the same Postgres, made here if it is missing. `SPINE_PG`, set by hand, still decides.
+_DEV_GROUND = "postgresql://orreth:orreth-dev@localhost:5433/spine"
+TEST_GROUND = _DEV_GROUND + "_test"
+if not os.environ.get("SPINE_PG"):
+    os.environ["SPINE_PG"] = TEST_GROUND            # before any module reads the dial
+    try:
+        import psycopg
+        with psycopg.connect(_DEV_GROUND, autocommit=True, connect_timeout=5) as _c:
+            if _c.execute("SELECT 1 FROM pg_database WHERE datname = 'spine_test'").fetchone() is None:
+                _c.execute("CREATE DATABASE spine_test")
+    except Exception:                               # noqa: BLE001 — a dark ground: the tests that need it say so
+        pass
+
+DSN = os.environ["SPINE_PG"]
 
 
 @pytest.fixture(scope="session", autouse=True)

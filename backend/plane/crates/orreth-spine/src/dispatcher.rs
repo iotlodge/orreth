@@ -246,7 +246,8 @@ pub async fn run_dispatcher(
 pub async fn run_relay(g: &Ground, w: &World, stop: Arc<AtomicBool>) -> Result<(), RailError> {
     let mut sink = KafkaSink::new(&w.kafka, &w.ns)?;
     while !stop.load(Ordering::Relaxed) {
-        let _ = outbox::relay_once(g, &mut sink, 100).await;
+        // only this world's rows: another world's are left for its own publisher (2026-12-22)
+        let _ = outbox::relay_once_of(g, &mut sink, 100, Some(crate::chain::universe_of(&w.scope))).await;
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
     Ok(())

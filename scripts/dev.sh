@@ -96,6 +96,12 @@ load_env() {  # keys live in .env and the process env only, never in any record 
   true
 }
 
+test_db() {  # 2026-12-22 (JB's yes): the tests' own ground — the suites never run on the database a lit kernel uses
+  have=$(docker exec orreth-spine-ground psql -U orreth -d spine -tAc "SELECT 1 FROM pg_database WHERE datname='spine_test'" 2>/dev/null || true)
+  [ "$have" = 1 ] && return 0
+  docker exec orreth-spine-ground createdb -U orreth spine_test >/dev/null 2>&1 && echo "· the tests' own database made on the ground (spine_test)"
+}
+
 gateway_db() {  # P6.5 sp3: the gateway keeps its ledger in its own database on the ground — made once, kept forever
   have=$(docker exec orreth-spine-ground psql -U orreth -d spine -tAc "SELECT 1 FROM pg_database WHERE datname='litellm'" 2>/dev/null || true)
   [ "$have" = 1 ] && return 0
@@ -186,7 +192,7 @@ cell_seal() {  # P7 sp7: a cell's ground — its own database and a role that re
   have=$($PSQL "SELECT 1 FROM pg_database WHERE datname='$db'" 2>/dev/null || true)
   [ "$have" = 1 ] || { docker exec orreth-spine-ground createdb -U orreth -O "$role" "$db" >/dev/null && echo "· the database $db made, owned by $role"; }
   # the seal: PUBLIC may enter no database of ours; each cell's role enters only its own (the owner role, orreth, enters all — the dev profile, said by the tenth check)
-  for d in spine litellm postgres "$db"; do $PSQL "REVOKE CONNECT ON DATABASE $d FROM PUBLIC" >/dev/null 2>&1 || true; done
+  for d in spine spine_test litellm postgres "$db"; do $PSQL "REVOKE CONNECT ON DATABASE $d FROM PUBLIC" >/dev/null 2>&1 || true; done
   $PSQL "GRANT CONNECT ON DATABASE $db TO $role" >/dev/null
   $PSQL "REVOKE CONNECT ON DATABASE $db FROM $role; GRANT CONNECT ON DATABASE $db TO $role" >/dev/null   # idempotent
   echo "· cell $name is sealed: the role $role reaches only $db"
@@ -269,6 +275,7 @@ case "${1:-}" in
            $RIG up -d ground invoke events 2>&1 | tail -3
            for i in $(seq 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' orreth-spine-ground 2>/dev/null)" = healthy ] && break; sleep 2; done
            gateway_db
+           test_db
            $RIG up -d gateway 2>&1 | tail -2
            if wait_healthy; then echo "· all four boxes healthy"; else echo "· NOT all healthy after 3 min — see below and \`logs\`"; fi
            rig_status ;;

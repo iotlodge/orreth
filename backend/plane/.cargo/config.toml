@@ -1,0 +1,11 @@
+# PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — the tests' own ground (JB's yes, 2026-12-22; found at W183)
+#
+# `cargo test` here runs on `spine_test`, a database of its own on the rig's Postgres, never on the database a lit
+# kernel uses (a test's publisher could carry off that kernel's notices). The Python suite's conftest makes the
+# database if it is missing; `scripts/dev.sh up` makes it too.
+#
+# This does NOT move the kernel: `scripts/dev.sh` starts the built `orrethd` itself, not through cargo, so it keeps
+# its own ground. A `SPINE_PG` already set in your shell wins over this line. Mind one thing: `cargo run` from this
+# folder, with no `SPINE_PG` set, would light a kernel on the TEST ground.
+[env]
+SPINE_PG = "postgresql://orreth:orreth-dev@localhost:5433/spine_test"

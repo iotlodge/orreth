@@ -32,6 +32,79 @@ pub const PROFILE_REF: &str = "the profile";
 /// The pack's budget for slot 1 (0003).
 pub const SLICE_CAP: usize = 700;
 pub const GEOCODER: &str = "https://geocoding-api.open-meteo.com/v1/search";
+/// W182: said when a told place is not on the map — what happened, and what the person can do.
+pub const NOT_ON_THE_MAP: &str = " I could not find that place on a map, so I cannot read its weather yet. Tell me the town and its region, for example \"I live in Boulder, Colorado\".";
+/// W182: how many ways one told place is asked of the map.
+pub const PLACE_TRIES: usize = 5;
+
+fn tokens(words: &str) -> Vec<String> {
+    words
+        .to_lowercase()
+        .chars()
+        .map(|c| if c.is_alphanumeric() { c } else { ' ' })
+        .collect::<String>()
+        .split_whitespace()
+        .map(str::to_string)
+        .collect()
+}
+
+/// The ways a told place is asked of the map, in order (conformance `place_tries`,
+/// W182). The map knows "Boulder, Colorado" but not "Boulder, Colorado 80302" or
+/// "Boulder Colorado". So: the words as told; the words without a postcode; then the
+/// town alone, with the rest of the words (`rest`) kept to choose among towns of that
+/// name. Each entry is `(name, rest)`.
+pub fn place_tries(place: &str) -> Vec<(String, String)> {
+    let place = place.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut out: Vec<(String, String)> = Vec::new();
+    let mut add = |name: String, rest: String| {
+        if !name.is_empty() && out.len() < PLACE_TRIES && !out.iter().any(|t| t.0 == name) {
+            out.push((name, rest));
+        }
+    };
+    add(place.clone(), String::new());
+    let parts: Vec<String> = place
+        .split(',')
+        .map(|part| part.split_whitespace().filter(|w| !w.chars().any(|c| c.is_ascii_digit())).collect::<Vec<_>>().join(" "))
+        .filter(|x| !x.is_empty())
+        .collect();
+    add(parts.join(", "), String::new());
+    if parts.len() > 1 {
+        add(parts[0].clone(), parts[1..].join(" "));
+    } else if let Some(only) = parts.first() {
+        let words: Vec<&str> = only.split_whitespace().collect();
+        for k in (1..words.len()).rev() {
+            add(words[..k].join(" "), words[k..].join(" "));
+        }
+    }
+    out
+}
+
+/// Which of the map's matches is meant (conformance `place_pick`): the first one when
+/// the whole words were asked; else the first whose region or country holds every word
+/// of `rest`. `None` when none does — a town of the same name somewhere else is never
+/// taken for the one told (W58).
+pub fn place_pick(results: &[Value], rest: &str) -> Option<usize> {
+    let want = tokens(rest);
+    for (i, hit) in results.iter().enumerate() {
+        if hit["latitude"].as_f64().is_none() {
+            continue;
+        }
+        if want.is_empty() {
+            return Some(i);
+        }
+        let have = tokens(
+            &["admin1", "admin2", "admin3", "country", "country_code"]
+                .iter()
+                .map(|k| hit[*k].as_str().unwrap_or(""))
+                .collect::<Vec<_>>()
+                .join(" "),
+        );
+        if want.iter().all(|w| have.contains(w)) {
+            return Some(i);
+        }
+    }
+    None
+}
 
 pub const NOTHING_WORDS: &str = "those words tell me nothing about you — say \"my name is …\", \"I live in …\", \
                                  \"my time zone is …\", \"remember about me: …\", \"what do you know about me?\" \

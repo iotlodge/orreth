@@ -57,8 +57,8 @@ def ground_breath(env: dict) -> float:
                 " VALUES (%s, %s) ON CONFLICT DO NOTHING",
                 (env["message_id"], raw))
             cur.execute(
-                "INSERT INTO spine_outbox (message_id, body) VALUES (%s, %s)",
-                (env["message_id"], raw))
+                "INSERT INTO spine_outbox (message_id, body, universe) VALUES (%s, %s, %s)",
+                (env["message_id"], raw, _outbox.universe_of(raw)))
         with conn.cursor() as cur:
             cur.execute("SELECT body FROM spine_heartbeat WHERE message_id=%s",
                         (env["message_id"],))

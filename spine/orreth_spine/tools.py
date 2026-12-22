@@ -180,8 +180,11 @@ def tool_manifest(name: str, tool: dict) -> dict:
 
 NO_PLACE_WORDS = ("I do not know your place yet — nothing in your profile says where you are, so I "
                   "read no weather rather than someone else's. Say \"I live in <town, region>\" and ask again.")
-NO_COORDS_WORDS = ("your profile says you live in {place}, but I could not find its coordinates when you "
-                   "told me and cannot read its weather yet — tell me the place again when the road is up.")
+# W182: the old words ended "tell me the place again when the road is up", and a body read that to the person as
+# a passing outage ("ask again in a moment"). Asking again never helped. These say what the person can do.
+NO_COORDS_WORDS = ("Your profile says you live in {place}, but I cannot find that place on a map, so I cannot read "
+                   "its weather. This is not an outage, and asking again will not help. Please tell me the place "
+                   "again with the town and its region, for example \"I live in Boulder, Colorado\".")
 
 
 def _weather(args: dict, conn=None) -> str:
@@ -198,8 +201,11 @@ def _weather(args: dict, conn=None) -> str:
         where = profile.place_for_ask(conn, args.get("_ask")) if conn is not None else None
         if where is None:
             return NO_PLACE_WORDS
-        if where.get("lat") is None:
-            return NO_COORDS_WORDS.format(place=where["place"])
+        if where.get("lat") is None:                     # W182: asked of the map again, now that it is needed
+            again = profile.find_again(conn, args.get("_ask"))
+            if again is None:
+                return NO_COORDS_WORDS.format(place=where["place"])
+            where = again
         lat, lon = float(where["lat"]), float(where["lon"])
     url = ("https://api.open-meteo.com/v1/forecast"
            f"?latitude={lat}&longitude={lon}"

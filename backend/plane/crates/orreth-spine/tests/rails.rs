@@ -245,7 +245,37 @@ async fn relay_publishes_at_least_once_and_marks() {
     assert!(sink.published.iter().all(|(m, b)| m == &mid && b == &raw));
     assert_eq!(outbox_rows(&g, &mid).await, vec![(true, 3)]);
     assert_eq!(outbox::outbox_lag(&g).await.unwrap().pending, 0);
-    println!("rails · relay_once: a refused publish recorded and retried; a death after accept published twice; marked once");
+    // EACH PUBLISHER SENDS ONLY ITS OWN WORLD'S ROWS (2026-12-22, JB's yes; found at W183): a row says its world; a
+    // publisher cut to one world leaves another's where it lies, and a row with no world recorded is anyone's
+    let world_of = |m: &str| -> String { format!("u:law-{tok}-{m}") };
+    let mut ids = Vec::new();
+    for m in ["a", "b"] {
+        let e = Mint {
+            kind: "event".into(),
+            r#type: "orreth.counter.incremented.v1".into(),
+            universe_id: format!("{}/f:ops", world_of(m)),
+            scope_path: format!("{}/f:ops", world_of(m)),
+            payload: json!({"ref": format!("cut-{tok}-{m}"), "hash": "sha256:x"}),
+            ..Default::default()
+        }
+        .mint()
+        .unwrap();
+        let raw = envelope::encode(&e).unwrap();
+        let mid = e["message_id"].as_str().unwrap().to_string();
+        assert_eq!(outbox::universe_of(&raw), Some(world_of(m)));
+        outbox::commit_with_outbox(&mut g, &raw, &mid, None, async |_tx| Ok(())).await.unwrap();
+        ids.push(mid);
+    }
+    assert_eq!(outbox::universe_of(b"not a fact"), None);
+    let mut sink = MemorySink::default();
+    let r = outbox::relay_once_of(&g, &mut sink, 100, Some(&world_of("a"))).await.unwrap();
+    assert_eq!((r.published, sink.published.len()), (1, 1), "only its own world's row");
+    assert_eq!(sink.published[0].0, ids[0]);
+    assert_eq!(outbox::outbox_lag_of(&g, Some(&world_of("b"))).await.unwrap().pending, 1, "the other world's row is left where it lies");
+    assert_eq!(outbox::outbox_lag_of(&g, Some(&world_of("a"))).await.unwrap().pending, 0);
+    let r = outbox::relay_once(&g, &mut sink, 100).await.unwrap();
+    assert_eq!(r.published, 1, "a proof's own ground, uncut, takes what is left");
+    println!("rails · relay_once: a refused publish recorded and retried; a death after accept published twice; marked once; a publisher sends only its own world's rows");
     drop_ground(&g, &tok).await;
 }
 
@@ -578,7 +608,7 @@ async fn shadow_the_two_spines_share_one_ground_and_one_truth() {
     let py = python(&tok, &format!(
         "from orreth_spine import outbox, sinks, projector, rails, envelope as ev; import psycopg, os\n\
          c = psycopg.connect(os.environ['SPINE_PG'], autocommit=True)\n\
-         n = outbox.drain(c, sinks.KafkaSink())\n\
+         n = outbox.drain(c, sinks.KafkaSink(), universe='u:dev')\n\
          t = projector.run_once(c, group='shadow-py-{tok}', topics=[rails.topic('{typ}')], consumer_name='shadow-py-{tok}',\n\
              apply=lambda cur, env: cur.execute(\"INSERT INTO spine_shadow_marks (tok, side, message_id) VALUES (%s, 'python-saw', %s)\", ('{tok}', env['message_id'])))\n\
          print('python: relayed', n, 'projected', t)")).await;

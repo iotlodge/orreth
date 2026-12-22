@@ -1123,6 +1123,443 @@
    "expect": {
     "words": "THE HUMAN you serve is visitor \u2014 their own profile, in their own provenance (it rode here with the ask, from their home cell): you told me: your name is V. Sovereign: honor it, never recite it unasked; when the ask turns on their place or clock, use these. You cannot change their profile; only they can, in their own words. If they tell you something about themselves (where they live, their name, their clock), you may keep it as a note, but then say plainly that it is only a note, that their profile has not changed, and give them the words that change it: \"I live in \u2026\", \"my name is \u2026\", \"my time zone is \u2026\" or \"remember about me: \u2026\"."
    }
+  },
+  {
+   "name": "place_tries: as told, then without the postcode, then the town with its region kept (W182)",
+   "kind": "place_tries",
+   "input": {
+    "place": "Boulder, Colorado 80302"
+   },
+   "expect": {
+    "tries": [
+     {
+      "name": "Boulder, Colorado 80302",
+      "rest": ""
+     },
+     {
+      "name": "Boulder, Colorado",
+      "rest": ""
+     },
+     {
+      "name": "Boulder",
+      "rest": "Colorado"
+     }
+    ]
+   }
+  },
+  {
+   "name": "place_tries: a town and region with a comma",
+   "kind": "place_tries",
+   "input": {
+    "place": "Boulder, Colorado"
+   },
+   "expect": {
+    "tries": [
+     {
+      "name": "Boulder, Colorado",
+      "rest": ""
+     },
+     {
+      "name": "Boulder",
+      "rest": "Colorado"
+     }
+    ]
+   }
+  },
+  {
+   "name": "place_tries: no comma: the town is tried shorter, the rest kept",
+   "kind": "place_tries",
+   "input": {
+    "place": "Boulder Colorado"
+   },
+   "expect": {
+    "tries": [
+     {
+      "name": "Boulder Colorado",
+      "rest": ""
+     },
+     {
+      "name": "Boulder",
+      "rest": "Colorado"
+     }
+    ]
+   }
+  },
+  {
+   "name": "place_tries: a town of several words with no comma",
+   "kind": "place_tries",
+   "input": {
+    "place": "Fort Collins Colorado"
+   },
+   "expect": {
+    "tries": [
+     {
+      "name": "Fort Collins Colorado",
+      "rest": ""
+     },
+     {
+      "name": "Fort Collins",
+      "rest": "Colorado"
+     },
+     {
+      "name": "Fort",
+      "rest": "Collins Colorado"
+     }
+    ]
+   }
+  },
+  {
+   "name": "place_tries: one word is asked once",
+   "kind": "place_tries",
+   "input": {
+    "place": "Boulder"
+   },
+   "expect": {
+    "tries": [
+     {
+      "name": "Boulder",
+      "rest": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "place_tries: a postcode alone is asked as it is",
+   "kind": "place_tries",
+   "input": {
+    "place": "80302"
+   },
+   "expect": {
+    "tries": [
+     {
+      "name": "80302",
+      "rest": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "place_tries: three parts: the town, the rest kept whole",
+   "kind": "place_tries",
+   "input": {
+    "place": "Springfield, Illinois, USA"
+   },
+   "expect": {
+    "tries": [
+     {
+      "name": "Springfield, Illinois, USA",
+      "rest": ""
+     },
+     {
+      "name": "Springfield",
+      "rest": "Illinois USA"
+     }
+    ]
+   }
+  },
+  {
+   "name": "place_tries: spaces are folded and never more than five ways",
+   "kind": "place_tries",
+   "input": {
+    "place": "  A  B C D E F G "
+   },
+   "expect": {
+    "tries": [
+     {
+      "name": "A B C D E F G",
+      "rest": ""
+     },
+     {
+      "name": "A B C D E F",
+      "rest": "G"
+     },
+     {
+      "name": "A B C D E",
+      "rest": "F G"
+     },
+     {
+      "name": "A B C D",
+      "rest": "E F G"
+     },
+     {
+      "name": "A B C",
+      "rest": "D E F G"
+     }
+    ]
+   }
+  },
+  {
+   "name": "place_tries: nothing told, nothing asked",
+   "kind": "place_tries",
+   "input": {
+    "place": ""
+   },
+   "expect": {
+    "tries": []
+   }
+  },
+  {
+   "name": "place_pick: the whole words were asked: the first match",
+   "kind": "place_pick",
+   "input": {
+    "results": [
+     {
+      "name": "Springfield",
+      "admin1": "Missouri",
+      "admin2": "Greene",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 37.2,
+      "longitude": -93.3
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Illinois",
+      "admin2": "Sangamon",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 39.8,
+      "longitude": -89.6
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Massachusetts",
+      "country": "United States",
+      "country_code": "US"
+     }
+    ],
+    "rest": ""
+   },
+   "expect": {
+    "index": 0
+   }
+  },
+  {
+   "name": "place_pick: the region chooses among towns of one name",
+   "kind": "place_pick",
+   "input": {
+    "results": [
+     {
+      "name": "Springfield",
+      "admin1": "Missouri",
+      "admin2": "Greene",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 37.2,
+      "longitude": -93.3
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Illinois",
+      "admin2": "Sangamon",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 39.8,
+      "longitude": -89.6
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Massachusetts",
+      "country": "United States",
+      "country_code": "US"
+     }
+    ],
+    "rest": "Illinois"
+   },
+   "expect": {
+    "index": 1
+   }
+  },
+  {
+   "name": "place_pick: region and country both must be there",
+   "kind": "place_pick",
+   "input": {
+    "results": [
+     {
+      "name": "Springfield",
+      "admin1": "Missouri",
+      "admin2": "Greene",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 37.2,
+      "longitude": -93.3
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Illinois",
+      "admin2": "Sangamon",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 39.8,
+      "longitude": -89.6
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Massachusetts",
+      "country": "United States",
+      "country_code": "US"
+     }
+    ],
+    "rest": "Illinois US"
+   },
+   "expect": {
+    "index": 1
+   }
+  },
+  {
+   "name": "place_pick: case and commas do not matter",
+   "kind": "place_pick",
+   "input": {
+    "results": [
+     {
+      "name": "Springfield",
+      "admin1": "Missouri",
+      "admin2": "Greene",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 37.2,
+      "longitude": -93.3
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Illinois",
+      "admin2": "Sangamon",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 39.8,
+      "longitude": -89.6
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Massachusetts",
+      "country": "United States",
+      "country_code": "US"
+     }
+    ],
+    "rest": "ILLINOIS, united states"
+   },
+   "expect": {
+    "index": 1
+   }
+  },
+  {
+   "name": "place_pick: no match in that region: none, never a namesake elsewhere",
+   "kind": "place_pick",
+   "input": {
+    "results": [
+     {
+      "name": "Springfield",
+      "admin1": "Missouri",
+      "admin2": "Greene",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 37.2,
+      "longitude": -93.3
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Illinois",
+      "admin2": "Sangamon",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 39.8,
+      "longitude": -89.6
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Massachusetts",
+      "country": "United States",
+      "country_code": "US"
+     }
+    ],
+    "rest": "Oregon"
+   },
+   "expect": {
+    "index": null
+   }
+  },
+  {
+   "name": "place_pick: a match with no coordinates is passed over",
+   "kind": "place_pick",
+   "input": {
+    "results": [
+     {
+      "name": "Springfield",
+      "admin1": "Missouri",
+      "admin2": "Greene",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 37.2,
+      "longitude": -93.3
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Illinois",
+      "admin2": "Sangamon",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 39.8,
+      "longitude": -89.6
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Massachusetts",
+      "country": "United States",
+      "country_code": "US"
+     }
+    ],
+    "rest": "Massachusetts"
+   },
+   "expect": {
+    "index": null
+   }
+  },
+  {
+   "name": "place_pick: the map found nothing",
+   "kind": "place_pick",
+   "input": {
+    "results": [],
+    "rest": "Illinois"
+   },
+   "expect": {
+    "index": null
+   }
+  },
+  {
+   "name": "place_pick: part of a word is not the word",
+   "kind": "place_pick",
+   "input": {
+    "results": [
+     {
+      "name": "Springfield",
+      "admin1": "Missouri",
+      "admin2": "Greene",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 37.2,
+      "longitude": -93.3
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Illinois",
+      "admin2": "Sangamon",
+      "country": "United States",
+      "country_code": "US",
+      "latitude": 39.8,
+      "longitude": -89.6
+     },
+     {
+      "name": "Springfield",
+      "admin1": "Massachusetts",
+      "country": "United States",
+      "country_code": "US"
+     }
+    ],
+    "rest": "Illi"
+   },
+   "expect": {
+    "index": null
+   }
   }
  ]
 }

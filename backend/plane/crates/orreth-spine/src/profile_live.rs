@@ -105,17 +105,27 @@ pub async fn profile_root(
 pub async fn geocode(place: &str) -> Option<Value> {
     let q = place.to_string();
     tokio::task::spawn_blocking(move || {
+        // W182: asked the ways `place_tries` names, so a postcode or a missing comma no longer hides a
+        // town the map knows; a dark road ends the asking at once (never several timeouts in a row)
         let agent = ureq::AgentBuilder::new().timeout(GEOCODE_TIMEOUT).build();
-        let resp = agent
-            .get(GEOCODER)
-            .query("name", &q)
-            .query("count", "1")
-            .query("language", "en")
-            .query("format", "json")
-            .call()
-            .ok()?;
-        let doc: Value = serde_json::from_str(&resp.into_string().ok()?).ok()?;
-        let hit = doc["results"].as_array()?.first()?.clone();
+        let mut hit = None;
+        for (name, rest) in crate::profile::place_tries(&q) {
+            let resp = agent
+                .get(GEOCODER)
+                .query("name", &name)
+                .query("count", if rest.is_empty() { "1" } else { "10" })
+                .query("language", "en")
+                .query("format", "json")
+                .call()
+                .ok()?;
+            let doc: Value = serde_json::from_str(&resp.into_string().ok()?).ok()?;
+            let found = doc["results"].as_array().cloned().unwrap_or_default();
+            if let Some(i) = crate::profile::place_pick(&found, &rest) {
+                hit = Some(found[i].clone());
+                break;
+            }
+        }
+        let hit = hit?;
         let lat = hit["latitude"].as_f64()?;
         let lon = hit["longitude"].as_f64()?;
         let label: Vec<String> = ["name", "admin1", "country"]
@@ -320,9 +330,7 @@ pub async fn tell(
                 }
                 words.push('.');
             }
-            None => words.push_str(
-                " I could not find its coordinates just now — the weather tool will say so until it can.",
-            ),
+            None => words.push_str(crate::profile::NOT_ON_THE_MAP),
         }
     }
     let observed = seen.map(|sn| {

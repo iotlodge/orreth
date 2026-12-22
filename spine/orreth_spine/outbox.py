@@ -140,6 +140,33 @@ def ensure_schema(conn) -> None:
                     " publish_attempts int NOT NULL DEFAULT 0")
         # schema 2: THE RELAY'S POLL walks the pending rows alone, never the whole table
         cur.execute("CREATE INDEX IF NOT EXISTS spine_outbox_pending ON spine_outbox (outbox_id) WHERE published_at IS NULL")
+        # schema 3 (2026-12-22, JB's yes): each row says which world it belongs to, so a publisher sends only its own
+        cur.execute("ALTER TABLE spine_outbox ADD COLUMN IF NOT EXISTS universe text")
+
+
+# ---- each publisher sends only its own world's rows (2026-12-22, JB's yes; found at W183) ----------------
+# Every kernel and rig on one ground writes to this one table. A publisher used to take ANY unpublished row,
+# whichever world it belonged to, and send it to its OWN topics: one world could carry off another's notice,
+# and that world's Console never heard it. Now a row says its world when it is written, and the publisher, the
+# backlog count and the write budget are cut to one world. A row with no world recorded (written before this,
+# or not a fact at all) may still be taken by anyone, so nothing is stranded.
+MINE = " AND (universe = %s OR universe IS NULL)"
+
+
+def universe_of(raw: bytes) -> str | None:
+    """The world a fact's bytes say it belongs to (the first part of its
+    `universe_id`), or None when the bytes are not a fact."""
+    import json
+    try:
+        u = json.loads(bytes(raw)).get("universe_id")
+    except Exception:
+        return None
+    return str(u).split("/", 1)[0] if u else None
+
+
+def _own() -> str:
+    from . import envelope
+    return envelope.universe()
 
 
 def commit_with_outbox(conn, raw: bytes, message_id: str,
@@ -149,9 +176,10 @@ def commit_with_outbox(conn, raw: bytes, message_id: str,
     without its event and no event without its state."""
     with conn.transaction():
         cur = conn.cursor()
-        if budget is not None:
+        world = universe_of(raw)
+        if budget is not None:                   # the backlog of the world this row belongs to
             cur.execute("SELECT count(*) FROM spine_outbox"
-                        " WHERE published_at IS NULL")
+                        " WHERE published_at IS NULL" + (MINE if world else ""), (world,) if world else ())
             pending = cur.fetchone()[0]
             if pending >= budget:
                 raise OutboxBudgetExceeded(
@@ -160,8 +188,8 @@ def commit_with_outbox(conn, raw: bytes, message_id: str,
                     f"budget) before writing more")
         if domain is not None:
             domain(cur)
-        cur.execute("INSERT INTO spine_outbox (message_id, body)"
-                    " VALUES (%s, %s)", (message_id, raw))
+        cur.execute("INSERT INTO spine_outbox (message_id, body, universe)"
+                    " VALUES (%s, %s, %s)", (message_id, raw, world))
 
 
 def add_row(cur, raw: bytes, message_id: str) -> None:
@@ -169,17 +197,17 @@ def add_row(cur, raw: bytes, message_id: str) -> None:
     effects that must land state + events atomically (the inbox's
     apply-once effects use this; commit_with_outbox opens its own
     transaction and cannot nest)."""
-    cur.execute("INSERT INTO spine_outbox (message_id, body) VALUES (%s, %s)",
-                (message_id, raw))
+    cur.execute("INSERT INTO spine_outbox (message_id, body, universe) VALUES (%s, %s, %s)",
+                (message_id, raw, universe_of(raw)))
 
 
-def outbox_lag(conn) -> dict:
-    """The honest meter: how many rows await publish, and how old the
-    oldest one is (now - committed_at) in seconds."""
+def outbox_lag(conn, *, universe: str | None = None) -> dict:
+    """The honest meter: how many of THIS world's rows await publish, and
+    how old the oldest one is (now - committed_at) in seconds."""
     cur = conn.cursor()
     cur.execute("SELECT count(*),"
                 " extract(epoch FROM (now() - min(committed_at)))"
-                " FROM spine_outbox WHERE published_at IS NULL")
+                " FROM spine_outbox WHERE published_at IS NULL" + MINE, (universe or _own(),))
     n, age = cur.fetchone()
     return {"pending": n, "oldest_age_s": float(age) if age is not None else None}
 
@@ -204,15 +232,16 @@ class MemorySink:
             raise ConnectionError("sink crashed after accepting (injected)")
 
 
-def relay_once(conn, sink, batch: int = 100) -> dict:
-    """Claim unpublished rows oldest-first and publish each. A publish
+def relay_once(conn, sink, batch: int = 100, *, universe: str | None = None) -> dict:
+    """Claim THIS world's unpublished rows oldest-first and publish each
+    (another world's rows are left for its own publisher). A publish
     failure records the attempt and stops the batch (the broker is likely
     down); the row stays unpublished and will be retried — at-least-once,
     never at-most-once."""
     cur = conn.cursor()
     cur.execute("SELECT outbox_id, message_id, body FROM spine_outbox"
-                " WHERE published_at IS NULL ORDER BY outbox_id"
-                " LIMIT %s FOR UPDATE SKIP LOCKED", (batch,))
+                " WHERE published_at IS NULL" + MINE + " ORDER BY outbox_id"
+                " LIMIT %s FOR UPDATE SKIP LOCKED", (universe or _own(), batch))
     rows = cur.fetchall()
     conn.commit()
     published = attempts = 0
@@ -236,14 +265,14 @@ def relay_once(conn, sink, batch: int = 100) -> dict:
             "remaining": len(rows) - published}
 
 
-def drain(conn, sink, deadline_s: float = 10.0) -> int:
+def drain(conn, sink, deadline_s: float = 10.0, *, universe: str | None = None) -> int:
     """Relay until nothing is pending or the deadline passes; returns how
     many were published. A convenience for tests and dev, not a service."""
     total = 0
     end = time.monotonic() + deadline_s
     while time.monotonic() < end:
-        out = relay_once(conn, sink)
+        out = relay_once(conn, sink, universe=universe)
         total += out["published"]
-        if out["remaining"] == 0 and outbox_lag(conn)["pending"] == 0:
+        if out["remaining"] == 0 and outbox_lag(conn, universe=universe)["pending"] == 0:
             break
     return total

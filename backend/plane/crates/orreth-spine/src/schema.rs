@@ -322,6 +322,8 @@ pub const OUTBOX_DDL: &[&str] = &[
     // schema 2: THE RELAY'S POLL — five times a second, `WHERE published_at IS NULL` — walks the
     // pending rows alone, never the whole table (found 2026-09-28: a 131k-row sequential scan per poll)
     "CREATE INDEX IF NOT EXISTS spine_outbox_pending ON spine_outbox (outbox_id) WHERE published_at IS NULL",
+    // schema 3 (2026-12-22, JB's yes): each row says which world it belongs to, so a publisher sends only its own
+    "ALTER TABLE spine_outbox ADD COLUMN IF NOT EXISTS universe text",
 ];
 
 /// The table its home module (`inbox`) once held — re-exported there.

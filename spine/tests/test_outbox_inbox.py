@@ -25,7 +25,7 @@ def _schema(pg):
 def _env(seq=None, aid="c1"):
     return ev.make_envelope(
         kind="event", type="orreth.counter.incremented.v1",
-        universe_id="u:dev", scope_path="u:dev",
+        universe_id=ev.universe(), scope_path=ev.universe(),   # this session's own world: a publisher sends only its own
         payload={"ref": "r", "hash": "sha256:x"},
         aggregate={"type": "counter", "id": aid, "sequence": seq}
         if seq is not None else None)
@@ -215,3 +215,41 @@ def test_outbox_budget_refuses_by_name_then_relents(pg):
     outbox.commit_with_outbox(pg, ev.encode(blocked),
                               blocked["message_id"], budget=3)
     assert outbox.outbox_lag(pg)["pending"] == 1
+
+
+def test_a_publisher_sends_only_its_own_worlds_rows(pg):
+    """2026-12-22 (JB's yes; found at W183). Every kernel and rig on one
+    ground writes to one outbox table. A publisher used to take ANY
+    unpublished row and send it to its OWN topics, so one world could
+    carry off another's notice. Now a row says its world, and the
+    publisher, the backlog count and the write budget are cut to it. A
+    row with no world recorded may still be taken by anyone."""
+    outbox.drain(pg, outbox.MemorySink())
+    other = "u:law-" + secrets.token_hex(3)
+
+    def fact(universe):
+        e = ev.make_envelope(kind="event", type="orreth.counter.incremented.v1", universe_id=universe,
+                             scope_path=universe + "/f:ops", payload={"ref": "r", "hash": "sha256:x"})
+        outbox.commit_with_outbox(pg, ev.encode(e), e["message_id"])
+        return e["message_id"]
+
+    mine, theirs = fact(ev.universe()), fact(other)
+    assert outbox.universe_of(b"not a fact") is None and outbox.universe_of(b'{"universe_id": "u:x/f:ops"}') == "u:x"
+    assert outbox.outbox_lag(pg)["pending"] == 1 and outbox.outbox_lag(pg, universe=other)["pending"] == 1
+    sink = outbox.MemorySink()
+    assert outbox.drain(pg, sink) == 1 and [m for m, _ in sink.published] == [mine]   # theirs is left where it lies
+    assert outbox.outbox_lag(pg, universe=other)["pending"] == 1
+    # the budget counts the backlog of the world that is writing, not everyone's
+    e = ev.make_envelope(kind="event", type="orreth.counter.incremented.v1", universe_id=ev.universe(),
+                         scope_path=ev.universe(), payload={"ref": "r", "hash": "sha256:x"})
+    outbox.commit_with_outbox(pg, ev.encode(e), e["message_id"], budget=1)            # their one pending row does not block ours
+    # a row with no world recorded is anyone's: nothing is stranded
+    old = "msg_old_" + secrets.token_hex(4)
+    with pg.transaction():
+        pg.cursor().execute("INSERT INTO spine_outbox (message_id, body) VALUES (%s, %s)", (old, b"{}"))
+    theirs_sink = outbox.MemorySink()
+    out = outbox.relay_once(pg, theirs_sink, universe=other)
+    assert out["published"] == 2 and theirs in [m for m, _ in theirs_sink.published]
+    with pg.transaction():                       # the stand-in for an old row is no fact: it leaves with the proof
+        pg.cursor().execute("DELETE FROM spine_outbox WHERE message_id = %s", (old,))
+    outbox.drain(pg, outbox.MemorySink())

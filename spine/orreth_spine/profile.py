@@ -65,6 +65,9 @@ KERNEL = "the kernel"
 PROFILE_REF = "the profile"
 SLICE_CAP = 700                            # the pack's budget for slot 1 (0003)
 GEOCODER = "https://geocoding-api.open-meteo.com/v1/search"
+# W182: said when a told place is not on the map — what happened, and what the person can do
+NOT_ON_THE_MAP = (" I could not find that place on a map, so I cannot read its weather yet. Tell me the town and"
+                  " its region, for example \"I live in Boulder, Colorado\".")
 
 NOTHING_WORDS = ("those words tell me nothing about you — say \"my name is …\", \"I live in …\", "
                  "\"my time zone is …\", \"remember about me: …\", \"what do you know about me?\" "
@@ -297,19 +300,80 @@ def _fact(conn, type_: str, person: str, by: str, payload: dict, *, ask: str | N
     return {"marker": mid, "message_id": e["message_id"]}
 
 
+PLACE_TRIES = 5       # W182: how many ways one told place is asked of the map
+
+
+def _digit(word: str) -> bool:
+    return any("0" <= ch <= "9" for ch in word)
+
+
+def _tokens(words: str) -> list[str]:
+    return "".join(ch if ch.isalnum() else " " for ch in str(words or "").lower()).split()
+
+
+def place_tries(place: str) -> list[dict]:
+    """The ways a told place is asked of the map, in order (conformance
+    `place_tries`, W182). The map knows "Boulder, Colorado" but not
+    "Boulder, Colorado 80302" or "Boulder Colorado". So: the words as
+    told; the words without a postcode; then the town alone, with the rest
+    of the words (`rest`) kept to choose among towns of that name."""
+    place = " ".join(str(place or "").split())
+    out: list[dict] = []
+
+    def add(name: str, rest: str) -> None:
+        if name and len(out) < PLACE_TRIES and not any(t["name"] == name for t in out):
+            out.append({"name": name, "rest": rest})
+
+    add(place, "")
+    parts = [" ".join(w for w in part.split() if not _digit(w)) for part in place.split(",")]
+    parts = [x for x in parts if x]
+    add(", ".join(parts), "")
+    if len(parts) > 1:
+        add(parts[0], " ".join(parts[1:]))
+    elif parts:
+        words = parts[0].split()
+        for k in range(len(words) - 1, 0, -1):
+            add(" ".join(words[:k]), " ".join(words[k:]))
+    return out
+
+
+def place_pick(results: list[dict], rest: str) -> int | None:
+    """Which of the map's matches is meant (conformance `place_pick`): the
+    first one when the whole words were asked; else the first whose region
+    or country holds every word of `rest`. None when none does — a town of
+    the same name somewhere else is never taken for the one told (W58)."""
+    want = _tokens(rest)
+    for i, hit in enumerate(results or []):
+        if hit.get("latitude") is None:
+            continue
+        if not want:
+            return i
+        have = _tokens(" ".join(str(hit.get(k) or "") for k in ("admin1", "admin2", "admin3", "country", "country_code")))
+        if all(w in have for w in want):
+            return i
+    return None
+
+
 def geocode(place: str, *, timeout: float = 6.0) -> dict | None:
-    """Open-Meteo's geocoder, no key: the first match for a told place —
+    """Open-Meteo's geocoder, no key: the match for a told place —
     `{lat, lon, zone, label}` — or None when nothing matched or the road
     was dark (the told words stand either way; the tool says it has no
-    coordinates yet)."""
-    q = urllib.parse.urlencode({"name": place, "count": 1, "language": "en", "format": "json"})
-    try:
-        with urllib.request.urlopen(f"{GEOCODER}?{q}", timeout=timeout) as r:
-            doc = json.loads(r.read())
-    except Exception:
-        return None
-    hit = (doc.get("results") or [None])[0]
-    if not hit or hit.get("latitude") is None:
+    coordinates yet). W182: asked the ways `place_tries` names, so a
+    postcode or a missing comma no longer hides a town the map knows. A
+    dark road ends the asking at once (never several timeouts in a row)."""
+    hit = None
+    for t in place_tries(place):
+        q = urllib.parse.urlencode({"name": t["name"], "count": 10 if t["rest"] else 1, "language": "en", "format": "json"})
+        try:
+            with urllib.request.urlopen(f"{GEOCODER}?{q}", timeout=timeout) as r:
+                found = json.loads(r.read()).get("results") or []
+        except Exception:
+            return None
+        i = place_pick(found, t["rest"])
+        if i is not None:
+            hit = found[i]
+            break
+    if not hit:
         return None
     label = ", ".join(x for x in (hit.get("name"), hit.get("admin1"), hit.get("country")) if x)
     return {"lat": float(hit["latitude"]), "lon": float(hit["longitude"]),
@@ -359,7 +423,7 @@ def tell(conn, person: str, field: str, value: str, *, ask: str | None = None,
     if field == "place":
         words += (f" I observed: {seen['label']} is at {seen['lat']:.2f},{seen['lon']:.2f}"
                   + (f", its clock {seen['zone']}" if seen.get("zone") else "") + "." if seen
-                  else " I could not find its coordinates just now — the weather tool will say so until it can.")
+                  else NOT_ON_THE_MAP)
     return {"told": told, "observed": obs, "words": words}
 
 
@@ -521,6 +585,32 @@ def seat_line(person: str, words: str, rode: bool) -> str:
     where = " (it rode here with the ask, from their home cell)" if rode else ""
     return (f"THE HUMAN you serve is {short(person)} — their own profile, in their own provenance{where}: {words}. "
             "Sovereign: honor it, never recite it unasked; when the ask turns on their place or clock, use these." + SEAT_NOTE)
+
+
+def find_again(conn, ask_id: str | None, *, geocoder=geocode) -> dict | None:
+    """W182: a told place that has no coordinates is asked of the map AGAIN
+    when it is needed (it used to stay without them for good, and the
+    weather tool could only say so). Found: the observation lands beside
+    the told place, as it would have at the telling, and the place comes
+    back with its coordinates. Not found: None, and nothing is written.
+    A place that rode in with the ask from another ground is found for
+    this ask only; its record is that ground's, not ours."""
+    where = place_for_ask(conn, ask_id)
+    if where is None or where.get("lat") is not None or geocoder is None:
+        return where if where and where.get("lat") is not None else None
+    seen = geocoder(where["place"])
+    if not seen:
+        return None
+    rode = carried(conn, ask_id)
+    who = person_of(conn, ask_id)
+    if not (rode and rode.get("place")) and who:
+        told = next((c for c in claims(conn, who) if c["field"] == "place" and c["asserted_by"] == "human"), None)
+        if told is not None and told["value"] == where["place"]:
+            from . import markers
+            markers.ensure_schema(conn); outbox.ensure_schema(conn)
+            with conn.transaction():
+                _observe(conn.cursor(), who, told["value"], seen, ask=ask_id, parent=told["marker"])
+    return {"place": where["place"], "lat": float(seen["lat"]), "lon": float(seen["lon"]), "zone": seen.get("zone") or None}
 
 
 def place_for_ask(conn, ask_id: str | None) -> dict | None:

@@ -109,7 +109,7 @@ def _fact(pg, typ, ref):
                          scope_path="u:dev",
                          payload={"ref": ref, "hash": "sha256:x"})
     outbox.commit_with_outbox(pg, ev.encode(e), e["message_id"])
-    assert outbox.drain(pg, sinks.KafkaSink()) >= 1
+    assert outbox.drain(pg, sinks.KafkaSink(), universe="u:dev") >= 1     # the fact's world: a publisher sends only its own world's rows
     return e
 
 

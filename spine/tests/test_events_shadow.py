@@ -84,7 +84,7 @@ def _commit_and_relay(pg, typ, aid, n):
         e = _env(typ, aid, seq)
         outbox.commit_with_outbox(pg, ev.encode(e), e["message_id"], bump)
         envs.append(e)
-    assert outbox.drain(pg, sinks.KafkaSink()) >= n
+    assert outbox.drain(pg, sinks.KafkaSink(), universe="u:dev") >= n     # _env's world: a publisher sends only its own world's rows
     return envs
 
 

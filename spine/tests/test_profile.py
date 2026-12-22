@@ -81,7 +81,7 @@ def test_a_told_word_is_a_trusted_fact_with_the_chain_and_a_told_place_is_observ
                           "is at 40.01,-105.27, its clock America/Denver")
     # a place the geocoder cannot find keeps the told words, and says so
     made2 = profile.say(pg, ME, "my place is Nowhere Special", geocoder=_geo)
-    assert made2["observed"] is None and "could not find its coordinates" in made2["words"]
+    assert made2["observed"] is None and made2["words"].endswith(profile.NOT_ON_THE_MAP)
     assert profile.place_default(profile.claims(pg, ME)) == {"place": "Nowhere Special", "lat": None, "lon": None, "zone": None}
     assert len(_facts(pg, profile.OBSERVED)) == 1
 
@@ -213,3 +213,59 @@ def test_the_doors_serve_the_profile(rig):
     assert e.value.code == 400 and "tell me nothing about you" in json.loads(e.value.read())["error"]
     code, p = _post(rig.port, "/profile", {"person": person, "text": "forget my name"})
     assert code == 201 and p["act"] == "forget" and p["portrait"]["name"] is None
+
+
+def test_a_place_with_no_coordinates_is_asked_of_the_map_again_when_it_is_needed(pg, monkeypatch):
+    """W182 (JB's walk 2026-12-22): a place told when the map could not
+    find it stayed without coordinates for good, and the weather tool could
+    only say so. Now it is asked again when it is needed: found, the
+    observation lands beside the told place as it would have at the
+    telling; not found, nothing is written and the words say what the
+    person can do (never "ask again")."""
+    _scope(monkeypatch)
+    profile.say(pg, ME, "I live in Boulder, Colorado 80302", geocoder=lambda place: None)   # the map did not answer then
+    ask = _ask(pg, "what is the temperature outside?")
+    assert profile.place_for_ask(pg, ask)["lat"] is None
+    assert profile.find_again(pg, ask, geocoder=lambda place: None) is None
+    assert len(_facts(pg, profile.OBSERVED)) == 0
+    asked = []
+
+    def geo(place):
+        asked.append(place)
+        return dict(BOULDER)
+
+    again = profile.find_again(pg, ask, geocoder=geo)
+    assert asked == ["Boulder, Colorado 80302"] and again["lat"] == BOULDER["lat"] and again["place"] == "Boulder, Colorado 80302"
+    [seen] = _facts(pg, profile.OBSERVED)
+    assert seen["payload"]["evidence"] == "Boulder, Colorado 80302" and seen["authority_chain"] == ["the kernel"]
+    assert profile.place_for_ask(pg, ask)["lat"] == BOULDER["lat"]          # and it stays found
+    assert profile.find_again(pg, ask, geocoder=geo)["lat"] == BOULDER["lat"] and len(asked) == 1   # never asked twice
+    assert "asking again will not help" in tools.NO_COORDS_WORDS and "road" not in tools.NO_COORDS_WORDS
+
+
+def test_the_map_is_asked_the_ways_the_tries_name_and_a_dark_road_ends_the_asking(monkeypatch):
+    """W182: a postcode in the words hid a town the map knows. The words are
+    asked as told, then without the postcode; the first answer wins. A road
+    that is dark ends the asking at once."""
+    import io
+    asked = []
+
+    def road(url, timeout=None):
+        from urllib.parse import parse_qs, urlparse
+        name = parse_qs(urlparse(url).query)["name"][0]
+        asked.append(name)
+        hits = [{"name": "Boulder", "admin1": "Colorado", "country": "United States", "latitude": 40.01, "longitude": -105.27,
+                 "timezone": "America/Denver"}] if name == "Boulder, Colorado" else []
+        return io.BytesIO(json.dumps({"results": hits}).encode())
+
+    monkeypatch.setattr(profile.urllib.request, "urlopen", road)
+    seen = profile.geocode("Boulder, Colorado 80302")
+    assert asked == ["Boulder, Colorado 80302", "Boulder, Colorado"] and seen["label"] == "Boulder, Colorado, United States"
+
+    def dark(url, timeout=None):
+        asked.append("dark")
+        raise OSError("no road")
+
+    monkeypatch.setattr(profile.urllib.request, "urlopen", dark)
+    del asked[:]
+    assert profile.geocode("Boulder, Colorado 80302") is None and asked == ["dark"]
