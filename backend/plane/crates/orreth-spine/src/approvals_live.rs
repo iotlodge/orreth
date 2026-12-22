@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A0b (canon 0012 §3a · §17): THE PASSKEY ON THE GROUND, the ground half · 2026-12-20
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4: an approval's view says in which role a second person's yes was given · 2026-12-22
 //! THE PASSKEY ON THE GROUND — the ground half (`orreth_spine.approvals`, law
 //! for law; the tables are the reference's, word for word:
 //! `schema::APPROVALS_DDL`).
@@ -174,6 +175,10 @@ pub async fn recheck(g: &Ground, scope: &str, a: &Value) -> Result<bool, RoadErr
 pub async fn view(g: &Ground, scope: &str, a: &Value) -> Result<Value, RoadError> {
     let mut out = a.clone();
     out["checks"] = json!(recheck(g, scope, a).await?);
+    // 0.3.0 A5c: a second person's yes says in which role it was given
+    if let Some(role) = crate::proof_live::role_of(g.client(), scope, a["approval_id"].as_str().unwrap_or_default()).await? {
+        out["second"] = role;
+    }
     Ok(out)
 }
 

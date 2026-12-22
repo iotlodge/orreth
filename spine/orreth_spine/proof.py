@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp1, L3: the proof demand rises · 2026-09-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4 (canon 0012 §3a · §6): the second person is the asker's manager or their stand-in, else a master or the owner · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the kernel holds and settles `service.retire` at L2 · 2026-09-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp2, the confirmer rides the retire fact's chain (a body proposed, the human cut) · 2026-09-23
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp3 (the re-walk's wounds): W20 the kernel settles a restart · W23 the words (rule 11) · 2026-09-21
@@ -191,6 +192,22 @@ def ensure_schema(conn) -> None:
             " person text NOT NULL, declared_by text NOT NULL, scope text NOT NULL,"
             " declared_at timestamptz NOT NULL DEFAULT now(),"
             " PRIMARY KEY (person, scope))")
+        # 0.3.0 A5c LEVEL 4 (schema 26): who manages whom, who stands in for whom and until when, and
+        # in which role a second person's yes was given
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS spine_managers ("
+            " person text NOT NULL, scope text NOT NULL, manager text NOT NULL, set_by text NOT NULL,"
+            " approval text, set_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (person, scope))")
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS spine_standins ("
+            " standin_id text PRIMARY KEY, scope text NOT NULL, person text NOT NULL, standin text NOT NULL,"
+            " until timestamptz NOT NULL, approval text, named_at timestamptz NOT NULL DEFAULT now(),"
+            " ended_at timestamptz, ended_by text)")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_standins_live ON spine_standins (scope, standin) WHERE ended_at IS NULL")
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS spine_approval_roles ("
+            " approval_id text PRIMARY KEY, scope text NOT NULL, role text NOT NULL, for_person text,"
+            " at timestamptz NOT NULL DEFAULT now())")
         cur.execute(
             "CREATE TABLE IF NOT EXISTS spine_proof_attempts ("
             " attempt_id bigserial PRIMARY KEY, ask_id text NOT NULL,"
@@ -340,7 +357,7 @@ def record_attempt(conn, ask_id: str, *, by: str, level: str, ok: bool) -> int:
 
 
 def judge(conn, ask_id: str, *, level: str, asker: str, by: str,
-          code: str | None = None) -> None:
+          code: str | None = None, about: str | None = None) -> None:
     """The door's judgement of a proof for a held act. L2 needs no proof
     beyond the click. L3-code: the asker's own authenticator, the code
     given. L3-master: `by` is a declared master and never the asker.
@@ -350,7 +367,7 @@ def judge(conn, ask_id: str, *, level: str, asker: str, by: str,
         secret = active_secret(conn, asker)
         ok = secret is not None and verify(secret, code)
     elif level == "L3-master":
-        ok = bool(by) and by != asker and is_master(conn, by)
+        ok = second(conn, asker, by, about)["ok"]   # 0.3.0 A5c: the asker's manager or their stand-in; else a master or the owner
     else:
         return
     wrong = 0 if ok else record_attempt(conn, ask_id, by=by, level=level, ok=False)
@@ -368,6 +385,368 @@ def attempts(conn, ask_id: str) -> list[tuple]:
 
 
 # ---- the kernel's own held acts ------------------------------------------------------
+
+# ---- 0.3.0 A5c LEVEL 4: THE SECOND PERSON (canon 0012 §3a · §6) ----------------------------------------
+
+MANAGER_TOOL, STANDIN_TOOL = "manager.set", "standin.name"
+SECOND_LEVEL, SECOND_CLASS = "L3-code", "grave"         # recording a manager or naming a stand-in takes the six-digit code
+STANDIN_MAX_DAYS = 30
+MANAGER_SET, STANDIN_NAMED, STANDIN_ENDED = "orreth.manager.set.v1", "orreth.standin.named.v1", "orreth.standin.ended.v1"
+ROLE_MANAGER, ROLE_MASTER, ROLE_STANDIN = "manager", "master", "stand-in"
+PERSON_PREFIX = "did:orreth:person:"
+OWNER_ONLY_MANAGER = "Only the owner of this world can record who manages whom."
+NO_STANDIN = "You have no stand-in right now."
+
+
+class SecondRefused(ValueError):
+    """A manager or stand-in word that cannot be done — its words are plain."""
+
+
+def person_did(name: str) -> str:
+    name = str(name or "").strip()
+    return name if name.startswith("did:") or not name else PERSON_PREFIX + name.lower()
+
+
+def short(person: str | None) -> str:
+    return str(person or "").rsplit(":", 1)[-1] or "nobody"
+
+
+def second_role(asker: str, by: str, manager: str | None, by_governs: bool, stands_for: list, governing: list,
+                strict: bool = True) -> dict:
+    """May `by` be the second person on `asker`'s grave act, and as what? Never
+    the asker. Where a manager is recorded: the manager, or a person standing
+    in for the manager, and (strict) nobody else. Where none is recorded: a
+    master or the owner, or a person standing in for one. A person standing in
+    for the asker is never the second person. `strict=False` is for an act about
+    ANOTHER person (their lost passkey): that person's manager or their stand-in
+    may answer, and so may a master or the owner."""
+    no = {"ok": False, "role": None, "for": None}
+    if not by or not asker or by == asker:
+        return no
+    if manager and manager != asker:
+        if by == manager:
+            return {"ok": True, "role": ROLE_MANAGER, "for": None}
+        if manager in stands_for:
+            return {"ok": True, "role": ROLE_STANDIN, "for": manager}
+        if strict:
+            return no
+    if by_governs:
+        return {"ok": True, "role": ROLE_MASTER, "for": None}
+    for p in sorted(stands_for):
+        if p != asker and p in governing:
+            return {"ok": True, "role": ROLE_STANDIN, "for": p}
+    return no
+
+
+def manager_refusal(person: str, manager: str | None, person_known: bool, manager_known: bool) -> str | None:
+    if not short(person) or short(person) == "nobody":
+        return "Say whose manager: for example \"mia manages ann\"."
+    if not person_known:
+        return f"I do not know a person named {short(person)} here. They must set up their six-digit code first."
+    if manager is None:
+        return None                               # "nobody manages ann": the record is removed
+    if manager == person:
+        return "A person cannot be their own manager."
+    if not manager_known:
+        return f"I do not know a person named {short(manager)} here. They must set up their six-digit code first."
+    return None
+
+
+def manager_words(person: str, manager: str | None) -> str:
+    if manager is None:
+        return (f"Nobody is recorded as {short(person)}'s manager now. A grave act of theirs needs a second person "
+                "who may govern: a master or the owner")
+    return (f"{short(manager)} is recorded as {short(person)}'s manager. A grave act of {short(person)}'s now needs "
+            f"{short(manager)}'s yes, or the yes of {short(manager)}'s stand-in")
+
+
+def standin_refusal(person: str, standin: str, standin_known: bool, secs: float | None) -> str | None:
+    if not short(standin) or short(standin) == "nobody":
+        return "Say who stands in: for example \"mia stands in for me for 3 days\"."
+    if standin == person:
+        return "You cannot stand in for yourself."
+    if not standin_known:
+        return f"I do not know a person named {short(standin)} here. They must set up their six-digit code first."
+    if secs is None:
+        return f"Say for how long, {STANDIN_MAX_DAYS} days at most: for example \"{short(standin)} stands in for me for 3 days\"."
+    if secs <= 0:
+        return "That time has already passed."
+    if secs > STANDIN_MAX_DAYS * 86400:
+        return f"A stand-in lasts {STANDIN_MAX_DAYS} days at most. Name them again when it ends."
+    return None
+
+
+def standin_ask_words(standin: str, until: str) -> str:
+    return f"naming {short(standin)} as your stand-in until {until[:16].replace('T', ' ')} UTC"
+
+
+def standin_words(person: str, standin: str, until: str) -> str:
+    return (f"{short(standin)} stands in for {short(person)} until {until[:16].replace('T', ' ')} UTC. It ends by itself; "
+            "say \"end my stand-in\" to end it sooner")
+
+
+def standin_ended_words(n: int) -> str:
+    return NO_STANDIN if n <= 0 else ("Your stand-in is ended." if n == 1 else f"Your {n} stand-ins are ended.")
+
+
+def second_words_about(asker: str, about: str, manager: str | None) -> str:
+    """The same, for an act about another person."""
+    if manager and manager != asker:
+        return (f"The second person must be {short(manager)}, who manages {short(about)}, or {short(manager)}'s stand-in, "
+                f"or a master or the owner. It can never be {short(asker)}.")
+    return f"The second person must be a master or the owner, or a stand-in for one. It can never be {short(asker)}."
+
+
+def second_words(asker: str, manager: str | None) -> str:
+    """Who the second person must be, said in the hold's own words."""
+    if manager and manager != asker:
+        return f"The second person must be {short(manager)}, who manages {short(asker)}, or {short(manager)}'s stand-in."
+    return "The second person must be a master or the owner, or a stand-in for one. It can never be the asker."
+
+
+# -- the second person on the ground --
+
+def manager_of(conn, person: str) -> str | None:
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute("SELECT manager FROM spine_managers WHERE person = %s AND scope = %s", (person, ev.universe()))
+    r = cur.fetchone()
+    return r[0] if r else None
+
+
+def standing_for(conn, by: str) -> list[str]:
+    """The people `by` stands in for right now."""
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute("SELECT DISTINCT person FROM spine_standins WHERE scope = %s AND standin = %s AND ended_at IS NULL"
+                " AND until > now() ORDER BY person", (ev.universe(), by))
+    return [r[0] for r in cur.fetchall()]
+
+
+def governing(conn) -> list[str]:
+    from . import seat
+    seat.ensure_schema(conn)
+    own = seat.owner(conn)
+    return sorted(set(masters(conn)) | ({own} if own else set()))
+
+
+def second(conn, asker: str, by: str, about: str | None = None) -> dict:
+    """THE CHECK: may `by` give the second person's yes on `asker`'s act? `about`
+    names another person the act is about (`held["about"]`): their manager counts."""
+    gov = governing(conn)
+    return second_role(asker, by, manager_of(conn, about or asker), by in gov, standing_for(conn, by), gov,
+                       strict=not about)
+
+
+def question_second(question: str, asker: str, manager: str | None) -> str:
+    """A held act's question names the manager where one is recorded, instead of "a declared master"."""
+    if not manager or manager == asker:
+        return question
+    m = short(manager)
+    return question.replace("a declared master — never you — confirms", f"{m}, who manages you, or {m}'s stand-in, confirms")
+
+
+def second_for_view(conn, asker: str, held: dict) -> str | None:
+    """The line an ask's view carries for a level 4 hold: who the second person must be."""
+    if held.get("level") != "L3-master":
+        return None
+    about = held.get("about")
+    if about:
+        return second_words_about(asker, about, manager_of(conn, about))
+    return second_words(asker, manager_of(conn, asker))
+
+
+def note_role(conn, approval_id: str, role: dict) -> None:
+    """In which role a second person's yes was given (the approval's own record is the contract's, unchanged)."""
+    if not role.get("ok"):
+        return
+    ensure_schema(conn)
+    conn.execute("INSERT INTO spine_approval_roles (approval_id, scope, role, for_person) VALUES (%s, %s, %s, %s)"
+                 " ON CONFLICT DO NOTHING", (approval_id, ev.universe(), role["role"], role.get("for")))
+
+
+def role_of(conn, approval_id: str) -> dict | None:
+    ensure_schema(conn)
+    r = conn.execute("SELECT role, for_person FROM spine_approval_roles WHERE approval_id = %s AND scope = %s",
+                     (approval_id, ev.universe())).fetchone()
+    return {"role": r[0], "for": r[1]} if r else None
+
+
+def _approval_of(cur, ask: str) -> str | None:
+    cur.execute("SELECT approval_id FROM spine_approvals WHERE scope = %s AND what_kind = 'ask' AND what_ref = %s"
+                " ORDER BY recorded_at DESC, approval_id DESC LIMIT 1", (ev.universe(), ask))
+    r = cur.fetchone()
+    return r[0] if r else None
+
+
+def hold_manager(conn, *, by: str, person: str, manager: str | None, session: str | None = None) -> dict:
+    """The owner records who manages whom (or that nobody does) — held for the six-digit code."""
+    from . import seat
+    seat.ensure_schema(conn)
+    if seat.owner(conn) != by:
+        raise SecondRefused(OWNER_ONLY_MANAGER)
+    person, manager = person_did(person), (person_did(manager) if manager else None)
+    no = manager_refusal(person, manager, enrolled(conn, person), bool(manager) and enrolled(conn, manager))
+    if no:
+        raise SecondRefused(no)
+    text = (f"recording {short(manager)} as {short(person)}'s manager" if manager
+            else f"removing the record of who manages {short(person)}")
+    held = hold_kernel_act(conn, text=text, person=by, tool=MANAGER_TOOL, args={"person": person, "manager": manager},
+                           level=SECOND_LEVEL, session=session, cls=SECOND_CLASS)
+    return {"held": held, "level": SECOND_LEVEL, "class": SECOND_CLASS, "person": person, "manager": manager}
+
+
+def manager_in(conn, args: dict, *, by: str, ask: str) -> str:
+    person, manager = str(args.get("person") or ""), args.get("manager") or None
+    cur = conn.cursor()
+    if manager is None:
+        cur.execute("DELETE FROM spine_managers WHERE person = %s AND scope = %s", (person, ev.universe()))
+    else:
+        cur.execute("INSERT INTO spine_managers (person, scope, manager, set_by, approval) VALUES (%s, %s, %s, %s, %s)"
+                    " ON CONFLICT (person, scope) DO UPDATE SET manager = EXCLUDED.manager, set_by = EXCLUDED.set_by,"
+                    " approval = EXCLUDED.approval, set_at = now()", (person, ev.universe(), manager, by, _approval_of(cur, ask)))
+    e = _event(MANAGER_SET, person, {"manager": manager, "set_by": by}, by)
+    outbox.add_row(cur, ev.encode(e), e["message_id"])
+    return manager_words(person, manager)
+
+
+def hold_standin(conn, *, person: str, standin: str, secs: float | None, session: str | None = None) -> dict:
+    """A person names their own stand-in for a stated time — held for their six-digit code."""
+    from datetime import datetime, timedelta, timezone
+    standin = person_did(standin)
+    no = standin_refusal(person, standin, enrolled(conn, standin), secs)
+    if no:
+        raise SecondRefused(no)
+    until = (datetime.now(timezone.utc) + timedelta(seconds=float(secs))).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    held = hold_kernel_act(conn, text=standin_ask_words(standin, until), person=person, tool=STANDIN_TOOL,
+                           args={"standin": standin, "until": until}, level=SECOND_LEVEL, session=session, cls=SECOND_CLASS)
+    return {"held": held, "level": SECOND_LEVEL, "class": SECOND_CLASS, "standin": standin, "until": until}
+
+
+def standin_in(conn, args: dict, *, by: str, ask: str) -> str:
+    standin, until = str(args.get("standin") or ""), str(args.get("until") or "")
+    cur = conn.cursor()
+    sid = ids.mint("sti", 8)
+    cur.execute("INSERT INTO spine_standins (standin_id, scope, person, standin, until, approval)"
+                " VALUES (%s, %s, %s, %s, %s::timestamptz, %s)", (sid, ev.universe(), by, standin, until, _approval_of(cur, ask)))
+    e = _event(STANDIN_NAMED, by, {"standin": standin, "until": until, "standin_id": sid}, by)
+    outbox.add_row(cur, ev.encode(e), e["message_id"])
+    return standin_words(by, standin, until)
+
+
+def standin_end(conn, *, by: str) -> dict:
+    """A person ends their own stand-ins, now. Giving authority back needs no code."""
+    ensure_schema(conn); outbox.ensure_schema(conn)
+    with conn.transaction():
+        cur = conn.cursor()
+        cur.execute("UPDATE spine_standins SET ended_at = now(), ended_by = %s WHERE scope = %s AND person = %s"
+                    " AND ended_at IS NULL AND until > now() RETURNING standin_id", (by, ev.universe(), by))
+        done = [r[0] for r in cur.fetchall()]
+        for sid in done:
+            e = _event(STANDIN_ENDED, by, {"standin_id": sid, "ended_by": by}, by)
+            outbox.add_row(cur, ev.encode(e), e["message_id"])
+    return {"ended": len(done), "words": standin_ended_words(len(done))}
+
+
+# -- another person's lost passkey: two people, never one --
+
+DEVICE_TOOL = "device.remove.other"
+DEVICE_OTHER_LEVEL = "L3-master"                      # the asker's six-digit code, then a second person
+OTHER_DEVICE_GOVERN = "Only a person who may govern can ask to remove another person's passkey."
+OTHER_DEVICE_CODE = "Set up your own six-digit code first. Removing another person's passkey needs it."
+
+
+def device_pick(about: str, asker: str, devices: list, pick: str | None) -> dict:
+    """Which of `about`'s standing passkeys is meant: `{"device": {...}}` or `{"error": words}`.
+    `devices` are `{device_id, label}`; `pick` is a label (any case) or a device id."""
+    who = short(about)
+    if about == asker:
+        return {"error": "That is your own passkey. Say \"remove passkey\" and give your six-digit code."}
+    if not devices:
+        return {"error": f"{who} has no passkey here."}
+    want = str(pick or "").strip()
+    if want:
+        hit = [d for d in devices if d["device_id"] == want or str(d["label"]).lower() == want.lower()]
+        if len(hit) == 1:
+            return {"device": hit[0]}
+        return {"error": f"{who} has no passkey named {want}. They have: " + ", ".join(sorted(str(d["label"]) for d in devices)) + "."}
+    if len(devices) == 1:
+        return {"device": devices[0]}
+    return {"error": f"{who} has {len(devices)} passkeys: " + ", ".join(sorted(str(d["label"]) for d in devices))
+                     + f". Say which one: remove {who}'s passkey <its name>"}
+
+
+def device_ask_words(about: str, label: str) -> str:
+    return f"removing {short(about)}'s passkey \"{label}\" — it will not be able to approve anything again"
+
+
+def device_gone_words(about: str, label: str) -> str:
+    return (f"{short(about)}'s passkey \"{label}\" is removed. It cannot approve anything again; "
+            "what it approved before still checks")
+
+
+def hold_device_removal(conn, *, by: str, about: str, pick: str | None = None, session: str | None = None) -> dict:
+    """A governing person asks to remove ANOTHER person's passkey (lost, stolen): held for the asker's
+    own code and then a second person — that person's manager or their stand-in, or a master or the owner."""
+    from . import approvals
+    if not governs(conn, by):
+        raise SecondRefused(OTHER_DEVICE_GOVERN)
+    about = person_did(about)
+    got = device_pick(about, by, [{"device_id": d["device_id"], "label": d["label"]} for d in approvals.devices(conn, about)], pick)
+    if got.get("error"):
+        raise SecondRefused(got["error"])
+    if not enrolled(conn, by):
+        raise SecondRefused(OTHER_DEVICE_CODE)
+    dev = got["device"]
+    held = hold_kernel_act(conn, text=device_ask_words(about, dev["label"]), person=by, tool=DEVICE_TOOL,
+                           args={"about": about, "device_id": dev["device_id"], "label": dev["label"]},
+                           level=DEVICE_OTHER_LEVEL, session=session, cls=SECOND_CLASS, needs_code=True)
+    return {"held": held, "level": DEVICE_OTHER_LEVEL, "class": SECOND_CLASS, "person": about,
+            "device_id": dev["device_id"], "label": dev["label"]}
+
+
+def device_remove_in(conn, args: dict, *, by: str, ask: str, confirmed_by: str) -> str:
+    """Both people said yes: the passkey stops signing. The row and its key stay, so a past yes still checks."""
+    from . import approvals, passkey
+    about, device_id = str(args.get("about") or ""), str(args.get("device_id") or "")
+    cur = conn.cursor()
+    cur.execute("SELECT credential_id, key, label FROM spine_devices WHERE device_id = %s AND person = %s AND scope = %s"
+                " AND retired_at IS NULL FOR UPDATE", (device_id, about, ev.universe()))
+    r = cur.fetchone()
+    if r is None:
+        raise NotConfirmed()                       # already removed, or never theirs: nothing ran
+    apv = _approval_of(cur, ask)
+    cur.execute("UPDATE spine_devices SET retired_at = %s, retired_approval = %s WHERE device_id = %s AND retired_at IS NULL",
+                (ev.now_iso(), apv, device_id))
+    e = ev.make_envelope(
+        kind="event", type=approvals.DEVICE_REMOVED, universe_id=ev.universe(), scope_path=ev.universe(),
+        payload={"ref": device_id, "hash": passkey.what_of_device(about, r[0], json.loads(r[1]), r[2]), "person": about,
+                 "approval": apv, "asked_by": by, "confirmed_by": confirmed_by},
+        correlation_id=device_id, authority_chain=[by, confirmed_by])
+    outbox.add_row(cur, ev.encode(e), e["message_id"])
+    return device_gone_words(about, r[2])
+
+
+_SEC_TS = "'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'"
+
+
+def seconds_view(conn, person: str, *, all_people: bool) -> dict:
+    """Who manages whom and who stands in for whom right now. A person who may
+    govern sees everyone's; anyone else sees their own."""
+    ensure_schema(conn)
+    cur = conn.cursor()
+    u = ev.universe()
+    cur.execute("SELECT person, manager FROM spine_managers WHERE scope = %s"
+                + ("" if all_people else " AND (person = %s OR manager = %s)") + " ORDER BY person",
+                (u,) if all_people else (u, person, person))
+    managers = [{"person": r[0], "manager": r[1]} for r in cur.fetchall()]
+    cur.execute(f"SELECT standin_id, person, standin, to_char(until AT TIME ZONE 'UTC', {_SEC_TS}) FROM spine_standins"
+                " WHERE scope = %s AND ended_at IS NULL AND until > now()"
+                + ("" if all_people else " AND (person = %s OR standin = %s)") + " ORDER BY until, standin_id",
+                (u,) if all_people else (u, person, person))
+    standins = [{"standin_id": r[0], "person": r[1], "standin": r[2], "until": r[3]} for r in cur.fetchall()]
+    return {"managers": managers, "standins": standins}
+
 
 def question_for(level: str, what: str, needs_code: bool = False) -> str:
     """The words the chat says when an act is held — plain, for a newcomer
@@ -450,12 +829,16 @@ def hold_kernel_act(conn, *, text: str, person: str, tool: str, args: dict,
     mid = markers.new_id()
     marker = {"kind": "objective", "id": mid, "parent": None, "by": person}
     held = {"tool": tool, "args": dict(args), "class": cls, "level": level}
+    if args.get("about"):                 # 0.3.0 A5c: an act about another person — their manager may be the second person
+        held["about"] = str(args["about"])
     needs_code = bool(needs_code) and level == "L3-master"   # L3-code IS the code; the flag
     if needs_code:                       # W5: the asker's code, then the master's click
         held["needs_code"], held["code_ok"] = True, False
     capital = text[:1].upper() + text[1:]
     # W74 (walk #19): the desk's hold already says it all — no L2 wrapper mashed onto a join
     question = capital if whole_question(tool, person) else question_for(level, capital, needs_code=needs_code)   # W166 · W168
+    if level == "L3-master" and not args.get("about"):   # 0.3.0 A5c: the question names the manager where one is recorded
+        question = question_second(question, person, manager_of(conn, person))
     n = ev.make_envelope(
         kind="event", type=CONFIRM_NEEDED, universe_id=ev.universe(), scope_path=ev.universe(),
         payload={"ref": ask_id, "hash": ev.content_hash(text), "tool": tool,
@@ -550,6 +933,12 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
             elif held["tool"] == "body.restore":         # a new life from the shelf, never a revival
                 from . import experiments
                 result = experiments.restore_in(conn, held["args"], by=asker, ask=ask_id, marker=row[3])
+            elif held["tool"] == MANAGER_TOOL:           # 0.3.0 A5c: the owner records who manages whom
+                result = manager_in(conn, held["args"], by=asker, ask=ask_id)
+            elif held["tool"] == STANDIN_TOOL:           # 0.3.0 A5c: a person names their own stand-in for a stated time
+                result = standin_in(conn, held["args"], by=asker, ask=ask_id)
+            elif held["tool"] == DEVICE_TOOL:            # 0.3.0 A5c: another person's lost passkey, removed on two people's yes
+                result = device_remove_in(conn, held["args"], by=asker, ask=ask_id, confirmed_by=by)
             elif held["tool"] == "identity.approve":     # 0.3.0 A1: THE ONE YES — the owner approves the awaiting births, by the list's hash
                 from . import identities
                 result = identities.approve_in(conn, held["args"], by=asker, ask=ask_id)

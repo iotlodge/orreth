@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch canon 0008, the conformance suite's first fixture · 2026-09-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4: seconds-v0 (the `second_*` kinds) · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp4, placement policy v0 · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel): watch · stop_demand · absent_words · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp2 (glass): address · offer · citation_name · 2026-09-21
@@ -936,6 +937,39 @@ def test_fixture(contract, case):
                 "label_max": approvals.LABEL_MAX, "default_label": approvals.DEFAULT_LABEL,
                 "device_level": approvals.DEVICE_LEVEL,
                 "kinds": [approvals.KIND_ASK, approvals.KIND_DEVICE, approvals.KIND_DEVICE_REMOVAL]} == exp
+    # ---- orreth.seconds/1 (0.3.0 A5c LEVEL 4, canon 0012 §3a · §6: the second person) ----
+    elif kind == "second_role":
+        assert proof.second_role(inp["asker"], inp["by"], inp["manager"], inp["by_governs"], inp["stands_for"],
+                                 inp["governing"], strict=inp["strict"]) == exp
+    elif kind == "second_manager_refusal":
+        assert proof.manager_refusal(inp["person"], inp["manager"], inp["person_known"], inp["manager_known"]) == exp["words"]
+    elif kind == "second_manager_words":
+        assert proof.manager_words(inp["person"], inp["manager"]) == exp["words"]
+    elif kind == "second_standin_refusal":
+        assert proof.standin_refusal(inp["person"], inp["standin"], inp["standin_known"], inp["secs"]) == exp["words"]
+    elif kind == "second_standin_words":
+        got = (proof.standin_ask_words(inp["standin"], inp["until"]) if inp["which"] == "ask"
+               else proof.standin_words(inp["person"], inp["standin"], inp["until"]) if inp["which"] == "named"
+               else proof.standin_ended_words(inp["n"]))
+        assert got == exp["words"]
+    elif kind == "second_words":
+        assert proof.second_words(inp["asker"], inp["manager"]) == exp["words"]
+    elif kind == "second_words_about":
+        assert proof.second_words_about(inp["asker"], inp["about"], inp["manager"]) == exp["words"]
+    elif kind == "second_question":
+        assert proof.question_second(inp["question"], inp["asker"], inp["manager"]) == exp["words"]
+    elif kind == "second_device_pick":
+        assert proof.device_pick(inp["about"], inp["asker"], inp["devices"], inp["pick"]) == exp
+    elif kind == "second_device_words":
+        assert (proof.device_ask_words if inp["which"] == "ask" else proof.device_gone_words)(inp["about"], inp["label"]) == exp["words"]
+    elif kind == "second_person":
+        assert {"did": proof.person_did(inp["name"]), "short": proof.short(proof.person_did(inp["name"]))} == exp
+    elif kind == "second_names":
+        assert {"tools": [proof.MANAGER_TOOL, proof.STANDIN_TOOL, proof.DEVICE_TOOL], "level": proof.SECOND_LEVEL,
+                "class": proof.SECOND_CLASS, "device_level": proof.DEVICE_OTHER_LEVEL, "max_days": proof.STANDIN_MAX_DAYS,
+                "events": [proof.MANAGER_SET, proof.STANDIN_NAMED, proof.STANDIN_ENDED],
+                "roles": [proof.ROLE_MANAGER, proof.ROLE_MASTER, proof.ROLE_STANDIN], "owner_only": proof.OWNER_ONLY_MANAGER,
+                "no_standin": proof.NO_STANDIN, "govern_only": proof.OTHER_DEVICE_GOVERN, "code_first": proof.OTHER_DEVICE_CODE} == exp
     # ---- orreth.identities/1 (0.3.0 A1, canon 0012 §4.3: IDENTITIES BORN OF AN APPROVAL) ----
     elif kind == "identity_kind":                # what a self is, from where the ground first met it
         assert identities.kind_of(inp["source"], inp["src_kind"]) == exp["kind"]

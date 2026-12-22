@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4: managers, stand-ins, the second-person check, another person's lost passkey · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: the kernel HOLDS its own act (`hold_kernel_act`) · 2026-09-23
 //! The proof ladder on the ground — mirrors the live half of
 //! `orreth_spine.proof` (canon 0001 P12 · 0005 P6 sp1): the authenticator
@@ -361,13 +362,15 @@ pub async fn judge(
     asker: &str,
     by: &str,
     code: Option<&str>,
+    about: Option<&str>,
 ) -> Result<(), RoadError> {
     let ok = match level {
         "L3-code" => match active_secret(g, &w.scope, asker).await? {
             Some(secret) => proof::verify(&secret, code, now_unix(), DRIFT),
             None => false,
         },
-        "L3-master" => !by.is_empty() && by != asker && is_master(g, &w.scope, by).await?,
+        // 0.3.0 A5c: the asker's manager or their stand-in; else a master or the owner
+        "L3-master" => crate::py::truthy(&second(g.client(), &w.scope, asker, by, about).await?["ok"]),
         _ => return Ok(()),
     };
     if !ok {
@@ -421,6 +424,10 @@ pub async fn hold_kernel_act(
     let marker = json!({"kind": "objective", "id": mid, "parent": Value::Null, "by": person});
     let needs_code = needs_code && level == "L3-master"; // L3-code IS the code; the flag
     let mut held = json!({"tool": tool, "args": args, "class": cls, "level": level});
+    let about = held["args"]["about"].as_str().filter(|a| !a.is_empty()).map(str::to_string);
+    if let Some(a) = &about {
+        held["about"] = json!(a); // 0.3.0 A5c: an act about another person — their manager may be the second person
+    }
     if needs_code {
         held["needs_code"] = json!(true); // W5: the asker's code, then the master's click
         held["code_ok"] = json!(false);
@@ -436,6 +443,12 @@ pub async fn hold_kernel_act(
         capital.clone()
     } else {
         crate::proof::question_for(level, &capital, needs_code)
+    };
+    let question = if level == "L3-master" && about.is_none() {
+        // 0.3.0 A5c: the question names the manager where one is recorded
+        crate::proof::question_second(&question, person, manager_of(g.client(), &w.scope, person).await?.as_deref())
+    } else {
+        question
     };
     let mut payload = json!({"ref": ask_id, "hash": content_hash(&Value::String(text.into())),
                              "tool": tool, "class": cls, "level": level});
@@ -531,4 +544,329 @@ pub async fn expire_holds(
         }
     }
     Ok(out)
+}
+
+// ---- 0.3.0 A5c LEVEL 4: THE SECOND PERSON on the ground (`proof.py`, law for law) --------------
+
+use tokio_postgres::{GenericClient, Transaction};
+
+fn says(words: impl Into<String>) -> RoadError {
+    RoadError::Refused(words.into())
+}
+
+pub async fn manager_of<C: GenericClient>(c: &C, scope: &str, person: &str) -> Result<Option<String>, RoadError> {
+    Ok(c.query_opt("SELECT manager FROM spine_managers WHERE person = $1 AND scope = $2", &[&person, &scope])
+        .await?
+        .map(|r| r.get(0)))
+}
+
+/// The people `by` stands in for right now.
+pub async fn standing_for<C: GenericClient>(c: &C, scope: &str, by: &str) -> Result<Vec<String>, RoadError> {
+    Ok(c.query(
+        "SELECT DISTINCT person FROM spine_standins WHERE scope = $1 AND standin = $2 AND ended_at IS NULL AND until > \
+         now() ORDER BY person",
+        &[&scope, &by],
+    )
+    .await?
+    .iter()
+    .map(|r| r.get(0))
+    .collect())
+}
+
+/// The masters and the owner, sorted.
+pub async fn governing<C: GenericClient>(c: &C, scope: &str) -> Result<Vec<String>, RoadError> {
+    let mut out: Vec<String> = c
+        .query(
+            "SELECT person FROM spine_masters WHERE scope = $1 UNION SELECT person FROM spine_owner WHERE scope = $1",
+            &[&scope],
+        )
+        .await?
+        .iter()
+        .map(|r| r.get(0))
+        .collect();
+    out.sort();
+    out.dedup();
+    Ok(out)
+}
+
+/// THE CHECK: may `by` give the second person's yes on `asker`'s act? `about` names
+/// another person the act is about (`held["about"]`): their manager counts.
+pub async fn second<C: GenericClient>(c: &C, scope: &str, asker: &str, by: &str, about: Option<&str>) -> Result<Value, RoadError> {
+    let about = about.filter(|a| !a.is_empty());
+    let gov = governing(c, scope).await?;
+    let manager = manager_of(c, scope, about.unwrap_or(asker)).await?;
+    let stands = standing_for(c, scope, by).await?;
+    Ok(proof::second_role(asker, by, manager.as_deref(), gov.iter().any(|p| p == by), &stands, &gov, about.is_none()))
+}
+
+/// In which role a second person's yes was given (the approval's own record is the contract's, unchanged).
+pub async fn note_role<C: GenericClient>(c: &C, scope: &str, approval_id: &str, role: &Value) -> Result<(), RoadError> {
+    if crate::py::truthy(&role["ok"]) {
+        c.execute(
+            "INSERT INTO spine_approval_roles (approval_id, scope, role, for_person) VALUES ($1, $2, $3, $4) ON CONFLICT DO \
+             NOTHING",
+            &[&approval_id, &scope, &role["role"].as_str().unwrap_or_default(), &role["for"].as_str()],
+        )
+        .await?;
+    }
+    Ok(())
+}
+
+pub async fn role_of<C: GenericClient>(c: &C, scope: &str, approval_id: &str) -> Result<Option<Value>, RoadError> {
+    Ok(c.query_opt("SELECT role, for_person FROM spine_approval_roles WHERE approval_id = $1 AND scope = $2", &[&approval_id, &scope])
+        .await?
+        .map(|r| json!({"role": r.get::<_, String>(0), "for": r.get::<_, Option<String>>(1)})))
+}
+
+/// The line an ask's view carries for a level 4 hold: who the second person must be.
+pub async fn second_for_view<C: GenericClient>(c: &C, scope: &str, asker: &str, held: &Value) -> Result<Option<String>, RoadError> {
+    if held["level"].as_str() != Some("L3-master") {
+        return Ok(None);
+    }
+    Ok(Some(match held["about"].as_str().filter(|a| !a.is_empty()) {
+        Some(about) => proof::second_words_about(asker, about, manager_of(c, scope, about).await?.as_deref()),
+        None => proof::second_words(asker, manager_of(c, scope, asker).await?.as_deref()),
+    }))
+}
+
+async fn approval_of(tx: &Transaction<'_>, scope: &str, ask: &str) -> Result<Option<String>, RoadError> {
+    Ok(tx
+        .query_opt(
+            "SELECT approval_id FROM spine_approvals WHERE scope = $1 AND what_kind = 'ask' AND what_ref = $2 ORDER BY \
+             recorded_at DESC, approval_id DESC LIMIT 1",
+            &[&scope, &ask],
+        )
+        .await?
+        .map(|r| r.get(0)))
+}
+
+async fn fact(tx: &Transaction<'_>, w: &World, typ: &str, r#ref: &str, extra: Value, by: &str) -> Result<(), RoadError> {
+    let e = event(w, typ, r#ref, extra, by)?;
+    outbox::add_row(tx, &envelope::encode(&e)?, e["message_id"].as_str().unwrap_or_default()).await?;
+    Ok(())
+}
+
+/// The owner records who manages whom (or that nobody does) — held for the six-digit code.
+pub async fn hold_manager(g: &mut Ground, w: &World, by: &str, person: &str, manager: Option<&str>, session: Option<&str>) -> Result<Value, RoadError> {
+    if crate::seat_live::owner(g, &w.scope).await?.as_deref() != Some(by) {
+        return Err(says(proof::OWNER_ONLY_MANAGER));
+    }
+    let person = proof::person_did(person);
+    let manager = manager.filter(|m| !m.trim().is_empty()).map(proof::person_did);
+    let person_known = enrolled(g, &w.scope, &person).await?;
+    let manager_known = match &manager {
+        Some(m) => enrolled(g, &w.scope, m).await?,
+        None => false,
+    };
+    if let Some(no) = proof::manager_refusal(&person, manager.as_deref(), person_known, manager_known) {
+        return Err(says(no));
+    }
+    let text = match &manager {
+        Some(m) => format!("recording {} as {}'s manager", proof::short(m), proof::short(&person)),
+        None => format!("removing the record of who manages {}", proof::short(&person)),
+    };
+    let held = hold_kernel_act(
+        g,
+        w,
+        &text,
+        by,
+        proof::MANAGER_TOOL,
+        json!({"person": person, "manager": manager}),
+        proof::SECOND_LEVEL,
+        session,
+        proof::SECOND_CLASS,
+        false,
+    )
+    .await?;
+    Ok(json!({"held": held, "level": proof::SECOND_LEVEL, "class": proof::SECOND_CLASS, "person": person, "manager": manager}))
+}
+
+pub async fn manager_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str, ask: &str) -> Result<String, RoadError> {
+    let person = args["person"].as_str().unwrap_or_default();
+    let manager = args["manager"].as_str().filter(|m| !m.is_empty());
+    match manager {
+        None => {
+            tx.execute("DELETE FROM spine_managers WHERE person = $1 AND scope = $2", &[&person, &w.scope]).await?;
+        }
+        Some(m) => {
+            let apv = approval_of(tx, &w.scope, ask).await?;
+            tx.execute(
+                "INSERT INTO spine_managers (person, scope, manager, set_by, approval) VALUES ($1, $2, $3, $4, $5) ON \
+                 CONFLICT (person, scope) DO UPDATE SET manager = EXCLUDED.manager, set_by = EXCLUDED.set_by, approval = \
+                 EXCLUDED.approval, set_at = now()",
+                &[&person, &w.scope, &m, &by, &apv],
+            )
+            .await?;
+        }
+    }
+    fact(tx, w, proof::MANAGER_SET, person, json!({"manager": manager, "set_by": by}), by).await?;
+    Ok(proof::manager_words(person, manager))
+}
+
+/// A person names their own stand-in for a stated time — held for their six-digit code.
+pub async fn hold_standin(g: &mut Ground, w: &World, person: &str, standin: &str, secs: Option<f64>, session: Option<&str>) -> Result<Value, RoadError> {
+    let standin = proof::person_did(standin);
+    let known = enrolled(g, &w.scope, &standin).await?;
+    if let Some(no) = proof::standin_refusal(person, &standin, known, secs) {
+        return Err(says(no));
+    }
+    let until: String = g
+        .client()
+        .query_one(
+            "SELECT to_char((now() + $1::float8 * interval '1 second') AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\".000Z\"')",
+            &[&secs.unwrap_or(0.0)],
+        )
+        .await?
+        .get(0);
+    let held = hold_kernel_act(
+        g,
+        w,
+        &proof::standin_ask_words(&standin, &until),
+        person,
+        proof::STANDIN_TOOL,
+        json!({"standin": standin, "until": until}),
+        proof::SECOND_LEVEL,
+        session,
+        proof::SECOND_CLASS,
+        false,
+    )
+    .await?;
+    Ok(json!({"held": held, "level": proof::SECOND_LEVEL, "class": proof::SECOND_CLASS, "standin": standin, "until": until}))
+}
+
+pub async fn standin_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str, ask: &str) -> Result<String, RoadError> {
+    let (standin, until) = (args["standin"].as_str().unwrap_or_default(), args["until"].as_str().unwrap_or_default());
+    let sid = crate::world::mint_id("sti", 8);
+    let apv = approval_of(tx, &w.scope, ask).await?;
+    tx.execute(
+        "INSERT INTO spine_standins (standin_id, scope, person, standin, until, approval) VALUES ($1, $2, $3, $4, \
+         $5::text::timestamptz, $6)",
+        &[&sid, &w.scope, &by, &standin, &until, &apv],
+    )
+    .await?;
+    fact(tx, w, proof::STANDIN_NAMED, by, json!({"standin": standin, "until": until, "standin_id": sid}), by).await?;
+    Ok(proof::standin_words(by, standin, until))
+}
+
+/// A person ends their own stand-ins, now. Giving authority back needs no code.
+pub async fn standin_end(g: &mut Ground, w: &World, by: &str) -> Result<Value, RoadError> {
+    let tx = g.client_mut().transaction().await?;
+    let done: Vec<String> = tx
+        .query(
+            "UPDATE spine_standins SET ended_at = now(), ended_by = $1 WHERE scope = $2 AND person = $1 AND ended_at IS \
+             NULL AND until > now() RETURNING standin_id",
+            &[&by, &w.scope],
+        )
+        .await?
+        .iter()
+        .map(|r| r.get(0))
+        .collect();
+    for sid in &done {
+        fact(&tx, w, proof::STANDIN_ENDED, by, json!({"standin_id": sid, "ended_by": by}), by).await?;
+    }
+    tx.commit().await?;
+    Ok(json!({"ended": done.len(), "words": proof::standin_ended_words(done.len() as i64)}))
+}
+
+/// Who manages whom and who stands in for whom right now. A person who may
+/// govern sees everyone's; anyone else sees their own.
+pub async fn seconds_view(g: &Ground, scope: &str, person: &str, all_people: bool) -> Result<Value, RoadError> {
+    let managers: Vec<Value> = g
+        .client()
+        .query(
+            "SELECT person, manager FROM spine_managers WHERE scope = $1 AND ($2 OR person = $3 OR manager = $3) ORDER BY \
+             person",
+            &[&scope, &all_people, &person],
+        )
+        .await?
+        .iter()
+        .map(|r| json!({"person": r.get::<_, String>(0), "manager": r.get::<_, String>(1)}))
+        .collect();
+    let standins: Vec<Value> = g
+        .client()
+        .query(
+            "SELECT standin_id, person, standin, to_char(until AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') FROM \
+             spine_standins WHERE scope = $1 AND ended_at IS NULL AND until > now() AND ($2 OR person = $3 OR standin = $3) \
+             ORDER BY until, standin_id",
+            &[&scope, &all_people, &person],
+        )
+        .await?
+        .iter()
+        .map(|r| json!({"standin_id": r.get::<_, String>(0), "person": r.get::<_, String>(1), "standin": r.get::<_, String>(2), "until": r.get::<_, String>(3)}))
+        .collect();
+    Ok(json!({"managers": managers, "standins": standins}))
+}
+
+/// A governing person asks to remove ANOTHER person's passkey (lost, stolen): held for the asker's own
+/// code and then a second person — that person's manager or their stand-in, or a master or the owner.
+pub async fn hold_device_removal(g: &mut Ground, w: &World, by: &str, about: &str, pick: Option<&str>, session: Option<&str>) -> Result<Value, RoadError> {
+    if !crate::desk_live::governs(g.client(), &w.scope, by).await? {
+        return Err(says(proof::OTHER_DEVICE_GOVERN));
+    }
+    let about = proof::person_did(about);
+    let devices: Vec<Value> = crate::approvals_live::devices(g, &w.scope, &about, false)
+        .await?
+        .iter()
+        .map(|d| json!({"device_id": d["device_id"], "label": d["label"]}))
+        .collect();
+    let got = proof::device_pick(&about, by, &devices, pick);
+    if let Some(no) = got["error"].as_str() {
+        return Err(says(no));
+    }
+    if !enrolled(g, &w.scope, by).await? {
+        return Err(says(proof::OTHER_DEVICE_CODE));
+    }
+    let (device_id, label) = (got["device"]["device_id"].clone(), got["device"]["label"].as_str().unwrap_or_default().to_string());
+    let held = hold_kernel_act(
+        g,
+        w,
+        &proof::device_ask_words(&about, &label),
+        by,
+        proof::DEVICE_TOOL,
+        json!({"about": about, "device_id": device_id, "label": label}),
+        proof::DEVICE_OTHER_LEVEL,
+        session,
+        proof::SECOND_CLASS,
+        true,
+    )
+    .await?;
+    Ok(json!({"held": held, "level": proof::DEVICE_OTHER_LEVEL, "class": proof::SECOND_CLASS, "person": about,
+              "device_id": device_id, "label": label}))
+}
+
+/// Both people said yes: the passkey stops signing. The row and its key stay, so a past yes still checks.
+pub async fn device_remove_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str, ask: &str, confirmed_by: &str) -> Result<String, RoadError> {
+    let (about, device_id) = (args["about"].as_str().unwrap_or_default(), args["device_id"].as_str().unwrap_or_default());
+    let Some(r) = tx
+        .query_opt(
+            "SELECT credential_id, key, label FROM spine_devices WHERE device_id = $1 AND person = $2 AND scope = $3 AND \
+             retired_at IS NULL FOR UPDATE",
+            &[&device_id, &about, &w.scope],
+        )
+        .await?
+    else {
+        return Err(RoadError::NotConfirmed { rest: false }); // already removed, or never theirs: nothing ran
+    };
+    let (cred, key_text, label): (String, String, String) = (r.get(0), r.get(1), r.get(2));
+    let key: Value = serde_json::from_str(&key_text).unwrap_or(Value::Null);
+    let apv = approval_of(tx, &w.scope, ask).await?;
+    tx.execute(
+        "UPDATE spine_devices SET retired_at = $1, retired_approval = $2 WHERE device_id = $3 AND retired_at IS NULL",
+        &[&envelope::now_iso(), &apv, &device_id],
+    )
+    .await?;
+    let e = Mint {
+        kind: "event".into(),
+        r#type: crate::approvals::DEVICE_REMOVED.into(),
+        universe_id: w.scope.clone(),
+        scope_path: w.scope.clone(),
+        payload: json!({"ref": device_id, "hash": crate::passkey::what_of_device(about, &cred, &key, &label), "person": about,
+                        "approval": apv, "asked_by": by, "confirmed_by": confirmed_by}),
+        correlation_id: Some(device_id.to_string()),
+        authority_chain: Some(vec![by.to_string(), confirmed_by.to_string()]),
+        ..Default::default()
+    }
+    .mint()?;
+    outbox::add_row(tx, &envelope::encode(&e)?, e["message_id"].as_str().unwrap_or_default()).await?;
+    Ok(proof::device_gone_words(about, &label))
 }

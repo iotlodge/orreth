@@ -1945,6 +1945,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await identityWords(text)) return;  // "who lives here" · "approve the births" (0.3.0 A1: IDENTITIES BORN OF AN APPROVAL)
   if (given == null && await feedbackWords(text)) return;     // "read feedback" (W184)
   if (given == null && await detectionsWords(text)) return;   // "read detections" · "detections seen" (0.3.0 A5a)
+  if (given == null && await secondsWords(text)) return;      // "mia manages ann" · "mia stands in for me for 3 days" · "remove ann's passkey" (0.3.0 A5c)
   if (given == null && await keptLookupWords(text)) return;   // "what was looked up" · "look up again: qry_…" (0.3.0 A4c)
   if (given == null && await linkWords(text)) return;      // "link: <one> <how> <another>, found by content" (0.3.0 A4d: THE CORRELATION)
   if (given == null && await lookupWords(text)) return;    // "look up: from … walk …" (0.3.0 A4b: THE WALK)
@@ -2064,7 +2065,7 @@ async function onNotice(n){
     const made = !body && vh.hold.tool === "bench.work" && (vh.hold.args || {}).filed_by && PERSON && vh.person === PERSON;   // the record says who filed it; the bench's own button files none
     if (!body && !forMaster && !made) return;
     const atDoor = vh.hold.tool === "join.admit";                                    // P7 sp8 row 3b: a body at the join desk — a governing seat admits it
-    el("msg mine", `<em>${esc(forMaster ? whoIs(vh.person) + " asks · their code was right · a declared master's click runs it"
+    el("msg mine", `<em>${esc(forMaster ? whoIs(vh.person) + " asks · their code was right · a second person's click runs it"
                               : atDoor ? ((vh.hold.args || {}).name || whoIs(vh.person)) + " asks to join · the desk"
                               : made ? whoIs(vh.hold.args.filed_by) + " made " + (vh.hold.args.bench || "an agent") + " on your brief · files put it to work · your Yes"
                               : whoIs(vh.person) + " proposes · the shelf")}</em><div class="meta">${esc(vh.text)}</div>`);
@@ -2145,7 +2146,7 @@ function renderOutcome(id, v, line){
                : level === "L3-master" ? "master" : "yes";
     // W67 (walk #18): the master reads the master's words — not the asker's six-digit instructions
     const words = step === "master" && v.person !== PERSON
-      ? `${whoIs(v.person)} asks: ${v.text}. Their code was right. You are seated as a declared master — your click runs it; Cancel is the default and turns it away, recorded.`
+      ? `${whoIs(v.person)} asks: ${v.text}. Their code was right. ${hold.second || "The second person must be a master or the owner."} If that is you, your click runs it; Cancel is the default and turns it away, recorded.`   // 0.3.0 A5c: who the second person must be
       : v.reply;
     const m = el("msg theirs", who + esc(words));
     document.getElementById("pin").appendChild(m);   // W35 (walk #11): the hold is PINNED above the composer until it settles —
@@ -2672,6 +2673,48 @@ function passkeyCannot(){                       // why this page cannot make or 
   if (!canPasskey()) return "this browser cannot make a passkey on this page (it needs https, or localhost on a laptop) — your six-digit code still works everywhere";
   return null;
 }
+// 0.3.0 A5c LEVEL 4 — the second person: "mia manages ann" · "nobody manages ann" (the owner's) · "mia stands in for me for 3 days"
+// · "end my stand-in" · "who manages whom" · "remove ann's passkey" (a governing person's; then a second person's yes)
+async function secondsWords(text){
+  const t = text.trim().replace(/[.!]+$/, "");
+  const mgr = t.match(/^([a-z0-9_-]+|nobody|no one)\s+manages\s+([a-z0-9_-]+)$/i);
+  const list = /^(?:who manages whom|who manages who|who stands in(?: for whom| for who)?|managers and stand-?ins|my stand-?ins?)\??$/i.test(t);
+  const stand = t.match(/^([a-z0-9_-]+)\s+stands in for me(?:\s+for\s+(\d+(?:\.\d+)?)\s*(day|days|hour|hours)|\s+until\s+(\S+))?$/i);
+  const end = /^end my stand-?ins?$/i.test(t);
+  const rem = t.match(/^remove\s+([a-z0-9_-]+)(?:'s|’s)\s+(?:passkey|device)(?:\s+(.{1,64}))?$/i);
+  if (!mgr && !list && !stand && !end && !rem) return false;
+  el("msg mine", esc(text)); toggleChat(true);
+  const say = w => el("msg theirs", `<div class="who">the kernel</div>` + esc(w));
+  const name = d => String(d || "").split(":").pop();
+  if (list){
+    const r = await fetch("/seconds").then(x => x.ok ? x.json() : null).catch(()=>null);
+    if (!r){ sysline("the door did not answer — try again"); return true; }
+    const lines = [...r.managers.map(m => `${name(m.manager)} manages ${name(m.person)}.`),
+                   ...r.standins.map(s => `${name(s.standin)} stands in for ${name(s.person)} until ${s.until.slice(0, 16).replace("T", " ")} UTC.`)];
+    say(lines.length ? lines.join("\n") : "Nobody is recorded as anyone's manager, and nobody is standing in for anyone right now.");
+    return true;
+  }
+  const post = async (door, body) => {
+    const res = await fetch(door, {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({...body, session: SESSION || undefined})}).catch(()=>null);
+    return res ? [res, await res.json().catch(()=>null)] : [null, null];
+  };
+  if (end){
+    const [res, r] = await post("/standins/end", {});
+    if (!res || !r){ sysline("the door did not answer — try again"); return true; }
+    say(r.words || r.error || "I could not do that."); return true;
+  }
+  const [res, r] = mgr ? await post("/managers", {person: mgr[2].toLowerCase(), manager: /^(nobody|no one)$/i.test(mgr[1]) ? "" : mgr[1].toLowerCase()})
+    : stand ? await post("/standins", {standin: stand[1].toLowerCase(), ...(stand[2] ? {days: Number(stand[2]) / (/^hour/i.test(stand[3]) ? 24 : 1)} : stand[4] ? {until: stand[4]} : {})})
+    : await post("/devices/remove-other", {person: rem[1].toLowerCase(), device: (rem[2] || "").trim()});
+  if (!res || !r){ sysline("the door did not answer — try again"); return true; }
+  if (!r.held){ say(r.error || "I could not do that."); return true; }
+  const what = mgr ? "recording who manages whom" : stand ? "naming your stand-in" : `removing ${esc(name(r.person))}'s passkey`;
+  PENDING[r.held] = el("journey", `${what} — it waits for ${r.level === "L3-master" ? "your six-digit code, then a second person" : "your six-digit code"}…`);
+  const v = await fetch("/ask/" + r.held).then(x=>x.json()).catch(()=>null);
+  if (v && v.status === "awaiting-confirm") renderOutcome(r.held, v, PENDING[r.held]);
+  return true;
+}
+
 async function deviceWords(text){               // "add a passkey" · "my passkeys" · "remove passkey <its name>" (the first words, "add this device" · "my devices" · "remove device …", are still heard)
   const add = text.match(/^add (?:a passkey|my passkey|this device|a device)(?:\s+(?:as|called|named)\s+(.{1,64}?))?\s*[.!]?$/i);
   const list = /^(?:my passkeys|my devices|list my passkeys|list my devices|what passkeys do i have|what devices do i have)\s*[.!?]?$/i.test(text);

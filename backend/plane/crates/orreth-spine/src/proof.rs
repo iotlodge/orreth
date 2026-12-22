@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp1, the bytes · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4 (canon 0012 §3a · §6): who the second person may be, and the words · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #11 cures, W35's boundary: the hold's window and words · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road: otpauth · the hold's words · 2026-09-22
 //! `orreth.proof/1` — the pure half of `orreth_spine.proof` and the stop's
@@ -381,4 +382,231 @@ mod tests {
         assert!(!verify(RFC_SECRET, Some(&code), 1111111111.0 + 61.0, DRIFT));
         assert!(!verify("not*base32", Some(&code), 1111111111.0, DRIFT));
     }
+}
+
+// ---- 0.3.0 A5c LEVEL 4: THE SECOND PERSON (canon 0012 §3a · §6) — `proof.py`, law for law ----
+
+pub const MANAGER_TOOL: &str = "manager.set";
+pub const STANDIN_TOOL: &str = "standin.name";
+pub const DEVICE_TOOL: &str = "device.remove.other";
+/// Recording a manager or naming a stand-in takes the six-digit code.
+pub const SECOND_LEVEL: &str = "L3-code";
+pub const SECOND_CLASS: &str = "grave";
+/// Another person's passkey: the asker's code, then a second person.
+pub const DEVICE_OTHER_LEVEL: &str = "L3-master";
+pub const STANDIN_MAX_DAYS: i64 = 30;
+pub const MANAGER_SET: &str = "orreth.manager.set.v1";
+pub const STANDIN_NAMED: &str = "orreth.standin.named.v1";
+pub const STANDIN_ENDED: &str = "orreth.standin.ended.v1";
+pub const ROLE_MANAGER: &str = "manager";
+pub const ROLE_MASTER: &str = "master";
+pub const ROLE_STANDIN: &str = "stand-in";
+pub const PERSON_PREFIX: &str = "did:orreth:person:";
+pub const OWNER_ONLY_MANAGER: &str = "Only the owner of this world can record who manages whom.";
+pub const NO_STANDIN: &str = "You have no stand-in right now.";
+pub const OTHER_DEVICE_GOVERN: &str = "Only a person who may govern can ask to remove another person's passkey.";
+pub const OTHER_DEVICE_CODE: &str = "Set up your own six-digit code first. Removing another person's passkey needs it.";
+
+pub fn person_did(name: &str) -> String {
+    let name = name.trim();
+    if name.starts_with("did:") || name.is_empty() {
+        name.to_string()
+    } else {
+        format!("{PERSON_PREFIX}{}", name.to_lowercase())
+    }
+}
+
+pub fn short(person: &str) -> String {
+    match person.rsplit(':').next() {
+        Some(s) if !s.is_empty() => s.to_string(),
+        _ => "nobody".to_string(),
+    }
+}
+
+/// May `by` be the second person on `asker`'s grave act, and as what? Never the
+/// asker. Where a manager is recorded: the manager, or a person standing in for
+/// the manager, and (strict) nobody else. Where none is recorded: a master or the
+/// owner, or a person standing in for one. `strict == false` is for an act about
+/// ANOTHER person: that person's manager may answer, and so may a master or the owner.
+pub fn second_role(asker: &str, by: &str, manager: Option<&str>, by_governs: bool, stands_for: &[String], governing: &[String], strict: bool) -> Value {
+    let no = json!({"ok": false, "role": Value::Null, "for": Value::Null});
+    if by.is_empty() || asker.is_empty() || by == asker {
+        return no;
+    }
+    if let Some(m) = manager.filter(|m| !m.is_empty() && *m != asker) {
+        if by == m {
+            return json!({"ok": true, "role": ROLE_MANAGER, "for": Value::Null});
+        }
+        if stands_for.iter().any(|p| p == m) {
+            return json!({"ok": true, "role": ROLE_STANDIN, "for": m});
+        }
+        if strict {
+            return no;
+        }
+    }
+    if by_governs {
+        return json!({"ok": true, "role": ROLE_MASTER, "for": Value::Null});
+    }
+    let mut sorted: Vec<&String> = stands_for.iter().collect();
+    sorted.sort();
+    for p in sorted {
+        if p != asker && governing.contains(p) {
+            return json!({"ok": true, "role": ROLE_STANDIN, "for": p});
+        }
+    }
+    no
+}
+
+pub fn manager_refusal(person: &str, manager: Option<&str>, person_known: bool, manager_known: bool) -> Option<String> {
+    if short(person) == "nobody" {
+        return Some("Say whose manager: for example \"mia manages ann\".".into());
+    }
+    if !person_known {
+        return Some(format!("I do not know a person named {} here. They must set up their six-digit code first.", short(person)));
+    }
+    let manager = manager?;
+    if manager == person {
+        return Some("A person cannot be their own manager.".into());
+    }
+    if !manager_known {
+        return Some(format!("I do not know a person named {} here. They must set up their six-digit code first.", short(manager)));
+    }
+    None
+}
+
+pub fn manager_words(person: &str, manager: Option<&str>) -> String {
+    let p = short(person);
+    match manager {
+        None => format!("Nobody is recorded as {p}'s manager now. A grave act of theirs needs a second person who may govern: a master or the owner"),
+        Some(m) => {
+            let m = short(m);
+            format!("{m} is recorded as {p}'s manager. A grave act of {p}'s now needs {m}'s yes, or the yes of {m}'s stand-in")
+        }
+    }
+}
+
+pub fn standin_refusal(person: &str, standin: &str, standin_known: bool, secs: Option<f64>) -> Option<String> {
+    let s = short(standin);
+    if s == "nobody" {
+        return Some("Say who stands in: for example \"mia stands in for me for 3 days\".".into());
+    }
+    if standin == person {
+        return Some("You cannot stand in for yourself.".into());
+    }
+    if !standin_known {
+        return Some(format!("I do not know a person named {s} here. They must set up their six-digit code first."));
+    }
+    let Some(secs) = secs else {
+        return Some(format!("Say for how long, {STANDIN_MAX_DAYS} days at most: for example \"{s} stands in for me for 3 days\"."));
+    };
+    if secs <= 0.0 {
+        return Some("That time has already passed.".into());
+    }
+    if secs > (STANDIN_MAX_DAYS * 86400) as f64 {
+        return Some(format!("A stand-in lasts {STANDIN_MAX_DAYS} days at most. Name them again when it ends."));
+    }
+    None
+}
+
+fn until_words(until: &str) -> String {
+    until.chars().take(16).collect::<String>().replace('T', " ")
+}
+
+pub fn standin_ask_words(standin: &str, until: &str) -> String {
+    let s = short(standin);
+    format!("naming {s} as your stand-in until {} UTC", until_words(until))
+}
+
+pub fn standin_words(person: &str, standin: &str, until: &str) -> String {
+    format!(
+        "{} stands in for {} until {} UTC. It ends by itself; say \"end my stand-in\" to end it sooner",
+        short(standin),
+        short(person),
+        until_words(until)
+    )
+}
+
+pub fn standin_ended_words(n: i64) -> String {
+    match n {
+        n if n <= 0 => NO_STANDIN.to_string(),
+        1 => "Your stand-in is ended.".to_string(),
+        n => format!("Your {n} stand-ins are ended."),
+    }
+}
+
+/// Who the second person must be, said in the hold's own words.
+pub fn second_words(asker: &str, manager: Option<&str>) -> String {
+    match manager.filter(|m| !m.is_empty() && *m != asker) {
+        Some(m) => {
+            let m = short(m);
+            format!("The second person must be {m}, who manages {}, or {m}'s stand-in.", short(asker))
+        }
+        None => "The second person must be a master or the owner, or a stand-in for one. It can never be the asker.".into(),
+    }
+}
+
+/// The same, for an act about another person.
+pub fn second_words_about(asker: &str, about: &str, manager: Option<&str>) -> String {
+    match manager.filter(|m| !m.is_empty() && *m != asker) {
+        Some(m) => {
+            let m = short(m);
+            format!(
+                "The second person must be {m}, who manages {}, or {m}'s stand-in, or a master or the owner. It can never be {}.",
+                short(about),
+                short(asker)
+            )
+        }
+        None => format!("The second person must be a master or the owner, or a stand-in for one. It can never be {}.", short(asker)),
+    }
+}
+
+/// A held act's question names the manager where one is recorded, instead of "a declared master".
+pub fn question_second(question: &str, asker: &str, manager: Option<&str>) -> String {
+    match manager.filter(|m| !m.is_empty() && *m != asker) {
+        Some(m) => {
+            let m = short(m);
+            question.replace("a declared master — never you — confirms", &format!("{m}, who manages you, or {m}'s stand-in, confirms"))
+        }
+        None => question.to_string(),
+    }
+}
+
+/// Which of `about`'s standing passkeys is meant: `{"device": {...}}` or `{"error": words}`.
+pub fn device_pick(about: &str, asker: &str, devices: &[Value], pick: Option<&str>) -> Value {
+    let who = short(about);
+    let label = |d: &Value| d["label"].as_str().unwrap_or_default().to_string();
+    let labels = || {
+        let mut l: Vec<String> = devices.iter().map(label).collect();
+        l.sort();
+        l.join(", ")
+    };
+    if about == asker {
+        return json!({"error": "That is your own passkey. Say \"remove passkey\" and give your six-digit code."});
+    }
+    if devices.is_empty() {
+        return json!({"error": format!("{who} has no passkey here.")});
+    }
+    let want = pick.unwrap_or_default().trim();
+    if !want.is_empty() {
+        let hit: Vec<&Value> = devices
+            .iter()
+            .filter(|d| d["device_id"].as_str() == Some(want) || label(d).to_lowercase() == want.to_lowercase())
+            .collect();
+        if hit.len() == 1 {
+            return json!({"device": hit[0]});
+        }
+        return json!({"error": format!("{who} has no passkey named {want}. They have: {}.", labels())});
+    }
+    if devices.len() == 1 {
+        return json!({"device": devices[0]});
+    }
+    json!({"error": format!("{who} has {} passkeys: {}. Say which one: remove {who}'s passkey <its name>", devices.len(), labels())})
+}
+
+pub fn device_ask_words(about: &str, label: &str) -> String {
+    format!("removing {}'s passkey \"{label}\" — it will not be able to approve anything again", short(about))
+}
+
+pub fn device_gone_words(about: &str, label: &str) -> String {
+    format!("{}'s passkey \"{label}\" is removed. It cannot approve anything again; what it approved before still checks", short(about))
 }

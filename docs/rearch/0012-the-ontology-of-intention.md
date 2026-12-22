@@ -908,6 +908,7 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
 | **A4f · the Analyzer agent** | A fourteenth built-in agent, `analyzer`: it answers a person's plain question about the record by writing lookups with the `lookup` tool, and holds no other tool · opening the Analyzer puts the chat in focus on it · under its answer the kernel lists the exact lookups it ran (`spine/bindings/analyzer.v0.json` · `spine/crew.v0.json` · `query.shown` · `query.starting_notes` · guide 0.30.0) | **Built 2026-12-22; proven with a scripted mind on the Python body** (`test_query.py`). The Console's focus seen by Fable in a headless browser. Not tried with a real model, not walked by JB. Details below, “A4f as built”. |
 | **A5a · the detections book** | Every time the approval rules stop something, it is one line of one book: named as §5 names it (`unborn-actor` · `origin-missing` · `chain-broken`) and said in a plain sentence · a person who may govern reads it (`GET /detections`, “read detections”) and marks it seen (`POST /detections/seen`, “detections seen”); nothing is removed · the Monitor shows one red line while any is new · no agent can read it and no AI model runs (`origin.py` · `origin_live.rs` · fixture `origin-v0.json` · schema 24) |
 | **A5b · probation and removal** | A person who may govern puts an agent on probation with a reason, and lifts it (`POST /identities/probation`, “put scout on probation because …” · “lift scout's probation”) · on probation the agent still thinks and replies, and every tool use is held for a governing person's yes; the asker's own yes does not release it · the reason is kept and shown in “who lives here” · the kernel never benches anyone itself · removal (“decommission”) is the owner's alone, with the six-digit code (`identities.py` · `identities_live.rs` · `tools.py` · `dispatch.py` · `asks.rs` · fixture `identities-v0.json` · schema 25) |
+| **A5c · level 4, the second person** | The owner records who manages whom (“mia manages ann”, on the six-digit code) · a grave act that needs two people then needs the asker's manager, or the manager's stand-in, and no other person; with no manager recorded it is a master or the owner, as before, never the asker · a person names their own stand-in for a stated time (30 days at most, on their code) and can end it · each second yes records in which role it was given · another person's lost passkey is removed by two people, never one (`proof.py` · `proof_live.rs` · `dispatch.py` · `asks.rs` · fixture `seconds-v0.json` · schema 26) |
 | **A3c · no work without an intention** | Every objective names an intention: a chat is a weak intention · a duty is one, approved with its agent · asks outside both are kept per author · older work waits for the owner's yes (`objectives.py` · `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3c as built”. |
 
 **The rules Fable chose at the build (JB's to overturn).**
@@ -1151,6 +1152,46 @@ from another cell (its intention is kept in the cell it came from).
 - **The extended intention columns** (parent, class, owner, criticality, budget,
   state) and the intention's lifecycle of §4.4 are not built.
 - **Nothing is proven across two live cells** (row H).
+
+**A5c as built (2026-12-22) — level 4, the second person.** JB's three locks at the open (question
+door): “a named manager, else any master”, “each person names their own” stand-in, and for a lost
+passkey “their manager or the owner, two people”. (Refused: a manager required for everyone before
+any grave act works; only the owner naming stand-ins; the owner alone removing a passkey.)
+
+- **What already stood.** A grave act could already need a second person (the level called
+  `L3-master`): the asker's code, then a click from any declared master or the owner, never the
+  asker. Level 4 is that level with the second person made precise. The level's name did not
+  change.
+- **The manager.** The owner records it, on the six-digit code, between two people who each have
+  a code. One manager per person. Once recorded, that person's two-person acts need the manager
+  or the manager's stand-in; another master's click, and the owner's, are refused. Removing the
+  record brings the old rule back.
+- **The stand-in.** Anyone names their own, on their own code, for a stated time of 30 days at
+  most. It ends by itself, or at once on the namer's word (no code to give authority back). A
+  stand-in answers where the person they stand in for would have been the second person. A
+  stand-in for the asker is never the second person.
+- **The role is recorded.** Beside each second yes: manager, master, or stand-in and for whom
+  (`spine_approval_roles`; the approval record itself is the contract's, unchanged).
+- **A lost passkey.** A person who may govern asks, gives their own code, and then a second person
+  says yes: the passkey owner's manager or their stand-in, or a master or the owner. Never the
+  asker. The key is kept so what the passkey approved before still checks; it cannot sign again.
+  The person's own removal, on their own code, stands as it was.
+- **The words.** The hold's question names the manager where one is recorded. Every held two-person
+  act now carries one line saying who the second person must be, and the other person's Console
+  shows that line instead of “you are seated as a declared master”.
+
+**Not built.** A chain of managers (the manager's manager is not asked) · a stand-in naming their
+own stand-in (it does not pass on) · a person asking for removal of a passkey when they do not
+govern (a manager who is not a master cannot ask, only answer) · telling a person they were named
+a stand-in or a second person (they see the hold in their Console; nothing reaches them outside
+it) · a tool held for a second person inside an agent's work still says “a declared master” in its
+question, though the rule that judges it is the new one.
+
+**Proven.** Python: the rule, the records, the stand-in's start and end, the lost passkey
+(`test_proof.py`), and all of it through the doors on a kernel lit for the proof alone. Rust: the
+same walk through its doors (`tests/origin.rs`, step 2d). Seventy-one shared fixture cases. Not
+proven: a passkey tap as the second person's yes (the same check is called; no proof walks it).
+JB has not walked it.
 
 **A5b as built (2026-12-22) — probation and removal.** JB's three locks at the open (question
 door): “a governing person only”, “every tool use”, “the owner and the six-digit code”.

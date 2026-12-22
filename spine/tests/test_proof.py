@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp1, L3: the proof demand rises · 2026-09-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4: the second person, the stand-in, another person's lost passkey · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel): the kernel's stop wants the asker's code before the master (W5) · 2026-09-21
 """P6 sp1's laws (canon 0001 P12 · 0005): the code is RFC 6238 and
 tolerates one step of drift; the ladder is routine < consequential <
@@ -21,7 +22,9 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import dispatch, envelope as ev, gateway, intent, outbox, proof, resident, sinks, tools
+import psycopg
+
+from orreth_spine import dispatch, envelope as ev, gateway, glass, intent, outbox, proof, resident, sinks, tools
 from tests.test_mind import _rails_up
 from tests.test_resident import _dispatch, _purge_queue, _serve_until_replied
 
@@ -378,6 +381,7 @@ def test_the_doors_enroll_hold_the_kernels_intention_and_wear_one_face(pg, rig):
     assert view["status"] == "awaiting-confirm" and view["served_by"] == "the kernel"
     assert view["hold"].pop("args") == {"intention_id": res["intention_id"]}       # W73: the act's args ride the view
     assert view["hold"] == {"tool": "intent.stop", "class": "grave", "level": "L3-master",
+                            "second": "The second person must be a master or the owner, or a stand-in for one. It can never be the asker.",   # A5c
                             "needs_code": True, "code_ok": False}                 # W5: the code, then the master
     assert "second named person" in view["reply"] and view["proof"] == "L1"
     assert _post(port, "/confirm", {"ask_id": b["held"], "approve": True, "by": me}) == (403, ONE_FACE)   # the asker as master
@@ -419,3 +423,228 @@ def test_the_word_at_the_interlock_is_the_askers_own_or_a_governing_seats(pg):
     out = dispatch.confirm_ask(pg, l2, approve=False, person=asker)              # the asker's own word is taken —
     assert out == {"id": l2, "approve": False, "level": "L2"}                     # a resident's hold settles on the rail (test_soul walks that)
 
+
+
+# ---- 0.3.0 A5c LEVEL 4: THE SECOND PERSON (canon 0012 §3a · §6) ----
+
+def _sit_owner(pg, monkeypatch) -> str:
+    """A fresh world whose owner is a new person with a six-digit code."""
+    from orreth_spine import seat
+    monkeypatch.setenv("SPINE_SCOPE", "u:second-" + secrets.token_hex(3))
+    owner = _person("owner")
+    seat.ensure_schema(pg)
+    pg.execute("INSERT INTO spine_owner (scope, person) VALUES (%s, %s) ON CONFLICT DO NOTHING", (ev.universe(), owner))
+    assert seat.owner(pg) == owner
+    return owner
+
+
+def test_the_second_person_is_the_askers_manager_or_their_stand_in(pg, monkeypatch):
+    """Level 4 as JB locked it (2026-12-22): where the owner has recorded a manager, a grave act
+    needs that manager's yes or the yes of the manager's stand-in, and no other master's; the
+    record says in which role the yes was given; a stand-in ends by itself or on its namer's word."""
+    from orreth_spine import approvals
+    owner = _sit_owner(pg, monkeypatch)
+    o_secret = _enrolled(pg, owner)
+    ann, mia, bo, cy = _person("ann"), _person("mia"), _person("bo"), _person("cy")
+    a_secret, m_secret = _enrolled(pg, ann), _enrolled(pg, mia)
+    _enrolled(pg, bo)
+    proof.declare_master(pg, cy, by=owner)
+
+    # the owner alone records a manager, people must be known, and it takes the six-digit code
+    with pytest.raises(proof.SecondRefused, match="Only the owner"):
+        proof.hold_manager(pg, by=cy, person=ann, manager=mia)
+    with pytest.raises(proof.SecondRefused, match="own manager"):
+        proof.hold_manager(pg, by=owner, person=ann, manager=ann)
+    with pytest.raises(proof.SecondRefused, match="do not know a person named zed"):
+        proof.hold_manager(pg, by=owner, person=ann, manager="zed")
+    made = proof.hold_manager(pg, by=owner, person=ann, manager=mia)
+    assert made["level"] == "L3-code" and proof.manager_of(pg, ann) is None       # held: nothing is recorded yet
+    out = dispatch.confirm_ask(pg, made["held"], approve=True, person=owner, code=proof.totp(o_secret))
+    assert proof.manager_of(pg, ann) == mia
+    assert f"is recorded as {proof.short(ann)}'s manager" in pg.execute(
+        "SELECT reply FROM spine_asks WHERE ask_id = %s", (made["held"],)).fetchone()[0], out
+    assert any(e["type"] == proof.MANAGER_SET and e["payload"]["manager"] == mia for e in _events_for(pg, ann))
+
+    # ann's grave act: another master is refused, the owner is refused, the manager's yes releases it
+    r = _kernel_intention(pg)
+    ask_id = _hold_stop(pg, r["intention_id"], ann)
+    _code_first(pg, ask_id, ann, a_secret)
+    for who in (cy, owner):                         # two wrongs only: a third would put the act to rest
+        with pytest.raises(proof.NotConfirmed):
+            dispatch.confirm_ask(pg, ask_id, approve=True, person=who)
+    assert not any(proof.second(pg, ann, who)["ok"] for who in (cy, owner, ann, bo))
+    assert proof.second(pg, ann, mia) == {"ok": True, "role": "manager", "for": None}
+
+    # mia names bo as her stand-in for a day, on her own code; bo's yes then counts, and says for whom
+    with pytest.raises(proof.SecondRefused, match="yourself"):
+        proof.hold_standin(pg, person=mia, standin=mia, secs=3600)
+    with pytest.raises(proof.SecondRefused, match="30 days at most"):
+        proof.hold_standin(pg, person=mia, standin=bo, secs=31 * 86400)
+    with pytest.raises(proof.SecondRefused, match="how long"):
+        proof.hold_standin(pg, person=mia, standin=bo, secs=None)
+    named = proof.hold_standin(pg, person=mia, standin=bo, secs=86400)
+    assert proof.standing_for(pg, bo) == []                                         # held: not yet
+    with pytest.raises(proof.NotConfirmed):                                         # bo cannot make himself the stand-in
+        dispatch.confirm_ask(pg, named["held"], approve=True, person=bo, code="000000")
+    dispatch.confirm_ask(pg, named["held"], approve=True, person=mia, code=proof.totp(m_secret))
+    assert proof.standing_for(pg, bo) == [mia]
+    assert proof.second(pg, ann, bo) == {"ok": True, "role": "stand-in", "for": mia}
+    seen = proof.seconds_view(pg, bo, all_people=False)
+    assert [(s["person"], s["standin"]) for s in seen["standins"]] == [(mia, bo)] and seen["managers"] == []
+    assert proof.seconds_view(pg, owner, all_people=True)["managers"] == [{"person": ann, "manager": mia}]
+    out = dispatch.confirm_ask(pg, ask_id, approve=True, person=bo)
+    assert out["level"] == "L3-master" and intent.get(pg, r["intention_id"])["active"] is False
+    stored = [approvals.view(pg, a) for a in approvals.of_ref(pg, ask_id)]
+    assert [a.get("second") for a in stored if a["by_person"] == bo] == [{"role": "stand-in", "for": mia}]
+    assert not any(a["checks"] for a in stored)     # a yes by code or by click is recorded as that, and never re-checks
+
+    # mia ends it; bo's yes stops counting; an expired one counts for nothing either
+    assert proof.standin_end(pg, by=bo) == {"ended": 0, "words": "You have no stand-in right now."}
+    assert proof.standin_end(pg, by=mia)["ended"] == 1
+    assert proof.second(pg, ann, bo)["ok"] is False
+    pg.execute("INSERT INTO spine_standins (standin_id, scope, person, standin, until) VALUES (%s, %s, %s, %s, now() - interval '1 minute')",
+               ("sti_" + secrets.token_hex(4), ev.universe(), mia, bo))
+    assert proof.second(pg, ann, bo)["ok"] is False and proof.standing_for(pg, bo) == []
+
+    # the record removed: the old rule returns (a master or the owner, never the asker)
+    gone = proof.hold_manager(pg, by=owner, person=ann, manager=None)
+    dispatch.confirm_ask(pg, gone["held"], approve=True, person=owner, code=proof.totp(o_secret))
+    assert proof.manager_of(pg, ann) is None
+    assert proof.second(pg, ann, cy) == {"ok": True, "role": "master", "for": None}
+    assert proof.second(pg, ann, owner)["role"] == "master" and proof.second(pg, ann, mia)["ok"] is False
+
+
+def test_with_no_manager_a_stand_in_for_a_master_may_be_the_second_person_and_never_for_the_asker():
+    f = proof.second_role
+    assert f("a", "a", None, True, [], ["a"]) == {"ok": False, "role": None, "for": None}
+    assert f("a", "b", None, False, ["m"], ["m", "o"]) == {"ok": True, "role": "stand-in", "for": "m"}
+    assert f("a", "b", None, False, ["a"], ["a", "o"])["ok"] is False            # standing in for the asker is not a second person
+    assert f("a", "b", None, False, ["x"], ["m"])["ok"] is False                 # standing in for someone who does not govern
+    assert f("a", "m", "m", False, [], [])["role"] == "manager"                  # a manager need not be a master
+    assert f("a", "o", "m", True, [], ["o"])["ok"] is False                      # with a manager, even the owner is not the second person
+    assert f("a", "b", "a", True, [], ["b"])["role"] == "master"                 # a self-manager record counts for nothing
+
+
+def test_another_persons_lost_passkey_is_removed_by_two_people_and_never_one(pg, monkeypatch):
+    """JB's lock (2026-12-22): a governing person asks with their own code; then a second person —
+    that person's manager or their stand-in, or a master or the owner — says yes. The key is kept,
+    so what the passkey approved before still checks; it cannot sign again."""
+    from orreth_spine import approvals
+    owner = _sit_owner(pg, monkeypatch)
+    o_secret = _enrolled(pg, owner)
+    ann, mia, cy = _person("ann"), _person("mia"), _person("cy")
+    _enrolled(pg, ann); _enrolled(pg, mia)
+    proof.declare_master(pg, cy, by=owner)
+    approvals.ensure_schema(pg)
+    for label in ("phone", "laptop"):
+        pg.execute("INSERT INTO spine_devices (device_id, person, scope, credential_id, key, label, sign_count, rp_id,"
+                   " added_at, added_approval) VALUES (%s, %s, %s, %s, %s, %s, 0, 'localhost', %s, 'apv_proof')",
+                   ("dev_" + secrets.token_hex(4), ann, ev.universe(), secrets.token_hex(8), json.dumps({"kty": "EC"}), label, ev.now_iso()))
+    with pytest.raises(proof.SecondRefused, match="Only a person who may govern"):
+        proof.hold_device_removal(pg, by=mia, about=ann)
+    with pytest.raises(proof.SecondRefused, match="has 2 passkeys: laptop, phone"):
+        proof.hold_device_removal(pg, by=owner, about=ann)
+    with pytest.raises(proof.SecondRefused, match="no passkey named tablet"):
+        proof.hold_device_removal(pg, by=owner, about=ann, pick="tablet")
+    with pytest.raises(proof.SecondRefused, match="your own passkey"):
+        proof.hold_device_removal(pg, by=owner, about=owner)
+    with pytest.raises(proof.SecondRefused, match="has no passkey here"):
+        proof.hold_device_removal(pg, by=owner, about=mia)
+    with pytest.raises(proof.SecondRefused, match="six-digit code first"):
+        proof.hold_device_removal(pg, by=cy, about=ann, pick="Phone")           # cy governs, but has no code yet
+    made = proof.hold_device_removal(pg, by=owner, about=proof.short(ann), pick="Phone")
+    assert (made["level"], made["label"], made["person"]) == ("L3-master", "phone", ann)
+    ask_id = made["held"]
+    held, reply = pg.execute("SELECT held, reply FROM spine_asks WHERE ask_id = %s", (ask_id,)).fetchone()
+    assert json.loads(held)["about"] == ann and "a declared master" in reply
+    with pytest.raises(proof.NotConfirmed):                                     # the second person before the asker's code
+        dispatch.confirm_ask(pg, ask_id, approve=True, person=cy)
+    _code_first(pg, ask_id, owner, o_secret)
+    assert len(approvals.devices(pg, ann)) == 2                                 # one person's yes removed nothing
+    with pytest.raises(proof.NotConfirmed):
+        dispatch.confirm_ask(pg, ask_id, approve=True, person=owner)            # never the asker alone
+    assert proof.second(pg, owner, ann, ann)["ok"] is False                     # nor the person it is about
+    assert proof.second(pg, owner, cy, ann)["role"] == "master"
+    dispatch.confirm_ask(pg, ask_id, approve=True, person=cy)
+    left = approvals.devices(pg, ann)
+    assert [d["label"] for d in left] == ["laptop"]
+    gone = [d for d in approvals.devices(pg, ann, retired=True) if d["label"] == "phone"][0]
+    assert gone["retired_at"] and gone["retired_approval"].startswith("apv_")
+    assert pg.execute("SELECT key FROM spine_devices WHERE device_id = %s", (made["device_id"],)).fetchone()[0]   # the key is kept
+    fact = [e for e in _events_for(pg, made["device_id"]) if e["type"] == approvals.DEVICE_REMOVED]
+    assert fact and (fact[0]["payload"]["person"], fact[0]["payload"]["asked_by"], fact[0]["payload"]["confirmed_by"]) == (ann, owner, cy)
+    assert "is removed" in pg.execute("SELECT reply FROM spine_asks WHERE ask_id = %s", (ask_id,)).fetchone()[0]
+
+    # with a manager recorded for ann, her manager may be the second person even without governing
+    pg.execute("INSERT INTO spine_managers (person, scope, manager, set_by) VALUES (%s, %s, %s, %s)", (ann, ev.universe(), mia, owner))
+    assert proof.second(pg, owner, mia, ann) == {"ok": True, "role": "manager", "for": None}
+    assert proof.second(pg, owner, cy, ann)["role"] == "master"                 # and a master still may
+    assert proof.second_for_view(pg, owner, {"level": "L3-master", "about": ann}).startswith(
+        f"The second person must be {proof.short(mia)}, who manages {proof.short(ann)}")
+
+
+@rails
+def test_the_second_persons_doors_in_a_world_of_their_own(pg, monkeypatch):
+    """Level 4 through the Console's doors, on a kernel lit for this proof alone: the owner records a
+    manager on the code; the owner asks to remove ann's lost passkey, and it takes a second person —
+    the manager's stand-in here; a person names and ends their own stand-in; the list shows each
+    person what is theirs to see."""
+    monkeypatch.setenv("SPINE_SCOPE", "u:second-" + secrets.token_hex(3))
+    rig = glass.BridgeRig(gateway=None, port=0, home=None).start()
+    try:
+        assert rig.wait_ready(30)
+        port, sc = rig.port, ev.scope()
+        own = seats.owner(port)
+        ann, mia, bo = _person("ann"), _person("mia"), _person("bo")
+        for who in (ann, mia, bo):
+            seats.seat(port, who)
+        code = lambda who: proof.totp(seats._SECRETS[(sc, who)])   # noqa: E731
+        short = proof.short
+        assert seats.post(port, "/managers", {"person": short(ann), "manager": short(mia)}, person=mia) == (
+            400, {"error": "Only the owner of this world can record who manages whom."})
+        s, made = seats.post(port, "/managers", {"person": short(ann), "manager": short(mia)})
+        assert (s, made["level"], made["manager"]) == (202, "L3-code", mia), made
+        assert seats.get(port, "/seconds")[1] == {"managers": [], "standins": []}            # held: nothing recorded yet
+        assert seats.post(port, "/confirm", {"ask_id": made["held"], "approve": True, "code": code(own)})[0] in (200, 202)
+        assert seats.get(port, "/seconds")[1]["managers"] == [{"person": ann, "manager": mia}]
+        assert seats.get(port, "/seconds", person=bo)[1] == {"managers": [], "standins": []}  # not bo's to see
+        assert seats.get(port, "/seconds", person=ann)[1]["managers"] == [{"person": ann, "manager": mia}]
+
+        dev = "dev_" + secrets.token_hex(4)
+        with psycopg.connect(rig.dsn, autocommit=True) as conn:
+            conn.execute("INSERT INTO spine_devices (device_id, person, scope, credential_id, key, label, sign_count, rp_id,"
+                         " added_at, added_approval) VALUES (%s, %s, %s, %s, %s, 'phone', 0, 'localhost', %s, 'apv_proof')",
+                         (dev, ann, sc, secrets.token_hex(8), json.dumps({"kty": "EC"}), ev.now_iso()))
+        s, no = seats.post(port, "/devices/remove-other", {"person": short(ann)}, person=bo)
+        assert (s, no["error"]) == (400, "Only a person who may govern can ask to remove another person's passkey.")
+        s, held = seats.post(port, "/devices/remove-other", {"person": short(ann)})
+        assert (s, held["level"], held["label"], held["device_id"]) == (202, "L3-master", "phone", dev), held
+        ask = held["held"]
+        view = seats.get(port, "/ask/" + ask)[1]
+        assert view["hold"]["second"] == (f"The second person must be {short(mia)}, who manages {short(ann)}, or {short(mia)}'s "
+                                          f"stand-in, or a master or the owner. It can never be {short(own)}.")
+        assert seats.post(port, "/confirm", {"ask_id": ask, "approve": True}, person=mia)[0] == 403   # before the asker's code
+        assert seats.post(port, "/confirm", {"ask_id": ask, "approve": True, "code": code(own)})[0] in (200, 202)
+        assert seats.post(port, "/confirm", {"ask_id": ask, "approve": True}, person=bo)[0] == 403    # nobody's stand-in yet
+
+        s, no = seats.post(port, "/standins", {"standin": short(bo)}, person=mia)
+        assert s == 400 and no["error"].startswith("Say for how long, 30 days at most")
+        assert seats.post(port, "/standins", {"standin": short(bo), "until": "2020-01-01"}, person=mia) == (
+            400, {"error": "That time has already passed."})
+        assert seats.post(port, "/standins", {"standin": short(bo), "days": 31}, person=mia)[0] == 400
+        s, named = seats.post(port, "/standins", {"standin": short(bo), "days": 0.5}, person=mia)
+        assert (s, named["standin"]) == (202, bo), named
+        assert seats.post(port, "/confirm", {"ask_id": named["held"], "approve": True, "code": code(mia)}, person=mia)[0] in (200, 202)
+        mine = seats.get(port, "/seconds", person=bo)[1]["standins"]
+        assert [(x["person"], x["standin"]) for x in mine] == [(mia, bo)]
+        assert seats.post(port, "/confirm", {"ask_id": ask, "approve": True}, person=bo)[0] in (200, 202)   # the stand-in's yes
+        with psycopg.connect(rig.dsn, autocommit=True) as conn:
+            retired, apv, key = conn.execute("SELECT retired_at, retired_approval, key FROM spine_devices WHERE device_id = %s", (dev,)).fetchone()
+            assert retired and key and conn.execute(
+                "SELECT role, for_person FROM spine_approval_roles WHERE approval_id = %s", (apv,)).fetchone() == ("stand-in", mia)
+        assert "is removed" in seats.get(port, "/ask/" + ask)[1]["reply"]
+        assert seats.post(port, "/standins/end", {}, person=bo) == (200, {"ended": 0, "words": "You have no stand-in right now."})
+        assert seats.post(port, "/standins/end", {}, person=mia) == (200, {"ended": 1, "words": "Your stand-in is ended."})
+        assert seats.get(port, "/seconds")[1]["standins"] == []
+    finally:
+        rig.stop()

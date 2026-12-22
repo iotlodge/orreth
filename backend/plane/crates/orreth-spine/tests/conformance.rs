@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp1, the bytes · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4: seconds-v0 (the `second_*` kinds) · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp2, the ground and the rails: rail_names · outbox_row · inbox_key · 2026-09-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road: ladder_step · manifest_pin · ask_fact · refused_fact · ask_kind · otpauth · hold_words · 2026-09-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, the rail's arms: lever_manifest · lever_remedies · lever_words · read_lever · dossier_words · remedy_words · outcome_words · ago_words · 2026-09-27
@@ -119,6 +120,19 @@ const PORTED_KINDS: &[&str] = &[
     "approval_proof_kind",
     "approval_how_words",
     "approval_names",
+    // 0.3.0 A5c LEVEL 4 (seconds-v0): who the second person on a grave act may be, and the words
+    "second_role",
+    "second_manager_refusal",
+    "second_manager_words",
+    "second_standin_refusal",
+    "second_standin_words",
+    "second_words",
+    "second_words_about",
+    "second_question",
+    "second_device_pick",
+    "second_device_words",
+    "second_person",
+    "second_names",
     // 0.3.0 A0 (canon 0012 §3a): THE PASSKEY LAW (passkey-v0)
     "passkey_register",
     "passkey_assert",
@@ -2981,6 +2995,61 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                              "label_max": approvals::LABEL_MAX, "default_label": approvals::DEFAULT_LABEL,
                              "device_level": approvals::DEVICE_LEVEL,
                              "kinds": [approvals::KIND_ASK, approvals::KIND_DEVICE, approvals::KIND_DEVICE_REMOVAL]});
+            same!(got, exp.clone(), "the names");
+        }
+        // ---- orreth.seconds/1 (0.3.0 A5c LEVEL 4): the second person ----
+        "second_role" => {
+            let list = |v: &Value| -> Vec<String> { v.as_array().map(|a| a.iter().map(|x| s(x).to_string()).collect()).unwrap_or_default() };
+            let got = proof::second_role(s(&inp["asker"]), s(&inp["by"]), opt_str(&inp["manager"]), inp["by_governs"].as_bool().unwrap_or(false),
+                                         &list(&inp["stands_for"]), &list(&inp["governing"]), inp["strict"].as_bool().unwrap_or(true));
+            same!(got, exp.clone(), "the role");
+        }
+        "second_manager_refusal" => {
+            let got = proof::manager_refusal(s(&inp["person"]), opt_str(&inp["manager"]), inp["person_known"].as_bool().unwrap_or(false), inp["manager_known"].as_bool().unwrap_or(false));
+            same!(json!(got), exp["words"], "the words");
+        }
+        "second_manager_words" => {
+            same!(proof::manager_words(s(&inp["person"]), opt_str(&inp["manager"])), s(&exp["words"]), "the words");
+        }
+        "second_standin_refusal" => {
+            let got = proof::standin_refusal(s(&inp["person"]), s(&inp["standin"]), inp["standin_known"].as_bool().unwrap_or(false), inp["secs"].as_f64());
+            same!(json!(got), exp["words"], "the words");
+        }
+        "second_standin_words" => {
+            let got = match s(&inp["which"]) {
+                "ask" => proof::standin_ask_words(s(&inp["standin"]), s(&inp["until"])),
+                "named" => proof::standin_words(s(&inp["person"]), s(&inp["standin"]), s(&inp["until"])),
+                _ => proof::standin_ended_words(inp["n"].as_i64().unwrap_or(0)),
+            };
+            same!(got, s(&exp["words"]), "the words");
+        }
+        "second_words" => {
+            same!(proof::second_words(s(&inp["asker"]), opt_str(&inp["manager"])), s(&exp["words"]), "the words");
+        }
+        "second_words_about" => {
+            same!(proof::second_words_about(s(&inp["asker"]), s(&inp["about"]), opt_str(&inp["manager"])), s(&exp["words"]), "the words");
+        }
+        "second_question" => {
+            same!(proof::question_second(s(&inp["question"]), s(&inp["asker"]), opt_str(&inp["manager"])), s(&exp["words"]), "the words");
+        }
+        "second_device_pick" => {
+            let devices = inp["devices"].as_array().cloned().unwrap_or_default();
+            same!(proof::device_pick(s(&inp["about"]), s(&inp["asker"]), &devices, opt_str(&inp["pick"])), exp.clone(), "the pick");
+        }
+        "second_device_words" => {
+            let got = if s(&inp["which"]) == "ask" { proof::device_ask_words(s(&inp["about"]), s(&inp["label"])) } else { proof::device_gone_words(s(&inp["about"]), s(&inp["label"])) };
+            same!(got, s(&exp["words"]), "the words");
+        }
+        "second_person" => {
+            let did = proof::person_did(s(&inp["name"]));
+            same!(json!({"did": did, "short": proof::short(&did)}), exp.clone(), "the person");
+        }
+        "second_names" => {
+            let got = json!({"tools": [proof::MANAGER_TOOL, proof::STANDIN_TOOL, proof::DEVICE_TOOL], "level": proof::SECOND_LEVEL,
+                             "class": proof::SECOND_CLASS, "device_level": proof::DEVICE_OTHER_LEVEL, "max_days": proof::STANDIN_MAX_DAYS,
+                             "events": [proof::MANAGER_SET, proof::STANDIN_NAMED, proof::STANDIN_ENDED],
+                             "roles": [proof::ROLE_MANAGER, proof::ROLE_MASTER, proof::ROLE_STANDIN], "owner_only": proof::OWNER_ONLY_MANAGER,
+                             "no_standin": proof::NO_STANDIN, "govern_only": proof::OTHER_DEVICE_GOVERN, "code_first": proof::OTHER_DEVICE_CODE});
             same!(got, exp.clone(), "the names");
         }
         "passkey_what_hold" => {

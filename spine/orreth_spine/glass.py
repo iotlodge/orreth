@@ -204,6 +204,7 @@ def ask_view(conn, ask_id: str) -> dict | None:
                       **({"args": h["args"]} if isinstance(h.get("args"), dict) else {}),   # W73: a body at the desk is named by them
                       "level": h.get("level", "L2"),                 # what the hold demands
                       **({"probation": True} if h.get("probation") else {}),   # 0.3.0 A5b: held because the agent is on probation
+                      **({"second": sw} if (sw := proof.second_for_view(conn, row[1], h)) else {}),   # 0.3.0 A5c: who the second person must be
                       **({"needs_code": True, "code_ok": bool(h.get("code_ok"))}   # W5: the asker's
                          if h.get("needs_code") else {})}            # code, then the master
                      if row[2] == "awaiting-confirm" and (h := json.loads(row[13] or "{}")) else None),
@@ -842,6 +843,9 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             if path == "/bodies":                        # the page asks every kernel; this one governs no processes, and says so (was a 404, seen 2026-12-22)
                 return self._json(200, {"mode": "none", "spine": str(GLASS_DIR.parent), "bodies": [],
                                         "words": "this kernel starts no agents as programs of its own — its agents run inside it, and the crew list shows them"})
+            if path == "/seconds":                       # 0.3.0 A5c LEVEL 4: who manages whom, who stands in for whom (a governing seat sees everyone's)
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    return self._json(200, proof.seconds_view(conn, person, all_people=bool(who and who.get("govern"))))
             if path == "/detections":                    # A5a THE DETECTIONS BOOK: what the approval rules stopped — for a governing seat
                 if not (who and who.get("govern")):
                     return self._json(403, dict(proof.ONE_FACE))
@@ -1180,6 +1184,26 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                                        "experiment": bool(p.get("experiment")), "declares": p.get("declares")},
                                                 person=person, session=str(p.get("session") or "") or None)
                     except levels.LevelRefused as e:
+                        return self._json(400, {"error": str(e)})
+                return self._json(202, made)
+            if path in ("/managers", "/standins", "/standins/end", "/devices/remove-other"):   # 0.3.0 A5c LEVEL 4: the second person's records
+                if not person:
+                    return self._json(401, {"error": "this is a person's word — knock with your seat"})
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    sess = str(p.get("session") or "") or None
+                    try:
+                        if path == "/managers":
+                            made = proof.hold_manager(conn, by=person, person=str(p.get("person") or ""),
+                                                      manager=str(p.get("manager") or "") or None, session=sess)
+                        elif path == "/devices/remove-other":    # another person's lost passkey: the asker's code, then a second person
+                            made = proof.hold_device_removal(conn, by=person, about=str(p.get("person") or ""),
+                                                             pick=str(p.get("device") or "") or None, session=sess)
+                        elif path == "/standins":
+                            made = proof.hold_standin(conn, person=person, standin=str(p.get("standin") or ""),
+                                                      secs=_standin_secs(p), session=sess)
+                        else:
+                            return self._json(200, proof.standin_end(conn, by=person))
+                    except proof.SecondRefused as e:
                         return self._json(400, {"error": str(e)})
                 return self._json(202, made)
             if path == "/identities/probation":         # 0.3.0 A5b PROBATION: a governing person puts an agent on probation, or lifts it
@@ -1650,6 +1674,25 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             self.end_headers()
 
     return Handler
+
+
+def _standin_secs(p: dict) -> float | None:
+    """How long a stand-in is asked for, in seconds from now: `days`, or `until` (a date or a time, UTC). None when neither reads."""
+    from datetime import datetime, timezone
+    try:
+        if p.get("days") not in (None, ""):
+            return float(p["days"]) * 86400
+        raw = str(p.get("until") or "").strip()
+        if not raw:
+            return None
+        if len(raw) == 10:
+            raw += "T23:59:59"
+        when = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        return (when - datetime.now(timezone.utc)).total_seconds()
+    except (TypeError, ValueError, OverflowError):
+        return None
 
 
 class BridgeRig:

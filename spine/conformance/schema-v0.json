@@ -5,20 +5,21 @@
  "generated_at": "2026-12-21",
  "cases": [
   {
-   "name": "schema_version: both kernels carry the same number - 25: 0.3.0 A5b PROBATION (spine_identities.probation_why)",
+   "name": "schema_version: both kernels carry the same number - 26: 0.3.0 A5c LEVEL 4 (spine_managers, spine_standins, spine_approval_roles)",
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 25
+    "version": 26
    }
   },
   {
-   "name": "schema_tables: every table both kernels stand on at this version, the version table among them - 59 tables at schema 16 (spine_builtins and spine_identity_attrs joined at 0.3.0 A2b; spine_origin_refusals joined at 0.3.0 A2; spine_identities joined at 0.3.0 A1; spine_devices, spine_challenges and spine_approvals at A0b)",
+   "name": "schema_tables: every table both kernels stand on at this version, the version table among them - 68 tables at schema 26 (spine_managers, spine_standins and spine_approval_roles joined at 0.3.0 A5c; spine_builtins and spine_identity_attrs joined at 0.3.0 A2b; spine_origin_refusals joined at 0.3.0 A2; spine_identities joined at 0.3.0 A1; spine_devices, spine_challenges and spine_approvals at A0b)",
    "kind": "schema_tables",
    "input": {},
    "expect": {
     "tables": [
      "spine_aggregate_cursor",
+     "spine_approval_roles",
      "spine_approvals",
      "spine_asks",
      "spine_associations",
@@ -48,6 +49,7 @@
      "spine_keychecks",
      "spine_leases",
      "spine_levels",
+     "spine_managers",
      "spine_marker_kinds",
      "spine_markers",
      "spine_masters",
@@ -77,6 +79,7 @@
      "spine_service_versions",
      "spine_services",
      "spine_sessions",
+     "spine_standins",
      "spine_states",
      "spine_tool_calls",
      "spine_verdicts",
@@ -84,7 +87,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 65
+    "count": 68
    }
   }
  ]

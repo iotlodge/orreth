@@ -1081,6 +1081,11 @@ fn router(app: Arc<App>) -> Router {
         .route("/identities", get(identities_door)) // 0.3.0 A1: every self — its birth, the yes behind it, who still awaits one
         .route("/identities/approve", post(identities_approve_post)) // THE ONE YES — the owner's, held for the code
         .route("/identities/probation", post(identities_probation_post)) // 0.3.0 A5b PROBATION: a governing person's word
+        .route("/seconds", get(seconds_door)) // 0.3.0 A5c LEVEL 4: who manages whom, who stands in for whom
+        .route("/managers", post(seconds_post)) // the owner records a manager (held for the code)
+        .route("/standins", post(seconds_post)) // a person names their own stand-in (held for the code)
+        .route("/standins/end", post(seconds_post)) // a person ends their own stand-ins, now
+        .route("/devices/remove-other", post(seconds_post)) // another person's lost passkey: the asker's code, then a second person
         .route("/identities/attr", post(identities_attr_post)) // 0.3.0 A2b: the owner marks a self's criticality or classification
         .route("/objectives", get(objectives_door)) // 0.3.0 A3b THE RECORDS: what was wanted here, and whether it happened
         .route("/queries", get(queries_door)) // 0.3.0 A4c THE KEPT LOOKUP: what agents looked up; never the rows
@@ -3256,6 +3261,71 @@ async fn identities_probation_post(State(app): State<Arc<App>>, Extension(seated
     .await;
     match out {
         Ok(v) => answer(200, v),
+        Err(RoadError::Refused(words)) => answer(400, json!({"error": words})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `GET /seconds` — 0.3.0 A5c LEVEL 4: who manages whom and who stands in for whom (a governing seat sees everyone's).
+async fn seconds_door(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>) -> Response {
+    let out = async {
+        let g = ground(&app).await?;
+        crate::proof_live::seconds_view(&g, scope(&app), &seated.person, seated.govern).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// How long a stand-in is asked for, in seconds from now: `days`, or `until` (a date or a time, UTC).
+async fn standin_secs(g: &crate::ground::Ground, p: &Value) -> Option<f64> {
+    match &p["days"] {
+        Value::Number(n) => return n.as_f64().map(|d| d * 86400.0),
+        Value::String(s) if !s.trim().is_empty() => return s.trim().parse::<f64>().ok().map(|d| d * 86400.0),
+        _ => {}
+    }
+    let mut raw = p["until"].as_str().unwrap_or_default().trim().to_string();
+    if raw.is_empty() {
+        return None;
+    }
+    if raw.len() == 10 {
+        raw.push_str("T23:59:59");
+    }
+    let tail = raw.get(10..).unwrap_or_default();
+    let zoned = raw.ends_with('Z') || tail.contains('+') || tail.contains('-');
+    let sql = if zoned {
+        "SELECT EXTRACT(EPOCH FROM ($1::text::timestamptz - now()))::float8"
+    } else {
+        "SELECT EXTRACT(EPOCH FROM (($1::text::timestamp AT TIME ZONE 'UTC') - now()))::float8"
+    };
+    g.client().query_one(sql, &[&raw]).await.ok().map(|r| r.get(0))
+}
+
+/// `POST /managers` · `/standins` · `/standins/end` · `/devices/remove-other` — 0.3.0 A5c LEVEL 4: the second person's records.
+async fn seconds_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, uri: axum::http::Uri, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let sess = s_opt(&p, "session");
+    let path = uri.path().to_string();
+    let out = async {
+        let mut g = ground(&app).await?;
+        let w = &app.cfg.world;
+        match path.as_str() {
+            "/managers" => crate::proof_live::hold_manager(&mut g, w, &seated.person, &s_or(&p, "person", ""), s_opt(&p, "manager").as_deref(), sess.as_deref()).await,
+            "/standins" => {
+                let secs = standin_secs(&g, &p).await;
+                crate::proof_live::hold_standin(&mut g, w, &seated.person, &s_or(&p, "standin", ""), secs, sess.as_deref()).await
+            }
+            "/devices/remove-other" => {
+                crate::proof_live::hold_device_removal(&mut g, w, &seated.person, &s_or(&p, "person", ""), s_opt(&p, "device").as_deref(), sess.as_deref()).await
+            }
+            _ => crate::proof_live::standin_end(&mut g, w, &seated.person).await,
+        }
+    }
+    .await;
+    match out {
+        Ok(v) => answer(if path == "/standins/end" { 200 } else { 202 }, v),
         Err(RoadError::Refused(words)) => answer(400, json!({"error": words})),
         Err(e) => refuse(e),
     }

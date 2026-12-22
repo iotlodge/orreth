@@ -438,6 +438,8 @@ def confirm_ask(conn, ask_id: str, *, approve: bool,
                         rabbit_url=rabbit_url, held=held)
             raise
         approvals.record(conn, approval)        # the yes is on the ground before the act it releases
+        if level == "L3-master" and not asker_step:     # 0.3.0 A5c: in which role the second person's yes was given
+            proof.note_role(conn, approval["approval_id"], proof.second(conn, asker, person, held.get("about")))
         from . import chain                     # 0.3.0 A3 THE STAMP: a held act that stood on no approval now stands on this one
         with conn.transaction():
             chain.approve_ask(conn.cursor(), ask_id, approval["approval_id"])
@@ -484,11 +486,11 @@ def _proved(conn, ask_id: str, held: dict, *, level: str, asker: str, by: str, c
     from . import approvals, proof
     attempt_level = "L3-code" if asker_step else level
     if given is None:
-        proof.judge(conn, ask_id, level=attempt_level, asker=asker, by=by, code=code)
+        proof.judge(conn, ask_id, level=attempt_level, asker=asker, by=by, code=code, about=held.get("about"))
         return approvals.weak(ask_id, held, by, level, approvals.proof_kind(level, asker_step, False))
     ok = approvals.tap_may(level, bool(held.get("needs_code")), bool(held.get("code_ok")), by == asker)
     if ok and level == "L3-master" and not asker_step:
-        ok = proof.is_master(conn, by)
+        ok = proof.second(conn, asker, by, held.get("about"))["ok"]     # 0.3.0 A5c: the manager or their stand-in; else a master or the owner
     made = approvals.tap(conn, ask_id, held, by, level, given) if ok else None
     if made is None:
         wrong = proof.record_attempt(conn, ask_id, by=by, level=attempt_level, ok=False)
@@ -521,7 +523,7 @@ def confirm_begin(conn, ask_id: str, *, person: str) -> dict:
         raise proof.NotConfirmed()
     if not approvals.tap_may(level, bool(held.get("needs_code")), bool(held.get("code_ok")), person == row[1]):
         raise proof.NotConfirmed()
-    if level == "L3-master" and person != row[1] and not proof.is_master(conn, person):
+    if level == "L3-master" and person != row[1] and not proof.second(conn, row[1], person, held.get("about"))["ok"]:   # 0.3.0 A5c
         raise proof.NotConfirmed()
     return approvals.begin_for_hold(conn, ask_id, held, person, level)
 

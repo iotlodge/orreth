@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.33.0",
+  "version": "0.34.0",
   "title": "THE GUIDE · what you can say here, and what happens",
   "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
   "sections": [
@@ -296,7 +296,7 @@
         },
         {
           "say": "stop the kernel's Resiliency intention",
-          "does": "A grave act: your code, then a declared master's click; the intention rests, recorded, never deleted."
+          "does": "A grave act: your code, then a second person's click (your manager or their stand-in where one is recorded, otherwise a master or the owner); the intention rests, recorded, never deleted."
         },
         {
           "say": "restart intention '<its words>'",
@@ -335,7 +335,7 @@
           "does": "Re-enrolling yourself is grave: your current code first, then the new QR."
         },
         {
-          "say": "(a grave act, as the asker) type your code → a declared master clicks Confirm as master in THEIR window",
+          "say": "(a grave act, as the asker) type your code → the second person clicks Confirm as master in THEIR window",
           "does": "The two-person law, honestly: the master is a second seated person; the typed name is gone."
         },
         {
@@ -729,6 +729,10 @@
         {
           "say": "put scout on probation because it keeps repeating itself · lift scout's probation",
           "does": "For a person who may govern this world. Probation benches an agent without resting or retiring it: it can still think and reply, but every tool it uses waits in the chat for a yes from a person who may govern. The asker's own yes is not enough. You must give a reason; it is kept and shown beside the agent in \"who lives here\". \"lift scout's probation\" ends it. The kernel never puts an agent on probation by itself. Retiring an agent for good (\"decommission scout\") is the owner's alone, with the six-digit code."
+        },
+        {
+          "say": "mia manages ann · nobody manages ann · who manages whom · mia stands in for me for 3 days · end my stand-in · remove ann's passkey",
+          "does": "The second person. A grave act needs two people: the one who asks, and a second. \"mia manages ann\" is the owner's word, on the six-digit code: from then on a grave act of ann's needs mia's yes and no other person's. Where nobody is recorded as a person's manager (\"nobody manages ann\" removes the record), the second person is a master or the owner, never the asker. \"mia stands in for me for 3 days\" (or \"for 12 hours\", or \"until 2026-12-30\") is anyone's own word, on their own code, 30 days at most: until it ends, mia can give the second person's yes in your place, and the record says it was a stand-in's and for whom. \"end my stand-in\" ends it now. \"who manages whom\" lists both; a person who may govern sees everyone's, anyone else their own. \"remove ann's passkey\" is for a lost or stolen passkey, asked by a person who may govern: your code first, then a second person (ann's manager or their stand-in, or a master or the owner). It is never one person alone. The passkey cannot approve anything again; what it approved before still checks."
         },
         {
           "say": "summon critic · dismiss critic · summon bob",

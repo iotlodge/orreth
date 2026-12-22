@@ -1,0 +1,1151 @@
+{
+ "contract": "orreth.seconds/1",
+ "version": 0,
+ "generated_by": "orreth_spine.proof (the Python reference) - 0.3.0 spoonful A5c (canon 0012 s3a, s6): LEVEL 4 - who the second person on a grave act may be (a manager, a stand-in, a master or the owner), and the words",
+ "generated_at": "2026-12-22T23:00:00Z",
+ "cases": [
+  {
+   "name": "second_role: the asker is never their own second person",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "did:orreth:person:ann",
+    "manager": null,
+    "by_governs": true,
+    "stands_for": [],
+    "governing": [
+     "did:orreth:person:ann"
+    ],
+    "strict": true
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: nobody answering",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "",
+    "manager": null,
+    "by_governs": true,
+    "stands_for": [],
+    "governing": [],
+    "strict": true
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: the manager",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "did:orreth:person:mia",
+    "manager": "did:orreth:person:mia",
+    "by_governs": false,
+    "stands_for": [],
+    "governing": [
+     "did:orreth:person:owner"
+    ],
+    "strict": true
+   },
+   "expect": {
+    "ok": true,
+    "role": "manager",
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: a stand-in for the manager",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "did:orreth:person:bo",
+    "manager": "did:orreth:person:mia",
+    "by_governs": false,
+    "stands_for": [
+     "did:orreth:person:mia"
+    ],
+    "governing": [
+     "did:orreth:person:owner"
+    ],
+    "strict": true
+   },
+   "expect": {
+    "ok": true,
+    "role": "stand-in",
+    "for": "did:orreth:person:mia"
+   }
+  },
+  {
+   "name": "second_role: with a manager, a master is not the second person",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "did:orreth:person:cy",
+    "manager": "did:orreth:person:mia",
+    "by_governs": true,
+    "stands_for": [],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": true
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: with a manager, the owner is not the second person",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "did:orreth:person:owner",
+    "manager": "did:orreth:person:mia",
+    "by_governs": true,
+    "stands_for": [],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": true
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: no manager: a master",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "did:orreth:person:cy",
+    "manager": null,
+    "by_governs": true,
+    "stands_for": [],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": true
+   },
+   "expect": {
+    "ok": true,
+    "role": "master",
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: no manager: a stranger",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "did:orreth:person:bo",
+    "manager": null,
+    "by_governs": false,
+    "stands_for": [],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": true
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: no manager: a stand-in for a master",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "did:orreth:person:bo",
+    "manager": null,
+    "by_governs": false,
+    "stands_for": [
+     "did:orreth:person:cy"
+    ],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": true
+   },
+   "expect": {
+    "ok": true,
+    "role": "stand-in",
+    "for": "did:orreth:person:cy"
+   }
+  },
+  {
+   "name": "second_role: no manager: a stand-in for the asker is not a second person",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "did:orreth:person:bo",
+    "manager": null,
+    "by_governs": false,
+    "stands_for": [
+     "did:orreth:person:ann"
+    ],
+    "governing": [
+     "did:orreth:person:ann",
+     "did:orreth:person:owner"
+    ],
+    "strict": true
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: no manager: a stand-in for someone who does not govern",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "did:orreth:person:bo",
+    "manager": null,
+    "by_governs": false,
+    "stands_for": [
+     "did:orreth:person:mia"
+    ],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": true
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: no manager: the first governing person, in order",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "did:orreth:person:bo",
+    "manager": null,
+    "by_governs": false,
+    "stands_for": [
+     "did:orreth:person:owner",
+     "did:orreth:person:cy"
+    ],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": true
+   },
+   "expect": {
+    "ok": true,
+    "role": "stand-in",
+    "for": "did:orreth:person:cy"
+   }
+  },
+  {
+   "name": "second_role: a record that a person manages themself counts for nothing",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "by": "did:orreth:person:cy",
+    "manager": "did:orreth:person:ann",
+    "by_governs": true,
+    "stands_for": [],
+    "governing": [
+     "did:orreth:person:cy"
+    ],
+    "strict": true
+   },
+   "expect": {
+    "ok": true,
+    "role": "master",
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: about another person: their manager",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:mia",
+    "manager": "did:orreth:person:mia",
+    "by_governs": false,
+    "stands_for": [],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": false
+   },
+   "expect": {
+    "ok": true,
+    "role": "manager",
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: about another person: a master too",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:cy",
+    "manager": "did:orreth:person:mia",
+    "by_governs": true,
+    "stands_for": [],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": false
+   },
+   "expect": {
+    "ok": true,
+    "role": "master",
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: about another person: a stand-in for their manager",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:bo",
+    "manager": "did:orreth:person:mia",
+    "by_governs": false,
+    "stands_for": [
+     "did:orreth:person:mia"
+    ],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": false
+   },
+   "expect": {
+    "ok": true,
+    "role": "stand-in",
+    "for": "did:orreth:person:mia"
+   }
+  },
+  {
+   "name": "second_role: about another person: a stranger",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:bo",
+    "manager": "did:orreth:person:mia",
+    "by_governs": false,
+    "stands_for": [],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": false
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: about another person: the asker is their manager, so a master answers",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:mia",
+    "by": "did:orreth:person:cy",
+    "manager": "did:orreth:person:mia",
+    "by_governs": true,
+    "stands_for": [],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": false
+   },
+   "expect": {
+    "ok": true,
+    "role": "master",
+    "for": null
+   }
+  },
+  {
+   "name": "second_role: about another person: never the asker",
+   "kind": "second_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:owner",
+    "manager": "did:orreth:person:mia",
+    "by_governs": true,
+    "stands_for": [],
+    "governing": [
+     "did:orreth:person:cy",
+     "did:orreth:person:owner"
+    ],
+    "strict": false
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null
+   }
+  },
+  {
+   "name": "second_manager_refusal: nobody named",
+   "kind": "second_manager_refusal",
+   "input": {
+    "person": "",
+    "manager": "did:orreth:person:mia",
+    "person_known": false,
+    "manager_known": true
+   },
+   "expect": {
+    "words": "Say whose manager: for example \"mia manages ann\"."
+   }
+  },
+  {
+   "name": "second_manager_refusal: the person unknown",
+   "kind": "second_manager_refusal",
+   "input": {
+    "person": "did:orreth:person:ann",
+    "manager": "did:orreth:person:mia",
+    "person_known": false,
+    "manager_known": true
+   },
+   "expect": {
+    "words": "I do not know a person named ann here. They must set up their six-digit code first."
+   }
+  },
+  {
+   "name": "second_manager_refusal: removing the record",
+   "kind": "second_manager_refusal",
+   "input": {
+    "person": "did:orreth:person:ann",
+    "manager": null,
+    "person_known": true,
+    "manager_known": false
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "second_manager_refusal: their own manager",
+   "kind": "second_manager_refusal",
+   "input": {
+    "person": "did:orreth:person:ann",
+    "manager": "did:orreth:person:ann",
+    "person_known": true,
+    "manager_known": true
+   },
+   "expect": {
+    "words": "A person cannot be their own manager."
+   }
+  },
+  {
+   "name": "second_manager_refusal: the manager unknown",
+   "kind": "second_manager_refusal",
+   "input": {
+    "person": "did:orreth:person:ann",
+    "manager": "did:orreth:person:zed",
+    "person_known": true,
+    "manager_known": false
+   },
+   "expect": {
+    "words": "I do not know a person named zed here. They must set up their six-digit code first."
+   }
+  },
+  {
+   "name": "second_manager_refusal: fine",
+   "kind": "second_manager_refusal",
+   "input": {
+    "person": "did:orreth:person:ann",
+    "manager": "did:orreth:person:mia",
+    "person_known": true,
+    "manager_known": true
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "second_manager_words: recorded",
+   "kind": "second_manager_words",
+   "input": {
+    "person": "did:orreth:person:ann",
+    "manager": "did:orreth:person:mia"
+   },
+   "expect": {
+    "words": "mia is recorded as ann's manager. A grave act of ann's now needs mia's yes, or the yes of mia's stand-in"
+   }
+  },
+  {
+   "name": "second_manager_words: removed",
+   "kind": "second_manager_words",
+   "input": {
+    "person": "did:orreth:person:ann",
+    "manager": null
+   },
+   "expect": {
+    "words": "Nobody is recorded as ann's manager now. A grave act of theirs needs a second person who may govern: a master or the owner"
+   }
+  },
+  {
+   "name": "second_standin_refusal: nobody named",
+   "kind": "second_standin_refusal",
+   "input": {
+    "person": "did:orreth:person:mia",
+    "standin": "",
+    "standin_known": false,
+    "secs": 3600.0
+   },
+   "expect": {
+    "words": "Say who stands in: for example \"mia stands in for me for 3 days\"."
+   }
+  },
+  {
+   "name": "second_standin_refusal: yourself",
+   "kind": "second_standin_refusal",
+   "input": {
+    "person": "did:orreth:person:mia",
+    "standin": "did:orreth:person:mia",
+    "standin_known": true,
+    "secs": 3600.0
+   },
+   "expect": {
+    "words": "You cannot stand in for yourself."
+   }
+  },
+  {
+   "name": "second_standin_refusal: unknown",
+   "kind": "second_standin_refusal",
+   "input": {
+    "person": "did:orreth:person:mia",
+    "standin": "did:orreth:person:bo",
+    "standin_known": false,
+    "secs": 3600.0
+   },
+   "expect": {
+    "words": "I do not know a person named bo here. They must set up their six-digit code first."
+   }
+  },
+  {
+   "name": "second_standin_refusal: no time said",
+   "kind": "second_standin_refusal",
+   "input": {
+    "person": "did:orreth:person:mia",
+    "standin": "did:orreth:person:bo",
+    "standin_known": true,
+    "secs": null
+   },
+   "expect": {
+    "words": "Say for how long, 30 days at most: for example \"bo stands in for me for 3 days\"."
+   }
+  },
+  {
+   "name": "second_standin_refusal: already passed",
+   "kind": "second_standin_refusal",
+   "input": {
+    "person": "did:orreth:person:mia",
+    "standin": "did:orreth:person:bo",
+    "standin_known": true,
+    "secs": -5.0
+   },
+   "expect": {
+    "words": "That time has already passed."
+   }
+  },
+  {
+   "name": "second_standin_refusal: zero",
+   "kind": "second_standin_refusal",
+   "input": {
+    "person": "did:orreth:person:mia",
+    "standin": "did:orreth:person:bo",
+    "standin_known": true,
+    "secs": 0.0
+   },
+   "expect": {
+    "words": "That time has already passed."
+   }
+  },
+  {
+   "name": "second_standin_refusal: too long",
+   "kind": "second_standin_refusal",
+   "input": {
+    "person": "did:orreth:person:mia",
+    "standin": "did:orreth:person:bo",
+    "standin_known": true,
+    "secs": 2592001.0
+   },
+   "expect": {
+    "words": "A stand-in lasts 30 days at most. Name them again when it ends."
+   }
+  },
+  {
+   "name": "second_standin_refusal: thirty days exactly",
+   "kind": "second_standin_refusal",
+   "input": {
+    "person": "did:orreth:person:mia",
+    "standin": "did:orreth:person:bo",
+    "standin_known": true,
+    "secs": 2592000.0
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "second_standin_refusal: a day",
+   "kind": "second_standin_refusal",
+   "input": {
+    "person": "did:orreth:person:mia",
+    "standin": "did:orreth:person:bo",
+    "standin_known": true,
+    "secs": 86400.0
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "second_standin_words: the question",
+   "kind": "second_standin_words",
+   "input": {
+    "which": "ask",
+    "standin": "did:orreth:person:bo",
+    "until": "2026-12-25T23:59:59.000Z"
+   },
+   "expect": {
+    "words": "naming bo as your stand-in until 2026-12-25 23:59 UTC"
+   }
+  },
+  {
+   "name": "second_standin_words: named",
+   "kind": "second_standin_words",
+   "input": {
+    "which": "named",
+    "person": "did:orreth:person:mia",
+    "standin": "did:orreth:person:bo",
+    "until": "2026-12-25T23:59:59.000Z"
+   },
+   "expect": {
+    "words": "bo stands in for mia until 2026-12-25 23:59 UTC. It ends by itself; say \"end my stand-in\" to end it sooner"
+   }
+  },
+  {
+   "name": "second_standin_words: ended 0",
+   "kind": "second_standin_words",
+   "input": {
+    "which": "ended",
+    "n": 0
+   },
+   "expect": {
+    "words": "You have no stand-in right now."
+   }
+  },
+  {
+   "name": "second_standin_words: ended 1",
+   "kind": "second_standin_words",
+   "input": {
+    "which": "ended",
+    "n": 1
+   },
+   "expect": {
+    "words": "Your stand-in is ended."
+   }
+  },
+  {
+   "name": "second_standin_words: ended 3",
+   "kind": "second_standin_words",
+   "input": {
+    "which": "ended",
+    "n": 3
+   },
+   "expect": {
+    "words": "Your 3 stand-ins are ended."
+   }
+  },
+  {
+   "name": "second_words: a manager",
+   "kind": "second_words",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "manager": "did:orreth:person:mia"
+   },
+   "expect": {
+    "words": "The second person must be mia, who manages ann, or mia's stand-in."
+   }
+  },
+  {
+   "name": "second_words: none",
+   "kind": "second_words",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "manager": null
+   },
+   "expect": {
+    "words": "The second person must be a master or the owner, or a stand-in for one. It can never be the asker."
+   }
+  },
+  {
+   "name": "second_words: a self-manager record",
+   "kind": "second_words",
+   "input": {
+    "asker": "did:orreth:person:ann",
+    "manager": "did:orreth:person:ann"
+   },
+   "expect": {
+    "words": "The second person must be a master or the owner, or a stand-in for one. It can never be the asker."
+   }
+  },
+  {
+   "name": "second_words_about: their manager",
+   "kind": "second_words_about",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "about": "did:orreth:person:ann",
+    "manager": "did:orreth:person:mia"
+   },
+   "expect": {
+    "words": "The second person must be mia, who manages ann, or mia's stand-in, or a master or the owner. It can never be owner."
+   }
+  },
+  {
+   "name": "second_words_about: none",
+   "kind": "second_words_about",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "about": "did:orreth:person:ann",
+    "manager": null
+   },
+   "expect": {
+    "words": "The second person must be a master or the owner, or a stand-in for one. It can never be owner."
+   }
+  },
+  {
+   "name": "second_words_about: the asker manages them",
+   "kind": "second_words_about",
+   "input": {
+    "asker": "did:orreth:person:mia",
+    "about": "did:orreth:person:ann",
+    "manager": "did:orreth:person:mia"
+   },
+   "expect": {
+    "words": "The second person must be a master or the owner, or a stand-in for one. It can never be mia."
+   }
+  },
+  {
+   "name": "second_question: a manager, needs_code True",
+   "kind": "second_question",
+   "input": {
+    "question": "This needs proof that it is you, then a second named person. Stopping the yardstick is grave: type the six digits from your authenticator and confirm; then a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest.",
+    "asker": "did:orreth:person:ann",
+    "manager": "did:orreth:person:mia"
+   },
+   "expect": {
+    "words": "This needs proof that it is you, then a second named person. Stopping the yardstick is grave: type the six digits from your authenticator and confirm; then mia, who manages you, or mia's stand-in, confirms it with a click. Cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest."
+   }
+  },
+  {
+   "name": "second_question: none, needs_code True",
+   "kind": "second_question",
+   "input": {
+    "question": "This needs proof that it is you, then a second named person. Stopping the yardstick is grave: type the six digits from your authenticator and confirm; then a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest.",
+    "asker": "did:orreth:person:ann",
+    "manager": null
+   },
+   "expect": {
+    "words": "This needs proof that it is you, then a second named person. Stopping the yardstick is grave: type the six digits from your authenticator and confirm; then a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest."
+   }
+  },
+  {
+   "name": "second_question: a self-manager record, needs_code True",
+   "kind": "second_question",
+   "input": {
+    "question": "This needs proof that it is you, then a second named person. Stopping the yardstick is grave: type the six digits from your authenticator and confirm; then a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest.",
+    "asker": "did:orreth:person:ann",
+    "manager": "did:orreth:person:ann"
+   },
+   "expect": {
+    "words": "This needs proof that it is you, then a second named person. Stopping the yardstick is grave: type the six digits from your authenticator and confirm; then a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest."
+   }
+  },
+  {
+   "name": "second_question: a manager, needs_code False",
+   "kind": "second_question",
+   "input": {
+    "question": "This needs a second named person. Stopping the yardstick is grave: a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels.",
+    "asker": "did:orreth:person:ann",
+    "manager": "did:orreth:person:mia"
+   },
+   "expect": {
+    "words": "This needs a second named person. Stopping the yardstick is grave: mia, who manages you, or mia's stand-in, confirms it with a click. Cancel is the default, and doing nothing cancels."
+   }
+  },
+  {
+   "name": "second_question: none, needs_code False",
+   "kind": "second_question",
+   "input": {
+    "question": "This needs a second named person. Stopping the yardstick is grave: a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels.",
+    "asker": "did:orreth:person:ann",
+    "manager": null
+   },
+   "expect": {
+    "words": "This needs a second named person. Stopping the yardstick is grave: a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels."
+   }
+  },
+  {
+   "name": "second_question: a self-manager record, needs_code False",
+   "kind": "second_question",
+   "input": {
+    "question": "This needs a second named person. Stopping the yardstick is grave: a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels.",
+    "asker": "did:orreth:person:ann",
+    "manager": "did:orreth:person:ann"
+   },
+   "expect": {
+    "words": "This needs a second named person. Stopping the yardstick is grave: a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels."
+   }
+  },
+  {
+   "name": "second_question: an L2 question is left as it is",
+   "kind": "second_question",
+   "input": {
+    "question": "Are you sure? X is consequential \u2014 it is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms.",
+    "asker": "did:orreth:person:ann",
+    "manager": "did:orreth:person:mia"
+   },
+   "expect": {
+    "words": "Are you sure? X is consequential \u2014 it is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "second_device_pick: their own",
+   "kind": "second_device_pick",
+   "input": {
+    "about": "did:orreth:person:owner",
+    "asker": "did:orreth:person:owner",
+    "devices": [
+     {
+      "device_id": "dev_1",
+      "label": "phone"
+     },
+     {
+      "device_id": "dev_2",
+      "label": "Laptop"
+     }
+    ],
+    "pick": null
+   },
+   "expect": {
+    "error": "That is your own passkey. Say \"remove passkey\" and give your six-digit code."
+   }
+  },
+  {
+   "name": "second_device_pick: none",
+   "kind": "second_device_pick",
+   "input": {
+    "about": "did:orreth:person:ann",
+    "asker": "did:orreth:person:owner",
+    "devices": [],
+    "pick": null
+   },
+   "expect": {
+    "error": "ann has no passkey here."
+   }
+  },
+  {
+   "name": "second_device_pick: the only one",
+   "kind": "second_device_pick",
+   "input": {
+    "about": "did:orreth:person:ann",
+    "asker": "did:orreth:person:owner",
+    "devices": [
+     {
+      "device_id": "dev_1",
+      "label": "phone"
+     }
+    ],
+    "pick": null
+   },
+   "expect": {
+    "device": {
+     "device_id": "dev_1",
+     "label": "phone"
+    }
+   }
+  },
+  {
+   "name": "second_device_pick: several, none said",
+   "kind": "second_device_pick",
+   "input": {
+    "about": "did:orreth:person:ann",
+    "asker": "did:orreth:person:owner",
+    "devices": [
+     {
+      "device_id": "dev_1",
+      "label": "phone"
+     },
+     {
+      "device_id": "dev_2",
+      "label": "Laptop"
+     }
+    ],
+    "pick": null
+   },
+   "expect": {
+    "error": "ann has 2 passkeys: Laptop, phone. Say which one: remove ann's passkey <its name>"
+   }
+  },
+  {
+   "name": "second_device_pick: by name, any case",
+   "kind": "second_device_pick",
+   "input": {
+    "about": "did:orreth:person:ann",
+    "asker": "did:orreth:person:owner",
+    "devices": [
+     {
+      "device_id": "dev_1",
+      "label": "phone"
+     },
+     {
+      "device_id": "dev_2",
+      "label": "Laptop"
+     }
+    ],
+    "pick": "PHONE"
+   },
+   "expect": {
+    "device": {
+     "device_id": "dev_1",
+     "label": "phone"
+    }
+   }
+  },
+  {
+   "name": "second_device_pick: by name with spaces",
+   "kind": "second_device_pick",
+   "input": {
+    "about": "did:orreth:person:ann",
+    "asker": "did:orreth:person:owner",
+    "devices": [
+     {
+      "device_id": "dev_1",
+      "label": "phone"
+     },
+     {
+      "device_id": "dev_2",
+      "label": "Laptop"
+     }
+    ],
+    "pick": "  laptop "
+   },
+   "expect": {
+    "device": {
+     "device_id": "dev_2",
+     "label": "Laptop"
+    }
+   }
+  },
+  {
+   "name": "second_device_pick: by id",
+   "kind": "second_device_pick",
+   "input": {
+    "about": "did:orreth:person:ann",
+    "asker": "did:orreth:person:owner",
+    "devices": [
+     {
+      "device_id": "dev_1",
+      "label": "phone"
+     },
+     {
+      "device_id": "dev_2",
+      "label": "Laptop"
+     }
+    ],
+    "pick": "dev_2"
+   },
+   "expect": {
+    "device": {
+     "device_id": "dev_2",
+     "label": "Laptop"
+    }
+   }
+  },
+  {
+   "name": "second_device_pick: a name they do not have",
+   "kind": "second_device_pick",
+   "input": {
+    "about": "did:orreth:person:ann",
+    "asker": "did:orreth:person:owner",
+    "devices": [
+     {
+      "device_id": "dev_1",
+      "label": "phone"
+     },
+     {
+      "device_id": "dev_2",
+      "label": "Laptop"
+     }
+    ],
+    "pick": "tablet"
+   },
+   "expect": {
+    "error": "ann has no passkey named tablet. They have: Laptop, phone."
+   }
+  },
+  {
+   "name": "second_device_pick: two of one name",
+   "kind": "second_device_pick",
+   "input": {
+    "about": "did:orreth:person:ann",
+    "asker": "did:orreth:person:owner",
+    "devices": [
+     {
+      "device_id": "dev_1",
+      "label": "phone"
+     },
+     {
+      "device_id": "dev_2",
+      "label": "Laptop"
+     },
+     {
+      "device_id": "dev_3",
+      "label": "phone"
+     }
+    ],
+    "pick": "phone"
+   },
+   "expect": {
+    "error": "ann has no passkey named phone. They have: Laptop, phone, phone."
+   }
+  },
+  {
+   "name": "second_device_words: asked",
+   "kind": "second_device_words",
+   "input": {
+    "which": "ask",
+    "about": "did:orreth:person:ann",
+    "label": "phone"
+   },
+   "expect": {
+    "words": "removing ann's passkey \"phone\" \u2014 it will not be able to approve anything again"
+   }
+  },
+  {
+   "name": "second_device_words: gone",
+   "kind": "second_device_words",
+   "input": {
+    "which": "gone",
+    "about": "did:orreth:person:ann",
+    "label": "phone"
+   },
+   "expect": {
+    "words": "ann's passkey \"phone\" is removed. It cannot approve anything again; what it approved before still checks"
+   }
+  },
+  {
+   "name": "second_person: 'ann'",
+   "kind": "second_person",
+   "input": {
+    "name": "ann"
+   },
+   "expect": {
+    "did": "did:orreth:person:ann",
+    "short": "ann"
+   }
+  },
+  {
+   "name": "second_person: '  Ann '",
+   "kind": "second_person",
+   "input": {
+    "name": "  Ann "
+   },
+   "expect": {
+    "did": "did:orreth:person:ann",
+    "short": "ann"
+   }
+  },
+  {
+   "name": "second_person: 'did:orreth:person:Ann'",
+   "kind": "second_person",
+   "input": {
+    "name": "did:orreth:person:Ann"
+   },
+   "expect": {
+    "did": "did:orreth:person:Ann",
+    "short": "Ann"
+   }
+  },
+  {
+   "name": "second_person: ''",
+   "kind": "second_person",
+   "input": {
+    "name": ""
+   },
+   "expect": {
+    "did": "",
+    "short": "nobody"
+   }
+  },
+  {
+   "name": "second_person: 'did:orreth:agent:x'",
+   "kind": "second_person",
+   "input": {
+    "name": "did:orreth:agent:x"
+   },
+   "expect": {
+    "did": "did:orreth:agent:x",
+    "short": "x"
+   }
+  },
+  {
+   "name": "second_names: the names both kernels carry",
+   "kind": "second_names",
+   "input": {},
+   "expect": {
+    "tools": [
+     "manager.set",
+     "standin.name",
+     "device.remove.other"
+    ],
+    "level": "L3-code",
+    "class": "grave",
+    "device_level": "L3-master",
+    "max_days": 30,
+    "events": [
+     "orreth.manager.set.v1",
+     "orreth.standin.named.v1",
+     "orreth.standin.ended.v1"
+    ],
+    "roles": [
+     "manager",
+     "master",
+     "stand-in"
+    ],
+    "owner_only": "Only the owner of this world can record who manages whom.",
+    "no_standin": "You have no stand-in right now.",
+    "govern_only": "Only a person who may govern can ask to remove another person's passkey.",
+    "code_first": "Set up your own six-digit code first. Removing another person's passkey needs it."
+   }
+  }
+ ]
+}

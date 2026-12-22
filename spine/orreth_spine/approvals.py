@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A0b (canon 0012 §3a · §17): THE PASSKEY ON THE GROUND — a person's devices, the pending challenges, every yes stored as an approval · 2026-12-20
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4: an approval's view says in which role a second person's yes was given · 2026-12-22
 """THE PASSKEY ON THE GROUND (canon 0012 §3a decision 1 · §17 A0b).
 
 A0 wrote the law (`passkey.py`, pure). This module is where the law meets the
@@ -208,7 +209,9 @@ def recheck(conn, a: dict) -> bool:
 
 def view(conn, a: dict) -> dict:
     """An approval as a door shows it: the record, and whether it re-checks."""
-    return dict(a, checks=recheck(conn, a))
+    from . import proof
+    role = proof.role_of(conn, a["approval_id"])    # 0.3.0 A5c: a second person's yes says in which role it was given
+    return dict(a, checks=recheck(conn, a), **({"second": role} if role else {}))
 
 
 # -- devices --

@@ -666,6 +666,11 @@ pub async fn confirm_ask(
         };
         // 0.3.0 A0b: the yes is on the ground before the act it releases
         crate::approvals_live::record(g, w, &made).await?;
+        if level == "L3-master" && !asker_step {
+            // 0.3.0 A5c: in which role the second person's yes was given
+            let role = proof_live::second(g.client(), &w.scope, &h.person, person, held["about"].as_str()).await?;
+            proof_live::note_role(g.client(), &w.scope, made["approval_id"].as_str().unwrap_or_default(), &role).await?;
+        }
         // 0.3.0 A3 THE STAMP: a held act that stood on no approval now stands on this one
         crate::chain_live::approve_ask(g.client(), ask_id, made["approval_id"].as_str().unwrap_or_default()).await?;
         if asker_step {
@@ -742,7 +747,7 @@ async fn proved(
     use crate::{approvals, approvals_live};
     let attempt_level = if asker_step { "L3-code" } else { level };
     let Some(given) = given else {
-        proof_live::judge(g, w, ask_id, attempt_level, asker, by, code).await?;
+        proof_live::judge(g, w, ask_id, attempt_level, asker, by, code, held["about"].as_str()).await?;
         return Ok(approvals_live::weak(w, ask_id, held, by, level, approvals::proof_kind(level, asker_step, false)));
     };
     let mut ok = approvals::tap_may(
@@ -752,7 +757,8 @@ async fn proved(
         by == asker,
     );
     if ok && level == "L3-master" && !asker_step {
-        ok = proof_live::is_master(g, &w.scope, by).await?;
+        // 0.3.0 A5c: the asker's manager or their stand-in; else a master or the owner
+        ok = crate::py::truthy(&proof_live::second(g.client(), &w.scope, asker, by, held["about"].as_str()).await?["ok"]);
     }
     let made = if ok {
         approvals_live::tap(g, w, ask_id, held, by, level, given).await?
@@ -814,8 +820,11 @@ pub async fn confirm_begin(g: &mut Ground, w: &World, ask_id: &str, person: &str
     ) {
         return Err(refused());
     }
-    if level == "L3-master" && person != asker && !proof_live::is_master(g, &w.scope, person).await? {
-        return Err(refused());
+    if level == "L3-master"
+        && person != asker
+        && !crate::py::truthy(&proof_live::second(g.client(), &w.scope, &asker, person, held["about"].as_str()).await?["ok"])
+    {
+        return Err(refused()); // 0.3.0 A5c
     }
     approvals_live::begin_for_hold(g, w, ask_id, &held, person, &level).await
 }
@@ -1059,6 +1068,18 @@ pub async fn settle_kernel_act_how(
             t if t == crate::firstlight::APPROVE_TOOL => {
                 // 0.3.0 A2b: FIRST LIGHT — the owner approves what the kernel ships built in, by the list's hash
                 crate::firstlight_live::approve_in(&tx, w, &held["args"], ask_id).await?
+            }
+            t if t == crate::proof::MANAGER_TOOL => {
+                // 0.3.0 A5c: the owner records who manages whom
+                proof_live::manager_in(&tx, w, &held["args"], &asker, ask_id).await?
+            }
+            t if t == crate::proof::STANDIN_TOOL => {
+                // 0.3.0 A5c: a person names their own stand-in for a stated time
+                proof_live::standin_in(&tx, w, &held["args"], &asker, ask_id).await?
+            }
+            t if t == crate::proof::DEVICE_TOOL => {
+                // 0.3.0 A5c: another person's lost passkey, removed on two people's yes
+                proof_live::device_remove_in(&tx, w, &held["args"], &asker, ask_id, by).await?
             }
             t if t == crate::firstlight::LEGACY_TOOL => {
                 // 0.3.0 A2b: THE OLD RECORDS — one approval the pre-0.3 intentions hang from
@@ -1319,6 +1340,10 @@ pub async fn ask_view(g: &Ground, scope: &str, ask_id: &str) -> Result<Option<Va
             }
             if crate::py::truthy(&h["probation"]) {
                 v["probation"] = json!(true); // 0.3.0 A5b: held because the agent is on probation
+            }
+            // 0.3.0 A5c: who the second person must be
+            if let Some(words) = proof_live::second_for_view(g.client(), scope, &row.get::<_, String>(1), &h).await? {
+                v["second"] = json!(words);
             }
             if h["args"].is_object() {
                 v["args"] = h["args"].clone(); // W73 (walk #19): the glass names a body at the desk by them

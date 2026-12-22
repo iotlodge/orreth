@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A2 (canon 0012 §5 · §17): THE ORIGIN LAW, the Rust kernel's proof on the rig · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4: step 2d, the second person through the doors · 2026-12-22
 //! THE ORIGIN LAW — the Rust kernel's proof (canon 0012 §5 · §17 A2), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test origin -- --nocapture
@@ -213,7 +214,7 @@ async fn a_self_with_no_yes_is_refused_until_the_owner_approves_and_watch_only_r
         .execute("INSERT INTO spine_masters (person, declared_by, scope) VALUES ('did:orreth:person:mia', 'did:orreth:person:jb', $1)", &[&world.scope])
         .await
         .unwrap();
-    let (mia_wire, _) = sit(port, "mia", Some(jb_wire.as_str())).await;
+    let (mia_wire, mia_secret) = sit(port, "mia", Some(jb_wire.as_str())).await;
     let mia = [("authorization", mia_wire.as_str())];
     let (s, no) = knock(port, "POST", "/bodies/decommission", Some(&json!({"name": "scout"})), &mia).await;
     assert_eq!((s, &no["error"]), (403, &json!(orreth_spine::experiments::OWNER_ONLY_DECOM)), "removal is the owner's alone: {no}");
@@ -223,6 +224,100 @@ async fn a_self_with_no_yes_is_refused_until_the_owner_approves_and_watch_only_r
     assert_eq!((s, &off["state"], &off["words"]), (200, &json!("active"), &json!(identities::probation_words("scout", false))), "{off}");
     let (s, no) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "scout", "on": false})), &jb).await;
     assert_eq!((s, &no["error"]), (400, &json!("scout is not on probation.")));
+
+    // 2d. 0.3.0 A5c LEVEL 4: the owner records a manager on the code; another person's lost passkey is removed by two
+    //     people (the asker's code, then that person's manager, the manager's stand-in, or a master) and never by one;
+    //     a person names their own stand-in for a stated time, and ends it
+    let (ann_did, mia_did, bo_did, jb_did) = ("did:orreth:person:ann", "did:orreth:person:mia", "did:orreth:person:bo", "did:orreth:person:jb");
+    let (bo_wire, _) = sit(port, "bo", Some(jb_wire.as_str())).await;
+    let bo = [("authorization", bo_wire.as_str())];
+    let (s, no) = knock(port, "POST", "/managers", Some(&json!({"person": "ann", "manager": "mia"})), &mia).await;
+    assert_eq!((s, &no["error"]), (400, &json!(proof::OWNER_ONLY_MANAGER)), "{no}");
+    let (s, no) = knock(port, "POST", "/managers", Some(&json!({"person": "ann", "manager": "zed"})), &jb).await;
+    assert_eq!((s, &no["error"]), (400, &json!(proof::manager_refusal(ann_did, Some("did:orreth:person:zed"), true, false))), "{no}");
+    let (s, made) = knock(port, "POST", "/managers", Some(&json!({"person": "ann", "manager": "mia"})), &jb).await;
+    assert_eq!((s, &made["level"], &made["manager"]), (202, &json!("L3-code"), &json!(mia_did)), "{made}");
+    assert_eq!(proof_live::manager_of(g.client(), &world.scope, ann_did).await.unwrap(), None, "held: nothing is recorded yet");
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": made["held"], "approve": true, "code": code(&jb_secret)})), &jb).await;
+    assert_eq!(s, 202, "{r}");
+    assert_eq!(proof_live::manager_of(g.client(), &world.scope, ann_did).await.unwrap().as_deref(), Some(mia_did));
+    let (s, seen) = knock(port, "GET", "/seconds", None, &jb).await;
+    assert_eq!((s, &seen["managers"]), (200, &json!([{"person": ann_did, "manager": mia_did}])), "{seen}");
+    let (_, seen) = knock(port, "GET", "/seconds", None, &bo).await;
+    assert_eq!(seen, json!({"managers": [], "standins": []}), "a person who does not govern sees their own only");
+    // ann's own grave act now needs mia, or mia's stand-in: no other master, not even the owner
+    let role = |asker: &'static str, by: &'static str, about: Option<&'static str>| {
+        let (c, sc) = (g.client(), world.scope.clone());
+        async move { proof_live::second(c, &sc, asker, by, about).await.unwrap() }
+    };
+    assert_eq!(role(ann_did, mia_did, None).await, json!({"ok": true, "role": "manager", "for": null}));
+    assert_eq!(role(ann_did, jb_did, None).await["ok"], json!(false));
+    assert_eq!(role(ann_did, bo_did, None).await["ok"], json!(false));
+    // the lost passkey: ann has one, and the owner asks to remove it
+    let dev = format!("dev_{}", token_hex(4));
+    g.client()
+        .execute(
+            "INSERT INTO spine_devices (device_id, person, credential_id, key, label, sign_count, rp_id, scope, added_at, added_approval)              VALUES ($1, $2, $3, '{\"kty\":\"EC\"}', 'phone', 0, 'localhost', $4, '2026-12-22T00:00:00.000Z', 'apv_proof')",
+            &[&dev, &ann_did, &token_hex(8), &world.scope],
+        )
+        .await
+        .unwrap();
+    let (s, no) = knock(port, "POST", "/devices/remove-other", Some(&json!({"person": "ann"})), &bo).await;
+    assert_eq!((s, &no["error"]), (400, &json!(proof::OTHER_DEVICE_GOVERN)), "{no}");
+    let (s, no) = knock(port, "POST", "/devices/remove-other", Some(&json!({"person": "ann", "device": "tablet"})), &jb).await;
+    assert_eq!((s, &no["error"]), (400, &json!("ann has no passkey named tablet. They have: phone.")), "{no}");
+    let (s, held) = knock(port, "POST", "/devices/remove-other", Some(&json!({"person": "ann"})), &jb).await;
+    assert_eq!((s, &held["level"], &held["label"], &held["device_id"]), (202, &json!("L3-master"), &json!("phone"), &json!(dev)), "{held}");
+    let ask = held["held"].as_str().unwrap().to_string();
+    let (_, view) = knock(port, "GET", &format!("/ask/{ask}"), None, &jb).await;
+    assert_eq!(view["hold"]["second"], json!(proof::second_words_about(jb_did, ann_did, Some(mia_did))), "{view}");
+    let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask, "approve": true})), &mia).await;
+    assert_eq!(s, 403, "the second person before the asker's code: the one face");
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask, "approve": true, "code": code(&jb_secret)})), &jb).await;
+    assert!(s == 200 || s == 202, "the asker's code: {s} {r}");
+    let standing = |d: String| {
+        let c = g.client();
+        async move { c.query_one("SELECT retired_at IS NULL FROM spine_devices WHERE device_id = $1", &[&d]).await.unwrap().get::<_, bool>(0) }
+    };
+    assert!(standing(dev.clone()).await, "one person's yes removed nothing");
+    let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask, "approve": true})), &bo).await;
+    assert_eq!(s, 403, "a person who is nobody's stand-in is not the second person");
+    // mia names bo as her stand-in for a day, on her own code; bo's yes then counts, and the record says for whom
+    let (s, no) = knock(port, "POST", "/standins", Some(&json!({"standin": "bo"})), &mia).await;
+    assert_eq!((s, &no["error"]), (400, &json!(proof::standin_refusal(mia_did, bo_did, true, None))), "{no}");
+    let (s, no) = knock(port, "POST", "/standins", Some(&json!({"standin": "bo", "days": 31})), &mia).await;
+    assert_eq!((s, &no["error"]), (400, &json!("A stand-in lasts 30 days at most. Name them again when it ends.")), "{no}");
+    let (s, no) = knock(port, "POST", "/standins", Some(&json!({"standin": "bo", "until": "2020-01-01"})), &mia).await;
+    assert_eq!((s, &no["error"]), (400, &json!("That time has already passed.")), "{no}");
+    let (s, named) = knock(port, "POST", "/standins", Some(&json!({"standin": "bo", "days": 1})), &mia).await;
+    assert_eq!((s, &named["standin"]), (202, &json!(bo_did)), "{named}");
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": named["held"], "approve": true, "code": code(&mia_secret)})), &mia).await;
+    assert_eq!(s, 202, "{r}");
+    let (_, seen) = knock(port, "GET", "/seconds", None, &bo).await;
+    assert_eq!((&seen["standins"][0]["person"], &seen["standins"][0]["standin"]), (&json!(mia_did), &json!(bo_did)), "{seen}");
+    assert_eq!(role(jb_did, bo_did, Some(ann_did)).await, json!({"ok": true, "role": "stand-in", "for": mia_did}));
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask, "approve": true})), &bo).await;
+    assert!(s == 200 || s == 202, "the stand-in's yes releases it: {s} {r}");
+    assert!(!standing(dev.clone()).await, "the passkey is removed");
+    let kept: String = g.client().query_one("SELECT key FROM spine_devices WHERE device_id = $1", &[&dev]).await.unwrap().get(0);
+    assert!(!kept.is_empty(), "the key is kept, so what it approved before still checks");
+    let n: i64 = g
+        .client()
+        .query_one(
+            "SELECT count(*) FROM spine_approval_roles r JOIN spine_approvals a ON a.approval_id = r.approval_id WHERE a.what_ref = $1 AND              a.by_person = $2 AND r.role = 'stand-in' AND r.for_person = $3",
+            &[&ask, &bo_did, &mia_did],
+        )
+        .await
+        .unwrap()
+        .get(0);
+    assert_eq!(n, 1, "the record says the yes was a stand-in's, and for whom");
+    let (_, view) = knock(port, "GET", &format!("/ask/{ask}"), None, &jb).await;
+    assert!(view["reply"].as_str().is_some_and(|r| r.contains("is removed")), "{view}");
+    let (s, end) = knock(port, "POST", "/standins/end", Some(&json!({})), &bo).await;
+    assert_eq!((s, &end), (200, &json!({"ended": 0, "words": proof::NO_STANDIN})));
+    let (s, end) = knock(port, "POST", "/standins/end", Some(&json!({})), &mia).await;
+    assert_eq!((s, &end["ended"]), (200, &json!(1)), "{end}");
+    assert_eq!(role(jb_did, bo_did, Some(ann_did)).await["ok"], json!(false), "ended: the yes no longer counts");
 
     // 3. the owner's one yes: the same self passes
     let (s, r) = knock(port, "POST", "/identities/approve", Some(&json!({})), &jb).await;
