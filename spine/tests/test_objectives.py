@@ -217,3 +217,59 @@ def test_records_made_before_a3c_name_their_intention_once(pg, world):
     objectives._CLAIMED.clear()
     objectives.settle(pg)
     assert objectives.view(pg, ask)["intention_kind"] == "chat"
+
+
+# ---- 0.3.0 A4a THE GROUND UNDER "AT" (JB's lock 2026-12-21: fixed inside A4) --------------------------------
+
+def test_every_state_a_record_has_held_is_kept_with_when_and_why(pg, world):
+    me = world["me"]
+    ask = _ask(pg, "what is the weather", me)
+    o = objectives.view(pg, ask)
+    asked = pg.execute("SELECT asked_at FROM spine_asks WHERE ask_id = %s", (ask,)).fetchone()[0]
+    assert [(h["state"], h["cause"], h["why"]) for h in o["history"]] == [("running", "made", "it was asked")]
+    assert o["history"][0]["at"] == asked.isoformat()                                 # the ask's own time, not the beat's
+    answered = pg.execute("UPDATE spine_asks SET status = 'replied', reply = 'Sunny.', replied_at = asked_at + interval '2 seconds'"
+                          " WHERE ask_id = %s RETURNING replied_at", (ask,)).fetchone()[0]
+    o = objectives.view(pg, ask)
+    [b] = o["observations"]
+    assert [(h["state"], h["why"]) for h in o["history"]] == [("running", "it was asked"), ("met", "an answer came")]
+    assert [h["state"] for h in b["history"]] == ["running", "fulfilled"]
+    assert o["history"][1]["at"] == answered.isoformat()                              # when the answer came, not when it was read
+    before, between, after = asked - (answered - asked), asked + (answered - asked) / 2, answered
+    assert [objectives.state_at(pg, o["objective_id"], t) for t in (before, between, after)] == [None, "running", "met"]
+    assert objectives.state_at(pg, b["observation_id"], between) == "running"
+    objectives.settle(pg)
+    assert len(objectives.view(pg, ask)["history"]) == 2                              # read again, nothing is written twice
+    # a person's link is a reason too
+    new = objectives.view(pg, _ask(pg, "what is the weather today", me))
+    out = objectives.link(pg, by=me, from_kind="observation", from_id=new["observations"][0]["observation_id"],
+                          to_kind="observation", to_id=b["observation_id"], relation="reuses")
+    new = objectives.view(pg, new["objective_id"])
+    assert [(h["state"], h["cause"]) for h in new["history"]] == [("running", "made"), ("met", "link:" + out["assoc_id"])]
+    assert new["observations"][0]["history"][-1]["why"] == "a person linked it to earlier work"
+
+
+def test_records_from_before_a4a_get_the_states_they_are_known_to_have_held(pg, world):
+    me = world["me"]
+    ask = _ask(pg, "made earlier", me)
+    _replied(pg, ask, "Done.")
+    oid = objectives.view(pg, ask)["objective_id"]
+    pg.execute("DELETE FROM spine_states")
+    objectives._CLAIMED.clear()
+    objectives.settle(pg)
+    assert [h["state"] for h in objectives.view(pg, oid)["history"]] == ["running", "met"]
+
+
+def test_a_kept_intention_is_a_fact_on_the_rail(pg, world):
+    me = world["me"]
+    chat = _chat(pg, me)
+    v = objectives.view(pg, _ask(pg, "help me plan the harvest", me, session=chat))
+    import json
+    facts = [json.loads(bytes(r[0])) for r in pg.execute("SELECT body FROM spine_outbox").fetchall()]
+    [f] = [f for f in facts if f.get("type") == objectives.INTENTION_KEPT and f["payload"]["ref"] == v["intention_id"]]
+    assert f["payload"] == objectives.kept_payload(v["intention_id"], "help me plan the harvest", "chat", v["origin"], chat)
+    assert (f["correlation_id"], f["authority_chain"], f["aggregate"]["type"]) == (v["intention_id"], [me], "intention")
+    objectives.view(pg, _ask(pg, "and the storage", me, session=chat))
+    assert len([1 for r in pg.execute("SELECT body FROM spine_outbox").fetchall()
+                if json.loads(bytes(r[0])).get("type") == objectives.INTENTION_KEPT
+                and json.loads(bytes(r[0]))["payload"]["ref"] == v["intention_id"]]) == 1       # said once

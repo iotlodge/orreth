@@ -1006,7 +1006,12 @@ def test_fixture(contract, case):
                 "statement": o.STATEMENT, "how": o.HOW, "kernel": o.KERNEL, "person": o.PERSON, "link_format": o.LINK_FORMAT,
                 "link_kind": o.LINK_KIND, "link_level": o.LINK_LEVEL, "chat": o.CHAT, "direct": o.DIRECT, "before": o.BEFORE,
                 "weak": list(o.WEAK), "before_words": o.BEFORE_WORDS, "direct_words": o.DIRECT_WORDS,
-                "chat_words": o.CHAT_WORDS, "from_another_cell": o.FROM_ANOTHER_CELL} == exp
+                "chat_words": o.CHAT_WORDS, "from_another_cell": o.FROM_ANOTHER_CELL,
+                "intention_kept": o.INTENTION_KEPT, "made": o.MADE, "by_ask": o.BY_ASK, "by_link": o.BY_LINK} == exp
+    elif kind == "objectives_kept":              # 0.3.0 A4a: what the fact of a kept intention says
+        assert objectives.kept_payload(inp["intention_id"], inp["words"], inp["kind"], inp["origin"], inp["session"]) == exp
+    elif kind == "objectives_cause":
+        assert objectives.cause_words(inp["cause"]) == exp["words"]
     elif kind == "objectives_whose":             # 0.3.0 A3c: what a piece of work is filed under, in plain words
         assert objectives.whose_words(inp["kind"], inp["words"]) == exp["words"]
     elif kind == "chain_rule":                   # 0.3.0 A3 THE STAMP (chain-v0)

@@ -56,6 +56,12 @@ BEFORE_WORDS = "work from before intentions were kept"
 DIRECT_WORDS = "work asked outside any chat or duty, by "
 CHAT_WORDS = "a conversation"
 FROM_ANOTHER_CELL = "origin"         # spine_asks.seam_side of an ask that arrived from another cell (chain's word)
+# 0.3.0 A4a THE GROUND UNDER "AT" (JB's lock 2026-12-21: fixed inside A4): every state a record has held is kept
+# with when and why, so "what was true then" is a read; and an intention the kernel keeps is a fact on the rail.
+INTENTION_KEPT = "orreth.intention.kept.v1"
+MADE = "made"                        # why a state was entered: the record was made …
+BY_ASK = "ask:"                      # … or its ask moved (then the ask's status) …
+BY_LINK = "link:"                    # … or a person's link moved it (then the link's id)
 
 
 class Refused(ValueError):
@@ -116,6 +122,25 @@ def whose_words(kind: str | None, words: str | None) -> str:
     if kind is None:
         return "work another cell asked for; its intention is kept there"
     return w
+
+
+def kept_payload(intention_id: str, words: str, kind: str, origin: str | None, session: str | None) -> dict:
+    """What the fact of a kept intention says: the hash of its words, never the words."""
+    return {"ref": intention_id, "hash": ev.content_hash(words), "kind": kind, "origin": origin, "session": session}
+
+
+def cause_words(cause: str | None) -> str:
+    """In plain words, why a record entered a state."""
+    c = str(cause or "")
+    if c == MADE:
+        return "it was asked"
+    if c.startswith(BY_LINK):
+        return "a person linked it to earlier work"
+    if c.startswith(BY_ASK):
+        return {"replied": "an answer came", "cancelled": "a person stopped it", "refused": "it was refused at the door",
+                "awaiting-confirm": "it waits for a person's yes", "received": "the work began"}.get(c[len(BY_ASK):],
+                                                                                              "its ask moved")
+    return "it changed"
 
 
 def link_refusal(by: str, from_kind: str, from_id: str, to_kind: str, to_id: str, relation: str) -> str | None:
@@ -212,6 +237,11 @@ def ensure_schema(conn) -> None:
         cur.execute("CREATE INDEX IF NOT EXISTS spine_associations_from ON spine_associations (from_id)")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_associations_to ON spine_associations (to_id)")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_asks_asked_at ON spine_asks (asked_at)")
+        cur.execute(                               # A4a: every state a record has held, with when and why; never updated
+            "CREATE TABLE IF NOT EXISTS spine_states ("
+            " n bigserial PRIMARY KEY, thing_kind text NOT NULL, thing_id text NOT NULL, state text NOT NULL,"
+            " at timestamptz NOT NULL, cause text NOT NULL, universe text NOT NULL)")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_states_thing ON spine_states (thing_id, at, n)")
 
 
 # The one statement that makes an ask an objective. Set-based, so a whole old
@@ -256,6 +286,7 @@ _WHOSE = (
 _KDUTY = ("(SELECT k.intention_id FROM spine_schedules s JOIN spine_intentions k ON k.scope = s.scope AND k.kind = 'kernel'"
           " AND k.serves = 'operating-state' WHERE s.marker = m.root AND s.kind = 'kernel' ORDER BY k.active DESC, k.added_at"
           " LIMIT 1)")
+_KEPT = " RETURNING intention_id, words, kind, added_by, scope, marker, origin, session"
 # every kept intention is planted the same way: its own stamp, then its row; `{src}` names what to plant
 _PLANT = (
     "WITH src AS ({src}), mk AS ("
@@ -265,7 +296,7 @@ _PLANT = (
     " INSERT INTO spine_intentions (intention_id, words, serves, kind, interests, planner, active, added_by, scope,"
     " marker, session, origin, added_at)"
     " SELECT " + _ID.format(key="key") + ", words, 'business', kind, '[]', %(kernel)s, true, by_did, u, "
-    + _MK.format(key="key") + ", session, origin, at FROM src ON CONFLICT (intention_id) DO NOTHING")
+    + _MK.format(key="key") + ", session, origin, at FROM src ON CONFLICT (intention_id) DO NOTHING" + _KEPT)
 _SRC_CHAT = (
     "SELECT DISTINCT ON (f.session) 'chat:' || f.session AS key, 'chat' AS kind,"
     " coalesce(nullif(left(btrim(regexp_replace(f.text, '[[:space:]]+', ' ', 'g')), 200), ''), %(chat_words)s) AS words,"
@@ -298,7 +329,7 @@ _DUTY = (
     " FROM spine_schedules s LEFT JOIN spine_markers m ON m.marker_id = s.marker"
     " WHERE s.scope = %(u)s AND s.marker IS NOT NULL AND s.kind <> 'kernel'"
     " AND NOT EXISTS (SELECT 1 FROM spine_intentions i WHERE i.marker = s.marker)"
-    " ON CONFLICT (intention_id) DO NOTHING")
+    " ON CONFLICT (intention_id) DO NOTHING" + _KEPT)
 _DUTY_STEP = (      # a duty rested or woken, or approved since: its intention follows
     "UPDATE spine_intentions i SET active = s.active, origin = coalesce(i.origin, " + _DUTY_ORIGIN + ")"
     " FROM spine_schedules s LEFT JOIN spine_markers m ON m.marker_id = s.marker"
@@ -313,7 +344,7 @@ _CLAIMED: set[tuple] = set()         # (ground, universe): this process brought 
 
 def _names() -> dict:
     return {"cell": ids.here(), "accept": ACCEPT, "statement": STATEMENT, "how": HOW, "kernel": KERNEL,
-            "u": ev.universe(), "chat_words": CHAT_WORDS, "direct_words": DIRECT_WORDS, "before_words": BEFORE_WORDS}
+            "u": ev.universe(), "made": MADE, "by_ask": BY_ASK, "chat_words": CHAT_WORDS, "direct_words": DIRECT_WORDS, "before_words": BEFORE_WORDS}
 
 
 def _there(cur, table: str, column: str | None = None) -> bool:
@@ -333,6 +364,18 @@ def _whose(cur) -> str:
     return _WHOSE.format(arrived=_arrived(cur), kduty=_KDUTY if _there(cur, "spine_schedules") else "NULL")
 
 
+def _fact(cur, rows) -> None:
+    """A kept intention is a fact on the rail, written in the transaction that planted it."""
+    from . import outbox
+    for iid, words, kind, by, scope, marker, origin, session in rows:
+        e = ev.make_envelope(
+            kind="event", type=INTENTION_KEPT, universe_id=scope, scope_path=scope,
+            payload=kept_payload(iid, words, kind, origin, session), correlation_id=iid, authority_chain=[by],
+            aggregate={"type": "intention", "id": iid, "sequence": 1},
+            marker={"kind": "intention", "id": marker, "parent": None, "by": by})
+        outbox.add_row(cur, ev.encode(e), e["message_id"])
+
+
 def _own(cur, where_a: str, args: dict) -> None:
     """Plant every intention the asks in `where_a` need and do not have yet."""
     names = {**_names(), **args}
@@ -340,10 +383,34 @@ def _own(cur, where_a: str, args: dict) -> None:
     if _there(cur, "spine_schedules"):
         born = _BORN if _there(cur, "spine_identities", "born_approval") else "NULL"
         cur.execute(_DUTY.format(born=born), names)
+        _fact(cur, cur.fetchall())
         cur.execute(_DUTY_STEP.format(born=born), names)
     for src in (_SRC_CHAT, _SRC_DIRECT, _SRC_BEFORE):
         cur.execute(_PLANT.format(src=src.format(where=where_a, arrived=arrived,
                                                  kduty=_KDUTY if _there(cur, "spine_schedules") else "NULL")), names)
+        _fact(cur, cur.fetchall())
+
+
+# the first state of a record (A4a), written with it; `{fresh}` keeps the beat to the records just made
+_BORN_STATE = (
+    "INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe)"
+    " SELECT x.thing_kind, x.thing_id, CASE WHEN x.state = 'planned' THEN 'planned' ELSE 'running' END, x.at, %(made)s,"
+    " x.universe FROM (SELECT 'objective' AS thing_kind, o.objective_id AS thing_id, o.state, o.ask_at AS at, o.universe"
+    " FROM spine_objectives o WHERE {where}{fresh}"
+    " UNION ALL SELECT 'observation', b.observation_id, b.state, o.ask_at, o.universe FROM spine_observations b"
+    " JOIN spine_objectives o ON o.objective_id = b.objective_id WHERE {where}{fresh}) x"
+    " WHERE NOT EXISTS (SELECT 1 FROM spine_states h WHERE h.thing_id = x.thing_id)")
+_FRESH = " AND o.ask_status = '' AND o.state IN ('planned', 'running')"
+# … and, for records made before A4a, the state each had already ended in (when it ended is all that was kept)
+_ENDED_STATE = (
+    "INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe)"
+    " SELECT x.thing_kind, x.thing_id, x.state, x.at, %(by_ask)s || x.ask_status, x.universe FROM ("
+    "SELECT 'objective' AS thing_kind, o.objective_id AS thing_id, o.state, o.state_at AS at, o.universe, o.ask_status"
+    " FROM spine_objectives o WHERE o.universe = %(u)s AND o.state NOT IN ('planned', 'running')"
+    " UNION ALL SELECT 'observation', b.observation_id, b.state, b.state_at, o.universe, o.ask_status"
+    " FROM spine_observations b JOIN spine_objectives o ON o.objective_id = b.objective_id"
+    " WHERE o.universe = %(u)s AND b.state NOT IN ('planned', 'running')) x"
+    " WHERE NOT EXISTS (SELECT 1 FROM spine_states h WHERE h.thing_id = x.thing_id AND h.state = x.state)")
 
 
 def _make(cur, where_a: str, where_o: str, args: dict) -> int:
@@ -352,6 +419,7 @@ def _make(cur, where_a: str, where_o: str, args: dict) -> int:
     made = cur.rowcount
     cur.execute(_KIN.format(where=where_o), {**_names(), **args})     # made together, a child could not see its parent yet
     cur.execute(_WATCH.format(where=where_o), {**_names(), **args})
+    cur.execute(_BORN_STATE.format(where=where_o, fresh=_FRESH), {**_names(), **args})
     return made
 
 
@@ -416,14 +484,16 @@ def settle(conn, *, ask: str | None = None, limit: int = BATCH) -> dict:
             if key not in _CLAIMED:
                 _own(cur, _UNCLAIMED, {"u": u})
                 cur.execute(_CLAIM.format(whose=_whose(cur)), _names())
+                cur.execute(_BORN_STATE.format(where="o.universe = %(u)s", fresh=""), _names())   # records from before A4a
+                cur.execute(_ENDED_STATE, _names())
                 _CLAIMED.add(key)
         cur.execute("SELECT o.objective_id, a.ask_id, a.status, a.reply, o.scope, o.universe, o.root,"
-                    " coalesce(o.origin, m.origin) FROM spine_objectives o JOIN spine_asks a ON a.ask_id = o.ask_id"
+                    " coalesce(o.origin, m.origin), o.state, a.replied_at FROM spine_objectives o JOIN spine_asks a ON a.ask_id = o.ask_id"
                     " LEFT JOIN spine_markers m ON m.marker_id = o.marker"
                     " WHERE o.universe = %s AND o.state IN ('planned', 'running') AND a.status <> o.ask_status"
                     + (" AND o.ask_id = %s" if ask else "") + " ORDER BY o.ask_at LIMIT %s",
                     (u, ask, limit) if ask else (u, limit))
-        for oid, ask_id, status, reply, scope, universe, root, origin in cur.fetchall():
+        for oid, ask_id, status, reply, scope, universe, root, origin, was, replied_at in cur.fetchall():
             state = objective_state(status, reply)
             cur.execute("UPDATE spine_objectives SET state = %s, ask_status = %s, origin = %s, state_at = now()"
                         " WHERE objective_id = %s", (state, status, origin, oid))
@@ -431,6 +501,13 @@ def settle(conn, *, ask: str | None = None, limit: int = BATCH) -> dict:
                         " AND how = %s AND state IN ('planned', 'running') RETURNING observation_id",
                         (observation_state(state), origin, oid, HOW))
             seen = cur.fetchone()
+            if state != was:                     # A4a: the state it entered, when (the answer's own time, where there is one) and why
+                at = replied_at if (state not in OPEN and replied_at) else None
+                for kind, thing, st in (("objective", oid, state),) + ((("observation", seen[0], observation_state(state)),)
+                                                                       if seen else ()):
+                    cur.execute("INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe)"
+                                " VALUES (%s, %s, %s, coalesce(%s, now()), %s, %s)",
+                                (kind, thing, st, at, BY_ASK + status, universe))
             verdict = verdict_of(state, reply)
             if seen and verdict:
                 cur.execute("INSERT INTO spine_evidence (evidence_id, act_ref, observation_id, hash, verdict, scope,"
@@ -442,6 +519,23 @@ def settle(conn, *, ask: str | None = None, limit: int = BATCH) -> dict:
 
 
 # ---- the reads -------------------------------------------------------------------------------------
+
+def history(cur, thing_id: str) -> list[dict]:
+    """Every state this record has held, oldest first, each with when and why."""
+    cur.execute("SELECT state, at, cause FROM spine_states WHERE thing_id = %s ORDER BY at, n", (thing_id,))
+    return [{"state": s, "state_words": state_words(s), "at": at.isoformat(), "cause": c, "why": cause_words(c)}
+            for s, at, c in cur.fetchall()]
+
+
+def state_at(conn, thing_id: str, at) -> str | None:
+    """What state this record was in at a moment — None before it existed."""
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute("SELECT state FROM spine_states WHERE thing_id = %s AND at <= %s ORDER BY at DESC, n DESC LIMIT 1",
+                (thing_id, at))
+    r = cur.fetchone()
+    return r[0] if r else None
+
 
 _COLS = ("o.objective_id, o.ask_id, o.intention_id, o.parent, o.words, o.accept, o.state, o.planner, o.scope, o.root,"
          " o.origin, o.ask_at, o.state_at")
@@ -503,7 +597,9 @@ def view(conn, ref: str) -> dict | None:
     out = _row(cur, r)
     known = [out["objective_id"]] + [b["observation_id"] for b in out["observations"]] + \
         ([out["intention_id"]] if out["intention_id"] else [])
+    out["history"] = history(cur, out["objective_id"])
     for b in out["observations"]:
+        b["history"] = history(cur, b["observation_id"])
         cur.execute("SELECT evidence_id, act_ref, hash, verdict, at FROM spine_evidence WHERE observation_id = %s"
                     " ORDER BY at", (b["observation_id"],))
         b["shown"] = [{"evidence_id": e[0], "act_ref": e[1], "hash": e[2], "verdict": e[3], "at": e[4].isoformat()}
@@ -588,5 +684,9 @@ def link(conn, *, by: str, from_kind: str, from_id: str, to_kind: str, to_id: st
             cur.execute("UPDATE spine_objectives SET state = 'met', state_at = now() WHERE objective_id = %s"
                         " AND state IN ('planned', 'running') AND NOT EXISTS (SELECT 1 FROM spine_observations b"
                         " WHERE b.objective_id = %s AND b.state IN ('planned', 'running'))", (oid, oid))
+            moved = (("observation", from_id, "reused"),) + ((("objective", oid, "met"),) if cur.rowcount else ())
+            for kind, thing, st in moved:         # A4a: the link is why
+                cur.execute("INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe)"
+                            " VALUES (%s, %s, %s, now(), %s, %s)", (kind, thing, st, BY_LINK + aid, ev.universe()))
     return {"assoc_id": aid, "approval": a["approval_id"], "relation": relation, "already": False,
             "words": linked_words(relation)}

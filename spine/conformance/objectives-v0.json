@@ -801,7 +801,11 @@
     "before_words": "work from before intentions were kept",
     "direct_words": "work asked outside any chat or duty, by ",
     "chat_words": "a conversation",
-    "from_another_cell": "origin"
+    "from_another_cell": "origin",
+    "intention_kept": "orreth.intention.kept.v1",
+    "made": "made",
+    "by_ask": "ask:",
+    "by_link": "link:"
    }
   },
   {
@@ -912,6 +916,170 @@
    },
    "expect": {
     "words": "work another cell asked for; its intention is kept there"
+   }
+  },
+  {
+   "name": "objectives_kept: chat",
+   "kind": "objectives_kept",
+   "input": {
+    "intention_id": "int_0123456789ab",
+    "words": "help me plan the harvest",
+    "kind": "chat",
+    "origin": "apr_1@local",
+    "session": "ses_1@local"
+   },
+   "expect": {
+    "ref": "int_0123456789ab",
+    "hash": "sha256:c9fe9ef0dedc3e1f34e48a545718e3b5e6a8793f94a210a13a7b9d8332c09f2a",
+    "kind": "chat",
+    "origin": "apr_1@local",
+    "session": "ses_1@local"
+   }
+  },
+  {
+   "name": "objectives_kept: before",
+   "kind": "objectives_kept",
+   "input": {
+    "intention_id": "int_ffffffffffff",
+    "words": "work from before intentions were kept",
+    "kind": "before",
+    "origin": null,
+    "session": null
+   },
+   "expect": {
+    "ref": "int_ffffffffffff",
+    "hash": "sha256:36b8d2c10b068a9799ed1ff6cbefcf6ecda8c5e5410f64e15ab5b17c04a791c2",
+    "kind": "before",
+    "origin": null,
+    "session": null
+   }
+  },
+  {
+   "name": "objectives_kept: role",
+   "kind": "objectives_kept",
+   "input": {
+    "intention_id": "int_aaaaaaaaaaaa",
+    "words": "review what was asked today",
+    "kind": "role",
+    "origin": "apr_9@local",
+    "session": null
+   },
+   "expect": {
+    "ref": "int_aaaaaaaaaaaa",
+    "hash": "sha256:e433f8cf9c4e020d0fd9795d57e0a2c1d4a0888ebb4715ae79cd46ebb7ddc654",
+    "kind": "role",
+    "origin": "apr_9@local",
+    "session": null
+   }
+  },
+  {
+   "name": "objectives_cause: 'made'",
+   "kind": "objectives_cause",
+   "input": {
+    "cause": "made"
+   },
+   "expect": {
+    "words": "it was asked"
+   }
+  },
+  {
+   "name": "objectives_cause: 'ask:replied'",
+   "kind": "objectives_cause",
+   "input": {
+    "cause": "ask:replied"
+   },
+   "expect": {
+    "words": "an answer came"
+   }
+  },
+  {
+   "name": "objectives_cause: 'ask:cancelled'",
+   "kind": "objectives_cause",
+   "input": {
+    "cause": "ask:cancelled"
+   },
+   "expect": {
+    "words": "a person stopped it"
+   }
+  },
+  {
+   "name": "objectives_cause: 'ask:refused'",
+   "kind": "objectives_cause",
+   "input": {
+    "cause": "ask:refused"
+   },
+   "expect": {
+    "words": "it was refused at the door"
+   }
+  },
+  {
+   "name": "objectives_cause: 'ask:awaiting-confirm'",
+   "kind": "objectives_cause",
+   "input": {
+    "cause": "ask:awaiting-confirm"
+   },
+   "expect": {
+    "words": "it waits for a person's yes"
+   }
+  },
+  {
+   "name": "objectives_cause: 'ask:received'",
+   "kind": "objectives_cause",
+   "input": {
+    "cause": "ask:received"
+   },
+   "expect": {
+    "words": "the work began"
+   }
+  },
+  {
+   "name": "objectives_cause: 'ask:something-new'",
+   "kind": "objectives_cause",
+   "input": {
+    "cause": "ask:something-new"
+   },
+   "expect": {
+    "words": "its ask moved"
+   }
+  },
+  {
+   "name": "objectives_cause: 'link:asc_1@local'",
+   "kind": "objectives_cause",
+   "input": {
+    "cause": "link:asc_1@local"
+   },
+   "expect": {
+    "words": "a person linked it to earlier work"
+   }
+  },
+  {
+   "name": "objectives_cause: ''",
+   "kind": "objectives_cause",
+   "input": {
+    "cause": ""
+   },
+   "expect": {
+    "words": "it changed"
+   }
+  },
+  {
+   "name": "objectives_cause: None",
+   "kind": "objectives_cause",
+   "input": {
+    "cause": null
+   },
+   "expect": {
+    "words": "it changed"
+   }
+  },
+  {
+   "name": "objectives_cause: 'odd'",
+   "kind": "objectives_cause",
+   "input": {
+    "cause": "odd"
+   },
+   "expect": {
+    "words": "it changed"
    }
   }
  ]

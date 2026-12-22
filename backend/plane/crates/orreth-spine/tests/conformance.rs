@@ -41,6 +41,8 @@ const PORTED_KINDS: &[&str] = &[
     "objectives_reuse",
     "objectives_names",
     "objectives_whose",
+    "objectives_kept",
+    "objectives_cause",
     "chain_rule",
     "chain_yes_kind",
     "chain_what_of",
@@ -1717,9 +1719,16 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                 "how": o::HOW, "kernel": o::KERNEL, "person": o::PERSON, "link_format": o::LINK_FORMAT, "link_kind": o::LINK_KIND,
                 "link_level": o::LINK_LEVEL, "chat": o::CHAT, "direct": o::DIRECT, "before": o::BEFORE, "weak": o::WEAK,
                 "before_words": o::BEFORE_WORDS, "direct_words": o::DIRECT_WORDS, "chat_words": o::CHAT_WORDS,
-                "from_another_cell": o::FROM_ANOTHER_CELL});
+                "from_another_cell": o::FROM_ANOTHER_CELL, "intention_kept": o::INTENTION_KEPT, "made": o::MADE,
+                "by_ask": o::BY_ASK, "by_link": o::BY_LINK});
             same!(got, exp.clone(), "the closed lists");
         }
+        "objectives_kept" => same!(
+            objectives::kept_payload(s(&inp["intention_id"]), s(&inp["words"]), s(&inp["kind"]), inp["origin"].as_str(), inp["session"].as_str()),
+            exp.clone(),
+            "the fact"
+        ),
+        "objectives_cause" => same!(objectives::cause_words(inp["cause"].as_str()), s(&exp["words"]), "words"),
         "objectives_whose" => same!(objectives::whose_words(inp["kind"].as_str(), inp["words"].as_str()), s(&exp["words"]).to_string(), "words"),
         "chain_rule" => {
             same!(chain::rule_of(s(&inp["by"])), s(&exp["rule"]), "rule");

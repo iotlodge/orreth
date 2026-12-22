@@ -402,6 +402,46 @@ Doors: `POST /query` for the glass and for agents (as a tool every hull offers).
 Analyzer is rebuilt on it. Target, to be measured, not claimed: a walk up from any
 act in under 100 ms at ten thousand intentions.
 
+**The design as JB locked it (2026-12-21, in discussion before A4 opened).** His
+frame: smart queries through the kernel's recall, serving people and agents alike,
+able to look up anything in space and time, reproducible, with the basic lookups never
+needing a model. “Rooted intention chains, root lifecycles, and rooted origins is the
+basis of anything that is and anything that can be done.”
+
+- **Two kinds of statement.** A **lookup** is a walk over stored links (the shape
+  above). No model runs; the same query at the same time gives the same rows. The
+  record of truth lives only here. A **correlation** is a claim that two things belong
+  together when no stored link says so, made by a named, versioned method: exact (same
+  root, same actor, same content hash), a time window, the same meaning (one named
+  embedding model), or reasoned (a model's judgement).
+- **A correlation becomes fact only when it is kept** as an association, with its
+  method, its score and a yes. After that a lookup can walk it. Which method is chosen
+  for which intention and observation, and whether its candidate was kept, is the
+  record the choice is learned from.
+- **Recall finds where to start, and is the same-meaning method. It never walks.** A
+  question in plain words becomes a plan of lookup and correlation steps; the plan is
+  the reproducible thing, and every answer carries it.
+- **Three levels of cost.** The walk (compiled, no model, exactly reproducible) ·
+  recall (word and meaning indexes, no reasoning; reproducible only with the model's
+  version and the index's time pinned) · reasoned (a model writes the plan or explains
+  the result; the plan is reproducible, the wording is not). What a higher level finds
+  must be checkable by a walk. A model proposes a plan and the kernel runs it; a model
+  never reads rows the asker may not see.
+
+| # | JB's lock | What it means |
+|---|---|---|
+| 1 | Read-only language; writes stay acts | The address (“from intention X”) is shared by reading and writing; a write is still an act under an approved intention, through its own door. |
+| 2 | Record only agents' and reasoned queries | “Noise that can be derived would be overhead.” A person's plain lookup is not stored. A recorded query keeps who asked, under which intention, the plan and a hash of the result, never the rows. |
+| 3 | State history and the missing event records are fixed inside A4 | Built first, as A4a (§17). |
+| 4 | Meaning search is needed; Fable chooses when | The grammar reserves the same-meaning method from the first build. It is built when the knowledge organ lands, so the ontology's first reader is not its least reproducible part. |
+| 5 | A saved, pinned query as an observation's “how” | An observation is fulfilled when its query returns what it names. Designed now; built with the firmware (phase B). |
+
+Laws the build must hold: scope is applied before any ranking, never after (a
+ranking over what the asker may not see leaks that it exists); an agent's reach in a
+query is its own reach cut to its intention's; what a query returns is data and never
+instructs the one that asked; learning may reorder approved methods and never adds
+reach; every query has a depth and a row budget, refused when it is compiled.
+
 ---
 
 ## 8. The organs
@@ -860,6 +900,7 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
 | **A2b · the intention's approval and first light** | An intention cannot be declared without an approval · the built-in list approved by the owner by hash, every kernel intention rooted to it · one approval for pre-0.3 intentions · `spine_identity_attrs` (`orreth_spine.firstlight` · `firstlight.rs` + `firstlight_live.rs` · fixture `firstlight-v0.json`) | **Built and proven on both kernels (2026-12-21).** Walked by JB the same day as far as the two approvals (36 built-in items and 2 old intentions approved on his dev ground, each signed by his passkey); the walk found W177 (the wording, cured). Whether work resumed after the yes was not shown in the walk. Details below, “A2b as built”. |
 | **A3 · the stamp** | Every “why” stamp carries the approval its work stands on, copied down on write · every tool call, model call and graph step carries its stamp, its root and that approval · an act for work that reaches no approval is refused (`orreth_spine.chain` · `chain.rs` + `chain_live.rs` · fixture `chain-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3 as built”. |
 | **A3b · the records** | Every ask is an objective with a state · the kernel writes and checks one plain observation for each · what was shown is kept as evidence · every act names the observation it fulfils · a person's link between two things is stored with their yes (`orreth_spine.objectives` · `objectives.rs` + `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3b as built”. |
+| **A4a · the ground under “at”** | Every state a record has held is kept with when and why (`spine_states`, schema 19) · “what was true then” is a read · a kept intention is a fact on the rail | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A4a as built”. The rest of A4 (the language, the door, the Analyzer) is next. |
 | **A3c · no work without an intention** | Every objective names an intention: a chat is a weak intention · a duty is one, approved with its agent · asks outside both are kept per author · older work waits for the owner's yes (`objectives.py` · `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3c as built”. |
 
 **The rules Fable chose at the build (JB's to overturn).**
@@ -1104,6 +1145,23 @@ from another cell (its intention is kept in the cell it came from).
   state) and the intention's lifecycle of §4.4 are not built.
 - **Nothing is proven across two live cells** (row H).
 
+**A4a as built (2026-12-21) — the ground under “at”.** JB's lock 3 for A4: the two
+faults the A4 design discussion exposed are fixed inside A4, before the language.
+
+| What | How it stands |
+|---|---|
+| **Every state a record has held** | Schema 19: `spine_states`, never updated: the thing, the state it entered, when, and why. Written with an objective and its observation when they are made, each time the kernel settles one into a new state, and when a person's `reuses` link moves one. |
+| **When** | The true time where it is known: the ask's own time for the first state, the answer's own time for the last. Otherwise the time the kernel saw it, which can lag by a beat. |
+| **Why** | `made` · `ask:<the ask's status>` · `link:<the link's id>`; in plain words to a person (“it was asked”, “an answer came”, “a person stopped it”, “a person linked it to earlier work”). |
+| **What was true then** | `state_at(thing, time)` on both kernels: the last state entered at or before that time; nothing before the record existed. An objective's view carries its `history`, and each observation's. |
+| **Records from before A4a** | Given, once, the two states they are known to have held: the first at the ask's time, the last at the time it was settled. |
+| **A kept intention is a fact** | Each intention the kernel plants (a chat's, a duty's, an author's, the older work's) puts one fact on the rail, `orreth.intention.kept.v1`, in the same transaction: its id, the hash of its words, its kind, its approval and its chat. Never the words. |
+
+Not built in A4a: the query language itself, the door, the recorded query, the
+correlation methods and the Analyzer on them (the rest of A4). An intention's own
+states (§4.4) and an identity's are not in `spine_states` yet. A duty has no fact of
+its own on the rail, only its intention's. The Console does not show the history.
+
 **A3c as built (2026-12-21) — no work without an intention.** JB opened it in
 discussion, before A3b was committed: an objective that names no intention “feels like
 a potential threat”. Work with no stated purpose cannot be judged as off-purpose, and
@@ -1144,8 +1202,8 @@ and it had no intention record), 295 under the kernel's two own intentions, and 
   kind and by naming nothing that wakes them.
 - **A duty's purpose is recorded as “business”.** The table needs one of the six
   purposes and a schedule names none.
-- **The kept intentions are written by the ground, set-based.** No fact goes on the
-  rail for them, and nothing is signed.
+- **The kept intentions are written by the ground, set-based.** At A3c no fact went on
+  the rail for them; A4a added one each. Nothing is signed.
 - **A chat's intention is not closed when the chat is archived.** Nothing reads its
   `active` today.
 

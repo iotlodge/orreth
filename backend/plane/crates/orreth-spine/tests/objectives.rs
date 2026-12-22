@@ -245,6 +245,28 @@ async fn every_ask_is_an_objective_with_a_state() {
     let (_, asked_for) = knock(port, "GET", "/intentions?kind=chat", None, &jb).await;
     assert!(asked_for.to_string().contains("help me plan the harvest"), "{asked_for}");
 
-    println!("objectives · every ask an objective with the kernel's one observation · the reply settled them and its evidence was kept · a failed thought settled as failed · a person's link was their yes and moved the state · the law's refusals were plain · a chat, a duty and older work each has its intention (A3c)");
+    // 7. A4a THE GROUND UNDER "AT": every state a record has held is kept with when and why; a kept intention is a fact on the rail
+    let (_, o) = knock(port, "GET", &format!("/objectives?id={old}"), None, &jb).await;
+    let held: Vec<(&str, &str)> = o["history"].as_array().unwrap().iter().map(|h| (h["state"].as_str().unwrap(), h["why"].as_str().unwrap())).collect();
+    assert_eq!(held, vec![("running", "it was asked"), ("met", "an answer came")], "{o}");
+    let b_held: Vec<&str> = o["observations"][0]["history"].as_array().unwrap().iter().map(|h| h["state"].as_str().unwrap()).collect();
+    assert_eq!(b_held, vec!["running", "fulfilled"], "{o}");
+    let oid = o["objective_id"].as_str().unwrap();
+    assert_eq!(objectives_live::state_at(c, oid, std::time::UNIX_EPOCH).await.unwrap(), None, "before it existed it had no state");
+    assert_eq!(objectives_live::state_at(c, oid, std::time::SystemTime::now()).await.unwrap().as_deref(), Some("met"));
+    let (_, n) = knock(port, "GET", &format!("/objectives?id={new}"), None, &jb).await;
+    assert_eq!(n["history"].as_array().unwrap().last().unwrap()["why"], json!("a person linked it to earlier work"), "{n}");
+    let said_once: i64 = c
+        .query_one(
+            "SELECT count(*) FROM spine_outbox WHERE convert_from(body, 'UTF8')::jsonb ->> 'type' = $1 \
+             AND convert_from(body, 'UTF8')::jsonb -> 'payload' ->> 'ref' = $2",
+            &[&objectives::INTENTION_KEPT, &first["intention_id"].as_str().unwrap()],
+        )
+        .await
+        .unwrap()
+        .get(0);
+    assert_eq!(said_once, 1, "the chat's intention is one fact on the rail");
+
+    println!("objectives · every ask an objective with the kernel's one observation · the reply settled them and its evidence was kept · a failed thought settled as failed · a person's link was their yes and moved the state · the law's refusals were plain · a chat, a duty and older work each has its intention (A3c) · every state held is kept with when and why, and a kept intention is a fact (A4a)");
     lit.stop().await;
 }

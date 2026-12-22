@@ -33,6 +33,39 @@ pub const BEFORE_WORDS: &str = "work from before intentions were kept";
 pub const DIRECT_WORDS: &str = "work asked outside any chat or duty, by ";
 pub const CHAT_WORDS: &str = "a conversation";
 pub const FROM_ANOTHER_CELL: &str = "origin";
+// 0.3.0 A4a THE GROUND UNDER "AT" (JB's lock 2026-12-21: fixed inside A4): every state a record has held is kept
+// with when and why, so "what was true then" is a read; and an intention the kernel keeps is a fact on the rail.
+pub const INTENTION_KEPT: &str = "orreth.intention.kept.v1";
+pub const MADE: &str = "made";
+pub const BY_ASK: &str = "ask:";
+pub const BY_LINK: &str = "link:";
+
+/// What the fact of a kept intention says: the hash of its words, never the words.
+pub fn kept_payload(intention_id: &str, words: &str, kind: &str, origin: Option<&str>, session: Option<&str>) -> serde_json::Value {
+    serde_json::json!({"ref": intention_id, "hash": crate::hash::content_hash(&serde_json::Value::String(words.to_string())),
+        "kind": kind, "origin": origin, "session": session})
+}
+
+/// In plain words, why a record entered a state.
+pub fn cause_words(cause: Option<&str>) -> &'static str {
+    let c = cause.unwrap_or("");
+    if c == MADE {
+        "it was asked"
+    } else if c.starts_with(BY_LINK) {
+        "a person linked it to earlier work"
+    } else if let Some(status) = c.strip_prefix(BY_ASK) {
+        match status {
+            "replied" => "an answer came",
+            "cancelled" => "a person stopped it",
+            "refused" => "it was refused at the door",
+            "awaiting-confirm" => "it waits for a person's yes",
+            "received" => "the work began",
+            _ => "its ask moved",
+        }
+    } else {
+        "it changed"
+    }
+}
 
 /// In plain words, what a piece of work is filed under.
 pub fn whose_words(kind: Option<&str>, words: Option<&str>) -> String {

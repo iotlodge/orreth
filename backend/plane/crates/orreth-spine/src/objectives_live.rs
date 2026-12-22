@@ -55,7 +55,7 @@ fn plant(src: &str) -> String {
          INSERT INTO spine_intentions (intention_id, words, serves, kind, interests, planner, active, added_by, scope, \
          marker, session, origin, added_at) \
          SELECT {id}, words, 'business', kind, '[]', $3, true, by_did, u, {mk}, session, origin, at FROM src \
-         ON CONFLICT (intention_id) DO NOTHING",
+         ON CONFLICT (intention_id) DO NOTHING{KEPT}",
         mk = mk_of("key"),
         id = id_of("key")
     )
@@ -101,7 +101,7 @@ fn duty() -> String {
          SELECT {}, s.text, 'business', s.kind, '[]', s.runner, s.runner, s.active, s.added_by, s.scope, s.marker, {DUTY_ORIGIN}, s.added_at \
          FROM spine_schedules s LEFT JOIN spine_markers m ON m.marker_id = s.marker \
          WHERE s.scope = $1 AND s.marker IS NOT NULL AND s.kind <> 'kernel' AND NOT EXISTS (SELECT 1 FROM spine_intentions i WHERE i.marker = s.marker) \
-         ON CONFLICT (intention_id) DO NOTHING",
+         ON CONFLICT (intention_id) DO NOTHING{KEPT}",
         id_of("'duty:' || s.schedule_id")
     )
 }
@@ -115,16 +115,65 @@ fn duty_step() -> String {
     )
 }
 
-/// Plant every intention the asks in `narrow` need and do not have yet.
-async fn own(c: &Client, narrow: &str, key: &str, u: &str) -> Result<(), RoadError> {
-    c.execute(&duty(), &[&u]).await?;
-    c.execute(&duty_step(), &[&u]).await?;
-    let k = narrow.replace("{k}", "$1");
-    c.execute(&plant(&src_chat(&k)), &[&key, &u, &KERNEL, &CHAT_WORDS]).await?;
-    c.execute(&plant(&src_direct(&k)), &[&key, &u, &KERNEL, &DIRECT_WORDS]).await?;
-    c.execute(&plant(&src_before(&k)), &[&key, &u, &KERNEL, &BEFORE_WORDS]).await?;
+const KEPT: &str = " RETURNING intention_id, words, kind, added_by, scope, marker, origin, session";
+
+/// A kept intention is a fact on the rail, written in the transaction that planted it.
+async fn fact(c: &Client, rows: &[tokio_postgres::Row]) -> Result<(), RoadError> {
+    for r in rows {
+        let (iid, words, kind, by, scope, marker): (String, String, String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5));
+        let (origin, session): (Option<String>, Option<String>) = (r.get(6), r.get(7));
+        let e = crate::envelope::Mint {
+            kind: "event".into(),
+            r#type: INTENTION_KEPT.into(),
+            universe_id: scope.clone(),
+            scope_path: scope,
+            payload: kept_payload(&iid, &words, &kind, origin.as_deref(), session.as_deref()),
+            correlation_id: Some(iid.clone()),
+            authority_chain: Some(vec![by.clone()]),
+            aggregate: Some(json!({"type": "intention", "id": iid, "sequence": 1})),
+            marker: Some(json!({"kind": "intention", "id": marker, "parent": Value::Null, "by": by})),
+        }
+        .mint()
+        .map_err(|e| RoadError::Refused(e.to_string()))?;
+        let raw = crate::envelope::encode(&e).map_err(|e| RoadError::Refused(e.to_string()))?;
+        c.execute("INSERT INTO spine_outbox (message_id, body) VALUES ($1, $2)", &[&e["message_id"].as_str().unwrap_or_default(), &raw]).await?;
+    }
     Ok(())
 }
+
+/// Plant every intention the asks in `narrow` need and do not have yet.
+async fn own(c: &Client, narrow: &str, key: &str, u: &str) -> Result<(), RoadError> {
+    fact(c, &c.query(&duty(), &[&u]).await?).await?;
+    c.execute(&duty_step(), &[&u]).await?;
+    let k = narrow.replace("{k}", "$1");
+    fact(c, &c.query(&plant(&src_chat(&k)), &[&key, &u, &KERNEL, &CHAT_WORDS]).await?).await?;
+    fact(c, &c.query(&plant(&src_direct(&k)), &[&key, &u, &KERNEL, &DIRECT_WORDS]).await?).await?;
+    fact(c, &c.query(&plant(&src_before(&k)), &[&key, &u, &KERNEL, &BEFORE_WORDS]).await?).await?;
+    Ok(())
+}
+
+/// the first state of a record (A4a), written with it ($1 narrows · $2 why); `fresh` keeps the beat to the records just made
+fn born_state(narrow_o: &str, fresh: bool) -> String {
+    let f = if fresh { " AND o.ask_status = '' AND o.state IN ('planned', 'running')" } else { "" };
+    format!(
+        "INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe) \
+         SELECT x.thing_kind, x.thing_id, CASE WHEN x.state = 'planned' THEN 'planned' ELSE 'running' END, x.at, $2, x.universe \
+         FROM (SELECT 'objective' AS thing_kind, o.objective_id AS thing_id, o.state, o.ask_at AS at, o.universe \
+         FROM spine_objectives o WHERE {narrow_o}{f} \
+         UNION ALL SELECT 'observation', b.observation_id, b.state, o.ask_at, o.universe FROM spine_observations b \
+         JOIN spine_objectives o ON o.objective_id = b.objective_id WHERE {narrow_o}{f}) x \
+         WHERE NOT EXISTS (SELECT 1 FROM spine_states h WHERE h.thing_id = x.thing_id)"
+    )
+}
+/// … and, for records made before A4a, the state each had already ended in (when it ended is all that was kept)
+const ENDED_STATE: &str = "INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe) \
+     SELECT x.thing_kind, x.thing_id, x.state, x.at, $2 || x.ask_status, x.universe FROM ( \
+     SELECT 'objective' AS thing_kind, o.objective_id AS thing_id, o.state, o.state_at AS at, o.universe, o.ask_status \
+     FROM spine_objectives o WHERE o.universe = $1 AND o.state NOT IN ('planned', 'running') \
+     UNION ALL SELECT 'observation', b.observation_id, b.state, b.state_at, o.universe, o.ask_status \
+     FROM spine_observations b JOIN spine_objectives o ON o.objective_id = b.objective_id \
+     WHERE o.universe = $1 AND b.state NOT IN ('planned', 'running')) x \
+     WHERE NOT EXISTS (SELECT 1 FROM spine_states h WHERE h.thing_id = x.thing_id AND h.state = x.state)";
 
 /// The one statement that makes an ask an objective ($1 narrows · $2 universe · $3 this cell · $4 what "met" means).
 fn make_sql(narrow: &str) -> String {
@@ -160,6 +209,7 @@ async fn make(c: &Client, ask: Option<&str>, u: &str) -> Result<u64, RoadError> 
     let made = c.execute(&make_sql(narrow), &[&key, &u, &cell(), &ACCEPT]).await?;
     c.execute(&format!("{KIN_HEAD}{o_kin}"), &[&key]).await?;
     c.execute(&format!("{WATCH_HEAD}{o_watch}{WATCH_TAIL}"), &[&cell(), &STATEMENT, &HOW, &KERNEL, &key]).await?;
+    c.execute(&born_state(o_kin, true), &[&key, &MADE]).await?;
     let fresh = ask.is_none() && !CLAIMED.lock().map(|v| v.iter().any(|x| x == u)).unwrap_or(true);
     if fresh {
         // records made before A3c name their intention once
@@ -173,6 +223,8 @@ async fn make(c: &Client, ask: Option<&str>, u: &str) -> Result<u64, RoadError> 
             &[&u],
         )
         .await?;
+        c.execute(&born_state("o.universe = $1", false), &[&u, &MADE]).await?; // records from before A4a
+        c.execute(ENDED_STATE, &[&u, &BY_ASK]).await?;
         if let Ok(mut v) = CLAIMED.lock() {
             v.push(u.to_string());
         }
@@ -202,7 +254,7 @@ async fn settle_inner(c: &Client, u: &str, ask: Option<&str>, limit: i64) -> Res
     let made = make(c, ask, u).await?;
     let rows = c
         .query(
-            "SELECT o.objective_id, a.ask_id, a.status, a.reply, o.scope, o.universe, o.root, coalesce(o.origin, m.origin) \
+            "SELECT o.objective_id, a.ask_id, a.status, a.reply, o.scope, o.universe, o.root, coalesce(o.origin, m.origin), o.state, a.replied_at \
              FROM spine_objectives o JOIN spine_asks a ON a.ask_id = o.ask_id LEFT JOIN spine_markers m ON m.marker_id = o.marker \
              WHERE o.universe = $1 AND o.state IN ('planned', 'running') AND a.status <> o.ask_status \
              AND ($2::text IS NULL OR o.ask_id = $2) ORDER BY o.ask_at LIMIT $3",
@@ -228,6 +280,23 @@ async fn settle_inner(c: &Client, u: &str, ask: Option<&str>, limit: i64) -> Res
                 &[&observation_state(state), &origin, &oid, &HOW],
             )
             .await?;
+        let was: String = r.get(8);
+        if state != was {
+            // A4a: the state it entered, when (the answer's own time, where there is one) and why
+            let at: Option<SystemTime> = if OPEN.contains(&state) { None } else { r.get(9) };
+            let cause = format!("{BY_ASK}{status}");
+            let mut entered = vec![("objective", oid.clone(), state)];
+            if let Some(s) = &seen {
+                entered.push(("observation", s.get::<_, String>(0), observation_state(state)));
+            }
+            for (kind, thing, st) in entered {
+                c.execute(
+                    "INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe) VALUES ($1, $2, $3, coalesce($4, now()), $5, $6)",
+                    &[&kind, &thing, &st, &at, &cause, &universe],
+                )
+                .await?;
+            }
+        }
         if let (Some(seen), Some(verdict)) = (seen, verdict_of(state, reply.as_deref())) {
             let obs: String = seen.get(0);
             let act = act_ref(c, &obs, &ask_id).await?;
@@ -329,6 +398,23 @@ pub async fn listing(c: &Client, scope: &str, intention: Option<&str>, state: Op
     Ok(json!({"objectives": out, "counts": counts}))
 }
 
+/// Every state this record has held, oldest first, each with when and why.
+pub async fn history(c: &Client, thing_id: &str) -> Result<Value, RoadError> {
+    let rows = c.query("SELECT state, at, cause FROM spine_states WHERE thing_id = $1 ORDER BY at, n", &[&thing_id]).await?;
+    Ok(json!(rows
+        .iter()
+        .map(|r| {
+            let (state, cause): (String, String) = (r.get(0), r.get(2));
+            json!({"state": state, "state_words": state_words(&state), "at": isoformat(r.get::<_, SystemTime>(1)), "cause": cause, "why": cause_words(Some(&cause))})
+        })
+        .collect::<Vec<_>>()))
+}
+
+/// What state this record was in at a moment — None before it existed.
+pub async fn state_at(c: &Client, thing_id: &str, at: SystemTime) -> Result<Option<String>, RoadError> {
+    Ok(c.query_opt("SELECT state FROM spine_states WHERE thing_id = $1 AND at <= $2 ORDER BY at DESC, n DESC LIMIT 1", &[&thing_id, &at]).await?.map(|r| r.get(0)))
+}
+
 /// One objective, by its own id or its ask's, with its observations, their evidence, and every link to or from them.
 pub async fn view(c: &Client, scope: &str, r#ref: &str) -> Result<Option<Value>, RoadError> {
     let u = universe_of(scope);
@@ -346,8 +432,10 @@ pub async fn view(c: &Client, scope: &str, r#ref: &str) -> Result<Option<Value>,
     if let Some(i) = out["intention_id"].as_str() {
         known.push(i.to_string());
     }
+    out["history"] = history(c, &known[0]).await?;
     for b in out["observations"].as_array_mut().unwrap() {
         let id = b["observation_id"].as_str().unwrap_or_default().to_string();
+        b["history"] = history(c, &id).await?;
         let shown: Vec<Value> = c
             .query("SELECT evidence_id, act_ref, hash, verdict, at FROM spine_evidence WHERE observation_id = $1 ORDER BY at", &[&id])
             .await?
@@ -448,12 +536,25 @@ pub async fn link(g: &mut crate::ground::Ground, w: &World, by: &str, from_kind:
             .query_one("UPDATE spine_observations SET state = 'reused', state_at = now() WHERE observation_id = $1 RETURNING objective_id", &[&from_id])
             .await?
             .get(0);
-        tx.execute(
-            "UPDATE spine_objectives SET state = 'met', state_at = now() WHERE objective_id = $1 AND state IN ('planned', 'running') \
-             AND NOT EXISTS (SELECT 1 FROM spine_observations b WHERE b.objective_id = $1 AND b.state IN ('planned', 'running'))",
-            &[&oid],
-        )
-        .await?;
+        let met = tx
+            .execute(
+                "UPDATE spine_objectives SET state = 'met', state_at = now() WHERE objective_id = $1 AND state IN ('planned', 'running') \
+                 AND NOT EXISTS (SELECT 1 FROM spine_observations b WHERE b.objective_id = $1 AND b.state IN ('planned', 'running'))",
+                &[&oid],
+            )
+            .await?;
+        let cause = format!("{BY_LINK}{aid}"); // A4a: the link is why
+        let mut entered = vec![("observation", from_id.to_string(), "reused")];
+        if met > 0 {
+            entered.push(("objective", oid.clone(), "met"));
+        }
+        for (kind, thing, st) in entered {
+            tx.execute(
+                "INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe) VALUES ($1, $2, $3, now(), $4, $5)",
+                &[&kind, &thing, &st, &cause, &u],
+            )
+            .await?;
+        }
     }
     tx.commit().await?;
     Ok(json!({"assoc_id": aid, "approval": approval, "relation": relation, "already": false, "words": linked_words(relation)}))
