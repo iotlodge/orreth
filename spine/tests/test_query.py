@@ -299,6 +299,13 @@ def test_a_candidate_becomes_fact_only_when_a_person_keeps_it_and_the_kernel_che
     assert (spanned["method"], spanned["score"]) == ("window/1", "0.500")
     assert spanned["words"].endswith("It was found by being within 10m of each other (score 0.500).")
     assert pg.execute("SELECT span FROM spine_associations WHERE assoc_id = %s", (spanned["assoc_id"],)).fetchone()[0] == 600
+    sibling = twin["sibling"]["objective_id"]                                                 # JB's yes 2026-12-22: the plain kind of link
+    with pytest.raises(objectives.Refused, match="does not put those two together"):         # the same intention: nothing to keep
+        objectives.link(pg, by=me, from_kind="objective", from_id=sibling, to_kind="objective", to_id=v["objective_id"],
+                        relation="belongs-with", found="within 10m")
+    goes = objectives.link(pg, by=me, from_kind="objective", from_id=sibling, to_kind="objective", to_id=other["objective_id"],
+                           relation="belongs-with", found="within 10m")
+    assert goes["words"].startswith("Linked. The two are recorded as belonging together. It was found by being within 10m")
     plain = objectives.link(pg, by=me, from_kind="objective", from_id=other["objective_id"], to_kind="objective",
                             to_id=v["objective_id"], relation="supersedes")                  # a link with no method still stands
     assert (plain["method"], plain["score"]) == (None, None)

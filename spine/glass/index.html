@@ -2479,7 +2479,7 @@ async function keptLookupWords(text){            // 0.3.0 A4c THE KEPT LOOKUP: "
     : "No agent has looked anything up yet. Your own lookups are not kept."));
   return true;
 }
-const LINK_HOW = ["reuses", "depends-on", "derived-from", "minted-from", "supersedes", "delegates-to"];
+const LINK_HOW = ["reuses", "depends-on", "derived-from", "minted-from", "supersedes", "delegates-to", "belongs-with"];
 async function linkWords(text){                  // 0.3.0 A4d: "link: <one> <how> <another>[, found by content | found within 10m]" — the link is your yes
   if (!/^link\s*:/i.test(text)) return false;
   el("msg mine", esc(text));

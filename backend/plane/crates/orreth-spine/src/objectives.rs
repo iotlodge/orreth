@@ -12,7 +12,7 @@ pub const OBJECTIVE_STATES: [&str; 5] = ["planned", "running", "met", "failed", 
 pub const OBSERVATION_STATES: [&str; 6] = ["planned", "running", "fulfilled", "failed", "waived", "reused"];
 pub const OPEN: [&str; 2] = ["planned", "running"];
 pub const VERDICTS: [&str; 3] = ["shows", "does-not-show", "unclear"];
-pub const RELATIONS: [&str; 6] = ["reuses", "depends-on", "derived-from", "minted-from", "supersedes", "delegates-to"];
+pub const RELATIONS: [&str; 7] = ["reuses", "depends-on", "derived-from", "minted-from", "supersedes", "delegates-to", "belongs-with"];
 pub const KINDS: [&str; 3] = ["intention", "objective", "observation"];
 pub const ACCEPT: &str = "the one asked gave an answer";
 pub const STATEMENT: &str = "The one asked gave an answer.";
@@ -192,6 +192,7 @@ pub fn linked_words(relation: &str) -> &'static str {
         "minted-from" => "Linked. The first is recorded as made from the second.",
         "supersedes" => "Linked. The first now replaces the second.",
         "delegates-to" => "Linked. The first hands its work to the second.",
+        "belongs-with" => "Linked. The two are recorded as belonging together.",
         _ => "Linked.",
     }
 }

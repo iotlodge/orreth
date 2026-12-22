@@ -16,7 +16,7 @@ itself a record with a state:
   content hash, the act that produced it, and a verdict.
 - **Associations are recorded, never guessed** (lock 3): a person links two
   things (reuses · depends-on · derived-from · minted-from · supersedes ·
-  delegates-to), and that link is their yes, stored. Nothing here looks for
+  delegates-to · belongs-with), and that link is their yes, stored. Nothing here looks for
   earlier work on its own — that check is phase G's.
 
 The state is not kept by every hand that touches an ask. It is SETTLED: read
@@ -34,7 +34,7 @@ OBJECTIVE_STATES = ("planned", "running", "met", "failed", "stopped")
 OBSERVATION_STATES = ("planned", "running", "fulfilled", "failed", "waived", "reused")
 OPEN = ("planned", "running")
 VERDICTS = ("shows", "does-not-show", "unclear")
-RELATIONS = ("reuses", "depends-on", "derived-from", "minted-from", "supersedes", "delegates-to")
+RELATIONS = ("reuses", "depends-on", "derived-from", "minted-from", "supersedes", "delegates-to", "belongs-with")
 KINDS = ("intention", "objective", "observation")
 ACCEPT = "the one asked gave an answer"
 STATEMENT = "The one asked gave an answer."
@@ -191,7 +191,8 @@ def linked_words(relation: str) -> str:
             "derived-from": "Linked. The first is recorded as derived from the second.",
             "minted-from": "Linked. The first is recorded as made from the second.",
             "supersedes": "Linked. The first now replaces the second.",
-            "delegates-to": "Linked. The first hands its work to the second."}.get(relation, "Linked.")
+            "delegates-to": "Linked. The first hands its work to the second.",
+            "belongs-with": "Linked. The two are recorded as belonging together."}.get(relation, "Linked.")
 
 
 # ---- the ground ------------------------------------------------------------------------------------

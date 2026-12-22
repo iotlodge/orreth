@@ -225,7 +225,7 @@ reaches its intention in one lookup, not a walk.
 | `spine_observations` (new) | `observation_id · objective_id · parent · statement · how_pin · cadence · state · by_did · attrs` | `how_pin` = the skill or graph that checks it. |
 | acts (existing journals) | `spine_tool_calls · spine_meter · spine_hops` gain `observation_id · root · origin` | No new act table: the journals ARE the acts. |
 | `spine_evidence` (new) | `evidence_id · act_ref · observation_id · hash · verdict · at` | Content by pointer when large (§12). |
-| `spine_associations` (new) | `assoc_id · from_kind · from_id · to_kind · to_id · relation · by_did · approval · at` | `relation`: reuses · depends-on · derived-from · minted-from · supersedes. |
+| `spine_associations` (new) | `assoc_id · from_kind · from_id · to_kind · to_id · relation · by_did · approval · at` | `relation`: reuses · depends-on · derived-from · minted-from · supersedes · delegates-to · belongs-with (the last added 2026-12-22 on JB's word, with `method · score`, A4d). |
 
 Attributes that govern (on intentions, observations and identities): **business
 criticality · data classification · owner · author · risk level · authorization
@@ -1178,11 +1178,12 @@ Decisions Fable made alone, for JB to see:
   repeats a stored link proposes nothing new. Only the same content is built.
 - **Candidates are the same kind as the thing asked about, and under another
   intention.** This keeps the answer to what a walk cannot already show.
-- **No new kind of link.** A person keeps a correlation as one of the six kinds the
-  contract already has. A time-window match often fits none of them well; a plain
-  “belongs with” kind would need a change to `contracts/v1`, which is JB's to approve.
-- **The method and score are kept in the kernel's table, not in the contract.** The
-  `Association` in `contracts/v1` has no place for them yet. That too is JB's to approve.
+- **A plain “belongs with” link, and the method and score in the contract** were left
+  for JB's word, because both change `contracts/v1`. **JB said yes to both on
+  2026-12-22**, and they are built: a seventh kind of link, `belongs-with`, for two
+  things that simply go together; and the contract's `Association` now carries
+  `method` and `score` (both empty for a link a person simply made). A window's span
+  is kept in the kernel's table only; it was not part of what JB approved.
 - **`tools.v0.json` changed again** (the tool's description now teaches `correlate`), so
   that one built-in item asks for the owner's yes at first light, as after A4c.
 

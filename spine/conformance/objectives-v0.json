@@ -411,7 +411,7 @@
     "relation": "likes"
    },
    "expect": {
-    "refusal": "that is not a kind of link I know. The kinds are: reuses, depends-on, derived-from, minted-from, supersedes, delegates-to",
+    "refusal": "that is not a kind of link I know. The kinds are: reuses, depends-on, derived-from, minted-from, supersedes, delegates-to, belongs-with",
     "hash": "sha256:31982772a207c39d5d1b3464286552ecb33732eff7d6abf6981ac6fb4478f1a4",
     "words": "Linked."
    }
@@ -775,7 +775,8 @@
      "derived-from",
      "minted-from",
      "supersedes",
-     "delegates-to"
+     "delegates-to",
+     "belongs-with"
     ],
     "kinds": [
      "intention",
@@ -1152,6 +1153,58 @@
    },
    "expect": {
     "hash": "sha256:0bca41790c4d47dfcb6c152fb927925f9982328315f629973f739ebf87552b04"
+   }
+  },
+  {
+   "name": "objectives_link: belongs-with, objective and objective",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "objective",
+    "from_id": "x_01@local",
+    "to_kind": "objective",
+    "to_id": "x_02@local",
+    "relation": "belongs-with"
+   },
+   "expect": {
+    "refusal": null,
+    "hash": "sha256:dfefe1c7eb69ef748607d05dec8cb65ebf8c45bfe90bd940d3bc56cca2eda4bf",
+    "words": "Linked. The two are recorded as belonging together."
+   }
+  },
+  {
+   "name": "objectives_link: belongs-with, intention and observation",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "intention",
+    "from_id": "x_01@local",
+    "to_kind": "observation",
+    "to_id": "x_02@local",
+    "relation": "belongs-with"
+   },
+   "expect": {
+    "refusal": null,
+    "hash": "sha256:138adf8a35ed0ba2c6d625503bffea5baf16c3ac3d51f1b755afb403e00723a9",
+    "words": "Linked. The two are recorded as belonging together."
+   }
+  },
+  {
+   "name": "objectives_found: belongs-with found by window/1",
+   "kind": "objectives_found",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "objective",
+    "from_id": "obj_01@local",
+    "to_kind": "objective",
+    "to_id": "obj_02@local",
+    "relation": "belongs-with",
+    "method": "window/1",
+    "secs": 600,
+    "score": "0.500"
+   },
+   "expect": {
+    "hash": "sha256:9e90c5e87d04b3a623aaad7c9285a65340bb9ae93825cb229667e451cc38964b"
    }
   }
  ]

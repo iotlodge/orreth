@@ -337,7 +337,7 @@
     },
     "Association": {
       "type": "object",
-      "description": "A recorded link between two things that are not parent and child. Reuse is recorded here, never by copying.",
+      "description": "A recorded link between two things that are not parent and child. Reuse is recorded here, never by copying. A correlation a person kept is recorded here too, with its method and score.",
       "properties": {
         "assoc_id": {
           "$ref": "common.schema.json#/$defs/Id"
@@ -365,7 +365,22 @@
             "derived-from",
             "minted-from",
             "supersedes",
-            "delegates-to"
+            "delegates-to",
+            "belongs-with"
+          ]
+        },
+        "method": {
+          "description": "The named, versioned method that found the two together, when the link keeps a correlation (exact.content/1, window/1). Null for a link a person simply made.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "score": {
+          "description": "The score that method gave the pair when the kernel checked it, as a decimal from 0.000 to 1.000. Null when there is no method.",
+          "type": [
+            "string",
+            "null"
           ]
         },
         "by_did": {
