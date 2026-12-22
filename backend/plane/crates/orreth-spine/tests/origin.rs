@@ -137,6 +137,39 @@ async fn a_self_with_no_yes_is_refused_until_the_owner_approves_and_watch_only_r
     assert_eq!((row["role"].as_str(), row["act"].as_str(), row["reason"].as_str(), row["mode"].as_str(), row["n"].as_i64()), (Some("actor"), Some("ping"), Some("awaiting"), Some("enforce"), Some(3)), "{row}");
     assert_eq!(by_did(&seen["law"]["refused"], &never).unwrap()["reason"], json!("unknown"));
 
+    // 2b. 0.3.0 A5a THE DETECTIONS BOOK: the same stops, named and said in plain words, for a governing seat alone;
+    //     the Monitor counts what is new; marking as seen removes nothing, and a stop that happens again is new again
+    let (ann_wire, _) = sit(port, "ann", Some(jb_wire.as_str())).await;
+    let ann = [("authorization", ann_wire.as_str())];
+    let (s, no) = knock(port, "GET", "/detections", None, &ann).await;
+    assert_eq!((s, &no), (403, &json!({"error": "not confirmed"})), "a seat that may not govern reads nothing");
+    let (s, no) = knock(port, "POST", "/detections/seen", Some(&json!({})), &ann).await;
+    assert_eq!((s, &no), (403, &json!({"error": "not confirmed"})));
+    let (s, book) = knock(port, "GET", "/detections", None, &jb).await;
+    assert_eq!(s, 200, "{book}");
+    let mine = by_did(&book["detections"], &kernel).expect("the stop is in the book");
+    assert_eq!((mine["kind"].as_str(), mine["n"].as_i64(), mine["new"].as_i64()), (Some("unborn-actor"), Some(3), Some(3)), "{mine}");
+    // (the row wears the name it was last recorded under: this proof's third check called the kernel "x")
+    assert_eq!(mine["words"], json!("x tried to run a health check, but it is still waiting for the owner's approval. It was stopped."));
+    assert_eq!(by_did(&book["detections"], &never).unwrap()["words"], json!("x tried to run a health check, but it is not known here. It was stopped."));
+    assert_eq!((book["new"].as_i64(), book["total"].as_i64()), (Some(2), Some(2)), "{book}");
+    assert_eq!((&book["detects"], &book["not_yet"]), (&json!(["origin-missing", "chain-broken", "unborn-actor"]), &json!(["over-reach", "reuse-refused"])));
+    let (_, mon) = knock(port, "GET", "/monitor", None, &jb).await;
+    assert_eq!(mon["detections"], json!({"new": 2, "total": 2, "words": origin::book_words(2, 2)}), "the Monitor's card");
+    let (s, early) = knock(port, "POST", "/detections/seen", Some(&json!({"upto": "2000-01-01T00:00:00.000000Z"})), &jb).await;
+    assert_eq!((s, early["marked"].as_i64()), (200, Some(0)), "marking covers nothing later than what was shown: {early}");
+    let (s, bad) = knock(port, "POST", "/detections/seen", Some(&json!({"upto": "not a time"})), &jb).await;
+    assert_eq!(s, 400, "{bad}");
+    let (s, done) = knock(port, "POST", "/detections/seen", Some(&json!({"upto": book["upto"]})), &jb).await;
+    assert_eq!((s, done["marked"].as_i64(), done["new"].as_i64(), done["total"].as_i64()), (200, Some(2), Some(0), Some(2)), "{done}");
+    assert_eq!(done["words"], json!(origin::seen_words(2)));
+    assert_eq!(origin_live::check(&mut g, &world, "ping", &never, Some("x"), None).await, Some(origin::refused_words("x")));
+    let (_, again) = knock(port, "GET", "/detections", None, &jb).await;
+    let row = by_did(&again["detections"], &never).unwrap();
+    assert_eq!((row["n"].as_i64(), row["new"].as_i64(), again["new"].as_i64()), (Some(2), Some(1), Some(1)), "it happened again: new again, the count kept: {again}");
+    assert_eq!(again["detections"][0]["did"], json!(never), "what is new comes first");
+    assert!(by_did(&again["detections"], &kernel).unwrap()["seen_by"].as_str().is_some_and(|p| p.ends_with(":jb")), "{again}");
+
     // 3. the owner's one yes: the same self passes
     let (s, r) = knock(port, "POST", "/identities/approve", Some(&json!({})), &jb).await;
     assert_eq!(s, 202, "{r}");

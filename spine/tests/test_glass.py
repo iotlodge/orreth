@@ -266,3 +266,21 @@ def test_the_facts_a_run_of_notices_point_at_are_read_in_one_knock(pg, rig):
     with pytest.raises(urllib.error.HTTPError) as e:
         _get(rig.port, "/facts?ids=" + ",".join(f"msg_{i}" for i in range(51)))
     assert e.value.code == 400
+
+
+def test_the_detections_doors_answer_a_governing_seat_alone_and_the_monitor_counts(rig):
+    """0.3.0 A5a THE DETECTIONS BOOK, at the door: a person who may govern reads the book and
+    marks it seen; a seat that may not is refused with the one face; the Monitor carries the
+    count and one line, never the rows."""
+    s, book = seats.get(rig.port, "/detections")
+    assert s == 200 and set(book) == {"detections", "new", "total", "upto", "words", "detects", "not_yet"}
+    assert book["detects"] == ["origin-missing", "chain-broken", "unborn-actor"] and book["not_yet"] == ["over-reach", "reuse-refused"]
+    s, done = seats.post(rig.port, "/detections/seen", {"upto": book["upto"]})
+    assert s == 200 and set(done) == {"marked", "words", "new", "total"} and done["marked"] == book["new"]
+    s, bad = seats.post(rig.port, "/detections/seen", {"upto": "not a time"})
+    assert s == 400 and "read detections" in bad["error"]
+    ann = "ann-" + secrets.token_hex(3)
+    assert seats.get(rig.port, "/detections", person=ann) == (403, {"error": "not confirmed"})
+    assert seats.post(rig.port, "/detections/seen", {}, person=ann) == (403, {"error": "not confirmed"})
+    card = json.loads(_get(rig.port, "/monitor")[1])["detections"]
+    assert set(card) == {"new", "total", "words"}

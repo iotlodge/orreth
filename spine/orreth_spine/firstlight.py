@@ -40,7 +40,7 @@ KIND_INTENTION = "intention"       # an approval's what_kind: a person's own int
 ROLE = "intention"                 # the origin law's record: who was stopped
 ACT = "intent.plan"
 ORIGIN_MISSING = "origin-missing"
-BUILTIN_AWAITING = "builtin-awaiting"
+BUILTIN_AWAITING = "builtin-awaiting"     # origin.BUILTIN_AWAITING is the same word (A5a reads it there)
 KERNEL = "the kernel"
 
 KINDS = ("intention", "watch", "schedule", "file", "template", "binding", "policy", "graph", "golden",

@@ -5,11 +5,11 @@
  "generated_at": "2026-12-21",
  "cases": [
   {
-   "name": "schema_version: both kernels carry the same number - 23: W184 A THUMB'S WORDS ARE REVIEWED (spine_feedback.review)",
+   "name": "schema_version: both kernels carry the same number - 24: 0.3.0 A5a THE DETECTIONS BOOK (spine_origin_refusals.seen_n)",
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 23
+    "version": 24
    }
   },
   {

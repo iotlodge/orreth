@@ -968,6 +968,17 @@ def test_fixture(contract, case):
         assert origin.law_words(inp["mode"], inp["awaiting"], inp["would"]) == exp["words"]
     elif kind == "origin_what":
         assert origin.what_of_refusal(inp["did"], inp["role"], inp["act"], inp["reason"]) == exp["hash"]
+    elif kind == "origin_detection_of":          # 0.3.0 A5a THE DETECTIONS BOOK: a recorded reason, named as the canon names it
+        assert origin.detection_of(inp["reason"]) == exp["kind"]
+    elif kind == "origin_detection_words":       # one detection as a plain sentence
+        assert origin.detection_words(inp["name"], inp["role"], inp["act"], inp["reason"], inp["mode"]) == exp["words"]
+    elif kind == "origin_book_words":            # the Monitor's line
+        assert origin.book_words(inp["new"], inp["total"]) == exp["words"]
+    elif kind == "origin_seen_words":
+        assert origin.seen_words(inp["marked"]) == exp["words"]
+    elif kind == "origin_detection_names":
+        assert {"detections": list(origin.DETECTIONS), "detected": list(origin.DETECTED), "other": origin.OTHER,
+                "govern_only": origin.GOVERN_ONLY} == exp
     elif kind == "origin_names":
         assert {"refused": origin.REFUSED, "modes": list(origin.MODES), "dial": origin.DIAL, "roles": list(origin.ROLES),
                 "acts": list(origin.ACTS), "reasons": list(origin.REASONS), "not_pinged": origin.NOT_PINGED} == exp

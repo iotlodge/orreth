@@ -1033,6 +1033,8 @@ fn router(app: Arc<App>) -> Router {
         .route("/measurements", get(measurements_door)) // Phase 8 sp5: THE OPERATING STATE — the five, measured live
         .route("/keychecks", get(keychecks_door)) // Phase 8 sp6: THE KEY-CHECK — every seated body's proofs, newest first, and the tally
         .route("/includes", get(includes_door)) // the session's crew: the four, and the summoned
+        .route("/detections", get(detections_door)) // 0.3.0 A5a THE DETECTIONS BOOK — what the approval rules stopped, for a governing seat
+        .route("/detections/seen", post(detections_seen_post))
         .route("/feedback", post(feedback_post).get(feedback_door)) // a thumb on a reply — routine, recorded
         .route("/summon", post(summon_post)) // summon generalized — a summonable body into the session's crew
         .route("/bodies/rest", post(bodies_rung)) // the ladder: rest (L2) · decommission (L3) · restore (L2)
@@ -3236,6 +3238,39 @@ async fn feedback_door(State(app): State<Arc<App>>, Extension(seated): Extension
     match out {
         Ok(v) => answer(200, v),
         Err(e) => refuse(e),
+    }
+}
+
+/// `GET /detections` — 0.3.0 A5a THE DETECTIONS BOOK: everything the approval rules stopped, for a governing seat.
+async fn detections_door(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>) -> Response {
+    if !seated.govern {
+        return answer(403, json!({"error": "not confirmed"}));
+    }
+    let out = async {
+        let g = ground(&app).await?;
+        crate::origin_live::detections(&g, scope(&app), 200).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /detections/seen {upto?}` — a governing person marks what they were shown as seen (nothing is removed).
+async fn detections_seen_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    if !seated.govern {
+        return answer(403, json!({"error": "not confirmed"}));
+    }
+    let p = body_json(&body);
+    let out = async {
+        let g = ground(&app).await?;
+        crate::origin_live::detections_seen(&g, scope(&app), &seated.person, s_opt(&p, "upto").as_deref()).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(_) => answer(400, json!({"error": "I could not read that time. Say \"read detections\" again, then \"detections seen\"."})),
     }
 }
 

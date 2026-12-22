@@ -939,6 +939,444 @@
     ],
     "not_pinged": "not checked \u2014 it is waiting for the owner's approval, or it is resting or retired"
    }
+  },
+  {
+   "name": "origin_detection_of: unknown",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "unknown"
+   },
+   "expect": {
+    "kind": "unborn-actor"
+   }
+  },
+  {
+   "name": "origin_detection_of: awaiting",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "awaiting"
+   },
+   "expect": {
+    "kind": "unborn-actor"
+   }
+  },
+  {
+   "name": "origin_detection_of: rested",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "rested"
+   },
+   "expect": {
+    "kind": "unborn-actor"
+   }
+  },
+  {
+   "name": "origin_detection_of: retired",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "retired"
+   },
+   "expect": {
+    "kind": "unborn-actor"
+   }
+  },
+  {
+   "name": "origin_detection_of: origin-missing",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "origin-missing"
+   },
+   "expect": {
+    "kind": "origin-missing"
+   }
+  },
+  {
+   "name": "origin_detection_of: builtin-awaiting",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "builtin-awaiting"
+   },
+   "expect": {
+    "kind": "origin-missing"
+   }
+  },
+  {
+   "name": "origin_detection_of: chain-broken",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "chain-broken"
+   },
+   "expect": {
+    "kind": "chain-broken"
+   }
+  },
+  {
+   "name": "origin_detection_of: something-new",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "something-new"
+   },
+   "expect": {
+    "kind": "other"
+   }
+  },
+  {
+   "name": "origin_detection_of: (empty)",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": ""
+   },
+   "expect": {
+    "kind": "other"
+   }
+  },
+  {
+   "name": "origin_detection_words: actor / tool / awaiting / enforce",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "scout",
+    "role": "actor",
+    "act": "tool",
+    "reason": "awaiting",
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "scout tried to use a tool, but it is still waiting for the owner's approval. It was stopped."
+   }
+  },
+  {
+   "name": "origin_detection_words: actor / tool / awaiting / watch",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "scout",
+    "role": "actor",
+    "act": "tool",
+    "reason": "awaiting",
+    "mode": "watch"
+   },
+   "expect": {
+    "words": "scout tried to use a tool, but it is still waiting for the owner's approval. It was let through, because the approval rule is only watching."
+   }
+  },
+  {
+   "name": "origin_detection_words: served / think / rested / enforce",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "claude-x",
+    "role": "served",
+    "act": "think",
+    "reason": "rested",
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "claude-x was about to be used (use an AI model), but it is resting. It was stopped."
+   }
+  },
+  {
+   "name": "origin_detection_words: served / tool / retired / enforce",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "weather",
+    "role": "served",
+    "act": "tool",
+    "reason": "retired",
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "weather was about to be used (use a tool), but it is retired. It was stopped."
+   }
+  },
+  {
+   "name": "origin_detection_words: actor / think / unknown / enforce",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "9f2c41ab77d0",
+    "role": "actor",
+    "act": "think",
+    "reason": "unknown",
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "9f2c41ab77d0 tried to use an AI model, but it is not known here. It was stopped."
+   }
+  },
+  {
+   "name": "origin_detection_words: actor / ping / awaiting / watch",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "keeper",
+    "role": "actor",
+    "act": "ping",
+    "reason": "awaiting",
+    "mode": "watch"
+   },
+   "expect": {
+    "words": "keeper tried to run a health check, but it is still waiting for the owner's approval. It was let through, because the approval rule is only watching."
+   }
+  },
+  {
+   "name": "origin_detection_words: act / tool / origin-missing / enforce",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "scout",
+    "role": "act",
+    "act": "tool",
+    "reason": "origin-missing",
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "scout tried to use a tool for work that has no person's approval behind it. It was stopped."
+   }
+  },
+  {
+   "name": "origin_detection_words: act / think / chain-broken / enforce",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "scout",
+    "role": "act",
+    "act": "think",
+    "reason": "chain-broken",
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "scout tried to use an AI model for work whose record of where it came from is missing. It was stopped."
+   }
+  },
+  {
+   "name": "origin_detection_words: act / think / chain-broken / watch",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "scout",
+    "role": "act",
+    "act": "think",
+    "reason": "chain-broken",
+    "mode": "watch"
+   },
+   "expect": {
+    "words": "scout tried to use an AI model for work whose record of where it came from is missing. It was let through, because the approval rule is only watching."
+   }
+  },
+  {
+   "name": "origin_detection_words: intention / intent.plan / origin-missing / enforce",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "keep the books",
+    "role": "intention",
+    "act": "intent.plan",
+    "reason": "origin-missing",
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "The intention \"keep the books\" has no person's approval behind it, so no work was planned for it."
+   }
+  },
+  {
+   "name": "origin_detection_words: intention / intent.plan / origin-missing / watch",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "keep the books",
+    "role": "intention",
+    "act": "intent.plan",
+    "reason": "origin-missing",
+    "mode": "watch"
+   },
+   "expect": {
+    "words": "The intention \"keep the books\" has no person's approval behind it, so no work was planned for it."
+   }
+  },
+  {
+   "name": "origin_detection_words: actor / think / builtin-awaiting / enforce",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "scout",
+    "role": "actor",
+    "act": "think",
+    "reason": "builtin-awaiting",
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "scout tried to use an AI model, but it is made of a built-in part the owner has not approved yet. It was stopped."
+   }
+  },
+  {
+   "name": "origin_detection_words: actor / sing / awaiting / enforce",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "scout",
+    "role": "actor",
+    "act": "sing",
+    "reason": "awaiting",
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "scout tried to sing, but it is still waiting for the owner's approval. It was stopped."
+   }
+  },
+  {
+   "name": "origin_detection_words: actor / tool / odd / enforce",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "scout",
+    "role": "actor",
+    "act": "tool",
+    "reason": "odd",
+    "mode": "enforce"
+   },
+   "expect": {
+    "words": "scout tried to use a tool, but it may not work here. It was stopped."
+   }
+  },
+  {
+   "name": "origin_detection_words: served / think / odd / watch",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "model",
+    "role": "served",
+    "act": "think",
+    "reason": "odd",
+    "mode": "watch"
+   },
+   "expect": {
+    "words": "model was about to be used (use an AI model), but it may not be used. It was let through, because the approval rule is only watching."
+   }
+  },
+  {
+   "name": "origin_book_words: 0 new of 0",
+   "kind": "origin_book_words",
+   "input": {
+    "new": 0,
+    "total": 0
+   },
+   "expect": {
+    "words": "The approval rules have stopped nothing here."
+   }
+  },
+  {
+   "name": "origin_book_words: 0 new of 1",
+   "kind": "origin_book_words",
+   "input": {
+    "new": 0,
+    "total": 1
+   },
+   "expect": {
+    "words": "Nothing new. 1 on record, all marked as seen."
+   }
+  },
+  {
+   "name": "origin_book_words: 0 new of 12",
+   "kind": "origin_book_words",
+   "input": {
+    "new": 0,
+    "total": 12
+   },
+   "expect": {
+    "words": "Nothing new. 12 on record, all marked as seen."
+   }
+  },
+  {
+   "name": "origin_book_words: 1 new of 1",
+   "kind": "origin_book_words",
+   "input": {
+    "new": 1,
+    "total": 1
+   },
+   "expect": {
+    "words": "1 new. Say \"read detections\" to see it, then \"detections seen\" to clear this."
+   }
+  },
+  {
+   "name": "origin_book_words: 1 new of 9",
+   "kind": "origin_book_words",
+   "input": {
+    "new": 1,
+    "total": 9
+   },
+   "expect": {
+    "words": "1 new. Say \"read detections\" to see it, then \"detections seen\" to clear this."
+   }
+  },
+  {
+   "name": "origin_book_words: 4 new of 9",
+   "kind": "origin_book_words",
+   "input": {
+    "new": 4,
+    "total": 9
+   },
+   "expect": {
+    "words": "4 new. Say \"read detections\" to see them, then \"detections seen\" to clear this."
+   }
+  },
+  {
+   "name": "origin_book_words: -1 new of -1",
+   "kind": "origin_book_words",
+   "input": {
+    "new": -1,
+    "total": -1
+   },
+   "expect": {
+    "words": "The approval rules have stopped nothing here."
+   }
+  },
+  {
+   "name": "origin_seen_words: 0",
+   "kind": "origin_seen_words",
+   "input": {
+    "marked": 0
+   },
+   "expect": {
+    "words": "There was nothing new to mark."
+   }
+  },
+  {
+   "name": "origin_seen_words: 1",
+   "kind": "origin_seen_words",
+   "input": {
+    "marked": 1
+   },
+   "expect": {
+    "words": "Marked 1 as seen. It stays on record."
+   }
+  },
+  {
+   "name": "origin_seen_words: 2",
+   "kind": "origin_seen_words",
+   "input": {
+    "marked": 2
+   },
+   "expect": {
+    "words": "Marked 2 as seen. They stay on record."
+   }
+  },
+  {
+   "name": "origin_seen_words: 17",
+   "kind": "origin_seen_words",
+   "input": {
+    "marked": 17
+   },
+   "expect": {
+    "words": "Marked 17 as seen. They stay on record."
+   }
+  },
+  {
+   "name": "origin_detection_names: the detections both kernels share",
+   "kind": "origin_detection_names",
+   "input": {},
+   "expect": {
+    "detections": [
+     "origin-missing",
+     "chain-broken",
+     "unborn-actor",
+     "over-reach",
+     "reuse-refused"
+    ],
+    "detected": [
+     "origin-missing",
+     "chain-broken",
+     "unborn-actor"
+    ],
+    "other": "other",
+    "govern_only": "Only a person who may govern this world can read what the approval rules stopped."
+   }
   }
  ]
 }

@@ -840,6 +840,11 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             if path == "/bodies":                        # the page asks every kernel; this one governs no processes, and says so (was a 404, seen 2026-12-22)
                 return self._json(200, {"mode": "none", "spine": str(GLASS_DIR.parent), "bodies": [],
                                         "words": "this kernel starts no agents as programs of its own — its agents run inside it, and the crew list shows them"})
+            if path == "/detections":                    # A5a THE DETECTIONS BOOK: what the approval rules stopped — for a governing seat
+                if not (who and who.get("govern")):
+                    return self._json(403, dict(proof.ONE_FACE))
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    return self._json(200, _origin.detections(conn))
             if path == "/feedback":                      # W184: every thumb that came with words, and what the review said — for a governing seat
                 if not (who and who.get("govern")):
                     return self._json(403, dict(proof.ONE_FACE))
@@ -1175,6 +1180,14 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     except levels.LevelRefused as e:
                         return self._json(400, {"error": str(e)})
                 return self._json(202, made)
+            if path == "/detections/seen":             # A5a: a governing person marks what they were shown as seen (nothing is removed)
+                if not (who and who.get("govern")):
+                    return self._json(403, dict(proof.ONE_FACE))
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    try:
+                        return self._json(200, _origin.detections_seen(conn, by=person, upto=str(p.get("upto") or "") or None))
+                    except psycopg.Error:
+                        return self._json(400, {"error": "I could not read that time. Say \"read detections\" again, then \"detections seen\"."})
             if path == "/feedback":                    # Phase 8 sp5: a thumb on a reply — routine, recorded; it feeds Experience and the grader
                 if not person:
                     return self._json(401, {"error": "a thumb is a person's — knock with your seat"})

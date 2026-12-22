@@ -1763,6 +1763,34 @@ async function feedbackWords(text){               // W184: "read feedback" — e
     : "Nobody has written words with a thumb yet."));
   return true;
 }
+let detectionsUpto = null;                        // 0.3.0 A5a: the newest moment the last "read detections" showed — "detections seen" covers nothing later
+async function detectionsWords(text){             // 0.3.0 A5a THE DETECTIONS BOOK: "read detections" · "detections seen" (a governing seat's)
+  const t = text.trim();
+  const read = /^(read|show|list)( the)? detections\??$/i.test(t), seen = /^(mark (the )?)?detections (as )?seen$/i.test(t);
+  if (!read && !seen) return false;
+  el("msg mine", esc(text));
+  const kernel = words => el("msg theirs", `<div class="who">the kernel</div>${words}`);
+  if (seen && !detectionsUpto){ kernel(`Say "read detections" first, so that you mark only what you have been shown.`); return true; }
+  const res = await (seen ? fetch("/detections/seen", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({upto: detectionsUpto})})
+                          : fetch("/detections")).catch(()=>null);
+  const r = res ? await res.json().catch(()=>null) : null;
+  if (!res || !r){ sysline("the detections list did not answer — try again"); return true; }
+  if (res.status === 403){ kernel("Only a person who may govern this world can read what the approval rules stopped."); return true; }
+  if (!res.ok){ kernel(esc(r.error || "I could not do that.")); return true; }
+  if (seen){ detectionsUpto = null; kernel(esc(r.words) + (r.new ? ` ${r.new} more came in after you read the list, and ${r.new === 1 ? "is" : "are"} still new.` : "")); return true; }
+  detectionsUpto = r.upto || null;
+  const kinds = {"unborn-actor": "not approved, resting, retired or unknown", "origin-missing": "no person's approval behind the work",
+                 "chain-broken": "the work's record is missing"};
+  const rows = (r.detections || []).map(d => `<div class="note">${d.new ? "<b>NEW</b> · " : ""}<b>${esc(d.words)}</b>` +
+    `<br><span style="opacity:.7">${esc([kinds[d.kind] || d.kind, `${d.n} time${d.n === 1 ? "" : "s"}`, "last " + hhmm(d.last_at) + " " + String(d.last_at).slice(0, 10),
+      d.seen_by && !d.new ? "seen by " + lookupWho(d.seen_by) : ""].filter(Boolean).join(" · "))}</span></div>`);
+  kernel(rows.length
+    ? `What the approval rules stopped here, new first. Each line is one kind of stop: who, what it tried, and why. ${esc(r.new ? `${r.new} of ${r.total} ${r.new === 1 ? "is" : "are"} new.` : "None is new.")}` +
+      rows.join("") + (r.new ? `Say "detections seen" when you have read them. Nothing is removed.` : "") +
+      `<br><span style="opacity:.7">Not detected yet: an agent acting above its allowed level, and a refused reuse of earlier work.</span>`
+    : "The approval rules have stopped nothing here.");
+  return true;
+}
 function copyBtn(getText){
   const b = document.createElement("button"); b.className = "copybtn"; b.textContent = "copy"; b.title = "copy the plain words";
   b.onclick = async e => { e.stopPropagation(); const ok = await copyText(getText());
@@ -1916,6 +1944,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await deviceWords(text)) return;    // "add this device" · "my devices" · "remove device …" (0.3.0 A0b)
   if (given == null && await identityWords(text)) return;  // "who lives here" · "approve the births" (0.3.0 A1: IDENTITIES BORN OF AN APPROVAL)
   if (given == null && await feedbackWords(text)) return;     // "read feedback" (W184)
+  if (given == null && await detectionsWords(text)) return;   // "read detections" · "detections seen" (0.3.0 A5a)
   if (given == null && await keptLookupWords(text)) return;   // "what was looked up" · "look up again: qry_…" (0.3.0 A4c)
   if (given == null && await linkWords(text)) return;      // "link: <one> <how> <another>, found by content" (0.3.0 A4d: THE CORRELATION)
   if (given == null && await lookupWords(text)) return;    // "look up: from … walk …" (0.3.0 A4b: THE WALK)
@@ -5154,6 +5183,7 @@ async function loadMonitor(){
        // it can fill so that every body could serve at once (a body holds lines only while it serves)
        (s.ground ? kv("ground connections", `${s.ground.connections} of ${s.ground.ceiling} held · ${s.ground.reserve} the kernel's · ${s.ground.seated} of ${s.ground.seats} seats taken (${s.ground.per_body} lines per serving body; an idle body holds none)`,
                       s.ground.connections >= s.ground.ceiling - s.ground.reserve ? "red" : "ok") : "") +
+       (s.detections ? kv("stopped by the approval rules (detections)", s.detections.words || "", s.detections.new ? "red" : "ok") : "") +   // 0.3.0 A5a THE DETECTIONS BOOK
        (s.keychecks ? kv("key-check", s.keychecks.words || "", s.keychecks.failed ? "red" : "ok") : "") +   // Phase 8 sp6: THE KEY-CHECK — the identity chip's cadence
        kv("poison held at (the rail waits for a person)", v.parked || 0, v.parked ? "red" : "ok") +
        (s.parked || []).map(pk => line({label: esc(pk.words), sub: `parked:${pk.parked_id} · ${pk.bytes} bytes · ${esc(String(pk.hash).slice(0, 23))}… · since ${hm(pk.parked_at)}`,

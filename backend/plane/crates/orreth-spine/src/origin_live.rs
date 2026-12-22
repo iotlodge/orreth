@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A2 (canon 0012 §4.1 · §5 · §17): THE ORIGIN LAW, the ground half · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK: the book, its tally and the mark-as-seen · 2026-12-22
 //! THE ORIGIN LAW — the ground half (`orreth_spine.origin`, law for law; the
 //! table is the reference's, word for word: `schema::ORIGIN_DDL`).
 //!
@@ -145,4 +146,66 @@ pub async fn report(g: &Ground, scope: &str, awaiting: i64) -> Result<Value, Roa
     let m = mode();
     let would: i64 = rows.iter().filter(|r| r["mode"] == WATCH).map(|r| r["n"].as_i64().unwrap_or(0)).sum();
     Ok(json!({"mode": m, "words": law_words(m, awaiting, would), "refused": rows}))
+}
+
+// ---- A5a THE DETECTIONS BOOK (canon 0012 §5) ---------------------------------------------------------
+
+const TS_US: &str = "'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'";
+
+/// `origin.detections_tally`: the Monitor's card — how many different things were stopped, and how many are unseen.
+pub async fn detections_tally<C: tokio_postgres::GenericClient>(c: &C, scope: &str) -> Result<Value, RoadError> {
+    let r = c
+        .query_one("SELECT count(*) FILTER (WHERE n > seen_n), count(*) FROM spine_origin_refusals WHERE scope = $1", &[&scope])
+        .await?;
+    let (new, total): (i64, i64) = (r.get(0), r.get(1));
+    Ok(json!({"new": new, "total": total, "words": crate::origin::book_words(new, total)}))
+}
+
+/// `origin.detections`: the book, for a person who may govern — the unseen first, each named and said in plain words.
+pub async fn detections(g: &Ground, scope: &str, limit: i64) -> Result<Value, RoadError> {
+    use crate::origin::{detection_of, detection_words, DETECTED, DETECTIONS};
+    let rows = g
+        .client()
+        .query(
+            &format!(
+                "SELECT did, name, role, act, reason, mode, n, seen_n, to_char(first_at AT TIME ZONE 'UTC', {TS}), \
+                 to_char(last_at AT TIME ZONE 'UTC', {TS}), to_char(seen_at AT TIME ZONE 'UTC', {TS}), seen_by, \
+                 to_char(last_at AT TIME ZONE 'UTC', {TS_US}) FROM spine_origin_refusals WHERE scope = $1 \
+                 ORDER BY (n > seen_n) DESC, last_at DESC, did, role, act, reason, mode LIMIT $2"
+            ),
+            &[&scope, &limit.clamp(1, 200)],
+        )
+        .await?;
+    let mut upto: Option<String> = None;
+    let mut out = Vec::new();
+    for r in &rows {
+        let (name, role, act, reason, mode): (String, String, String, String, String) = (r.get(1), r.get(2), r.get(3), r.get(4), r.get(5));
+        let (n, seen_n): (i64, i64) = (r.get(6), r.get(7));
+        let at: String = r.get(12);
+        if upto.as_deref().map_or(true, |u| at.as_str() > u) {
+            upto = Some(at);
+        }
+        out.push(json!({"kind": detection_of(&reason), "did": r.get::<_, String>(0), "name": name, "role": role, "act": act,
+                        "reason": reason, "mode": mode, "n": n, "new": (n - seen_n).max(0), "first_at": r.get::<_, String>(8),
+                        "last_at": r.get::<_, String>(9), "seen_at": r.get::<_, Option<String>>(10),
+                        "seen_by": r.get::<_, Option<String>>(11), "words": detection_words(&name, &role, &act, &reason, &mode)}));
+    }
+    let tally = detections_tally(g.client(), scope).await?;
+    let not_yet: Vec<&str> = DETECTIONS.iter().copied().filter(|k| !DETECTED.contains(k)).collect();
+    Ok(json!({"detections": out, "new": tally["new"], "total": tally["total"], "upto": upto, "words": tally["words"],
+              "detects": DETECTED, "not_yet": not_yet}))
+}
+
+/// `origin.detections_seen`: a governing person marks what they were shown as seen. Nothing is removed.
+pub async fn detections_seen(g: &Ground, scope: &str, by: &str, upto: Option<&str>) -> Result<Value, RoadError> {
+    let marked = g
+        .client()
+        .execute(
+            "UPDATE spine_origin_refusals SET seen_n = n, seen_at = now(), seen_by = $1 \
+             WHERE scope = $2 AND n > seen_n AND last_at <= COALESCE($3::text::timestamptz, now())",
+            &[&by, &scope, &upto],
+        )
+        .await? as i64;
+    let tally = detections_tally(g.client(), scope).await?;
+    Ok(json!({"marked": marked, "words": crate::origin::seen_words(marked), "new": tally["new"], "total": tally["total"]}))
 }

@@ -164,3 +164,39 @@ def test_a_model_with_no_yes_is_not_pinged_and_is_never_called_failed(pg, world)
     identities.seated(pg, model["did"], world["me"])
     ok, _why = services._probe(pg, row, mind)
     assert ok is True and len(gateway.meter_lines(pg, model["did"])) == 1
+
+
+# ---- 0.3.0 A5a THE DETECTIONS BOOK (canon 0012 §5) ----------------------------------------------
+
+def test_the_detections_book_names_each_stop_and_a_governing_person_marks_it_seen(pg, world):
+    """Every stop is one row of the book, named as the canon names it and said in plain words. The
+    Monitor's card counts what is new. Marking as seen removes nothing, covers nothing later than
+    what was shown, and a stop that happens again shows as new again."""
+    assert origin.detections_tally(pg) == {"new": 0, "total": 0, "words": "The approval rules have stopped nothing here."}
+    scout = _body(pg, "scout")
+    door = _door(pg, scout)
+    for _ in range(2):
+        with pytest.raises(tools.ToolRefused):
+            door.call("acquire", {"key": "k", "text": "never written"})
+    assert "cannot think" in gateway.FakeGateway(reply="x").think(pg, did=scout, system="s", prompt="p", subject="scout")
+    book = origin.detections(pg)
+    mine = {r["act"]: r for r in book["detections"] if r["did"] == scout}
+    assert (mine["tool"]["kind"], mine["tool"]["n"], mine["tool"]["new"]) == ("unborn-actor", 2, 2)
+    assert mine["tool"]["words"] == "scout tried to use a tool, but it is still waiting for the owner's approval. It was stopped."
+    assert mine["think"]["words"] == "scout tried to use an AI model, but it is still waiting for the owner's approval. It was stopped."
+    assert (book["new"], book["total"]) == (2, 2) and book["words"].startswith("2 new.")
+    assert book["detects"] == ["origin-missing", "chain-broken", "unborn-actor"] and book["not_yet"] == ["over-reach", "reuse-refused"]
+    # marking covers only what was shown: a time before the stops marks nothing
+    assert origin.detections_seen(pg, by=world["me"], upto="2000-01-01T00:00:00.000000Z")["marked"] == 0
+    done = origin.detections_seen(pg, by=world["me"], upto=book["upto"])
+    assert (done["marked"], done["new"], done["total"]) == (2, 0, 2) and done["words"] == "Marked 2 as seen. They stay on record."
+    after = {r["act"]: r for r in origin.detections(pg)["detections"] if r["did"] == scout}
+    assert (after["tool"]["n"], after["tool"]["new"], after["tool"]["seen_by"]) == (2, 0, world["me"]) and after["tool"]["seen_at"]
+    assert origin.detections_seen(pg, by=world["me"])["words"] == "There was nothing new to mark."
+    with pytest.raises(tools.ToolRefused):                               # it happens again: new again, the count kept
+        door.call("acquire", {"key": "k", "text": "never written"})
+    again = origin.detections(pg)
+    row = next(r for r in again["detections"] if r["did"] == scout and r["act"] == "tool")
+    assert (row["n"], row["new"], again["new"], again["total"]) == (3, 1, 1, 2)
+    assert again["detections"][0] == row                                 # what is new comes first
+    assert origin.detections_tally(pg)["words"] == '1 new. Say "read detections" to see it, then "detections seen" to clear this.'

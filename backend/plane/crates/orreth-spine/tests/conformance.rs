@@ -86,6 +86,11 @@ const PORTED_KINDS: &[&str] = &[
     "origin_law_words",
     "origin_what",
     "origin_names",
+    "origin_detection_of",
+    "origin_detection_words",
+    "origin_book_words",
+    "origin_seen_words",
+    "origin_detection_names",
     // 0.3.0 A1 (canon 0012 §4.3): IDENTITIES BORN OF AN APPROVAL (identities-v0)
     "identity_kind",
     "identity_state",
@@ -2892,6 +2897,18 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             s(&exp["hash"]),
             "the hash"
         ),
+        "origin_detection_of" => same!(origin::detection_of(s(&inp["reason"])), s(&exp["kind"]), "the kind"),
+        "origin_detection_words" => same!(
+            origin::detection_words(s(&inp["name"]), s(&inp["role"]), s(&inp["act"]), s(&inp["reason"]), s(&inp["mode"])),
+            s(&exp["words"]),
+            "the words"
+        ),
+        "origin_book_words" => same!(origin::book_words(inp["new"].as_i64().unwrap(), inp["total"].as_i64().unwrap()), s(&exp["words"]), "the words"),
+        "origin_seen_words" => same!(origin::seen_words(inp["marked"].as_i64().unwrap()), s(&exp["words"]), "the words"),
+        "origin_detection_names" => {
+            let got = json!({"detections": origin::DETECTIONS, "detected": origin::DETECTED, "other": origin::OTHER, "govern_only": origin::GOVERN_ONLY});
+            same!(got, exp.clone(), "the names");
+        }
         "origin_names" => {
             let got = json!({"refused": origin::REFUSED, "modes": origin::MODES, "dial": origin::DIAL, "roles": origin::ROLES,
                              "acts": origin::ACTS, "reasons": origin::REASONS, "not_pinged": origin::NOT_PINGED});

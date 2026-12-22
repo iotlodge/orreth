@@ -906,6 +906,7 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
 | **A4d · the correlation** | `from <one thing> correlate <content \| within 10m>`: two named, versioned methods (`exact.content/1`, `window/1`) propose candidates with a score and record nothing · a person keeps one with a link that names how it was found; the kernel checks the method for that pair itself and stores the method and its score with the link and its yes (schema 21) · the Console words “look up: … correlate …” and “link: …” · both kernels, held by `query-v0.json` (273 cases). Built and proven; not yet walked by JB. See “A4d as built”. Next in A4: the Analyzer on this door. |
 | **A4e · the Analyzer on the lookup door** | The Console's Analyzer reads the kept records through `POST /query`: purposes, what was asked under each, what was checked, shown and done · every list names the lookup that made it and can be run again in the chat · the stop levers and the kernel's own notes stay · no kernel change, no new table, no model (`spine/glass/index.html` · guide 0.29.0) | **Built 2026-12-22 on JB's lock (“the view first”).** Seen by Fable in a browser on a test world; not yet walked by JB. Details below, “A4e as built”. An Analyzer agent that answers plain-words questions with the `lookup` tool is the next spoonful. |
 | **A4f · the Analyzer agent** | A fourteenth built-in agent, `analyzer`: it answers a person's plain question about the record by writing lookups with the `lookup` tool, and holds no other tool · opening the Analyzer puts the chat in focus on it · under its answer the kernel lists the exact lookups it ran (`spine/bindings/analyzer.v0.json` · `spine/crew.v0.json` · `query.shown` · `query.starting_notes` · guide 0.30.0) | **Built 2026-12-22; proven with a scripted mind on the Python body** (`test_query.py`). The Console's focus seen by Fable in a headless browser. Not tried with a real model, not walked by JB. Details below, “A4f as built”. |
+| **A5a · the detections book** | Every time the approval rules stop something, it is one line of one book: named as §5 names it (`unborn-actor` · `origin-missing` · `chain-broken`) and said in a plain sentence · a person who may govern reads it (`GET /detections`, “read detections”) and marks it seen (`POST /detections/seen`, “detections seen”); nothing is removed · the Monitor shows one red line while any is new · no agent can read it and no AI model runs (`origin.py` · `origin_live.rs` · fixture `origin-v0.json` · schema 24) |
 | **A3c · no work without an intention** | Every objective names an intention: a chat is a weak intention · a duty is one, approved with its agent · asks outside both are kept per author · older work waits for the owner's yes (`objectives.py` · `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3c as built”. |
 
 **The rules Fable chose at the build (JB's to overturn).**
@@ -1149,6 +1150,46 @@ from another cell (its intention is kept in the cell it came from).
 - **The extended intention columns** (parent, class, owner, criticality, budget,
   state) and the intention's lifecycle of §4.4 are not built.
 - **Nothing is proven across two live cells** (row H).
+
+**A5a as built (2026-12-22) — the detections book.** JB's three locks at the open (question
+door): “detections book first”, “a red alarm and a list”, “people who may govern”. (Refused:
+probation first; levels 4 and 5 first; handing each detection to the security agent; a chat line
+for every detection; letting the security agent read the book now.)
+
+- **One book, the table that already stood.** The origin law, the stamp check and the
+  intention check already wrote their refusals to `spine_origin_refusals`, one row per who, role,
+  act, reason and setting, counted. A5a adds no table. It names each row as §5 names it, says it
+  in a plain sentence, and adds three columns (schema 24): how much of the count a governing
+  person has seen, when, and who.
+- **What it detects.** `unborn-actor` (not known here, waiting for approval, resting, retired),
+  `origin-missing` (work or an intention with no person's approval behind it; a built-in part
+  not yet approved) and `chain-broken` (the work's record of where it came from is missing).
+- **What it does not detect.** `over-reach`: nothing yet checks an act against the actor's level
+  or classification. `reuse-refused`: only a person can link a reuse today, and a person's
+  refused link is answered to them and not recorded. The book's answer says both
+  (`not_yet`), and so does the Console.
+- **New and seen.** A row is new while its count is above what was seen. Marking as seen covers
+  only rows last stopped at or before the newest moment the person was shown, so a stop that
+  lands between the read and the mark stays new. The same stop happening again is new again.
+  Nothing is removed.
+- **The alarm is a line, not a watch.** The Monitor's card carries two counts and one sentence
+  and is red while any row is new. It is deliberately not one of the kernel's watches: a red
+  watch is handed to an intention, which plans with an AI model, and JB's lock was that no
+  model runs for this.
+- **On watch the rows still count.** A stop the rule only watched is listed and counted as new,
+  and its sentence says it was let through.
+- **At the upgrade every old row is new.** Nothing is marked seen for the owner.
+
+**Not built.** An event when a person marks rows seen (the row keeps who and when) · the
+security agent reading the book · telling the owner anywhere but the Monitor and the list ·
+a way for a person to add a watch on the count · the row keeps only the last name a self was
+recorded under. A seat that may not govern sees the count on the Monitor, never the rows.
+
+**Proven.** Python: the book, the tally and the mark (`test_origin.py`), the two doors and the
+Monitor card (`test_glass.py`). Rust: the same through the doors, with a second seat that may
+not govern refused (`tests/origin.rs`). Thirty-six shared fixture cases on both kernels. In a
+headless browser: both chat words, the red line and its return to normal, no page errors. JB
+has not walked it.
 
 **A4f as built (2026-12-22) — the Analyzer agent.** JB's two locks at the open (question
 door): “in the Analyzer view” and “answer plus the lookups”. (Refused: main chat only; giving

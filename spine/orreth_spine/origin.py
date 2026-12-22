@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A2 (canon 0012 §4.1 · §5 · §17): THE ORIGIN LAW — an act by a self with no person's yes behind its birth is refused · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK (canon 0012 §5): every refusal named as a detection, read by a governing person, marked seen · 2026-12-22
 """THE ORIGIN LAW (canon 0012 §4.1 kernel law 1 · §5 the enforcement · §17 A2).
 
 A1 recorded every self and the person's yes behind its birth, and refused
@@ -122,6 +123,70 @@ def what_of_refusal(did: str, role: str, act: str, reason: str) -> str:
     return ev.content_hash({"v": "orreth.origin-refusal/1", "did": did, "role": role, "act": act, "reason": reason})
 
 
+# ---- A5a THE DETECTIONS BOOK (canon 0012 §5): the pure half ---------------------------
+
+ORIGIN_MISSING, CHAIN_BROKEN, UNBORN_ACTOR, OVER_REACH, REUSE_REFUSED = (
+    "origin-missing", "chain-broken", "unborn-actor", "over-reach", "reuse-refused")
+DETECTIONS = (ORIGIN_MISSING, CHAIN_BROKEN, UNBORN_ACTOR, OVER_REACH, REUSE_REFUSED)   # the canon's five
+DETECTED = (ORIGIN_MISSING, CHAIN_BROKEN, UNBORN_ACTOR)      # the three this kernel can detect today
+OTHER = "other"
+BUILTIN_AWAITING = "builtin-awaiting"
+GOVERN_ONLY = "Only a person who may govern this world can read what the approval rules stopped."
+_ACT_WORDS = {"tool": "use a tool", "think": "use an AI model", "ping": "run a health check", "intent.plan": "plan work"}
+_WHY_WORDS = {UNKNOWN: "is not known here", AWAITING: "is still waiting for the owner's approval",
+              RESTED: "is resting", RETIRED: "is retired"}
+
+
+def detection_of(reason: str) -> str:
+    """Which of the canon's detections a recorded reason is. A reason this
+    kernel does not know is `other`, never guessed."""
+    if reason in (ORIGIN_MISSING, BUILTIN_AWAITING):
+        return ORIGIN_MISSING
+    if reason == CHAIN_BROKEN:
+        return CHAIN_BROKEN
+    if reason in REASONS:
+        return UNBORN_ACTOR
+    return OTHER
+
+
+def detection_words(name: str, role: str, act: str, reason: str, mode: str) -> str:
+    """One detection as a plain sentence: who, what they tried, why it was
+    wrong, and whether it was stopped or (on watch) let through."""
+    did = _ACT_WORDS.get(act, act)
+    if role == "intention":
+        what = f"The intention \"{name}\" has no person's approval behind it, so no work was planned for it"
+    elif reason == BUILTIN_AWAITING:
+        what = f"{name} tried to {did}, but it is made of a built-in part the owner has not approved yet"
+    elif reason == ORIGIN_MISSING:
+        what = f"{name} tried to {did} for work that has no person's approval behind it"
+    elif reason == CHAIN_BROKEN:
+        what = f"{name} tried to {did} for work whose record of where it came from is missing"
+    elif role == SERVED:
+        what = f"{name} was about to be used ({did}), but it {_WHY_WORDS.get(reason, 'may not be used')}"
+    else:
+        what = f"{name} tried to {did}, but it {_WHY_WORDS.get(reason, 'may not work here')}"
+    if role == "intention":
+        return what + "."
+    return what + (". It was let through, because the approval rule is only watching." if mode == WATCH else ". It was stopped.")
+
+
+def book_words(new: int, total: int) -> str:
+    """The Monitor's line. `new` and `total` count different things stopped
+    (who, what and why), not how many times."""
+    if total <= 0:
+        return "The approval rules have stopped nothing here."
+    if new <= 0:
+        return f"Nothing new. {total} on record, all marked as seen."
+    return (f"{new} new. Say \"read detections\" to see {'it' if new == 1 else 'them'}, "
+            f"then \"detections seen\" to clear this.")
+
+
+def seen_words(marked: int) -> str:
+    if marked <= 0:
+        return "There was nothing new to mark."
+    return f"Marked {marked} as seen. {'It stays' if marked == 1 else 'They stay'} on record."
+
+
 # ---- the ground ----------------------------------------------------------------------
 
 def mode() -> str:
@@ -140,6 +205,10 @@ def ensure_schema(conn) -> None:
             " mode text NOT NULL, name text NOT NULL, n bigint NOT NULL DEFAULT 1,"
             " first_at timestamptz NOT NULL DEFAULT now(), last_at timestamptz NOT NULL DEFAULT now(),"
             " PRIMARY KEY (scope, did, role, act, reason, mode))")
+        # A5a THE DETECTIONS BOOK (schema 24): what a governing person has seen of each row
+        cur.execute("ALTER TABLE spine_origin_refusals ADD COLUMN IF NOT EXISTS seen_n bigint NOT NULL DEFAULT 0")
+        cur.execute("ALTER TABLE spine_origin_refusals ADD COLUMN IF NOT EXISTS seen_at timestamptz")
+        cur.execute("ALTER TABLE spine_origin_refusals ADD COLUMN IF NOT EXISTS seen_by text")
 
 
 _SWEPT: set[tuple] = set()       # (ground, scope, did): this process swept once for a self it could not find
@@ -224,6 +293,60 @@ def refusals(conn) -> list[dict]:
         (ev.universe(),))
     return [{"did": r[0], "name": r[1], "role": r[2], "act": r[3], "reason": r[4], "mode": r[5], "n": r[6],
              "first_at": r[7], "last_at": r[8]} for r in cur.fetchall()]
+
+
+_TS = "'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'"
+_TS_US = "'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'"
+
+
+def detections_tally(conn) -> dict:
+    """The Monitor's card: how many different things were stopped, and how
+    many of those a governing person has not seen yet. One small read."""
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute("SELECT count(*) FILTER (WHERE n > seen_n), count(*) FROM spine_origin_refusals WHERE scope = %s",
+                (ev.universe(),))
+    new, total = cur.fetchone()
+    return {"new": int(new), "total": int(total), "words": book_words(int(new), int(total))}
+
+
+def detections(conn, *, limit: int = 200) -> dict:
+    """THE DETECTIONS BOOK, for a person who may govern: everything the
+    approval rules stopped (or, on watch, let through), the unseen first,
+    each named as the canon names it and said in plain words. `upto` is the
+    newest moment shown: marking as seen covers nothing later than it."""
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute(
+        f"SELECT did, name, role, act, reason, mode, n, seen_n, to_char(first_at AT TIME ZONE 'UTC', {_TS}),"
+        f" to_char(last_at AT TIME ZONE 'UTC', {_TS}), to_char(seen_at AT TIME ZONE 'UTC', {_TS}), seen_by,"
+        f" to_char(last_at AT TIME ZONE 'UTC', {_TS_US})"
+        " FROM spine_origin_refusals WHERE scope = %s"
+        " ORDER BY (n > seen_n) DESC, last_at DESC, did, role, act, reason, mode LIMIT %s",
+        (ev.universe(), max(1, min(int(limit), 200))))
+    rows, upto = [], None
+    for r in cur.fetchall():
+        rows.append({"kind": detection_of(r[4]), "did": r[0], "name": r[1], "role": r[2], "act": r[3], "reason": r[4],
+                     "mode": r[5], "n": r[6], "new": max(0, r[6] - r[7]), "first_at": r[8], "last_at": r[9],
+                     "seen_at": r[10], "seen_by": r[11], "words": detection_words(r[1], r[2], r[3], r[4], r[5])})
+        upto = max(upto or r[12], r[12])
+    tally = detections_tally(conn)
+    return {"detections": rows, "new": tally["new"], "total": tally["total"], "upto": upto, "words": tally["words"],
+            "detects": list(DETECTED), "not_yet": [k for k in DETECTIONS if k not in DETECTED]}
+
+
+def detections_seen(conn, *, by: str, upto: str | None = None) -> dict:
+    """A governing person marks what they were shown as seen. Nothing is
+    removed: the row, its count and who saw it stay. A stop that happens
+    after `upto` is not covered and shows as new again."""
+    ensure_schema(conn)
+    with conn.transaction():
+        cur = conn.cursor()
+        cur.execute("UPDATE spine_origin_refusals SET seen_n = n, seen_at = now(), seen_by = %s"
+                    " WHERE scope = %s AND n > seen_n AND last_at <= COALESCE(%s::timestamptz, now())",
+                    (by, ev.universe(), upto))
+        marked = cur.rowcount
+    return {"marked": marked, "words": seen_words(marked), **{k: v for k, v in detections_tally(conn).items() if k != "words"}}
 
 
 def report(conn, awaiting: int) -> dict:

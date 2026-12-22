@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A2 (canon 0012 §4.1 · §5 · §17): THE ORIGIN LAW, the pure half · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK (canon 0012 §5): every refusal named as a detection, in plain words · 2026-12-22
 //! THE ORIGIN LAW — the pure half (canon 0012 §5 · `orreth_spine.origin`, law
 //! for law; fixture `origin-v0.json`).
 //!
@@ -107,4 +108,98 @@ pub fn law_words(mode: &str, awaiting: i64, would: i64) -> String {
 /// The content hash of one kind of refusal (the event's hash).
 pub fn what_of_refusal(did: &str, role: &str, act: &str, reason: &str) -> String {
     content_hash(&json!({"v": "orreth.origin-refusal/1", "did": did, "role": role, "act": act, "reason": reason}))
+}
+
+// ---- A5a THE DETECTIONS BOOK (canon 0012 §5): the pure half ----------------------------------------
+
+pub const ORIGIN_MISSING: &str = "origin-missing";
+pub const CHAIN_BROKEN: &str = "chain-broken";
+pub const UNBORN_ACTOR: &str = "unborn-actor";
+pub const OVER_REACH: &str = "over-reach";
+pub const REUSE_REFUSED: &str = "reuse-refused";
+/// The canon's five.
+pub const DETECTIONS: [&str; 5] = [ORIGIN_MISSING, CHAIN_BROKEN, UNBORN_ACTOR, OVER_REACH, REUSE_REFUSED];
+/// The three this kernel can detect today.
+pub const DETECTED: [&str; 3] = [ORIGIN_MISSING, CHAIN_BROKEN, UNBORN_ACTOR];
+pub const OTHER: &str = "other";
+pub const BUILTIN_AWAITING: &str = "builtin-awaiting";
+pub const GOVERN_ONLY: &str = "Only a person who may govern this world can read what the approval rules stopped.";
+
+/// `origin.detection_of`: which of the canon's detections a recorded reason is; one this kernel does not know is `other`.
+pub fn detection_of(reason: &str) -> &'static str {
+    if reason == ORIGIN_MISSING || reason == BUILTIN_AWAITING {
+        ORIGIN_MISSING
+    } else if reason == CHAIN_BROKEN {
+        CHAIN_BROKEN
+    } else if REASONS.contains(&reason) {
+        UNBORN_ACTOR
+    } else {
+        OTHER
+    }
+}
+
+fn act_words(act: &str) -> &str {
+    match act {
+        "tool" => "use a tool",
+        "think" => "use an AI model",
+        "ping" => "run a health check",
+        "intent.plan" => "plan work",
+        other => other,
+    }
+}
+
+fn why_words(reason: &str) -> Option<&'static str> {
+    match reason {
+        UNKNOWN => Some("is not known here"),
+        AWAITING => Some("is still waiting for the owner's approval"),
+        RESTED => Some("is resting"),
+        RETIRED => Some("is retired"),
+        _ => None,
+    }
+}
+
+/// `origin.detection_words`: one detection as a plain sentence.
+pub fn detection_words(name: &str, role: &str, act: &str, reason: &str, mode: &str) -> String {
+    let did = act_words(act);
+    if role == "intention" {
+        return format!("The intention \"{name}\" has no person's approval behind it, so no work was planned for it.");
+    }
+    let what = if reason == BUILTIN_AWAITING {
+        format!("{name} tried to {did}, but it is made of a built-in part the owner has not approved yet")
+    } else if reason == ORIGIN_MISSING {
+        format!("{name} tried to {did} for work that has no person's approval behind it")
+    } else if reason == CHAIN_BROKEN {
+        format!("{name} tried to {did} for work whose record of where it came from is missing")
+    } else if role == SERVED {
+        format!("{name} was about to be used ({did}), but it {}", why_words(reason).unwrap_or("may not be used"))
+    } else {
+        format!("{name} tried to {did}, but it {}", why_words(reason).unwrap_or("may not work here"))
+    };
+    if mode == WATCH {
+        what + ". It was let through, because the approval rule is only watching."
+    } else {
+        what + ". It was stopped."
+    }
+}
+
+/// `origin.book_words`: the Monitor's line.
+pub fn book_words(new: i64, total: i64) -> String {
+    if total <= 0 {
+        return "The approval rules have stopped nothing here.".into();
+    }
+    if new <= 0 {
+        return format!("Nothing new. {total} on record, all marked as seen.");
+    }
+    format!(
+        "{new} new. Say \"read detections\" to see {}, then \"detections seen\" to clear this.",
+        if new == 1 { "it" } else { "them" }
+    )
+}
+
+/// `origin.seen_words`.
+pub fn seen_words(marked: i64) -> String {
+    if marked <= 0 {
+        return "There was nothing new to mark.".into();
+    }
+    format!("Marked {marked} as seen. {} on record.", if marked == 1 { "It stays" } else { "They stay" })
 }

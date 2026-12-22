@@ -289,6 +289,12 @@ def waking(seen_alive: bool, lit_for_s: float, grace_s: float) -> bool:
     return (not seen_alive) and lit_for_s < grace_s
 
 
+def _detections(conn) -> dict:
+    """0.3.0 A5a: the detections card — counts and one line, never the rows."""
+    from . import origin
+    return origin.detections_tally(conn)
+
+
 def snapshot(conn, *, rails: bool = True) -> dict:
     """The Operating State, live, for this world."""
     from . import ground                             # lazily: no import cycle
@@ -377,6 +383,7 @@ def snapshot(conn, *, rails: bool = True) -> dict:
         "ground": ground_view,                        # the cure (2026-10-08): connections now · ceiling · reserve · per_body · seats · seated
         "keychecks": {**keychecks, "words": chips.keycheck_words(keychecks["checked"], keychecks["failed"], keychecks["pending"],
                                                                  keychecks["cadence"])},   # Phase 8 sp6: the key-check's card
+        "detections": _detections(conn),              # 0.3.0 A5a: what the approval rules stopped — new · total · words (the book is a governing seat's read)
         "parked": parked,                             # re-base sp1: the poison events held at, newest first
     }
 

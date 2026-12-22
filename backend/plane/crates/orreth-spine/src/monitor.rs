@@ -443,6 +443,7 @@ pub async fn snapshot(g: &Ground, w: &World, rails: bool) -> Result<Value, RoadE
     let kn = |k: &str| keychecks[k].as_i64().unwrap_or(0);
     let mut keychecks_card = keychecks.clone();
     keychecks_card["words"] = json!(crate::chips::keycheck_words(kn("checked"), kn("failed"), kn("pending"), kn("cadence")));
+    let detections_card = crate::origin_live::detections_tally(g.client(), scope).await?; // 0.3.0 A5a: new · total · words
     let stable_view = stable_face(g, scope).await;
     let rows = g
         .client()
@@ -533,6 +534,7 @@ pub async fn snapshot(g: &Ground, w: &World, rails: bool) -> Result<Value, RoadE
         "pool": pool,
         "ground": ground_view, // the cure (2026-10-08): connections now · ceiling · reserve · per_body · seats · seated
         "keychecks": keychecks_card, // Phase 8 sp6: the key-check's card — checked · failed · pending · last · cadence · words
+        "detections": detections_card, // 0.3.0 A5a: what the approval rules stopped (the book is a governing seat's read)
         "parked": parked,
     }))
 }
