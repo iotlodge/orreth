@@ -902,7 +902,8 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
 | **A3b · the records** | Every ask is an objective with a state · the kernel writes and checks one plain observation for each · what was shown is kept as evidence · every act names the observation it fulfils · a person's link between two things is stored with their yes (`orreth_spine.objectives` · `objectives.rs` + `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3b as built”. |
 | **A4a · the ground under “at”** | Every state a record has held is kept with when and why (`spine_states`, schema 19) · “what was true then” is a read · a kept intention is a fact on the rail | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A4a as built”. The language and its door followed as A4b. |
 | **A4b · the walk** | The lookup language `orreth.query/1` · text → plan → one read-only statement, cut to the universe · `POST /query` · the Console word “look up:” (`query.py` · `query.rs` · fixture `query-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A4b as built”. The kept lookup and the agents' tool followed as A4c. |
-| **A4c · the kept lookup** | An agent's lookup is kept: who, for which work and intention, the plan, the result's hash; never the rows (`spine_queries`, schema 20) · the built-in tool `lookup` · a kept lookup run again · `GET /queries` · the Console words “what was looked up” and “look up again:” | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A4c as built”. Next in A4: the correlation methods, then the Analyzer on this door. |
+| **A4c · the kept lookup** | An agent's lookup is kept: who, for which work and intention, the plan, the result's hash; never the rows (`spine_queries`, schema 20) · the built-in tool `lookup` · a kept lookup run again · `GET /queries` · the Console words “what was looked up” and “look up again:” | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A4c as built”. A4d followed. |
+| **A4d · the correlation** | `from <one thing> correlate <content \| within 10m>`: two named, versioned methods (`exact.content/1`, `window/1`) propose candidates with a score and record nothing · a person keeps one with a link that names how it was found; the kernel checks the method for that pair itself and stores the method and its score with the link and its yes (schema 21) · the Console words “look up: … correlate …” and “link: …” · both kernels, held by `query-v0.json` (273 cases). Built and proven; not yet walked by JB. See “A4d as built”. Next in A4: the Analyzer on this door. |
 | **A3c · no work without an intention** | Every objective names an intention: a chat is a weak intention · a duty is one, approved with its agent · asks outside both are kept per author · older work waits for the owner's yes (`objectives.py` · `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3c as built”. |
 
 **The rules Fable chose at the build (JB's to overturn).**
@@ -1146,6 +1147,58 @@ from another cell (its intention is kept in the cell it came from).
 - **The extended intention columns** (parent, class, owner, criticality, budget,
   state) and the intention's lifecycle of §4.4 are not built.
 - **Nothing is proven across two live cells** (row H).
+
+**A4d as built (2026-12-22) — the correlation.** The second kind of statement in §7: a
+claim that two things belong together when no stored link says so, made by a named,
+versioned method. It is a clause of the same lookup language, so it has the same plan,
+the same hashes, the same door and the same tool.
+
+```
+from <one intention | objective | observation>  correlate <content | within <span>>
+     [where …]  [since | until | at <time>]  [show <fields>]  [limit <n>]  [newest]
+```
+
+| Part | What it is |
+|---|---|
+| **`correlate content`** | The method `exact.content/1`. For an intention or an objective: the same words. For an observation: an answer with the same content hash (its evidence). The score is always 1.000. |
+| **`correlate within 10m`** | The method `window/1`. Things made within that span of time of it, any span from 1s to 31d. The score runs from 1.000 (the same moment) down to 0.000 (the edge of the span). |
+| **What is proposed** | Things of the same kind, under a **different intention**, not already linked to it by a person. Work under the same intention is already linked by that intention, and a walk reads it. The strongest candidate comes first. |
+| **A candidate is not a fact** | The answer says `candidates: true`, and each row carries its `method` and `score`. Nothing is written. No model runs. The same plan gives the same candidates. |
+| **Keeping one** | A person links the two (`POST /associations`, A3b) and says how they were found: `"found": "content"` or `"found": "within 10m"`. The kernel does not take the caller's word: it runs the same statement for that one pair, at that moment, and stores the method, the score it gave and, for a window, the span, with the link. The person's yes covers all of it (the approval's hash is over the link, the method and the score). If the method does not put the two together, nothing is linked and the person is told. |
+| **After that it is fact** | A kept link is read by a walk (`from obs_… walk links where method = exact.content/1`), is shown on the objective's view with its method and score, and is no longer proposed. |
+| **An agent** | Uses the same `lookup` tool. Its correlation is kept like any lookup (A4c) and its mind is told plainly that the rows are candidates and that only a person can keep one. An agent cannot keep one. |
+| **In the Console** | “look up: from obj_… correlate content” · “link: obj_… derived-from obj_…, found by content”. The second is also the first Console word for the A3b link itself. Guide 0.27.0. |
+| **The ground** | Schema 21: `spine_associations` gains `method · score · span`. Three indexes for what the methods read by: `spine_objectives (md5(words))` · `spine_evidence (hash)` · `spine_observations (universe, at)`. |
+
+Decisions Fable made alone, for JB to see:
+
+- **Two of the three “exact” keys in §7 are not methods here.** Same root and same actor
+  are already stored links: the same root is the same intention, and a walk from a self
+  (`from did:… walk objectives`) reads everything it asked for. A method that only
+  repeats a stored link proposes nothing new. Only the same content is built.
+- **Candidates are the same kind as the thing asked about, and under another
+  intention.** This keeps the answer to what a walk cannot already show.
+- **No new kind of link.** A person keeps a correlation as one of the six kinds the
+  contract already has. A time-window match often fits none of them well; a plain
+  “belongs with” kind would need a change to `contracts/v1`, which is JB's to approve.
+- **The method and score are kept in the kernel's table, not in the contract.** The
+  `Association` in `contracts/v1` has no place for them yet. That too is JB's to approve.
+- **`tools.v0.json` changed again** (the tool's description now teaches `correlate`), so
+  that one built-in item asks for the owner's yes at first light, as after A4c.
+
+Measured, read-only, on the shared dev ground (169 objectives; the largest world holds
+23): each of the five shapes under 1 ms. That says the statements are sound, not that
+they are fast at size; no world large enough exists to measure. With table scans turned
+off the planner uses each of the three new indexes and the existing one on an
+objective's time, so each method can read by an index when the tables grow.
+
+Not built in A4d: the same-meaning method (lock 4, with the knowledge organ) and the
+reasoned method · a record of which candidates a person declined (a kept link records a
+yes; an agent's kept lookup records what was proposed; a person's own correlation is
+not stored, by lock 2) · learning which method to choose · correlating across kinds, or
+evidence and acts · the Analyzer. The Rust kernel's door is proven through the wire
+(`tests/objectives.rs` step 10); the Python door's new `found` field is proven at the
+function, not through the wire. The Console words passed a syntax check only.
 
 **A4c as built (2026-12-21) — the kept lookup.** JB's lock 2 for A4: “only agents and
 reasoned ones (noise that can be derived would be overhead)”.

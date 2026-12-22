@@ -177,6 +177,13 @@ pub fn link_hash(by: &str, from_kind: &str, from_id: &str, to_kind: &str, to_id:
     content_hash(&json!({"v": LINK_FORMAT, "by": by, "from": [from_kind, from_id], "to": [to_kind, to_id], "relation": relation}))
 }
 
+/// What a person's yes covers when the link was found by a method (A4d): the link, the method and its score.
+#[allow(clippy::too_many_arguments)]
+pub fn found_hash(by: &str, from_kind: &str, from_id: &str, to_kind: &str, to_id: &str, relation: &str, method: &str, secs: Option<i64>, score: &str) -> String {
+    content_hash(&json!({"v": LINK_FORMAT, "by": by, "from": [from_kind, from_id], "to": [to_kind, to_id], "relation": relation,
+                         "found": {"method": method, "secs": secs, "score": score}}))
+}
+
 pub fn linked_words(relation: &str) -> &'static str {
     match relation {
         "reuses" => "Linked. The observation is now answered by the earlier work.",

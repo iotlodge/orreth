@@ -1,8 +1,8 @@
 {
  "contract": "orreth.query/1",
  "version": 0,
- "generated_by": "Claude Fable 5.2 (claude-fable-5-2) from spine/orreth_spine/query.py (0.3.0 A4b)",
- "generated_at": "2026-12-21",
+ "generated_by": "Claude Fable 5.2 (claude-fable-5-2) from spine/orreth_spine/query.py (0.3.0 A4b; A4c the plan's words; A4d the correlation)",
+ "generated_at": "2026-12-22",
  "cases": [
   {
    "name": "query_compile: from int_41 walk down",
@@ -505,7 +505,7 @@
      "order": "oldest",
      "now": "2026-12-21T12:00:00Z"
     },
-    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation FROM spine_associations x WHERE x.scope = $1::text) n WHERE n.under IN ($2::text) OR n.ref IN ($3::text)) r ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $1::text) n WHERE n.under IN ($2::text) OR n.ref IN ($3::text)) r ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
     "params": [
      "u:dev",
      "int_41",
@@ -1237,7 +1237,7 @@
      "order": "oldest",
      "now": "2026-12-21T12:00:00Z"
     },
-    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation FROM spine_associations x WHERE x.scope = $1::text) n WHERE n.under IN ($2::text) OR n.ref IN ($3::text)) r ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $1::text) n WHERE n.under IN ($2::text) OR n.ref IN ($3::text)) r ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
     "params": [
      "u:dev",
      "obs_1@local",
@@ -2313,7 +2313,7 @@
      "order": "oldest",
      "now": "2026-12-21T12:00:00Z"
     },
-    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation FROM spine_associations x WHERE x.scope = $1::text) n WHERE n.id IN ($2::text)) r ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $1::text) n WHERE n.id IN ($2::text)) r ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
     "params": [
      "u:dev",
      "asc_1@local"
@@ -2356,7 +2356,7 @@
      "order": "oldest",
      "now": "2026-12-21T12:00:00Z"
     },
-    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $1::text) n WHERE n.id IN (SELECT o.under FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation FROM spine_associations x WHERE x.scope = $2::text) o WHERE o.id IN ($3::text)) OR n.id IN (SELECT o.ref FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation FROM spine_associations x WHERE x.scope = $4::text) o WHERE o.id IN ($5::text))) r ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $1::text) n WHERE n.id IN (SELECT o.under FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $2::text) o WHERE o.id IN ($3::text)) OR n.id IN (SELECT o.ref FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $4::text) o WHERE o.id IN ($5::text))) r ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
     "params": [
      "u:dev",
      "u:dev",
@@ -3059,7 +3059,7 @@
      "order": "oldest",
      "now": "2026-12-21T12:00:00Z"
     },
-    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation FROM spine_associations x WHERE x.scope = $1::text) n) r WHERE r.relation = $2::text ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $1::text) n) r WHERE r.relation = $2::text ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
     "params": [
      "u:dev",
      "reuses"
@@ -3554,7 +3554,7 @@
      "order": "oldest",
      "now": "2026-12-21T12:00:00Z"
     },
-    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation FROM spine_associations x WHERE x.scope = $1::text) n) r WHERE r.\"from\" = $2::text AND r.\"to\" IS DISTINCT FROM $3::text ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $1::text) n) r WHERE r.\"from\" = $2::text AND r.\"to\" IS DISTINCT FROM $3::text ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
     "params": [
      "u:dev",
      "obs_1@local",
@@ -4638,7 +4638,30 @@
     "max_conds": 8,
     "max_value": 200,
     "depth": 8,
-    "help": "A lookup reads: from <a thing> walk <what to find>. For example: from int_\u2026 walk down \u00b7 from did:\u2026 walk acts since 7d \u00b7 from objectives where state = failed"
+    "help": "A lookup reads: from <a thing> walk <what to find>. For example: from int_\u2026 walk down \u00b7 from did:\u2026 walk acts since 7d \u00b7 from objectives where state = failed",
+    "cfields": [
+     "kind",
+     "id",
+     "words",
+     "state",
+     "by",
+     "at",
+     "origin",
+     "under",
+     "ref",
+     "method",
+     "score"
+    ],
+    "exact": "exact.content/1",
+    "window": "window/1",
+    "max_span": 2678400,
+    "linkable": [
+     "intention",
+     "objective",
+     "observation"
+    ],
+    "found_help": "I can find by: content (the same words, or an answer with the same content) or within and a span of time (within 10m).",
+    "not_together": "that way of finding does not put those two together, so there is nothing to keep"
    }
   },
   {
@@ -7348,6 +7371,2599 @@
    },
    "expect": {
     "words": "looked up: 500 rows and more \u00b7 kept as qry_9f2c41aa01020304@local \u00b7 plan aaaaaaaaaaaaaaaa \u00b7 result 0123456789abcdef"
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate content",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, '1.000'::text AS score FROM (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $2::text) n, (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.id IN (SELECT e.observation FROM (SELECT 'evidence'::text AS kind, x.evidence_id AS id, x.hash AS words, x.verdict AS state, NULL::text AS by_did, x.at, x.origin, x.observation_id AS under, x.act_ref AS ref, x.observation_id AS observation, x.act_ref AS act, x.verdict, x.hash FROM spine_evidence x WHERE x.universe = $5::text) e WHERE e.hash IN (SELECT f.hash FROM (SELECT 'evidence'::text AS kind, x.evidence_id AS id, x.hash AS words, x.verdict AS state, NULL::text AS by_did, x.at, x.origin, x.observation_id AS under, x.act_ref AS ref, x.observation_id AS observation, x.act_ref AS act, x.verdict, x.hash FROM spine_evidence x WHERE x.universe = $6::text) f WHERE f.observation IN ($7::text))) AND (SELECT o.intention FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $8::text) o WHERE o.id = n.objective) IS DISTINCT FROM (SELECT o.intention FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $9::text) o WHERE o.id = s.objective) AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $10::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "exact.content/1",
+     "u:dev",
+     "u:dev",
+     "obs_1@local",
+     "u:dev",
+     "u:dev",
+     "obs_1@local",
+     "u:dev",
+     "u:dev",
+     "u:dev"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from obs_1@local correlate content",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    }
+   },
+   "expect": {
+    "words": "from obs_1@local correlate content"
+   }
+  },
+  {
+   "name": "query_compile: from obj_1@local correlate content",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obj_1@local correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, '1.000'::text AS score FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $2::text) n, (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND md5(n.words) = md5(s.words) AND n.words = s.words AND n.intention IS DISTINCT FROM s.intention AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $5::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "exact.content/1",
+     "u:dev",
+     "u:dev",
+     "obj_1@local",
+     "u:dev"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local correlate content",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local correlate content"
+   }
+  },
+  {
+   "name": "query_compile: from int_41 correlate content",
+   "kind": "query_compile",
+   "input": {
+    "text": "from int_41 correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, '1.000'::text AS score FROM (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $2::text) n, (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.words = s.words AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $5::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "exact.content/1",
+     "u:dev",
+     "u:dev",
+     "int_41",
+     "u:dev"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from int_41 correlate content",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    }
+   },
+   "expect": {
+    "words": "from int_41 correlate content"
+   }
+  },
+  {
+   "name": "query_compile: from ask_1@local correlate content",
+   "kind": "query_compile",
+   "input": {
+    "text": "from ask_1@local correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "ask_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, '1.000'::text AS score FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $2::text) n, (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $3::text) s WHERE s.id IN (SELECT o.id FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $4::text) o WHERE o.ask = $5::text) AND n.id <> s.id AND md5(n.words) = md5(s.words) AND n.words = s.words AND n.intention IS DISTINCT FROM s.intention AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $6::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "exact.content/1",
+     "u:dev",
+     "u:dev",
+     "u:dev",
+     "ask_1@local",
+     "u:dev"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from ask_1@local correlate content",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "ask_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    }
+   },
+   "expect": {
+    "words": "from ask_1@local correlate content"
+   }
+  },
+  {
+   "name": "query_compile: from ses_abc correlate content",
+   "kind": "query_compile",
+   "input": {
+    "text": "from ses_abc correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "ses_abc"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, '1.000'::text AS score FROM (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $2::text) n, (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $3::text) s WHERE s.id IN (SELECT o.id FROM (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $4::text) o WHERE o.chat = $5::text) AND n.id <> s.id AND n.words = s.words AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $6::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "exact.content/1",
+     "u:dev",
+     "u:dev",
+     "u:dev",
+     "ses_abc",
+     "u:dev"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from ses_abc correlate content",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "ses_abc"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    }
+   },
+   "expect": {
+    "words": "from ses_abc correlate content"
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate within 10m",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate within 10m",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 600
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, to_char(round((1 - abs(extract(epoch FROM (n.at - s.at))) / 600)::numeric, 3), 'FM0.000') AS score FROM (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $2::text) n, (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.at BETWEEN s.at - make_interval(secs => 600) AND s.at + make_interval(secs => 600) AND (SELECT o.intention FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $5::text) o WHERE o.id = n.objective) IS DISTINCT FROM (SELECT o.intention FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $6::text) o WHERE o.id = s.objective) AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $7::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "window/1",
+     "u:dev",
+     "u:dev",
+     "obs_1@local",
+     "u:dev",
+     "u:dev",
+     "u:dev"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from obs_1@local correlate within 10m",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 600
+     }
+    }
+   },
+   "expect": {
+    "words": "from obs_1@local correlate within 10m"
+   }
+  },
+  {
+   "name": "query_compile: from obj_1@local correlate within 2h",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obj_1@local correlate within 2h",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 7200
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, to_char(round((1 - abs(extract(epoch FROM (n.at - s.at))) / 7200)::numeric, 3), 'FM0.000') AS score FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $2::text) n, (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.at BETWEEN s.at - make_interval(secs => 7200) AND s.at + make_interval(secs => 7200) AND n.intention IS DISTINCT FROM s.intention AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $5::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "window/1",
+     "u:dev",
+     "u:dev",
+     "obj_1@local",
+     "u:dev"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local correlate within 2h",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 7200
+     }
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local correlate within 2h"
+   }
+  },
+  {
+   "name": "query_compile: from int_41 correlate within 7d",
+   "kind": "query_compile",
+   "input": {
+    "text": "from int_41 correlate within 7d",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 604800
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, to_char(round((1 - abs(extract(epoch FROM (n.at - s.at))) / 604800)::numeric, 3), 'FM0.000') AS score FROM (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $2::text) n, (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.at BETWEEN s.at - make_interval(secs => 604800) AND s.at + make_interval(secs => 604800) AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $5::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "window/1",
+     "u:dev",
+     "u:dev",
+     "int_41",
+     "u:dev"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from int_41 correlate within 7d",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 604800
+     }
+    }
+   },
+   "expect": {
+    "words": "from int_41 correlate within 1w"
+   }
+  },
+  {
+   "name": "query_compile: from objective obj_1@local correlate within 90s",
+   "kind": "query_compile",
+   "input": {
+    "text": "from objective obj_1@local correlate within 90s",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 90
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, to_char(round((1 - abs(extract(epoch FROM (n.at - s.at))) / 90)::numeric, 3), 'FM0.000') AS score FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $2::text) n, (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.at BETWEEN s.at - make_interval(secs => 90) AND s.at + make_interval(secs => 90) AND n.intention IS DISTINCT FROM s.intention AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $5::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "window/1",
+     "u:dev",
+     "u:dev",
+     "obj_1@local",
+     "u:dev"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from objective obj_1@local correlate within 90s",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 90
+     }
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local correlate within 90s"
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate within 31d",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate within 31d",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 2678400
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, to_char(round((1 - abs(extract(epoch FROM (n.at - s.at))) / 2678400)::numeric, 3), 'FM0.000') AS score FROM (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $2::text) n, (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.at BETWEEN s.at - make_interval(secs => 2678400) AND s.at + make_interval(secs => 2678400) AND (SELECT o.intention FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $5::text) o WHERE o.id = n.objective) IS DISTINCT FROM (SELECT o.intention FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $6::text) o WHERE o.id = s.objective) AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $7::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "window/1",
+     "u:dev",
+     "u:dev",
+     "obs_1@local",
+     "u:dev",
+     "u:dev",
+     "u:dev"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from obs_1@local correlate within 31d",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 2678400
+     }
+    }
+   },
+   "expect": {
+    "words": "from obs_1@local correlate within 31d"
+   }
+  },
+  {
+   "name": "query_compile: from obj_1@local correlate within 10m where state = failed limit 5 newest",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obj_1@local correlate within 10m where state = failed limit 5 newest",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [
+      [
+       "state",
+       "=",
+       "failed"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 5,
+     "order": "newest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 600
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, to_char(round((1 - abs(extract(epoch FROM (n.at - s.at))) / 600)::numeric, 3), 'FM0.000') AS score FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $2::text) n, (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.at BETWEEN s.at - make_interval(secs => 600) AND s.at + make_interval(secs => 600) AND n.intention IS DISTINCT FROM s.intention AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $5::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r WHERE r.state = $6::text ORDER BY r.score DESC, r.at DESC NULLS LAST, r.kind, r.id LIMIT 6",
+    "params": [
+     "window/1",
+     "u:dev",
+     "u:dev",
+     "obj_1@local",
+     "u:dev",
+     "failed"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local correlate within 10m where state = failed limit 5 newest",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [
+      [
+       "state",
+       "=",
+       "failed"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 5,
+     "order": "newest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 600
+     }
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local correlate within 10m where state = failed limit 5 newest"
+   }
+  },
+  {
+   "name": "query_compile: from obj_1@local correlate content where by = did:orreth:person:jb since 7d",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obj_1@local correlate content where by = did:orreth:person:jb since 7d",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [
+      [
+       "by",
+       "=",
+       "did:orreth:person:jb"
+      ]
+     ],
+     "since": {
+      "ago": 604800
+     },
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, '1.000'::text AS score FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $2::text) n, (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND md5(n.words) = md5(s.words) AND n.words = s.words AND n.intention IS DISTINCT FROM s.intention AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $5::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r WHERE r.by_did = $6::text AND r.at >= ($7::text::timestamptz - make_interval(secs => 604800)) ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "exact.content/1",
+     "u:dev",
+     "u:dev",
+     "obj_1@local",
+     "u:dev",
+     "did:orreth:person:jb",
+     "2026-12-21T12:00:00Z"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local correlate content where by = did:orreth:person:jb since 7d",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [
+      [
+       "by",
+       "=",
+       "did:orreth:person:jb"
+      ]
+     ],
+     "since": {
+      "ago": 604800
+     },
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local correlate content where by = did:orreth:person:jb since 1w"
+   }
+  },
+  {
+   "name": "query_compile: from int_41 correlate content show id, score",
+   "kind": "query_compile",
+   "input": {
+    "text": "from int_41 correlate content show id, score",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "id",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, '1.000'::text AS score FROM (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $2::text) n, (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.words = s.words AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $5::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "exact.content/1",
+     "u:dev",
+     "u:dev",
+     "int_41",
+     "u:dev"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from int_41 correlate content show id, score",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "id",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    }
+   },
+   "expect": {
+    "words": "from int_41 correlate content show id, score"
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate within 1h show id, method, score, at",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate within 1h show id, method, score, at",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "id",
+      "method",
+      "score",
+      "at"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 3600
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, to_char(round((1 - abs(extract(epoch FROM (n.at - s.at))) / 3600)::numeric, 3), 'FM0.000') AS score FROM (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $2::text) n, (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.at BETWEEN s.at - make_interval(secs => 3600) AND s.at + make_interval(secs => 3600) AND (SELECT o.intention FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $5::text) o WHERE o.id = n.objective) IS DISTINCT FROM (SELECT o.intention FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $6::text) o WHERE o.id = s.objective) AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $7::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "window/1",
+     "u:dev",
+     "u:dev",
+     "obs_1@local",
+     "u:dev",
+     "u:dev",
+     "u:dev"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from obs_1@local correlate within 1h show id, method, score, at",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "id",
+      "method",
+      "score",
+      "at"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 3600
+     }
+    }
+   },
+   "expect": {
+    "words": "from obs_1@local correlate within 1h show id, method, score, at"
+   }
+  },
+  {
+   "name": "query_compile: from ses_abc correlate within 2h at 2026-12-01",
+   "kind": "query_compile",
+   "input": {
+    "text": "from ses_abc correlate within 2h at 2026-12-01",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "ses_abc"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": {
+      "time": "2026-12-01T00:00Z"
+     },
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 7200
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, coalesce((SELECT h.state FROM spine_states h WHERE h.thing_id = r.id AND h.at <= $1::text::timestamptz ORDER BY h.at DESC, h.n DESC LIMIT 1), r.state) AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $2::text AS method, to_char(round((1 - abs(extract(epoch FROM (n.at - s.at))) / 7200)::numeric, 3), 'FM0.000') AS score FROM (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $3::text) n, (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $4::text) s WHERE s.id IN (SELECT o.id FROM (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $5::text) o WHERE o.chat = $6::text) AND n.id <> s.id AND n.at BETWEEN s.at - make_interval(secs => 7200) AND s.at + make_interval(secs => 7200) AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $7::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r WHERE r.at <= $8::text::timestamptz ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "2026-12-01T00:00Z",
+     "window/1",
+     "u:dev",
+     "u:dev",
+     "u:dev",
+     "ses_abc",
+     "u:dev",
+     "2026-12-01T00:00Z"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from ses_abc correlate within 2h at 2026-12-01",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "ses_abc"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": {
+      "time": "2026-12-01T00:00Z"
+     },
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 7200
+     }
+    }
+   },
+   "expect": {
+    "words": "from ses_abc correlate within 2h at 2026-12-01T00:00Z"
+   }
+  },
+  {
+   "name": "query_compile: from obj_1@local correlate content until 2026-12-01T14:30Z oldest",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obj_1@local correlate content until 2026-12-01T14:30Z oldest",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": {
+      "time": "2026-12-01T14:30Z"
+     },
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, '1.000'::text AS score FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $2::text) n, (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND md5(n.words) = md5(s.words) AND n.words = s.words AND n.intention IS DISTINCT FROM s.intention AND NOT EXISTS (SELECT 1 FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $5::text) a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))) r WHERE r.at <= $6::text::timestamptz ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "exact.content/1",
+     "u:dev",
+     "u:dev",
+     "obj_1@local",
+     "u:dev",
+     "2026-12-01T14:30Z"
+    ]
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local correlate content until 2026-12-01T14:30Z oldest",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": {
+      "time": "2026-12-01T14:30Z"
+     },
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local correlate content until 2026-12-01T14:30Z"
+   }
+  },
+  {
+   "name": "query_compile: from asc_1@local walk links where method = exact.content/1",
+   "kind": "query_compile",
+   "input": {
+    "text": "from asc_1@local walk links where method = exact.content/1",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "link",
+      "id": "asc_1@local"
+     },
+     "walk": "link",
+     "where": [
+      [
+       "method",
+       "=",
+       "exact.content/1"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $1::text) n WHERE n.id IN ($2::text)) r WHERE r.method = $3::text ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "u:dev",
+     "asc_1@local",
+     "exact.content/1"
+    ]
+   }
+  },
+  {
+   "name": "query_compile: from links where score = 1.000 and method != window/1",
+   "kind": "query_compile",
+   "input": {
+    "text": "from links where score = 1.000 and method != window/1",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "link",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "score",
+       "=",
+       "1.000"
+      ],
+      [
+       "method",
+       "!=",
+       "window/1"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref FROM (SELECT * FROM (SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = $1::text) n) r WHERE r.score = $2::text AND r.method IS DISTINCT FROM $3::text ORDER BY r.at ASC NULLS LAST, r.kind, r.id LIMIT 101",
+    "params": [
+     "u:dev",
+     "1.000",
+     "window/1"
+    ]
+   }
+  },
+  {
+   "name": "query_compile: from objectives correlate content",
+   "kind": "query_compile",
+   "input": {
+    "text": "from objectives correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "a correlation starts from one thing: from obs_\u2026 correlate content."
+   }
+  },
+  {
+   "name": "query_compile: from objectives where state = met correlate content",
+   "kind": "query_compile",
+   "input": {
+    "text": "from objectives where state = met correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "a correlation starts from one thing: from obs_\u2026 correlate content."
+   }
+  },
+  {
+   "name": "query_compile: from evd_1@local correlate content",
+   "kind": "query_compile",
+   "input": {
+    "text": "from evd_1@local correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "I can correlate an intention, an objective or an observation, not evidence."
+   }
+  },
+  {
+   "name": "query_compile: from call_41@local correlate within 10m",
+   "kind": "query_compile",
+   "input": {
+    "text": "from call_41@local correlate within 10m",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "I can correlate an intention, an objective or an observation, not acts."
+   }
+  },
+  {
+   "name": "query_compile: from did:orreth:person:jb correlate content",
+   "kind": "query_compile",
+   "input": {
+    "text": "from did:orreth:person:jb correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "I can correlate an intention, an objective or an observation, not identities."
+   }
+  },
+  {
+   "name": "query_compile: from apv_1@local correlate content",
+   "kind": "query_compile",
+   "input": {
+    "text": "from apv_1@local correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "I can correlate an intention, an objective or an observation, not approvals."
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "I can find by: content (the same words, or an answer with the same content) or within and a span of time (within 10m)."
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate near",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate near",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "I can find by: content (the same words, or an answer with the same content) or within and a span of time (within 10m)."
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate within",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate within",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "a span of time is a number and a unit, from 1s to 31d (10m, 2h, 7d)."
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate within soon",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate within soon",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "a span of time is a number and a unit, from 1s to 31d (10m, 2h, 7d)."
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate within 0s",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate within 0s",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "a span of time is a number and a unit, from 1s to 31d (10m, 2h, 7d)."
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate within 32d",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate within 32d",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "a span of time is a number and a unit, from 1s to 31d (10m, 2h, 7d)."
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate within 2026-12-01",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate within 2026-12-01",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "a span of time is a number and a unit, from 1s to 31d (10m, 2h, 7d)."
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local walk up correlate content",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local walk up correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "a lookup either walks or correlates, not both."
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate content walk up",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate content walk up",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "I did not understand \u201cwalk\u201d. A lookup reads: from <a thing> walk <what to find>. For example: from int_\u2026 walk down \u00b7 from did:\u2026 walk acts since 7d \u00b7 from objectives where state = failed"
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate content correlate content",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate content correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "I did not understand \u201ccorrelate\u201d. A lookup reads: from <a thing> walk <what to find>. For example: from int_\u2026 walk down \u00b7 from did:\u2026 walk acts since 7d \u00b7 from objectives where state = failed"
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local show score",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local show score",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "I cannot show \u201cscore\u201d. I can show: kind, id, words, state, by, at, origin, under, ref."
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate content show tool",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate content show tool",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "I cannot show \u201ctool\u201d. I can show: kind, id, words, state, by, at, origin, under, ref, method, score."
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate content where score = 1.000",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate content where score = 1.000",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "I cannot filter by \u201cscore\u201d here. I can filter by: kind, id, words, state, by, origin, under, ref, objective, how. For time, use since, until or at."
+   }
+  },
+  {
+   "name": "query_compile: from obs_1@local correlate \"content\"",
+   "kind": "query_compile",
+   "input": {
+    "text": "from obs_1@local correlate \"content\"",
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "refused": "I can find by: content (the same words, or an answer with the same content) or within and a span of time (within 10m)."
+   }
+  },
+  {
+   "name": "query_shape: from obj_1@local correlate within 20m",
+   "kind": "query_shape",
+   "input": {
+    "text": "from obj_1@local correlate within 20m",
+    "now": "2026-12-21T12:00:00Z",
+    "rows": [
+     [
+      "objective",
+      "obj_2@local",
+      "keep a note",
+      "met",
+      "did:orreth:person:jb",
+      "2026-12-21T11:00:00.000000Z",
+      "apv_1@local",
+      "int_2",
+      "ask_2@local",
+      "window/1",
+      "0.750"
+     ],
+     [
+      "objective",
+      "obj_3@local",
+      "keep a note",
+      "failed",
+      "did:orreth:person:jb",
+      "2026-12-21T11:05:00.000000Z",
+      "apv_1@local",
+      "int_3",
+      "ask_3@local",
+      "window/1",
+      "0.250"
+     ]
+    ]
+   },
+   "expect": {
+    "language": "orreth.query/1",
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 1200
+     }
+    },
+    "plan_hash": "sha256:416dbd0a2f500696d4f9c324593808aa391a66c0ddd1325cd979c3a676b6734d",
+    "rows": [
+     {
+      "kind": "objective",
+      "id": "obj_2@local",
+      "words": "keep a note",
+      "state": "met",
+      "by": "did:orreth:person:jb",
+      "at": "2026-12-21T11:00:00.000000Z",
+      "origin": "apv_1@local",
+      "under": "int_2",
+      "ref": "ask_2@local",
+      "method": "window/1",
+      "score": "0.750"
+     },
+     {
+      "kind": "objective",
+      "id": "obj_3@local",
+      "words": "keep a note",
+      "state": "failed",
+      "by": "did:orreth:person:jb",
+      "at": "2026-12-21T11:05:00.000000Z",
+      "origin": "apv_1@local",
+      "under": "int_3",
+      "ref": "ask_3@local",
+      "method": "window/1",
+      "score": "0.250"
+     }
+    ],
+    "count": 2,
+    "more": false,
+    "result_hash": "sha256:3aa900670824ebf57a0226e232e4a2a4e841231b1533d4bafff7af9126ad9bbf",
+    "candidates": true
+   }
+  },
+  {
+   "name": "query_shape: from obj_1@local correlate within 20m show id, score limit 1",
+   "kind": "query_shape",
+   "input": {
+    "text": "from obj_1@local correlate within 20m show id, score limit 1",
+    "now": "2026-12-21T12:00:00Z",
+    "rows": [
+     [
+      "objective",
+      "obj_2@local",
+      "keep a note",
+      "met",
+      "did:orreth:person:jb",
+      "2026-12-21T11:00:00.000000Z",
+      "apv_1@local",
+      "int_2",
+      "ask_2@local",
+      "window/1",
+      "0.750"
+     ],
+     [
+      "objective",
+      "obj_3@local",
+      "keep a note",
+      "failed",
+      "did:orreth:person:jb",
+      "2026-12-21T11:05:00.000000Z",
+      "apv_1@local",
+      "int_3",
+      "ask_3@local",
+      "window/1",
+      "0.250"
+     ]
+    ]
+   },
+   "expect": {
+    "language": "orreth.query/1",
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "id",
+      "score"
+     ],
+     "limit": 1,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "window/1",
+      "secs": 1200
+     }
+    },
+    "plan_hash": "sha256:7e572e0546b68dbd99927ded57d297eb34089489da47b51f4ecedd7957de0e70",
+    "rows": [
+     {
+      "id": "obj_2@local",
+      "score": "0.750"
+     }
+    ],
+    "count": 1,
+    "more": true,
+    "result_hash": "sha256:d570ed1f723c2f19b4a7c740215d371ac8a6bc6f30585a888a888e85c811a507",
+    "candidates": true
+   }
+  },
+  {
+   "name": "query_shape: from obs_1@local correlate content",
+   "kind": "query_shape",
+   "input": {
+    "text": "from obs_1@local correlate content",
+    "now": "2026-12-21T12:00:00Z",
+    "rows": []
+   },
+   "expect": {
+    "language": "orreth.query/1",
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z",
+     "correlate": {
+      "method": "exact.content/1"
+     }
+    },
+    "plan_hash": "sha256:f60937237f808fdb123b362e2619db2e8a21fdb0b810c4f34bd196c32693e3f0",
+    "rows": [],
+    "count": 0,
+    "more": false,
+    "result_hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "candidates": true
+   }
+  },
+  {
+   "name": "query_found: 'content'",
+   "kind": "query_found",
+   "input": {
+    "text": "content",
+    "score": "1.000"
+   },
+   "expect": {
+    "found": {
+     "method": "exact.content/1"
+    },
+    "words": " It was found by the same content (score 1.000)."
+   }
+  },
+  {
+   "name": "query_found: 'within 10m'",
+   "kind": "query_found",
+   "input": {
+    "text": "within 10m",
+    "score": "0.500"
+   },
+   "expect": {
+    "found": {
+     "method": "window/1",
+     "secs": 600
+    },
+    "words": " It was found by being within 10m of each other (score 0.500)."
+   }
+  },
+  {
+   "name": "query_found: 'Within 2h'",
+   "kind": "query_found",
+   "input": {
+    "text": "Within 2h",
+    "score": "0.031"
+   },
+   "expect": {
+    "found": {
+     "method": "window/1",
+     "secs": 7200
+    },
+    "words": " It was found by being within 2h of each other (score 0.031)."
+   }
+  },
+  {
+   "name": "query_found: 'within 90s'",
+   "kind": "query_found",
+   "input": {
+    "text": "within 90s",
+    "score": "0.000"
+   },
+   "expect": {
+    "found": {
+     "method": "window/1",
+     "secs": 90
+    },
+    "words": " It was found by being within 90s of each other (score 0.000)."
+   }
+  },
+  {
+   "name": "query_found: 'within 31d'",
+   "kind": "query_found",
+   "input": {
+    "text": "within 31d",
+    "score": "1.000"
+   },
+   "expect": {
+    "found": {
+     "method": "window/1",
+     "secs": 2678400
+    },
+    "words": " It was found by being within 31d of each other (score 1.000)."
+   }
+  },
+  {
+   "name": "query_found: ''",
+   "kind": "query_found",
+   "input": {
+    "text": "",
+    "score": ""
+   },
+   "expect": {
+    "refused": "I can find by: content (the same words, or an answer with the same content) or within and a span of time (within 10m)."
+   }
+  },
+  {
+   "name": "query_found: 'a hunch'",
+   "kind": "query_found",
+   "input": {
+    "text": "a hunch",
+    "score": ""
+   },
+   "expect": {
+    "refused": "I can find by: content (the same words, or an answer with the same content) or within and a span of time (within 10m)."
+   }
+  },
+  {
+   "name": "query_found: 'content now'",
+   "kind": "query_found",
+   "input": {
+    "text": "content now",
+    "score": ""
+   },
+   "expect": {
+    "refused": "I can find by: content (the same words, or an answer with the same content) or within and a span of time (within 10m)."
+   }
+  },
+  {
+   "name": "query_found: 'within'",
+   "kind": "query_found",
+   "input": {
+    "text": "within",
+    "score": ""
+   },
+   "expect": {
+    "refused": "a span of time is a number and a unit, from 1s to 31d (10m, 2h, 7d)."
+   }
+  },
+  {
+   "name": "query_found: 'within 32d'",
+   "kind": "query_found",
+   "input": {
+    "text": "within 32d",
+    "score": ""
+   },
+   "expect": {
+    "refused": "a span of time is a number and a unit, from 1s to 31d (10m, 2h, 7d)."
+   }
+  },
+  {
+   "name": "query_found: 'within 0m'",
+   "kind": "query_found",
+   "input": {
+    "text": "within 0m",
+    "score": ""
+   },
+   "expect": {
+    "refused": "a span of time is a number and a unit, from 1s to 31d (10m, 2h, 7d)."
+   }
+  },
+  {
+   "name": "query_found: 'within 10m or so'",
+   "kind": "query_found",
+   "input": {
+    "text": "within 10m or so",
+    "score": ""
+   },
+   "expect": {
+    "refused": "I can find by: content (the same words, or an answer with the same content) or within and a span of time (within 10m)."
+   }
+  },
+  {
+   "name": "query_pair: obs_1@local and obs_2@local by exact.content/1",
+   "kind": "query_pair",
+   "input": {
+    "kind": "observation",
+    "from": "obs_1@local",
+    "to": "obs_2@local",
+    "found": {
+     "method": "exact.content/1"
+    },
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": null,
+     "correlate": {
+      "method": "exact.content/1",
+      "to": "obs_2@local"
+     },
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 1,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, '1.000'::text AS score FROM (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $2::text) n, (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.id IN (SELECT e.observation FROM (SELECT 'evidence'::text AS kind, x.evidence_id AS id, x.hash AS words, x.verdict AS state, NULL::text AS by_did, x.at, x.origin, x.observation_id AS under, x.act_ref AS ref, x.observation_id AS observation, x.act_ref AS act, x.verdict, x.hash FROM spine_evidence x WHERE x.universe = $5::text) e WHERE e.hash IN (SELECT f.hash FROM (SELECT 'evidence'::text AS kind, x.evidence_id AS id, x.hash AS words, x.verdict AS state, NULL::text AS by_did, x.at, x.origin, x.observation_id AS under, x.act_ref AS ref, x.observation_id AS observation, x.act_ref AS act, x.verdict, x.hash FROM spine_evidence x WHERE x.universe = $6::text) f WHERE f.observation IN ($7::text))) AND (SELECT o.intention FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $8::text) o WHERE o.id = n.objective) IS DISTINCT FROM (SELECT o.intention FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $9::text) o WHERE o.id = s.objective) AND n.id = $10::text) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 2",
+    "params": [
+     "exact.content/1",
+     "u:dev",
+     "u:dev",
+     "obs_1@local",
+     "u:dev",
+     "u:dev",
+     "obs_1@local",
+     "u:dev",
+     "u:dev",
+     "obs_2@local"
+    ]
+   }
+  },
+  {
+   "name": "query_pair: obj_1@local and obj_2@local by exact.content/1",
+   "kind": "query_pair",
+   "input": {
+    "kind": "objective",
+    "from": "obj_1@local",
+    "to": "obj_2@local",
+    "found": {
+     "method": "exact.content/1"
+    },
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "correlate": {
+      "method": "exact.content/1",
+      "to": "obj_2@local"
+     },
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 1,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, '1.000'::text AS score FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $2::text) n, (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND md5(n.words) = md5(s.words) AND n.words = s.words AND n.intention IS DISTINCT FROM s.intention AND n.id = $5::text) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 2",
+    "params": [
+     "exact.content/1",
+     "u:dev",
+     "u:dev",
+     "obj_1@local",
+     "obj_2@local"
+    ]
+   }
+  },
+  {
+   "name": "query_pair: int_41 and int_42 by exact.content/1",
+   "kind": "query_pair",
+   "input": {
+    "kind": "intention",
+    "from": "int_41",
+    "to": "int_42",
+    "found": {
+     "method": "exact.content/1"
+    },
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": null,
+     "correlate": {
+      "method": "exact.content/1",
+      "to": "int_42"
+     },
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 1,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, '1.000'::text AS score FROM (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $2::text) n, (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.words = s.words AND n.id = $5::text) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 2",
+    "params": [
+     "exact.content/1",
+     "u:dev",
+     "u:dev",
+     "int_41",
+     "int_42"
+    ]
+   }
+  },
+  {
+   "name": "query_pair: obj_1@local and obj_2@local by window/1",
+   "kind": "query_pair",
+   "input": {
+    "kind": "objective",
+    "from": "obj_1@local",
+    "to": "obj_2@local",
+    "found": {
+     "method": "window/1",
+     "secs": 600
+    },
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "correlate": {
+      "method": "window/1",
+      "secs": 600,
+      "to": "obj_2@local"
+     },
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 1,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, to_char(round((1 - abs(extract(epoch FROM (n.at - s.at))) / 600)::numeric, 3), 'FM0.000') AS score FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $2::text) n, (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.at BETWEEN s.at - make_interval(secs => 600) AND s.at + make_interval(secs => 600) AND n.intention IS DISTINCT FROM s.intention AND n.id = $5::text) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 2",
+    "params": [
+     "window/1",
+     "u:dev",
+     "u:dev",
+     "obj_1@local",
+     "obj_2@local"
+    ]
+   }
+  },
+  {
+   "name": "query_pair: obs_1@local and obs_2@local by window/1",
+   "kind": "query_pair",
+   "input": {
+    "kind": "observation",
+    "from": "obs_1@local",
+    "to": "obs_2@local",
+    "found": {
+     "method": "window/1",
+     "secs": 7200
+    },
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": null,
+     "correlate": {
+      "method": "window/1",
+      "secs": 7200,
+      "to": "obs_2@local"
+     },
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 1,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, to_char(round((1 - abs(extract(epoch FROM (n.at - s.at))) / 7200)::numeric, 3), 'FM0.000') AS score FROM (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $2::text) n, (SELECT 'observation'::text AS kind, x.observation_id AS id, x.statement AS words, x.state, x.by_did, x.at, x.origin, x.objective_id AS under, x.how AS ref, x.objective_id AS objective, x.how FROM spine_observations x WHERE x.universe = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.at BETWEEN s.at - make_interval(secs => 7200) AND s.at + make_interval(secs => 7200) AND (SELECT o.intention FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $5::text) o WHERE o.id = n.objective) IS DISTINCT FROM (SELECT o.intention FROM (SELECT 'objective'::text AS kind, x.objective_id AS id, x.words, x.state, x.planner AS by_did, x.ask_at AS at, x.origin, coalesce(x.parent, x.intention_id) AS under, x.ask_id AS ref, x.intention_id AS intention, x.parent, x.ask_id AS ask FROM spine_objectives x WHERE x.universe = $6::text) o WHERE o.id = s.objective) AND n.id = $7::text) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 2",
+    "params": [
+     "window/1",
+     "u:dev",
+     "u:dev",
+     "obs_1@local",
+     "u:dev",
+     "u:dev",
+     "obs_2@local"
+    ]
+   }
+  },
+  {
+   "name": "query_pair: int_41 and int_42 by window/1",
+   "kind": "query_pair",
+   "input": {
+    "kind": "intention",
+    "from": "int_41",
+    "to": "int_42",
+    "found": {
+     "method": "window/1",
+     "secs": 86400
+    },
+    "now": "2026-12-21T12:00:00Z",
+    "universe": "u:dev",
+    "cell": "local"
+   },
+   "expect": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": null,
+     "correlate": {
+      "method": "window/1",
+      "secs": 86400,
+      "to": "int_42"
+     },
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "method",
+      "score"
+     ],
+     "limit": 1,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    },
+    "sql": "SELECT r.kind, r.id, r.words, r.state AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref, r.method, r.score FROM (SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, $1::text AS method, to_char(round((1 - abs(extract(epoch FROM (n.at - s.at))) / 86400)::numeric, 3), 'FM0.000') AS score FROM (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $2::text) n, (SELECT 'intention'::text AS kind, x.intention_id AS id, x.words, CASE WHEN x.active THEN 'active' ELSE 'stopped' END AS state, x.added_by AS by_did, x.added_at AS at, x.origin, NULL::text AS under, x.session AS ref, x.kind AS type, x.serves, x.session AS chat FROM spine_intentions x WHERE x.scope = $3::text) s WHERE s.id IN ($4::text) AND n.id <> s.id AND n.at BETWEEN s.at - make_interval(secs => 86400) AND s.at + make_interval(secs => 86400) AND n.id = $5::text) r ORDER BY r.score DESC, r.at ASC NULLS LAST, r.kind, r.id LIMIT 2",
+    "params": [
+     "window/1",
+     "u:dev",
+     "u:dev",
+     "int_41",
+     "int_42"
+    ]
    }
   }
  ]

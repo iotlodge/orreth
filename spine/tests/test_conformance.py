@@ -1029,7 +1029,24 @@ def test_fixture(contract, case):
         from orreth_spine import query as q
         assert {"language": q.LANGUAGE, "fields": list(q.FIELDS), "kinds": list(q.KINDS), "chain": list(q.CHAIN),
                 "max_text": q.MAX_TEXT, "limit": q.LIMIT, "max_limit": q.MAX_LIMIT, "max_conds": q.MAX_CONDS,
-                "max_value": q.MAX_VALUE, "depth": q.DEPTH, "help": q.HELP} == exp
+                "max_value": q.MAX_VALUE, "depth": q.DEPTH, "help": q.HELP, "cfields": list(q.CFIELDS), "exact": q.EXACT,
+                "window": q.WINDOW, "max_span": q.MAX_SPAN, "linkable": list(q.LINKABLE), "found_help": q.FOUND_HELP,
+                "not_together": q.NOT_TOGETHER} == exp
+    elif kind == "query_found":                  # 0.3.0 A4d THE CORRELATION: how a link was found, as a person says it → the method and its words
+        from orreth_spine import query
+        try:
+            found = query.found_of(inp["text"])
+            got = {"found": found, "words": query.found_words(found, inp["score"])}
+        except query.QueryRefused as e:
+            got = {"refused": str(e)}
+        assert got == exp
+    elif kind == "query_pair":                   # … and the one statement that checks a pair by that method when a person keeps it
+        from orreth_spine import query
+        plan = query.pair_plan(inp["kind"], inp["from"], inp["to"], inp["found"], inp["now"])
+        assert {"plan": plan, **query.compile_plan(plan, inp["universe"], inp["cell"])} == exp
+    elif kind == "objectives_found":
+        assert objectives.found_hash(inp["by"], inp["from_kind"], inp["from_id"], inp["to_kind"], inp["to_id"], inp["relation"],
+                                     inp["method"], inp["secs"], inp["score"]) == exp["hash"]
     elif kind == "objectives_kept":              # 0.3.0 A4a: what the fact of a kept intention says
         assert objectives.kept_payload(inp["intention_id"], inp["words"], inp["kind"], inp["origin"], inp["session"]) == exp
     elif kind == "objectives_cause":

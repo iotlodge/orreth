@@ -48,6 +48,9 @@ const PORTED_KINDS: &[&str] = &[
     "query_names",
     "query_words",
     "query_kept_words",
+    "query_found",
+    "query_pair",
+    "objectives_found",
     "objectives_cause",
     "chain_rule",
     "chain_yes_kind",
@@ -1755,9 +1758,34 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "query_names" => {
             use orreth_spine::query as q;
             let got = json!({"language": q::LANGUAGE, "fields": q::FIELDS, "kinds": q::KINDS, "chain": q::CHAIN, "max_text": q::MAX_TEXT, "limit": q::LIMIT,
-                             "max_limit": q::MAX_LIMIT, "max_conds": q::MAX_CONDS, "max_value": q::MAX_VALUE, "depth": q::DEPTH, "help": q::HELP});
+                             "max_limit": q::MAX_LIMIT, "max_conds": q::MAX_CONDS, "max_value": q::MAX_VALUE, "depth": q::DEPTH, "help": q::HELP,
+                             "cfields": q::CFIELDS, "exact": q::EXACT, "window": q::WINDOW, "max_span": q::MAX_SPAN, "linkable": q::LINKABLE,
+                             "found_help": q::FOUND_HELP, "not_together": q::NOT_TOGETHER});
             same!(got, exp.clone(), "the names");
         }
+        "query_found" => {
+            // 0.3.0 A4d THE CORRELATION: how a link was found, as a person says it → the method and its words
+            use orreth_spine::query as q;
+            let got = match q::found_of(s(&inp["text"])) {
+                Ok(f) => json!({"found": f.json(), "words": q::found_words(&f, s(&inp["score"]))}),
+                Err(e) => json!({"refused": e}),
+            };
+            same!(got, exp.clone(), "how it was found");
+        }
+        "query_pair" => {
+            // … and the one statement that checks a pair by that method when a person keeps it
+            use orreth_spine::query as q;
+            let f = q::Found { method: s(&inp["found"]["method"]).to_string(), secs: inp["found"]["secs"].as_i64(), to: None };
+            let plan = q::pair_plan(s(&inp["kind"]), s(&inp["from"]), s(&inp["to"]), &f, s(&inp["now"]));
+            let (sql, params) = q::compile_plan(&plan, s(&inp["universe"]), s(&inp["cell"])).unwrap();
+            same!(json!({"plan": plan.json(), "sql": sql, "params": params}), exp.clone(), "the pair's statement");
+        }
+        "objectives_found" => same!(
+            objectives::found_hash(s(&inp["by"]), s(&inp["from_kind"]), s(&inp["from_id"]), s(&inp["to_kind"]), s(&inp["to_id"]), s(&inp["relation"]),
+                                   s(&inp["method"]), inp["secs"].as_i64(), s(&inp["score"])),
+            s(&exp["hash"]).to_string(),
+            "what the yes covers"
+        ),
         "objectives_kept" => same!(
             objectives::kept_payload(s(&inp["intention_id"]), s(&inp["words"]), s(&inp["kind"]), inp["origin"].as_str(), inp["session"].as_str()),
             exp.clone(),

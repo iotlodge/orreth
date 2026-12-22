@@ -178,6 +178,13 @@ def link_hash(by: str, from_kind: str, from_id: str, to_kind: str, to_id: str, r
                             "relation": relation})
 
 
+def found_hash(by: str, from_kind: str, from_id: str, to_kind: str, to_id: str, relation: str, method: str,
+               secs: int | None, score: str) -> str:
+    """What a person's yes covers when the link was found by a method (A4d): the link, the method and its score."""
+    return ev.content_hash({"v": LINK_FORMAT, "by": by, "from": [from_kind, from_id], "to": [to_kind, to_id],
+                            "relation": relation, "found": {"method": method, "secs": secs, "score": score}})
+
+
 def linked_words(relation: str) -> str:
     return {"reuses": "Linked. The observation is now answered by the earlier work.",
             "depends-on": "Linked. The first now depends on the second.",
@@ -236,6 +243,14 @@ def ensure_schema(conn) -> None:
             " UNIQUE (from_kind, from_id, to_kind, to_id, relation))")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_associations_from ON spine_associations (from_id)")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_associations_to ON spine_associations (to_id)")
+        # A4d THE CORRELATION: a link that was found by a method keeps the method, its score and, for a window, its span
+        cur.execute("ALTER TABLE spine_associations ADD COLUMN IF NOT EXISTS method text")
+        cur.execute("ALTER TABLE spine_associations ADD COLUMN IF NOT EXISTS score text")
+        cur.execute("ALTER TABLE spine_associations ADD COLUMN IF NOT EXISTS span integer")
+        # … and what the two methods read by: the same words, the same answer, the same stretch of time
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_objectives_words ON spine_objectives (md5(words))")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_evidence_hash ON spine_evidence (hash)")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_observations_recent ON spine_observations (universe, at)")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_asks_asked_at ON spine_asks (asked_at)")
         cur.execute(                               # A4a: every state a record has held, with when and why; never updated
             "CREATE TABLE IF NOT EXISTS spine_states ("
@@ -613,10 +628,11 @@ def view(conn, ref: str) -> dict | None:
                     " ORDER BY at", (b["observation_id"],))
         b["shown"] = [{"evidence_id": e[0], "act_ref": e[1], "hash": e[2], "verdict": e[3], "at": e[4].isoformat()}
                       for e in cur.fetchall()]
-    cur.execute("SELECT assoc_id, from_kind, from_id, to_kind, to_id, relation, by_did, approval, at"
+    cur.execute("SELECT assoc_id, from_kind, from_id, to_kind, to_id, relation, by_did, approval, at, method, score"
                 " FROM spine_associations WHERE from_id = ANY(%s) OR to_id = ANY(%s) ORDER BY at", (known, known))
     out["links"] = [{"assoc_id": a[0], "from_kind": a[1], "from_id": a[2], "to_kind": a[3], "to_id": a[4],
-                     "relation": a[5], "by": a[6], "approval": a[7], "at": a[8].isoformat()} for a in cur.fetchall()]
+                     "relation": a[5], "by": a[6], "approval": a[7], "at": a[8].isoformat(), "method": a[9], "score": a[10]}
+                    for a in cur.fetchall()]
     return out
 
 
@@ -649,13 +665,25 @@ def _here(cur, kind: str, the_id: str) -> bool:
     return cur.fetchone() is not None
 
 
-def link(conn, *, by: str, from_kind: str, from_id: str, to_kind: str, to_id: str, relation: str) -> dict:
+def link(conn, *, by: str, from_kind: str, from_id: str, to_kind: str, to_id: str, relation: str,
+         found: str | None = None) -> dict:
     """A person links two things. The link is their yes: an approval is
     stored with it, in one transaction. `reuses` also moves the state — the
-    open observation becomes `reused` and its objective `met`."""
+    open observation becomes `reused` and its objective `met`.
+
+    With `found` (A4d: `content` · `within 10m`) the link keeps a correlation:
+    the kernel checks the method again for this pair, and stores the method
+    and the score it gives. A method that does not put them together is refused."""
     why = link_refusal(by, from_kind, from_id, to_kind, to_id, relation)
     if why:
         raise Refused(why)
+    from . import query
+    how = None
+    if found:
+        try:
+            how = query.found_of(found)
+        except query.QueryRefused as e:
+            raise Refused(str(e)) from None
     ensure_schema(conn)
     settle(conn)
     from . import approvals, outbox
@@ -677,15 +705,22 @@ def link(conn, *, by: str, from_kind: str, from_id: str, to_kind: str, to_id: st
             why = reuse_refusal(fs, ts, to_origin)
             if why:
                 raise Refused(why)
+        score = None
+        if how:                                   # A4d: the method is checked for this pair, now; the score is the kernel's own
+            score = query.together(cur, from_kind, from_id, to_id, how)
+            if score is None:
+                raise Refused(query.NOT_TOGETHER)
         aid = ids.mint("asc", 8)
-        a = approvals._approval(LINK_KIND, aid, link_hash(by, from_kind, from_id, to_kind, to_id, relation), by,
-                                LINK_LEVEL, {"kind": "click"})
+        what = (found_hash(by, from_kind, from_id, to_kind, to_id, relation, how["method"], how.get("secs"), score)
+                if how else link_hash(by, from_kind, from_id, to_kind, to_id, relation))
+        a = approvals._approval(LINK_KIND, aid, what, by, LINK_LEVEL, {"kind": "click"})
         approvals._insert(cur, a)
         e = approvals._event(a)
         outbox.add_row(cur, ev.encode(e), e["message_id"])
         cur.execute("INSERT INTO spine_associations (assoc_id, from_kind, from_id, to_kind, to_id, relation, by_did,"
-                    " approval, scope) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
-                    (aid, from_kind, from_id, to_kind, to_id, relation, by, a["approval_id"], ev.universe()))
+                    " approval, scope, method, score, span) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                    (aid, from_kind, from_id, to_kind, to_id, relation, by, a["approval_id"], ev.universe(),
+                     how["method"] if how else None, score, how.get("secs") if how else None))
         if relation == "reuses":
             cur.execute("UPDATE spine_observations SET state = 'reused', state_at = now() WHERE observation_id = %s"
                         " RETURNING objective_id", (from_id,))
@@ -698,4 +733,5 @@ def link(conn, *, by: str, from_kind: str, from_id: str, to_kind: str, to_id: st
                 cur.execute("INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe)"
                             " VALUES (%s, %s, %s, now(), %s, %s)", (kind, thing, st, BY_LINK + aid, ev.universe()))
     return {"assoc_id": aid, "approval": a["approval_id"], "relation": relation, "already": False,
-            "words": linked_words(relation)}
+            "method": how["method"] if how else None, "score": score,
+            "words": linked_words(relation) + (query.found_words(how, score) if how else "")}

@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "title": "THE GUIDE · what you can say here, and what happens",
   "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
   "sections": [
@@ -413,6 +413,14 @@
         {
           "say": "look up: from <a thing> walk <what to find>",
           "does": "Looks things up in the kernel's own record. It only reads: nothing is changed and no model is used, so the same lookup gives the same answer. Start from a thing by its id, or from a kind of thing: intentions, objectives (things asked), observations (checks), evidence, acts (things done), approvals (a yes), links, identities. Then say where to walk. “look up: from int_… walk down” shows everything done for an intention, in order. “look up: from call_41@local walk up” shows what an act belongs to, up to the yes its work stands on. “look up: from did:… walk acts since 7d” shows what someone did this week. “look up: from objectives where state = failed” lists what did not succeed. Add “at 2026-12-01” to see what was true then, “since 2h” or “until 2026-12-01” for a span of time, “show kind, id, state” to pick what is shown, “newest” to turn the order, “limit 50” for how many. You see only your own world: a lookup that may see nothing answers the same as one that finds nothing. Finding things by meaning is not built yet."
+        },
+        {
+          "say": "look up: from <one thing> correlate <content | within 10m>",
+          "does": "Finds other things that may belong with one thing, when no link says so yet. Start from one intention (int_…), one thing asked (obj_…) or one check (obs_…). “correlate content” finds the same words, or for a check an answer with the same content. “correlate within 10m” finds things made within ten minutes of it (any span from 1s to 31d). It looks only at things of the same kind under a different intention, because work under the same intention is already linked. Each one found shows how it was found and a score from 0 to 1. These are candidates, not facts: nothing is recorded, nothing is changed and no model is used. To make one a fact, link it."
+        },
+        {
+          "say": "link: <one thing> <how> <another thing>, found by content",
+          "does": "Records a link between two things: intentions (int_…), things asked (obj_…) or checks (obs_…). How is one of: reuses, depends-on, derived-from, minted-from, supersedes, delegates-to. The link is your yes, and it is kept with your name. The last part is optional. With “, found by content” or “, found within 10m” the kernel checks for itself that the two really are found together that way, and keeps the method and its score with the link. If they are not, nothing is linked and it says so. “reuses” is only between two checks: the open one is then answered by the earlier one."
         },
         {
           "say": "what was asked",

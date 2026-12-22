@@ -422,7 +422,8 @@ async fn answer_plan(c: &Client, scope: &str, plan: &crate::query::Plan) -> Resu
     let (sql, params) = crate::query::compile_plan(plan, universe_of(scope), &cell()).map_err(crate::world::refused)?;
     let args: Vec<&(dyn tokio_postgres::types::ToSql + Sync)> = params.iter().map(|p| p as &(dyn tokio_postgres::types::ToSql + Sync)).collect();
     let rows = c.query(sql.as_str(), &args).await?;
-    let fetched: Vec<Vec<Option<String>>> = rows.iter().map(|r| (0..9).map(|i| r.get::<_, Option<String>>(i)).collect()).collect();
+    let width = if plan.correlate.is_some() { crate::query::CFIELDS.len() } else { crate::query::FIELDS.len() }; // A4d: a candidate's row is wider
+    let fetched: Vec<Vec<Option<String>>> = rows.iter().map(|r| (0..width).map(|i| r.get::<_, Option<String>>(i)).collect()).collect();
     Ok(crate::query::shape(plan, &fetched))
 }
 
@@ -506,7 +507,7 @@ pub async fn view(c: &Client, scope: &str, r#ref: &str) -> Result<Option<Value>,
     }
     let links: Vec<Value> = c
         .query(
-            "SELECT assoc_id, from_kind, from_id, to_kind, to_id, relation, by_did, approval, at FROM spine_associations \
+            "SELECT assoc_id, from_kind, from_id, to_kind, to_id, relation, by_did, approval, at, method, score FROM spine_associations \
              WHERE from_id = ANY($1) OR to_id = ANY($1) ORDER BY at",
             &[&known],
         )
@@ -514,7 +515,8 @@ pub async fn view(c: &Client, scope: &str, r#ref: &str) -> Result<Option<Value>,
         .iter()
         .map(|a| json!({"assoc_id": a.get::<_, String>(0), "from_kind": a.get::<_, String>(1), "from_id": a.get::<_, String>(2),
                         "to_kind": a.get::<_, String>(3), "to_id": a.get::<_, String>(4), "relation": a.get::<_, String>(5),
-                        "by": a.get::<_, String>(6), "approval": a.get::<_, String>(7), "at": isoformat(a.get::<_, SystemTime>(8))}))
+                        "by": a.get::<_, String>(6), "approval": a.get::<_, String>(7), "at": isoformat(a.get::<_, SystemTime>(8)),
+                        "method": a.get::<_, Option<String>>(9), "score": a.get::<_, Option<String>>(10)}))
         .collect();
     out["links"] = json!(links);
     Ok(Some(out))
@@ -548,10 +550,19 @@ async fn here(c: &Client, kind: &str, id: &str, u: &str) -> Result<bool, RoadErr
 
 /// A person links two things. The link is their yes: an approval is stored with
 /// it, in one transaction. `reuses` also moves the state.
-pub async fn link(g: &mut crate::ground::Ground, w: &World, by: &str, from_kind: &str, from_id: &str, to_kind: &str, to_id: &str, relation: &str) -> Result<Value, RoadError> {
+///
+/// With `found` (A4d: `content` · `within 10m`) the link keeps a correlation: the
+/// kernel checks the method again for this pair, and stores the method and the
+/// score it gives. A method that does not put them together is refused.
+#[allow(clippy::too_many_arguments)]
+pub async fn link(g: &mut crate::ground::Ground, w: &World, by: &str, from_kind: &str, from_id: &str, to_kind: &str, to_id: &str, relation: &str, found: Option<&str>) -> Result<Value, RoadError> {
     if let Some(why) = link_refusal(by, from_kind, from_id, to_kind, to_id, relation) {
         return Err(RoadError::Refused(why));
     }
+    let how = match found.filter(|f| !f.is_empty()) {
+        Some(f) => Some(crate::query::found_of(f).map_err(RoadError::Refused)?),
+        None => None,
+    };
     settle(g.client(), &w.scope, None, BATCH).await?;
     let u = universe_of(&w.scope).to_string();
     if !here(g.client(), from_kind, from_id, &u).await? || !here(g.client(), to_kind, to_id, &u).await? {
@@ -576,17 +587,34 @@ pub async fn link(g: &mut crate::ground::Ground, w: &World, by: &str, from_kind:
             return Err(RoadError::Refused(why.into()));
         }
     }
+    let mut score: Option<String> = None;
+    if let Some(f) = &how {
+        // A4d: the method is checked for this pair, now; the score is the kernel's own
+        let plan = crate::query::pair_plan(from_kind, from_id, to_id, f, &crate::envelope::now_iso());
+        let (sql, params) = crate::query::compile_plan(&plan, &u, &cell()).map_err(RoadError::Refused)?;
+        let args: Vec<&(dyn tokio_postgres::types::ToSql + Sync)> = params.iter().map(|p| p as &(dyn tokio_postgres::types::ToSql + Sync)).collect();
+        score = tx.query_opt(sql.as_str(), &args).await?.map(|r| r.get::<_, String>(10));
+        if score.is_none() {
+            return Err(RoadError::Refused(crate::query::NOT_TOGETHER.into()));
+        }
+    }
+    let method: Option<String> = how.as_ref().map(|f| f.method.clone());
+    let span: Option<i32> = how.as_ref().and_then(|f| f.secs).map(|n| n as i32);
     let aid = mint_id("asc", 8);
     let stub = World { scope: u.clone(), ns: String::new(), pg_dsn: String::new(), rabbit_url: String::new(), kafka: String::new() };
-    let a = crate::approvals_live::approval(&stub, LINK_KIND, &aid, &link_hash(by, from_kind, from_id, to_kind, to_id, relation), by, LINK_LEVEL, json!({"kind": "click"}));
+    let what = match (&how, &score) {
+        (Some(f), Some(sc)) => found_hash(by, from_kind, from_id, to_kind, to_id, relation, &f.method, f.secs, sc),
+        _ => link_hash(by, from_kind, from_id, to_kind, to_id, relation),
+    };
+    let a = crate::approvals_live::approval(&stub, LINK_KIND, &aid, &what, by, LINK_LEVEL, json!({"kind": "click"}));
     let e = crate::approvals_live::event(&stub, &a)?;
     crate::approvals_live::insert(&tx, &a).await?;
     crate::approvals_live::add_event(&tx, &e).await?;
     let approval = a["approval_id"].as_str().unwrap_or_default().to_string();
     tx.execute(
-        "INSERT INTO spine_associations (assoc_id, from_kind, from_id, to_kind, to_id, relation, by_did, approval, scope) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
-        &[&aid, &from_kind, &from_id, &to_kind, &to_id, &relation, &by, &approval, &u],
+        "INSERT INTO spine_associations (assoc_id, from_kind, from_id, to_kind, to_id, relation, by_did, approval, scope, method, score, span) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+        &[&aid, &from_kind, &from_id, &to_kind, &to_id, &relation, &by, &approval, &u, &method, &score, &span],
     )
     .await?;
     if relation == "reuses" {
@@ -615,5 +643,9 @@ pub async fn link(g: &mut crate::ground::Ground, w: &World, by: &str, from_kind:
         }
     }
     tx.commit().await?;
-    Ok(json!({"assoc_id": aid, "approval": approval, "relation": relation, "already": false, "words": linked_words(relation)}))
+    let words = match (&how, &score) {
+        (Some(f), Some(sc)) => format!("{}{}", linked_words(relation), crate::query::found_words(f, sc)),
+        _ => linked_words(relation).to_string(),
+    };
+    Ok(json!({"assoc_id": aid, "approval": approval, "relation": relation, "already": false, "method": method, "score": score, "words": words}))
 }

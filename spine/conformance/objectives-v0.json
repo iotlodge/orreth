@@ -1081,6 +1081,78 @@
    "expect": {
     "words": "it changed"
    }
+  },
+  {
+   "name": "objectives_found: derived-from found by exact.content/1",
+   "kind": "objectives_found",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "observation",
+    "to_id": "obs_02@local",
+    "relation": "derived-from",
+    "method": "exact.content/1",
+    "secs": null,
+    "score": "1.000"
+   },
+   "expect": {
+    "hash": "sha256:5b5a75adf7c49064762d25c8f0c6e2aaa7b4566be22eee75ec19212a851211f7"
+   }
+  },
+  {
+   "name": "objectives_found: depends-on found by window/1",
+   "kind": "objectives_found",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "observation",
+    "to_id": "obs_02@local",
+    "relation": "depends-on",
+    "method": "window/1",
+    "secs": 600,
+    "score": "0.500"
+   },
+   "expect": {
+    "hash": "sha256:d269579407c99b02c7e780cf509cbf653f1400ce64bbb15febe610666adb0fa7"
+   }
+  },
+  {
+   "name": "objectives_found: supersedes found by window/1",
+   "kind": "objectives_found",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "observation",
+    "to_id": "obs_02@local",
+    "relation": "supersedes",
+    "method": "window/1",
+    "secs": 86400,
+    "score": "0.000"
+   },
+   "expect": {
+    "hash": "sha256:ea73ed9d62cb49da267a1def6769d14fe0eb357d77de4876374048b6f44a31e9"
+   }
+  },
+  {
+   "name": "objectives_found: reuses found by exact.content/1",
+   "kind": "objectives_found",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "observation",
+    "to_id": "obs_02@local",
+    "relation": "reuses",
+    "method": "exact.content/1",
+    "secs": null,
+    "score": "1.000"
+   },
+   "expect": {
+    "hash": "sha256:0bca41790c4d47dfcb6c152fb927925f9982328315f629973f739ebf87552b04"
+   }
   }
  ]
 }

@@ -1672,6 +1672,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await deviceWords(text)) return;    // "add this device" · "my devices" · "remove device …" (0.3.0 A0b)
   if (given == null && await identityWords(text)) return;  // "who lives here" · "approve the births" (0.3.0 A1: IDENTITIES BORN OF AN APPROVAL)
   if (given == null && await keptLookupWords(text)) return;   // "what was looked up" · "look up again: qry_…" (0.3.0 A4c)
+  if (given == null && await linkWords(text)) return;      // "link: <one> <how> <another>, found by content" (0.3.0 A4d: THE CORRELATION)
   if (given == null && await lookupWords(text)) return;    // "look up: from … walk …" (0.3.0 A4b: THE WALK)
   if (given == null && await recordWords(text)) return;    // "what was asked" · "what was asked that failed" (0.3.0 A3b: THE RECORDS)
   if (given == null && await builtinWords(text)) return;   // "what is built in" · "approve the built-in list" · "approve the old records" · "mark … high" · "classify … restricted" (0.3.0 A2b: FIRST LIGHT)
@@ -2445,7 +2446,8 @@ function lookupRows(rows){                       // one line per thing found, in
                 approval: "a yes", link: "a link", identity: "someone here", state: "a state it held"};
   return (rows || []).map(o => {
     const words = String(o.words || "").replace(/\s+/g, " ");
-    const small = [o.id, lookupWho(o.by) ? "by " + lookupWho(o.by) : "", o.at ? hhmm(o.at) + " " + String(o.at).slice(0, 10) : ""].filter(Boolean).join(" · ");
+    const how = !o.method ? "" : (String(o.method).startsWith("exact.content") ? "found by the same content" : "found by being close in time") + (o.score ? ", score " + o.score : "");
+    const small = [o.id, lookupWho(o.by) ? "by " + lookupWho(o.by) : "", o.at ? hhmm(o.at) + " " + String(o.at).slice(0, 10) : "", how].filter(Boolean).join(" · ");
     return `<div class="note"><b>${esc(KIND[o.kind] || o.kind || "")}</b>` + (o.state ? ` · ${esc(o.state)}` : "") +
       (words ? ` · ${esc(words.length > 120 ? words.slice(0, 119).replace(/\s+\S*$/, "") + "…" : words)}` : "") +
       (small ? `<br><span style="opacity:.7">${esc(small)}</span>` : "") + `</div>`;
@@ -2477,6 +2479,26 @@ async function keptLookupWords(text){            // 0.3.0 A4c THE KEPT LOOKUP: "
     : "No agent has looked anything up yet. Your own lookups are not kept."));
   return true;
 }
+const LINK_HOW = ["reuses", "depends-on", "derived-from", "minted-from", "supersedes", "delegates-to"];
+async function linkWords(text){                  // 0.3.0 A4d: "link: <one> <how> <another>[, found by content | found within 10m]" — the link is your yes
+  if (!/^link\s*:/i.test(text)) return false;
+  el("msg mine", esc(text));
+  const m = text.match(/^link\s*:\s*(\S+)\s+([a-z-]+)\s+([^\s,]+)\s*(?:,?\s*found\s+(?:by\s+)?(content|within\s+\S+?))?\s*\.?\s*$/i);
+  const kind = id => /^int_/.test(id) ? "intention" : /^obj_/.test(id) ? "objective" : /^obs_/.test(id) ? "observation" : "";
+  if (!m || !LINK_HOW.includes(m[2].toLowerCase()) || !kind(m[1]) || !kind(m[3])){
+    el("msg theirs", `<div class="who">the kernel</div>To link two things, say “link: <one> <how> <another>”. Each is an intention (int_…), something asked (obj_…) or a check (obs_…). ` +
+      `How is one of: ${LINK_HOW.join(", ")}. To keep how you found them, add “, found by content” or “, found within 10m”. Nothing was linked.`);
+    return true;
+  }
+  const body = {from_kind: kind(m[1]), from_id: m[1], to_kind: kind(m[3]), to_id: m[3], relation: m[2].toLowerCase()};
+  if (m[4]) body.found = m[4].toLowerCase().replace(/\s+/g, " ");
+  const res = await fetch("/associations", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify(body)}).catch(()=>null);
+  const r = res ? await res.json().catch(()=>null) : null;
+  if (!res || !r){ sysline("the link did not answer — try again"); return true; }
+  if (!res.ok){ el("msg theirs", `<div class="who">the kernel</div>Nothing was linked: ${esc(String(r.error || "I could not link those").replace(/\.$/, ""))}.`); return true; }
+  el("msg theirs", `<div class="who">the kernel</div>${esc(r.words || "Linked.")} This link is your yes, and it is kept.<br><span style="opacity:.7">${esc(r.assoc_id || "")}</span>`);
+  return true;
+}
 async function lookupWords(text){                // 0.3.0 A4b THE WALK: "look up: from <a thing> walk <what to find>" — read-only, no model
   const m = text.match(/^look ?up\s*:\s*([\s\S]+)$/i);
   if (!m) return false;
@@ -2486,6 +2508,13 @@ async function lookupWords(text){                // 0.3.0 A4b THE WALK: "look up
   if (!res || !r){ sysline("the lookup did not answer — try again"); return true; }
   if (!res.ok){ el("msg theirs", `<div class="who">the kernel</div>${esc(r.error || "I could not read that lookup.")}`); return true; }
   const rows = lookupRows(r.rows);
+  if (r.candidates){                              // 0.3.0 A4d THE CORRELATION: found by a method, not read from a stored link
+    el("msg theirs", `<div class="who">the kernel</div>` +
+      (rows.length ? `Found ${r.count}${r.more ? " and there are more" : ""} that may belong with it. These are candidates, not links: nothing was recorded, and no model was used. ` +
+                     `To keep one, say “link: <this one> <how> <that one>, found by content” (or “found within 10m”). How is one of: ${LINK_HOW.join(", ")}.` + rows
+                   : "Nothing was found that way. Either nothing matches, or the two are already linked, or it is not yours to see."));
+    return true;
+  }
   el("msg theirs", `<div class="who">the kernel</div>` +
     (rows.length ? `Found ${r.count}${r.more ? " and there are more (add “limit 500”, or narrow it)" : ""}. Nothing was changed, and no model was used.` + rows
                  : "Nothing was found. Either there is nothing there, or it is not yours to see."));

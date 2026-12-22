@@ -306,6 +306,49 @@ async fn every_ask_is_an_objective_with_a_state() {
     let (code, none) = knock(port, "POST", "/query", Some(&json!({"again": "qry_nope@local"})), &jb).await;
     assert_eq!((code, none["error"].as_str()), (400, Some(orreth_spine::query::NO_SUCH)), "{none}");
 
+    // 10. A4d THE CORRELATION: a method proposes candidates and records nothing; a person keeps one as a link, and the kernel
+    //     checks the method for that pair itself
+    let chat2 = format!("ses_{}", token_hex(6));
+    c.execute("INSERT INTO spine_sessions (session_id, person, scope, title, state) VALUES ($1, $2, $3, 'a chat', 'in')", &[&chat2, &jb_did, &u]).await.unwrap();
+    let (s, twin) = knock(port, "POST", "/ask", Some(&json!({"text": "what is the weather", "session": chat2})), &jb).await;
+    assert_eq!(s, 201, "{twin}");
+    let twin = twin["id"].as_str().unwrap().to_string();
+    let obj_of = |v: &Value| v["objective_id"].as_str().unwrap().to_string();
+    let (twin_obj, old_obj, third_obj) = (
+        obj_of(&knock(port, "GET", &format!("/objectives?id={twin}"), None, &jb).await.1),
+        obj_of(&knock(port, "GET", &format!("/objectives?id={old}"), None, &jb).await.1),
+        obj_of(&knock(port, "GET", &format!("/objectives?id={third}"), None, &jb).await.1),
+    );
+    let links_before: i64 = c.query_one("SELECT count(*) FROM spine_associations", &[]).await.unwrap().get(0);
+    let (code, found) = knock(port, "POST", "/query", Some(&json!({"query": format!("from {twin} correlate content")})), &jb).await;
+    assert_eq!((code, found["candidates"].clone(), found["count"].clone()), (200, json!(true), json!(1)), "{found}");
+    assert_eq!((found["rows"][0]["id"].as_str(), found["rows"][0]["method"].as_str(), found["rows"][0]["score"].as_str()),
+               (Some(old_obj.as_str()), Some("exact.content/1"), Some("1.000")), "the same words under another intention: {found}");
+    let (_, near) = knock(port, "POST", "/query", Some(&json!({"query": format!("from {twin_obj} correlate within 1h show id, method, score")})), &jb).await;
+    let near_rows = near["rows"].as_array().unwrap();
+    assert!(near_rows.iter().any(|r| r["id"] == json!(old_obj) && r["method"] == json!("window/1")), "asked within the hour: {near}");
+    assert!(near_rows.iter().all(|r| r["score"].as_str().is_some_and(|x| ("0.000"..="1.000").contains(&x))), "{near}");
+    let links_after: i64 = c.query_one("SELECT count(*) FROM spine_associations", &[]).await.unwrap().get(0);
+    assert_eq!(links_before, links_after, "a correlation records nothing");
+    let pair = |from: &str, to: &str, how: &str| json!({"from_kind": "objective", "from_id": from, "to_kind": "objective", "to_id": to, "relation": "derived-from", "found": how});
+    let (code, no) = knock(port, "POST", "/associations", Some(&pair(&old_obj, &third_obj, "content")), &jb).await;
+    assert_eq!((code, no["error"].as_str()), (400, Some(orreth_spine::query::NOT_TOGETHER)), "{no}");
+    let (code, no) = knock(port, "POST", "/associations", Some(&pair(&twin_obj, &old_obj, "a hunch")), &jb).await;
+    assert_eq!((code, no["error"].as_str()), (400, Some(orreth_spine::query::FOUND_HELP)), "{no}");
+    let (code, kept_link) = knock(port, "POST", "/associations", Some(&pair(&twin_obj, &old_obj, "content")), &jb).await;
+    assert_eq!((code, kept_link["method"].as_str(), kept_link["score"].as_str()), (201, Some("exact.content/1"), Some("1.000")), "{kept_link}");
+    assert_eq!(kept_link["words"].as_str(), Some("Linked. The first is recorded as derived from the second. It was found by the same content (score 1.000)."));
+    let stored = c.query_one("SELECT a.method, a.score, a.span, p.what_hash FROM spine_associations a JOIN spine_approvals p ON p.approval_id = a.approval WHERE a.assoc_id = $1",
+                             &[&kept_link["assoc_id"].as_str().unwrap()]).await.unwrap();
+    assert_eq!((stored.get::<_, Option<String>>(0).as_deref(), stored.get::<_, Option<String>>(1).as_deref(), stored.get::<_, Option<i32>>(2)),
+               (Some("exact.content/1"), Some("1.000"), None));
+    assert_eq!(stored.get::<_, String>(3), objectives::found_hash(jb_did, "objective", &twin_obj, "objective", &old_obj, "derived-from", "exact.content/1", None, "1.000"),
+               "the yes covers the method and its score");
+    let (_, gone) = knock(port, "POST", "/query", Some(&json!({"query": format!("from {twin_obj} correlate content")})), &jb).await;
+    assert_eq!(gone["count"], json!(0), "kept, it is fact and no longer proposed: {gone}");
+    let (_, walked) = knock(port, "POST", "/query", Some(&json!({"query": format!("from {twin_obj} walk links where method = exact.content/1")})), &jb).await;
+    assert_eq!((walked["count"].clone(), walked["rows"][0]["id"].clone()), (json!(1), kept_link["assoc_id"].clone()), "and a walk reads it: {walked}");
+
     println!("objectives · every ask an objective with the kernel's one observation · the reply settled them and its evidence was kept · a failed thought settled as failed · a person's link was their yes and moved the state · the law's refusals were plain · a chat, a duty and older work each has its intention (A3c) · every state held is kept with when and why, and a kept intention is a fact (A4a) · a lookup walked up to the yes, through the states, and only read (A4b) · a kept lookup was listed without its rows and ran again the same (A4c)");
     lit.stop().await;
 }

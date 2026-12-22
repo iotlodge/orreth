@@ -2414,7 +2414,7 @@ async fn associations_post(State(app): State<Arc<App>>, Extension(seated): Exten
     let out = async {
         let mut g = ground(&app).await?;
         crate::objectives_live::link(&mut g, &app.cfg.world, &seated.person, &s_or(&p, "from_kind", ""), &s_or(&p, "from_id", ""),
-                                     &s_or(&p, "to_kind", ""), &s_or(&p, "to_id", ""), &s_or(&p, "relation", "")).await
+                                     &s_or(&p, "to_kind", ""), &s_or(&p, "to_id", ""), &s_or(&p, "relation", ""), p["found"].as_str()).await // A4d: how it was found
     }
     .await;
     match out {

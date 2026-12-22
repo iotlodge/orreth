@@ -1519,7 +1519,8 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     with psycopg.connect(dsn, autocommit=True) as conn:
                         return self._json(201, _obj.link(conn, by=person, from_kind=str(p.get("from_kind") or ""),
                                                          from_id=str(p.get("from_id") or ""), to_kind=str(p.get("to_kind") or ""),
-                                                         to_id=str(p.get("to_id") or ""), relation=str(p.get("relation") or "")))
+                                                         to_id=str(p.get("to_id") or ""), relation=str(p.get("relation") or ""),
+                                                         found=str(p.get("found") or "") or None))   # A4d: how it was found
                 except _obj.Refused as e:
                     return self._json(400, {"error": str(e)})
             if path == "/query":                          # 0.3.0 A4b THE WALK: a lookup — read-only, compiled, cut to this universe

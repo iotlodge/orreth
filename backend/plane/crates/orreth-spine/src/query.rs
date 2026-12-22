@@ -15,6 +15,12 @@
 //! The plan carries the time it was made, so the same plan gives the same
 //! rows. Both kernels compile the same text to the same statement, character
 //! for character (fixture `query-v0.json`). This module is pure.
+//!
+//! A4d THE CORRELATION: `from <one intention | objective | observation> correlate
+//! <content | within <span>>` proposes candidates of the same kind under another
+//! intention, by a named, versioned method (`exact.content/1`, `window/1`), each
+//! with a score. Nothing is recorded: a candidate becomes fact only when a person
+//! keeps it as a link, and the kernel checks the method for that pair (`pair_plan`).
 
 use crate::hash::content_hash;
 use regex::Regex;
@@ -33,6 +39,17 @@ pub const WALK: &str = "walk";
 pub const NO_SUCH: &str = "I have no kept lookup by that name.";
 pub const DEPTH: i64 = 8;
 pub const FIELDS: [&str; 9] = ["kind", "id", "words", "state", "by", "at", "origin", "under", "ref"];
+/// A candidate's row: the same nine, with how it was found and how strongly (A4d).
+pub const CFIELDS: [&str; 11] = ["kind", "id", "words", "state", "by", "at", "origin", "under", "ref", "method", "score"];
+/// The correlation methods, named and versioned (A4d).
+pub const EXACT: &str = "exact.content/1";
+pub const WINDOW: &str = "window/1";
+pub const MAX_SPAN: i64 = 31 * 86400;
+/// What a person can link, so what a correlation can propose.
+pub const LINKABLE: [&str; 3] = ["intention", "objective", "observation"];
+pub const FOUND_HELP: &str = "I can find by: content (the same words, or an answer with the same content) or within and a span of time (within 10m).";
+pub const NOT_TOGETHER: &str = "that way of finding does not put those two together, so there is nothing to keep";
+const SPAN_HELP: &str = "a span of time is a number and a unit, from 1s to 31d (10m, 2h, 7d).";
 pub const CHAIN: [&str; 5] = ["intention", "objective", "observation", "evidence", "act"];
 pub const KINDS: [&str; 9] = ["intention", "objective", "observation", "evidence", "act", "approval", "link", "identity", "state"];
 const PLURAL: [(&str, &str); 9] = [
@@ -60,7 +77,7 @@ const PREFIX: [(&str, &str); 12] = [
     ("ask_", "objective"),
     ("ses_", "intention"),
 ];
-const WORDS: [&str; 11] = ["from", "walk", "where", "and", "since", "until", "at", "show", "limit", "newest", "oldest"];
+const WORDS: [&str; 12] = ["from", "walk", "correlate", "where", "and", "since", "until", "at", "show", "limit", "newest", "oldest"];
 pub const HELP: &str = "A lookup reads: from <a thing> walk <what to find>. For example: from int_… walk down · \
 from did:… walk acts since 7d · from objectives where state = failed";
 const COLS: &str = "kind, id, words, state, by_did, at, origin, under, ref";
@@ -73,7 +90,7 @@ fn extra(kind: &str) -> &'static [&'static str] {
         "evidence" => &["observation", "act", "verdict", "hash"],
         "act" => &["observation", "ask", "tool"],
         "approval" => &["about", "what", "level"],
-        "link" => &["from", "to", "relation"],
+        "link" => &["from", "to", "relation", "method", "score"],
         "identity" => &["type", "owner", "name"],
         "state" => &["thing"],
         _ => &[],
@@ -181,12 +198,107 @@ impl Moment {
 
 type Cond = (String, String, String);
 
+/// How a correlation finds (A4d): the method, a window's span, and — only when one pair is checked — the other thing.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Found {
+    pub method: String,
+    pub secs: Option<i64>,
+    pub to: Option<String>,
+}
+
+impl Found {
+    pub fn json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("method".into(), json!(self.method));
+        if let Some(n) = self.secs {
+            m.insert("secs".into(), json!(n));
+        }
+        if let Some(t) = &self.to {
+            m.insert("to".into(), json!(t));
+        }
+        Value::Object(m)
+    }
+
+    fn of(v: &Value) -> Option<Found> {
+        let method = v.get("method")?.as_str()?.to_string();
+        let secs = v.get("secs").and_then(Value::as_i64);
+        match method.as_str() {
+            EXACT if secs.is_none() => {}
+            WINDOW if secs.is_some_and(|n| (1..=MAX_SPAN).contains(&n)) => {}
+            _ => return None,
+        }
+        Some(Found { method, secs, to: v.get("to").and_then(Value::as_str).map(str::to_string) })
+    }
+}
+
+fn unit(u: &str) -> i64 {
+    match u {
+        "s" => 1,
+        "m" => 60,
+        "h" => 3600,
+        "d" => 86400,
+        _ => 604800,
+    }
+}
+
+/// The method a correlation names, and how many words named it: `content` · `within 10m`.
+fn found(words: &[Option<String>]) -> Result<(Found, usize), String> {
+    let at = |i: usize| words.get(i).and_then(|w| w.as_deref());
+    match at(0) {
+        Some("content") => Ok((Found { method: EXACT.to_string(), secs: None, to: None }, 1)),
+        Some("within") => {
+            let secs = at(1).and_then(|w| ago_re().captures(w)).map(|m| m[1].parse::<i64>().unwrap_or(0) * unit(&m[2])).unwrap_or(0);
+            if !(1..=MAX_SPAN).contains(&secs) {
+                return Err(SPAN_HELP.to_string());
+            }
+            Ok((Found { method: WINDOW.to_string(), secs: Some(secs), to: None }, 2))
+        }
+        _ => Err(FOUND_HELP.to_string()),
+    }
+}
+
+/// How a link was found, as a person or a door says it (`content` · `within 10m`) → the method.
+pub fn found_of(text: &str) -> Result<Found, String> {
+    let words: Vec<Option<String>> = text.to_lowercase().split_whitespace().map(|w| Some(w.to_string())).collect();
+    let (f, n) = found(&words)?;
+    if n != words.len() {
+        return Err(FOUND_HELP.to_string());
+    }
+    Ok(f)
+}
+
+/// What a kept link says of how it was found.
+pub fn found_words(f: &Found, score: &str) -> String {
+    let how = if f.method == EXACT { "the same content".to_string() } else { format!("being within {} of each other", span(&Moment::Ago(f.secs.unwrap_or(0)))) };
+    format!(" It was found by {how} (score {score}).")
+}
+
+/// The plan that checks one pair by a method: the same statement a correlation runs, narrowed to that pair.
+pub fn pair_plan(kind: &str, from_id: &str, to_id: &str, f: &Found, now: &str) -> Plan {
+    Plan {
+        kind: kind.to_string(),
+        id: Some(from_id.to_string()),
+        from_where: Vec::new(),
+        walk: None,
+        correlate: Some(Found { to: Some(to_id.to_string()), ..f.clone() }),
+        r#where: Vec::new(),
+        since: None,
+        until: None,
+        at: None,
+        show: CFIELDS.iter().map(|s| s.to_string()).collect(),
+        limit: 1,
+        newest: false,
+        now: now.to_string(),
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Plan {
     pub kind: String,
     pub id: Option<String>,
     pub from_where: Vec<Cond>,
     pub walk: Option<String>,
+    pub correlate: Option<Found>,
     pub r#where: Vec<Cond>,
     pub since: Option<Moment>,
     pub until: Option<Moment>,
@@ -208,9 +320,13 @@ impl Plan {
             None => json!({"kind": self.kind, "where": conds_json(&self.from_where)}),
         };
         let m = |t: &Option<Moment>| t.as_ref().map(Moment::json).unwrap_or(Value::Null);
-        json!({"language": LANGUAGE, "from": origin, "walk": self.walk, "where": conds_json(&self.r#where), "since": m(&self.since),
+        let mut out = json!({"language": LANGUAGE, "from": origin, "walk": self.walk, "where": conds_json(&self.r#where), "since": m(&self.since),
                "until": m(&self.until), "at": m(&self.at), "show": self.show, "limit": self.limit,
-               "order": if self.newest { "newest" } else { "oldest" }, "now": self.now})
+               "order": if self.newest { "newest" } else { "oldest" }, "now": self.now});
+        if let Some(c) = &self.correlate {
+            out["correlate"] = c.json(); // only a correlation's plan names one, so every other plan reads as it always did
+        }
+        out
     }
 }
 
@@ -239,13 +355,22 @@ impl Plan {
             Some(_) => return None,
             None => None,
         };
-        let show: Vec<String> = v.get("show")?.as_array()?.iter().filter_map(Value::as_str).filter(|f| FIELDS.contains(f)).map(str::to_string).collect();
+        let correlate = match v.get("correlate") {
+            Some(c) if !c.is_null() => Some(Found::of(c)?),
+            _ => None,
+        };
+        if correlate.is_some() && walk.is_some() {
+            return None;
+        }
+        let can_show: &[&str] = if correlate.is_some() { &CFIELDS } else { &FIELDS };
+        let show: Vec<String> = v.get("show")?.as_array()?.iter().filter_map(Value::as_str).filter(|f| can_show.contains(f)).map(str::to_string).collect();
         let limit = v.get("limit")?.as_i64().filter(|n| (1..=MAX_LIMIT).contains(n))?;
         Some(Plan {
             kind,
             id: origin.get("id").and_then(Value::as_str).map(str::to_string),
             from_where: conds_of(origin.get("where").unwrap_or(&Value::Null)),
             walk,
+            correlate,
             r#where: conds_of(v.get("where").unwrap_or(&Value::Null)),
             since: v.get("since").and_then(moment_of),
             until: v.get("until").and_then(moment_of),
@@ -292,6 +417,9 @@ pub fn words(plan: &Plan) -> String {
         Some(id) => format!("from {id}"),
         None => format!("from {}{}", plural_of(&plan.kind), conds(&plan.from_where)),
     };
+    if let Some(c) = &plan.correlate {
+        out.push_str(&if c.method == EXACT { " correlate content".to_string() } else { format!(" correlate within {}", span(&Moment::Ago(c.secs.unwrap_or(0)))) });
+    }
     if let Some(w) = plan.walk.as_deref() {
         out.push_str(&format!(" walk {}", if w == "up" || w == "down" { w } else { plural_of(w) }));
     }
@@ -301,7 +429,8 @@ pub fn words(plan: &Plan) -> String {
             out.push_str(&format!(" {key} {}", span(t)));
         }
     }
-    if plan.show != FIELDS {
+    let all: &[&str] = if plan.correlate.is_some() { &CFIELDS } else { &FIELDS };
+    if plan.show != all {
         out.push_str(&format!(" show {}", plan.show.join(", ")));
     }
     if plan.limit != LIMIT {
@@ -327,14 +456,7 @@ pub fn kept_words(n: i64, more: bool, query_id: &str, plan_hash: &str, result_ha
 
 fn moment(word: &str) -> Result<Moment, String> {
     if let Some(m) = ago_re().captures(word) {
-        let unit = match &m[2] {
-            "s" => 1,
-            "m" => 60,
-            "h" => 3600,
-            "d" => 86400,
-            _ => 604800,
-        };
-        return Ok(Moment::Ago(m[1].parse::<i64>().unwrap_or(0) * unit));
+        return Ok(Moment::Ago(m[1].parse::<i64>().unwrap_or(0) * unit(&m[2])));
     }
     if time_re().is_match(word) {
         return Ok(Moment::Time(if word.contains('T') { word.to_string() } else { format!("{word}T00:00Z") }));
@@ -433,6 +555,7 @@ pub fn parse(text: &str, now: &str) -> Result<Plan, String> {
         id,
         from_where,
         walk: None,
+        correlate: None,
         r#where: Vec::new(),
         since: None,
         until: None,
@@ -442,7 +565,18 @@ pub fn parse(text: &str, now: &str) -> Result<Plan, String> {
         newest: false,
         now: now.to_string(),
     };
-    if is(i, "walk") {
+    if is(i, "correlate") {
+        if plan.id.is_none() {
+            return Err("a correlation starts from one thing: from obs_… correlate content.".to_string());
+        }
+        if !LINKABLE.contains(&plan.kind.as_str()) {
+            return Err(format!("I can correlate an intention, an objective or an observation, not {}.", plural_of(&plan.kind)));
+        }
+        let (c, n) = found(&[word(i + 1), word(i + 2)])?;
+        plan.correlate = Some(c);
+        plan.show = CFIELDS.iter().map(|s| s.to_string()).collect();
+        i += 1 + n;
+    } else if is(i, "walk") {
         let target = word(i + 1);
         plan.walk = match target.as_deref() {
             Some("up") => Some("up".to_string()),
@@ -451,7 +585,11 @@ pub fn parse(text: &str, now: &str) -> Result<Plan, String> {
             _ => return Err(format!("after “walk” I expect up, down, or a kind: {}.", plurals())),
         };
         i += 2;
+        if is(i, "correlate") {
+            return Err("a lookup either walks or correlates, not both.".to_string());
+        }
     }
+    let can_show: &[&str] = if plan.correlate.is_some() { &CFIELDS } else { &FIELDS };
     let found: Option<String> = match plan.walk.as_deref() {
         Some("up") | Some("down") => None,
         Some(k) => Some(k.to_string()),
@@ -493,8 +631,8 @@ pub fn parse(text: &str, now: &str) -> Result<Plan, String> {
                         expect = true;
                     } else {
                         let f = t[i].0.to_lowercase();
-                        if !FIELDS.contains(&f.as_str()) {
-                            return Err(format!("I cannot show “{}”. I can show: {}.", t[i].0, FIELDS.join(", ")));
+                        if !can_show.contains(&f.as_str()) {
+                            return Err(format!("I cannot show “{}”. I can show: {}.", t[i].0, can_show.join(", ")));
                         }
                         if !shown.contains(&f) {
                             shown.push(f);
@@ -504,7 +642,7 @@ pub fn parse(text: &str, now: &str) -> Result<Plan, String> {
                     i += 1;
                 }
                 if shown.is_empty() {
-                    return Err(format!("after “show” I expect what to show: {}.", FIELDS.join(", ")));
+                    return Err(format!("after “show” I expect what to show: {}.", can_show.join(", ")));
                 }
                 plan.show = shown;
             }
@@ -714,7 +852,7 @@ impl Compiler<'_> {
             "link" => format!(
                 "(SELECT 'link'::text AS kind, x.assoc_id AS id, x.relation AS words, NULL::text AS state, x.by_did, \
                  x.at, x.approval AS origin, x.from_id AS under, x.to_id AS ref, x.from_id AS \"from\", x.to_id AS \"to\", \
-                 x.relation FROM spine_associations x WHERE x.scope = {})",
+                 x.relation, x.method, x.score FROM spine_associations x WHERE x.scope = {})",
                 self.p(self.u)
             ),
             "identity" => format!(
@@ -954,12 +1092,75 @@ impl Compiler<'_> {
         }
     }
 
+    /// A4d: the things of the same kind a method puts with this one.
+    fn together(&self, c: &Found) -> Result<String, String> {
+        let k = self.k();
+        if !LINKABLE.contains(&k) || self.plan.id.is_none() {
+            return Err("a correlation starts from one intention, objective or observation.".to_string());
+        }
+        let (matched, score): (String, String);
+        if c.method == EXACT {
+            score = "'1.000'::text".to_string();
+            matched = match k {
+                // the same answer: evidence with the same content hash
+                "observation" => format!(
+                    "n.id IN (SELECT e.observation FROM {} e WHERE e.hash IN (SELECT f.hash FROM {} f WHERE f.observation IN {}))",
+                    self.n("evidence"),
+                    self.n("evidence"),
+                    self.start()
+                ),
+                // the same words, found by the index on their hash
+                "objective" => "md5(n.words) = md5(s.words) AND n.words = s.words".to_string(),
+                _ => "n.words = s.words".to_string(),
+            };
+        } else if c.method == WINDOW {
+            let w = c.secs.unwrap_or(0);
+            if !(1..=MAX_SPAN).contains(&w) {
+                return Err(SPAN_HELP.to_string());
+            }
+            matched = format!("n.at BETWEEN s.at - make_interval(secs => {w}) AND s.at + make_interval(secs => {w})");
+            score = format!("to_char(round((1 - abs(extract(epoch FROM (n.at - s.at))) / {w})::numeric, 3), 'FM0.000')");
+        } else {
+            return Err(FOUND_HELP.to_string());
+        }
+        let mut tests = vec![format!("s.id IN {}", self.start()), "n.id <> s.id".to_string(), matched];
+        if k == "objective" {
+            // work under the same intention is already linked by it
+            tests.push("n.intention IS DISTINCT FROM s.intention".to_string());
+        } else if k == "observation" {
+            tests.push(format!(
+                "(SELECT o.intention FROM {} o WHERE o.id = n.objective) IS DISTINCT FROM (SELECT o.intention FROM {} o WHERE o.id = s.objective)",
+                self.n("objective"),
+                self.n("objective")
+            ));
+        }
+        match &c.to {
+            // one pair, checked when a person keeps it
+            Some(to) => tests.push(format!("n.id = {}", self.p(to))),
+            // a pair a person already linked is fact, not a candidate
+            None => tests.push(format!(
+                "NOT EXISTS (SELECT 1 FROM {} a WHERE (a.\"from\" = s.id AND a.\"to\" = n.id) OR (a.\"from\" = n.id AND a.\"to\" = s.id))",
+                self.n("link")
+            )),
+        }
+        Ok(format!(
+            "SELECT n.kind, n.id, n.words, n.state, n.by_did, n.at, n.origin, n.under, n.ref, {} AS method, {score} AS score FROM {} n, {} s WHERE {}",
+            self.p(&c.method),
+            self.n(k),
+            self.n(k),
+            tests.join(" AND ")
+        ))
+    }
+
     fn body(&self) -> Result<String, String> {
         let k = self.k();
         let chain = CHAIN.contains(&k);
         let walk = self.plan.walk.as_deref();
         if matches!(walk, None | Some("up") | Some("down")) && k == "state" {
             return Err("states are found from a thing: from obj_… walk states.".to_string());
+        }
+        if let Some(c) = &self.plan.correlate {
+            return self.together(c);
         }
         match walk {
             None => Ok(format!("SELECT * FROM {}", self.self_rows("n"))),
@@ -1048,9 +1249,11 @@ pub fn compile_plan(plan: &Plan, universe: &str, cell: &str) -> Result<(String, 
     }
     let way = if plan.newest { "DESC" } else { "ASC" };
     let order = if plan.walk.as_deref() == Some("up") { format!("r.lvl, r.at {way} NULLS LAST") } else { format!("r.at {way} NULLS LAST") };
+    // the strongest candidate first
+    let (order, found) = if plan.correlate.is_some() { (format!("r.score DESC, {order}"), ", r.method, r.score") } else { (order, "") };
     let tail = if filters.is_empty() { String::new() } else { format!(" WHERE {}", filters.join(" AND ")) };
     let sql = format!(
-        "SELECT r.kind, r.id, r.words, {} AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref \
+        "SELECT r.kind, r.id, r.words, {} AS state, r.by_did, to_char(r.at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at, r.origin, r.under, r.ref{found} \
          FROM ({body}) r{tail} ORDER BY {order}, r.kind, r.id LIMIT {}",
         c.state(),
         plan.limit + 1
@@ -1075,13 +1278,17 @@ pub fn shape(plan: &Plan, fetched: &[Vec<Option<String>>]) -> Value {
         .map(|r| {
             let mut m = Map::new();
             for f in &plan.show {
-                let at = FIELDS.iter().position(|x| x == f).unwrap_or(0);
+                let at = CFIELDS.iter().position(|x| x == f).unwrap_or(0);
                 m.insert(f.clone(), r.get(at).cloned().flatten().map(Value::String).unwrap_or(Value::Null));
             }
             Value::Object(m)
         })
         .collect();
     let (pj, rj) = (plan.json(), Value::Array(rows));
-    json!({"language": LANGUAGE, "plan": pj, "plan_hash": content_hash(&pj), "rows": rj, "count": rj.as_array().map(Vec::len).unwrap_or(0),
-           "more": more, "result_hash": content_hash(&rj)})
+    let mut out = json!({"language": LANGUAGE, "plan": pj, "plan_hash": content_hash(&pj), "rows": rj, "count": rj.as_array().map(Vec::len).unwrap_or(0),
+           "more": more, "result_hash": content_hash(&rj)});
+    if plan.correlate.is_some() {
+        out["candidates"] = json!(true); // found by a method, not read from a stored link
+    }
+    out
 }

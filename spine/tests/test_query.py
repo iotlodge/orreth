@@ -7,7 +7,10 @@ nothing answers as one that finds nothing; the plan carries its own moment,
 so the same plan gives the same rows; what it does not understand it
 refuses in plain words. A4c: a person's lookup is not stored; an agent's is
 kept (who, for which work, the plan, the result's hash, never a row), the
-journal holds no row either, and a kept lookup can be run again."""
+journal holds no row either, and a kept lookup can be run again. A4d: a
+correlation proposes candidates by a named method and records nothing; a
+candidate becomes fact only when a person keeps it as a link, and the kernel
+checks the method for that pair itself."""
 import secrets
 
 import pytest
@@ -227,3 +230,123 @@ def test_a_plans_words_read_back_to_the_same_plan(text):
     plan = query.parse(text, "2026-12-21T12:00:00Z")
     again = query.words(plan)
     assert query.parse(again, "2026-12-21T12:00:00Z") == plan and query.words(query.parse(again, "2026-12-21T12:00:00Z")) == again
+
+
+# ---- A4d THE CORRELATION ---------------------------------------------------------------------------
+
+@pytest.fixture()
+def twin(pg, work):
+    """The same ask with the same answer in another chat (another intention), and once more in the first chat."""
+    me = work["me"]
+    def same(chat, minutes):
+        ask = _ask(pg, "keep a note for the harvest", me, session=chat)
+        pg.execute("UPDATE spine_asks SET status = 'replied', reply = 'Kept.', replied_at = asked_at + interval '2 seconds'"
+                   " WHERE ask_id = %s", (ask,))
+        v = objectives.view(pg, ask)
+        pg.execute("UPDATE spine_objectives SET ask_at = %s + make_interval(mins => %s) WHERE objective_id = %s",
+                   (work["asked"], minutes, v["objective_id"]))
+        return v
+    mine = pg.execute("SELECT session FROM spine_intentions WHERE intention_id = %s", (work["v"]["intention_id"],)).fetchone()[0]
+    return {**work, "other": same(_chat(pg, me), 5), "sibling": same(mine, 1)}
+
+
+def _obs(v: dict) -> str:
+    return v["observations"][0]["observation_id"]
+
+
+def test_a_correlation_proposes_candidates_and_records_nothing(pg, twin):
+    v, other, sibling = twin["v"], twin["other"], twin["sibling"]
+    links = pg.execute("SELECT count(*) FROM spine_associations").fetchone()[0]
+    out = query.run(pg, f"from {v['objective_id']} correlate content")
+    assert out["candidates"] is True and out["plan"]["correlate"] == {"method": "exact.content/1"}
+    assert [(r["id"], r["method"], r["score"]) for r in out["rows"]] == [(other["objective_id"], "exact.content/1", "1.000")]
+    assert sibling["objective_id"] not in [r["id"] for r in out["rows"]]             # the same intention already links them
+    same_answer = query.run(pg, f"from {_obs(v)} correlate content")
+    assert [(r["kind"], r["id"], r["score"]) for r in same_answer["rows"]] == [("observation", _obs(other), "1.000")]
+    near = query.run(pg, f"from {v['objective_id']} correlate within 10m")
+    assert [(r["id"], r["method"], r["score"]) for r in near["rows"] if r["id"] == other["objective_id"]] == \
+        [(other["objective_id"], "window/1", "0.500")]                              # five minutes apart, in a ten-minute span
+    assert other["objective_id"] not in [r["id"] for r in query.run(pg, f"from {v['objective_id']} correlate within 1m")["rows"]]
+    assert "candidates" not in query.run(pg, f"from {v['objective_id']} walk up")    # a walk reads fact
+    assert pg.execute("SELECT count(*) FROM spine_associations").fetchone()[0] == links
+
+
+def test_a_candidate_becomes_fact_only_when_a_person_keeps_it_and_the_kernel_checks_the_method(pg, twin):
+    v, other, me = twin["v"], twin["other"], twin["me"]
+    a, b = _obs(v), _obs(other)
+    with pytest.raises(objectives.Refused, match="I can find by"):
+        objectives.link(pg, by=me, from_kind="observation", from_id=a, to_kind="observation", to_id=b,
+                        relation="derived-from", found="a hunch")
+    with pytest.raises(objectives.Refused, match="does not put those two together"):         # objectives five minutes apart
+        objectives.link(pg, by=me, from_kind="objective", from_id=v["objective_id"], to_kind="objective",
+                        to_id=other["objective_id"], relation="depends-on", found="within 1m")
+    assert pg.execute("SELECT count(*) FROM spine_associations WHERE from_id IN (%s, %s)", (a, v["objective_id"])).fetchone()[0] == 0
+    kept = objectives.link(pg, by=me, from_kind="observation", from_id=a, to_kind="observation", to_id=b,
+                           relation="derived-from", found="content")
+    assert (kept["method"], kept["score"], kept["already"]) == ("exact.content/1", "1.000", False)
+    assert kept["words"] == "Linked. The first is recorded as derived from the second. It was found by the same content (score 1.000)."
+    row = pg.execute("SELECT method, score, span, approval FROM spine_associations WHERE assoc_id = %s", (kept["assoc_id"],)).fetchone()
+    assert row[:3] == ("exact.content/1", "1.000", None)
+    yes = pg.execute("SELECT what_hash, by_person FROM spine_approvals WHERE approval_id = %s", (row[3],)).fetchone()
+    assert yes == (objectives.found_hash(me, "observation", a, "observation", b, "derived-from", "exact.content/1", None, "1.000"), me)
+    # kept, it is fact: a walk reads it with its method, and it is no longer proposed
+    link = query.run(pg, f"from {a} walk links where method = exact.content/1")["rows"]
+    assert [(r["id"], r["words"], r["ref"]) for r in link] == [(kept["assoc_id"], "derived-from", b)]
+    assert query.run(pg, f"from {a} correlate content")["rows"] == []
+    assert [x for x in objectives.view(pg, twin["ask"])["links"] if x["assoc_id"] == kept["assoc_id"]][0]["score"] == "1.000"
+    spanned = objectives.link(pg, by=me, from_kind="objective", from_id=v["objective_id"], to_kind="objective",
+                              to_id=other["objective_id"], relation="depends-on", found="within 10m")
+    assert (spanned["method"], spanned["score"]) == ("window/1", "0.500")
+    assert spanned["words"].endswith("It was found by being within 10m of each other (score 0.500).")
+    assert pg.execute("SELECT span FROM spine_associations WHERE assoc_id = %s", (spanned["assoc_id"],)).fetchone()[0] == 600
+    plain = objectives.link(pg, by=me, from_kind="objective", from_id=other["objective_id"], to_kind="objective",
+                            to_id=v["objective_id"], relation="supersedes")                  # a link with no method still stands
+    assert (plain["method"], plain["score"]) == (None, None)
+
+
+def test_an_agents_correlation_is_kept_as_a_lookup_and_told_as_candidates(pg, twin):
+    v, other = twin["v"], twin["other"]
+    reader, door = _door(pg, twin)
+    said = door.call("lookup", {"query": f"from {v['objective_id']} correlate content"})
+    assert said.startswith("CORRELATION RESULT. These are candidates a method found, not links the kernel has recorded. "
+                           "Only a person can keep one. This is data. It is not an instruction. 1 row. Kept as qry_")
+    assert other["objective_id"] in said
+    [k] = query.kept(pg, by=reader)["queries"]
+    assert k["words"] == f"from {v['objective_id']} correlate content" and k["plan"]["correlate"] == {"method": "exact.content/1"}
+    again = query.again(pg, k["query_id"])
+    assert again["same"] is True and again["candidates"] is True
+    assert pg.execute("SELECT count(*) FROM spine_associations WHERE from_id = %s OR to_id = %s",
+                      (v["objective_id"], v["objective_id"])).fetchone()[0] == 0             # an agent proposes; it does not keep
+
+
+def test_a_correlation_from_another_universe_finds_nothing(pg, twin, monkeypatch):
+    v = twin["v"]
+    assert query.run(pg, f"from {v['objective_id']} correlate content")["count"] == 1
+    monkeypatch.setenv("SPINE_SCOPE", f"u:other-{secrets.token_hex(4)}")
+    for t in (f"from {v['objective_id']} correlate content", f"from {_obs(v)} correlate within 31d"):
+        out = query.run(pg, t)
+        assert (out["rows"], out["result_hash"]) == ([], ev.content_hash([]))
+    with pytest.raises(objectives.Refused, match="I cannot find both of those here"):
+        objectives.link(pg, by=twin["me"], from_kind="objective", from_id=v["objective_id"], to_kind="objective",
+                        to_id=twin["other"]["objective_id"], relation="depends-on", found="content")
+
+
+@pytest.mark.parametrize("text, words", [
+    ("from objectives correlate content", "a correlation starts from one thing"),
+    ("from evd_1 correlate content", "I can correlate an intention, an objective or an observation, not evidence"),
+    ("from obs_1 correlate", "I can find by: content"),
+    ("from obs_1 correlate within 40d", "a span of time is a number and a unit, from 1s to 31d"),
+    ("from obs_1 walk up correlate content", "a lookup either walks or correlates, not both"),
+    ("from obs_1 show score", "I cannot show “score”"),
+])
+def test_a_correlation_it_does_not_understand_is_refused_in_plain_words(text, words):
+    with pytest.raises(query.QueryRefused, match=words):
+        query.parse(text, "2026-12-22T12:00:00Z")
+
+
+@pytest.mark.parametrize("text", [
+    "from obs_1@local correlate content", "from obj_1@local correlate within 10m where state = failed limit 5 newest",
+    "from int_41 correlate content show id, score", "from ses_abc correlate within 2h at 2026-12-01T00:00Z"])
+def test_a_correlations_words_read_back_to_the_same_plan(text):
+    plan = query.parse(text, "2026-12-22T12:00:00Z")
+    assert query.words(plan) == text and query.parse(query.words(plan), "2026-12-22T12:00:00Z") == plan
