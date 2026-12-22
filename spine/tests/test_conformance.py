@@ -1018,6 +1018,13 @@ def test_fixture(contract, case):
     elif kind == "query_shape":
         from orreth_spine import query
         assert query.shape(query.parse(inp["text"], inp["now"]), [tuple(r) for r in inp["rows"]]) == exp
+    elif kind == "query_words":                  # 0.3.0 A4c: the plan back in the language's own words; they read back to the same plan
+        from orreth_spine import query
+        assert query.words(inp["plan"]) == exp["words"]
+        assert query.parse(exp["words"], inp["plan"]["now"]) == inp["plan"]
+    elif kind == "query_kept_words":
+        from orreth_spine import query
+        assert query.kept_words(inp["count"], inp["more"], inp["query_id"], inp["plan_hash"], inp["result_hash"]) == exp["words"]
     elif kind == "query_names":
         from orreth_spine import query as q
         assert {"language": q.LANGUAGE, "fields": list(q.FIELDS), "kinds": list(q.KINDS), "chain": list(q.CHAIN),

@@ -1671,6 +1671,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await mitlWords(text)) return;      // "summon MITL" · "what does the canon say …" (P6 sp3)
   if (given == null && await deviceWords(text)) return;    // "add this device" · "my devices" · "remove device …" (0.3.0 A0b)
   if (given == null && await identityWords(text)) return;  // "who lives here" · "approve the births" (0.3.0 A1: IDENTITIES BORN OF AN APPROVAL)
+  if (given == null && await keptLookupWords(text)) return;   // "what was looked up" · "look up again: qry_…" (0.3.0 A4c)
   if (given == null && await lookupWords(text)) return;    // "look up: from … walk …" (0.3.0 A4b: THE WALK)
   if (given == null && await recordWords(text)) return;    // "what was asked" · "what was asked that failed" (0.3.0 A3b: THE RECORDS)
   if (given == null && await builtinWords(text)) return;   // "what is built in" · "approve the built-in list" · "approve the old records" · "mark … high" · "classify … restricted" (0.3.0 A2b: FIRST LIGHT)
@@ -2439,6 +2440,43 @@ function standsWords(v){                        // 0.3.0 A3 THE STAMP: the appro
   return s.own ? `stands on ${who} ask (${who === "your" ? "your" : "their"} yes, by a click)`
                : `stands on ${who} approval` + (HOW[s.how] ? ` (by ${HOW[s.how]})` : "");
 }
+function lookupRows(rows){                       // one line per thing found, in plain words
+  const KIND = {intention: "an intention", objective: "something asked", observation: "a check", evidence: "what was shown", act: "something done",
+                approval: "a yes", link: "a link", identity: "someone here", state: "a state it held"};
+  return (rows || []).map(o => {
+    const words = String(o.words || "").replace(/\s+/g, " ");
+    const small = [o.id, lookupWho(o.by) ? "by " + lookupWho(o.by) : "", o.at ? hhmm(o.at) + " " + String(o.at).slice(0, 10) : ""].filter(Boolean).join(" · ");
+    return `<div class="note"><b>${esc(KIND[o.kind] || o.kind || "")}</b>` + (o.state ? ` · ${esc(o.state)}` : "") +
+      (words ? ` · ${esc(words.length > 120 ? words.slice(0, 119).replace(/\s+\S*$/, "") + "…" : words)}` : "") +
+      (small ? `<br><span style="opacity:.7">${esc(small)}</span>` : "") + `</div>`;
+  }).join("");
+}
+function lookupWho(d){ return !d ? "" : d === PERSON ? "you" : String(d).replace(/^did:orreth:person:/, "").replace(/^did:orreth:\w+:(.{6}).*/, "agent $1…"); }
+async function keptLookupWords(text){            // 0.3.0 A4c THE KEPT LOOKUP: "what was looked up" · "look up again: qry_…"
+  const again = text.match(/^look ?up again\s*:\s*(\S+)\s*$/i);
+  if (!again && !/^what (was|has been) looked up\??$/i.test(text.trim())) return false;
+  el("msg mine", esc(text));
+  if (again){
+    const res = await fetch("/query", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({again: again[1]})}).catch(()=>null);
+    const r = res ? await res.json().catch(()=>null) : null;
+    if (!res || !r){ sysline("the lookup did not answer — try again"); return true; }
+    if (!res.ok){ el("msg theirs", `<div class="who">the kernel</div>${esc(r.error || "I could not run that again.")}`); return true; }
+    const then = r.then || {};
+    el("msg theirs", `<div class="who">the kernel</div>Ran “${esc(then.words || "")}” again, as ${esc(lookupWho(then.by))} asked it at ${esc(hhmm(then.at))} on ${esc(String(then.at || "").slice(0, 10))}. ` +
+      (r.same ? `The answer is the same as it was then (${r.count}).` : `The answer is different now: ${then.count} then, ${r.count} now. Something changed, or more was done since.`) +
+      ` Nothing was changed.` + lookupRows(r.rows));
+    return true;
+  }
+  const res = await fetch("/queries?limit=20").catch(()=>null);
+  const r = res && res.ok ? await res.json().catch(()=>null) : null;
+  if (!r){ sysline("the list did not answer — try again"); return true; }
+  const rows = (r.queries || []).map(q => `<div class="note"><b>${esc(q.words)}</b> · found ${q.count}${q.more ? " and more" : ""}` +
+    `<br><span style="opacity:.7">${esc([q.query_id, "by " + lookupWho(q.by), hhmm(q.at) + " " + String(q.at).slice(0, 10), q.intention_id ? "for " + q.intention_id : ""].filter(Boolean).join(" · "))}</span></div>`);
+  el("msg theirs", `<div class="who">the kernel</div>` + (rows.length
+    ? `These are the latest lookups agents made. Your own lookups are not kept. To run one again, say “look up again: ” and its name.` + rows.join("")
+    : "No agent has looked anything up yet. Your own lookups are not kept."));
+  return true;
+}
 async function lookupWords(text){                // 0.3.0 A4b THE WALK: "look up: from <a thing> walk <what to find>" — read-only, no model
   const m = text.match(/^look ?up\s*:\s*([\s\S]+)$/i);
   if (!m) return false;
@@ -2447,18 +2485,9 @@ async function lookupWords(text){                // 0.3.0 A4b THE WALK: "look up
   const r = res ? await res.json().catch(()=>null) : null;
   if (!res || !r){ sysline("the lookup did not answer — try again"); return true; }
   if (!res.ok){ el("msg theirs", `<div class="who">the kernel</div>${esc(r.error || "I could not read that lookup.")}`); return true; }
-  const KIND = {intention: "an intention", objective: "something asked", observation: "a check", evidence: "what was shown", act: "something done",
-                approval: "a yes", link: "a link", identity: "someone here", state: "a state it held"};
-  const who = d => !d ? "" : d === PERSON ? "you" : String(d).replace(/^did:orreth:person:/, "").replace(/^did:orreth:\w+:(.{6}).*/, "agent $1…");
-  const rows = (r.rows || []).map(o => {
-    const words = String(o.words || "").replace(/\s+/g, " ");
-    const small = [o.id, who(o.by) ? "by " + who(o.by) : "", o.at ? hhmm(o.at) + " " + String(o.at).slice(0, 10) : ""].filter(Boolean).join(" · ");
-    return `<div class="note"><b>${esc(KIND[o.kind] || o.kind || "")}</b>` + (o.state ? ` · ${esc(o.state)}` : "") +
-      (words ? ` · ${esc(words.length > 120 ? words.slice(0, 119).replace(/\s+\S*$/, "") + "…" : words)}` : "") +
-      (small ? `<br><span style="opacity:.7">${esc(small)}</span>` : "") + `</div>`;
-  });
+  const rows = lookupRows(r.rows);
   el("msg theirs", `<div class="who">the kernel</div>` +
-    (rows.length ? `Found ${r.count}${r.more ? " and there are more (add “limit 500”, or narrow it)" : ""}. Nothing was changed, and no model was used.` + rows.join("")
+    (rows.length ? `Found ${r.count}${r.more ? " and there are more (add “limit 500”, or narrow it)" : ""}. Nothing was changed, and no model was used.` + rows
                  : "Nothing was found. Either there is nothing there, or it is not yours to see."));
   return true;
 }

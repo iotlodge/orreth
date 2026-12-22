@@ -286,6 +286,26 @@ async fn every_ask_is_an_objective_with_a_state() {
     let (code, _) = knock(port, "POST", "/query", Some(&json!({"query": format!("from {oid}")})), &[]).await;
     assert_ne!(code, 200, "a lookup is for a seated person");
 
-    println!("objectives · every ask an objective with the kernel's one observation · the reply settled them and its evidence was kept · a failed thought settled as failed · a person's link was their yes and moved the state · the law's refusals were plain · a chat, a duty and older work each has its intention (A3c) · every state held is kept with when and why, and a kept intention is a fact (A4a) · a lookup walked up to the yes, through the states, and only read (A4b)");
+    // 9. A4c THE KEPT LOOKUP: what an agent looked up is kept (the keeping is the body's act; here it is laid down as the body lays it),
+    //    listed without its rows, and run again from its plan with a word on whether the rows are the same
+    let qid = format!("qry_{}@local", token_hex(8));
+    c.execute(
+        "INSERT INTO spine_queries (query_id, by_did, ask, objective_id, intention_id, cost, plan, plan_hash, result_hash, count, more, universe) \
+         VALUES ($1, 'did:orreth:agent:reader', $2, $3, $4, 'walk', $5::text::jsonb, $6, $7, 3, false, $8)",
+        &[&qid, &old, &oid, &first["intention_id"].as_str(), &up["plan"].to_string(), &up["plan_hash"].as_str(), &up["result_hash"].as_str(), &u],
+    )
+    .await
+    .unwrap();
+    let (code, listed) = knock(port, "GET", "/queries?by=did:orreth:agent:reader", None, &jb).await;
+    assert_eq!((code, listed["count"].clone()), (200, json!(1)), "{listed}");
+    let k = &listed["queries"][0];
+    assert_eq!((k["query_id"].as_str(), k["words"].as_str(), k["cost"].as_str()), (Some(qid.as_str()), Some(format!("from {oid} walk up").as_str()), Some("walk")), "{k}");
+    assert!(k.get("rows").is_none(), "a kept lookup holds no rows: {k}");
+    let (code, re) = knock(port, "POST", "/query", Some(&json!({"again": qid})), &jb).await;
+    assert_eq!((code, re["same"].clone(), re["then"]["query_id"].clone(), re["count"].clone()), (200, json!(true), json!(qid), json!(3)), "{re}");
+    let (code, none) = knock(port, "POST", "/query", Some(&json!({"again": "qry_nope@local"})), &jb).await;
+    assert_eq!((code, none["error"].as_str()), (400, Some(orreth_spine::query::NO_SUCH)), "{none}");
+
+    println!("objectives · every ask an objective with the kernel's one observation · the reply settled them and its evidence was kept · a failed thought settled as failed · a person's link was their yes and moved the state · the law's refusals were plain · a chat, a duty and older work each has its intention (A3c) · every state held is kept with when and why, and a kept intention is a fact (A4a) · a lookup walked up to the yes, through the states, and only read (A4b) · a kept lookup was listed without its rows and ran again the same (A4c)");
     lit.stop().await;
 }

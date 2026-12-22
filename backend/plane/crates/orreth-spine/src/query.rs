@@ -28,6 +28,9 @@ pub const LIMIT: i64 = 100;
 pub const MAX_LIMIT: i64 = 500;
 pub const MAX_CONDS: usize = 8;
 pub const MAX_VALUE: usize = 200;
+/// What a lookup cost: a walk over stored links, no model (recall and reasoned are not built).
+pub const WALK: &str = "walk";
+pub const NO_SUCH: &str = "I have no kept lookup by that name.";
 pub const DEPTH: i64 = 8;
 pub const FIELDS: [&str; 9] = ["kind", "id", "words", "state", "by", "at", "origin", "under", "ref"];
 pub const CHAIN: [&str; 5] = ["intention", "objective", "observation", "evidence", "act"];
@@ -209,6 +212,117 @@ impl Plan {
                "until": m(&self.until), "at": m(&self.at), "show": self.show, "limit": self.limit,
                "order": if self.newest { "newest" } else { "oldest" }, "now": self.now})
     }
+}
+
+fn moment_of(v: &Value) -> Option<Moment> {
+    if let Some(n) = v.get("ago").and_then(Value::as_i64) {
+        return Some(Moment::Ago(n));
+    }
+    v.get("time").and_then(Value::as_str).map(|t| Moment::Time(t.to_string()))
+}
+
+fn conds_of(v: &Value) -> Vec<Cond> {
+    let text = |c: &Value, i: usize| c.get(i).and_then(Value::as_str).unwrap_or_default().to_string();
+    v.as_array().map(|a| a.iter().map(|c| (text(c, 0), text(c, 1), text(c, 2))).collect()).unwrap_or_default()
+}
+
+impl Plan {
+    /// A kept plan, read back from the ground (A4c). None when it is not a plan of this language.
+    pub fn from_json(v: &Value) -> Option<Plan> {
+        if v.get("language").and_then(Value::as_str) != Some(LANGUAGE) {
+            return None;
+        }
+        let origin = v.get("from")?;
+        let kind = origin.get("kind")?.as_str().filter(|k| KINDS.contains(k))?.to_string();
+        let walk = match v.get("walk").and_then(Value::as_str) {
+            Some(w) if w == "up" || w == "down" || KINDS.contains(&w) => Some(w.to_string()),
+            Some(_) => return None,
+            None => None,
+        };
+        let show: Vec<String> = v.get("show")?.as_array()?.iter().filter_map(Value::as_str).filter(|f| FIELDS.contains(f)).map(str::to_string).collect();
+        let limit = v.get("limit")?.as_i64().filter(|n| (1..=MAX_LIMIT).contains(n))?;
+        Some(Plan {
+            kind,
+            id: origin.get("id").and_then(Value::as_str).map(str::to_string),
+            from_where: conds_of(origin.get("where").unwrap_or(&Value::Null)),
+            walk,
+            r#where: conds_of(v.get("where").unwrap_or(&Value::Null)),
+            since: v.get("since").and_then(moment_of),
+            until: v.get("until").and_then(moment_of),
+            at: v.get("at").and_then(moment_of),
+            show,
+            limit,
+            newest: v.get("order").and_then(Value::as_str) == Some("newest"),
+            now: v.get("now")?.as_str()?.to_string(),
+        })
+    }
+}
+
+fn say(value: &str) -> String {
+    if value.is_empty() || value.chars().any(|c| c.is_whitespace() || "=,!".contains(c)) {
+        format!("\"{value}\"")
+    } else {
+        value.to_string()
+    }
+}
+
+fn span(t: &Moment) -> String {
+    match t {
+        Moment::Time(s) => s.clone(),
+        Moment::Ago(n) => {
+            for (unit, size) in [("w", 604800), ("d", 86400), ("h", 3600), ("m", 60)] {
+                if *n != 0 && n % size == 0 {
+                    return format!("{}{unit}", n / size);
+                }
+            }
+            format!("{n}s")
+        }
+    }
+}
+
+/// The plan as one lookup in the language: reading these words at the plan's own moment gives the plan back.
+pub fn words(plan: &Plan) -> String {
+    let conds = |cs: &[Cond]| -> String {
+        if cs.is_empty() {
+            return String::new();
+        }
+        format!(" where {}", cs.iter().map(|(f, op, v)| format!("{f} {op} {}", say(v))).collect::<Vec<_>>().join(" and "))
+    };
+    let mut out = match &plan.id {
+        Some(id) => format!("from {id}"),
+        None => format!("from {}{}", plural_of(&plan.kind), conds(&plan.from_where)),
+    };
+    if let Some(w) = plan.walk.as_deref() {
+        out.push_str(&format!(" walk {}", if w == "up" || w == "down" { w } else { plural_of(w) }));
+    }
+    out.push_str(&conds(&plan.r#where));
+    for (key, t) in [("since", &plan.since), ("until", &plan.until), ("at", &plan.at)] {
+        if let Some(t) = t {
+            out.push_str(&format!(" {key} {}", span(t)));
+        }
+    }
+    if plan.show != FIELDS {
+        out.push_str(&format!(" show {}", plan.show.join(", ")));
+    }
+    if plan.limit != LIMIT {
+        out.push_str(&format!(" limit {}", plan.limit));
+    }
+    if plan.newest {
+        out.push_str(" newest");
+    }
+    out
+}
+
+/// What the journal keeps of an agent's lookup: the record's name and the two hashes, never a row.
+pub fn kept_words(n: i64, more: bool, query_id: &str, plan_hash: &str, result_hash: &str) -> String {
+    let cut = |h: &str| h.chars().take(16).collect::<String>();
+    format!(
+        "looked up: {n} row{}{} · kept as {query_id} · plan {} · result {}",
+        if n == 1 { "" } else { "s" },
+        if more { " and more" } else { "" },
+        cut(plan_hash),
+        cut(result_hash)
+    )
 }
 
 fn moment(word: &str) -> Result<Moment, String> {

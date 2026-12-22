@@ -556,6 +556,24 @@ def _propose_tool(args: dict, conn) -> str:
             + f"; {made['words']}; the owner opens it in the Workshop and cuts it; the Experiment judges it")
 
 
+class Told(str):
+    """What a tool tells the mind, when the journal must keep something else: `journal` is what is written down."""
+    journal: str = ""
+
+
+def _lookup_tool(args: dict, conn) -> str:
+    """0.3.0 A4c THE KEPT LOOKUP: an agent walks the kernel's record. It only reads; the lookup is kept
+    (who, for which work, the plan, the result's hash) and the journal never holds a row."""
+    from . import query
+    try:
+        out = query.run(conn, str(args.get("query") or ""), by=args["_by"], ask=args.get("_ask"))
+    except query.QueryRefused as e:
+        return f"That lookup was not read, and nothing was looked up: {e}"
+    said = Told(query.told(out, out["query_id"]))
+    said.journal = query.kept_words(out["count"], out["more"], out["query_id"], out["plan_hash"], out["result_hash"])
+    return said
+
+
 def _seal_record(args: dict) -> str:
     """A deliberately consequential test act: 'seal' a note so it can
     never be edited — the interlock's proving ground."""
@@ -606,6 +624,8 @@ _BODIES: dict[str, dict] = {
     "services": {"fn": _services_tool, "words_by": _services_words},        # W30: the interlock names the act
     # P6.5 sp3: the Stable keeper's one tool — the minds tended on the human's word
     "minds": {"fn": _minds_tool, "words_by": _minds_words},
+    # 0.3.0 A4c: the kernel's record, walked by an agent — read-only, kept, never a row in the journal
+    "lookup": {"fn": _lookup_tool},
     "seal-record": {"fn": _seal_record},
     # P6 sp1's proving ground for GRAVE: a test-only act that demands the person's code
     # (L3-code) — no template of the house declares it; a test template does
@@ -750,7 +770,7 @@ class ToolDoor:
             cur.execute(
                 "INSERT INTO spine_tool_calls (did, tool, args, ok, result, authority_chain, ask, service, marker, root, origin,"
                 " observation_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-                (self.did, name, json.dumps(public), ok, result[:500], json.dumps(chain), self.ask, service,
+                (self.did, name, json.dumps(public), ok, (getattr(result, "journal", "") or result)[:500], json.dumps(chain), self.ask, service,
                  *_chain.stamp(cur, self.ask, self.did, self.marker), _objectives.observation_of(cur, self.ask)))
             marker = markers.as_env(self._conn, self.marker)
             if ok and name != "mark":            # an ACTION under the ask's

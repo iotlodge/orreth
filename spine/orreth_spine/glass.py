@@ -790,6 +790,16 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                                             limit=int(qs.get("limit") or 20)))
                 except (_obj.Refused, ValueError) as e:
                     return self._json(400, {"error": str(e)})
+            if path == "/queries":                       # 0.3.0 A4c THE KEPT LOOKUP: what agents looked up (?by= · ?intention= · ?limit=)
+                from urllib.parse import parse_qs
+                from . import query as _query
+                qs = {k: v[0] for k, v in parse_qs(self.path.partition("?")[2]).items()}
+                try:
+                    with psycopg.connect(dsn, autocommit=True) as conn:
+                        return self._json(200, _query.kept(conn, by=qs.get("by"), intention=qs.get("intention"),
+                                                           limit=int(qs.get("limit") or 20)))
+                except ValueError as e:
+                    return self._json(400, {"error": str(e)})
             if path == "/builtins":                      # 0.3.0 A2b: what this kernel ships built in — what has the owner's yes, what waits
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, dict(_first.listing(conn), owner=seat.owner(conn)))
@@ -1516,6 +1526,8 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 from . import query as _query
                 try:
                     with psycopg.connect(dsn, autocommit=True) as conn:
+                        if p.get("again"):                # A4c: a kept lookup, run again from its plan
+                            return self._json(200, _query.again(conn, str(p.get("again"))))
                         return self._json(200, _query.run(conn, str(p.get("query") or "")))
                 except _query.QueryRefused as e:
                     return self._json(400, {"error": str(e)})

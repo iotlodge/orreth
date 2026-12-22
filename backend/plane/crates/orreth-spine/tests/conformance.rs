@@ -46,6 +46,8 @@ const PORTED_KINDS: &[&str] = &[
     "query_compile",
     "query_shape",
     "query_names",
+    "query_words",
+    "query_kept_words",
     "objectives_cause",
     "chain_rule",
     "chain_yes_kind",
@@ -1738,6 +1740,18 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                 inp["rows"].as_array().unwrap().iter().map(|r| r.as_array().unwrap().iter().map(|v| v.as_str().map(str::to_string)).collect()).collect();
             same!(orreth_spine::query::shape(&plan, &rows), exp.clone(), "the answer");
         }
+        "query_words" => {
+            use orreth_spine::query as q;
+            let plan = q::Plan::from_json(&inp["plan"]).expect("a plan of this language");
+            same!(plan.json(), inp["plan"].clone(), "the plan reads back from its own JSON");
+            same!(q::words(&plan), s(&exp["words"]).to_string(), "words");
+            same!(q::parse(s(&exp["words"]), s(&inp["plan"]["now"])).unwrap(), plan, "the words read back to the same plan");
+        }
+        "query_kept_words" => same!(
+            orreth_spine::query::kept_words(inp["count"].as_i64().unwrap(), inp["more"].as_bool().unwrap(), s(&inp["query_id"]), s(&inp["plan_hash"]), s(&inp["result_hash"])),
+            s(&exp["words"]).to_string(),
+            "words"
+        ),
         "query_names" => {
             use orreth_spine::query as q;
             let got = json!({"language": q::LANGUAGE, "fields": q::FIELDS, "kinds": q::KINDS, "chain": q::CHAIN, "max_text": q::MAX_TEXT, "limit": q::LIMIT,

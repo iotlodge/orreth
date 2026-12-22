@@ -242,6 +242,15 @@ def ensure_schema(conn) -> None:
             " n bigserial PRIMARY KEY, thing_kind text NOT NULL, thing_id text NOT NULL, state text NOT NULL,"
             " at timestamptz NOT NULL, cause text NOT NULL, universe text NOT NULL)")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_states_thing ON spine_states (thing_id, at, n)")
+        cur.execute(                               # A4c: an agent's lookup, kept: who, for which work, the plan, the result's hash; never the rows
+            "CREATE TABLE IF NOT EXISTS spine_queries ("
+            " query_id text PRIMARY KEY, by_did text NOT NULL, ask text, objective_id text, observation_id text,"
+            " intention_id text, cost text NOT NULL, plan jsonb NOT NULL, plan_hash text NOT NULL, result_hash text NOT NULL,"
+            " count integer NOT NULL, more boolean NOT NULL, universe text NOT NULL,"
+            " at timestamptz NOT NULL DEFAULT clock_timestamp())")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_queries_recent ON spine_queries (universe, at DESC)")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_queries_by ON spine_queries (by_did, at DESC)")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_queries_intention ON spine_queries (intention_id, at DESC) WHERE intention_id IS NOT NULL")
 
 
 # The one statement that makes an ask an objective. Set-based, so a whole old

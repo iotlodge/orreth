@@ -1069,6 +1069,7 @@ fn router(app: Arc<App>) -> Router {
         .route("/identities/approve", post(identities_approve_post)) // THE ONE YES — the owner's, held for the code
         .route("/identities/attr", post(identities_attr_post)) // 0.3.0 A2b: the owner marks a self's criticality or classification
         .route("/objectives", get(objectives_door)) // 0.3.0 A3b THE RECORDS: what was wanted here, and whether it happened
+        .route("/queries", get(queries_door)) // 0.3.0 A4c THE KEPT LOOKUP: what agents looked up; never the rows
         .route("/query", post(query_post)) // 0.3.0 A4b THE WALK: a lookup over the stored links — read-only, no model
         .route("/associations", post(associations_post)) // 0.3.0 A3b: a person links two things — the link is their yes, stored
         .route("/builtins", get(builtins_door)) // 0.3.0 A2b: what this kernel ships built in — what has the owner's yes, what waits
@@ -2375,11 +2376,29 @@ async fn objectives_door(State(app): State<Arc<App>>, Query(q): Query<HashMap<St
     }
 }
 
+/// `GET /queries` — 0.3.0 A4c THE KEPT LOOKUP: what agents looked up (`?by=` · `?intention=` · `?limit=`).
+async fn queries_door(State(app): State<Arc<App>>, Query(q): Query<HashMap<String, String>>) -> Response {
+    let out = async {
+        let g = ground(&app).await?;
+        let limit = q.get("limit").and_then(|n| n.parse::<i64>().ok()).unwrap_or(20);
+        crate::objectives_live::lookups(g.client(), scope(&app), q.get("by").map(String::as_str), q.get("intention").map(String::as_str), limit).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
 /// `POST /query` — 0.3.0 A4b THE WALK: a lookup — read-only, compiled, cut to this universe.
 async fn query_post(State(app): State<Arc<App>>, body: Bytes) -> Response {
     let p = body_json(&body);
     let out = async {
         let g = ground(&app).await?;
+        let again = s_or(&p, "again", "");
+        if !again.is_empty() {
+            return crate::objectives_live::lookup_again(g.client(), scope(&app), &again).await; // A4c: a kept lookup, run again from its plan
+        }
         crate::objectives_live::lookup(g.client(), scope(&app), &s_or(&p, "query", ""), None).await
     }
     .await;

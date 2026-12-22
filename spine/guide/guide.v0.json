@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "title": "THE GUIDE · what you can say here, and what happens",
   "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
   "sections": [
@@ -401,6 +401,14 @@
         {
           "say": "(nothing to say) when you ask for something",
           "does": "Your ask is your approval. It is recorded as a click with your name, and every tool used, every thought and every step taken for that ask carries it. Under a finished reply the Console says whose approval the work stands on, for example “stands on your ask (your yes, by a click)”. Work done for one of the kernel's own duties stands on the owner's approval of the built-in list; an agent's own routine work stands on the approval of that agent. Work that reaches no person's approval is refused, in the same one sentence as before, and “who lives here” lists it under what was stopped."
+        },
+        {
+          "say": "what was looked up",
+          "does": "Lists the latest lookups that agents made: the lookup in words, who made it, when, for which intention, and how many things it found. An agent's lookup is kept with a fingerprint of its answer, never the answer itself. Your own lookups are not kept."
+        },
+        {
+          "say": "look up again: <the name of a kept lookup, like qry_…>",
+          "does": "Runs a lookup an agent made, again, exactly as it was written then, and tells you whether the answer is the same as it was. If it is different, something changed or more was done since. Nothing is changed by this, and no model is used."
         },
         {
           "say": "look up: from <a thing> walk <what to find>",

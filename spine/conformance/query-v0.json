@@ -4640,6 +4640,2715 @@
     "depth": 8,
     "help": "A lookup reads: from <a thing> walk <what to find>. For example: from int_\u2026 walk down \u00b7 from did:\u2026 walk acts since 7d \u00b7 from objectives where state = failed"
    }
+  },
+  {
+   "name": "query_words: from int_41 walk down",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "down",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk down"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk down",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "down",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk down"
+   }
+  },
+  {
+   "name": "query_words: from int_41",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk up",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "up",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk up"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk objectives",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "objective",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk objectives"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk observations at 2026-12-01T00:00Z",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "observation",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": {
+      "time": "2026-12-01T00:00Z"
+     },
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk observations at 2026-12-01T00:00Z"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk acts since 10m",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "act",
+     "where": [],
+     "since": {
+      "ago": 600
+     },
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk acts since 10m"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk evidence",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "evidence",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk evidence"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk approvals",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "approval",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk approvals"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk links",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "link",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk links"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk identities",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "identity",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk identities"
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local"
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local walk up",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": "up",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local walk up"
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local walk down",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": "down",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local walk down"
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local walk states",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": "state",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local walk states"
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local walk intentions",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": "intention",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local walk intentions"
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local walk objectives",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": "objective",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local walk objectives"
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local walk acts limit 5 newest",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": "act",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 5,
+     "order": "newest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local walk acts limit 5 newest"
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local at 2026-12-01T14:30Z",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": {
+      "time": "2026-12-01T14:30Z"
+     },
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local at 2026-12-01T14:30Z"
+   }
+  },
+  {
+   "name": "query_words: from obj_1@local at 2026-12-01T14:30:05.123456Z",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "obj_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": {
+      "time": "2026-12-01T14:30:05.123456Z"
+     },
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obj_1@local at 2026-12-01T14:30:05.123456Z"
+   }
+  },
+  {
+   "name": "query_words: from obs_1@local walk up",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": "up",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obs_1@local walk up"
+   }
+  },
+  {
+   "name": "query_words: from obs_1@local walk down",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": "down",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obs_1@local walk down"
+   }
+  },
+  {
+   "name": "query_words: from obs_1@local walk evidence",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": "evidence",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obs_1@local walk evidence"
+   }
+  },
+  {
+   "name": "query_words: from obs_1@local walk states",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": "state",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obs_1@local walk states"
+   }
+  },
+  {
+   "name": "query_words: from obs_1@local walk links",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "id": "obs_1@local"
+     },
+     "walk": "link",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from obs_1@local walk links"
+   }
+  },
+  {
+   "name": "query_words: from evd_1@local walk up",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "evidence",
+      "id": "evd_1@local"
+     },
+     "walk": "up",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from evd_1@local walk up"
+   }
+  },
+  {
+   "name": "query_words: from evd_1@local walk acts",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "evidence",
+      "id": "evd_1@local"
+     },
+     "walk": "act",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from evd_1@local walk acts"
+   }
+  },
+  {
+   "name": "query_words: from evd_1@local",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "evidence",
+      "id": "evd_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from evd_1@local"
+   }
+  },
+  {
+   "name": "query_words: from call_41@local walk up",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "act",
+      "id": "call_41@local"
+     },
+     "walk": "up",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from call_41@local walk up"
+   }
+  },
+  {
+   "name": "query_words: from call_41@local",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "act",
+      "id": "call_41@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from call_41@local"
+   }
+  },
+  {
+   "name": "query_words: from meter_7@local walk up",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "act",
+      "id": "meter_7@local"
+     },
+     "walk": "up",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from meter_7@local walk up"
+   }
+  },
+  {
+   "name": "query_words: from hop_3@local walk observations",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "act",
+      "id": "hop_3@local"
+     },
+     "walk": "observation",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from hop_3@local walk observations"
+   }
+  },
+  {
+   "name": "query_words: from call_41@local walk evidence",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "act",
+      "id": "call_41@local"
+     },
+     "walk": "evidence",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from call_41@local walk evidence"
+   }
+  },
+  {
+   "name": "query_words: from call_41@local walk identities",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "act",
+      "id": "call_41@local"
+     },
+     "walk": "identity",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from call_41@local walk identities"
+   }
+  },
+  {
+   "name": "query_words: from call_41@local walk approvals",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "act",
+      "id": "call_41@local"
+     },
+     "walk": "approval",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from call_41@local walk approvals"
+   }
+  },
+  {
+   "name": "query_words: from did:orreth:agent:9f2c walk acts",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "identity",
+      "id": "did:orreth:agent:9f2c"
+     },
+     "walk": "act",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from did:orreth:agent:9f2c walk acts"
+   }
+  },
+  {
+   "name": "query_words: from did:orreth:agent:9f2c walk intentions",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "identity",
+      "id": "did:orreth:agent:9f2c"
+     },
+     "walk": "intention",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from did:orreth:agent:9f2c walk intentions"
+   }
+  },
+  {
+   "name": "query_words: from did:orreth:agent:9f2c walk objectives",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "identity",
+      "id": "did:orreth:agent:9f2c"
+     },
+     "walk": "objective",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from did:orreth:agent:9f2c walk objectives"
+   }
+  },
+  {
+   "name": "query_words: from did:orreth:agent:9f2c walk observations",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "identity",
+      "id": "did:orreth:agent:9f2c"
+     },
+     "walk": "observation",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from did:orreth:agent:9f2c walk observations"
+   }
+  },
+  {
+   "name": "query_words: from did:orreth:agent:9f2c walk down",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "identity",
+      "id": "did:orreth:agent:9f2c"
+     },
+     "walk": "down",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from did:orreth:agent:9f2c walk down"
+   }
+  },
+  {
+   "name": "query_words: from did:orreth:person:jb",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "identity",
+      "id": "did:orreth:person:jb"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from did:orreth:person:jb"
+   }
+  },
+  {
+   "name": "query_words: from did:orreth:person:jb walk approvals",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "identity",
+      "id": "did:orreth:person:jb"
+     },
+     "walk": "approval",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from did:orreth:person:jb walk approvals"
+   }
+  },
+  {
+   "name": "query_words: from apv_1@local walk down",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "approval",
+      "id": "apv_1@local"
+     },
+     "walk": "down",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from apv_1@local walk down"
+   }
+  },
+  {
+   "name": "query_words: from apv_1@local walk objectives",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "approval",
+      "id": "apv_1@local"
+     },
+     "walk": "objective",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from apv_1@local walk objectives"
+   }
+  },
+  {
+   "name": "query_words: from apv_1@local",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "approval",
+      "id": "apv_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from apv_1@local"
+   }
+  },
+  {
+   "name": "query_words: from asc_1@local",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "link",
+      "id": "asc_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from asc_1@local"
+   }
+  },
+  {
+   "name": "query_words: from asc_1@local walk observations",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "link",
+      "id": "asc_1@local"
+     },
+     "walk": "observation",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from asc_1@local walk observations"
+   }
+  },
+  {
+   "name": "query_words: from ask_1@local walk up",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "id": "ask_1@local"
+     },
+     "walk": "up",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from ask_1@local walk up"
+   }
+  },
+  {
+   "name": "query_words: from ses_1@local walk down",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "ses_1@local"
+     },
+     "walk": "down",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from ses_1@local walk down"
+   }
+  },
+  {
+   "name": "query_words: from ses_1@local",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "ses_1@local"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from ses_1@local"
+   }
+  },
+  {
+   "name": "query_words: from intentions",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "where": []
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from intentions"
+   }
+  },
+  {
+   "name": "query_words: from intentions where serves = security walk observations where state ",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "where": [
+       [
+        "serves",
+        "=",
+        "security"
+       ]
+      ]
+     },
+     "walk": "observation",
+     "where": [
+      [
+       "state",
+       "=",
+       "failed"
+      ]
+     ],
+     "since": {
+      "ago": 604800
+     },
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from intentions where serves = security walk observations where state = failed since 1w"
+   }
+  },
+  {
+   "name": "query_words: from intentions where type = chat and state = active",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "type",
+       "=",
+       "chat"
+      ],
+      [
+       "state",
+       "=",
+       "active"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from intentions where type = chat and state = active"
+   }
+  },
+  {
+   "name": "query_words: from objectives where state = failed",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "state",
+       "=",
+       "failed"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from objectives where state = failed"
+   }
+  },
+  {
+   "name": "query_words: from objectives where state != met and by = did:orreth:person:jb since",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "state",
+       "!=",
+       "met"
+      ],
+      [
+       "by",
+       "=",
+       "did:orreth:person:jb"
+      ]
+     ],
+     "since": {
+      "ago": 604800
+     },
+     "until": {
+      "ago": 3600
+     },
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from objectives where state != met and by = did:orreth:person:jb since 1w until 1h"
+   }
+  },
+  {
+   "name": "query_words: from objectives where words = \"keep a note, please\" at 2d",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "words",
+       "=",
+       "keep a note, please"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": {
+      "ago": 172800
+     },
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from objectives where words = \"keep a note, please\" at 2d"
+   }
+  },
+  {
+   "name": "query_words: from observations where how = kernel:reply limit 500 newest",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "observation",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "how",
+       "=",
+       "kernel:reply"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 500,
+     "order": "newest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from observations where how = kernel:reply limit 500 newest"
+   }
+  },
+  {
+   "name": "query_words: from acts where tool = acquire since 30s",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "act",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "tool",
+       "=",
+       "acquire"
+      ]
+     ],
+     "since": {
+      "ago": 30
+     },
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from acts where tool = acquire since 30s"
+   }
+  },
+  {
+   "name": "query_words: from approvals where what = intention",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "approval",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "what",
+       "=",
+       "intention"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from approvals where what = intention"
+   }
+  },
+  {
+   "name": "query_words: from links where relation = reuses",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "link",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "relation",
+       "=",
+       "reuses"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from links where relation = reuses"
+   }
+  },
+  {
+   "name": "query_words: from identities where type = agent and state != born",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "identity",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "type",
+       "=",
+       "agent"
+      ],
+      [
+       "state",
+       "!=",
+       "born"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from identities where type = agent and state != born"
+   }
+  },
+  {
+   "name": "query_words: from evidence where verdict = does-not-show",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "evidence",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "verdict",
+       "=",
+       "does-not-show"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from evidence where verdict = does-not-show"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk down show kind, id, state limit 3 newest",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "down",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "state"
+     ],
+     "limit": 3,
+     "order": "newest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk down show kind, id, state limit 3 newest"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk down show by, at, origin, under, ref, words",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "down",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref",
+      "words"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk down show by, at, origin, under, ref, words"
+   }
+  },
+  {
+   "name": "query_words: from int_41 at 2d show kind",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": null,
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": {
+      "ago": 172800
+     },
+     "show": [
+      "kind"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 at 2d show kind"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk down where kind = act and state = failed",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "down",
+     "where": [
+      [
+       "kind",
+       "=",
+       "act"
+      ],
+      [
+       "state",
+       "=",
+       "failed"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk down where kind = act and state = failed"
+   }
+  },
+  {
+   "name": "query_words: from objectives where state = met show id",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "state",
+       "=",
+       "met"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "id"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from objectives where state = met show id"
+   }
+  },
+  {
+   "name": "query_words: from objectives where words = \"x' OR '1'='1\"",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "words",
+       "=",
+       "x' OR '1'='1"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from objectives where words = \"x' OR '1'='1\""
+   }
+  },
+  {
+   "name": "query_words: from links where from = obs_1@local and to != obs_2@local",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "link",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "from",
+       "=",
+       "obs_1@local"
+      ],
+      [
+       "to",
+       "!=",
+       "obs_2@local"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from links where from = obs_1@local and to != obs_2@local"
+   }
+  },
+  {
+   "name": "query_words: from int_41 walk down",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "id": "int_41"
+     },
+     "walk": "down",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from int_41 walk down"
+   }
+  },
+  {
+   "name": "query_words: from objectives where words = \"a=b\" and state != met",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "objective",
+      "where": []
+     },
+     "walk": null,
+     "where": [
+      [
+       "words",
+       "=",
+       "a=b"
+      ],
+      [
+       "state",
+       "!=",
+       "met"
+      ]
+     ],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from objectives where words = \"a=b\" and state != met"
+   }
+  },
+  {
+   "name": "query_words: from intentions where serves = operating-state walk down",
+   "kind": "query_words",
+   "input": {
+    "plan": {
+     "language": "orreth.query/1",
+     "from": {
+      "kind": "intention",
+      "where": [
+       [
+        "serves",
+        "=",
+        "operating-state"
+       ]
+      ]
+     },
+     "walk": "down",
+     "where": [],
+     "since": null,
+     "until": null,
+     "at": null,
+     "show": [
+      "kind",
+      "id",
+      "words",
+      "state",
+      "by",
+      "at",
+      "origin",
+      "under",
+      "ref"
+     ],
+     "limit": 100,
+     "order": "oldest",
+     "now": "2026-12-21T12:00:00Z"
+    }
+   },
+   "expect": {
+    "words": "from intentions where serves = operating-state walk down"
+   }
+  },
+  {
+   "name": "query_kept_words: (0, False)",
+   "kind": "query_kept_words",
+   "input": {
+    "count": 0,
+    "more": false,
+    "query_id": "qry_9f2c41aa01020304@local",
+    "plan_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "result_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "expect": {
+    "words": "looked up: 0 rows \u00b7 kept as qry_9f2c41aa01020304@local \u00b7 plan aaaaaaaaaaaaaaaa \u00b7 result 0123456789abcdef"
+   }
+  },
+  {
+   "name": "query_kept_words: (1, False)",
+   "kind": "query_kept_words",
+   "input": {
+    "count": 1,
+    "more": false,
+    "query_id": "qry_9f2c41aa01020304@local",
+    "plan_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "result_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "expect": {
+    "words": "looked up: 1 row \u00b7 kept as qry_9f2c41aa01020304@local \u00b7 plan aaaaaaaaaaaaaaaa \u00b7 result 0123456789abcdef"
+   }
+  },
+  {
+   "name": "query_kept_words: (2, True)",
+   "kind": "query_kept_words",
+   "input": {
+    "count": 2,
+    "more": true,
+    "query_id": "qry_9f2c41aa01020304@local",
+    "plan_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "result_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "expect": {
+    "words": "looked up: 2 rows and more \u00b7 kept as qry_9f2c41aa01020304@local \u00b7 plan aaaaaaaaaaaaaaaa \u00b7 result 0123456789abcdef"
+   }
+  },
+  {
+   "name": "query_kept_words: (500, True)",
+   "kind": "query_kept_words",
+   "input": {
+    "count": 500,
+    "more": true,
+    "query_id": "qry_9f2c41aa01020304@local",
+    "plan_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "result_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "expect": {
+    "words": "looked up: 500 rows and more \u00b7 kept as qry_9f2c41aa01020304@local \u00b7 plan aaaaaaaaaaaaaaaa \u00b7 result 0123456789abcdef"
+   }
   }
  ]
 }

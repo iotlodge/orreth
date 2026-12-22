@@ -415,11 +415,57 @@ pub async fn lookup(c: &Client, scope: &str, text: &str, now: Option<&str>) -> R
     settle(c, scope, None, BATCH).await?; // the records are brought up to date before they are read
     let now = now.map(str::to_string).unwrap_or_else(crate::envelope::now_iso);
     let plan = crate::query::parse(text, &now).map_err(crate::world::refused)?;
-    let (sql, params) = crate::query::compile_plan(&plan, universe_of(scope), &cell()).map_err(crate::world::refused)?;
+    answer_plan(c, scope, &plan).await
+}
+
+async fn answer_plan(c: &Client, scope: &str, plan: &crate::query::Plan) -> Result<Value, RoadError> {
+    let (sql, params) = crate::query::compile_plan(plan, universe_of(scope), &cell()).map_err(crate::world::refused)?;
     let args: Vec<&(dyn tokio_postgres::types::ToSql + Sync)> = params.iter().map(|p| p as &(dyn tokio_postgres::types::ToSql + Sync)).collect();
     let rows = c.query(sql.as_str(), &args).await?;
     let fetched: Vec<Vec<Option<String>>> = rows.iter().map(|r| (0..9).map(|i| r.get::<_, Option<String>>(i)).collect()).collect();
-    Ok(crate::query::shape(&plan, &fetched))
+    Ok(crate::query::shape(plan, &fetched))
+}
+
+const KEPT_LOOKUPS: &str = "SELECT query_id, by_did, ask, objective_id, observation_id, intention_id, cost, plan::text, plan_hash, result_hash, \
+     count, more, to_char(at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') FROM spine_queries WHERE universe = $1";
+
+fn kept_lookup(r: &tokio_postgres::Row) -> Value {
+    let plan: Value = serde_json::from_str(&r.get::<_, String>(7)).unwrap_or(Value::Null);
+    let said = crate::query::Plan::from_json(&plan).map(|p| crate::query::words(&p)).unwrap_or_default();
+    json!({"query_id": r.get::<_, String>(0), "by": r.get::<_, String>(1), "ask": r.get::<_, Option<String>>(2), "objective_id": r.get::<_, Option<String>>(3),
+           "observation_id": r.get::<_, Option<String>>(4), "intention_id": r.get::<_, Option<String>>(5), "cost": r.get::<_, String>(6), "plan": plan,
+           "words": said, "plan_hash": r.get::<_, String>(8), "result_hash": r.get::<_, String>(9), "count": r.get::<_, i32>(10), "more": r.get::<_, bool>(11),
+           "at": r.get::<_, String>(12)})
+}
+
+/// 0.3.0 A4c THE KEPT LOOKUP: the lookups agents made in this universe, newest first: by one self, or under one intention.
+/// (Keeping one is the body's act, and the body is the Python process on both kernels.)
+pub async fn lookups(c: &Client, scope: &str, by: Option<&str>, intention: Option<&str>, limit: i64) -> Result<Value, RoadError> {
+    let u = universe_of(scope);
+    let limit = limit.clamp(1, crate::query::MAX_LIMIT);
+    let rows = c
+        .query(
+            &format!("{KEPT_LOOKUPS} AND ($2::text IS NULL OR by_did = $2) AND ($3::text IS NULL OR intention_id = $3) ORDER BY at DESC, query_id LIMIT $4"),
+            &[&u, &by, &intention, &limit],
+        )
+        .await?;
+    let out: Vec<Value> = rows.iter().map(kept_lookup).collect();
+    Ok(json!({"queries": out, "count": out.len()}))
+}
+
+/// Run a kept lookup again from its plan. The answer says what it gave then and whether the rows are the same. Nothing is kept by this.
+pub async fn lookup_again(c: &Client, scope: &str, query_id: &str) -> Result<Value, RoadError> {
+    let u = universe_of(scope);
+    let Some(r) = c.query_opt(&format!("{KEPT_LOOKUPS} AND query_id = $2"), &[&u, &query_id]).await? else {
+        return Err(crate::world::refused(crate::query::NO_SUCH));
+    };
+    let then = kept_lookup(&r);
+    let plan = crate::query::Plan::from_json(&then["plan"]).ok_or_else(|| crate::world::refused(crate::query::NO_SUCH))?;
+    settle(c, scope, None, BATCH).await?;
+    let mut out = answer_plan(c, scope, &plan).await?;
+    out["same"] = json!(out["result_hash"] == then["result_hash"]);
+    out["then"] = then;
+    Ok(out)
 }
 
 /// What state this record was in at a moment — None before it existed.
