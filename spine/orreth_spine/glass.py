@@ -229,6 +229,33 @@ def fact_view(conn, message_id: str) -> dict | None:
                                   "correlation_id", "marker")}
 
 
+FACTS_MAX = 50      # W185: how many facts one read may name
+
+
+def facts_view(conn, message_ids: list[str]) -> dict:
+    """THE FACT DOOR, MANY AT ONCE (W185, 2026-12-22): the facts a run of notices
+    point at, read in ONE statement. The page used to read one fact per notice
+    (451 of 476 requests in twelve seconds on a newly lit world). Only this
+    world's facts; an id that is not here, or is another world's, is simply
+    absent — one face (rule 4)."""
+    ids_ = list(dict.fromkeys(str(m) for m in message_ids if m))[:FACTS_MAX]
+    if not ids_:
+        return {}
+    cur = conn.cursor()
+    cur.execute("SELECT body FROM spine_outbox WHERE message_id = ANY(%s)", (ids_,))
+    out = {}
+    for (body,) in cur.fetchall():
+        try:
+            e = ev.decode(bytes(body))
+        except Exception:
+            continue
+        if e.get("universe_id") != ev.scope():
+            continue
+        out[e.get("message_id")] = {k: e.get(k) for k in ("message_id", "type", "occurred_at", "payload", "authority_chain",
+                                                           "correlation_id", "marker")}
+    return out
+
+
 def _name_of(conn, did: str | None) -> str | None:
     if not did or not did.startswith("did:"):
         return None
@@ -690,6 +717,13 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 if e is None:
                     return self._json(404, {"error": "no such fact"})
                 return self._json(200, e)
+            if path == "/facts":                         # W185: the facts a run of notices point at, in one read (?ids=a,b,c — fifty at most)
+                from urllib.parse import parse_qs
+                named = [x for x in ((parse_qs(self.path.partition("?")[2]).get("ids") or [""])[0]).split(",") if x]
+                if len(named) > FACTS_MAX:
+                    return self._json(400, {"error": f"one read names at most {FACTS_MAX} facts"})
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    return self._json(200, {"facts": facts_view(conn, named)})
             if path == "/asks":
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, {"asks": asks_view(conn)})

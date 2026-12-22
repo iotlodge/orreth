@@ -273,3 +273,50 @@ def test_a_kept_intention_is_a_fact_on_the_rail(pg, world):
     assert len([1 for r in pg.execute("SELECT body FROM spine_outbox").fetchall()
                 if json.loads(bytes(r[0])).get("type") == objectives.INTENTION_KEPT
                 and json.loads(bytes(r[0]))["payload"]["ref"] == v["intention_id"]]) == 1       # said once
+
+
+def test_many_readers_at_once_share_one_settle_and_none_reads_stale(pg, monkeypatch):
+    """2026-12-22 (JB: "a problem at a single expansion joint would be a
+    disaster at 100 or more"). Every read brings the records up to date
+    first. Twelve readers arriving together run two settles, not twelve:
+    the one in flight, and one that started after the others arrived. A
+    reader who comes later always runs its own, so nothing is read stale.
+    A settle that fails is not counted as done."""
+    import threading
+    import time as _time
+    monkeypatch.setenv("SPINE_SCOPE", "u:law-flight-" + secrets.token_hex(3))
+    ran = []
+
+    def slow(conn, **_):
+        ran.append(_time.monotonic())
+        _time.sleep(0.3)
+        return {"made": 0, "moved": 0}
+
+    monkeypatch.setattr(objectives, "settle", slow)
+    gate = threading.Barrier(12)
+    back = []
+
+    def reader():
+        gate.wait()
+        objectives.settle_shared(pg)
+        back.append(_time.monotonic())
+
+    threads = [threading.Thread(target=reader) for _ in range(12)]
+    [t.start() for t in threads]
+    [t.join(10) for t in threads]
+    assert len(back) == 12 and len(ran) <= 2, f"twelve readers ran {len(ran)} settles"
+    assert min(back) >= ran[0] + 0.29, "no reader came back before a settle had finished"
+    objectives.settle_shared(pg)                    # later, alone: it runs its own
+    objectives.settle_shared(pg)
+    assert len(ran) <= 4 and objectives.settles_started(pg) == len(ran) >= 3
+
+    def broken(conn, **_):
+        raise RuntimeError("the ground went dark")
+
+    n = len(ran)
+    monkeypatch.setattr(objectives, "settle", broken)
+    with pytest.raises(RuntimeError):
+        objectives.settle_shared(pg)
+    monkeypatch.setattr(objectives, "settle", slow)
+    objectives.settle_shared(pg)
+    assert len(ran) == n + 1, "after a failed settle the next reader runs its own"

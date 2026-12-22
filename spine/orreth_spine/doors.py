@@ -30,7 +30,7 @@ SLOW_MS = 1000.0    # a door whose p95 crosses this is slow by the standing law 
 
 # the first path segments the kernel answers (both kernels' doors; anything else is `other`)
 KNOWN = frozenset((
-    "", "index.html", "feed", "health", "shadow", "ask", "fact", "asks", "residents", "crew",
+    "", "index.html", "feed", "health", "shadow", "ask", "fact", "facts", "asks", "residents", "crew",
     "sessions", "session", "recall", "export", "digest", "guide", "proof", "analyzer", "services",
     "intentions", "levers", "markers", "monitor", "profile", "world", "seam", "schedules",
     "harness", "delta", "bodies", "minds", "confirm", "enroll", "seat", "join", "mitl", "impact",

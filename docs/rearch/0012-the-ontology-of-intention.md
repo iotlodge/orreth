@@ -1178,6 +1178,17 @@ four lookups when it opens and two when a row opens; each lookup first brings th
 up to date (`objectives.settle`), as every lookup does. Timings on the dev ground are in the
 honest-boundary row.
 
+**One settle for many readers (2026-12-22, JB: “a problem at a single expansion joint would be a
+disaster at 100 or more”).** Measured on the dev ground, a settle is eighteen small statements
+and about 12 ms; it does not grow with the size of the world. The risk was many readers each
+running their own at the same moment, each a transaction over the same rows. Readers on one
+ground and universe now take turns, and a reader who finds that a settle started after it
+arrived has already finished reads at once (`objectives.settle_shared` · Rust
+`objectives_live::settle_shared`, used by the lookup door, a kept lookup run again and the
+list of what was asked). However many arrive together, at most two settles run, and nothing
+is read stale. Not done: one after another, each lookup still settles; the eighteen statements
+could be fewer (eight of them only ask whether a table or column exists).
+
 **A4d as built (2026-12-22) — the correlation.** The second kind of statement in §7: a
 claim that two things belong together when no stored link says so, made by a named,
 versioned method. It is a clause of the same lookup language, so it has the same plan,

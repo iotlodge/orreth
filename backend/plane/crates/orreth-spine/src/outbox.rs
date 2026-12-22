@@ -121,6 +121,31 @@ pub async fn fact_by_id(
     }))
 }
 
+/// W185 (2026-12-22): THE FACT DOOR, MANY AT ONCE — the facts a run of notices point
+/// at, read in one statement (the page used to read one fact per notice).
+pub async fn facts_by_ids(
+    g: &Ground,
+    message_ids: &[String],
+) -> Result<Vec<serde_json::Value>, RailError> {
+    if message_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let rows = g
+        .client()
+        .query(
+            "SELECT body FROM spine_outbox WHERE message_id = ANY($1)",
+            &[&message_ids],
+        )
+        .await?;
+    Ok(rows
+        .iter()
+        .filter_map(|r| {
+            let body: Vec<u8> = r.get(0);
+            crate::envelope::decode(&body).ok()
+        })
+        .collect())
+}
+
 pub async fn outbox_lag(g: &Ground) -> Result<Lag, RailError> {
     let row = g
         .client()

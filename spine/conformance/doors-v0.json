@@ -38,6 +38,17 @@
    }
   },
   {
+   "name": "door_name: many facts in one read is its own door (W185)",
+   "kind": "door_name",
+   "input": {
+    "method": "GET",
+    "path": "/facts?ids=0123abcd,4567ef01"
+   },
+   "expect": {
+    "door": "GET /facts"
+   }
+  },
+  {
    "name": "door_name: a runner's schedules fold to :runner",
    "kind": "door_name",
    "input": {

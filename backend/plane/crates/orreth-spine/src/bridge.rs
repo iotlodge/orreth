@@ -977,6 +977,7 @@ fn router(app: Arc<App>) -> Router {
         .route("/parked", get(parked_door)) // re-base sp1: the poison events held at
         .route("/parked/advance", post(parked_advance)) // … and the person's word to go past one
         .route("/ask/:id", get(ask_door))
+        .route("/facts", get(facts_door)) // W185: the facts a run of notices point at, in one read (?ids=a,b,c — fifty at most)
         .route("/fact/:id", get(fact_door)) // row 4, panel sp2: a fact by its message id — the feed's pointer read through one door
         .route("/ask", post(ask_post))
         .route("/asks", get(asks_door))
@@ -1470,6 +1471,50 @@ async fn fact_door(State(app): State<Arc<App>>, Path(id): Path<String>) -> Respo
             }),
         ),
         Ok(_) => answer(404, json!({"error": "no such fact"})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// W185 (2026-12-22): `GET /facts?ids=a,b,c` — the facts a run of notices point at, in
+/// ONE read (fifty at most). Only this world's facts; an id that is not here, or is
+/// another world's, is simply absent (rule 4: one face).
+const FACTS_MAX: usize = 50;
+
+async fn facts_door(State(app): State<Arc<App>>, Query(q): Q) -> Response {
+    let mut named: Vec<String> = Vec::new();
+    for id in q.get("ids").map(String::as_str).unwrap_or("").split(',') {
+        if !id.is_empty() && !named.iter().any(|x| x == id) {
+            named.push(id.to_string());
+        }
+    }
+    if named.len() > FACTS_MAX {
+        return answer(400, json!({"error": format!("one read names at most {FACTS_MAX} facts")}));
+    }
+    let out = async {
+        let g = ground(&app).await?;
+        Ok::<_, RoadError>(outbox::facts_by_ids(&g, &named).await?)
+    }
+    .await;
+    match out {
+        Ok(found) => {
+            let mut facts = serde_json::Map::new();
+            for e in found {
+                if e["universe_id"].as_str() != Some(scope(&app)) {
+                    continue;
+                }
+                if let Some(id) = e["message_id"].as_str() {
+                    facts.insert(
+                        id.to_string(),
+                        json!({
+                            "message_id": e["message_id"], "type": e["type"], "occurred_at": e["occurred_at"],
+                            "payload": e["payload"], "authority_chain": e["authority_chain"],
+                            "correlation_id": e["correlation_id"], "marker": e["marker"],
+                        }),
+                    );
+                }
+            }
+            answer(200, json!({"facts": facts}))
+        }
         Err(e) => refuse(e),
     }
 }
@@ -2366,7 +2411,7 @@ async fn objectives_door(State(app): State<Arc<App>>, Query(q): Query<HashMap<St
             return Ok::<_, RoadError>(crate::objectives_live::view(g.client(), scope(&app), id).await?.map(|v| (200, v)).unwrap_or((404, json!({"error": "no such objective"}))));
         }
         let limit = q.get("limit").and_then(|n| n.parse::<i64>().ok()).unwrap_or(20);
-        let seen = crate::objectives_live::listing(g.client(), scope(&app), q.get("intention").map(String::as_str), q.get("state").map(String::as_str), limit).await?;
+        let seen = crate::objectives_live::listing(Some(g.key()), g.client(), scope(&app), q.get("intention").map(String::as_str), q.get("state").map(String::as_str), limit).await?;
         Ok((200, seen))
     }
     .await;
@@ -2397,9 +2442,9 @@ async fn query_post(State(app): State<Arc<App>>, body: Bytes) -> Response {
         let g = ground(&app).await?;
         let again = s_or(&p, "again", "");
         if !again.is_empty() {
-            return crate::objectives_live::lookup_again(g.client(), scope(&app), &again).await; // A4c: a kept lookup, run again from its plan
+            return crate::objectives_live::lookup_again(Some(g.key()), g.client(), scope(&app), &again).await; // A4c: a kept lookup, run again from its plan
         }
-        crate::objectives_live::lookup(g.client(), scope(&app), &s_or(&p, "query", ""), None).await
+        crate::objectives_live::lookup_on(Some(g.key()), g.client(), scope(&app), &s_or(&p, "query", ""), None).await
     }
     .await;
     match out {

@@ -43,6 +43,7 @@ pub const KNOWN: &[&str] = &[
     "shadow",
     "ask",
     "fact",
+    "facts", // W185: the facts a run of notices point at, in one read
     "asks",
     "residents",
     "crew",

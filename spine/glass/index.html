@@ -900,6 +900,16 @@
 <div id="pulse">PULSE · connecting…</div>
 
 <script>
+/* W185 (2026-12-22): a refusal is a refusal, never an empty list. When the kernel says "too many requests" (429) to a
+   READ, the page waits a moment and asks once more, then gives the refusal to its caller as it is. An act (POST) is
+   never asked twice. */
+(function(){ const plain = window.fetch.bind(window);
+  window.fetch = async function(what, how){
+    const r = await plain(what, how);
+    if (r.status !== 429 || (how && how.method && String(how.method).toUpperCase() !== "GET")) return r;
+    await new Promise(w => setTimeout(w, 900 + Math.random() * 600));
+    return plain(what, how);
+  }; })();
 /* ---- THE DAYLIGHT GLASS (row 4, panel sp2): the same glass in daylight — the choice remembered in this browser;
    with none remembered the system's preference decides and is followed when it changes ---- */
 function themeApply(m, remember){
@@ -1667,7 +1677,7 @@ function askBlock(v){                           // an ask's answer and its journ
   d.textContent = v.reply || "(still on its way)";
   const j = document.createElement("div");
   j.className = "journey-notes";
-  j.textContent = v.journey.join("  ·  ");
+  j.textContent = (v.journey || []).join("  ·  ");
   if (v.status === "routed" || v.status === "parked"){                                   // P7 sp7: a routed ask can always be stopped
     const a = document.createElement("a"); a.href = "#"; a.textContent = "  ·  stop it"; a.title = "rests the ask here and tells its home cell to rest it too";
     a.onclick = async e => { e.preventDefault(); const r = await fetch("/asks/stop", {method:"POST", headers:{"content-type":"application/json"},
@@ -5159,7 +5169,7 @@ async function markersView(box, reload){
   const marks = await fetch("/markers").then(x=>x.json()).catch(()=>({markers: []}));
   let off = {}; try { off = JSON.parse(localStorage.getItem("orreth.markers.off") || "{}"); } catch (e) {}
   const groups = {};
-  for (const k of kinds.kinds) (groups[k.group] = groups[k.group] || []).push(k.kind);
+  for (const k of (kinds && kinds.kinds) || []) (groups[k.group] = groups[k.group] || []).push(k.kind);
   const toggles = Object.entries(groups).map(([g, ks]) =>
     `<div class="row"><span><label><input type="checkbox" data-g="${esc(g)}" ${ks.every(k => off[k]) ? "" : "checked"}> ${esc(g)}</label></span>` +
     `<span>${ks.map(k => `<label style="margin-left:8px"><input type="checkbox" data-k="${esc(k)}" ${off[k] ? "" : "checked"}> ${esc(k)}</label>`).join("")}</span></div>`).join("");
@@ -5528,7 +5538,7 @@ function winApply(){ CHAT_WIN.apply(); }
    panel sp2 (2026-09-28): the feed tails thirty-three topics — a body's park, a lease crossing the line (the kernel's
    sweep mints `lease.lapsed` · `lease.seated`), a lever the kernel pulled (`lever.pulled`), a tool hop, the kernel's
    heartbeat, an intention's life, the shelf's and the Stable's changes, a memory landed, a seat taken or left, a body
-   at the join desk — each read ONCE through the fact door (`/fact/<message_id>`) and lit where it crossed; a duty's ask
+   at the join desk — each read ONCE through the fact door (`/facts?ids=…`, a run of notices in one read since W185) and lit where it crossed; a duty's ask
    (`duty` on the ask view) lights the scheduler's track; the chat and the panel share one `/ask/<id>` read per notice.
    panel sp3 (2026-09-28): PERFORMANCE — THE POOL (the kernel's lines to the ground, borrowed per knock: busy · waiting ·
    opened for how many knocks, on the GROUND) and THE DOORS (the kernel's clock at every door, folded to a p50 and a p95 over
@@ -5550,12 +5560,28 @@ function askRead(ref, fresh){                   // W97 (SPEC-PATH-01, 2026-10-05
   PANEL.ASKS.set(ref, {at: now, p}); if (PANEL.ASKS.size > 200) PANEL.ASKS.delete(PANEL.ASKS.keys().next().value);
   return p;
 }
+/* W185 (2026-12-22): the page read one fact per notice — 451 of 476 requests in twelve seconds on a newly lit world,
+   past the kernel's limit. Now the facts a run of notices point at are read TOGETHER: one read each fifth of a second,
+   fifty at most. A burst past that lights its lamps without the detail, so the page's cost stays the same however
+   fast the notices come. */
+const FACT_WAIT = [], FACT_MAX = 50; let FACT_TIMER = null;
 function factOf(n){
   const id = n.message_id; if (!id) return Promise.resolve(null);
   if (PANEL.FACTS.has(id)) return PANEL.FACTS.get(id);
-  const p = fetch("/fact/" + id).then(x => x.ok ? x.json() : null).catch(()=>null);
+  let done; const p = new Promise(r => done = r);
   PANEL.FACTS.set(id, p); if (PANEL.FACTS.size > 300) PANEL.FACTS.delete(PANEL.FACTS.keys().next().value);
+  if (FACT_WAIT.length >= FACT_MAX){ done(null); return p; }
+  FACT_WAIT.push([id, done]);
+  if (!FACT_TIMER) FACT_TIMER = setTimeout(factFlush, 200);
   return p;
+}
+async function factFlush(){
+  const q = FACT_WAIT.splice(0);
+  const r = await fetch("/facts?ids=" + q.map(x => encodeURIComponent(x[0])).join(",")).then(x => x.ok ? x.json() : null).catch(()=>null);
+  FACT_TIMER = null;                              // one read at a time: the next run starts when this one is back
+  if (FACT_WAIT.length) FACT_TIMER = setTimeout(factFlush, 200);
+  const f = (r && r.facts) || {};
+  for (const [id, done] of q) done(f[id] || null);
 }
 const ORGAN_COL = {desk: 1, ground: 5, gateway: 9, shelf: 13, monitor: 17, analyzer: 21};
 (function panelTracks(){ document.querySelectorAll("#rails .track").forEach(t => { for (let i = 0; i < 24; i++){ const s = document.createElement("i"); s.className = "seg"; t.appendChild(s); } }); })();

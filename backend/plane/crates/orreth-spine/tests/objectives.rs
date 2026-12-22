@@ -281,6 +281,18 @@ async fn every_ask_is_an_objective_with_a_state() {
     assert_eq!((then["count"].clone(), then["more"].clone()), (json!(0), json!(false)), "before it existed there is nothing: {then}");
     let again = objectives_live::lookup(c, &u, &format!("from {oid} walk up"), up["plan"]["now"].as_str()).await.unwrap();
     assert_eq!((&again["plan_hash"], &again["result_hash"]), (&up["plan_hash"], &up["result_hash"]), "the same plan gives the same rows");
+    // ONE SETTLE FOR MANY READERS (2026-12-22): five lookups arriving together bring the records up to date twice, not five
+    // times (the one in flight, and one that started after the others arrived); two that come one after the other each
+    // bring them up to date, so nothing is ever read stale
+    let ground_key = format!("proof-{tok}");
+    let look = || objectives_live::lookup_on(Some(&ground_key), c, &u, "from objectives limit 1", None);
+    let before = objectives_live::settles_started(&ground_key, &u);
+    let (a, b, d, e, f) = tokio::join!(look(), look(), look(), look(), look());
+    assert!(a.is_ok() && b.is_ok() && d.is_ok() && e.is_ok() && f.is_ok());
+    assert_eq!(objectives_live::settles_started(&ground_key, &u) - before, 2, "five readers at once share two settles");
+    look().await.unwrap();
+    look().await.unwrap();
+    assert_eq!(objectives_live::settles_started(&ground_key, &u) - before, 4, "a later reader always brings the records up to date itself");
     let (code, no) = knock(port, "POST", "/query", Some(&json!({"query": "what happened"})), &jb).await;
     assert!(code == 400 && no["error"].as_str().unwrap().starts_with("a lookup begins with “from”"), "{no}");
     let (code, _) = knock(port, "POST", "/query", Some(&json!({"query": format!("from {oid}")})), &[]).await;

@@ -778,7 +778,7 @@ def run(conn, text: str, *, now: str | None = None, by: str | None = None, ask: 
     from datetime import datetime, timezone
     from . import objectives
     objectives.ensure_schema(conn)
-    objectives.settle(conn)                        # the records are brought up to date before they are read
+    objectives.settle_shared(conn)                 # the records are brought up to date before they are read (readers share one settle)
     now = now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     out = _answer(conn, parse(text, now))
     if by:
@@ -845,7 +845,7 @@ def again(conn, query_id: str) -> dict:
     if r is None:
         raise QueryRefused(NO_SUCH)
     then = _kept_row(r)
-    objectives.settle(conn)
+    objectives.settle_shared(conn)
     out = _answer(conn, then["plan"])
     out["then"] = then
     out["same"] = out["result_hash"] == then["result_hash"]

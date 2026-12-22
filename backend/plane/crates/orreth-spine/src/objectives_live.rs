@@ -369,14 +369,70 @@ async fn row(c: &Client, r: &tokio_postgres::Row) -> Result<Value, RoadError> {
               "filed_under": filed_under, "observations": observations}))
 }
 
+/// ONE SETTLE FOR MANY READERS (2026-12-22, JB: "a problem at a single expansion joint
+/// would be a disaster at 100 or more"). Every read brings the records up to date
+/// first. A hundred readers at once used to run a hundred settles, each a transaction
+/// over the same rows. Now readers on one ground and universe take turns, and a reader
+/// who finds that a settle STARTED AFTER IT ARRIVED has already finished reads at
+/// once: that settle saw everything this reader could have. Nothing is read stale.
+/// However many arrive together, at most two settles run.
+struct Flight {
+    count: std::sync::Mutex<(u64, u64)>, // settles started · the newest one finished
+    turn: tokio::sync::Mutex<()>,
+}
+
+static FLIGHTS: std::sync::Mutex<Vec<(String, std::sync::Arc<Flight>)>> = std::sync::Mutex::new(Vec::new());
+
+pub async fn settle_shared(ground: &str, c: &Client, scope: &str) -> Result<(), RoadError> {
+    let key = format!("{ground}\u{1f}{}", universe_of(scope));
+    let flight = {
+        let mut all = FLIGHTS.lock().unwrap();
+        match all.iter().find(|(k, _)| *k == key) {
+            Some((_, f)) => f.clone(),
+            None => {
+                let f = std::sync::Arc::new(Flight { count: std::sync::Mutex::new((0, 0)), turn: tokio::sync::Mutex::new(()) });
+                all.push((key, f.clone()));
+                f
+            }
+        }
+    };
+    let need = flight.count.lock().unwrap().0 + 1; // the first settle to start after this reader arrived
+    let _turn = flight.turn.lock().await;
+    if flight.count.lock().unwrap().1 >= need {
+        return Ok(());
+    }
+    let mine = {
+        let mut n = flight.count.lock().unwrap();
+        n.0 += 1;
+        n.0
+    };
+    settle(c, scope, None, BATCH).await?; // a settle that fails is not counted: the next reader runs its own
+    flight.count.lock().unwrap().1 = mine;
+    Ok(())
+}
+
+/// How many whole settles this process has started for readers (the proof counts them).
+pub fn settles_started(ground: &str, scope: &str) -> u64 {
+    let key = format!("{ground}\u{1f}{}", universe_of(scope));
+    FLIGHTS.lock().unwrap().iter().find(|(k, _)| *k == key).map(|(_, f)| f.count.lock().unwrap().0).unwrap_or(0)
+}
+
+async fn settle_for_read(ground: Option<&str>, c: &Client, scope: &str) -> Result<(), RoadError> {
+    match ground {
+        Some(g) => settle_shared(g, c, scope).await,
+        None => settle(c, scope, None, BATCH).await.map(|_| ()),
+    }
+}
+
 /// What was wanted here, newest first, each with its state and its observations.
-pub async fn listing(c: &Client, scope: &str, intention: Option<&str>, state: Option<&str>, limit: i64) -> Result<Value, RoadError> {
+/// `ground` names the ground the door stands on, so that readers share one settle.
+pub async fn listing(ground: Option<&str>, c: &Client, scope: &str, intention: Option<&str>, state: Option<&str>, limit: i64) -> Result<Value, RoadError> {
     if let Some(s) = state {
         if !OBJECTIVE_STATES.contains(&s) {
             return Err(RoadError::Refused(format!("that is not a state I know. The states are: {}", OBJECTIVE_STATES.join(", "))));
         }
     }
-    settle(c, scope, None, BATCH).await?;
+    settle_for_read(ground, c, scope).await?;
     let u = universe_of(scope);
     let rows = c
         .query(
@@ -412,7 +468,12 @@ pub async fn history(c: &Client, thing_id: &str) -> Result<Value, RoadError> {
 
 /// 0.3.0 A4b THE WALK: answer a lookup on this ground, cut to this universe. Read-only: one SELECT.
 pub async fn lookup(c: &Client, scope: &str, text: &str, now: Option<&str>) -> Result<Value, RoadError> {
-    settle(c, scope, None, BATCH).await?; // the records are brought up to date before they are read
+    lookup_on(None, c, scope, text, now).await
+}
+
+/// The same lookup at a door: `ground` names the ground, so that readers share one settle.
+pub async fn lookup_on(ground: Option<&str>, c: &Client, scope: &str, text: &str, now: Option<&str>) -> Result<Value, RoadError> {
+    settle_for_read(ground, c, scope).await?; // the records are brought up to date before they are read
     let now = now.map(str::to_string).unwrap_or_else(crate::envelope::now_iso);
     let plan = crate::query::parse(text, &now).map_err(crate::world::refused)?;
     answer_plan(c, scope, &plan).await
@@ -455,14 +516,14 @@ pub async fn lookups(c: &Client, scope: &str, by: Option<&str>, intention: Optio
 }
 
 /// Run a kept lookup again from its plan. The answer says what it gave then and whether the rows are the same. Nothing is kept by this.
-pub async fn lookup_again(c: &Client, scope: &str, query_id: &str) -> Result<Value, RoadError> {
+pub async fn lookup_again(ground: Option<&str>, c: &Client, scope: &str, query_id: &str) -> Result<Value, RoadError> {
     let u = universe_of(scope);
     let Some(r) = c.query_opt(&format!("{KEPT_LOOKUPS} AND query_id = $2"), &[&u, &query_id]).await? else {
         return Err(crate::world::refused(crate::query::NO_SUCH));
     };
     let then = kept_lookup(&r);
     let plan = crate::query::Plan::from_json(&then["plan"]).ok_or_else(|| crate::world::refused(crate::query::NO_SUCH))?;
-    settle(c, scope, None, BATCH).await?;
+    settle_for_read(ground, c, scope).await?;
     let mut out = answer_plan(c, scope, &plan).await?;
     out["same"] = json!(out["result_hash"] == then["result_hash"]);
     out["then"] = then;

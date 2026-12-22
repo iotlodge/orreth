@@ -238,3 +238,29 @@ def test_the_session_doors_answer_over_http_as_the_glass_asks(pg, rig):
     assert s == 200 and json.loads(body)["sessions"] == []
     s, body = seats.unseated(rig.port, "GET", "/sessions")       # no seat: the unseated's one face
     assert (s, body) == (401, {"error": "not seated"})
+
+
+@rails
+def test_the_facts_a_run_of_notices_point_at_are_read_in_one_knock(pg, rig):
+    """W185 (2026-12-22): the page read one fact per notice and passed the
+    kernel's own request limit. `GET /facts?ids=a,b,c` answers a run of
+    them in one read: this world's facts by their ids, an id that is not
+    here simply absent (one face), and never more than fifty named."""
+    from tests.test_resident import _purge_queue
+    _purge_queue()
+    rig.resident.gateway = gateway.FakeGateway(reply="noted")
+    _s, filed = _post(rig.port, "/ask", {"text": f"say noted {secrets.token_hex(3)}", "to": ["librarian"]})
+    _wait_status(rig.port, filed["ids"][0], ("replied",))
+    cur = pg.cursor()
+    cur.execute("SELECT message_id, body FROM public.spine_outbox ORDER BY committed_at DESC LIMIT 400")
+    mine = [m for m, b in cur.fetchall() if ev.decode(bytes(b)).get("universe_id") == ev.scope()][:5]
+    assert len(mine) >= 2, "the ask left facts in this world"
+    s, body = _get(rig.port, "/facts?ids=" + ",".join(mine + ["msg_no_such_fact"]))
+    facts = json.loads(body)["facts"]
+    assert s == 200 and set(facts) == set(mine)
+    one = json.loads(_get(rig.port, "/fact/" + mine[0])[1])
+    assert facts[mine[0]] == one                       # the same view the one-fact door gives
+    assert json.loads(_get(rig.port, "/facts?ids=")[1]) == {"facts": {}}
+    with pytest.raises(urllib.error.HTTPError) as e:
+        _get(rig.port, "/facts?ids=" + ",".join(f"msg_{i}" for i in range(51)))
+    assert e.value.code == 400

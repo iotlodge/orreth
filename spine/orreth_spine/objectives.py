@@ -543,6 +543,56 @@ def settle(conn, *, ask: str | None = None, limit: int = BATCH) -> dict:
     return {"made": made, "moved": moved}
 
 
+# ---- one settle for many readers ---------------------------------------------------------------------
+# 2026-12-22 (JB: "a problem at a single expansion joint would be a disaster at 100 or more"). Every read brings
+# the records up to date first. A hundred readers at once used to run a hundred settles, each a transaction over
+# the same rows. Now readers on one ground and universe take turns, and a reader who finds that a settle STARTED
+# AFTER IT ARRIVED has already finished reads at once: that settle saw everything this reader could have. Nothing
+# is read stale. However many arrive together, at most two settles run.
+
+class _Flight:
+    def __init__(self) -> None:
+        import threading
+        self.count = threading.Lock()
+        self.turn = threading.Lock()
+        self.started = 0                 # settles started
+        self.done = 0                    # the newest one finished
+
+
+_FLIGHTS: dict[tuple, _Flight] = {}
+
+
+def _flight(conn) -> _Flight:
+    from . import outbox
+    key = (outbox.ground_key(conn), ev.universe())
+    f = _FLIGHTS.get(key)
+    if f is None:
+        f = _FLIGHTS.setdefault(key, _Flight())
+    return f
+
+
+def settle_shared(conn) -> None:
+    """Bring the records up to date before a read, sharing the work with
+    every other reader on this ground and universe in this process."""
+    f = _flight(conn)
+    with f.count:
+        need = f.started + 1             # the first settle to start after this reader arrived
+    with f.turn:
+        with f.count:
+            if f.done >= need:
+                return
+            f.started += 1
+            mine = f.started
+        settle(conn)                     # a settle that fails is not counted: the next reader runs its own
+        with f.count:
+            f.done = mine
+
+
+def settles_started(conn) -> int:
+    """How many whole settles this process has started for readers here (the proof counts them)."""
+    return _flight(conn).started
+
+
 # ---- the reads -------------------------------------------------------------------------------------
 
 def history(cur, thing_id: str) -> list[dict]:
@@ -589,7 +639,7 @@ def listing(conn, *, intention: str | None = None, state: str | None = None, lim
     if state and state not in OBJECTIVE_STATES:
         raise Refused("that is not a state I know. The states are: " + ", ".join(OBJECTIVE_STATES))
     ensure_schema(conn)
-    settle(conn)
+    settle_shared(conn)
     u = ev.universe()
     cur = conn.cursor()
     where, args = ["o.universe = %s"], [u]
