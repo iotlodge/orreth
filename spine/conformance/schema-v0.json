@@ -5,11 +5,11 @@
  "generated_at": "2026-12-21",
  "cases": [
   {
-   "name": "schema_version: both kernels carry the same number - 22: EACH PUBLISHER ITS OWN WORLD'S ROWS (spine_outbox.universe)",
+   "name": "schema_version: both kernels carry the same number - 23: W184 A THUMB'S WORDS ARE REVIEWED (spine_feedback.review)",
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 22
+    "version": 23
    }
   },
   {

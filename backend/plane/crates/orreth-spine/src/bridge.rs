@@ -684,6 +684,15 @@ pub async fn light(cfg: Config) -> Result<Lit, RoadError> {
                                             }
                                             Err(e) => eprintln!("the grade beat stumbled: {e}"),
                                         }
+                                        // W184: a thumb's words go to the security agent before any agent reads them
+                                        match crate::operating_live::review_beat(&mut g, &w).await {
+                                            Ok(asked) => {
+                                                for a in asked {
+                                                    eprintln!("  [review] {a}");
+                                                }
+                                            }
+                                            Err(e) => eprintln!("the review beat stumbled: {e}"),
+                                        }
                                         let _ = crate::beat::end_beat(&g, &w.scope, "grade").await;
                                     }
                                     Ok(false) => {}
@@ -1024,7 +1033,7 @@ fn router(app: Arc<App>) -> Router {
         .route("/measurements", get(measurements_door)) // Phase 8 sp5: THE OPERATING STATE — the five, measured live
         .route("/keychecks", get(keychecks_door)) // Phase 8 sp6: THE KEY-CHECK — every seated body's proofs, newest first, and the tally
         .route("/includes", get(includes_door)) // the session's crew: the four, and the summoned
-        .route("/feedback", post(feedback_post)) // a thumb on a reply — routine, recorded
+        .route("/feedback", post(feedback_post).get(feedback_door)) // a thumb on a reply — routine, recorded
         .route("/summon", post(summon_post)) // summon generalized — a summonable body into the session's crew
         .route("/bodies/rest", post(bodies_rung)) // the ladder: rest (L2) · decommission (L3) · restore (L2)
         .route("/bodies/decommission", post(bodies_rung))
@@ -3209,6 +3218,23 @@ async fn feedback_post(State(app): State<Arc<App>>, Extension(seated): Extension
     match out {
         Ok(v) => answer(201, v),
         Err(RoadError::Refused(words)) => answer(400, json!({"error": words})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `GET /feedback` — W184: every thumb that came with words and what the review said; a governing seat's read.
+async fn feedback_door(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, Query(q): Query<HashMap<String, String>>) -> Response {
+    if !seated.govern {
+        return answer(403, json!({"error": "not confirmed"}));
+    }
+    let out = async {
+        let g = ground(&app).await?;
+        let limit = q.get("limit").and_then(|n| n.parse::<i64>().ok()).unwrap_or(50);
+        crate::operating_live::feedback_list(g.client(), scope(&app), limit).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
         Err(e) => refuse(e),
     }
 }

@@ -282,7 +282,7 @@ Every row is on the register with its evidence.
   again, never written off as refused (0.3.0). Every seated body is re-challenged on a cadence to prove it is who
   and what it says (the standing key-check), and a failed check is a watch.
 - **The ground and the rails.** A versioned schema the first kernel migrates and the next verifies
-  (fifty-two tables at schema 12 at 0.2.1, sixty-five at schema 22 on the 0.3.0 branch; one writer
+  (fifty-two tables at schema 12 at 0.2.1, sixty-five at schema 23 on the 0.3.0 branch; one writer
   ever); the outbox as a queue with retention, each row naming its world so that two worlds on one
   ground never carry off each other's facts (0.3.0); the feed on thirty-three topics; every door
   clocked (p50/p95) and every knock pooled.

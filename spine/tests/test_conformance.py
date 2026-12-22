@@ -267,6 +267,12 @@ def test_fixture(contract, case):
         assert operating.routes_to(inp["watches"], inp["metric"]) == exp["routes"]
     elif kind == "op_grade_of_live":
         assert operating.grade_of_live(inp["text"]) == exp["verdict"]
+    elif kind == "op_feedback_rules":                # W184
+        assert operating.feedback_rules(inp["words"]) == exp
+    elif kind == "op_review_ask":
+        assert operating.review_ask(inp["feedback_id"]) == exp["words"]
+    elif kind == "op_review_of":
+        assert operating.review_of(inp["reply"]) == exp
     elif kind == "op_grade_ask":
         assert operating.grade_ask(inp["ask_id"], inp["who"], inp["text"], inp["reply"]) == exp["words"]
     elif kind == "op_proposal_words":

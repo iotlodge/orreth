@@ -837,6 +837,16 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             if path == "/builtins":                      # 0.3.0 A2b: what this kernel ships built in — what has the owner's yes, what waits
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, dict(_first.listing(conn), owner=seat.owner(conn)))
+            if path == "/feedback":                      # W184: every thumb that came with words, and what the review said — for a governing seat
+                if not (who and who.get("govern")):
+                    return self._json(403, dict(proof.ONE_FACE))
+                from urllib.parse import parse_qs
+                try:
+                    limit = int((parse_qs(self.path.partition("?")[2]).get("limit") or ["50"])[0])
+                except ValueError:
+                    limit = 50
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    return self._json(200, _op.feedback_list(conn, limit=limit))
             if path == "/approvals":                     # every yes stored for one thing (?ref= a held ask, a device), each re-checked
                 from urllib.parse import parse_qs
                 ref = (parse_qs(self.path.partition("?")[2]).get("ref") or [""])[0]
@@ -1812,6 +1822,8 @@ class BridgeRig:
                             if ours:
                                 for w in _op.grade_beat(conn):
                                     print(f"  [grade] {w}", file=sys.stderr, flush=True)
+                                for w in _op.review_beat(conn):          # W184: a thumb's words go to the security agent before any agent reads them
+                                    print(f"  [review] {w}", file=sys.stderr, flush=True)
                     except Exception as e:            # noqa: BLE001
                         print(f"the grade beat stumbled: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
                 if time.monotonic() >= next_keycheck: # Phase 8 sp6: THE KEY-CHECK BEAT — every seated body asked on the cadence to prove itself

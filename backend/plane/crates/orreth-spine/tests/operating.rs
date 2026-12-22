@@ -120,7 +120,8 @@ async fn the_operating_state_is_measured_watched_and_the_grader_hears_live_repli
         json!({"format": "orreth-crew/1",
                "seats": [{"template": "templates/librarian-resident.v0.json"},
                          {"template": "templates/echo-resident.v0.json"},
-                         {"template": "templates/firmware-grader.v0.json"}]})
+                         {"template": "templates/firmware-grader.v0.json"},
+                         {"template": "templates/firmware-security.v0.json"}]})   // W184: the reviewer of a thumb's words
         .to_string(),
     )
     .unwrap();
@@ -192,6 +193,16 @@ async fn the_operating_state_is_measured_watched_and_the_grader_hears_live_repli
     let (s, r) = knock(port, "POST", "/feedback", Some(&json!({"ask_id": aid, "sign": 1, "words": "plain and whole"})), &jb).await;
     assert_eq!(s, 201, "{r}");
     assert_eq!(r["sign"], json!(1));
+    // W184: the words are kept and wait for the review; too-long words are held by the fixed rules, no model
+    assert_eq!(r["review"], json!("waiting"), "{r}");
+    assert!(r["words"].as_str().unwrap().contains("No agent reads them until they pass a safety check"), "{r}");
+    let (s, long) = knock(port, "POST", "/feedback", Some(&json!({"ask_id": aid, "sign": 1, "words": "x".repeat(601)})), &jb).await;
+    assert_eq!((s, &long["review"]), (201, &json!("held")), "{long}");
+    let (s, fb) = knock(port, "GET", "/feedback", None, &jb).await;
+    assert_eq!((s, &fb["count"]), (200, &json!(2)), "{fb}");
+    let held = fb["feedback"].as_array().unwrap().iter().find(|f| f["feedback_id"] == long["feedback_id"]).unwrap();
+    assert_eq!(held["review_why"], json!(orreth_spine::operating::HELD_LONG), "{held}");
+    let waiting_id = r["feedback_id"].clone();
     let (_, m) = knock(port, "GET", "/measurements", None, &jb).await;
     assert_eq!(m["measurements"]["experience"]["value"], json!(1.0), "{}", m["measurements"]);
     assert_eq!(m["measurements"]["recall"]["value"], json!(1.0));
@@ -214,6 +225,17 @@ async fn the_operating_state_is_measured_watched_and_the_grader_hears_live_repli
     let (_, m) = knock(port, "GET", "/measurements", None, &jb).await;
     assert!(m["measurements"]["trust"]["value"].is_null(), "unknown, never guessed: {}", m["measurements"]["trust"]);
     println!("graded · the grader was asked under a grading marker; its fake mind kept no form — said");
+
+    // ---- W184 THE REVIEW BEAT: the waiting words are handed to the security agent, once; its fake mind keeps no form,
+    //         so the words are HELD (unsure is never a pass) and stay readable by a governing person
+    let reviewed = wait_for(port, "/feedback", &jb_wire, Duration::from_secs(120), |v| {
+        v["feedback"].as_array().is_some_and(|a| a.iter().any(|f| f["feedback_id"] == waiting_id && f["review"] == json!("held")))
+    })
+    .await;
+    let row = reviewed["feedback"].as_array().unwrap().iter().find(|f| f["feedback_id"] == waiting_id).unwrap();
+    assert_eq!((&row["review_why"], &row["words"]), (&json!(orreth_spine::operating::HELD_FORM), &json!("plain and whole")), "{row}");
+    assert!(row["review_by"].as_str().is_some_and(|d| d.starts_with("did:")), "{row}");
+    println!("the review beat · {} held: {}", waiting_id, row["review_why"]);
 
     // ---- 4. SUMMON generalized: the grader (summonable by declaration) in; the echo refused in words; the includes read it
     let (s, r) = knock(port, "POST", "/summon", Some(&json!({"name": "echo", "session": "ses_x"})), &jb).await;

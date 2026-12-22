@@ -1721,16 +1721,47 @@ async function copyText(t){
   try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
         document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch (e) { return false; }
 }
-function thumbs(askId){                            // Phase 8 sp5: a thumb on a reply — routine, recorded; it feeds the
-  const d = document.createElement("div"); d.className = "thumbs";   // Experience measurement and the grader's evidence, never a body
-  for (const [sign, face, title] of [[1, "👍", "the right thing, plainly"], [-1, "👎", "not this — say why in the chat"]]){
+function thumbs(askId){                            // Phase 8 sp5: a thumb on a reply — routine, recorded; it counts toward Experience.
+  const d = document.createElement("div"); d.className = "thumbs";   // W184 (JB's walk 2026-12-22): a thumb down opens a field for the person's own words.
+  const give = async (sign, words) => {            // The words are kept; no agent reads them until they pass the review.
+    const r = await fetch("/feedback", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({ask_id: askId, sign, person: PERSON, ...(words ? {words} : {})})}).then(x=>x.json()).catch(()=>null);
+    d.innerHTML = `<span class="meta">${esc(r && r.words ? "thumb " + (sign > 0 ? "up" : "down") + " — " + r.words : (r && r.error) || "the feedback door did not answer")}</span>`; };
+  const why = () => {                              // the field: say why, or leave it — after 8 quiet seconds the thumb goes without words
+    d.innerHTML = `<input class="thumb-why" maxlength="600" placeholder="what was wrong? (you can leave this empty)" style="width:min(420px,60%);font:inherit;padding:2px 6px">` +
+      ` <button class="copybtn" data-go="1">send</button> <button class="copybtn" data-go="0" title="record the thumb down with no words">no words</button>` +
+      ` <span class="meta">kept for people to read · no agent reads it until it passes a safety check</span>`;
+    const box = d.querySelector("input"); let sent = false;
+    const go = withWords => { if (sent) return; sent = true; clearTimeout(quiet); give(-1, withWords ? box.value.trim() : ""); };
+    let quiet = setTimeout(() => go(false), 8000);
+    box.oninput = () => { clearTimeout(quiet); };  // typing: the timer is off — the person decides
+    box.onclick = e => e.stopPropagation();
+    box.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") go(true); if (e.key === "Escape") go(false); };
+    d.querySelectorAll("[data-go]").forEach(b => b.onclick = e => { e.stopPropagation(); go(b.dataset.go === "1"); });
+    box.focus();
+  };
+  for (const [sign, face, title] of [[1, "👍", "the right thing, plainly"], [-1, "👎", "not this — you can say why"]]){
     const b = document.createElement("button"); b.className = "copybtn"; b.textContent = face; b.title = title + " · recorded under your seat";
-    b.onclick = async e => { e.stopPropagation();
-      const r = await fetch("/feedback", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({ask_id: askId, sign, person: PERSON})}).then(x=>x.json()).catch(()=>null);
-      d.innerHTML = `<span class="meta">${esc(r && r.words ? "thumb " + (sign > 0 ? "up" : "down") + " — " + r.words : (r && r.error) || "the feedback door did not answer")}</span>`; };
+    b.onclick = e => { e.stopPropagation(); if (sign > 0) give(1, ""); else why(); };
     d.appendChild(b);
   }
   return d;
+}
+async function feedbackWords(text){               // W184: "read feedback" — every thumb that came with words, and what the review said (a governing seat's read)
+  if (!/^(read|show|list)( the)? feedback\??$/i.test(text.trim())) return false;
+  el("msg mine", esc(text));
+  const res = await fetch("/feedback?limit=30").catch(()=>null);
+  const r = res ? await res.json().catch(()=>null) : null;
+  if (!res || !r){ sysline("the feedback list did not answer — try again"); return true; }
+  if (res.status === 403){ el("msg theirs", `<div class="who">the kernel</div>Only a person who may govern this world can read what people wrote with their thumbs.`); return true; }
+  if (!res.ok){ el("msg theirs", `<div class="who">the kernel</div>${esc(r.error || "I could not read the feedback.")}`); return true; }
+  const said = {waiting: "waiting for the safety check — no agent has read it", passed: "passed the safety check — the grader may read it", held: "held — no agent will read it"};
+  const rows = (r.feedback || []).map(f => `<div class="note">${f.sign >= 0 ? "👍" : "👎"} <b>${esc(f.words)}</b>` +
+    `<br><span style="opacity:.7">${esc([lookupWho(f.person), hhmm(f.at) + " " + String(f.at).slice(0, 10), said[f.review] || f.review, f.review_why || ""].filter(Boolean).join(" · "))}</span></div>`);
+  el("msg theirs", `<div class="who">the kernel</div>` + (rows.length
+    ? `What people wrote with their thumbs, newest first. People can read all of it. An agent reads only what passed the safety check.` + rows.join("")
+    : "Nobody has written words with a thumb yet."));
+  return true;
 }
 function copyBtn(getText){
   const b = document.createElement("button"); b.className = "copybtn"; b.textContent = "copy"; b.title = "copy the plain words";
@@ -1884,6 +1915,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await mitlWords(text)) return;      // "summon MITL" · "what does the canon say …" (P6 sp3)
   if (given == null && await deviceWords(text)) return;    // "add this device" · "my devices" · "remove device …" (0.3.0 A0b)
   if (given == null && await identityWords(text)) return;  // "who lives here" · "approve the births" (0.3.0 A1: IDENTITIES BORN OF AN APPROVAL)
+  if (given == null && await feedbackWords(text)) return;     // "read feedback" (W184)
   if (given == null && await keptLookupWords(text)) return;   // "what was looked up" · "look up again: qry_…" (0.3.0 A4c)
   if (given == null && await linkWords(text)) return;      // "link: <one> <how> <another>, found by content" (0.3.0 A4d: THE CORRELATION)
   if (given == null && await lookupWords(text)) return;    // "look up: from … walk …" (0.3.0 A4b: THE WALK)

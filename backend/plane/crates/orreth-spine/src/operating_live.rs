@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp5, THE OPERATING STATE: the ground half · 2026-10-08
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (2026-10-08): the ground's watch declared at light beside the five · 2026-10-08
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W184 A THUMB'S WORDS ARE REVIEWED (JB's locks 2026-12-22): the fixed rules, the review ask and its form, the review beat, the list for a governing seat · 2026-12-22
 //! THE OPERATING STATE on the ground — `orreth_spine.operating` ported (canon 0010 §7 · 0005
 //! Phase 8 sp5), schema 8: the five measurements read LIVE off the ground (the grader's verdicts
 //! on live replies, the served asks and their markers, the serves' latency against their class,
@@ -182,16 +183,92 @@ pub async fn give_feedback(g: &mut Ground, w: &World, person: &str, ask_id: &str
     }
     let sign: i32 = if sign > 0 { 1 } else if sign < 0 { -1 } else { 0 };
     let fid = crate::world::mint_id("fb", 6);
+    let (kept, review, why) = operating::feedback_rules(words); // W184: the fixed rules first, no model
     let tx = g.client_mut().transaction().await?;
     tx.execute(
-        "INSERT INTO spine_feedback (feedback_id, scope, ask_id, person, sign, words) VALUES ($1, $2, $3, $4, $5, $6)",
-        &[&fid, &w.scope, &ask_id, &person, &sign, &words],
+        "INSERT INTO spine_feedback (feedback_id, scope, ask_id, person, sign, words, review, review_why) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+        &[&fid, &w.scope, &ask_id, &person, &sign, &kept, &review, &why],
     )
     .await?;
-    fact(&tx, w, FEEDBACK_GIVEN, &fid, json!({"ask": ask_id, "sign": sign, "words": words, "by": person, "served_by": served_by}), vec![person.to_string()], None).await?;
+    // W184: the words stay on the ground; the fact on the rails says only that there are some
+    fact(&tx, w, FEEDBACK_GIVEN, &fid, json!({"ask": ask_id, "sign": sign, "has_words": kept.is_some(), "review": review, "by": person, "served_by": served_by}), vec![person.to_string()], None).await?;
     tx.commit().await?;
-    Ok(json!({"feedback_id": fid, "ask_id": ask_id, "sign": sign,
-              "words": "thank you — recorded; it feeds the Experience measurement and the grader's evidence, never a body directly"}))
+    Ok(json!({"feedback_id": fid, "ask_id": ask_id, "sign": sign, "review": review, "words": operating::thanks_words(review)}))
+}
+
+/// `operating.feedback_list` (W184): for a person who may govern — every thumb that came with words,
+/// newest first, with the words and what the review said.
+pub async fn feedback_list<C: GenericClient>(c: &C, scope: &str, limit: i64) -> Result<Value, RoadError> {
+    let rows = c
+        .query(
+            "SELECT feedback_id, person, sign, words, to_char(at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"+00:00\"'), review, review_why, \
+             review_by, to_char(reviewed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"+00:00\"'), ask_id FROM spine_feedback WHERE scope = $1 \
+             AND words IS NOT NULL ORDER BY at DESC LIMIT $2",
+            &[&scope, &limit.clamp(1, 200)],
+        )
+        .await?;
+    let out: Vec<Value> = rows
+        .iter()
+        .map(|r| {
+            json!({"feedback_id": r.get::<_, String>(0), "person": r.get::<_, String>(1), "sign": r.get::<_, i32>(2),
+                   "words": r.get::<_, Option<String>>(3), "at": r.get::<_, Option<String>>(4), "review": r.get::<_, Option<String>>(5),
+                   "review_why": r.get::<_, Option<String>>(6), "review_by": r.get::<_, Option<String>>(7),
+                   "reviewed_at": r.get::<_, Option<String>>(8), "ask_id": r.get::<_, String>(9)})
+        })
+        .collect();
+    Ok(json!({"count": out.len(), "feedback": out}))
+}
+
+/// THE REVIEW BEAT (W184): words that passed the fixed rules and wait are handed to the security agent,
+/// a few per beat, each once. With the dial off or no security agent seated, they wait.
+pub async fn review_beat(g: &mut Ground, w: &World) -> Result<Vec<String>, RoadError> {
+    if matches!(std::env::var(operating::REVIEW_DIAL).ok().as_deref().map(str::trim), Some("0") | Some("off") | Some("no")) {
+        return Ok(Vec::new());
+    }
+    let rows = g
+        .client()
+        .query(
+            "SELECT f.feedback_id, f.person, f.ask_id, a.marker FROM spine_feedback f JOIN spine_asks a ON a.ask_id = f.ask_id WHERE f.scope = $1 \
+             AND f.review = 'waiting' AND f.review_ask IS NULL ORDER BY f.at LIMIT $2",
+            &[&w.scope, &operating::REVIEW_PER_BEAT],
+        )
+        .await?;
+    if rows.is_empty() || crate::asks::absent(g, &w.scope, "security").await?.is_some() {
+        return Ok(Vec::new());
+    }
+    let todo: Vec<(String, String, String, Option<String>)> = rows.iter().map(|r| (r.get(0), r.get(1), r.get(2), r.get(3))).collect();
+    let mut asked = Vec::new();
+    for (fid, person, ask_id, marker) in todo {
+        let rm = crate::markers_live::set_marker(
+            g,
+            w,
+            operating::GRADING_KIND,
+            &ask_id,
+            KERNEL,
+            marker.as_deref(),
+            Some(&format!("a person's words with a thumb ({fid}) handed to the security agent")),
+            None,
+        )
+        .await?;
+        let made = crate::asks::submit_ask(
+            g,
+            w,
+            crate::asks::Submit {
+                text: operating::review_ask(&fid),
+                person,
+                to: Some(vec!["security".into()]),
+                parent_marker: rm["id"].as_str().map(str::to_string),
+                ..Default::default()
+            },
+        )
+        .await?;
+        let rid = made.ids().first().cloned().unwrap_or_default();
+        g.client()
+            .execute("UPDATE spine_feedback SET review_ask = $1 WHERE feedback_id = $2 AND review_ask IS NULL", &[&rid, &fid])
+            .await?;
+        asked.push(format!("{fid} → the security agent ({rid})"));
+    }
+    Ok(asked)
 }
 
 // ---- summon, generalized ----
@@ -316,9 +393,9 @@ pub async fn grade_beat(g: &mut Ground, w: &World) -> Result<Vec<String>, RoadEr
             "SELECT a.ask_id, a.person, a.text, a.reply, coalesce(j.name, 'a body'), a.marker FROM spine_asks a LEFT JOIN LATERAL (SELECT \
              name FROM spine_joins WHERE did = a.served_by ORDER BY join_id DESC LIMIT 1) j ON true WHERE a.scope = $1 AND a.status = \
              'replied' AND a.reply IS NOT NULL AND a.served_by <> $2 AND NOT (a.served_by = ANY($3)) AND a.replied_at >= now() - \
-             make_interval(mins => $4::int) AND a.text NOT LIKE $5 AND a.ask_id NOT IN (SELECT ask_id FROM spine_grading WHERE scope = $1) \
+             make_interval(mins => $4::int) AND a.text NOT LIKE $5 AND a.text NOT LIKE $7 AND a.ask_id NOT IN (SELECT ask_id FROM spine_grading WHERE scope = $1) \
              AND NOT EXISTS (SELECT 1 FROM spine_verdicts v WHERE v.on_ask = a.ask_id) ORDER BY a.replied_at LIMIT $6",
-            &[&w.scope, &KERNEL, &reviewers, &(operating::GRADE_WINDOW_MIN as i32), &like, &operating::GRADE_PER_BEAT],
+            &[&w.scope, &KERNEL, &reviewers, &(operating::GRADE_WINDOW_MIN as i32), &like, &operating::GRADE_PER_BEAT, &format!("{}%", operating::REVIEW_HEAD)],
         )
         .await?;
     let mut asked = Vec::new();
