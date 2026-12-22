@@ -51,6 +51,10 @@
     {
       "template": "templates/workspace-firmware.v0.json",
       "binding": "bindings/workshop.v0.json"
+    },
+    {
+      "template": "templates/workspace-firmware.v0.json",
+      "binding": "bindings/analyzer.v0.json"
     }
   ]
 }

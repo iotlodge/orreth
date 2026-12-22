@@ -15,6 +15,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp2 THE SHELF WIDENED: THE HULL — hear → recall → route → chat · work · event → the work node, the template's `graph` component finally read; the wear rows at the join · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (JB's word 2026-10-08): a body holds a ground line only while it SERVES (`hold_line` · `release_line`), its working memory's line with it; the lease kept on a cadence; the seat budget honoured at the join · 2026-10-08
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): a confirmed act says when the yes was the person's device signing (`how`) · 2026-12-20
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A4f THE ANALYZER AGENT: the analyzer's starting notes · the looked-up lines under the answer of any body that holds the lookup tool · 2026-12-22
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -767,6 +768,11 @@ class Resident:
                                      "declaration as `body` — never a fragment, never a description of the change instead. "
                                      "The cut is the human's alone: say “say cut the "
                                      f"{d['name']} draft” and never offer to cut it yourself.")
+                elif self.function == "workspace:analyzer":
+                    # 0.3.0 A4f THE ANALYZER AGENT: real ids to start a lookup from, read by the same
+                    # language it will use. These reads are the kernel's own and are not kept.
+                    from . import query
+                    notes.extend(query.starting_notes(conn))
                 elif (self.function or "").startswith("workspace:"):
                     # a workspace agent reads ITS workspace's facts (the
                     # binding names which); the crew: every body here
@@ -1041,6 +1047,11 @@ class Resident:
                             acts, retried = acts + more, [W26_STEP]
                             if not (reply or "").strip():
                                 reply = W26_WORDS
+                        if "tools:lookup" in caps:             # 0.3.0 A4f (JB's lock 2026-12-22: "answer plus the lookups"):
+                            from . import query                # the kernel, not the mind, says which lookups were run
+                            reply = (reply or "") + query.shown(
+                                self._serve_conn, ask=self._current_ask, by=self.identity.did,
+                                owed=self.function == "workspace:analyzer")
                         return {"reply": reply,
                                 "steps": s["steps"] + node_step + acts + retried
                                 + ["thought it through the metered gateway"]}

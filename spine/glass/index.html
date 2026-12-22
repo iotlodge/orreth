@@ -1,6 +1,6 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
      Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #20 cures: W78 the kernel's own hop drawn from its reply · W79 the BODIES card reads the kernel's process state (life · PARKED words) · W81 the Analyzer row's words no longer squeezed by its meta · the row's "last red" chip · 2026-09-28
-     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W181 (the profile hears a move said plainly) · A4e THE ANALYZER ON THE LOOKUP DOOR (the band reads the kept records through POST /query) · 2026-12-22
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W181 (the profile hears a move said plainly) · A4f THE ANALYZER AGENT (opening the Analyzer puts the chat in focus on its agent; 2026-12-22) · A4e THE ANALYZER ON THE LOOKUP DOOR (the band reads the kept records through POST /query) · 2026-12-22
      Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (W85 · W86 · W87): BODIES one row per name with the earlier selves counted · WATCHES with the author and "rest it" · ASKS lists the asks left waiting, each with "stop it" · PEERS with "forget it" · 2026-09-29
      Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (JB: "clean up the monitor pull … a bit chaotic"): the Monitoring pull wider, ONE anatomy for every card — a title with its summary on the right, aligned rows (label · a dim sub-line · a status pill · a lever column), tabular numbers, short clocks, the pulse as a stat strip · 2026-09-29
      Amended: Claude Fable 5.1 (claude-fable-5-1) — THE TOUR (JB's ask, 2026-09-29 night: "a really nice soft line guide for the Panel itself … non-engineer terms … do it yourself, work with firmware/residents assisted, or simply ask it to take the lead … we want them to want to explore"): a soft line drawn around one region of the LIVE panel at a time with a plain-words card beside it, a "try it" that puts words in the chat and never sends them, ← → and Esc; opened from TOUR on the sill or by saying "tour" · 2026-09-29
@@ -1335,10 +1335,15 @@ loadRoster();                                     // once at load — then only 
 /* ---- the Objectives band: the floor hatch opens ---- */
 const band = document.getElementById("band");
 function toggleBand(open){
-  const now = open ?? !band.classList.contains("open");
+  const was = band.classList.contains("open");
+  const now = open ?? !was;
   if (now){ toggleCrew(false); toggleMonitor(false); }      // W33: what focus leaves, retracts — one pull at a time
   band.classList.toggle("open", now);
   if (band.classList.contains("open")) loadBand();
+  if (now && !was)                                         // 0.3.0 A4f THE ANALYZER AGENT (JB's lock 2026-12-22: "in the Analyzer view"):
+    pushFocus({kind: "workspace", id: "ws_analyzer", name: "analyzer", window: null,   // the chat follows — a plain question here goes to it
+               label: "the Analyzer · its agent, analyzer — ask it about the record in plain words"});
+  if (!now && was) popFocusOf("ws_analyzer");              // W53: the view closed, its focus goes with it
 }
 let bandOpenRow = null;
 let LAST_ORIGIN = null;           // the origin last opened here: "follow up on this by …"

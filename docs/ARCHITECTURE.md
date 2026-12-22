@@ -250,7 +250,7 @@ hash, the authority chain (who acted for whom) and the marker (why). The browser
 broker: the glass listens to the **feed**, a stream of small pointers, and reads each fact through
 a door.
 
-**The crew** is thirteen bodies the kernel spawns and governs as its own processes, declared in one
+**The crew** is thirteen bodies (fourteen on the 0.3.0 branch, with the Analyzer's agent, §11) the kernel spawns and governs as its own processes, declared in one
 manifest (`spine/crew.v0.json`), each a template plus, for the workspace agents, a binding. The
 manifest also declares the **levels** of the world (Phase 8 sp1, THE PATH): a universe is the
 cell itself; inside it a kernel serves **floors** and their **rooms** on one scope path
@@ -672,7 +672,9 @@ flowchart LR
 Built and proven by both kernels' suites, but **not yet walked by the owner** beyond the first
 approvals: the refusal, the stamp, the records, the states, the lookup language, the kept lookup,
 the correlation and the Analyzer on it. Not built: probation and escalation levels 4 and 5 (A5);
-an agent that answers plain-words questions with the lookup tool; the lookup `across cells`.
+the lookup `across cells`. The Analyzer's own agent, which answers a plain question by writing
+lookups and has the kernel list them under its answer, is built and proven only with a scripted
+mind: it has not been tried with a real model.
 
 | Phase | What it is | State |
 |---|---|---|

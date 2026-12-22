@@ -381,3 +381,38 @@ def test_every_lookup_the_analyzer_asks_is_one_the_language_accepts():
                 continue                                  # a purpose's lookups for a purpose, an ask's for an ask
             made = query.compile_text(re.sub(r"\$\{(?:o\.)?id\}", sample, text), "2026-12-22T00:00:00Z", "u:x", "local")
             assert made["sql"].lstrip("( ").upper().startswith(("SELECT", "WITH")) and "u:x" in made["params"], text
+
+
+# ---- 0.3.0 A4f THE ANALYZER AGENT (JB's locks 2026-12-22: "in the Analyzer view" · "answer plus the lookups") ----
+
+def test_the_analyzer_agent_answers_from_lookups_and_the_kernel_says_which(pg, monkeypatch):
+    """The fourteenth seat: the analyzer holds the lookup tool and nothing else, is handed real ids to start
+    from, and under its answer the kernel (never the mind) lists the exact lookups it ran, each one kept. An
+    answer with no lookup behind it says so."""
+    import json
+    from orreth_spine import dispatch
+    from tests.test_cure_walk7 import ME, SPINE, _body, _scope, _serve
+    _scope(monkeypatch)
+    binding = SPINE / "bindings" / "analyzer.v0.json"
+    assert [s for s in json.loads((SPINE / "crew.v0.json").read_text())["seats"] if s.get("binding") == "bindings/analyzer.v0.json"]
+    said = ("tool", "lookup", {"query": "from objectives newest limit 5"})
+    mind = gateway.FakeActingGateway([said, ("tool", "lookup", {"query": "show me everything"}), ("text", "Two things were asked.")])
+    an = _body("workspace-firmware.v0.json", mind, binding=binding)
+    an.join(pg)
+    assert an.function == "workspace:analyzer" and [c for c in an.template["capabilities"] if c.startswith("tools:")] == ["tools:lookup"]
+    [first] = dispatch.submit_ask(pg, "keep a note for the harvest", person=ME, to=["analyzer"])
+    [a1] = dispatch.submit_ask(pg, "what was asked here?", person=ME, to=["analyzer"])
+    reply = _serve(pg, an, a1)["reply"]
+    head, _, listed = reply.partition("\n\n" + query.SHOWN_HEAD + "\n")
+    kept = query.kept(pg, by=an.identity.did)
+    assert head == "Two things were asked." and kept["count"] == 1               # the badly written lookup is not kept, and not listed
+    [k] = kept["queries"]
+    assert k["words"] == "from objectives limit 5 newest" and k["count"] == 2 and k["ask"] == a1   # in the language's own order
+    assert listed == f"- {k['words']} · 2 rows · kept as {k['query_id']}"
+    notes = query.starting_notes(pg)                                             # real ids, read by the language, never kept
+    assert any(n.startswith("an ask — obj_") and "'keep a note for the harvest'" in n for n in notes)
+    assert query.kept(pg, by=an.identity.did)["count"] == 1
+    an.gateway = gateway.FakeActingGateway([("text", "I think it went well.")])   # a mind that answers without looking
+    [a2] = dispatch.submit_ask(pg, "did it go well?", person=ME, to=["analyzer"])
+    assert _serve(pg, an, a2)["reply"] == "I think it went well.\n\n" + query.NOT_LOOKED_UP
+    assert first != a1

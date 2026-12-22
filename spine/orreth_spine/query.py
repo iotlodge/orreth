@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A4b (canon 0012 §7 · §17): THE WALK · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A4f THE ANALYZER AGENT: `shown` (the lookups the kernel lists under an agent's answer) · `starting_notes` · 2026-12-22
 """THE WALK: the lookup language (canon 0012 §7; JB's design locks 2026-12-21).
 
     from <a thing | a kind of thing where …>  [walk <up | down | a kind>]
@@ -832,6 +833,47 @@ def kept(conn, *, by: str | None = None, intention: str | None = None, limit: in
 
 
 NO_SUCH = "I have no kept lookup by that name."
+
+
+SHOWN_HEAD = "What I looked up (type “look up again:” and the name to run one yourself):"
+NOT_LOOKED_UP = ("I did not look anything up for this answer, so it is not read from the record. "
+                 "Ask me again, or type “look up:” and a lookup of your own.")
+STARTING = (("a purpose", "from intentions where type != chat and type != direct and type != before newest limit 5"),
+            ("a chat", "from intentions where type = chat newest limit 3"),
+            ("an ask", "from objectives newest limit 5"))
+
+
+def shown(conn, *, ask: str | None, by: str, owed: bool = False) -> str:
+    """The lines the kernel adds under an agent's answer: each lookup it ran for this ask, in the language's own
+    words, with how many rows it gave and the name it is kept under. The mind does not write these. With `owed`
+    (the Analyzer agent) an answer with no lookup behind it says so."""
+    rows = []
+    if ask:
+        cur = conn.cursor()
+        cur.execute(_KEPT + " AND ask = %s AND by_did = %s ORDER BY at, query_id", (ev.universe(), ask, by))
+        rows = [_kept_row(r) for r in cur.fetchall()]
+    if not rows:
+        return "\n\n" + NOT_LOOKED_UP if owed else ""
+    lines = [f"- {r['words']} · {r['count']} row{'' if r['count'] == 1 else 's'}{' and more' if r['more'] else ''}"
+             f" · kept as {r['query_id']}" for r in rows]
+    return "\n\n" + SHOWN_HEAD + "\n" + "\n".join(lines)
+
+
+def starting_notes(conn) -> list[str]:
+    """Real ids for the Analyzer agent to start from: the newest purposes, chats and asks, read by the language
+    itself. A person's kind of read: nothing is kept. A read that fails gives no note, never a guess."""
+    notes = ["the record — every id below is real; start a lookup from one of them, or from a kind "
+             "(intentions, objectives, observations, evidence, acts, approvals, identities)"]
+    for what, text in STARTING:
+        try:
+            out = run(conn, text)
+        except Exception:                             # noqa: BLE001 — a note is a help, never a reason to fail the ask
+            continue
+        for r in out["rows"]:
+            said = " ".join(str(r.get("words") or "").split())[:80]
+            notes.append(f"{what} — {r.get('id')}" + (f": {said!r}" if said else "")
+                         + (f" ({r.get('state')})" if r.get("state") else ""))
+    return notes
 
 
 def again(conn, query_id: str) -> dict:

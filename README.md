@@ -259,8 +259,8 @@ flowchart LR
 firmware on duty under structured policies, and the architect, intent-ops, knowledge and debater
 bodies (phase B); the decision rail (C); the byte store, upload and meaning (D); partitions and
 admission for thousands of intentions at once (E); typed results, stored notices and the inbox
-(F); learning from closed work (G). An agent that answers plain-words questions with the lookup
-tool is the next spoonful. The owner has walked the first approvals (the selves and the built-in list, each signed by his
+(F); learning from closed work (G). The Analyzer's agent, which answers a plain question by looking it up, is built but not yet tried
+with a real model. The owner has walked the first approvals (the selves and the built-in list, each signed by his
 passkey); the rest of phase A is proven by both kernels' suites and not yet walked by a person.
 Every row is on the register with its evidence.
 
@@ -273,7 +273,8 @@ Every row is on the register with its evidence.
   first, on `:4601`, and stays the reference: every law is pinned by a conformance fixture both
   kernels must pass unchanged (`spine/conformance/*.json`: thirty-two fixtures and a Python suite
   of 1,419 at 0.2.1; forty-one fixtures and 2,503 on the 0.3.0 branch, 2026-12-22).
-- **The crew.** The kernel seats thirteen bodies as processes it governs: the librarian and echo
+- **The crew.** The kernel seats thirteen bodies as processes it governs (fourteen on the 0.3.0
+  branch, with the Analyzer's agent): the librarian and echo
   (residents), the planner, critic, grader, MITL, toolkeeper, stablekeeper and the identity and
   security chips (firmware — bodies with a function and no persona), and the crew, monitor and
   workshop agents. A body that dies comes back as the same self; one that dies three times in five

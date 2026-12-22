@@ -905,6 +905,7 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
 | **A4c · the kept lookup** | An agent's lookup is kept: who, for which work and intention, the plan, the result's hash; never the rows (`spine_queries`, schema 20) · the built-in tool `lookup` · a kept lookup run again · `GET /queries` · the Console words “what was looked up” and “look up again:” | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A4c as built”. A4d followed. |
 | **A4d · the correlation** | `from <one thing> correlate <content \| within 10m>`: two named, versioned methods (`exact.content/1`, `window/1`) propose candidates with a score and record nothing · a person keeps one with a link that names how it was found; the kernel checks the method for that pair itself and stores the method and its score with the link and its yes (schema 21) · the Console words “look up: … correlate …” and “link: …” · both kernels, held by `query-v0.json` (273 cases). Built and proven; not yet walked by JB. See “A4d as built”. Next in A4: the Analyzer on this door. |
 | **A4e · the Analyzer on the lookup door** | The Console's Analyzer reads the kept records through `POST /query`: purposes, what was asked under each, what was checked, shown and done · every list names the lookup that made it and can be run again in the chat · the stop levers and the kernel's own notes stay · no kernel change, no new table, no model (`spine/glass/index.html` · guide 0.29.0) | **Built 2026-12-22 on JB's lock (“the view first”).** Seen by Fable in a browser on a test world; not yet walked by JB. Details below, “A4e as built”. An Analyzer agent that answers plain-words questions with the `lookup` tool is the next spoonful. |
+| **A4f · the Analyzer agent** | A fourteenth built-in agent, `analyzer`: it answers a person's plain question about the record by writing lookups with the `lookup` tool, and holds no other tool · opening the Analyzer puts the chat in focus on it · under its answer the kernel lists the exact lookups it ran (`spine/bindings/analyzer.v0.json` · `spine/crew.v0.json` · `query.shown` · `query.starting_notes` · guide 0.30.0) | **Built 2026-12-22; proven with a scripted mind on the Python body** (`test_query.py`). The Console's focus seen by Fable in a headless browser. Not tried with a real model, not walked by JB. Details below, “A4f as built”. |
 | **A3c · no work without an intention** | Every objective names an intention: a chat is a weak intention · a duty is one, approved with its agent · asks outside both are kept per author · older work waits for the owner's yes (`objectives.py` · `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3c as built”. |
 
 **The rules Fable chose at the build (JB's to overturn).**
@@ -1148,6 +1149,31 @@ from another cell (its intention is kept in the cell it came from).
 - **The extended intention columns** (parent, class, owner, criticality, budget,
   state) and the intention's lifecycle of §4.4 are not built.
 - **Nothing is proven across two live cells** (row H).
+
+**A4f as built (2026-12-22) — the Analyzer agent.** JB's two locks at the open (question
+door): “in the Analyzer view” and “answer plus the lookups”. (Refused: main chat only; giving
+the tool to the librarian; the answer alone.)
+
+| What | How it stands |
+|---|---|
+| **The agent** | `analyzer`, the fourth workspace agent and the fourteenth built-in one: the shared workspace template with its own instructions (`spine/bindings/analyzer.v0.json`). It is the first agent to hold the `lookup` tool, and it holds no other. It only reads. |
+| **Where a person talks to it** | Opening the Analyzer puts the chat in focus on it, as Crew and Monitor do for theirs; closing the Analyzer gives the chat back. It can also be named in the chat (“analyzer, …”). Words the Console itself understands (“look up: …”, “look up again: …”) still go to the Console, not to the agent. |
+| **What it is handed** | Real ids to start from: the newest five purposes, three chats and five asks, read by the lookup language itself. These reads are the kernel's and are not kept. A read that fails gives no note. |
+| **What a person sees** | The answer in plain words, then “What I looked up”: each lookup it ran for that ask, in the language's own words, with how many rows it gave and the name it is kept under. **The kernel writes these lines from the kept lookups, never the mind**, so the list cannot leave one out or add one that did not run. A badly written lookup is not kept and is not listed. |
+| **An answer with no lookup** | Says so: “I did not look anything up for this answer, so it is not read from the record.” |
+| **On a world that already exists** | The agent and its instructions are new built-in items, so they wait for the owner's yes (A2b, lock 2). Until then the agent does not act. |
+| **Both kernels** | Every agent runs as a Python body under either kernel, so there is no Rust twin to write. The Rust kernel reads the same crew list and seats the same fourteen. |
+
+Design choices made at the build, each Fable's and JB's to overturn: the looked-up lines are
+added for **any** agent that holds the lookup tool, not only this one · the “did not look
+anything up” sentence is the Analyzer agent's alone · the agent cannot keep a link, stop a
+purpose or approve anything, and is told to say which words the person can type instead.
+
+**Not proven.** Whether a real model writes good lookups from a plain question, or keeps to the
+instruction to look up before answering, has not been tried: the proof uses a scripted mind.
+The Console's focus was seen in a headless browser on the Python kernel: opening the Analyzer
+sent a plain question to `analyzer`, and closing it gave the chat back to the librarian. Each
+ask to this agent spends a model call or more.
 
 **A4e as built (2026-12-22) — the Analyzer on the lookup door.** JB's lock at the open
 (question door): “the view first”. The Analyzer was, and is, a view in the Console, not an

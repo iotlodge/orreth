@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.29.0",
+  "version": "0.30.0",
   "title": "THE GUIDE · what you can say here, and what happens",
   "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
   "sections": [
@@ -274,6 +274,10 @@
       "title": "The Analyzer",
       "lead": "What this world is kept for, what was asked under each purpose, and what was checked, shown and done for it. It is read from the kernel's record by lookups, with no model, and it changes nothing. Each list names the lookup that made it, so you can run it again in the chat. Every row is a door.",
       "entries": [
+        {
+          "say": "(open the Analyzer, then ask in plain words)",
+          "does": "While the Analyzer is open the chat talks to its agent, analyzer. Ask it a plain question about the record, such as “what did I ask for yesterday?” or “who approved the librarian?”. It looks the answer up in the record and can change nothing. Under its answer the kernel lists the exact lookups it ran, each with a name; say “look up again: ” and a name to run one yourself. If it looked nothing up, the answer says so. It is a new built-in agent, so on a world that already exists it waits for the owner's yes before it answers."
+        },
         {
           "say": "(click a purpose)",
           "does": "The yes it stands on, then what was asked under it, newest first (the newest 25). The kernel's own notes under it (thoughts, alarms, marks) open on a click. A purpose of yours or the kernel's keeps its stop."
