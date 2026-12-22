@@ -373,6 +373,17 @@ async fn shadow_an_ask_through_the_rust_door_is_served_by_the_python_librarian_a
         vec![("glass-dispatcher".to_string(), "done".to_string())],
         "exactly one dispatch of {mid}"
     );
+    // W185 (2026-12-22), the Rust door's own proof: a run of facts read in one knock — this world's facts by
+    // their ids, the same view the one-fact door gives, an id that is not here simply absent, never more than fifty
+    let (s, many) = get(rs_port, &format!("/facts?ids={mid},msg_no_such_fact")).await;
+    let (s1, one) = get(rs_port, &format!("/fact/{mid}")).await;
+    assert_eq!((s, s1), (200, 200), "{many} · {one}");
+    assert_eq!(many["facts"].as_object().map(|o| o.len()), Some(1), "{many}");
+    assert_eq!(many["facts"][&mid], one, "the many-facts door gives the one-fact door's view");
+    assert_eq!(get(rs_port, "/facts?ids=").await, (200, json!({"facts": {}})));
+    let too_many: Vec<String> = (0..51).map(|i| format!("msg_{i}")).collect();
+    let (s, no) = get(rs_port, &format!("/facts?ids={}", too_many.join(","))).await;
+    assert_eq!((s, &no["error"]), (400, &json!("one read names at most 50 facts")), "{no}");
     // the two doors read one ground — read until they agree (a body still
     // acquiring at boot grows a root's counts between two reads: P7 sp4 saw
     // MITL's `action` count move 46 → 48 across the pair)

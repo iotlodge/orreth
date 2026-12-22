@@ -261,6 +261,8 @@ def test_the_facts_a_run_of_notices_point_at_are_read_in_one_knock(pg, rig):
     one = json.loads(_get(rig.port, "/fact/" + mine[0])[1])
     assert facts[mine[0]] == one                       # the same view the one-fact door gives
     assert json.loads(_get(rig.port, "/facts?ids=")[1]) == {"facts": {}}
+    s, bodies = _get(rig.port, "/bodies")                # the page asks every kernel for this; the Python kernel answers plainly
+    assert s == 200 and (json.loads(bodies)["mode"], json.loads(bodies)["bodies"]) == ("none", [])
     with pytest.raises(urllib.error.HTTPError) as e:
         _get(rig.port, "/facts?ids=" + ",".join(f"msg_{i}" for i in range(51)))
     assert e.value.code == 400

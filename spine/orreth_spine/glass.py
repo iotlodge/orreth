@@ -837,6 +837,9 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             if path == "/builtins":                      # 0.3.0 A2b: what this kernel ships built in — what has the owner's yes, what waits
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, dict(_first.listing(conn), owner=seat.owner(conn)))
+            if path == "/bodies":                        # the page asks every kernel; this one governs no processes, and says so (was a 404, seen 2026-12-22)
+                return self._json(200, {"mode": "none", "spine": str(GLASS_DIR.parent), "bodies": [],
+                                        "words": "this kernel starts no agents as programs of its own — its agents run inside it, and the crew list shows them"})
             if path == "/feedback":                      # W184: every thumb that came with words, and what the review said — for a governing seat
                 if not (who and who.get("govern")):
                     return self._json(403, dict(proof.ONE_FACE))
