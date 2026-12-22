@@ -9,7 +9,7 @@
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 17
+    "version": 18
    }
   },
   {
@@ -21,6 +21,7 @@
      "spine_aggregate_cursor",
      "spine_approvals",
      "spine_asks",
+     "spine_associations",
      "spine_authenticators",
      "spine_benches",
      "spine_body_seats",
@@ -30,6 +31,7 @@
      "spine_devices",
      "spine_digests",
      "spine_drafts",
+     "spine_evidence",
      "spine_experiments",
      "spine_feedback",
      "spine_grading",
@@ -54,6 +56,8 @@
      "spine_mind_assignments",
      "spine_mind_keys",
      "spine_mitl",
+     "spine_objectives",
+     "spine_observations",
      "spine_occurrences",
      "spine_origin_refusals",
      "spine_outbox",
@@ -78,7 +82,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 59
+    "count": 63
    }
   }
  ]

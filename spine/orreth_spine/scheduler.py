@@ -102,8 +102,9 @@ def _cut(line: str) -> str:
 def duty_notes(replies: list[str | None], limit: int = 3) -> list[str]:
     """W179: which of a duty's earlier replies are NOTES worth handing back
     to its runner (conformance `duty_notes`). The first line of each, newest
-    first — but never a failed thought, a refusal or a self-introduction
-    (`harness.not_a_plan`: the runner did no work, there is nothing to build
+    first — but never a failed thought (the kernel's own "I cannot think
+    right now …", which is what a refusal by the origin law reads as) or a
+    self-introduction (the runner did no work, there is nothing to build
     on, and the sentence is stale the moment the cause is gone), never the
     one-line "nothing new since …" (it says nothing, and a runner that reads
     it copies its old time forward), and never the same line twice."""
@@ -112,7 +113,8 @@ def duty_notes(replies: list[str | None], limit: int = 3) -> list[str]:
     for rp in replies or []:
         first = (rp or "").strip().split("\n", 1)[0].strip()
         folded = " ".join(first.split())
-        if not folded or harness.not_a_plan(first) or NOTHING_NEW_RE.match(folded.lstrip("*#-> \"“'")):
+        # an agent's own decline stays: W21 hands it back named as "an earlier run you declined", so it is not repeated
+        if not folded or harness.not_a_plan(first) in ("a failed thought", "a self-introduction") or NOTHING_NEW_RE.match(folded.lstrip("*#-> \"“'")):
             continue
         if folded not in out:
             out.append(folded)
@@ -240,7 +242,12 @@ def tick(conn, bodies: dict | None = None) -> list[dict]:
 
 
 def _tick(conn, bodies: dict | None) -> list[dict]:
-    from . import dispatch, harness
+    from . import dispatch, harness, objectives
+    try:                                   # 0.3.0 A3b THE RECORDS: the beat settles what the asks have become
+        objectives.ensure_schema(conn)
+        objectives.settle(conn)
+    except Exception:                      # noqa: BLE001 — a record that cannot settle never stops a duty
+        pass
     cur = conn.cursor()
     cur.execute("SELECT schedule_id, runner, kind, text, every_s, added_by, marker, last_at"
                 " FROM spine_schedules WHERE active AND next_at <= now() AND scope = %s"

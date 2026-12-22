@@ -517,6 +517,22 @@
     "cadence": "hourly",
     "text": "\u201cReview the day.\u201d \u2014 your hourly duty (every 3600 s) \u00b7 since 2:29 PM \u00b7 your earlier notes today: The weather was asked for twice before noon and once after, each time for Denver, and each answer came from the same source, which is worth keeping in mind\u2026 \u00b7 short"
    }
+  },
+  {
+   "name": "duty_notes: an agent's own decline stays a note, to be named a refusal by its pack (W21 \u00b7 W179)",
+   "kind": "duty_notes",
+   "input": {
+    "replies": [
+     "I will not answer it a seventh time.",
+     "I cannot think right now \u2014 the gateway refused: no."
+    ],
+    "limit": 3
+   },
+   "expect": {
+    "notes": [
+     "I will not answer it a seventh time."
+    ]
+   }
   }
  ]
 }

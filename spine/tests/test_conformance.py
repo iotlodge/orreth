@@ -37,7 +37,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, chain, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, chain, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -989,6 +989,26 @@ def test_fixture(contract, case):
         assert identities.what_of_attr(inp["did"], inp["key"], inp["value"]) == exp["hash"]
     elif kind == "identity_attr_words":
         assert identities.attr_words(inp["name"], inp["key"], inp["value"], inp["before"]) == exp["words"]
+    elif kind == "objectives_state":             # 0.3.0 A3b THE RECORDS (objectives-v0)
+        st = objectives.objective_state(inp["status"], inp["reply"])
+        assert {"objective": st, "observation": objectives.observation_state(st), "verdict": objectives.verdict_of(st, inp["reply"])} == exp
+    elif kind == "objectives_state_words":
+        assert {"words": objectives.state_words(inp["state"]), "observation": objectives.observation_state(inp["state"])} == exp
+    elif kind == "objectives_link":
+        assert {"refusal": objectives.link_refusal(**inp), "hash": objectives.link_hash(**inp),
+                "words": objectives.linked_words(inp["relation"])} == exp
+    elif kind == "objectives_reuse":
+        assert objectives.reuse_refusal(inp["from_state"], inp["to_state"], inp["to_origin"]) == exp["refusal"]
+    elif kind == "objectives_names":
+        o = objectives
+        assert {"objective_states": list(o.OBJECTIVE_STATES), "observation_states": list(o.OBSERVATION_STATES), "open": list(o.OPEN),
+                "verdicts": list(o.VERDICTS), "relations": list(o.RELATIONS), "kinds": list(o.KINDS), "accept": o.ACCEPT,
+                "statement": o.STATEMENT, "how": o.HOW, "kernel": o.KERNEL, "person": o.PERSON, "link_format": o.LINK_FORMAT,
+                "link_kind": o.LINK_KIND, "link_level": o.LINK_LEVEL, "chat": o.CHAT, "direct": o.DIRECT, "before": o.BEFORE,
+                "weak": list(o.WEAK), "before_words": o.BEFORE_WORDS, "direct_words": o.DIRECT_WORDS,
+                "chat_words": o.CHAT_WORDS, "from_another_cell": o.FROM_ANOTHER_CELL} == exp
+    elif kind == "objectives_whose":             # 0.3.0 A3c: what a piece of work is filed under, in plain words
+        assert objectives.whose_words(inp["kind"], inp["words"]) == exp["words"]
     elif kind == "chain_rule":                   # 0.3.0 A3 THE STAMP (chain-v0)
         assert {"rule": chain.rule_of(inp["by"]), "person": chain.is_person(inp["by"])} == exp
     elif kind == "chain_yes_kind":

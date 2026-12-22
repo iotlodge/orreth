@@ -66,9 +66,10 @@ def ensure_schema(conn) -> None:
         cur.execute("ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS scope text")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_meter_did ON spine_meter (did, meter_id DESC)")   # schema 2 (the perf cure)
         # 0.3.0 A3 THE STAMP (schema 17): the thought carries the stamp it was done for, its root and the approval behind it
-        for col in ("marker", "root", "origin"):
+        for col in ("marker", "root", "origin", "observation_id"):   # 0.3.0 A3b: … and the observation it fulfils
             cur.execute(f"ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS {col} text")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_meter_root ON spine_meter (root) WHERE root IS NOT NULL")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_meter_observation ON spine_meter (observation_id) WHERE observation_id IS NOT NULL")
 
 
 def _scope() -> str:
@@ -85,14 +86,15 @@ def meter(conn, did: str, model: str, tokens_in: int, tokens_out: int, *,
     dollars, the stall, the gateway's request id, the honest failure."""
     from . import services
     service = services.mind_did(conn, model) if stall is None else services.stall_did(conn, stall)
-    from . import chain                          # 0.3.0 A3 THE STAMP
+    from . import chain, objectives              # 0.3.0 A3 THE STAMP · A3b THE RECORDS
     with conn.transaction():
         cur = conn.cursor()
         cur.execute(
             "INSERT INTO spine_meter (did, model, tokens_in, tokens_out, at, service, usd, stall, request_id, ok, note,"
-            " scope, ask, marker, root, origin) VALUES (%s, %s, %s, %s, clock_timestamp(), %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            " scope, ask, marker, root, origin, observation_id)"
+            " VALUES (%s, %s, %s, %s, clock_timestamp(), %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
             (did, model, tokens_in, tokens_out, service, usd, stall, request_id, ok, note, _scope(), ask,   # Phase 8 sp5: the ask it served
-             *chain.stamp(cur, ask, did)))
+             *chain.stamp(cur, ask, did), objectives.observation_of(cur, ask)))
 
 
 def origin_refusal(conn, did: str, *, subject: str | None = None, model: str | None = None,

@@ -116,8 +116,9 @@ pub async fn declare(g: &mut Ground, w: &World, d: Declare) -> Result<Value, Roa
         if let Some(r) = g
             .client()
             .query_opt(
-                "SELECT kind FROM spine_intentions WHERE words = $1 AND scope = $2 AND active ORDER \
-                 BY added_at LIMIT 1",
+                // A3c: a kept intention (a chat, a duty) names nothing that wakes it and is no duplicate
+                "SELECT kind FROM spine_intentions WHERE words = $1 AND scope = $2 AND active \
+                 AND (interests <> '[]' OR every_s IS NOT NULL) ORDER BY added_at LIMIT 1",
                 &[&words, &w.scope],
             )
             .await?
@@ -230,7 +231,8 @@ pub async fn listing(
                  || coalesce(outcome_note, '') FROM spine_intent_turns t WHERE t.intention_id = \
                  i.intention_id AND t.outcome IS NOT NULL ORDER BY outcome_at DESC LIMIT 1) FROM \
                  spine_intentions i WHERE i.scope = $1 AND ($2::text IS NULL OR i.serves = $2) AND ($3::text IS \
-                 NULL OR i.kind = $3) ORDER BY i.added_at DESC LIMIT $4"
+                 NULL OR i.kind = $3) AND ($3::text IS NOT NULL OR i.kind NOT IN ('chat', 'direct', 'before')) \
+                 ORDER BY i.added_at DESC LIMIT $4"
             ),
             &[&scope, &serves, &kind, &limit],
         )
@@ -452,7 +454,8 @@ pub async fn interested(g: &Ground, scope: &str, kind: &str) -> Result<Vec<Value
         .client()
         .query(
             &format!(
-                "SELECT {COLS} FROM spine_intentions WHERE scope = $1 AND active ORDER BY added_at"
+                "SELECT {COLS} FROM spine_intentions WHERE scope = $1 AND active \
+                 AND (interests <> '[]' OR every_s IS NOT NULL) ORDER BY added_at"
             ),
             &[&scope],
         )

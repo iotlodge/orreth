@@ -38,7 +38,7 @@ use std::sync::LazyLock;
 /// (or past) its number runs no DDL at all — it VERIFIES that every table it declares
 /// stands, and refuses to light on a ground that lies. A kernel lighting beside a
 /// migrating one WAITS at the lock and then verifies (`Ground::ensure_all`).
-pub const SCHEMA_VERSION: i32 = 17; // 17: THE STAMP — spine_markers.origin and marker · root · origin on spine_tool_calls · spine_meter · spine_hops (0.3.0 A3, canon 0012 §4.3) · 16: FIRST LIGHT (spine_builtins · spine_identity_attrs · spine_intentions.origin) · 15: THE ORIGIN LAW — spine_origin_refusals, one row per self, act and reason the law refused or on watch would have (0.3.0 A2, canon 0012 §5, 2026-12-21) · 14: IDENTITIES BORN OF AN APPROVAL — spine_identities, one row per self: its birth, the approval behind it, its state (0.3.0 A1, canon 0012 §4.3, 2026-12-21) · 13: THE PASSKEY ON THE GROUND — spine_devices · spine_challenges · spine_approvals, a person's devices and every yes stored with its proof (0.3.0 A0b, canon 0012 §3a, 2026-12-20) · 12: THE REPLAY — spine_hops, every hop a compiled graph took, by the ask or by the run and its case (Phase 8 sp9b, canon 0011 §4b, 2026-10-13) · 11: THE TRUE GRAPH — spine_services.shape, a source's compiled shape read by the body that ran it (Phase 8 sp9, canon 0011 §4, 2026-10-13) · 10: THE BENCH — spine_benches, one effort one row, the wizard's place on the ground; spine_drafts.bench (Phase 8 sp8 THE STUDIO, canon 0011, 2026-10-13) · 9: THE TWO CHIPS — spine_keychecks, the standing key-check's record; the chips' evidence on an experiment's row (Phase 8 sp6, 2026-10-09) · 8: THE OPERATING STATE — spine_feedback · spine_includes · spine_grading, the meter's ask, a verdict on a live reply, an intention's watches (Phase 8 sp5, 2026-10-08) · 7: the experiments, the verdicts and the body seats — spine_experiments · spine_verdicts · spine_body_seats (THE EXPERIMENT AND THE CUT, Phase 8 sp4, 2026-10-07) · 2: the indexes (the perf cure, 2026-09-29) · 3: a watch's rest, a peer's forgetting (the honest glass sp2, 2026-09-29) · 4: an ask's resent_at (W91 THE BENCH SWEEP, 2026-10-02) · 5: the levels — spine_levels (THE PATH, Phase 8 sp1, 2026-10-05) · 6: the wear table and the draft shelf — spine_wear · spine_drafts (THE SHELF WIDENED, Phase 8 sp2, 2026-10-05)
+pub const SCHEMA_VERSION: i32 = 18; // 18: THE RECORDS — spine_objectives · spine_observations · spine_evidence · spine_associations, and observation_id on the three act journals (0.3.0 A3b, canon 0012 §4.3) · 17: THE STAMP — spine_markers.origin and marker · root · origin on spine_tool_calls · spine_meter · spine_hops (0.3.0 A3, canon 0012 §4.3) · 16: FIRST LIGHT (spine_builtins · spine_identity_attrs · spine_intentions.origin) · 15: THE ORIGIN LAW — spine_origin_refusals, one row per self, act and reason the law refused or on watch would have (0.3.0 A2, canon 0012 §5, 2026-12-21) · 14: IDENTITIES BORN OF AN APPROVAL — spine_identities, one row per self: its birth, the approval behind it, its state (0.3.0 A1, canon 0012 §4.3, 2026-12-21) · 13: THE PASSKEY ON THE GROUND — spine_devices · spine_challenges · spine_approvals, a person's devices and every yes stored with its proof (0.3.0 A0b, canon 0012 §3a, 2026-12-20) · 12: THE REPLAY — spine_hops, every hop a compiled graph took, by the ask or by the run and its case (Phase 8 sp9b, canon 0011 §4b, 2026-10-13) · 11: THE TRUE GRAPH — spine_services.shape, a source's compiled shape read by the body that ran it (Phase 8 sp9, canon 0011 §4, 2026-10-13) · 10: THE BENCH — spine_benches, one effort one row, the wizard's place on the ground; spine_drafts.bench (Phase 8 sp8 THE STUDIO, canon 0011, 2026-10-13) · 9: THE TWO CHIPS — spine_keychecks, the standing key-check's record; the chips' evidence on an experiment's row (Phase 8 sp6, 2026-10-09) · 8: THE OPERATING STATE — spine_feedback · spine_includes · spine_grading, the meter's ask, a verdict on a live reply, an intention's watches (Phase 8 sp5, 2026-10-08) · 7: the experiments, the verdicts and the body seats — spine_experiments · spine_verdicts · spine_body_seats (THE EXPERIMENT AND THE CUT, Phase 8 sp4, 2026-10-07) · 2: the indexes (the perf cure, 2026-09-29) · 3: a watch's rest, a peer's forgetting (the honest glass sp2, 2026-09-29) · 4: an ask's resent_at (W91 THE BENCH SWEEP, 2026-10-02) · 5: the levels — spine_levels (THE PATH, Phase 8 sp1, 2026-10-05) · 6: the wear table and the draft shelf — spine_wear · spine_drafts (THE SHELF WIDENED, Phase 8 sp2, 2026-10-05)
 
 /// The version table itself — created before the version is read, under the same lock.
 pub const SCHEMA_DDL: &[&str] = &[
@@ -568,6 +568,32 @@ pub const FIRSTLIGHT_DDL: &[&str] = &[
 ];
 
 /// The tags and their DDL, in the order the road ensures them.
+/// 0.3.0 A3b THE RECORDS (schema 18, canon 0012 §4.3): every ask an objective with a state, the kernel's one observation
+/// for each, the evidence of what was shown, a person's links; and the three act journals name the observation they fulfil.
+pub const OBJECTIVES_DDL: &[&str] = &[
+    "CREATE TABLE IF NOT EXISTS spine_objectives ( objective_id text PRIMARY KEY, ask_id text NOT NULL UNIQUE, intention_id text, parent text, words text NOT NULL, accept text NOT NULL, state text NOT NULL, ask_status text NOT NULL DEFAULT '', planner text NOT NULL, by_did text NOT NULL, scope text NOT NULL, universe text NOT NULL, marker text, root text, origin text, attrs text, ask_at timestamptz NOT NULL, at timestamptz NOT NULL DEFAULT now(), state_at timestamptz NOT NULL DEFAULT now())",
+    "CREATE INDEX IF NOT EXISTS spine_objectives_open ON spine_objectives (universe) WHERE state IN ('planned', 'running')",
+    "CREATE INDEX IF NOT EXISTS spine_objectives_recent ON spine_objectives (universe, ask_at DESC)",
+    "CREATE INDEX IF NOT EXISTS spine_objectives_intention ON spine_objectives (intention_id, ask_at DESC) WHERE intention_id IS NOT NULL",
+    "CREATE INDEX IF NOT EXISTS spine_objectives_marker ON spine_objectives (marker)",
+    "CREATE INDEX IF NOT EXISTS spine_objectives_root ON spine_objectives (root)",
+    "CREATE TABLE IF NOT EXISTS spine_observations ( observation_id text PRIMARY KEY, objective_id text NOT NULL, parent text, statement text NOT NULL, how text NOT NULL, how_pin text, cadence text, state text NOT NULL, by_did text NOT NULL, scope text NOT NULL, universe text NOT NULL, marker text, root text, origin text, attrs text, at timestamptz NOT NULL DEFAULT now(), state_at timestamptz NOT NULL DEFAULT now())",
+    "CREATE INDEX IF NOT EXISTS spine_observations_objective ON spine_observations (objective_id)",
+    "CREATE INDEX IF NOT EXISTS spine_observations_root ON spine_observations (root)",
+    "CREATE TABLE IF NOT EXISTS spine_evidence ( evidence_id text PRIMARY KEY, act_ref text NOT NULL, observation_id text NOT NULL, hash text NOT NULL, verdict text NOT NULL, scope text NOT NULL, universe text NOT NULL, root text, origin text, at timestamptz NOT NULL DEFAULT now())",
+    "CREATE INDEX IF NOT EXISTS spine_evidence_observation ON spine_evidence (observation_id)",
+    "CREATE TABLE IF NOT EXISTS spine_associations ( assoc_id text PRIMARY KEY, from_kind text NOT NULL, from_id text NOT NULL, to_kind text NOT NULL, to_id text NOT NULL, relation text NOT NULL, by_did text NOT NULL, approval text NOT NULL, scope text NOT NULL, at timestamptz NOT NULL DEFAULT now(), expires text, UNIQUE (from_kind, from_id, to_kind, to_id, relation))",
+    "CREATE INDEX IF NOT EXISTS spine_associations_from ON spine_associations (from_id)",
+    "CREATE INDEX IF NOT EXISTS spine_associations_to ON spine_associations (to_id)",
+    "CREATE INDEX IF NOT EXISTS spine_asks_asked_at ON spine_asks (asked_at)",
+    "ALTER TABLE spine_tool_calls ADD COLUMN IF NOT EXISTS observation_id text",
+    "CREATE INDEX IF NOT EXISTS spine_tool_calls_observation ON spine_tool_calls (observation_id) WHERE observation_id IS NOT NULL",
+    "ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS observation_id text",
+    "CREATE INDEX IF NOT EXISTS spine_meter_observation ON spine_meter (observation_id) WHERE observation_id IS NOT NULL",
+    "ALTER TABLE spine_hops ADD COLUMN IF NOT EXISTS observation_id text",
+    "CREATE INDEX IF NOT EXISTS spine_hops_observation ON spine_hops (observation_id) WHERE observation_id IS NOT NULL",
+];
+
 /// 0.3.0 A3 THE STAMP (schema 17, canon 0012 §4.3): every marker carries the approval its work stands on, and the
 /// three act journals carry the stamp they were done for, its root and that approval.
 pub const CHAIN_DDL: &[&str] = &[
@@ -586,7 +612,7 @@ pub const CHAIN_DDL: &[&str] = &[
     "CREATE INDEX IF NOT EXISTS spine_hops_root ON spine_hops (root) WHERE root IS NOT NULL",
 ];
 
-pub const ROAD: [(&str, &[&str]); 32] = [
+pub const ROAD: [(&str, &[&str]); 33] = [
     ("resident", RESIDENT_DDL),
     ("markers", MARKERS_DDL),
     ("proof", PROOF_DDL),
@@ -621,6 +647,7 @@ pub const ROAD: [(&str, &[&str]); 32] = [
     ("origin", ORIGIN_DDL), // 0.3.0 A2: THE ORIGIN LAW — what the law refused, or on watch would have (schema 15)
     ("firstlight", FIRSTLIGHT_DDL), // 0.3.0 A2b: FIRST LIGHT — the built-in list, attributes, an intention's origin (schema 16)
     ("chain", CHAIN_DDL), // 0.3.0 A3: THE STAMP — origin on every marker, the stamp on every act
+    ("objectives", OBJECTIVES_DDL), // 0.3.0 A3b: THE RECORDS — objectives, observations, evidence, associations
 ];
 
 /// Every table the ask road stands on, once per ground per process.

@@ -1340,6 +1340,7 @@ pub async fn ask_view(g: &Ground, scope: &str, ask_id: &str) -> Result<Option<Va
         "session": row.get::<_, Option<String>>(10),
         "marker": marker, "origin": origin, "duty": duty,
         "stands_on": stands_on, // 0.3.0 A3: THE STAMP
+        "objective": crate::objectives_live::brief(g.client(), scope, ask_id).await.unwrap_or(Value::Null), // 0.3.0 A3b: THE RECORDS
         "proof": proof.filter(|p| !p.is_empty()).unwrap_or_else(|| "L1".into()),
         "hold": hold, "journey": journey, "hops": hops,
     })))

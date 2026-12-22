@@ -23,7 +23,7 @@ GLASS = SPINE / "glass" / "index.html"
 
 # the opening words of a line the GLASS catches (not a body) — grown with each spoonful
 COMMAND_HEADS = (
-    "show ", "what services", "what tools", "what minds", "what llms", "which services", "check the ", "retire ", "restore ",
+    "show ", "what was asked", "what services", "what tools", "what minds", "what llms", "which services", "check the ", "retire ", "restore ",
     "toolkeeper, add", "stablekeeper, add", "assign ", "unassign ", "refill ", "restart the ", "advance past",
     "stop the kernel", "restart intention", "my seat", "who am i seated", "leave my seat", "enroll ", "who is at the door",
     "my name is", "call me ", "i live in", "my place is", "my time zone", "my clock is", "remember about me", "what do you know about me",

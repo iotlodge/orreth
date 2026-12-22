@@ -239,6 +239,8 @@ type Due = (
 );
 
 async fn tick_inner(g: &mut Ground, w: &World, zone: &str) -> Result<Vec<Value>, RoadError> {
+    // 0.3.0 A3b THE RECORDS: the beat settles what the asks have become — a record that cannot settle never stops a duty
+    let _ = crate::objectives_live::settle(g.client(), &w.scope, None, crate::objectives::BATCH).await;
     let rows = g
         .client()
         .query(

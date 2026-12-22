@@ -405,7 +405,8 @@ pub fn duty_notes<S: AsRef<str>>(replies: &[S], limit: usize) -> Vec<String> {
         let first = rp.as_ref().trim().split('\n').next().unwrap_or("").trim();
         let folded = fold_ws(first);
         let head = folded.trim_start_matches(|c: char| "*#-> \"“'".contains(c));
-        if folded.is_empty() || not_a_plan(Some(first)).is_some() || NOTHING_NEW_RE.is_match(head) {
+        // an agent's own decline stays: W21 hands it back named as "an earlier run you declined"
+        if folded.is_empty() || matches!(not_a_plan(Some(first)), Some("a failed thought") | Some("a self-introduction")) || NOTHING_NEW_RE.is_match(head) {
             continue;
         }
         if !out.contains(&folded) {

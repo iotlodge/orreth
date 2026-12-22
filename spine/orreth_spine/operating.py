@@ -251,7 +251,9 @@ DDL = (
     "ALTER TABLE spine_hops ADD COLUMN IF NOT EXISTS marker text",
     "ALTER TABLE spine_hops ADD COLUMN IF NOT EXISTS root text",
     "ALTER TABLE spine_hops ADD COLUMN IF NOT EXISTS origin text",
+    "ALTER TABLE spine_hops ADD COLUMN IF NOT EXISTS observation_id text",          # 0.3.0 A3b: the observation the step fulfils
     "CREATE INDEX IF NOT EXISTS spine_hops_root ON spine_hops (root) WHERE root IS NOT NULL",
+    "CREATE INDEX IF NOT EXISTS spine_hops_observation ON spine_hops (observation_id) WHERE observation_id IS NOT NULL",
 )
 
 
@@ -703,12 +705,15 @@ def record_hops(conn, ctx: dict | None, source: str, hops: list[dict]) -> None:
         cur = conn.cursor()
         from . import chain                      # 0.3.0 A3 THE STAMP: one read for the run, the same stamp on every step
         stamp = chain.of_ask(cur, ctx.get("ask"))
+        from . import objectives                 # 0.3.0 A3b THE RECORDS: … and the observation the run fulfils
+        seen = objectives.observation_of(cur, ctx.get("ask"))
         for h in hops:
             cur.execute("INSERT INTO spine_hops (scope, ref, run_id, case_no, agent, source, node, ns, step, at, took_ms, ok, in_hash, out_hash,"
-                        " marker, root, origin) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                        " marker, root, origin, observation_id)"
+                        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                         (scope, ctx.get("ask"), ctx.get("run"), ctx.get("case"), ctx.get("agent"), source, h["node"],
                          ":".join(h.get("ns") or []), h.get("step"), h.get("at"), h.get("took_ms"), h.get("ok"), h.get("in_hash"), h.get("out_hash"),
-                         *stamp))
+                         *stamp, seen))
         if ctx.get("ask"):
             cur.execute("UPDATE spine_asks SET seq = seq + 1 WHERE ask_id = %s RETURNING seq", (ctx["ask"],))
             r = cur.fetchone()

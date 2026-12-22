@@ -167,6 +167,9 @@ _COLS = ("intention_id, words, serves, kind, interests, planner, runner, every_s
          " active, stopped_by, stopped_at, added_by, marker, session, next_at, last_at, added_at,"
          " blocked_crew, blocked_note, restarted_by, restarted_at, watches, origin")
 _NCOLS = 24
+# 0.3.0 A3c: an intention the loop can wake names what wakes it. The ones the kernel keeps for a chat, a duty or
+# older work (objectives.py) name nothing and have no cadence: the loop never reads them.
+_WAKES = " AND (interests <> '[]' OR every_s IS NOT NULL)"
 
 
 def _dict(r) -> dict:
@@ -213,7 +216,7 @@ def declare(conn, words: str, *, serves: str, kind: str, by: str,
     if kind == "human":                    # W37: a duplicate purpose is named at the door
         cur = conn.cursor()
         cur.execute("SELECT kind FROM spine_intentions WHERE words = %s AND scope = %s AND active"
-                    " ORDER BY added_at LIMIT 1", (words, ev.universe()))
+                    + _WAKES + " ORDER BY added_at LIMIT 1", (words, ev.universe()))   # A3c: a kept intention (a chat, a duty) is no duplicate
         row = cur.fetchone()
         if row:
             raise ValueError(duplicate_words(row[0], words))
@@ -293,8 +296,9 @@ def listing(conn, *, serves: str | None = None, kind: str | None = None,
         " FROM spine_intentions i WHERE i.scope = %s"
         " AND (%s::text IS NULL OR i.serves = %s) AND (%s::text IS NULL OR i.kind = %s)"
         " AND (%s::boolean IS NULL OR i.active = %s)"
+        " AND (%s::text IS NOT NULL OR i.kind NOT IN ('chat', 'direct', 'before'))"   # A3c: the kept ones are shown when asked for by kind
         " ORDER BY i.added_at DESC LIMIT %s",
-        (ev.universe(), serves, serves, kind, kind, active, active, limit))
+        (ev.universe(), serves, serves, kind, kind, active, active, kind, limit))
     out = []
     for r in cur.fetchall():
         d = _dict(r[:_NCOLS])
@@ -433,7 +437,7 @@ def interested(conn, kind: str) -> list[dict]:
     ensure_schema(conn)
     cur = conn.cursor()
     cur.execute(f"SELECT {_COLS} FROM spine_intentions WHERE scope = %s AND active"
-                " ORDER BY added_at", (ev.universe(),))
+                + _WAKES + " ORDER BY added_at", (ev.universe(),))
     held = held_stops(conn)
     return [d for d in (_dict(r) for r in cur.fetchall())
             if kind in d["interests"] and d["intention_id"] not in held]

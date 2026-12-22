@@ -635,9 +635,11 @@ def ensure_schema(conn) -> None:
         cur.execute("ALTER TABLE spine_tool_calls ADD COLUMN IF NOT EXISTS service text")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_tool_calls_did ON spine_tool_calls (did, call_id DESC)")   # schema 2 (the perf cure)
         # 0.3.0 A3 THE STAMP (schema 17): the act carries the stamp it was done for, its root and the approval behind it
-        for col in ("marker", "root", "origin"):
+        for col in ("marker", "root", "origin", "observation_id"):   # 0.3.0 A3b: … and the observation it fulfils
             cur.execute(f"ALTER TABLE spine_tool_calls ADD COLUMN IF NOT EXISTS {col} text")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_tool_calls_root ON spine_tool_calls (root) WHERE root IS NOT NULL")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_tool_calls_observation ON spine_tool_calls (observation_id)"
+                    " WHERE observation_id IS NOT NULL")
 
 
 class ToolDoor:
@@ -744,11 +746,12 @@ class ToolDoor:
         with self._conn.transaction():
             cur = self._conn.cursor()
             from . import chain as _chain          # 0.3.0 A3 THE STAMP
+            from . import objectives as _objectives   # 0.3.0 A3b THE RECORDS
             cur.execute(
-                "INSERT INTO spine_tool_calls (did, tool, args, ok, result, authority_chain, ask, service, marker, root, origin)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                "INSERT INTO spine_tool_calls (did, tool, args, ok, result, authority_chain, ask, service, marker, root, origin,"
+                " observation_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                 (self.did, name, json.dumps(public), ok, result[:500], json.dumps(chain), self.ask, service,
-                 *_chain.stamp(cur, self.ask, self.did, self.marker)))
+                 *_chain.stamp(cur, self.ask, self.did, self.marker), _objectives.observation_of(cur, self.ask)))
             marker = markers.as_env(self._conn, self.marker)
             if ok and name != "mark":            # an ACTION under the ask's
                 mid = markers.new_id()           # marker (0006); `mark` sets

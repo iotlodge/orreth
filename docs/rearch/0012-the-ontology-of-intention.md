@@ -206,8 +206,10 @@ and `source` beside the fields below); `spine_origin_refusals` at schema 15 (A2,
 record of what the origin law refused); `spine_builtins`, `spine_identity_attrs` and
 `spine_intentions.origin` at schema 16 (A2b); `spine_markers.origin` and `marker · root ·
 origin` on the three act journals at schema 17 (A3 — the journals carry the stamp's id
-as `marker`; `observation_id` comes with the observation records, A3b). The other rows
-are still the proposal.*
+as `marker`); `spine_objectives` · `spine_observations` · `spine_evidence` ·
+`spine_associations` and `observation_id` on the three act journals at schema 18 (A3b;
+as built an objective also carries its `ask_id`, and `intention_id` is empty for a
+plain ask). The extended columns on `spine_intentions` are still the proposal.*
 
 Every row of every table below carries `scope`, `root` (the root intention) and
 `origin` (the approval). They are copied down on write so that any event anywhere
@@ -857,7 +859,8 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
 | **A2 · the self is refused** | THE CHECK at the three places every act enters — the tool door (`tools.ToolDoor.call`), a thought (`think` and `think_acting` on every gateway lane), the kernel's own ping of an AI model (Python `services._probe`, Rust `services_live`'s probe) · two selves are checked for each act: the one acting, and the tool or AI model it uses · refused when a self has no row, no approved birth, or is rested or retired · the refusal comes before anything runs: no tool runs, no model is called, no journal or meter line is written · ONE FACE: one sentence whatever the reason · schema 15: `spine_origin_refusals`, one row per self, role, act, reason and setting, counted; the first of each wears the event `orreth.origin.refused.v1` · `GET /identities` gains `law` (the setting, its plain words, what was refused) · `GET /proof` gains `origin_law` · the Console · the guide (`orreth_spine.origin` · `origin.rs` + `origin_live.rs` · fixture `origin-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. |
 | **A2b · the intention's approval and first light** | An intention cannot be declared without an approval · the built-in list approved by the owner by hash, every kernel intention rooted to it · one approval for pre-0.3 intentions · `spine_identity_attrs` (`orreth_spine.firstlight` · `firstlight.rs` + `firstlight_live.rs` · fixture `firstlight-v0.json`) | **Built and proven on both kernels (2026-12-21).** Walked by JB the same day as far as the two approvals (36 built-in items and 2 old intentions approved on his dev ground, each signed by his passkey); the walk found W177 (the wording, cured). Whether work resumed after the yes was not shown in the walk. Details below, “A2b as built”. |
 | **A3 · the stamp** | Every “why” stamp carries the approval its work stands on, copied down on write · every tool call, model call and graph step carries its stamp, its root and that approval · an act for work that reaches no approval is refused (`orreth_spine.chain` · `chain.rs` + `chain_live.rs` · fixture `chain-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3 as built”. |
-| **A3b · objectives and observations as records** | `spine_objectives` · `spine_observations` with their state and how each is checked · `spine_evidence` · `spine_associations` (reuse) | **Not built.** |
+| **A3b · the records** | Every ask is an objective with a state · the kernel writes and checks one plain observation for each · what was shown is kept as evidence · every act names the observation it fulfils · a person's link between two things is stored with their yes (`orreth_spine.objectives` · `objectives.rs` + `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3b as built”. |
+| **A3c · no work without an intention** | Every objective names an intention: a chat is a weak intention · a duty is one, approved with its agent · asks outside both are kept per author · older work waits for the owner's yes (`objectives.py` · `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3c as built”. |
 
 **The rules Fable chose at the build (JB's to overturn).**
 
@@ -1036,6 +1039,131 @@ open (question door):
 - **Nothing is proven across two live cells** for stamps or approvals (row H).
 - **The write path does not refuse a row.** 0012 §5 puts the check in “the ground's
   write path”; as built it is at the act's entry, like A2.
+
+**A3b as built (2026-12-21) — the records.** JB's three locks at the open (question
+door):
+
+1. **Every ask is an objective.** (Refused: only work filed under an intention; a
+   standing personal intention for plain asks.) One filed under an intention names it.
+   At the first build a person's plain ask named none; JB changed that the same day
+   (“A3c as built”, below): no ask is filed under nothing.
+2. **The kernel writes one plain observation for each.** (Refused: the planner writes
+   them now; tables that nothing writes.) Richer observations come with the new
+   firmware, phase B.
+3. **The link is recorded now; the automatic reuse check is later.** (Refused: match
+   by the same words now; leave associations out.) The check belongs to phase G.
+
+| What | How it stands |
+|---|---|
+| **The objective** | Schema 18: `spine_objectives`, one row per ask (`ask_id` unique). Words are the ask's words; `accept` is “the one asked gave an answer”; `planner` is who asked. `intention_id` is the intention whose stamp is the ask's root, when there is one. `parent` is the objective the ask was filed under. It carries `scope · root · origin` like every row. |
+| **Its state** | `planned` (it waits for a person's yes) · `running` · `met` (an answer came) · `failed` (refused at the door, an empty answer, a failed thought or a refusal as the answer) · `stopped` (cancelled). One pure rule on both kernels, held by the fixture. A settled objective does not move again. |
+| **The observation** | `spine_observations`: one per objective, written by the kernel: “The one asked gave an answer.”, checked by the kernel itself (`how = kernel:reply`). It follows its objective: `planned` · `running` · `fulfilled` · `failed`. |
+| **The evidence** | `spine_evidence`: when the kernel's check is made and there is a reply, one row: the reply's content hash, a verdict (`shows` · `does-not-show`), and the act that produced it — the last tool call, model call or graph step written for that observation; with none, the ask itself. |
+| **The acts** | `spine_tool_calls` · `spine_meter` · `spine_hops` gain `observation_id`, written with the row. The first act for an ask makes its record if nothing has yet. |
+| **How the state is kept** | It is **settled**, not written by every hand that touches an ask: on the kernel's beat, and whenever a record is read, the kernel makes the record for any ask without one and moves each open objective whose ask has moved. An old ground is made whole the first time (every old ask gets its record and the state it ended in). |
+| **The link** | `spine_associations` and `POST /associations`: a seated person links two things (intention · objective · observation) with one of the six relations. The link is their yes: an approval (a click) is stored in the same transaction. `reuses` is only between two observations and is held to more: the new one is still open, the earlier one was seen true and reaches a person's approval. It moves the new observation to `reused` and its objective to `met`. |
+| **What a person sees** | `GET /objectives` (the list, by intention or by state; `?id=` one, with its observations, evidence and links). An ask's view carries `objective`. The Console learns “what was asked” (and “… that failed / is running / was stopped / is waiting / is done”). Guide 0.24.0. |
+
+**The rules Fable chose at the build (JB's to overturn).**
+
+- **A person's stop is not a waiver.** A stopped objective's observation is `failed`
+  (the answer was not seen), not `waived`. Nothing can waive an observation yet.
+- **A failed thought or a refusal given as the answer is `failed`, not `met`.** The ask
+  itself still reads “replied”.
+- **The state is settled on read and on the beat**, so it can lag the ask by one beat
+  when nobody is looking.
+- **Old asks are made records too** (unlike A3, which back-filled nothing). They carry
+  no approval, as their stamps carry none, and their evidence names the ask, not an
+  act.
+- **`planner` is who asked**, a person's DID, an agent's DID or “the kernel”.
+
+**The contract, as it stands after A3c (not touched, rule 9).** The first build left
+a plain ask's objective naming no intention, which `contracts/v1` does not allow. A3c
+removed that: every objective made here names an intention. Two smaller gaps remain for
+JB's word: the contract's `planner` is a DID and the kernel writes “the kernel” there;
+the observation's `how` (the kernel's own check) has no field in the contract, where
+`how_pin` is a craft's hash. One case still names no intention: an ask that arrived
+from another cell (its intention is kept in the cell it came from).
+
+**What A3b did NOT build, said plainly.**
+
+- **No planner writes an observation and no skill checks one.** Each objective has the
+  one the kernel writes. Observations do not hold observations yet.
+- **Nothing looks for earlier work.** No recall, no freshness rule, no classification
+  check, no “ask first” by criticality (§4.6's second and third checks and its policy).
+  A link is made only by a person, through the door; the Console has no word for it.
+- **`reuses` does not stop the work.** It marks the record; the ask keeps running and
+  its own late answer changes nothing.
+- **`waived` is never reached.** No door lets a person set an observation aside.
+- **Evidence is the reply only.** A tool call's own result is not kept as evidence.
+- **Nothing is signed.** The contract allows a signature on an act and on evidence;
+  none is written.
+- **The Rust kernel writes no act**, so `observation_id` on an act is written by the
+  body (the Python process on both kernels) and proven there.
+- **The extended intention columns** (parent, class, owner, criticality, budget,
+  state) and the intention's lifecycle of §4.4 are not built.
+- **Nothing is proven across two live cells** (row H).
+
+**A3c as built (2026-12-21) — no work without an intention.** JB opened it in
+discussion, before A3b was committed: an objective that names no intention “feels like
+a potential threat”. Work with no stated purpose cannot be judged as off-purpose, and
+an empty case is a branch every later check must remember. His locks, in his words:
+“yes weak chat intention, earlier asks stay, trace the 3,425 first” and “yes origin at
+the yes, and duties approved with the agent”.
+
+1. **A chat is an intention, and it is weak.** Opening the chat is the yes; its words
+   are the person's own first ask.
+2. **Origin is the moment of the yes**, never the moment the work succeeds. Failed and
+   unfinished work traces back the same way.
+3. **An agent's own duties are approved with the agent**, each as its own intention.
+4. **When a chat is later made a declared intention, the earlier asks stay under the
+   chat.** (Decided; the act itself is not built, see below.)
+
+The trace JB asked for first (his dev ground, 2026-12-21): of 1,050 asks outside any
+chat, 555 hung under one hourly duty the librarian gave itself (no person scheduled it
+and it had no intention record), 295 under the kernel's two own intentions, and about
+200 were history from before chats and approvals were kept.
+
+| What | How it stands |
+|---|---|
+| **Whose work an ask is** | One rule on both kernels, in this order: the intention or duty its stamp hangs under · for the kernel's own schedule, the kernel's standing duty · the intention of its chat · the author's own “asked directly” intention · “work from before intentions were kept”, for an ask no approval was ever kept for. |
+| **The chat intention** | Kind `chat`, one per chat, made the first time an ask of that chat becomes a record. Words: the first ask, cut to 200 characters. Its approval: the first ask's. It has its own stamp. A person typing in a declared intention's own chat is filed under that intention. |
+| **The duty intention** | One per schedule a person set or an agent's role carries, kind as the schedule's. It keeps the stamp the schedule already has, so every run under it is found by the same rule as before. Its approval: the stamp's, else the approval the agent was born with. The kernel's own schedule gets no intention of its own: its work is filed under the kernel's standing duty (keep the operating state), as A3 hangs the kernel's notes. It has no cadence of its own: the scheduler runs the duty, and the intention rests and wakes with it. |
+| **Asked directly** | Kind `direct`, one per author: asks made outside any chat or duty (a person at the door with no chat; an agent's ask nobody listed). This is the one place to look for work an agent started that is on no list. |
+| **From before** | Kind `before`, one per world, with no approval. It waits with the old records for the owner's yes (“approve the old records”), as do older chats and duties whose first ask carried none. |
+| **Weak** | The kept kinds name nothing that wakes them and have no cadence, so the planning loop never reads them. They are not in the list of intentions unless asked for by kind, and never count as a duplicate of a declared one. |
+| **Records made before A3c** | Named once, the first time each kernel process settles. |
+| **What a person sees** | Each record says what it is filed under in plain words (`filed_under`): “a conversation that began with: …”, “one of the agent's own duties: …”, “asked outside any chat or duty”, “from before intentions were kept”. “what was asked” shows it. |
+
+**The rules Fable chose at the build (JB's to overturn).**
+
+- **The `direct` kind.** JB locked the chat, the duty and the older work. An ask with an
+  approval but no chat and no duty needed a place; one per author was chosen over one
+  per ask.
+- **The kept kinds live in the same table as declared intentions**, told apart by
+  kind and by naming nothing that wakes them.
+- **A duty's purpose is recorded as “business”.** The table needs one of the six
+  purposes and a schedule names none.
+- **The kept intentions are written by the ground, set-based.** No fact goes on the
+  rail for them, and nothing is signed.
+- **A chat's intention is not closed when the chat is archived.** Nothing reads its
+  `active` today.
+
+**What A3c did NOT build, said plainly.**
+
+- **Nothing checks the weak rule.** It holds today because only a seated person at the
+  door can start a duty or declare an intention, and no tool can do either. No check
+  would refuse a tool that tried.
+- **“Create an intention for this discussion” is not built.** Nor is opening a new
+  chat under an existing intention, nor the “how did I get here” history. A declared
+  intention must today name what wakes it; a purpose that only holds a discussion
+  needs that rule changed, and JB's word on it.
+- **A changed duty does not wait for a yes of its own.** A shipped agent's duties come
+  from its template, and a changed template is a changed built-in item, which waits
+  (A2b). A duty changed any other way is not caught.
+- **An ask from another cell names no intention here** (row H).
+- **The Console has no word for the kept intentions**; the door shows them when asked
+  by kind.
 
 ## 18. Questions for JB — each with why it is asked
 

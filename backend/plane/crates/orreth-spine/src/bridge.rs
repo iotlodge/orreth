@@ -1068,6 +1068,8 @@ fn router(app: Arc<App>) -> Router {
         .route("/identities", get(identities_door)) // 0.3.0 A1: every self — its birth, the yes behind it, who still awaits one
         .route("/identities/approve", post(identities_approve_post)) // THE ONE YES — the owner's, held for the code
         .route("/identities/attr", post(identities_attr_post)) // 0.3.0 A2b: the owner marks a self's criticality or classification
+        .route("/objectives", get(objectives_door)) // 0.3.0 A3b THE RECORDS: what was wanted here, and whether it happened
+        .route("/associations", post(associations_post)) // 0.3.0 A3b: a person links two things — the link is their yes, stored
         .route("/builtins", get(builtins_door)) // 0.3.0 A2b: what this kernel ships built in — what has the owner's yes, what waits
         .route("/builtins/approve", post(builtins_approve_post)) // FIRST LIGHT — the owner's yes over the waiting items, held for the code
         .route("/legacy/approve", post(legacy_approve_post)) // THE OLD RECORDS — one approval the pre-0.3 intentions hang from
@@ -2346,6 +2348,39 @@ async fn identities_attr_post(State(app): State<Arc<App>>, Extension(seated): Ex
     let out = async {
         let mut g = ground(&app).await?;
         crate::identities_live::set_attr(&mut g, &app.cfg.world, &s_or(&p, "who", ""), &s_or(&p, "key", ""), &s_or(&p, "value", ""), &seated.person).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(201, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `GET /objectives` — 0.3.0 A3b THE RECORDS: what was wanted here and whether it happened (`?id=` one · `?intention=` · `?state=`).
+async fn objectives_door(State(app): State<Arc<App>>, Query(q): Query<HashMap<String, String>>) -> Response {
+    let out = async {
+        let g = ground(&app).await?;
+        if let Some(id) = q.get("id").filter(|s| !s.is_empty()) {
+            return Ok::<_, RoadError>(crate::objectives_live::view(g.client(), scope(&app), id).await?.map(|v| (200, v)).unwrap_or((404, json!({"error": "no such objective"}))));
+        }
+        let limit = q.get("limit").and_then(|n| n.parse::<i64>().ok()).unwrap_or(20);
+        let seen = crate::objectives_live::listing(g.client(), scope(&app), q.get("intention").map(String::as_str), q.get("state").map(String::as_str), limit).await?;
+        Ok((200, seen))
+    }
+    .await;
+    match out {
+        Ok((code, v)) => answer(code, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /associations` — 0.3.0 A3b THE RECORDS: a person links two things; the link is their yes, stored with it.
+async fn associations_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::objectives_live::link(&mut g, &app.cfg.world, &seated.person, &s_or(&p, "from_kind", ""), &s_or(&p, "from_id", ""),
+                                     &s_or(&p, "to_kind", ""), &s_or(&p, "to_id", ""), &s_or(&p, "relation", "")).await
     }
     .await;
     match out {

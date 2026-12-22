@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "title": "THE GUIDE · what you can say here, and what happens",
   "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
   "sections": [
@@ -401,6 +401,10 @@
         {
           "say": "(nothing to say) when you ask for something",
           "does": "Your ask is your approval. It is recorded as a click with your name, and every tool used, every thought and every step taken for that ask carries it. Under a finished reply the Console says whose approval the work stands on, for example “stands on your ask (your yes, by a click)”. Work done for one of the kernel's own duties stands on the owner's approval of the built-in list; an agent's own routine work stands on the approval of that agent. Work that reaches no person's approval is refused, in the same one sentence as before, and “who lives here” lists it under what was stopped."
+        },
+        {
+          "say": "what was asked",
+          "does": "Everything asked here is kept as a record with how it ended: being worked on, waiting for a yes, done, did not succeed, or stopped. This lists the newest twelve, who asked, and what each is filed under: a standing intention, the conversation it was asked in, one of an agent's own duties, or work from before intentions were kept. Nothing is filed under nothing. Add how it ended to see only those: “what was asked that failed”, “what was asked that is running”, “what was asked that was stopped”, “what was asked that is waiting”, “what was asked that is done”. Behind each record the kernel keeps one plain check, “the one asked gave an answer”, and the proof of what the answer was. The kernel does not yet look for earlier work to reuse on its own (not built yet)."
         },
         {
           "say": "mark echo high",

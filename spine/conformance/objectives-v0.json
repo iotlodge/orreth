@@ -1,0 +1,918 @@
+{
+ "contract": "orreth.objectives/1",
+ "version": 0,
+ "generated_by": "Claude Fable 5.2 (claude-fable-5-2) from spine/orreth_spine/objectives.py (0.3.0 A3b)",
+ "generated_at": "2026-12-21",
+ "cases": [
+  {
+   "name": "objectives_state: received / -",
+   "kind": "objectives_state",
+   "input": {
+    "status": "received",
+    "reply": null
+   },
+   "expect": {
+    "objective": "running",
+    "observation": "running",
+    "verdict": null
+   }
+  },
+  {
+   "name": "objectives_state: awaiting-confirm / -",
+   "kind": "objectives_state",
+   "input": {
+    "status": "awaiting-confirm",
+    "reply": null
+   },
+   "expect": {
+    "objective": "planned",
+    "observation": "planned",
+    "verdict": null
+   }
+  },
+  {
+   "name": "objectives_state: cancelled / -",
+   "kind": "objectives_state",
+   "input": {
+    "status": "cancelled",
+    "reply": null
+   },
+   "expect": {
+    "objective": "stopped",
+    "observation": "failed",
+    "verdict": null
+   }
+  },
+  {
+   "name": "objectives_state: cancelled / late",
+   "kind": "objectives_state",
+   "input": {
+    "status": "cancelled",
+    "reply": "late"
+   },
+   "expect": {
+    "objective": "stopped",
+    "observation": "failed",
+    "verdict": null
+   }
+  },
+  {
+   "name": "objectives_state: refused / no",
+   "kind": "objectives_state",
+   "input": {
+    "status": "refused",
+    "reply": "no"
+   },
+   "expect": {
+    "objective": "failed",
+    "observation": "failed",
+    "verdict": "does-not-show"
+   }
+  },
+  {
+   "name": "objectives_state: replied / Sunny.",
+   "kind": "objectives_state",
+   "input": {
+    "status": "replied",
+    "reply": "Sunny."
+   },
+   "expect": {
+    "objective": "met",
+    "observation": "fulfilled",
+    "verdict": "shows"
+   }
+  },
+  {
+   "name": "objectives_state: replied / -",
+   "kind": "objectives_state",
+   "input": {
+    "status": "replied",
+    "reply": ""
+   },
+   "expect": {
+    "objective": "failed",
+    "observation": "failed",
+    "verdict": null
+   }
+  },
+  {
+   "name": "objectives_state: replied /    ",
+   "kind": "objectives_state",
+   "input": {
+    "status": "replied",
+    "reply": "   "
+   },
+   "expect": {
+    "objective": "failed",
+    "observation": "failed",
+    "verdict": null
+   }
+  },
+  {
+   "name": "objectives_state: replied / -",
+   "kind": "objectives_state",
+   "input": {
+    "status": "replied",
+    "reply": null
+   },
+   "expect": {
+    "objective": "failed",
+    "observation": "failed",
+    "verdict": null
+   }
+  },
+  {
+   "name": "objectives_state: replied / I cannot think right now",
+   "kind": "objectives_state",
+   "input": {
+    "status": "replied",
+    "reply": "I cannot think right now \u2014 the gateway refused: no."
+   },
+   "expect": {
+    "objective": "failed",
+    "observation": "failed",
+    "verdict": "does-not-show"
+   }
+  },
+  {
+   "name": "objectives_state: replied / I am out of fuel \u2014 the d",
+   "kind": "objectives_state",
+   "input": {
+    "status": "replied",
+    "reply": "I am out of fuel \u2014 the day's budget is spent."
+   },
+   "expect": {
+    "objective": "failed",
+    "observation": "failed",
+    "verdict": "does-not-show"
+   }
+  },
+  {
+   "name": "objectives_state: replied / **I cannot think right n",
+   "kind": "objectives_state",
+   "input": {
+    "status": "replied",
+    "reply": "**I cannot think right now** \u2014 x"
+   },
+   "expect": {
+    "objective": "failed",
+    "observation": "failed",
+    "verdict": "does-not-show"
+   }
+  },
+  {
+   "name": "objectives_state: replied / I am librarian \u2014 the lib",
+   "kind": "objectives_state",
+   "input": {
+    "status": "replied",
+    "reply": "I am librarian \u2014 the librarian, a firmware body of Orreth."
+   },
+   "expect": {
+    "objective": "met",
+    "observation": "fulfilled",
+    "verdict": "shows"
+   }
+  },
+  {
+   "name": "objectives_state: something-new / x",
+   "kind": "objectives_state",
+   "input": {
+    "status": "something-new",
+    "reply": "x"
+   },
+   "expect": {
+    "objective": "running",
+    "observation": "running",
+    "verdict": null
+   }
+  },
+  {
+   "name": "objectives_state: None / -",
+   "kind": "objectives_state",
+   "input": {
+    "status": null,
+    "reply": null
+   },
+   "expect": {
+    "objective": "running",
+    "observation": "running",
+    "verdict": null
+   }
+  },
+  {
+   "name": "objectives_state_words: planned",
+   "kind": "objectives_state_words",
+   "input": {
+    "state": "planned"
+   },
+   "expect": {
+    "words": "waiting for a yes",
+    "observation": "planned"
+   }
+  },
+  {
+   "name": "objectives_state_words: running",
+   "kind": "objectives_state_words",
+   "input": {
+    "state": "running"
+   },
+   "expect": {
+    "words": "being worked on",
+    "observation": "running"
+   }
+  },
+  {
+   "name": "objectives_state_words: met",
+   "kind": "objectives_state_words",
+   "input": {
+    "state": "met"
+   },
+   "expect": {
+    "words": "done",
+    "observation": "fulfilled"
+   }
+  },
+  {
+   "name": "objectives_state_words: failed",
+   "kind": "objectives_state_words",
+   "input": {
+    "state": "failed"
+   },
+   "expect": {
+    "words": "did not succeed",
+    "observation": "failed"
+   }
+  },
+  {
+   "name": "objectives_state_words: stopped",
+   "kind": "objectives_state_words",
+   "input": {
+    "state": "stopped"
+   },
+   "expect": {
+    "words": "stopped",
+    "observation": "failed"
+   }
+  },
+  {
+   "name": "objectives_state_words: planned",
+   "kind": "objectives_state_words",
+   "input": {
+    "state": "planned"
+   },
+   "expect": {
+    "words": "waiting for a yes",
+    "observation": "planned"
+   }
+  },
+  {
+   "name": "objectives_state_words: running",
+   "kind": "objectives_state_words",
+   "input": {
+    "state": "running"
+   },
+   "expect": {
+    "words": "being worked on",
+    "observation": "running"
+   }
+  },
+  {
+   "name": "objectives_state_words: fulfilled",
+   "kind": "objectives_state_words",
+   "input": {
+    "state": "fulfilled"
+   },
+   "expect": {
+    "words": "seen true",
+    "observation": "failed"
+   }
+  },
+  {
+   "name": "objectives_state_words: failed",
+   "kind": "objectives_state_words",
+   "input": {
+    "state": "failed"
+   },
+   "expect": {
+    "words": "did not succeed",
+    "observation": "failed"
+   }
+  },
+  {
+   "name": "objectives_state_words: waived",
+   "kind": "objectives_state_words",
+   "input": {
+    "state": "waived"
+   },
+   "expect": {
+    "words": "set aside by a person",
+    "observation": "failed"
+   }
+  },
+  {
+   "name": "objectives_state_words: reused",
+   "kind": "objectives_state_words",
+   "input": {
+    "state": "reused"
+   },
+   "expect": {
+    "words": "answered by earlier work",
+    "observation": "failed"
+   }
+  },
+  {
+   "name": "objectives_state_words: sideways",
+   "kind": "objectives_state_words",
+   "input": {
+    "state": "sideways"
+   },
+   "expect": {
+    "words": "sideways",
+    "observation": "failed"
+   }
+  },
+  {
+   "name": "objectives_link: a good reuse",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "observation",
+    "to_id": "obs_02@local",
+    "relation": "reuses"
+   },
+   "expect": {
+    "refusal": null,
+    "hash": "sha256:26893c836f4af2a93448238a15b32f4d1a332647a3d3e314ff4dd67c64a5fbe7",
+    "words": "Linked. The observation is now answered by the earlier work."
+   }
+  },
+  {
+   "name": "objectives_link: an agent",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:agent:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "observation",
+    "to_id": "obs_02@local",
+    "relation": "reuses"
+   },
+   "expect": {
+    "refusal": "only a person can link two things",
+    "hash": "sha256:2ebb132cb7e64ed2130d975e7fbbfb069103e4ff4226e06c22c1acce3136e920",
+    "words": "Linked. The observation is now answered by the earlier work."
+   }
+  },
+  {
+   "name": "objectives_link: the kernel",
+   "kind": "objectives_link",
+   "input": {
+    "by": "the kernel",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "observation",
+    "to_id": "obs_02@local",
+    "relation": "reuses"
+   },
+   "expect": {
+    "refusal": "only a person can link two things",
+    "hash": "sha256:2bbc82dcddd18db05fe8ee7d5dfbc448d7ce202eed167ad2107577ea90cc5180",
+    "words": "Linked. The observation is now answered by the earlier work."
+   }
+  },
+  {
+   "name": "objectives_link: no one",
+   "kind": "objectives_link",
+   "input": {
+    "by": "",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "observation",
+    "to_id": "obs_02@local",
+    "relation": "reuses"
+   },
+   "expect": {
+    "refusal": "only a person can link two things",
+    "hash": "sha256:9f609e53374c62b75a1375d79e1b0a9940a5e9bd5acb8ad82e839cc0eb943855",
+    "words": "Linked. The observation is now answered by the earlier work."
+   }
+  },
+  {
+   "name": "objectives_link: an unknown link",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "observation",
+    "to_id": "obs_02@local",
+    "relation": "likes"
+   },
+   "expect": {
+    "refusal": "that is not a kind of link I know. The kinds are: reuses, depends-on, derived-from, minted-from, supersedes, delegates-to",
+    "hash": "sha256:31982772a207c39d5d1b3464286552ecb33732eff7d6abf6981ac6fb4478f1a4",
+    "words": "Linked."
+   }
+  },
+  {
+   "name": "objectives_link: an unknown kind",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "act",
+    "to_id": "obs_02@local",
+    "relation": "reuses"
+   },
+   "expect": {
+    "refusal": "I can link an intention, an objective or an observation",
+    "hash": "sha256:583399b3527ebe0090b98eae0153f987ec13e9e20aff81273af44e4f73566ce7",
+    "words": "Linked. The observation is now answered by the earlier work."
+   }
+  },
+  {
+   "name": "objectives_link: nothing named",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "observation",
+    "to_id": "",
+    "relation": "reuses"
+   },
+   "expect": {
+    "refusal": "say which two things to link",
+    "hash": "sha256:02f23a65ad98e1099c3cbdbf4029d340dec7e5b43f5ad73348f1fadeefaefb93",
+    "words": "Linked. The observation is now answered by the earlier work."
+   }
+  },
+  {
+   "name": "objectives_link: itself",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "observation",
+    "to_id": "obs_01@local",
+    "relation": "reuses"
+   },
+   "expect": {
+    "refusal": "a thing cannot be linked to itself",
+    "hash": "sha256:ccee02173880cd70b5b40f39dbc493c599e68195ec7b479039d9e90406851e6b",
+    "words": "Linked. The observation is now answered by the earlier work."
+   }
+  },
+  {
+   "name": "objectives_link: same id, other kind",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "objective",
+    "to_id": "obs_01@local",
+    "relation": "depends-on"
+   },
+   "expect": {
+    "refusal": null,
+    "hash": "sha256:7263942c13e1927ea1991a4a163e432e103b43b61a3ecc4bd628c07ccfafde03",
+    "words": "Linked. The first now depends on the second."
+   }
+  },
+  {
+   "name": "objectives_link: an objective reusing",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "objective",
+    "from_id": "obs_01@local",
+    "to_kind": "observation",
+    "to_id": "obs_02@local",
+    "relation": "reuses"
+   },
+   "expect": {
+    "refusal": "only an observation can reuse another observation",
+    "hash": "sha256:414cf6159473a10ab5c176f13ccb48ea82176e2d7700b8cac9f5a3b57f6cb951",
+    "words": "Linked. The observation is now answered by the earlier work."
+   }
+  },
+  {
+   "name": "objectives_link: reusing an intention",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "observation",
+    "from_id": "obs_01@local",
+    "to_kind": "intention",
+    "to_id": "obs_02@local",
+    "relation": "reuses"
+   },
+   "expect": {
+    "refusal": "only an observation can reuse another observation",
+    "hash": "sha256:1af27c495d078c354f8433730f90ee3817249da2716d80c9e63c77483542de2f",
+    "words": "Linked. The observation is now answered by the earlier work."
+   }
+  },
+  {
+   "name": "objectives_link: depends-on across kinds",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "objective",
+    "from_id": "obs_01@local",
+    "to_kind": "intention",
+    "to_id": "obs_02@local",
+    "relation": "depends-on"
+   },
+   "expect": {
+    "refusal": null,
+    "hash": "sha256:503752dced49f25444ba371ec8040b4afd8a3be88facabe69817a0f59d63d641",
+    "words": "Linked. The first now depends on the second."
+   }
+  },
+  {
+   "name": "objectives_link: depends-on",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "objective",
+    "from_id": "obs_01@local",
+    "to_kind": "objective",
+    "to_id": "obs_02@local",
+    "relation": "depends-on"
+   },
+   "expect": {
+    "refusal": null,
+    "hash": "sha256:cae4853653bc4e72660bcf7f9e231f44ac8636f894bd19bc7540fc91f2882d89",
+    "words": "Linked. The first now depends on the second."
+   }
+  },
+  {
+   "name": "objectives_link: derived-from",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "objective",
+    "from_id": "obs_01@local",
+    "to_kind": "objective",
+    "to_id": "obs_02@local",
+    "relation": "derived-from"
+   },
+   "expect": {
+    "refusal": null,
+    "hash": "sha256:6a6e08f54f15af77282840f5f116451596a5a56d1192299c1b30bf0b26ab08d3",
+    "words": "Linked. The first is recorded as derived from the second."
+   }
+  },
+  {
+   "name": "objectives_link: minted-from",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "objective",
+    "from_id": "obs_01@local",
+    "to_kind": "objective",
+    "to_id": "obs_02@local",
+    "relation": "minted-from"
+   },
+   "expect": {
+    "refusal": null,
+    "hash": "sha256:b8a1db94268fe7f8ec1b5903fc179fb8a950c8917d4776870e297fae8b9ac6c0",
+    "words": "Linked. The first is recorded as made from the second."
+   }
+  },
+  {
+   "name": "objectives_link: supersedes",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "objective",
+    "from_id": "obs_01@local",
+    "to_kind": "objective",
+    "to_id": "obs_02@local",
+    "relation": "supersedes"
+   },
+   "expect": {
+    "refusal": null,
+    "hash": "sha256:f587e5d6aa2b89b27d48906ac57a28e8f7a2eaccc7536eabfa67b1a4e709d097",
+    "words": "Linked. The first now replaces the second."
+   }
+  },
+  {
+   "name": "objectives_link: delegates-to",
+   "kind": "objectives_link",
+   "input": {
+    "by": "did:orreth:person:jb",
+    "from_kind": "objective",
+    "from_id": "obs_01@local",
+    "to_kind": "objective",
+    "to_id": "obs_02@local",
+    "relation": "delegates-to"
+   },
+   "expect": {
+    "refusal": null,
+    "hash": "sha256:c12a1ea22eebde69c99ed27e316b2ec182d1c004bd97b5e5460fef4951d98fac",
+    "words": "Linked. The first hands its work to the second."
+   }
+  },
+  {
+   "name": "objectives_reuse: running <- fulfilled / apr_1@local",
+   "kind": "objectives_reuse",
+   "input": {
+    "from_state": "running",
+    "to_state": "fulfilled",
+    "to_origin": "apr_1@local"
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "objectives_reuse: planned <- fulfilled / apr_1@local",
+   "kind": "objectives_reuse",
+   "input": {
+    "from_state": "planned",
+    "to_state": "fulfilled",
+    "to_origin": "apr_1@local"
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "objectives_reuse: fulfilled <- fulfilled / apr_1@local",
+   "kind": "objectives_reuse",
+   "input": {
+    "from_state": "fulfilled",
+    "to_state": "fulfilled",
+    "to_origin": "apr_1@local"
+   },
+   "expect": {
+    "refusal": "that observation is already settled"
+   }
+  },
+  {
+   "name": "objectives_reuse: reused <- fulfilled / apr_1@local",
+   "kind": "objectives_reuse",
+   "input": {
+    "from_state": "reused",
+    "to_state": "fulfilled",
+    "to_origin": "apr_1@local"
+   },
+   "expect": {
+    "refusal": "that observation is already settled"
+   }
+  },
+  {
+   "name": "objectives_reuse: running <- running / apr_1@local",
+   "kind": "objectives_reuse",
+   "input": {
+    "from_state": "running",
+    "to_state": "running",
+    "to_origin": "apr_1@local"
+   },
+   "expect": {
+    "refusal": "the earlier observation was not seen true, so there is nothing to reuse"
+   }
+  },
+  {
+   "name": "objectives_reuse: running <- failed / apr_1@local",
+   "kind": "objectives_reuse",
+   "input": {
+    "from_state": "running",
+    "to_state": "failed",
+    "to_origin": "apr_1@local"
+   },
+   "expect": {
+    "refusal": "the earlier observation was not seen true, so there is nothing to reuse"
+   }
+  },
+  {
+   "name": "objectives_reuse: running <- reused / apr_1@local",
+   "kind": "objectives_reuse",
+   "input": {
+    "from_state": "running",
+    "to_state": "reused",
+    "to_origin": "apr_1@local"
+   },
+   "expect": {
+    "refusal": "the earlier observation was not seen true, so there is nothing to reuse"
+   }
+  },
+  {
+   "name": "objectives_reuse: running <- fulfilled / None",
+   "kind": "objectives_reuse",
+   "input": {
+    "from_state": "running",
+    "to_state": "fulfilled",
+    "to_origin": null
+   },
+   "expect": {
+    "refusal": "the earlier work has no person's approval behind it, so it cannot be reused"
+   }
+  },
+  {
+   "name": "objectives_reuse: running <- fulfilled / ",
+   "kind": "objectives_reuse",
+   "input": {
+    "from_state": "running",
+    "to_state": "fulfilled",
+    "to_origin": ""
+   },
+   "expect": {
+    "refusal": "the earlier work has no person's approval behind it, so it cannot be reused"
+   }
+  },
+  {
+   "name": "objectives_reuse: None <- None / None",
+   "kind": "objectives_reuse",
+   "input": {
+    "from_state": null,
+    "to_state": null,
+    "to_origin": null
+   },
+   "expect": {
+    "refusal": "that observation is already settled"
+   }
+  },
+  {
+   "name": "objectives_names: the closed lists and the kernel's own words",
+   "kind": "objectives_names",
+   "input": {},
+   "expect": {
+    "objective_states": [
+     "planned",
+     "running",
+     "met",
+     "failed",
+     "stopped"
+    ],
+    "observation_states": [
+     "planned",
+     "running",
+     "fulfilled",
+     "failed",
+     "waived",
+     "reused"
+    ],
+    "open": [
+     "planned",
+     "running"
+    ],
+    "verdicts": [
+     "shows",
+     "does-not-show",
+     "unclear"
+    ],
+    "relations": [
+     "reuses",
+     "depends-on",
+     "derived-from",
+     "minted-from",
+     "supersedes",
+     "delegates-to"
+    ],
+    "kinds": [
+     "intention",
+     "objective",
+     "observation"
+    ],
+    "accept": "the one asked gave an answer",
+    "statement": "The one asked gave an answer.",
+    "how": "kernel:reply",
+    "kernel": "the kernel",
+    "person": "did:orreth:person:",
+    "link_format": "orreth.link/1",
+    "link_kind": "association",
+    "link_level": "L1",
+    "chat": "chat",
+    "direct": "direct",
+    "before": "before",
+    "weak": [
+     "chat",
+     "direct",
+     "before"
+    ],
+    "before_words": "work from before intentions were kept",
+    "direct_words": "work asked outside any chat or duty, by ",
+    "chat_words": "a conversation",
+    "from_another_cell": "origin"
+   }
+  },
+  {
+   "name": "objectives_whose: chat / 'help  me plan\\nthe harvest'",
+   "kind": "objectives_whose",
+   "input": {
+    "kind": "chat",
+    "words": "help  me plan\nthe harvest"
+   },
+   "expect": {
+    "words": "a conversation that began with: help me plan the harvest"
+   }
+  },
+  {
+   "name": "objectives_whose: chat / ''",
+   "kind": "objectives_whose",
+   "input": {
+    "kind": "chat",
+    "words": ""
+   },
+   "expect": {
+    "words": "a conversation that began with: a conversation"
+   }
+  },
+  {
+   "name": "objectives_whose: chat / None",
+   "kind": "objectives_whose",
+   "input": {
+    "kind": "chat",
+    "words": null
+   },
+   "expect": {
+    "words": "a conversation that began with: a conversation"
+   }
+  },
+  {
+   "name": "objectives_whose: direct / 'work asked outside any chat or duty, by di",
+   "kind": "objectives_whose",
+   "input": {
+    "kind": "direct",
+    "words": "work asked outside any chat or duty, by did:orreth:person:jb"
+   },
+   "expect": {
+    "words": "asked outside any chat or duty"
+   }
+  },
+  {
+   "name": "objectives_whose: before / 'work from before intentions were kept'",
+   "kind": "objectives_whose",
+   "input": {
+    "kind": "before",
+    "words": "work from before intentions were kept"
+   },
+   "expect": {
+    "words": "from before intentions were kept"
+   }
+  },
+  {
+   "name": "objectives_whose: role / 'review what was asked today'",
+   "kind": "objectives_whose",
+   "input": {
+    "kind": "role",
+    "words": "review what was asked today"
+   },
+   "expect": {
+    "words": "one of the agent's own duties: review what was asked today"
+   }
+  },
+  {
+   "name": "objectives_whose: kernel / 'run the harness against my golden set'",
+   "kind": "objectives_whose",
+   "input": {
+    "kind": "kernel",
+    "words": "run the harness against my golden set"
+   },
+   "expect": {
+    "words": "the kernel's own work: run the harness against my golden set"
+   }
+  },
+  {
+   "name": "objectives_whose: human / 'keep the garden watered'",
+   "kind": "objectives_whose",
+   "input": {
+    "kind": "human",
+    "words": "keep the garden watered"
+   },
+   "expect": {
+    "words": "keep the garden watered"
+   }
+  },
+  {
+   "name": "objectives_whose: None / None",
+   "kind": "objectives_whose",
+   "input": {
+    "kind": null,
+    "words": null
+   },
+   "expect": {
+    "words": "work another cell asked for; its intention is kept there"
+   }
+  },
+  {
+   "name": "objectives_whose: None / 'ignored'",
+   "kind": "objectives_whose",
+   "input": {
+    "kind": null,
+    "words": "ignored"
+   },
+   "expect": {
+    "words": "work another cell asked for; its intention is kept there"
+   }
+  }
+ ]
+}

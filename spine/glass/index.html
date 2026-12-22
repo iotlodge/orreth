@@ -1671,6 +1671,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await mitlWords(text)) return;      // "summon MITL" · "what does the canon say …" (P6 sp3)
   if (given == null && await deviceWords(text)) return;    // "add this device" · "my devices" · "remove device …" (0.3.0 A0b)
   if (given == null && await identityWords(text)) return;  // "who lives here" · "approve the births" (0.3.0 A1: IDENTITIES BORN OF AN APPROVAL)
+  if (given == null && await recordWords(text)) return;    // "what was asked" · "what was asked that failed" (0.3.0 A3b: THE RECORDS)
   if (given == null && await builtinWords(text)) return;   // "what is built in" · "approve the built-in list" · "approve the old records" · "mark … high" · "classify … restricted" (0.3.0 A2b: FIRST LIGHT)
   if (given == null && includeWords(text)) return;         // the includes, by words
   if (given == null && await placementWords(text)) return; // "where does the librarian stand?" (P6 sp4)
@@ -2436,6 +2437,28 @@ function standsWords(v){                        // 0.3.0 A3 THE STAMP: the appro
   const who = s.by === PERSON ? "your" : (String(s.by || "").replace(/^did:orreth:person:/, "") || "someone") + "'s";
   return s.own ? `stands on ${who} ask (${who === "your" ? "your" : "their"} yes, by a click)`
                : `stands on ${who} approval` + (HOW[s.how] ? ` (by ${HOW[s.how]})` : "");
+}
+async function recordWords(text){                // 0.3.0 A3b THE RECORDS: "what was asked" · "what was asked that failed / is running / was stopped / is waiting / is done"
+  const m = text.match(/^what was (?:asked|wanted)(?: (?:that|which))?(?: (?:is|was|has))?(?: (failed|running|stopped|waiting|done|met|planned))?\s*[.!?]?$/i);
+  if (!m) return false;
+  el("msg mine", esc(text));
+  const STATE = {failed: "failed", running: "running", stopped: "stopped", waiting: "planned", planned: "planned", done: "met", met: "met"};
+  const state = m[1] ? STATE[m[1].toLowerCase()] : "";
+  const r = await fetch("/objectives?limit=12" + (state ? "&state=" + state : "")).then(x => x.ok ? x.json() : null).catch(()=>null);
+  if (!r){ sysline("the list did not load — try again"); return true; }
+  const c = r.counts || {};
+  const ORDER = [["running", "being worked on"], ["planned", "waiting for a yes"], ["met", "done"], ["failed", "did not succeed"], ["stopped", "stopped"]];
+  const total = ORDER.map(([k, w]) => c[k] ? `${c[k]} ${w}` : "").filter(Boolean).join(" · ");
+  const rows = (r.objectives || []).map(o => {
+    const who = o.planner === PERSON ? "you" : (String(o.planner || "").replace(/^did:orreth:person:/, "").replace(/^did:orreth:\w+:.*/, "an agent") || "someone");
+    const words = String(o.words || "").replace(/\s+/g, " ");
+    return `<div class="note"><b>${esc(o.state_words)}</b> · ${esc(words.length > 120 ? words.slice(0, 119).replace(/\s+\S*$/, "") + "…" : words)}` +
+      `<br><span style="opacity:.7">asked by ${esc(who)} · ${hhmm(o.asked_at)}` + (o.filed_under ? ` · ${esc(String(o.filed_under).length > 90 ? String(o.filed_under).slice(0, 89).replace(/\s+\S*$/, "") + "…" : o.filed_under)}` : "") + `</span></div>`;
+  });
+  el("msg theirs", `<div class="who">the kernel</div>` +
+    (rows.length ? `Everything asked here is kept with how it ended. ${esc(total || "")}${state ? "" : ". The newest twelve:"}` + rows.join("")
+                 : (state ? "Nothing here ended that way." : "Nothing has been asked here yet.")));
+  return true;
 }
 async function builtinWords(text){              // 0.3.0 A2b FIRST LIGHT: "what is built in" · "approve the built-in list" · "approve the old records" · "mark bob high" · "classify bob restricted"
   const list = /^(?:what(?: is|'s|’s) built[- ]in|(?:show |list )?the built[- ]in list|built[- ]ins?)\s*[.!?]?$/i.test(text);

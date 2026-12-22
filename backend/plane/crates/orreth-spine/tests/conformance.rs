@@ -27,7 +27,7 @@
 use orreth_spine::{
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
-    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain};
+    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -35,6 +35,12 @@ use std::path::PathBuf;
 /// The kinds this crate has ported — one explicit list, so the report is honest.
 const PORTED_KINDS: &[&str] = &[
     // 0.3.0 A3 (canon 0012 §4.3): THE STAMP (chain-v0)
+    "objectives_state",
+    "objectives_state_words",
+    "objectives_link",
+    "objectives_reuse",
+    "objectives_names",
+    "objectives_whose",
     "chain_rule",
     "chain_yes_kind",
     "chain_what_of",
@@ -1684,6 +1690,37 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             s(&exp["words"]).to_string(),
             "words"
         ),
+        "objectives_state" => {
+            let st = objectives::objective_state(opt_str(&inp["status"]), opt_str(&inp["reply"]));
+            let got = json!({"objective": st, "observation": objectives::observation_state(st), "verdict": objectives::verdict_of(st, opt_str(&inp["reply"]))});
+            same!(got, exp.clone(), "the state an ask's status means");
+        }
+        "objectives_state_words" => {
+            let got = json!({"words": objectives::state_words(s(&inp["state"])), "observation": objectives::observation_state(s(&inp["state"]))});
+            same!(got, exp.clone(), "state words");
+        }
+        "objectives_link" => {
+            let a = (s(&inp["by"]), s(&inp["from_kind"]), s(&inp["from_id"]), s(&inp["to_kind"]), s(&inp["to_id"]), s(&inp["relation"]));
+            let got = json!({"refusal": objectives::link_refusal(a.0, a.1, a.2, a.3, a.4, a.5), "hash": objectives::link_hash(a.0, a.1, a.2, a.3, a.4, a.5),
+                             "words": objectives::linked_words(a.5)});
+            same!(got, exp.clone(), "a link");
+        }
+        "objectives_reuse" => same!(
+            json!(objectives::reuse_refusal(opt_str(&inp["from_state"]), opt_str(&inp["to_state"]), opt_str(&inp["to_origin"]))),
+            exp["refusal"].clone(),
+            "a reuse"
+        ),
+        "objectives_names" => {
+            use objectives as o;
+            let got = json!({"objective_states": o::OBJECTIVE_STATES, "observation_states": o::OBSERVATION_STATES, "open": o::OPEN,
+                "verdicts": o::VERDICTS, "relations": o::RELATIONS, "kinds": o::KINDS, "accept": o::ACCEPT, "statement": o::STATEMENT,
+                "how": o::HOW, "kernel": o::KERNEL, "person": o::PERSON, "link_format": o::LINK_FORMAT, "link_kind": o::LINK_KIND,
+                "link_level": o::LINK_LEVEL, "chat": o::CHAT, "direct": o::DIRECT, "before": o::BEFORE, "weak": o::WEAK,
+                "before_words": o::BEFORE_WORDS, "direct_words": o::DIRECT_WORDS, "chat_words": o::CHAT_WORDS,
+                "from_another_cell": o::FROM_ANOTHER_CELL});
+            same!(got, exp.clone(), "the closed lists");
+        }
+        "objectives_whose" => same!(objectives::whose_words(inp["kind"].as_str(), inp["words"].as_str()), s(&exp["words"]).to_string(), "words"),
         "chain_rule" => {
             same!(chain::rule_of(s(&inp["by"])), s(&exp["rule"]), "rule");
             same!(chain::is_person(s(&inp["by"])), exp["person"].as_bool().unwrap(), "person");

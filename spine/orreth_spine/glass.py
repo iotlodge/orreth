@@ -124,6 +124,14 @@ FEED_TOPICS = [ASK_RECEIVED, JOURNEY, REPLY, CONFIRM_NEEDED, SESSION_OPENED,
                _op.HOPS]                           # Phase 8 sp9b: THE REPLAY — the hops a compiled graph took, one fact per run
 
 
+def _objective_brief(conn, ask_id: str) -> dict | None:
+    try:
+        from . import objectives
+        return objectives.brief(conn, ask_id)
+    except Exception:                  # noqa: BLE001 — a record that cannot be read never hides the ask
+        return None
+
+
 def ask_view(conn, ask_id: str) -> dict | None:
     """The Questions door: the ask row plus its journey notes, read from
     the ground (the outbox is the dev log; notes ride the events)."""
@@ -189,6 +197,7 @@ def ask_view(conn, ask_id: str) -> dict | None:
             "session": row[10],                                 # P20
             "marker": row[11], "origin": origin, "duty": duty,   # 0006 · 0007 · panel sp2
             "stands_on": stands_on,                               # 0.3.0 A3: THE STAMP
+            "objective": _objective_brief(conn, ask_id),          # 0.3.0 A3b: THE RECORDS — the objective this ask is, and its state
             "proof": row[12] or "L1",                           # P6 sp1: the level the act wore
             "hold": ({"tool": h.get("tool"), "class": h.get("class", "consequential"),
                       **({"args": h["args"]} if isinstance(h.get("args"), dict) else {}),   # W73: a body at the desk is named by them
@@ -768,6 +777,19 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             if path == "/identities":                    # 0.3.0 A1: every self on this ground — its birth, the yes behind it, and who still awaits one
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, dict(_ident.listing(conn), owner=seat.owner(conn)))
+            if path == "/objectives":                    # 0.3.0 A3b THE RECORDS: what was wanted here, and whether it happened (?id= one · ?intention= · ?state=)
+                from urllib.parse import parse_qs
+                from . import objectives as _obj
+                qs = {k: v[0] for k, v in parse_qs(self.path.partition("?")[2]).items()}
+                try:
+                    with psycopg.connect(dsn, autocommit=True) as conn:
+                        if qs.get("id"):
+                            one = _obj.view(conn, qs["id"])
+                            return self._json(200, one) if one else self._json(404, {"error": "no such objective"})
+                        return self._json(200, _obj.listing(conn, intention=qs.get("intention"), state=qs.get("state"),
+                                                            limit=int(qs.get("limit") or 20)))
+                except (_obj.Refused, ValueError) as e:
+                    return self._json(400, {"error": str(e)})
             if path == "/builtins":                      # 0.3.0 A2b: what this kernel ships built in — what has the owner's yes, what waits
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, dict(_first.listing(conn), owner=seat.owner(conn)))
@@ -1480,6 +1502,15 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                         return self._json(202, _first.hold_legacy(conn, person=person,
                                                                   session=str(p.get("session") or "") or None))
                 except _first.FirstLightRefused as e:
+                    return self._json(400, {"error": str(e)})
+            if path == "/associations":                   # 0.3.0 A3b THE RECORDS: a person links two things — the link is their yes, stored
+                from . import objectives as _obj
+                try:
+                    with psycopg.connect(dsn, autocommit=True) as conn:
+                        return self._json(201, _obj.link(conn, by=person, from_kind=str(p.get("from_kind") or ""),
+                                                         from_id=str(p.get("from_id") or ""), to_kind=str(p.get("to_kind") or ""),
+                                                         to_id=str(p.get("to_id") or ""), relation=str(p.get("relation") or "")))
+                except _obj.Refused as e:
                     return self._json(400, {"error": str(e)})
             if path == "/identities/attr":                # 0.3.0 A2b: the owner marks a self's criticality or classification
                 try:
