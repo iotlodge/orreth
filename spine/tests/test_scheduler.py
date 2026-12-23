@@ -71,7 +71,9 @@ def test_a_refusal_kept_as_a_reply_is_never_handed_back_as_a_note(pg, monkeypatc
     pg.cursor().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = %s", (sid,))
     [o] = scheduler.tick(pg)
     text = glass.ask_view(pg, o["ref"])["text"]
-    assert text.endswith("your earlier notes today: the weather was asked for twice") and "cannot" not in text
+    # W192 (JB's lock 2026-12-23): the runner's own notes are no longer handed back at all — the ask carries the kernel's record
+    assert text.endswith(f"{scheduler.STANDING_WORDS} · nobody asked you anything since then")
+    assert "earlier notes" not in text and "cannot think" not in text and "the weather was asked" not in text
 
 
 def test_the_beat_belongs_to_one_kernel_at_a_time(pg, monkeypatch):

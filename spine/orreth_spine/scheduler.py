@@ -72,19 +72,49 @@ def cadence_words(every_s: int) -> str:
     return f"every {n} seconds"
 
 
-def duty_text(text: str, every_s: int, since: str | None, notes: list[str]) -> str:
+STANDING_WORDS = ("the kernel's record: you are seated and working now, and any earlier note or memory of yours that "
+                  "says you are waiting or cannot work is out of date")
+ASKED_SHOWN = 5
+
+
+def duty_text(text: str, every_s: int, since: str | None, asked: list[str], total: int | None = None) -> str:
     """The framing of a duty's occurrence (W21; conformance `duty_text`):
     `"<the duty's words>" — your <cadence> duty (every N s) · since <the
-    last run's time | your first run> · your earlier notes today: <one
-    line each, newest first, at most 3>` — or `· no earlier notes today`."""
+    last run's time | your first run> · <the kernel's record that the runner
+    stands> · <what the runner was asked since then, from the kernel's
+    records: newest first, five at most, each cut at a whole word>`.
+    W192 (JB's lock 2026-12-23, "facts from the kernel"): the runner's own
+    earlier notes are NOT handed back. A runner once copied a refusal from
+    them and went on copying it, in drifting words, for a day and a night."""
     words = " ".join((text or "").split())
     cadence = cadence_words(every_s)
     head = (f"“{words}” — your duty {cadence} (every {int(every_s)} s)" if cadence.startswith("every")
             else f"“{words}” — your {cadence} duty (every {int(every_s)} s)")
     window = f"since {since}" if since else "your first run"
-    lines = [_cut(" ".join((n or "").split())) for n in (notes or [])][:3]
-    tail = ("your earlier notes today: " + " · ".join(lines)) if lines else "no earlier notes today"
-    return f"{head} · {window} · {tail}"
+    span = "since then" if since else "in the last day"
+    lines = [_cut(" ".join((a or "").split())) for a in (asked or []) if (a or "").strip()][:ASKED_SHOWN]
+    n = max(int(total if total is not None else len(lines)), len(lines))
+    if not n:
+        tail = f"nobody asked you anything {span}"
+    else:
+        more = f" · and {n - len(lines)} more" if n > len(lines) else ""
+        tail = (f"you were asked {n} thing{'s' if n != 1 else ''} {span}: "
+                + " · ".join(f"“{a}”" for a in lines) + more)
+    return f"{head} · {window} · {STANDING_WORDS} · {tail}"
+
+
+def asked_since(conn, runner: str, last_at) -> tuple[list[str], int]:
+    """W192: what the runner was asked since its last run of a duty (the last
+    day on a first run), read from the kernel's records: the asks it served
+    that are not themselves a duty's run. The words newest first, and how many."""
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT a.text, count(*) OVER () FROM spine_asks a WHERE a.scope = %s AND a.asked_at > coalesce(%s, now() - interval '24 hours')"
+        " AND a.served_by IN (SELECT did FROM spine_joins WHERE name = %s)"
+        " AND NOT EXISTS (SELECT 1 FROM spine_occurrences o WHERE o.ref = a.ask_id)"
+        " ORDER BY a.asked_at DESC LIMIT %s", (ev.universe(), last_at, runner, ASKED_SHOWN))
+    rows = cur.fetchall()
+    return [t for t, _ in rows], (int(rows[0][1]) if rows else 0)
 
 
 NOTE_MAX = 160
@@ -266,8 +296,8 @@ def _tick(conn, bodies: dict | None) -> list[dict]:
             if body is not None:              # an OBSERVATION under the intention
                 ref = harness.run(conn, body, parent_marker=marker)["run_id"]
         else:                                 # an occurrence: an objective under it —
-            framed = duty_text(text, every_s, _clock(last_at, zone),   # framed as a DUTY (W21)
-                               notes_for(conn, sid))
+            asked, total = asked_since(conn, runner, last_at)        # W192: facts from the kernel, never the runner's own notes
+            framed = duty_text(text, every_s, _clock(last_at, zone), asked, total)   # framed as a DUTY (W21)
             ref = dispatch.submit_ask(conn, framed, person=by, to=[runner],
                                       parent_marker=marker)[0]
         oid = ids.mint("occ", 5)

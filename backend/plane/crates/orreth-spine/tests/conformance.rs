@@ -593,9 +593,12 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "duty_text" => {
             let every = inp["every_s"].as_i64().unwrap();
             same!(ask::cadence_words(every), s(&exp["cadence"]), "cadence");
-            let notes = strings(&inp["notes"]);
+            let notes = strings(&inp["asked"]);
+            if exp.get("standing").is_some() {
+                same!(ask::STANDING_WORDS, s(&exp["standing"]), "the kernel's standing line"); // W192
+            }
             same!(
-                ask::duty_text(s(&inp["text"]), every, opt_str(&inp["since"]), &notes),
+                ask::duty_text(s(&inp["text"]), every, opt_str(&inp["since"]), &notes, inp["total"].as_i64()),
                 s(&exp["text"]),
                 "duty text"
             );

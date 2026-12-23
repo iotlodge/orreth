@@ -243,6 +243,13 @@ def test_w192_a_reply_that_only_repeats_a_failed_thought_is_never_handed_back_to
     harness.run(pg, lib)
     packs = [c["prompt"] for c in gw.calls[before:]]
     assert packs and all("cannot think" not in p and "earlier, asked:" not in p for p in packs)
+    # the duty's next ask carries the kernel's record of what she was asked, and says she stands
+    with pg.transaction():
+        pg.cursor().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = %s", (sid,))
+    [occ4] = [o for o in scheduler.tick(pg) if o["schedule_id"] == sid]
+    text = glass.ask_view(pg, occ4["ref"])["text"]
+    assert scheduler.STANDING_WORDS in text and "“what is on the shelf?”" in text and "you were asked" in text
+    assert "Review what was asked" not in text.split("you were asked", 1)[1]            # a duty's own run is not "what you were asked"
     assert harness.echoes_failure(copied) and not harness.echoes_failure("Two asks today.\nOne said: I cannot think right now.")
 
 
@@ -264,7 +271,8 @@ def test_w21_a_duty_is_framed_as_a_duty_and_the_pack_calls_her_earlier_runs_her_
         pg.cursor().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = %s", (sid,))
     [occ] = [o for o in scheduler.tick(pg) if o["schedule_id"] == sid]
     first = glass.ask_view(pg, occ["ref"])
-    assert first["text"].startswith(f"“{duty}” — your hourly duty (every 3600 s) · your first run · no earlier notes today")
+    assert first["text"] == (f"“{duty}” — your hourly duty (every 3600 s) · your first run · {scheduler.STANDING_WORDS}"
+                             " · nobody asked you anything in the last day")
     assert first["origin"]["kind"] == "intention" and first["origin"]["ref"] == sid
     # her first run declined (the walk's wound) and her second noted something
     _land(pg, occ["ref"], "I will not answer it a seventh time. This is a librarian keeping her word.", lib.identity.did)
@@ -272,17 +280,16 @@ def test_w21_a_duty_is_framed_as_a_duty_and_the_pack_calls_her_earlier_runs_her_
         pg.cursor().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = %s", (sid,))
     [occ2] = [o for o in scheduler.tick(pg) if o["schedule_id"] == sid]
     second = glass.ask_view(pg, occ2["ref"])
-    assert "· since " in second["text"] and "your earlier notes today: I will not answer it a seventh time." in second["text"]
+    assert "· since " in second["text"] and "I will not answer" not in second["text"]   # W192: her own earlier words are not handed back
     _land(pg, occ2["ref"], "JB asked for the weather twice — the second time I answered from my notes.", lib.identity.did)
     with pg.transaction():
         pg.cursor().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = %s", (sid,))
     [occ3] = [o for o in scheduler.tick(pg) if o["schedule_id"] == sid]
     third = glass.ask_view(pg, occ3["ref"])
-    assert third["text"].index("JB asked for the weather") < third["text"].index("I will not answer")   # newest first
+    assert "JB asked for the weather" not in third["text"] and "nobody asked you anything since then" in third["text"]
     v = _serve(pg, lib, occ3["ref"], chain=(lib.identity.did,))                    # the pack, as the mind saw it
     pack = v["reply"]
-    assert "YOUR OWN NOTES from earlier runs of this duty" in pack and "JB asked for the weather" in pack
-    assert "an earlier run you declined" in pack and "do not decline again" in pack
+    assert "YOUR OWN NOTES" not in pack and "an earlier run you declined" not in pack     # W192: facts from the kernel, never her own notes
     assert "earlier, asked:" not in pack                                             # never a human's repeated question
     system = gw.calls[-1]["system"]
     assert "A duty is served, never refused." in system and 'answer in ONE line: "nothing new since <time>"' in system

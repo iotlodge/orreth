@@ -430,16 +430,16 @@ pub fn duty_notes<S: AsRef<str>>(replies: &[S], limit: usize) -> Vec<String> {
     out
 }
 
+pub const STANDING_WORDS: &str = "the kernel's record: you are seated and working now, and any earlier note or memory of yours that says you are waiting or cannot work is out of date";
+pub const ASKED_SHOWN: usize = 5;
+
 /// W21: the framing of a duty's occurrence — `“<the duty's words>” — your
 /// <cadence> duty (every N s) · since <the last run's time> | your first run ·
-/// your earlier notes today: <one line each, newest first, at most 3, each cut
-/// at 160> | no earlier notes today`. The clock is the caller's (`since`).
-pub fn duty_text<S: AsRef<str>>(
-    text: &str,
-    every_s: i64,
-    since: Option<&str>,
-    notes: &[S],
-) -> String {
+/// <the kernel's record that the runner stands> · <what the runner was asked
+/// since then, from the kernel's records>`. W192 (JB's lock 2026-12-23, "facts
+/// from the kernel"): the runner's own earlier notes are NOT handed back.
+/// Mirrors `scheduler.duty_text`, pinned by the conformance fixture `duty_text`.
+pub fn duty_text<S: AsRef<str>>(text: &str, every_s: i64, since: Option<&str>, asked: &[S], total: Option<i64>) -> String {
     let words = fold_ws(text);
     let cadence = cadence_words(every_s);
     let head = if cadence.starts_with("every") {
@@ -447,17 +447,23 @@ pub fn duty_text<S: AsRef<str>>(
     } else {
         format!("“{words}” — your {cadence} duty (every {every_s} s)")
     };
+    let since = since.filter(|s| !s.is_empty());
     let window = match since {
-        Some(s) if !s.is_empty() => format!("since {s}"),
-        _ => "your first run".to_string(),
+        Some(s) => format!("since {s}"),
+        None => "your first run".to_string(),
     };
-    let lines: Vec<String> = notes.iter().take(3).map(|n| cut_note(&fold_ws(n.as_ref()))).collect();
-    let tail = if lines.is_empty() {
-        "no earlier notes today".to_string()
+    let span = if since.is_some() { "since then" } else { "in the last day" };
+    let lines: Vec<String> =
+        asked.iter().filter(|a| !a.as_ref().trim().is_empty()).take(ASKED_SHOWN).map(|a| cut_note(&fold_ws(a.as_ref()))).collect();
+    let n = total.unwrap_or(lines.len() as i64).max(lines.len() as i64);
+    let tail = if n == 0 {
+        format!("nobody asked you anything {span}")
     } else {
-        format!("your earlier notes today: {}", lines.join(" · "))
+        let more = if n > lines.len() as i64 { format!(" · and {} more", n - lines.len() as i64) } else { String::new() };
+        let shown: Vec<String> = lines.iter().map(|a| format!("“{a}”")).collect();
+        format!("you were asked {n} thing{} {span}: {}{more}", if n == 1 { "" } else { "s" }, shown.join(" · "))
     };
-    format!("{head} · {window} · {tail}")
+    format!("{head} · {window} · {STANDING_WORDS} · {tail}")
 }
 
 #[cfg(test)]
@@ -545,8 +551,8 @@ mod tests {
         assert_eq!(cadence_words(60), "every 1 minute");
         assert_eq!(cadence_words(45), "every 45 seconds");
         let long = "x".repeat(200);
-        let t = duty_text("  sweep  ", 60, None, &[long.as_str(), "b", "c", "d"]);
-        assert!(t.starts_with("“sweep” — your duty every 1 minute (every 60 s) · your first run · your earlier notes today: "));
-        assert!(t.ends_with(&format!("{}… · b · c", "x".repeat(159)))); // W179: a cut note says it was cut
+        let t = duty_text("  sweep  ", 60, None, &[long.as_str(), "b", "c"], Some(9));
+        assert!(t.starts_with(&format!("“sweep” — your duty every 1 minute (every 60 s) · your first run · {STANDING_WORDS} · you were asked 9 things in the last day: “")));
+        assert!(t.ends_with(&format!("{}…” · “b” · “c” · and 6 more", "x".repeat(159)))); // W179: a cut line says it was cut
     }
 }

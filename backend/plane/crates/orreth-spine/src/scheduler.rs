@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops · 2026-09-23
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a duty's ask carries the kernel's record of what the runner was asked, never the runner's own notes · 2026-12-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: the kernel's harness duty runs over the rail · 2026-09-24
 //! The scheduler — a kernel organ (`orreth_spine.scheduler`; canon 0004:
 //! three schedulers, one body). A SCHEDULE is a standing intention on the
@@ -278,8 +279,19 @@ async fn tick_inner(g: &mut Ground, w: &World, zone: &str) -> Result<Vec<Value>,
             }
         } else {
             let since = clock(g, last_at, zone).await?;
-            let notes = notes_for(g, &sid, 3).await?;
-            let framed = duty_text(&text, every_s as i64, since.as_deref(), &notes);
+            // W192: facts from the kernel — what the runner was asked since its last run — never the runner's own notes
+            let rows = g
+                .client()
+                .query(
+                    "SELECT a.text, count(*) OVER () FROM spine_asks a WHERE a.scope = $1 AND a.asked_at > coalesce($2, now() - \
+                     interval '24 hours') AND a.served_by IN (SELECT did FROM spine_joins WHERE name = $3) AND NOT EXISTS \
+                     (SELECT 1 FROM spine_occurrences o WHERE o.ref = a.ask_id) ORDER BY a.asked_at DESC LIMIT $4",
+                    &[&w.scope, &last_at, &runner, &(crate::ask::ASKED_SHOWN as i64)],
+                )
+                .await?;
+            let asked: Vec<String> = rows.iter().map(|x| x.get::<_, Option<String>>(0).unwrap_or_default()).collect();
+            let total: Option<i64> = rows.first().map(|x| x.get(1));
+            let framed = duty_text(&text, every_s as i64, since.as_deref(), &asked, total.or(Some(0)));
             let filed = asks::submit_ask(
                 g,
                 w,

@@ -675,29 +675,11 @@ class Resident:
                         if not mine and by and by not in read:
                             read.append(by)   # the chain will name them
                 elif (self._current_marker or {}).get("parent"):
-                    # W21: an ask filed under an intention's marker (a duty's
-                    # occurrence, an objective) — the earlier runs of the SAME
-                    # duty are MY OWN NOTES, never a human's repeated question;
-                    # a run I declined is named a refusal, never an answer
-                    from .harness import refused_words
-                    cur.execute(
-                        "SELECT a.reply, a.replied_at FROM spine_asks a"
-                        " JOIN spine_markers m ON m.marker_id = a.marker"
-                        " WHERE m.parent = %s AND a.served_by = %s AND a.status = 'replied'"
-                        " AND a.ask_id <> %s ORDER BY a.replied_at DESC LIMIT 3",
-                        (self._current_marker["parent"], self.identity.did, self._current_ask))
-                    from .harness import echoes_failure
-                    for rp, at in cur.fetchall():
-                        if echoes_failure(rp):   # W192: a run that only said it could not think is no note — it is never read back
-                            continue
-                        when = at.strftime("%H:%M UTC") if at else "earlier"
-                        first = " ".join((rp or "").split())[:300]
-                        if refused_words(rp):
-                            notes.append(f"an earlier run you declined ({when}); do not decline "
-                                         f"again — a duty is served: {first!r}")
-                        else:
-                            notes.append(f"YOUR OWN NOTES from earlier runs of this duty — "
-                                         f"{when}: {first!r}")
+                    # W21: an ask filed under an intention's marker (a duty's occurrence, an objective) is
+                    # never a human's repeated question. W192 (JB's lock 2026-12-23, "facts from the kernel"):
+                    # the earlier runs of the same duty are NOT handed back as notes — the ask itself carries
+                    # the kernel's record of what was asked; a runner once copied its own false note for a day.
+                    pass
                 elif getattr(self, "_current_run", None):
                     pass    # W192: a golden case measures the template — it reads none of the body's earlier replies
                 else:

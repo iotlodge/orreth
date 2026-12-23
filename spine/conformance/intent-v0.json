@@ -108,86 +108,125 @@
    }
   },
   {
-   "name": "duty_text: hourly \u00b7 since 7:12 PM \u00b7 3 note(s) (W21)",
+   "name": "duty_text: hourly \u00b7 since 7:12 PM \u00b7 asked 2 (W21 \u00b7 W192: facts from the kernel)",
    "kind": "duty_text",
    "input": {
     "text": "Review what was asked of you today and note one thing worth remembering.",
     "every_s": 3600,
     "since": "7:12 PM",
-    "notes": [
-     "Nothing new since 6:12 PM.",
-     "JB asked for the weather twice; the second time from my notes.",
-     "quiet hour"
-    ]
+    "asked": [
+     "what is the weather in Denver?",
+     "who keeps the shelf?"
+    ],
+    "total": 2
    },
    "expect": {
     "cadence": "hourly",
-    "text": "\u201cReview what was asked of you today and note one thing worth remembering.\u201d \u2014 your hourly duty (every 3600 s) \u00b7 since 7:12 PM \u00b7 your earlier notes today: Nothing new since 6:12 PM. \u00b7 JB asked for the weather twice; the second time from my notes. \u00b7 quiet hour"
+    "text": "\u201cReview what was asked of you today and note one thing worth remembering.\u201d \u2014 your hourly duty (every 3600 s) \u00b7 since 7:12 PM \u00b7 the kernel's record: you are seated and working now, and any earlier note or memory of yours that says you are waiting or cannot work is out of date \u00b7 you were asked 2 things since then: \u201cwhat is the weather in Denver?\u201d \u00b7 \u201cwho keeps the shelf?\u201d",
+    "standing": "the kernel's record: you are seated and working now, and any earlier note or memory of yours that says you are waiting or cannot work is out of date"
    }
   },
   {
-   "name": "duty_text: hourly \u00b7 first run \u00b7 0 note(s) (W21)",
+   "name": "duty_text: hourly \u00b7 first run \u00b7 asked 0 (W21 \u00b7 W192: facts from the kernel)",
    "kind": "duty_text",
    "input": {
     "text": "Review what was asked of you today and note one thing worth remembering.",
     "every_s": 3600,
     "since": null,
-    "notes": []
+    "asked": [],
+    "total": 0
    },
    "expect": {
     "cadence": "hourly",
-    "text": "\u201cReview what was asked of you today and note one thing worth remembering.\u201d \u2014 your hourly duty (every 3600 s) \u00b7 your first run \u00b7 no earlier notes today"
+    "text": "\u201cReview what was asked of you today and note one thing worth remembering.\u201d \u2014 your hourly duty (every 3600 s) \u00b7 your first run \u00b7 the kernel's record: you are seated and working now, and any earlier note or memory of yours that says you are waiting or cannot work is out of date \u00b7 nobody asked you anything in the last day"
    }
   },
   {
-   "name": "duty_text: every 30 minutes \u00b7 since 08:00 UTC \u00b7 4 note(s) (W21)",
+   "name": "duty_text: every 30 minutes \u00b7 since 08:00 UTC \u00b7 asked 12 (W21 \u00b7 W192: facts from the kernel)",
    "kind": "duty_text",
    "input": {
     "text": "count the asks",
     "every_s": 1800,
     "since": "08:00 UTC",
-    "notes": [
-     "four asks",
-     "two asks",
-     "one ask",
-     "none"
-    ]
+    "asked": [
+     "one",
+     "two",
+     "three",
+     "four",
+     "five"
+    ],
+    "total": 12
    },
    "expect": {
     "cadence": "every 30 minutes",
-    "text": "\u201ccount the asks\u201d \u2014 your duty every 30 minutes (every 1800 s) \u00b7 since 08:00 UTC \u00b7 your earlier notes today: four asks \u00b7 two asks \u00b7 one ask"
+    "text": "\u201ccount the asks\u201d \u2014 your duty every 30 minutes (every 1800 s) \u00b7 since 08:00 UTC \u00b7 the kernel's record: you are seated and working now, and any earlier note or memory of yours that says you are waiting or cannot work is out of date \u00b7 you were asked 12 things since then: \u201cone\u201d \u00b7 \u201ctwo\u201d \u00b7 \u201cthree\u201d \u00b7 \u201cfour\u201d \u00b7 \u201cfive\u201d \u00b7 and 7 more"
    }
   },
   {
-   "name": "duty_text: daily \u00b7 since 9:00 AM \u00b7 1 note(s) (W21)",
+   "name": "duty_text: daily \u00b7 since 9:00 AM \u00b7 asked 1 (W21 \u00b7 W192: facts from the kernel)",
    "kind": "duty_text",
    "input": {
     "text": "check the benches",
     "every_s": 86400,
     "since": "9:00 AM",
-    "notes": [
-     "benches quiet"
-    ]
+    "asked": [
+     "is the bench open?"
+    ],
+    "total": 1
    },
    "expect": {
     "cadence": "daily",
-    "text": "\u201ccheck the benches\u201d \u2014 your daily duty (every 86400 s) \u00b7 since 9:00 AM \u00b7 your earlier notes today: benches quiet"
+    "text": "\u201ccheck the benches\u201d \u2014 your daily duty (every 86400 s) \u00b7 since 9:00 AM \u00b7 the kernel's record: you are seated and working now, and any earlier note or memory of yours that says you are waiting or cannot work is out of date \u00b7 you were asked 1 thing since then: \u201cis the bench open?\u201d"
    }
   },
   {
-   "name": "duty_text: every 90 seconds \u00b7 first run \u00b7 1 note(s) (W21)",
+   "name": "duty_text: every 90 seconds \u00b7 first run \u00b7 asked 1 (W21 \u00b7 W192: facts from the kernel)",
    "kind": "duty_text",
    "input": {
     "text": "sweep the outbox",
     "every_s": 90,
     "since": null,
-    "notes": [
-     "outbox 0"
+    "asked": [
+     "what waits?"
     ]
    },
    "expect": {
     "cadence": "every 90 seconds",
-    "text": "\u201csweep the outbox\u201d \u2014 your duty every 90 seconds (every 90 s) \u00b7 your first run \u00b7 your earlier notes today: outbox 0"
+    "text": "\u201csweep the outbox\u201d \u2014 your duty every 90 seconds (every 90 s) \u00b7 your first run \u00b7 the kernel's record: you are seated and working now, and any earlier note or memory of yours that says you are waiting or cannot work is out of date \u00b7 you were asked 1 thing in the last day: \u201cwhat waits?\u201d"
+   }
+  },
+  {
+   "name": "duty_text: hourly \u00b7 since 2:29 PM \u00b7 asked 2 (W21 \u00b7 W192: facts from the kernel)",
+   "kind": "duty_text",
+   "input": {
+    "text": "Review the day.",
+    "every_s": 3600,
+    "since": "2:29 PM",
+    "asked": [
+     "The weather was asked for twice before noon and once after, each time for Denver, and each answer came from the same source, which is worth keeping in mind for tomorrow morning.",
+     "  ",
+     "short"
+    ],
+    "total": 2
+   },
+   "expect": {
+    "cadence": "hourly",
+    "text": "\u201cReview the day.\u201d \u2014 your hourly duty (every 3600 s) \u00b7 since 2:29 PM \u00b7 the kernel's record: you are seated and working now, and any earlier note or memory of yours that says you are waiting or cannot work is out of date \u00b7 you were asked 2 things since then: \u201cThe weather was asked for twice before noon and once after, each time for Denver, and each answer came from the same source, which is worth keeping in mind\u2026\u201d \u00b7 \u201cshort\u201d"
+   }
+  },
+  {
+   "name": "duty_text: hourly \u00b7 since 2:29 PM \u00b7 asked 0 (W21 \u00b7 W192: facts from the kernel)",
+   "kind": "duty_text",
+   "input": {
+    "text": "Review the day.",
+    "every_s": 3600,
+    "since": "2:29 PM",
+    "asked": [],
+    "total": 0
+   },
+   "expect": {
+    "cadence": "hourly",
+    "text": "\u201cReview the day.\u201d \u2014 your hourly duty (every 3600 s) \u00b7 since 2:29 PM \u00b7 the kernel's record: you are seated and working now, and any earlier note or memory of yours that says you are waiting or cannot work is out of date \u00b7 nobody asked you anything since then"
    }
   },
   {
@@ -499,23 +538,6 @@
     "notes": [
      "kept"
     ]
-   }
-  },
-  {
-   "name": "duty_text: a long note is cut at a whole word and says so (W179)",
-   "kind": "duty_text",
-   "input": {
-    "text": "Review the day.",
-    "every_s": 3600,
-    "since": "2:29 PM",
-    "notes": [
-     "The weather was asked for twice before noon and once after, each time for Denver, and each answer came from the same source, which is worth keeping in mind for tomorrow morning.",
-     "short"
-    ]
-   },
-   "expect": {
-    "cadence": "hourly",
-    "text": "\u201cReview the day.\u201d \u2014 your hourly duty (every 3600 s) \u00b7 since 2:29 PM \u00b7 your earlier notes today: The weather was asked for twice before noon and once after, each time for Denver, and each answer came from the same source, which is worth keeping in mind\u2026 \u00b7 short"
    }
   },
   {
