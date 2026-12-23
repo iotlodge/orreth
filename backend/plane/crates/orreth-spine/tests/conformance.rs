@@ -133,6 +133,17 @@ const PORTED_KINDS: &[&str] = &[
     "second_device_words",
     "second_person",
     "second_names",
+    // 0.3.0 A5d LEVEL 5 (seconds-v0): the council
+    "group_names_words",
+    "group_wait_words",
+    "group_council_refusal",
+    "group_council_words",
+    "group_short",
+    "group_role",
+    "group_may_cancel",
+    "group_question",
+    "group_progress_words",
+    "group_names",
     // 0.3.0 A0 (canon 0012 §3a): THE PASSKEY LAW (passkey-v0)
     "passkey_register",
     "passkey_assert",
@@ -3051,6 +3062,29 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                              "roles": [proof::ROLE_MANAGER, proof::ROLE_MASTER, proof::ROLE_STANDIN], "owner_only": proof::OWNER_ONLY_MANAGER,
                              "no_standin": proof::NO_STANDIN, "govern_only": proof::OTHER_DEVICE_GOVERN, "code_first": proof::OTHER_DEVICE_CODE});
             same!(got, exp.clone(), "the names");
+        }
+        // ---- 0.3.0 A5d LEVEL 5: the council ----
+        k if k.starts_with("group_") => {
+            let list = |v: &Value| -> Vec<String> { v.as_array().map(|a| a.iter().map(|x| s(x).to_string()).collect()).unwrap_or_default() };
+            let n = |v: &Value| v.as_i64().unwrap_or(0);
+            let yes = inp["yes"].as_array().cloned().unwrap_or_default();
+            let got = match k {
+                "group_names_words" => json!({"words": proof::names_words(&list(&inp["people"]))}),
+                "group_wait_words" => json!({"words": proof::wait_words(n(&inp["secs"]))}),
+                "group_council_refusal" => json!({"words": proof::council_refusal(&list(&inp["members"]), &list(&inp["unknown"]), n(&inp["need"]), n(&inp["wait_s"]))}),
+                "group_council_words" => json!({"ask": proof::council_ask_words(&list(&inp["members"]), n(&inp["need"]), n(&inp["wait_s"])),
+                                                "words": proof::council_words(&list(&inp["members"]), n(&inp["need"]), n(&inp["wait_s"]))}),
+                "group_short" => json!({"words": proof::group_short(s(&inp["asker"]), &list(&inp["members"]), n(&inp["need"]))}),
+                "group_role" => proof::group_role(s(&inp["asker"]), s(&inp["by"]), &list(&inp["members"]), &list(&inp["stands_for"]), &yes),
+                "group_may_cancel" => json!({"may": proof::group_may_cancel(s(&inp["person"]), s(&inp["asker"]), &list(&inp["members"]), inp["governs"].as_bool().unwrap_or(false))}),
+                "group_question" => json!({"words": proof::group_question(s(&inp["what"]), &list(&inp["members"]), n(&inp["need"]), n(&inp["wait_s"]))}),
+                "group_progress_words" => json!({"words": proof::group_progress_words(&list(&inp["members"]), n(&inp["need"]), &yes, opt_str(&inp["ready_at"]), s(&inp["asker"]))}),
+                _ => json!({"tool": proof::COUNCIL_TOOL, "level": proof::GROUP_LEVEL, "ttl_min": proof::GROUP_TTL_MIN, "wait_default_s": proof::WAIT_DEFAULT_S,
+                            "wait_max_s": proof::WAIT_MAX_S, "need_min": proof::NEED_MIN, "event": proof::COUNCIL_SET, "role": proof::ROLE_MEMBER,
+                            "owner_only": proof::OWNER_ONLY_COUNCIL, "no_council": proof::NO_COUNCIL, "expired": proof::GROUP_EXPIRED,
+                            "levels": proof::LEVELS, "two_step": proof::TWO_STEP}),
+            };
+            same!(got, exp.clone(), "the council");
         }
         "passkey_what_hold" => {
             same!(passkey::what_of_hold(s(&inp["ask_id"]), &inp["held"]), s(&exp["hash"]), "the hash");

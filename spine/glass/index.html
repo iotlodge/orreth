@@ -2003,8 +2003,13 @@ async function send(given, label, toOverride, parent){
 }
 
 /* every notice is a pointer — the glass fetches truth through the door */
+async function councilWaiting(){              // 0.3.0 A5d: a council's act waits up to a day — a person who opens the Console after its notice went by is shown it here
+  const r = await fetch("/council").then(x => x.ok ? x.json() : null).catch(()=>null);
+  if (r && (r.waiting || []).length && typeof toggleChat === "function") toggleChat(true);   // it is shown, not left behind a closed chat
+  for (const id of (r && r.waiting) || []) if (!PENDING[id]) await onNotice({kind: "orreth.ask.confirm.needed.v1", ref: id, _read: true});
+}
 async function onNotice(n){
-  panelNotice(n).catch(()=>{});                   // row 4: THE PANEL lights first — the chat's own reading follows
+  if (!n._read) panelNotice(n).catch(()=>{});     // row 4: THE PANEL lights first — the chat's own reading follows
   if (n.kind === "orreth.body.joined.v1" && typeof wizJoined === "function") wizJoined(n.ref);   // THE WIZARD's last step: "<name> joined"
   if (n.kind === "orreth.hops.v1" && typeof hopsNotice === "function") hopsNotice(n);           // sp9b THE REPLAY: a run's hops play on the open graph
   if (n.kind === "orreth.session.opened.v1"){      // W51 (walk #13): a roll on ANY door — this door's sessions list follows
@@ -2059,13 +2064,16 @@ async function onNotice(n){
     if (!vh || vh.served_by !== "the kernel" || !(vh.hold || {}).tool || vh.status !== "awaiting-confirm") return;   // retires alone)
     const body = (vh.person || "").startsWith("did:orreth:agent:");               // a body proposed it: the human cuts
     // W64 (walk #18): a PERSON's grave act whose code is right now waits for a declared master — it reaches every other seated glass, the master's road to the ask
-    const forMaster = !body && vh.hold.level === "L3-master" && vh.hold.code_ok === true && PERSON && vh.person !== PERSON;
+    const forMaster = !body && twoStep(vh.hold.level) && vh.hold.code_ok === true && PERSON && vh.person !== PERSON;   // 0.3.0 A5d: the council's level too
     // THE STUDIO sp11 (canon 0011 §6): the Workshop agent MADE an agent on your brief and filed "put <name> to work" under YOUR
     // seat — the kernel's own hold (the same one the bench's button files), for your single Yes; this chat never typed it
     const made = !body && vh.hold.tool === "bench.work" && (vh.hold.args || {}).filed_by && PERSON && vh.person === PERSON;   // the record says who filed it; the bench's own button files none
-    if (!body && !forMaster && !made) return;
+    const mineGroup = !body && vh.hold.level === "L3-group" && vh.hold.code_ok === true && PERSON && vh.person === PERSON;   // 0.3.0 A5d: the asker's own council act, found again after a reload
+    if (!body && !forMaster && !made && !mineGroup) return;
     const atDoor = vh.hold.tool === "join.admit";                                    // P7 sp8 row 3b: a body at the join desk — a governing seat admits it
-    el("msg mine", `<em>${esc(forMaster ? whoIs(vh.person) + " asks · their code was right · a second person's click runs it"
+    el("msg mine", `<em>${esc(mineGroup ? "you asked · your code was right · it waits for the council"
+                              : forMaster && vh.hold.level === "L3-group" ? whoIs(vh.person) + " asks · their code was right · it waits for the council"
+                              : forMaster ? whoIs(vh.person) + " asks · their code was right · a second person's click runs it"
                               : atDoor ? ((vh.hold.args || {}).name || whoIs(vh.person)) + " asks to join · the desk"
                               : made ? whoIs(vh.hold.args.filed_by) + " made " + (vh.hold.args.bench || "an agent") + " on your brief · files put it to work · your Yes"
                               : whoIs(vh.person) + " proposes · the shelf")}</em><div class="meta">${esc(vh.text)}</div>`);
@@ -2142,19 +2150,25 @@ function renderOutcome(id, v, line){
   if (v.status === "awaiting-confirm"){
     const hold = v.hold || {}, level = hold.level || "L2";   // P6 sp1: the demand rises
     // W5: the kernel's intention asks for the asker's CODE first (needs_code, code_ok false), the master's click after
-    const step = level === "L3-code" || (level === "L3-master" && hold.needs_code && !hold.code_ok) ? "code"
-               : level === "L3-master" ? "master" : "yes";
+    const step = level === "L3-code" || (twoStep(level) && hold.needs_code && !hold.code_ok) ? "code"
+               : twoStep(level) ? "master" : "yes";
     // W67 (walk #18): the master reads the master's words — not the asker's six-digit instructions
-    const words = step === "master" && v.person !== PERSON
+    const words = step === "master" && level === "L3-group"   // 0.3.0 A5d: the council — who has agreed, who is still needed, or when it will happen
+      ? (v.person !== PERSON ? `${whoIs(v.person)} asks: ${v.text}. Their code was right. ${hold.second || ""} ${hold.ready_at ? "Cancel still stops it, recorded." : "If you are one of the council, your click is one yes. Cancel stops it for everyone, recorded."}`
+                             : `${v.text}. Your code was right. ${hold.second || ""} You can still cancel it.`)
+      : step === "master" && v.person !== PERSON
       ? `${whoIs(v.person)} asks: ${v.text}. Their code was right. ${hold.second || "The second person must be a master or the owner."} If that is you, your click runs it; Cancel is the default and turns it away, recorded.`   // 0.3.0 A5c: who the second person must be
       : v.reply;
     const m = el("msg theirs", who + esc(words));
     document.getElementById("pin").appendChild(m);   // W35 (walk #11): the hold is PINNED above the composer until it settles —
-    const row = holdRow(id, step, level, v.person);  // the crew's bubbles never scroll the code row away
+    const row = holdRow(id, step, level, v.person, hold);  // the crew's bubbles never scroll the code row away
     // P6 sp3: every hold offers "expected impact?" — MITL's answer renders here, before Cancel / Yes
     m.appendChild(impactBar({kind: impactKind(hold.tool), ref: id, draft: {tool: hold.tool}, words: v.text}));
     m.appendChild(row); row.querySelector(".btn-cancel").focus();
-    PENDING[id] = el("journey", step === "code" ? (level === "L3-master" ? "held — your code first, then a declared master's click · cancel is the default"
+    PENDING[id] = el("journey", level === "L3-group" ? (step === "code" ? "held — your code first, then the council · cancel is the default"
+                                                        : hold.ready_at ? "enough of the council have agreed — it waits before it happens · cancel still stops it"
+                                                        : "held — it waits for the council · cancel is the default")
+                              : step === "code" ? (level === "L3-master" ? "held — your code first, then a declared master's click · cancel is the default"
                                                                             : "held — this needs proof that it is you: your six-digit code, or your passkey if you have added one · cancel is the default")   // W167
                               : step === "master" ? (v.person !== PERSON ? `held — ${whoIs(v.person)}'s code was right · your click as a declared master runs it · cancel is the default`
                                                                           : "held — this needs a second named person · cancel is the default")
@@ -2300,13 +2314,15 @@ function sinceWords(iso){                          // W90 (walk #21): a "since" 
 }
 function wasSigned(v){ return /on your device's signature|signed by their device/.test((v && v.reply) || ""); }
 function proofWords(level, signed){             // W167 (JB's A1 walk): say what was given, never the level's code name
-  return level === "L3-master" ? "proved by you, then confirmed by a second person"
+  return level === "L3-group" ? "proved by you, then agreed by the council"
+       : level === "L3-master" ? "proved by you, then confirmed by a second person"
        : level === "L3-code" ? (signed ? "proved with a passkey" : "proved with a six-digit code")
        : level === "L2" ? "confirmed with a deliberate click" : "confirmed with a click";
 }
 function secs(a, b){ return `${Math.max(0, (new Date(b) - new Date(a)) / 1000).toFixed(1)} s`; }
 
-function holdRow(id, step, level, asker){   // one hold row: Cancel default · a typed code, or a MASTER's click from their own seat · Enter never confirms
+function twoStep(level){ return level === "L3-master" || level === "L3-group"; }   // the asker's own proof first, then other people (0.3.0 A5d: the council's level)
+function holdRow(id, step, level, asker, hold){   // one hold row: Cancel default · a typed code, or a MASTER's click from their own seat · Enter never confirms
   const row = document.createElement("div"); row.className = "confirm-row";
   // W69 (walk #19): the word is the asker's own, or a governing seat's — a seat that only reads and writes is shown the hold (nothing runs unseen) and no button
   if (asker && asker !== PERSON && !GOVERN && step !== "master"){
@@ -2317,6 +2333,11 @@ function holdRow(id, step, level, asker){   // one hold row: Cancel default · a
     row.innerHTML = `<button class="btn-cancel">Cancel (default)</button>` +
       `<input inputmode="numeric" maxlength="6" pattern="[0-9]*" placeholder="6-digit code" aria-label="the code from your authenticator">` +
       `<button class="btn-yes" disabled>Confirm with this code</button>`;
+  else if (step === "master" && level === "L3-group" && ((asker && asker === PERSON) || (hold && hold.ready_at) || (hold && (hold.answered || (hold.agreed || []).includes(PERSON)))))   // 0.3.0 A5d: the asker, or anyone once enough agreed, or a person who has answered — only Cancel
+    row.innerHTML = `<button class="btn-cancel">Cancel (default)</button>` +
+      `<span class="stepwords">${hold && hold.ready_at ? "it waits before it happens — cancel still stops it" : "each of the council answers from their own seat — cancel is the default"}</span>`;
+  else if (step === "master" && level === "L3-group")
+    row.innerHTML = `<button class="btn-cancel">Cancel (default)</button><button class="btn-yes">Yes, I agree</button>`;
   else if (step === "master" && asker && asker === PERSON)   // P7 sp8 row 3: the asker waits — a declared master confirms from THEIR OWN seat
     row.innerHTML = `<button class="btn-cancel">Cancel (default)</button>` +
       `<span class="stepwords">a declared master confirms this from their own seat — open this ask in their glass; cancel is the default</span>`;
@@ -2373,6 +2394,16 @@ async function decide(id, approve, row, code, by, level, passkey){    // `by` is
     return;
   }
   const out = r ? await r.json().catch(()=>null) : null;
+  if (out && (out.step === "group" || out.step === "wait" || (out.step === "code" && out.next === "group"))){   // 0.3.0 A5d: the council — a yes is counted; the act still waits
+    const msg = row.parentNode; row.remove();
+    const v = await askRead(id, true);
+    const hold = (v && v.hold) || {};
+    const next = holdRow(id, "master", "L3-group", out.step === "code" ? PERSON : (v && v.person), {...hold, answered: out.step !== "code"});
+    const words = (out.step === "code" ? (passkey ? "your passkey signed. " : "your code is right. ") : "your yes is counted. ") + (hold.second || "");
+    if (msg){ msg.insertAdjacentHTML("beforeend", `<div class="stepline">✓ ${esc(words)} · ${hhmm(new Date().toISOString())}</div>`); msg.appendChild(next); }
+    if (PENDING[id]){ PENDING[id].textContent = words; PENDING[id]._row = next; }
+    return;
+  }
   if (out && out.step === "code" && out.next === "master"){   // W5: the kernel's — your code is right; now the master
     const msg = row.parentNode; row.remove();
     const next = holdRow(id, "master", level, PERSON);
@@ -2648,6 +2679,7 @@ async function refreshDevices(){                // how many passkeys this seat's
   if (!PERSON){ DEVICES = 0; return 0; }
   const st = await fetch("/proof").then(x => x.ok ? x.json() : null).catch(()=>null);
   DEVICES = st && typeof st.devices === "number" ? st.devices : 0;
+  if (!window.__councilRead){ window.__councilRead = true; councilWaiting(); }   // 0.3.0 A5d: once per page
   if (st && st.origin_law === "watch" && !window.__lawSaid){   // 0.3.0 A2 THE ORIGIN LAW: a world where the law only watches says so, once per page
     window.__lawSaid = true;
     // W172 (JB's A2 walk, 2026-12-21): said as a thin grey line under the session's history, it was not seen — now the kernel's own card
@@ -2682,9 +2714,18 @@ async function secondsWords(text){
   const stand = t.match(/^([a-z0-9_-]+)\s+stands in for me(?:\s+for\s+(\d+(?:\.\d+)?)\s*(day|days|hour|hours)|\s+until\s+(\S+))?$/i);
   const end = /^end my stand-?ins?$/i.test(t);
   const rem = t.match(/^remove\s+([a-z0-9_-]+)(?:'s|’s)\s+(?:passkey|device)(?:\s+(.{1,64}))?$/i);
-  if (!mgr && !list && !stand && !end && !rem) return false;
+  // 0.3.0 A5d LEVEL 5: "the council is mia, bo and cy, 2 must agree" (· ", then wait 2 hours") · "who is on the council" · "remove the council"
+  const cset = t.match(/^the council is\s+(.+?)(?:[,;]\s*(\d+)\s+must agree)?(?:[,;]?\s*(?:and\s+)?(?:then\s+)?(?:wait|waits)\s+(?:(\d+(?:\.\d+)?)\s*(minute|minutes|hour|hours|day|days)|no time))?$/i);
+  const cshow = /^(?:who is on the council|the council|what is the council|show the council)\??$/i.test(t);
+  const cdrop = /^(?:remove the council|no council|end the council)$/i.test(t);
+  if (!mgr && !list && !stand && !end && !rem && !cset && !cshow && !cdrop) return false;
   el("msg mine", esc(text)); toggleChat(true);
   const say = w => el("msg theirs", `<div class="who">the kernel</div>` + esc(w));
+  if (cshow){
+    const r = await fetch("/council").then(x => x.ok ? x.json() : null).catch(()=>null);
+    if (!r){ sysline("the door did not answer — try again"); return true; }
+    say(r.words); return true;
+  }
   const name = d => String(d || "").split(":").pop();
   if (list){
     const r = await fetch("/seconds").then(x => x.ok ? x.json() : null).catch(()=>null);
@@ -2703,12 +2744,19 @@ async function secondsWords(text){
     if (!res || !r){ sysline("the door did not answer — try again"); return true; }
     say(r.words || r.error || "I could not do that."); return true;
   }
-  const [res, r] = mgr ? await post("/managers", {person: mgr[2].toLowerCase(), manager: /^(nobody|no one)$/i.test(mgr[1]) ? "" : mgr[1].toLowerCase()})
+  const cbody = () => {
+    const members = cset[1].split(/\s*,\s*|\s+and\s+/i).map(x => x.trim().toLowerCase()).filter(Boolean);
+    const unit = {minute: 60, minutes: 60, hour: 3600, hours: 3600, day: 86400, days: 86400}[(cset[4] || "").toLowerCase()];
+    const waits = /(?:wait|waits)\s+no time$/i.test(t) ? 0 : cset[3] ? Math.round(Number(cset[3]) * unit) : undefined;
+    return {members, need: cset[2] ? Number(cset[2]) : undefined, wait_s: waits};
+  };
+  const [res, r] = cset ? await post("/council", cbody()) : cdrop ? await post("/council", {members: []})
+    : mgr ? await post("/managers", {person: mgr[2].toLowerCase(), manager: /^(nobody|no one)$/i.test(mgr[1]) ? "" : mgr[1].toLowerCase()})
     : stand ? await post("/standins", {standin: stand[1].toLowerCase(), ...(stand[2] ? {days: Number(stand[2]) / (/^hour/i.test(stand[3]) ? 24 : 1)} : stand[4] ? {until: stand[4]} : {})})
     : await post("/devices/remove-other", {person: rem[1].toLowerCase(), device: (rem[2] || "").trim()});
   if (!res || !r){ sysline("the door did not answer — try again"); return true; }
   if (!r.held){ say(r.error || "I could not do that."); return true; }
-  const what = mgr ? "recording who manages whom" : stand ? "naming your stand-in" : `removing ${esc(name(r.person))}'s passkey`;
+  const what = cset ? "naming the council" : cdrop ? "removing the council" : mgr ? "recording who manages whom" : stand ? "naming your stand-in" : `removing ${esc(name(r.person))}'s passkey`;
   PENDING[r.held] = el("journey", `${what} — it waits for ${r.level === "L3-master" ? "your six-digit code, then a second person" : "your six-digit code"}…`);
   const v = await fetch("/ask/" + r.held).then(x=>x.json()).catch(()=>null);
   if (v && v.status === "awaiting-confirm") renderOutcome(r.held, v, PENDING[r.held]);
@@ -3547,7 +3595,7 @@ async function serviceWords(text){                 // "what services are here?" 
     const r = await fetch(door, {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({name: m[2], person: PERSON, session: SESSION || undefined})}).then(x=>x.json()).catch(()=>null);
     if (r && r.held){
       const words = {rest: `resting ${esc(m[2])} — its life stops at a safe boundary, its self kept`, decommission: `decommissioning ${esc(m[2])} — the grave: its live objects removed, its self and record kept`, restore: `restoring ${esc(m[2])} — a new life from the shelf, never a revival`}[m[1]];
-      PENDING[r.held] = el("journey", `${words} — the kernel holds it at the interlock (${esc(r.level)})…`);
+      PENDING[r.held] = el("journey", `${words} — ${r.level === "L3-group" ? "it waits for your six-digit code, then the council" : "the kernel holds it at the interlock (" + esc(r.level) + ")"}…`);
       const v = await fetch("/ask/" + r.held).then(x=>x.json()).catch(()=>null);
       if (v && v.status === "awaiting-confirm") renderOutcome(r.held, v, PENDING[r.held]);
       return true;
@@ -4698,7 +4746,7 @@ async function wizHoldRead(){                    // the hold's state through its
 function wizHoldFace(v){                         // THE HOLD'S SECOND FACE (JB's lock 2026-10-13, canon 0011 §3): the same hold, answered from the bench's card through the chat's own door —
   const slot = document.getElementById("wz-hold"); if (!slot || !WZ || !WZ.held || slot.dataset.hold === WZ.held) return;   // the chat's line is the record either way
   const id = WZ.held, hold = v.hold || {}, level = hold.level || "L2";
-  const step = level === "L3-code" || (level === "L3-master" && hold.needs_code && !hold.code_ok) ? "code" : level === "L3-master" ? "master" : "yes";
+  const step = level === "L3-code" || (twoStep(level) && hold.needs_code && !hold.code_ok) ? "code" : twoStep(level) ? "master" : "yes";
   slot.dataset.hold = id;
   slot.innerHTML = `<div class="meta"><b>held at the interlock</b> (${esc(level)}) — ${esc(v.reply || v.text || "")} · the same hold stands pinned in the chat; a Yes here or there is one Yes, recorded in the chat</div>`;
   const row = holdRow(id, step, level, v.person);

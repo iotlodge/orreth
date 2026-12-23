@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch intent sp1, the fifth firmware-rail · 2026-09-19
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: the beat runs a council's act when its waiting period is over · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel), walk #7's W5 · W8 · W14 · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp3 (the re-walk's wounds), walk #8's W20 the restart · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the turn under the beat lock; the loop's words in one place · 2026-09-23
@@ -772,6 +773,7 @@ def crew_shape_hash(shape: list) -> str:
 
 def _turn(conn) -> dict:
     from . import markers, proof
+    proof.release_ready(conn)                # 0.3.0 A5d: a council's act whose waiting period is over now runs
     expired = proof.expire_holds(conn)       # W35's boundary: a hold with no word ages out — cancel is the default
     from . import identities
     identities.sweep(conn)                   # 0.3.0 A1: every self the ground knows keeps its one row, on the kernel's own beat

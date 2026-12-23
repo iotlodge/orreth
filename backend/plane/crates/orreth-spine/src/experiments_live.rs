@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp4, THE EXPERIMENT AND THE CUT: the ground half · 2026-10-07
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: with a council named, retiring an agent for good waits for the council · 2026-12-22
 //! THE EXPERIMENT AND THE CUT on the ground — `orreth_spine.experiments` ported (canon 0010 §5 ·
 //! 0005 Phase 8 sp4), schema 7: `spine_experiments` (an agent's candidate against its standing
 //! version, in an experiment room on the path; its arms, its reviewers, its proposal),
@@ -827,7 +828,16 @@ pub async fn hold_rung(g: &mut Ground, w: &World, person: &str, name: &str, tool
     } else {
         text
     };
-    let held = crate::proof_live::hold_kernel_act(g, w, &text, person, tool, json!({"name": name}), level, session, ACT_CLASS, false).await?;
+    // 0.3.0 A5d LEVEL 5: with a council named, the owner's code to retire an agent is followed by the council's agreement
+    let council = if tool == DECOM_TOOL { crate::proof_live::council(g.client(), &w.scope).await? } else { None };
+    if let Some(c) = &council {
+        let members: Vec<String> = c["members"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default();
+        if let Some(short) = crate::proof::group_short(person, &members, c["need"].as_i64().unwrap_or(0)) {
+            return Err(refused(short));
+        }
+    }
+    let level = if council.is_some() { crate::proof::GROUP_LEVEL } else { level };
+    let held = crate::proof_live::hold_kernel_act_group(g, w, &text, person, tool, json!({"name": name}), level, session, ACT_CLASS, council.is_some(), council.as_ref()).await?;
     Ok(json!({"held": held, "level": level, "class": ACT_CLASS, "name": name}))
 }
 

@@ -616,10 +616,18 @@ pub async fn confirm_ask(
     // retired a mind "on your word". L3-master's second person is judged by the masters.
     if let Some(h) = &held_row {
         if person != h.person
-            && level != "L3-master"
+            && !crate::proof::two_step(&level)
             && !crate::desk_live::governs(g.client(), &w.scope, person).await?
         {
             return Err(RoadError::NotConfirmed { rest: false });
+        }
+        // 0.3.0 A5d: a council's act is cancelled by the asker, one of the council, or a governing person — nobody else
+        if !approve && level == crate::proof::GROUP_LEVEL {
+            let members: Vec<String> = held["group"]["members"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default();
+            let governs = crate::desk_live::governs(g.client(), &w.scope, person).await?;
+            if !crate::proof::group_may_cancel(person, &h.person, &members, governs) {
+                return Err(RoadError::NotConfirmed { rest: false });
+            }
         }
     }
     // 0.3.0 A5b PROBATION: a body on probation is released by a GOVERNING person alone — the asker's own
@@ -637,10 +645,14 @@ pub async fn confirm_ask(
         }
         // W5: the kernel's intention — the ASKER's proof comes first; the master's word
         // counts only after it. A master before it, a stranger, a wrong proof: the one face.
-        let asker_step = level == "L3-master"
+        let asker_step = crate::proof::two_step(&level)
             && crate::py::truthy(&held["needs_code"])
             && !crate::py::truthy(&held["code_ok"]);
         if asker_step && person != h.person {
+            return Err(RoadError::NotConfirmed { rest: false });
+        }
+        if level == crate::proof::GROUP_LEVEL && held["ready_at"].is_string() {
+            // 0.3.0 A5d: enough have agreed — it only waits now; a further yes is nothing
             return Err(RoadError::NotConfirmed { rest: false });
         }
         let made = match proved(g, w, ask_id, &held, &level, &h.person, person, code, given, asker_step).await {
@@ -673,6 +685,20 @@ pub async fn confirm_ask(
         }
         // 0.3.0 A3 THE STAMP: a held act that stood on no approval now stands on this one
         crate::chain_live::approve_ask(g.client(), ask_id, made["approval_id"].as_str().unwrap_or_default()).await?;
+        if level == crate::proof::GROUP_LEVEL && !asker_step {
+            // 0.3.0 A5d: one of the council said yes — counted; the act runs only when enough have, and the wait is over
+            let asker = h.person.clone();
+            let mut more = proof_live::group_yes(g, w, ask_id, &mut held, &asker, person, made["approval_id"].as_str().unwrap_or_default()).await?;
+            if more["done"] != json!(true) {
+                more.as_object_mut().map(|o| o.remove("done"));
+                more["id"] = json!(ask_id);
+                more["approve"] = json!(true);
+                more["level"] = json!(level);
+                more["approval"] = made["approval_id"].clone();
+                more["proof"] = made["proof"]["kind"].clone();
+                return Ok(more);
+            }
+        }
         if asker_step {
             held["code_ok"] = json!(true);
             if made["proof"]["kind"].as_str() == Some("passkey") {
@@ -694,7 +720,7 @@ pub async fn confirm_ask(
                 universe_id: w.scope.clone(),
                 scope_path: w.scope.clone(),
                 payload: json!({"ref": ask_id, "hash": made["what_hash"], "tool": held["tool"], "class": held["class"],
-                                "level": level, "needs_code": true, "code_ok": true, "step": "master",
+                                "level": level, "needs_code": true, "code_ok": true, "step": if level == crate::proof::GROUP_LEVEL { "group" } else { "master" },
                                 "approval": made["approval_id"]}),
                 correlation_id: Some(ask_id.to_string()),
                 authority_chain: Some(vec![h.person.clone(), KERNEL.to_string()]),
@@ -709,7 +735,7 @@ pub async fn confirm_ask(
             )
             .await?;
             tx.commit().await?;
-            return Ok(json!({"id": ask_id, "approve": true, "level": level, "step": "code", "next": "master",
+            return Ok(json!({"id": ask_id, "approve": true, "level": level, "step": "code", "next": if level == crate::proof::GROUP_LEVEL { "group" } else { "master" },
                              "approval": made["approval_id"], "proof": made["proof"]["kind"]}));
         }
         approval = Some(made);
@@ -747,7 +773,7 @@ async fn proved(
     use crate::{approvals, approvals_live};
     let attempt_level = if asker_step { "L3-code" } else { level };
     let Some(given) = given else {
-        proof_live::judge(g, w, ask_id, attempt_level, asker, by, code, held["about"].as_str()).await?;
+        proof_live::judge(g, w, ask_id, attempt_level, asker, by, code, held["about"].as_str(), Some(held)).await?;
         return Ok(approvals_live::weak(w, ask_id, held, by, level, approvals::proof_kind(level, asker_step, false)));
     };
     let mut ok = approvals::tap_may(
@@ -756,6 +782,9 @@ async fn proved(
         crate::py::truthy(&held["code_ok"]),
         by == asker,
     );
+    if ok && level == crate::proof::GROUP_LEVEL && !asker_step {
+        ok = crate::py::truthy(&proof_live::group_seat(g.client(), &w.scope, asker, by, held).await?["ok"]); // 0.3.0 A5d
+    }
     if ok && level == "L3-master" && !asker_step {
         // 0.3.0 A5c: the asker's manager or their stand-in; else a master or the owner
         ok = crate::py::truthy(&proof_live::second(g.client(), &w.scope, asker, by, held["about"].as_str()).await?["ok"]);
@@ -806,7 +835,7 @@ pub async fn confirm_begin(g: &mut Ground, w: &World, ask_id: &str, person: &str
         return Err(refused());
     };
     let level = held["level"].as_str().filter(|l| !l.is_empty()).unwrap_or("L2").to_string();
-    if person != asker && level != "L3-master" && !crate::desk_live::governs(g.client(), &w.scope, person).await? {
+    if person != asker && !crate::proof::two_step(&level) && !crate::desk_live::governs(g.client(), &w.scope, person).await? {
         return Err(refused());
     }
     if crate::py::truthy(&held["probation"]) && !crate::desk_live::governs(g.client(), &w.scope, person).await? {
@@ -825,6 +854,9 @@ pub async fn confirm_begin(g: &mut Ground, w: &World, ask_id: &str, person: &str
         && !crate::py::truthy(&proof_live::second(g.client(), &w.scope, &asker, person, held["about"].as_str()).await?["ok"])
     {
         return Err(refused()); // 0.3.0 A5c
+    }
+    if level == crate::proof::GROUP_LEVEL && person != asker && !crate::py::truthy(&proof_live::group_seat(g.client(), &w.scope, &asker, person, &held).await?["ok"]) {
+        return Err(refused()); // 0.3.0 A5d
     }
     approvals_live::begin_for_hold(g, w, ask_id, &held, person, &level).await
 }
@@ -1069,6 +1101,10 @@ pub async fn settle_kernel_act_how(
                 // 0.3.0 A2b: FIRST LIGHT — the owner approves what the kernel ships built in, by the list's hash
                 crate::firstlight_live::approve_in(&tx, w, &held["args"], ask_id).await?
             }
+            t if t == crate::proof::COUNCIL_TOOL => {
+                // 0.3.0 A5d: the owner names the council
+                proof_live::council_in(&tx, w, &held["args"], &asker, ask_id).await?
+            }
             t if t == crate::proof::MANAGER_TOOL => {
                 // 0.3.0 A5c: the owner records who manages whom
                 proof_live::manager_in(&tx, w, &held["args"], &asker, ask_id).await?
@@ -1117,6 +1153,15 @@ pub async fn settle_kernel_act_how(
                 format!("the code was right — the {tool} act ran · proof {level}"),
                 format!("Done, on your code: {result}."),
             ),
+            "L3-group" => {
+                // 0.3.0 A5d: the council's word, after the asker's own proof and the wait
+                let said: Vec<String> = held["yes"].as_array().map(|y| y.iter().filter_map(|x| x["by"].as_str().map(str::to_string)).collect()).unwrap_or_default();
+                let names = crate::proof::names_words(&said);
+                (
+                    format!("the council agreed ({names}) after the asker's code — the {tool} act ran · proof {level}"),
+                    format!("Done, on the council's word ({names}) after your code: {result}."),
+                )
+            }
             _ => {
                 let word = if !crate::py::truthy(&held["needs_code"]) {
                     ""
@@ -1344,6 +1389,13 @@ pub async fn ask_view(g: &Ground, scope: &str, ask_id: &str) -> Result<Option<Va
             // 0.3.0 A5c: who the second person must be
             if let Some(words) = proof_live::second_for_view(g.client(), scope, &row.get::<_, String>(1), &h).await? {
                 v["second"] = json!(words);
+            }
+            if h["level"].as_str() == Some(crate::proof::GROUP_LEVEL) {
+                // 0.3.0 A5d: the council — who has agreed, and when it will happen once enough have
+                v["agreed"] = json!(h["yes"].as_array().map(|y| y.iter().map(|x| x["by"].clone()).collect::<Vec<_>>()).unwrap_or_default());
+                if h["ready_at"].is_string() {
+                    v["ready_at"] = h["ready_at"].clone();
+                }
             }
             if h["args"].is_object() {
                 v["args"] = h["args"].clone(); // W73 (walk #19): the glass names a body at the desk by them

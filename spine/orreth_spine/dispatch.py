@@ -411,7 +411,11 @@ def confirm_ask(conn, ask_id: str, *, approve: bool,
     # GOVERNING seat's (the owner, a declared master) — never any seated person's. A seat
     # that reads and writes clicked Yes on the keeper's proposal and the kernel retired a
     # mind "on your word". L3-master's second person is judged by the masters below.
-    if row is not None and person != row[3] and level != "L3-master" and not proof.governs(conn, person):
+    if row is not None and person != row[3] and level not in proof.TWO_STEP and not proof.governs(conn, person):
+        raise proof.NotConfirmed()
+    # 0.3.0 A5d: a council's act is cancelled by the asker, one of the council, or a governing person — nobody else
+    if (not approve and row is not None and level == proof.GROUP_LEVEL and not proof.group_may_cancel(
+            person, row[3], list((held.get("group") or {}).get("members") or []), proof.governs(conn, person))):
         raise proof.NotConfirmed()
     # 0.3.0 A5b PROBATION: a body on probation is released by a GOVERNING person alone — the asker's
     # own yes is not enough (the one face). A no is anyone's who could have said yes before (rule 11).
@@ -425,9 +429,11 @@ def confirm_ask(conn, ask_id: str, *, approve: bool,
         # W5: the kernel's intention — the ASKER's proof comes first; the master's
         # word counts only after it. A master before it, a stranger, a wrong proof:
         # the one face
-        asker_step = bool(level == "L3-master" and held.get("needs_code") and not held.get("code_ok"))
+        asker_step = bool(level in proof.TWO_STEP and held.get("needs_code") and not held.get("code_ok"))
         if asker_step and person != asker:
             raise proof.NotConfirmed()
+        if level == proof.GROUP_LEVEL and held.get("ready_at"):
+            raise proof.NotConfirmed()          # 0.3.0 A5d: enough have agreed — it only waits now; a further yes is nothing
         try:
             approval = _proved(conn, ask_id, held, level=level, asker=asker, by=person, code=code,
                                given=passkey, asker_step=asker_step)
@@ -443,6 +449,11 @@ def confirm_ask(conn, ask_id: str, *, approve: bool,
         from . import chain                     # 0.3.0 A3 THE STAMP: a held act that stood on no approval now stands on this one
         with conn.transaction():
             chain.approve_ask(conn.cursor(), ask_id, approval["approval_id"])
+        if level == proof.GROUP_LEVEL and not asker_step:   # 0.3.0 A5d: one of the council said yes — counted; the act runs only when enough have, and the wait is over
+            more = proof.group_yes(conn, ask_id, held, asker=asker, by=person, approval_id=approval["approval_id"])
+            if not more.pop("done"):
+                return {"id": ask_id, "approve": True, "level": level, **more, "approval": approval["approval_id"],
+                        "proof": approval["proof"]["kind"]}
         if asker_step:
             held["code_ok"] = True
             if approval["proof"]["kind"] == "passkey":
@@ -460,13 +471,13 @@ def confirm_ask(conn, ask_id: str, *, approve: bool,
                     kind="event", type=CONFIRM_NEEDED, universe_id=ev.universe(), scope_path=ev.scope(),
                     payload={"ref": ask_id, "hash": approval["what_hash"], "tool": held.get("tool"),
                              "class": held.get("class"), "level": level,
-                             "needs_code": True, "code_ok": True, "step": "master",
+                             "needs_code": True, "code_ok": True, "step": "group" if level == proof.GROUP_LEVEL else "master",
                              "approval": approval["approval_id"]},
                     correlation_id=ask_id, authority_chain=[asker, KERNEL],
                     aggregate={"type": "ask", "id": ask_id, "sequence": _next_seq(cur, ask_id)})
                 outbox.add_row(cur, ev.encode(n), n["message_id"])
             return {"id": ask_id, "approve": True, "level": level, "step": "code",
-                    "next": "master", "approval": approval["approval_id"],
+                    "next": "group" if level == proof.GROUP_LEVEL else "master", "approval": approval["approval_id"],
                     "proof": approval["proof"]["kind"]}          # held still: the master's word is owed
     _settle(conn, row, ask_id, approve=approve, person=person, level=level,
             reason=reason, rabbit_url=rabbit_url, held=held, approval=approval)
@@ -486,9 +497,11 @@ def _proved(conn, ask_id: str, held: dict, *, level: str, asker: str, by: str, c
     from . import approvals, proof
     attempt_level = "L3-code" if asker_step else level
     if given is None:
-        proof.judge(conn, ask_id, level=attempt_level, asker=asker, by=by, code=code, about=held.get("about"))
+        proof.judge(conn, ask_id, level=attempt_level, asker=asker, by=by, code=code, about=held.get("about"), held=held)
         return approvals.weak(ask_id, held, by, level, approvals.proof_kind(level, asker_step, False))
     ok = approvals.tap_may(level, bool(held.get("needs_code")), bool(held.get("code_ok")), by == asker)
+    if ok and level == proof.GROUP_LEVEL and not asker_step:
+        ok = proof.group_seat(conn, asker, by, held)["ok"]              # 0.3.0 A5d
     if ok and level == "L3-master" and not asker_step:
         ok = proof.second(conn, asker, by, held.get("about"))["ok"]     # 0.3.0 A5c: the manager or their stand-in; else a master or the owner
     made = approvals.tap(conn, ask_id, held, by, level, given) if ok else None
@@ -517,13 +530,15 @@ def confirm_begin(conn, ask_id: str, *, person: str) -> dict:
         raise proof.NotConfirmed()
     held = json.loads(row[0])
     level = held.get("level") or "L2"
-    if person != row[1] and level != "L3-master" and not proof.governs(conn, person):
+    if person != row[1] and level not in proof.TWO_STEP and not proof.governs(conn, person):
         raise proof.NotConfirmed()
     if held.get("probation") and not proof.governs(conn, person):     # 0.3.0 A5b: a governing person's yes alone
         raise proof.NotConfirmed()
     if not approvals.tap_may(level, bool(held.get("needs_code")), bool(held.get("code_ok")), person == row[1]):
         raise proof.NotConfirmed()
     if level == "L3-master" and person != row[1] and not proof.second(conn, row[1], person, held.get("about"))["ok"]:   # 0.3.0 A5c
+        raise proof.NotConfirmed()
+    if level == proof.GROUP_LEVEL and person != row[1] and not proof.group_seat(conn, row[1], person, held)["ok"]:      # 0.3.0 A5d
         raise proof.NotConfirmed()
     return approvals.begin_for_hold(conn, ask_id, held, person, level)
 

@@ -1,7 +1,7 @@
 {
  "contract": "orreth.seconds/1",
  "version": 0,
- "generated_by": "orreth_spine.proof (the Python reference) - 0.3.0 spoonful A5c (canon 0012 s3a, s6): LEVEL 4 - who the second person on a grave act may be (a manager, a stand-in, a master or the owner), and the words",
+ "generated_by": "orreth_spine.proof (the Python reference) - 0.3.0 spoonfuls A5c and A5d (canon 0012 s3a, s6): LEVEL 4, who the second person on a grave act may be (a manager, a stand-in, a master or the owner); LEVEL 5, the council (who may give one of its yeses, the waiting period, the words)",
  "generated_at": "2026-12-22T23:00:00Z",
  "cases": [
   {
@@ -1145,6 +1145,1070 @@
     "no_standin": "You have no stand-in right now.",
     "govern_only": "Only a person who may govern can ask to remove another person's passkey.",
     "code_first": "Set up your own six-digit code first. Removing another person's passkey needs it."
+   }
+  },
+  {
+   "name": "group_names_words: 0 people",
+   "kind": "group_names_words",
+   "input": {
+    "people": []
+   },
+   "expect": {
+    "words": "nobody"
+   }
+  },
+  {
+   "name": "group_names_words: 1 people",
+   "kind": "group_names_words",
+   "input": {
+    "people": [
+     "did:orreth:person:mia"
+    ]
+   },
+   "expect": {
+    "words": "mia"
+   }
+  },
+  {
+   "name": "group_names_words: 2 people",
+   "kind": "group_names_words",
+   "input": {
+    "people": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ]
+   },
+   "expect": {
+    "words": "mia and bo"
+   }
+  },
+  {
+   "name": "group_names_words: 3 people",
+   "kind": "group_names_words",
+   "input": {
+    "people": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ]
+   },
+   "expect": {
+    "words": "mia, bo and cy"
+   }
+  },
+  {
+   "name": "group_names_words: 4 people",
+   "kind": "group_names_words",
+   "input": {
+    "people": [
+     "did:orreth:person:bo",
+     "did:orreth:person:cy",
+     "did:orreth:person:mia",
+     "did:orreth:person:dee"
+    ]
+   },
+   "expect": {
+    "words": "bo, cy, mia and dee"
+   }
+  },
+  {
+   "name": "group_wait_words: 0 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": 0
+   },
+   "expect": {
+    "words": "no time"
+   }
+  },
+  {
+   "name": "group_wait_words: -5 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": -5
+   },
+   "expect": {
+    "words": "no time"
+   }
+  },
+  {
+   "name": "group_wait_words: 60 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": 60
+   },
+   "expect": {
+    "words": "1 minute"
+   }
+  },
+  {
+   "name": "group_wait_words: 90 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": 90
+   },
+   "expect": {
+    "words": "90 seconds"
+   }
+  },
+  {
+   "name": "group_wait_words: 120 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": 120
+   },
+   "expect": {
+    "words": "2 minutes"
+   }
+  },
+  {
+   "name": "group_wait_words: 1800 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": 1800
+   },
+   "expect": {
+    "words": "30 minutes"
+   }
+  },
+  {
+   "name": "group_wait_words: 3600 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": 3600
+   },
+   "expect": {
+    "words": "1 hour"
+   }
+  },
+  {
+   "name": "group_wait_words: 7200 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": 7200
+   },
+   "expect": {
+    "words": "2 hours"
+   }
+  },
+  {
+   "name": "group_wait_words: 5400 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": 5400
+   },
+   "expect": {
+    "words": "90 minutes"
+   }
+  },
+  {
+   "name": "group_wait_words: 86400 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": 86400
+   },
+   "expect": {
+    "words": "1 day"
+   }
+  },
+  {
+   "name": "group_wait_words: 172800 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": 172800
+   },
+   "expect": {
+    "words": "2 days"
+   }
+  },
+  {
+   "name": "group_wait_words: 604800 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": 604800
+   },
+   "expect": {
+    "words": "7 days"
+   }
+  },
+  {
+   "name": "group_wait_words: 45 seconds",
+   "kind": "group_wait_words",
+   "input": {
+    "secs": 45
+   },
+   "expect": {
+    "words": "45 seconds"
+   }
+  },
+  {
+   "name": "group_council_refusal: one person",
+   "kind": "group_council_refusal",
+   "input": {
+    "members": [
+     "did:orreth:person:mia"
+    ],
+    "unknown": [],
+    "need": 2,
+    "wait_s": 3600
+   },
+   "expect": {
+    "words": "A council needs at least 2 people. For one second person, record a manager instead: mia manages ann"
+   }
+  },
+  {
+   "name": "group_council_refusal: nobody",
+   "kind": "group_council_refusal",
+   "input": {
+    "members": [],
+    "unknown": [],
+    "need": 2,
+    "wait_s": 3600
+   },
+   "expect": {
+    "words": "A council needs at least 2 people. For one second person, record a manager instead: mia manages ann"
+   }
+  },
+  {
+   "name": "group_council_refusal: someone unknown",
+   "kind": "group_council_refusal",
+   "input": {
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "unknown": [
+     "did:orreth:person:cy"
+    ],
+    "need": 2,
+    "wait_s": 3600
+   },
+   "expect": {
+    "words": "I do not know cy here. Each person on the council must set up their six-digit code first."
+   }
+  },
+  {
+   "name": "group_council_refusal: two unknown",
+   "kind": "group_council_refusal",
+   "input": {
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "unknown": [
+     "did:orreth:person:cy",
+     "did:orreth:person:bo"
+    ],
+    "need": 2,
+    "wait_s": 3600
+   },
+   "expect": {
+    "words": "I do not know bo and cy here. Each person on the council must set up their six-digit code first."
+   }
+  },
+  {
+   "name": "group_council_refusal: one must agree",
+   "kind": "group_council_refusal",
+   "input": {
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "unknown": [],
+    "need": 1,
+    "wait_s": 3600
+   },
+   "expect": {
+    "words": "At least 2 of the council must agree. Say for example: the council is mia, bo and cy, 2 must agree"
+   }
+  },
+  {
+   "name": "group_council_refusal: more than named",
+   "kind": "group_council_refusal",
+   "input": {
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "unknown": [],
+    "need": 3,
+    "wait_s": 3600
+   },
+   "expect": {
+    "words": "You named 2 people, so at most 2 can be asked to agree."
+   }
+  },
+  {
+   "name": "group_council_refusal: a negative wait",
+   "kind": "group_council_refusal",
+   "input": {
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "unknown": [],
+    "need": 2,
+    "wait_s": -1
+   },
+   "expect": {
+    "words": "The waiting period can be from no time to 7 days."
+   }
+  },
+  {
+   "name": "group_council_refusal: too long a wait",
+   "kind": "group_council_refusal",
+   "input": {
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "unknown": [],
+    "need": 2,
+    "wait_s": 604801
+   },
+   "expect": {
+    "words": "The waiting period can be from no time to 7 days."
+   }
+  },
+  {
+   "name": "group_council_refusal: seven days exactly",
+   "kind": "group_council_refusal",
+   "input": {
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "unknown": [],
+    "need": 2,
+    "wait_s": 604800
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "group_council_refusal: no wait",
+   "kind": "group_council_refusal",
+   "input": {
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "unknown": [],
+    "need": 2,
+    "wait_s": 0
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "group_council_refusal: fine",
+   "kind": "group_council_refusal",
+   "input": {
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "unknown": [],
+    "need": 2,
+    "wait_s": 3600
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "group_council_words: named",
+   "kind": "group_council_words",
+   "input": {
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "need": 2,
+    "wait_s": 3600
+   },
+   "expect": {
+    "ask": "naming the council: bo, cy and mia; 2 must agree; then it waits 1 hour",
+    "words": "The council is bo, cy and mia. To retire an agent for good, the owner gives the six-digit code, 2 of the council must agree within 24 hours, and then it waits 1 hour, so it can still be cancelled"
+   }
+  },
+  {
+   "name": "group_council_words: no wait",
+   "kind": "group_council_words",
+   "input": {
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "need": 2,
+    "wait_s": 0
+   },
+   "expect": {
+    "ask": "naming the council: bo and mia; 2 must agree; then it waits no time",
+    "words": "The council is bo and mia. To retire an agent for good, the owner gives the six-digit code, 2 of the council must agree within 24 hours, and then it happens at once"
+   }
+  },
+  {
+   "name": "group_council_words: removed",
+   "kind": "group_council_words",
+   "input": {
+    "members": [],
+    "need": 0,
+    "wait_s": 0
+   },
+   "expect": {
+    "ask": "removing the council",
+    "words": "There is no council now. Retiring an agent for good is the owner's alone again, on the six-digit code"
+   }
+  },
+  {
+   "name": "group_council_words: two days",
+   "kind": "group_council_words",
+   "input": {
+    "members": [
+     "did:orreth:person:cy",
+     "did:orreth:person:bo",
+     "did:orreth:person:mia"
+    ],
+    "need": 3,
+    "wait_s": 172800
+   },
+   "expect": {
+    "ask": "naming the council: bo, cy and mia; 3 must agree; then it waits 2 days",
+    "words": "The council is bo, cy and mia. To retire an agent for good, the owner gives the six-digit code, 3 of the council must agree within 24 hours, and then it waits 2 days, so it can still be cancelled"
+   }
+  },
+  {
+   "name": "group_short: the asker is not on it",
+   "kind": "group_short",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "need": 2
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "group_short: the asker is on it and it falls short",
+   "kind": "group_short",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "members": [
+     "did:orreth:person:owner",
+     "did:orreth:person:mia"
+    ],
+    "need": 2
+   },
+   "expect": {
+    "words": "The council cannot reach 2 yeses without you: you are on it, and the person who asks never counts. Add another person to the council first."
+   }
+  },
+  {
+   "name": "group_short: the asker is on it and it still reaches",
+   "kind": "group_short",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "members": [
+     "did:orreth:person:owner",
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "need": 2
+   },
+   "expect": {
+    "words": null
+   }
+  },
+  {
+   "name": "group_short: all must agree and the asker is one",
+   "kind": "group_short",
+   "input": {
+    "asker": "did:orreth:person:mia",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "need": 3
+   },
+   "expect": {
+    "words": "The council cannot reach 3 yeses without you: you are on it, and the person who asks never counts. Add another person to the council first."
+   }
+  },
+  {
+   "name": "group_role: a member",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:mia",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "stands_for": [],
+    "yes": []
+   },
+   "expect": {
+    "ok": true,
+    "role": "member",
+    "for": null,
+    "seat": "did:orreth:person:mia"
+   }
+  },
+  {
+   "name": "group_role: the asker, though a member",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:owner",
+    "members": [
+     "did:orreth:person:owner",
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "stands_for": [],
+    "yes": []
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null,
+    "seat": null
+   }
+  },
+  {
+   "name": "group_role: a stranger",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:dee",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "stands_for": [],
+    "yes": []
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null,
+    "seat": null
+   }
+  },
+  {
+   "name": "group_role: a member who already answered",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:mia",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "stands_for": [],
+    "yes": [
+     {
+      "by": "did:orreth:person:mia",
+      "seat": "did:orreth:person:mia"
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null,
+    "seat": null
+   }
+  },
+  {
+   "name": "group_role: a stand-in for a member",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:dee",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "stands_for": [
+     "did:orreth:person:cy"
+    ],
+    "yes": [
+     {
+      "by": "did:orreth:person:mia",
+      "seat": "did:orreth:person:mia"
+     }
+    ]
+   },
+   "expect": {
+    "ok": true,
+    "role": "stand-in",
+    "for": "did:orreth:person:cy",
+    "seat": "did:orreth:person:cy"
+   }
+  },
+  {
+   "name": "group_role: a stand-in for a member who already answered",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:dee",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "stands_for": [
+     "did:orreth:person:mia"
+    ],
+    "yes": [
+     {
+      "by": "did:orreth:person:mia",
+      "seat": "did:orreth:person:mia"
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null,
+    "seat": null
+   }
+  },
+  {
+   "name": "group_role: a stand-in for the asker",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:dee",
+    "members": [
+     "did:orreth:person:owner",
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "stands_for": [
+     "did:orreth:person:owner"
+    ],
+    "yes": []
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null,
+    "seat": null
+   }
+  },
+  {
+   "name": "group_role: a stand-in for someone not on it",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:dee",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "stands_for": [
+     "did:orreth:person:cy"
+    ],
+    "yes": []
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null,
+    "seat": null
+   }
+  },
+  {
+   "name": "group_role: a member whose seat a stand-in took answers for another they stand in for",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:cy",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "stands_for": [
+     "did:orreth:person:bo"
+    ],
+    "yes": [
+     {
+      "by": "did:orreth:person:dee",
+      "seat": "did:orreth:person:cy"
+     }
+    ]
+   },
+   "expect": {
+    "ok": true,
+    "role": "stand-in",
+    "for": "did:orreth:person:bo",
+    "seat": "did:orreth:person:bo"
+   }
+  },
+  {
+   "name": "group_role: a member whose seat a stand-in took, standing in for nobody",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:cy",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "stands_for": [],
+    "yes": [
+     {
+      "by": "did:orreth:person:dee",
+      "seat": "did:orreth:person:cy"
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null,
+    "seat": null
+   }
+  },
+  {
+   "name": "group_role: a person who answered as a stand-in cannot answer again as a member",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:bo",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "stands_for": [],
+    "yes": [
+     {
+      "by": "did:orreth:person:bo",
+      "seat": "did:orreth:person:cy"
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null,
+    "seat": null
+   }
+  },
+  {
+   "name": "group_role: the first free seat, in order",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "did:orreth:person:dee",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo",
+     "did:orreth:person:cy"
+    ],
+    "stands_for": [
+     "did:orreth:person:mia",
+     "did:orreth:person:cy"
+    ],
+    "yes": []
+   },
+   "expect": {
+    "ok": true,
+    "role": "stand-in",
+    "for": "did:orreth:person:cy",
+    "seat": "did:orreth:person:cy"
+   }
+  },
+  {
+   "name": "group_role: nobody answering",
+   "kind": "group_role",
+   "input": {
+    "asker": "did:orreth:person:owner",
+    "by": "",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "stands_for": [],
+    "yes": []
+   },
+   "expect": {
+    "ok": false,
+    "role": null,
+    "for": null,
+    "seat": null
+   }
+  },
+  {
+   "name": "group_may_cancel: the asker",
+   "kind": "group_may_cancel",
+   "input": {
+    "person": "did:orreth:person:owner",
+    "asker": "did:orreth:person:owner",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "governs": false
+   },
+   "expect": {
+    "may": true
+   }
+  },
+  {
+   "name": "group_may_cancel: one of the council",
+   "kind": "group_may_cancel",
+   "input": {
+    "person": "did:orreth:person:mia",
+    "asker": "did:orreth:person:owner",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "governs": false
+   },
+   "expect": {
+    "may": true
+   }
+  },
+  {
+   "name": "group_may_cancel: a governing person",
+   "kind": "group_may_cancel",
+   "input": {
+    "person": "did:orreth:person:cy",
+    "asker": "did:orreth:person:owner",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "governs": true
+   },
+   "expect": {
+    "may": true
+   }
+  },
+  {
+   "name": "group_may_cancel: a stranger",
+   "kind": "group_may_cancel",
+   "input": {
+    "person": "did:orreth:person:dee",
+    "asker": "did:orreth:person:owner",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "governs": false
+   },
+   "expect": {
+    "may": false
+   }
+  },
+  {
+   "name": "group_may_cancel: nobody",
+   "kind": "group_may_cancel",
+   "input": {
+    "person": "",
+    "asker": "did:orreth:person:owner",
+    "members": [
+     "did:orreth:person:mia",
+     "did:orreth:person:bo"
+    ],
+    "governs": true
+   },
+   "expect": {
+    "may": false
+   }
+  },
+  {
+   "name": "group_question: an hour",
+   "kind": "group_question",
+   "input": {
+    "what": "Decommissioning scout",
+    "members": [
+     "did:orreth:person:bo",
+     "did:orreth:person:cy",
+     "did:orreth:person:mia"
+    ],
+    "need": 2,
+    "wait_s": 3600
+   },
+   "expect": {
+    "words": "This needs proof that it is you, then the council. Decommissioning scout is grave: type the six digits from your authenticator and confirm; then 2 of bo, cy and mia must each confirm it. After the last yes it waits 1 hour before it happens, and it can be cancelled until then. Cancel is the default, and if not enough of them answer in 24 hours it is cancelled. Three wrong codes put this act to rest."
+   }
+  },
+  {
+   "name": "group_question: no wait",
+   "kind": "group_question",
+   "input": {
+    "what": "Decommissioning scout",
+    "members": [
+     "did:orreth:person:bo",
+     "did:orreth:person:mia"
+    ],
+    "need": 2,
+    "wait_s": 0
+   },
+   "expect": {
+    "words": "This needs proof that it is you, then the council. Decommissioning scout is grave: type the six digits from your authenticator and confirm; then 2 of bo and mia must each confirm it. It happens on the last yes. Cancel is the default, and if not enough of them answer in 24 hours it is cancelled. Three wrong codes put this act to rest."
+   }
+  },
+  {
+   "name": "group_progress_words: nobody yet",
+   "kind": "group_progress_words",
+   "input": {
+    "members": [
+     "did:orreth:person:bo",
+     "did:orreth:person:cy",
+     "did:orreth:person:mia"
+    ],
+    "need": 2,
+    "yes": [],
+    "ready_at": null,
+    "asker": "did:orreth:person:owner"
+   },
+   "expect": {
+    "words": "2 of the council must agree. Still needed: 2 more from bo, cy and mia, or a stand-in for one of them. It can never be owner."
+   }
+  },
+  {
+   "name": "group_progress_words: one of two",
+   "kind": "group_progress_words",
+   "input": {
+    "members": [
+     "did:orreth:person:bo",
+     "did:orreth:person:cy",
+     "did:orreth:person:mia"
+    ],
+    "need": 2,
+    "yes": [
+     {
+      "by": "did:orreth:person:mia",
+      "seat": "did:orreth:person:mia"
+     }
+    ],
+    "ready_at": null,
+    "asker": "did:orreth:person:owner"
+   },
+   "expect": {
+    "words": "1 of 2 have agreed (mia). Still needed: 1 more from bo and cy, or a stand-in for one of them. It can never be owner."
+   }
+  },
+  {
+   "name": "group_progress_words: a stand-in's yes",
+   "kind": "group_progress_words",
+   "input": {
+    "members": [
+     "did:orreth:person:bo",
+     "did:orreth:person:cy",
+     "did:orreth:person:mia"
+    ],
+    "need": 3,
+    "yes": [
+     {
+      "by": "did:orreth:person:dee",
+      "seat": "did:orreth:person:cy"
+     }
+    ],
+    "ready_at": null,
+    "asker": "did:orreth:person:owner"
+   },
+   "expect": {
+    "words": "1 of 3 have agreed (dee). Still needed: 2 more from bo and mia, or a stand-in for one of them. It can never be owner."
+   }
+  },
+  {
+   "name": "group_progress_words: the asker is on it",
+   "kind": "group_progress_words",
+   "input": {
+    "members": [
+     "did:orreth:person:bo",
+     "did:orreth:person:mia",
+     "did:orreth:person:owner"
+    ],
+    "need": 2,
+    "yes": [],
+    "ready_at": null,
+    "asker": "did:orreth:person:owner"
+   },
+   "expect": {
+    "words": "2 of the council must agree. Still needed: 2 more from bo and mia, or a stand-in for one of them. It can never be owner."
+   }
+  },
+  {
+   "name": "group_progress_words: waiting",
+   "kind": "group_progress_words",
+   "input": {
+    "members": [
+     "did:orreth:person:bo",
+     "did:orreth:person:cy",
+     "did:orreth:person:mia"
+    ],
+    "need": 2,
+    "yes": [
+     {
+      "by": "did:orreth:person:mia",
+      "seat": "did:orreth:person:mia"
+     },
+     {
+      "by": "did:orreth:person:dee",
+      "seat": "did:orreth:person:cy"
+     }
+    ],
+    "ready_at": "2026-12-23T18:30:00.000Z",
+    "asker": "did:orreth:person:owner"
+   },
+   "expect": {
+    "words": "Enough of the council have agreed (mia and dee). It will happen at 2026-12-23 18:30 UTC unless someone cancels it before then."
+   }
+  },
+  {
+   "name": "group_names: the names both kernels carry",
+   "kind": "group_names",
+   "input": {},
+   "expect": {
+    "tool": "council.set",
+    "level": "L3-group",
+    "ttl_min": 1440,
+    "wait_default_s": 3600,
+    "wait_max_s": 604800,
+    "need_min": 2,
+    "event": "orreth.council.set.v1",
+    "role": "member",
+    "owner_only": "Only the owner of this world can name the council.",
+    "no_council": "There is no council. Retiring an agent for good is the owner's alone, on the six-digit code. To name one, say for example: the council is mia, bo and cy, 2 must agree",
+    "expired": "no word came from enough of the council in 24 hours \u2014 doing nothing cancels",
+    "levels": [
+     "L1",
+     "L2",
+     "L3-code",
+     "L3-master",
+     "L3-group"
+    ],
+    "two_step": [
+     "L3-master",
+     "L3-group"
+    ]
    }
   }
  ]

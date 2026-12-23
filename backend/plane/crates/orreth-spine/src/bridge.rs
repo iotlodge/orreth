@@ -1081,6 +1081,7 @@ fn router(app: Arc<App>) -> Router {
         .route("/identities", get(identities_door)) // 0.3.0 A1: every self — its birth, the yes behind it, who still awaits one
         .route("/identities/approve", post(identities_approve_post)) // THE ONE YES — the owner's, held for the code
         .route("/identities/probation", post(identities_probation_post)) // 0.3.0 A5b PROBATION: a governing person's word
+        .route("/council", get(council_door).post(seconds_post)) // 0.3.0 A5d LEVEL 5: the council (the owner names it, held for the code)
         .route("/seconds", get(seconds_door)) // 0.3.0 A5c LEVEL 4: who manages whom, who stands in for whom
         .route("/managers", post(seconds_post)) // the owner records a manager (held for the code)
         .route("/standins", post(seconds_post)) // a person names their own stand-in (held for the code)
@@ -3279,6 +3280,27 @@ async fn seconds_door(State(app): State<Arc<App>>, Extension(seated): Extension<
     }
 }
 
+/// `GET /council` — 0.3.0 A5d LEVEL 5: who is on the council, how many must agree, how long it then waits.
+async fn council_door(State(app): State<Arc<App>>) -> Response {
+    let out = async {
+        let g = ground(&app).await?;
+        crate::proof_live::council_view(&g, scope(&app)).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
+fn int_or_none(v: &Value) -> Option<i64> {
+    match v {
+        Value::Number(n) => n.as_i64().or_else(|| n.as_f64().map(|f| f as i64)),
+        Value::String(s) => s.trim().parse::<i64>().ok(),
+        _ => None,
+    }
+}
+
 /// How long a stand-in is asked for, in seconds from now: `days`, or `until` (a date or a time, UTC).
 async fn standin_secs(g: &crate::ground::Ground, p: &Value) -> Option<f64> {
     match &p["days"] {
@@ -3316,6 +3338,10 @@ async fn seconds_post(State(app): State<Arc<App>>, Extension(seated): Extension<
             "/standins" => {
                 let secs = standin_secs(&g, &p).await;
                 crate::proof_live::hold_standin(&mut g, w, &seated.person, &s_or(&p, "standin", ""), secs, sess.as_deref()).await
+            }
+            "/council" => {
+                let members: Vec<String> = p["members"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default();
+                crate::proof_live::hold_council(&mut g, w, &seated.person, &members, int_or_none(&p["need"]), int_or_none(&p["wait_s"]), sess.as_deref()).await
             }
             "/devices/remove-other" => {
                 crate::proof_live::hold_device_removal(&mut g, w, &seated.person, &s_or(&p, "person", ""), s_opt(&p, "device").as_deref(), sess.as_deref()).await

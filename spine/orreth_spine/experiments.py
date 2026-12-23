@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp4, THE EXPERIMENT AND THE CUT · 2026-10-07
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: with a council named, retiring an agent for good waits for the council · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b: removal is the owner's alone (the words) · 2026-12-22
 """THE EXPERIMENT AND THE CUT (canon 0010 §5, lock 4 · 0005 Phase 8 sp4).
 
@@ -936,11 +937,19 @@ def rest_in(conn, args: dict, by: str, ask: str | None = None, marker: str | Non
 
 
 def hold_decom(conn, person: str, name: str, *, session: str | None = None) -> dict:
+    from . import proof
     from .proof import hold_kernel_act
     _rung_check(conn, name, "decommissioned")
+    council = proof.council(conn)         # 0.3.0 A5d LEVEL 5: with a council named, the owner's code is followed by the council's agreement
+    if council:
+        short = proof.group_short(person, council["members"], council["need"])
+        if short:
+            raise ExperimentRefused(short)
+    level = proof.GROUP_LEVEL if council else DECOM_LEVEL
     held = hold_kernel_act(conn, text=f"decommissioning {name} — the grave: its live objects removed, its self and record kept",
-                           person=person, tool=DECOM_TOOL, args={"name": name}, level=DECOM_LEVEL, session=session, cls=ACT_CLASS)
-    return {"held": held, "level": DECOM_LEVEL, "class": ACT_CLASS, "name": name}
+                           person=person, tool=DECOM_TOOL, args={"name": name}, level=level, session=session, cls=ACT_CLASS,
+                           needs_code=bool(council), group=council)
+    return {"held": held, "level": level, "class": ACT_CLASS, "name": name}
 
 
 def decom_in(conn, args: dict, by: str, ask: str | None = None, marker: str | None = None, *, gw=None) -> str:

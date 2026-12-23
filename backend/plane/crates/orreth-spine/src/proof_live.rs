@@ -363,6 +363,7 @@ pub async fn judge(
     by: &str,
     code: Option<&str>,
     about: Option<&str>,
+    held: Option<&Value>,
 ) -> Result<(), RoadError> {
     let ok = match level {
         "L3-code" => match active_secret(g, &w.scope, asker).await? {
@@ -371,6 +372,8 @@ pub async fn judge(
         },
         // 0.3.0 A5c: the asker's manager or their stand-in; else a master or the owner
         "L3-master" => crate::py::truthy(&second(g.client(), &w.scope, asker, by, about).await?["ok"]),
+        // 0.3.0 A5d: one of the council, or a stand-in for one, once each, never the asker
+        "L3-group" => crate::py::truthy(&group_seat(g.client(), &w.scope, asker, by, held.unwrap_or(&Value::Null)).await?["ok"]),
         _ => return Ok(()),
     };
     if !ok {
@@ -417,12 +420,31 @@ pub async fn hold_kernel_act(
     cls: &str,
     needs_code: bool,
 ) -> Result<String, RoadError> {
+    hold_kernel_act_group(g, w, text, person, tool, args, level, session, cls, needs_code, None).await
+}
+
+/// `hold_kernel_act`, with the council that must agree (0.3.0 A5d, level `L3-group`): the council as it
+/// stands NOW rides the hold; a later change does not reach it.
+#[allow(clippy::too_many_arguments)]
+pub async fn hold_kernel_act_group(
+    g: &mut Ground,
+    w: &World,
+    text: &str,
+    person: &str,
+    tool: &str,
+    args: Value,
+    level: &str,
+    session: Option<&str>,
+    cls: &str,
+    needs_code: bool,
+    group: Option<&Value>,
+) -> Result<String, RoadError> {
     use crate::asks::CONFIRM_NEEDED;
     use crate::markers_live;
     let ask_id = crate::world::mint_id("ask", 8);
     let mid = markers_live::new_id();
     let marker = json!({"kind": "objective", "id": mid, "parent": Value::Null, "by": person});
-    let needs_code = needs_code && level == "L3-master"; // L3-code IS the code; the flag
+    let needs_code = needs_code && proof::two_step(level); // L3-code IS the code; the flag
     let mut held = json!({"tool": tool, "args": args, "class": cls, "level": level});
     let about = held["args"]["about"].as_str().filter(|a| !a.is_empty()).map(str::to_string);
     if let Some(a) = &about {
@@ -449,6 +471,17 @@ pub async fn hold_kernel_act(
         crate::proof::question_second(&question, person, manager_of(g.client(), &w.scope, person).await?.as_deref())
     } else {
         question
+    };
+    let question = match group.filter(|_| level == proof::GROUP_LEVEL) {
+        Some(c) => {
+            let mut members = strs(&c["members"]);
+            members.sort();
+            let (need, wait_s) = (c["need"].as_i64().unwrap_or(0), c["wait_s"].as_i64().unwrap_or(0));
+            held["group"] = json!({"members": members, "need": need, "wait_s": wait_s});
+            held["yes"] = json!([]);
+            proof::group_question(&capital, &members, need, wait_s)
+        }
+        None => question,
     };
     let mut payload = json!({"ref": ask_id, "hash": content_hash(&Value::String(text.into())),
                              "tool": tool, "class": cls, "level": level});
@@ -514,19 +547,33 @@ pub async fn expire_holds(
     minutes: i64,
 ) -> Result<Vec<String>, RoadError> {
     let mins = minutes as f64;
-    let ids: Vec<String> = g
+    let mut due: Vec<(String, String)> = g
         .client()
         .query(
             "SELECT ask_id FROM spine_asks WHERE scope = $1 AND served_by = $2 AND status = \
-             'awaiting-confirm' AND asked_at < now() - make_interval(secs => $3::float8 * 60)",
-            &[&w.scope, &crate::proof::KERNEL, &mins],
+             'awaiting-confirm' AND asked_at < now() - make_interval(secs => $3::float8 * 60) AND \
+             coalesce(held::jsonb ->> 'level', '') <> $4",
+            &[&w.scope, &crate::proof::KERNEL, &mins, &proof::GROUP_LEVEL],
         )
         .await?
         .iter()
-        .map(|r| r.get(0))
+        .map(|r| (r.get(0), crate::proof::expired_words(minutes)))
         .collect();
+    // 0.3.0 A5d: a council's act waits 24 hours for its yeses; once enough agreed it is no longer waiting for a word
+    due.extend(
+        g.client()
+            .query(
+                "SELECT ask_id FROM spine_asks WHERE scope = $1 AND served_by = $2 AND status = 'awaiting-confirm' AND \
+                 asked_at < now() - make_interval(secs => $3::float8 * 60) AND held::jsonb ->> 'level' = $4 AND \
+                 (held::jsonb ->> 'ready_at') IS NULL",
+                &[&w.scope, &crate::proof::KERNEL, &(proof::GROUP_TTL_MIN as f64), &proof::GROUP_LEVEL],
+            )
+            .await?
+            .iter()
+            .map(|r| (r.get::<_, String>(0), proof::GROUP_EXPIRED.to_string())),
+    );
     let mut out = Vec::new();
-    for aid in ids {
+    for (aid, why) in due {
         match crate::asks::settle_kernel_act(
             g,
             w,
@@ -534,7 +581,7 @@ pub async fn expire_holds(
             false,
             crate::proof::KERNEL,
             None,
-            Some(&crate::proof::expired_words(minutes)),
+            Some(&why),
         )
         .await
         {
@@ -620,6 +667,17 @@ pub async fn role_of<C: GenericClient>(c: &C, scope: &str, approval_id: &str) ->
 
 /// The line an ask's view carries for a level 4 hold: who the second person must be.
 pub async fn second_for_view<C: GenericClient>(c: &C, scope: &str, asker: &str, held: &Value) -> Result<Option<String>, RoadError> {
+    if held["level"].as_str() == Some(proof::GROUP_LEVEL) {
+        // 0.3.0 A5d: who has agreed, who is still needed, or when it will happen
+        let yes = held["yes"].as_array().cloned().unwrap_or_default();
+        return Ok(Some(proof::group_progress_words(
+            &strs(&held["group"]["members"]),
+            held["group"]["need"].as_i64().unwrap_or(0),
+            &yes,
+            held["ready_at"].as_str(),
+            asker,
+        )));
+    }
     if held["level"].as_str() != Some("L3-master") {
         return Ok(None);
     }
@@ -869,4 +927,191 @@ pub async fn device_remove_in(tx: &Transaction<'_>, w: &World, args: &Value, by:
     .mint()?;
     outbox::add_row(tx, &envelope::encode(&e)?, e["message_id"].as_str().unwrap_or_default()).await?;
     Ok(proof::device_gone_words(about, &label))
+}
+
+// ---- 0.3.0 A5d LEVEL 5: THE COUNCIL on the ground (`proof.py`, law for law) ---------------------
+
+fn strs(v: &Value) -> Vec<String> {
+    v.as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default()
+}
+
+pub async fn council<C: GenericClient>(c: &C, scope: &str) -> Result<Option<Value>, RoadError> {
+    Ok(c.query_opt("SELECT members, need, wait_s FROM spine_councils WHERE scope = $1", &[&scope])
+        .await?
+        .map(|r| {
+            let members: Value = serde_json::from_str(&r.get::<_, String>(0)).unwrap_or(json!([]));
+            json!({"members": members, "need": r.get::<_, i32>(1), "wait_s": r.get::<_, i32>(2)})
+        }))
+}
+
+pub async fn council_view(g: &Ground, scope: &str) -> Result<Value, RoadError> {
+    let c = council(g.client(), scope).await?;
+    let words = match &c {
+        Some(c) => format!("{}.", proof::council_words(&strs(&c["members"]), c["need"].as_i64().unwrap_or(0), c["wait_s"].as_i64().unwrap_or(0))),
+        None => proof::NO_COUNCIL.to_string(),
+    };
+    // the acts waiting for the council now (the asker's code given), oldest first: a person who opens the
+    // Console after the notice went by still finds them
+    let waiting: Vec<String> = g
+        .client()
+        .query(
+            "SELECT ask_id FROM spine_asks WHERE scope = $1 AND served_by = $2 AND status = 'awaiting-confirm' AND held::jsonb \
+             ->> 'level' = $3 AND coalesce(held::jsonb ->> 'code_ok', '') = 'true' ORDER BY asked_at",
+            &[&scope, &proof::KERNEL, &proof::GROUP_LEVEL],
+        )
+        .await?
+        .iter()
+        .map(|r| r.get(0))
+        .collect();
+    Ok(json!({"council": c, "words": words, "waiting": waiting}))
+}
+
+/// The owner names the council (or, with no members, removes it) — held for the six-digit code.
+pub async fn hold_council(g: &mut Ground, w: &World, by: &str, members: &[String], need: Option<i64>, wait_s: Option<i64>, session: Option<&str>) -> Result<Value, RoadError> {
+    if crate::seat_live::owner(g, &w.scope).await?.as_deref() != Some(by) {
+        return Err(says(proof::OWNER_ONLY_COUNCIL));
+    }
+    let mut people: Vec<String> = members.iter().filter(|m| !m.trim().is_empty()).map(|m| proof::person_did(m)).collect();
+    people.sort();
+    people.dedup();
+    let (need, wait_s) = if people.is_empty() {
+        if council(g.client(), &w.scope).await?.is_none() {
+            return Err(says(proof::NO_COUNCIL));
+        }
+        (0, 0)
+    } else {
+        let need = need.unwrap_or(people.len() as i64);
+        let wait_s = wait_s.unwrap_or(proof::WAIT_DEFAULT_S);
+        let mut unknown = Vec::new();
+        for p in &people {
+            if !enrolled(g, &w.scope, p).await? {
+                unknown.push(p.clone());
+            }
+        }
+        if let Some(no) = proof::council_refusal(&people, &unknown, need, wait_s) {
+            return Err(says(no));
+        }
+        (need, wait_s)
+    };
+    let held = hold_kernel_act(
+        g,
+        w,
+        &proof::council_ask_words(&people, need, wait_s),
+        by,
+        proof::COUNCIL_TOOL,
+        json!({"members": people, "need": need, "wait_s": wait_s}),
+        proof::SECOND_LEVEL,
+        session,
+        proof::SECOND_CLASS,
+        false,
+    )
+    .await?;
+    Ok(json!({"held": held, "level": proof::SECOND_LEVEL, "class": proof::SECOND_CLASS, "members": people, "need": need, "wait_s": wait_s}))
+}
+
+pub async fn council_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str, ask: &str) -> Result<String, RoadError> {
+    let members = strs(&args["members"]);
+    let (need, wait_s) = (args["need"].as_i64().unwrap_or(0), args["wait_s"].as_i64().unwrap_or(0));
+    if members.is_empty() {
+        tx.execute("DELETE FROM spine_councils WHERE scope = $1", &[&w.scope]).await?;
+    } else {
+        let apv = approval_of(tx, &w.scope, ask).await?;
+        tx.execute(
+            "INSERT INTO spine_councils (scope, members, need, wait_s, set_by, approval) VALUES ($1, $2, $3, $4, $5, $6) ON \
+             CONFLICT (scope) DO UPDATE SET members = EXCLUDED.members, need = EXCLUDED.need, wait_s = EXCLUDED.wait_s, set_by \
+             = EXCLUDED.set_by, approval = EXCLUDED.approval, set_at = now()",
+            &[&w.scope, &json!(members).to_string(), &(need as i32), &(wait_s as i32), &by, &apv],
+        )
+        .await?;
+    }
+    fact(tx, w, proof::COUNCIL_SET, &w.scope, json!({"members": members, "need": need, "wait_s": wait_s, "set_by": by}), by).await?;
+    Ok(proof::council_words(&members, need, wait_s))
+}
+
+/// THE CHECK for a council's hold: may `by` give one of its yeses now?
+pub async fn group_seat<C: GenericClient>(c: &C, scope: &str, asker: &str, by: &str, held: &Value) -> Result<Value, RoadError> {
+    if held["ready_at"].as_str().is_some_and(|a| !a.is_empty()) {
+        // enough have agreed: it only waits now
+        return Ok(json!({"ok": false, "role": Value::Null, "for": Value::Null, "seat": Value::Null}));
+    }
+    let stands = standing_for(c, scope, by).await?;
+    let yes = held["yes"].as_array().cloned().unwrap_or_default();
+    Ok(proof::group_role(asker, by, &strs(&held["group"]["members"]), &stands, &yes))
+}
+
+/// One of the council said yes (its approval is already stored): the hold counts it. Returns
+/// `{"done": true}` when the act may run now, else what is still owed; the hold and its notice
+/// are written here.
+pub async fn group_yes(g: &mut Ground, w: &World, ask_id: &str, held: &mut Value, asker: &str, by: &str, approval_id: &str) -> Result<Value, RoadError> {
+    let role = group_seat(g.client(), &w.scope, asker, by, held).await?;
+    note_role(g.client(), &w.scope, approval_id, &role).await?;
+    let mut yes = held["yes"].as_array().cloned().unwrap_or_default();
+    yes.push(json!({"by": by, "seat": role["seat"], "role": role["role"], "for": role["for"], "approval": approval_id, "at": envelope::now_iso()}));
+    let (have, need, wait_s) = (yes.len() as i64, held["group"]["need"].as_i64().unwrap_or(0), held["group"]["wait_s"].as_i64().unwrap_or(0));
+    held["yes"] = json!(yes);
+    if have >= need && wait_s <= 0 {
+        g.client().execute("UPDATE spine_asks SET held = $1 WHERE ask_id = $2", &[&held.to_string(), &ask_id]).await?;
+        return Ok(json!({"done": true}));
+    }
+    if have >= need {
+        let at: String = g
+            .client()
+            .query_one(
+                "SELECT to_char((now() + $1::float8 * interval '1 second') AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\".000Z\"')",
+                &[&(wait_s as f64)],
+            )
+            .await?
+            .get(0);
+        held["ready_at"] = json!(at);
+    }
+    let step = if held["ready_at"].is_string() { "wait" } else { "group" };
+    let tx = g.client_mut().transaction().await?;
+    tx.execute("UPDATE spine_asks SET held = $1 WHERE ask_id = $2", &[&held.to_string(), &ask_id]).await?;
+    let seq = crate::asks::next_seq(&tx, ask_id).await?;
+    let n = Mint {
+        kind: "event".into(),
+        r#type: crate::asks::CONFIRM_NEEDED.into(),
+        universe_id: w.scope.clone(),
+        scope_path: w.scope.clone(),
+        payload: json!({"ref": ask_id, "hash": "sha256:-", "tool": held["tool"], "class": held["class"], "level": proof::GROUP_LEVEL,
+                        "needs_code": true, "code_ok": true, "step": step, "have": have, "need": need, "approval": approval_id}),
+        correlation_id: Some(ask_id.to_string()),
+        authority_chain: Some(vec![asker.to_string(), by.to_string(), proof::KERNEL.to_string()]),
+        aggregate: Some(json!({"type": "ask", "id": ask_id, "sequence": seq})),
+        marker: None,
+    }
+    .mint()?;
+    outbox::add_row(&tx, &envelope::encode(&n)?, n["message_id"].as_str().unwrap_or_default()).await?;
+    tx.commit().await?;
+    let mut out = json!({"done": false, "step": step, "have": have, "need": need});
+    if held["ready_at"].is_string() {
+        out["ready_at"] = held["ready_at"].clone();
+    }
+    Ok(out)
+}
+
+/// A council's act whose waiting period is over now runs. Returns the asks released.
+pub async fn release_ready(g: &mut Ground, w: &World) -> Result<Vec<String>, RoadError> {
+    let due: Vec<(String, String)> = g
+        .client()
+        .query(
+            "SELECT ask_id, held FROM spine_asks WHERE scope = $1 AND served_by = $2 AND status = 'awaiting-confirm' AND \
+             (held::jsonb ->> 'ready_at') IS NOT NULL AND (held::jsonb ->> 'ready_at')::timestamptz <= now()",
+            &[&w.scope, &proof::KERNEL],
+        )
+        .await?
+        .iter()
+        .map(|r| (r.get(0), r.get(1)))
+        .collect();
+    let mut out = Vec::new();
+    for (aid, raw) in due {
+        let held: Value = serde_json::from_str(&raw).unwrap_or(Value::Null);
+        let by = held["yes"].as_array().and_then(|y| y.last()).and_then(|y| y["by"].as_str()).unwrap_or(proof::KERNEL).to_string();
+        match crate::asks::settle_kernel_act(g, w, &aid, true, &by, Some(proof::GROUP_LEVEL), None).await {
+            Ok(_) => out.push(aid),
+            Err(RoadError::NotConfirmed { .. }) => {} // cancelled by a hand in between, or the act could no longer run
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(out)
 }

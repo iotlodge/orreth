@@ -228,7 +228,9 @@ fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
 // ---- the live ladder's pure words (P7 sp3) ------------------------------------------
 
 /// The levels, in order.
-pub const LEVELS: [&str; 4] = ["L1", "L2", "L3-code", "L3-master"];
+pub const LEVELS: [&str; 5] = ["L1", "L2", "L3-code", "L3-master", "L3-group"]; // L3-group: 0.3.0 A5d LEVEL 5, several named people
+/// The asker's own proof first, then other people.
+pub const TWO_STEP: [&str; 2] = ["L3-master", "L3-group"];
 /// The holder of its own acts.
 pub const KERNEL: &str = "the kernel";
 /// Three wrong proofs rest the act.
@@ -609,4 +611,171 @@ pub fn device_ask_words(about: &str, label: &str) -> String {
 
 pub fn device_gone_words(about: &str, label: &str) -> String {
     format!("{}'s passkey \"{label}\" is removed. It cannot approve anything again; what it approved before still checks", short(about))
+}
+
+// ---- 0.3.0 A5d LEVEL 5: THE COUNCIL (canon 0012 §6) — `proof.py`, law for law ----
+
+pub const COUNCIL_TOOL: &str = "council.set";
+pub const GROUP_LEVEL: &str = "L3-group";
+/// A council's act waits a day for its yeses.
+pub const GROUP_TTL_MIN: i64 = 24 * 60;
+pub const WAIT_DEFAULT_S: i64 = 3600;
+pub const WAIT_MAX_S: i64 = 7 * 86400;
+pub const NEED_MIN: i64 = 2;
+pub const COUNCIL_SET: &str = "orreth.council.set.v1";
+pub const ROLE_MEMBER: &str = "member";
+pub const OWNER_ONLY_COUNCIL: &str = "Only the owner of this world can name the council.";
+pub const NO_COUNCIL: &str = "There is no council. Retiring an agent for good is the owner's alone, on the six-digit code. To name one, say for example: the council is mia, bo and cy, 2 must agree";
+pub const GROUP_EXPIRED: &str = "no word came from enough of the council in 24 hours — doing nothing cancels";
+
+pub fn two_step(level: &str) -> bool {
+    TWO_STEP.contains(&level)
+}
+
+/// Short names in order, as a person would say them: "bo", "bo and cy", "bo, cy and mia".
+pub fn names_words<S: AsRef<str>>(people: &[S]) -> String {
+    let n: Vec<String> = people.iter().map(|p| short(p.as_ref())).collect();
+    match n.len() {
+        0 => "nobody".into(),
+        1 => n[0].clone(),
+        k => format!("{} and {}", n[..k - 1].join(", "), n[k - 1]),
+    }
+}
+
+pub fn wait_words(secs: i64) -> String {
+    if secs <= 0 {
+        return "no time".into();
+    }
+    for (size, one) in [(86400, "day"), (3600, "hour"), (60, "minute")] {
+        if secs % size == 0 {
+            let k = secs / size;
+            return format!("{k} {one}{}", if k == 1 { "" } else { "s" });
+        }
+    }
+    format!("{secs} seconds")
+}
+
+/// `members` are distinct person DIDs; `unknown` those of them with no six-digit code here.
+pub fn council_refusal(members: &[String], unknown: &[String], need: i64, wait_s: i64) -> Option<String> {
+    let n = members.len() as i64;
+    if n < NEED_MIN {
+        return Some(format!("A council needs at least {NEED_MIN} people. For one second person, record a manager instead: mia manages ann"));
+    }
+    if !unknown.is_empty() {
+        let mut u = unknown.to_vec();
+        u.sort();
+        return Some(format!("I do not know {} here. Each person on the council must set up their six-digit code first.", names_words(&u)));
+    }
+    if need < NEED_MIN {
+        return Some(format!("At least {NEED_MIN} of the council must agree. Say for example: the council is mia, bo and cy, 2 must agree"));
+    }
+    if need > n {
+        return Some(format!("You named {n} people, so at most {n} can be asked to agree."));
+    }
+    if !(0..=WAIT_MAX_S).contains(&wait_s) {
+        return Some("The waiting period can be from no time to 7 days.".into());
+    }
+    None
+}
+
+fn sorted(members: &[String]) -> Vec<String> {
+    let mut m = members.to_vec();
+    m.sort();
+    m
+}
+
+pub fn council_ask_words(members: &[String], need: i64, wait_s: i64) -> String {
+    if members.is_empty() {
+        return "removing the council".into();
+    }
+    format!("naming the council: {}; {need} must agree; then it waits {}", names_words(&sorted(members)), wait_words(wait_s))
+}
+
+pub fn council_words(members: &[String], need: i64, wait_s: i64) -> String {
+    if members.is_empty() {
+        return "There is no council now. Retiring an agent for good is the owner's alone again, on the six-digit code".into();
+    }
+    let wait = if wait_s <= 0 {
+        "and then it happens at once".to_string()
+    } else {
+        format!("and then it waits {}, so it can still be cancelled", wait_words(wait_s))
+    };
+    format!(
+        "The council is {}. To retire an agent for good, the owner gives the six-digit code, {need} of the council must agree within 24 hours, {wait}",
+        names_words(&sorted(members))
+    )
+}
+
+/// Can the council still reach its number when `asker` (who never counts) is the one asking?
+pub fn group_short(asker: &str, members: &[String], need: i64) -> Option<String> {
+    if members.iter().filter(|m| m.as_str() != asker).count() as i64 >= need {
+        return None;
+    }
+    Some(format!(
+        "The council cannot reach {need} yeses without you: you are on it, and the person who asks never counts. Add another person to the council first."
+    ))
+}
+
+/// May `by` give one of the council's yeses, and for which seat? Never the asker. A person gives
+/// one yes only. A member answers for their own seat; a stand-in for a member answers for that
+/// member's seat, once. `yes` are the yeses so far: `{by, seat}`.
+pub fn group_role(asker: &str, by: &str, members: &[String], stands_for: &[String], yes: &[Value]) -> Value {
+    let no = json!({"ok": false, "role": Value::Null, "for": Value::Null, "seat": Value::Null});
+    if by.is_empty() || asker.is_empty() || by == asker || yes.iter().any(|y| y["by"].as_str() == Some(by)) {
+        return no;
+    }
+    let taken = |p: &str| yes.iter().any(|y| y["seat"].as_str() == Some(p));
+    if members.iter().any(|m| m == by) && !taken(by) {
+        return json!({"ok": true, "role": ROLE_MEMBER, "for": Value::Null, "seat": by});
+    }
+    for p in sorted(stands_for) {
+        if members.contains(&p) && p != asker && !taken(&p) {
+            return json!({"ok": true, "role": ROLE_STANDIN, "for": p, "seat": p});
+        }
+    }
+    no
+}
+
+pub fn group_may_cancel(person: &str, asker: &str, members: &[String], governs: bool) -> bool {
+    !person.is_empty() && (person == asker || members.iter().any(|m| m == person) || governs)
+}
+
+pub fn group_question(what: &str, members: &[String], need: i64, wait_s: i64) -> String {
+    let after = if wait_s <= 0 {
+        "It happens on the last yes.".to_string()
+    } else {
+        format!("After the last yes it waits {} before it happens, and it can be cancelled until then.", wait_words(wait_s))
+    };
+    format!(
+        "This needs proof that it is you, then the council. {what} is grave: type the six digits from your authenticator and confirm; then {need} of {} must each confirm it. {after} Cancel is the default, and if not enough of them answer in 24 hours it is cancelled. Three wrong codes put this act to rest.",
+        names_words(members)
+    )
+}
+
+/// The line a council's hold carries: who has agreed, who is still needed, or when it will happen.
+pub fn group_progress_words(members: &[String], need: i64, yes: &[Value], ready_at: Option<&str>, asker: &str) -> String {
+    let said: Vec<String> = yes.iter().map(|y| y["by"].as_str().unwrap_or_default().to_string()).collect();
+    if let Some(at) = ready_at.filter(|a| !a.is_empty()) {
+        return format!(
+            "Enough of the council have agreed ({}). It will happen at {} UTC unless someone cancels it before then.",
+            names_words(&said),
+            until_words(at)
+        );
+    }
+    let left: Vec<String> = members
+        .iter()
+        .filter(|m| m.as_str() != asker && !yes.iter().any(|y| y["seat"].as_str() == Some(m.as_str())))
+        .cloned()
+        .collect();
+    let have = if yes.is_empty() {
+        format!("{need} of the council must agree.")
+    } else {
+        format!("{} of {need} have agreed ({}).", yes.len(), names_words(&said))
+    };
+    format!(
+        "{have} Still needed: {} more from {}, or a stand-in for one of them. It can never be {}.",
+        need - yes.len() as i64,
+        names_words(&left),
+        short(asker)
+    )
 }

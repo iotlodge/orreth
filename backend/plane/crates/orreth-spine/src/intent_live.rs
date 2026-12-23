@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: the beat runs a council's act when its waiting period is over · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: the stop and the restart · `declared` · the loop (interested · plan · on_marker · due · file · hear · turn) · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #11 cures: W35 a stop asked is a stop held · W37 a duplicate purpose named at the door · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL: the forensic turn · the lever road · the attributed outcome · 2026-09-27
@@ -1061,6 +1062,7 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
 
 async fn turn_inner(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     // W35's boundary: a hold with no word ages out — cancel is the default
+    crate::proof_live::release_ready(g, w).await?; // 0.3.0 A5d: a council's act whose waiting period is over now runs
     let expired = crate::proof_live::expire_holds(g, w, crate::proof::HOLD_TTL_MIN).await?;
     // 0.3.0 A1: every self the ground knows keeps its one row, on the kernel's own beat
     crate::identities_live::sweep(g, w).await?;

@@ -369,7 +369,7 @@ Changes this needs:
 | 2 | The agent asks "are you sure?" | L2 | — |
 | 3 | A second factor back to the person | L3-code | — |
 | 4 | Two people: the asker and their manager | L3-master (a second named person) | "manager" needs a relation between people |
-| 5 | N people, named by the intention | not built | quorum · expiry · cooling-off (missing per 0009) |
+| 5 | N people, named by the intention | L3-group (a council the owner names; built for retiring an agent for good) | the group named by each intention · other acts |
 
 The level an act needs is read from criticality, never chosen by the agent.
 
@@ -909,6 +909,7 @@ built as two, like A0. JB's three locks at the open of the spoonful (the questio
 | **A5a · the detections book** | Every time the approval rules stop something, it is one line of one book: named as §5 names it (`unborn-actor` · `origin-missing` · `chain-broken`) and said in a plain sentence · a person who may govern reads it (`GET /detections`, “read detections”) and marks it seen (`POST /detections/seen`, “detections seen”); nothing is removed · the Monitor shows one red line while any is new · no agent can read it and no AI model runs (`origin.py` · `origin_live.rs` · fixture `origin-v0.json` · schema 24) |
 | **A5b · probation and removal** | A person who may govern puts an agent on probation with a reason, and lifts it (`POST /identities/probation`, “put scout on probation because …” · “lift scout's probation”) · on probation the agent still thinks and replies, and every tool use is held for a governing person's yes; the asker's own yes does not release it · the reason is kept and shown in “who lives here” · the kernel never benches anyone itself · removal (“decommission”) is the owner's alone, with the six-digit code (`identities.py` · `identities_live.rs` · `tools.py` · `dispatch.py` · `asks.rs` · fixture `identities-v0.json` · schema 25) |
 | **A5c · level 4, the second person** | The owner records who manages whom (“mia manages ann”, on the six-digit code) · a grave act that needs two people then needs the asker's manager, or the manager's stand-in, and no other person; with no manager recorded it is a master or the owner, as before, never the asker · a person names their own stand-in for a stated time (30 days at most, on their code) and can end it · each second yes records in which role it was given · another person's lost passkey is removed by two people, never one (`proof.py` · `proof_live.rs` · `dispatch.py` · `asks.rs` · fixture `seconds-v0.json` · schema 26) |
+| **A5d · level 5, the council** | The owner names a council on the six-digit code: who is on it, how many must agree (at least 2), how long it then waits (one hour unless said, up to seven days) · with a council named, retiring an agent for good takes the owner's code, then that many of the council (each person once, a stand-in may answer for one, the asker never counts) within 24 hours, then the waiting period, in which it can still be cancelled · the kernel's beat runs it when the wait is over (level `L3-group` · `proof.py` · `proof_live.rs` · `dispatch.py` · `asks.rs` · fixture `seconds-v0.json` · schema 27) |
 | **A3c · no work without an intention** | Every objective names an intention: a chat is a weak intention · a duty is one, approved with its agent · asks outside both are kept per author · older work waits for the owner's yes (`objectives.py` · `objectives_live.rs` · fixture `objectives-v0.json`) | **Built and proven on both kernels (2026-12-21).** Not yet walked by JB. Details below, “A3c as built”. |
 
 **The rules Fable chose at the build (JB's to overturn).**
@@ -1152,6 +1153,44 @@ from another cell (its intention is kept in the cell it came from).
 - **The extended intention columns** (parent, class, owner, criticality, budget,
   state) and the intention's lifecycle of §4.4 are not built.
 - **Nothing is proven across two live cells** (row H).
+
+**A5d as built (2026-12-22) — level 5, the council.** JB's four locks at the open (question door):
+the first act is “retiring an agent for good”; “the owner names a group and a number”; a waiting
+period of “one hour, owner can change it”; a time limit of “24 hours”. (Refused: stopping the
+kernel's own work as the first act; all masters as the group; everyone must agree; no waiting
+period or a fixed day; 72 hours; changing level 4's fifteen minutes.)
+
+- **The council.** One per world. The owner names it on the six-digit code: the people (each must
+  have a code), how many must agree (2 at least), and the wait after the last yes (none to seven
+  days; one hour if not said). Removing it brings the old rule back.
+- **What needs it.** Retiring an agent for good, and nothing else yet. With no council named that
+  act is the owner's alone on the code, exactly as before.
+- **The yeses.** The owner's code first. Then each yes is one person's click from their own seat:
+  a member answers for their own place; a stand-in for a member answers for that member's place;
+  a person answers once; the asker never counts, even when on the council. If the council could
+  not reach its number without the asker, the act is refused when it is asked, in plain words.
+- **The council that answers is the one that stood when the act was asked.** It rides the waiting
+  act; changing the council afterwards does not reach an act already waiting.
+- **The time limit.** Twenty-four hours to gather the yeses, then it is cancelled, recorded, and
+  nothing ran. Every other level keeps its fifteen minutes.
+- **The waiting period.** After the last yes the act waits. The asker, anyone on the council, or a
+  person who may govern can cancel it; nobody else can. A further yes does nothing. The kernel's
+  own beat runs it when the wait is over; it does not age out while it waits.
+- **What the person sees.** The waiting act carries one line: who has agreed, who is still needed,
+  or when it will happen. The council's door lists the acts waiting for it, and the Console shows
+  them when it opens, so a person who was away when it was asked still finds it.
+
+**Not built.** A group named by each intention (the design's words; there is one council, for one
+act) · other acts behind the council · a reason required to cancel · telling the council outside
+the Console · a second council or a different number per act. An act that can no longer run when
+its wait ends (the agent was restored meanwhile) stays waiting until someone cancels it.
+
+**Proven.** Python: every rule above against the ground (`test_proof.py`), and through the doors on
+a kernel lit for the proof alone, released by the kernel's own beat. Rust: the same walk through
+its doors (`tests/origin.rs`, step 2e). Sixty-three more shared fixture cases (134 in the file).
+A headless browser walked it with four people: the owner names the council and asks, two agree
+from their own Consoles opened afterwards, a third cancels it during the wait; no page errors.
+Not proven: a passkey tap as one of the council's yeses. JB has not walked it.
 
 **A5c as built (2026-12-22) — level 4, the second person.** JB's three locks at the open (question
 door): “a named manager, else any master”, “each person names their own” stand-in, and for a lost

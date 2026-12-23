@@ -970,6 +970,32 @@ def test_fixture(contract, case):
                 "events": [proof.MANAGER_SET, proof.STANDIN_NAMED, proof.STANDIN_ENDED],
                 "roles": [proof.ROLE_MANAGER, proof.ROLE_MASTER, proof.ROLE_STANDIN], "owner_only": proof.OWNER_ONLY_MANAGER,
                 "no_standin": proof.NO_STANDIN, "govern_only": proof.OTHER_DEVICE_GOVERN, "code_first": proof.OTHER_DEVICE_CODE} == exp
+    # ---- 0.3.0 A5d LEVEL 5 (seconds-v0, the `group_*` kinds): the council ----
+    elif kind == "group_names_words":
+        assert proof.names_words(inp["people"]) == exp["words"]
+    elif kind == "group_wait_words":
+        assert proof.wait_words(inp["secs"]) == exp["words"]
+    elif kind == "group_council_refusal":
+        assert proof.council_refusal(inp["members"], inp["unknown"], inp["need"], inp["wait_s"]) == exp["words"]
+    elif kind == "group_council_words":
+        assert {"ask": proof.council_ask_words(inp["members"], inp["need"], inp["wait_s"]),
+                "words": proof.council_words(inp["members"], inp["need"], inp["wait_s"])} == exp
+    elif kind == "group_short":
+        assert proof.group_short(inp["asker"], inp["members"], inp["need"]) == exp["words"]
+    elif kind == "group_role":
+        assert proof.group_role(inp["asker"], inp["by"], inp["members"], inp["stands_for"], inp["yes"]) == exp
+    elif kind == "group_may_cancel":
+        assert proof.group_may_cancel(inp["person"], inp["asker"], inp["members"], inp["governs"]) is exp["may"]
+    elif kind == "group_question":
+        assert proof.group_question(inp["what"], inp["members"], inp["need"], inp["wait_s"]) == exp["words"]
+    elif kind == "group_progress_words":
+        assert proof.group_progress_words(inp["members"], inp["need"], inp["yes"], inp["ready_at"], inp["asker"]) == exp["words"]
+    elif kind == "group_names":
+        assert {"tool": proof.COUNCIL_TOOL, "level": proof.GROUP_LEVEL, "ttl_min": proof.GROUP_TTL_MIN,
+                "wait_default_s": proof.WAIT_DEFAULT_S, "wait_max_s": proof.WAIT_MAX_S, "need_min": proof.NEED_MIN,
+                "event": proof.COUNCIL_SET, "role": proof.ROLE_MEMBER, "owner_only": proof.OWNER_ONLY_COUNCIL,
+                "no_council": proof.NO_COUNCIL, "expired": proof.GROUP_EXPIRED, "levels": list(proof.LEVELS),
+                "two_step": list(proof.TWO_STEP)} == exp
     # ---- orreth.identities/1 (0.3.0 A1, canon 0012 §4.3: IDENTITIES BORN OF AN APPROVAL) ----
     elif kind == "identity_kind":                # what a self is, from where the ground first met it
         assert identities.kind_of(inp["source"], inp["src_kind"]) == exp["kind"]

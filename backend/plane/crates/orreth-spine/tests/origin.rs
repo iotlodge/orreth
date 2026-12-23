@@ -319,6 +319,105 @@ async fn a_self_with_no_yes_is_refused_until_the_owner_approves_and_watch_only_r
     assert_eq!((s, &end["ended"]), (200, &json!(1)), "{end}");
     assert_eq!(role(jb_did, bo_did, Some(ann_did)).await["ok"], json!(false), "ended: the yes no longer counts");
 
+    // 2e. 0.3.0 A5d LEVEL 5: the owner names a council on the code; retiring an agent for good then takes the owner's code,
+    //     that many of the council (never the asker, each person once), and a waiting period in which it can be cancelled
+    let (cy_wire, _) = sit(port, "cy", Some(jb_wire.as_str())).await;
+    let cy = [("authorization", cy_wire.as_str())];
+    let cy_did = "did:orreth:person:cy";
+    let (s, seen) = knock(port, "GET", "/council", None, &ann).await;
+    assert_eq!((s, &seen), (200, &json!({"council": null, "words": proof::NO_COUNCIL, "waiting": []})));
+    let (s, no) = knock(port, "POST", "/council", Some(&json!({"members": ["mia", "bo"], "need": 2})), &mia).await;
+    assert_eq!((s, &no["error"]), (400, &json!(proof::OWNER_ONLY_COUNCIL)), "{no}");
+    let (s, no) = knock(port, "POST", "/council", Some(&json!({"members": ["mia"]})), &jb).await;
+    assert_eq!((s, &no["error"]), (400, &json!(proof::council_refusal(&[mia_did.to_string()], &[], 1, 3600))), "{no}");
+    let (s, no) = knock(port, "POST", "/council", Some(&json!({"members": ["mia", "zed"], "need": 2})), &jb).await;
+    assert_eq!((s, &no["error"]), (400, &json!("I do not know zed here. Each person on the council must set up their six-digit code first.")), "{no}");
+    let (s, made) = knock(port, "POST", "/council", Some(&json!({"members": ["mia", "bo", "cy"], "need": 2})), &jb).await;
+    assert_eq!((s, &made["need"], &made["wait_s"]), (202, &json!(2), &json!(3600)), "one hour unless the owner says otherwise: {made}");
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": made["held"], "approve": true, "code": code(&jb_secret)})), &jb).await;
+    assert_eq!(s, 202, "{r}");
+    let (_, seen) = knock(port, "GET", "/council", None, &ann).await;
+    assert_eq!(seen["council"], json!({"members": [bo_did, cy_did, mia_did], "need": 2, "wait_s": 3600}), "{seen}");
+    assert!(seen["words"].as_str().is_some_and(|w| w.contains("2 of the council must agree within 24 hours, and then it waits 1 hour")), "{seen}");
+    // scout holds a rested seat; retiring it now needs the council
+    g.client()
+        .execute(
+            "INSERT INTO spine_body_seats (name, scope, template, at_path, state, version, by_did) VALUES ('scout', $1, 'scout.template', $1, 'rested', 1, $2)",
+            &[&world.scope, &jb_did],
+        )
+        .await
+        .unwrap();
+    let seat_state = || {
+        let (c, sc) = (g.client(), world.scope.clone());
+        async move { c.query_one("SELECT state FROM spine_body_seats WHERE name = 'scout' AND scope = $1", &[&sc]).await.unwrap().get::<_, String>(0) }
+    };
+    let (s, held) = knock(port, "POST", "/bodies/decommission", Some(&json!({"name": "scout"})), &jb).await;
+    assert_eq!((s, &held["level"]), (202, &json!("L3-group")), "{held}");
+    let ask = held["held"].as_str().unwrap().to_string();
+    let (_, view) = knock(port, "GET", &format!("/ask/{ask}"), None, &jb).await;
+    assert!(view["reply"].as_str().is_some_and(|r| r.contains("then the council") && r.contains("waits 1 hour")), "{view}");
+    assert_eq!(view["hold"]["second"], json!("2 of the council must agree. Still needed: 2 more from bo, cy and mia, or a stand-in for one of them. It can never be jb."), "{view}");
+    let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask, "approve": true})), &mia).await;
+    assert_eq!(s, 403, "the council before the owner's code: the one face");
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask, "approve": true, "code": code(&jb_secret)})), &jb).await;
+    assert!((s == 200 || s == 202) && r["next"] == json!("group"), "{s} {r}");
+    let (_, seen) = knock(port, "GET", "/council", None, &bo).await;
+    assert_eq!(seen["waiting"], json!([ask]), "a council member who opens the Console later still finds it: {seen}");
+    let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask, "approve": true})), &ann).await;
+    assert_eq!(s, 403, "not on the council");
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask, "approve": true})), &mia).await;
+    assert_eq!((s == 200 || s == 202, &r["step"], &r["have"], &r["need"]), (true, &json!("group"), &json!(1), &json!(2)), "{s} {r}");
+    let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask, "approve": true})), &mia).await;
+    assert_eq!(s, 403, "a person answers once");
+    assert_eq!(seat_state().await, "rested", "one yes retired nothing");
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask, "approve": true})), &cy).await;
+    assert_eq!((s == 200 || s == 202, &r["step"], &r["have"]), (true, &json!("wait"), &json!(2)), "{s} {r}");
+    assert!(r["ready_at"].is_string() && seat_state().await == "rested", "enough agreed: it waits, it has not happened: {r}");
+    let (_, view) = knock(port, "GET", &format!("/ask/{ask}"), None, &jb).await;
+    assert!(view["hold"]["second"].as_str().is_some_and(|w| w.starts_with("Enough of the council have agreed (mia and cy). It will happen at ")), "{view}");
+    let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask, "approve": true})), &bo).await;
+    assert_eq!(s, 403, "a further yes is nothing");
+    let mut gm = orreth_spine::ground::Ground::connect_as(&world.pg_dsn, "the origin proof, the council").await.unwrap();
+    assert!(proof_live::release_ready(&mut gm, &world).await.unwrap().is_empty(), "the wait is not over");
+    g.client().execute("UPDATE spine_asks SET asked_at = now() - interval '2 days' WHERE ask_id = $1", &[&ask]).await.unwrap();
+    assert!(!proof_live::expire_holds(&mut gm, &world, proof::HOLD_TTL_MIN).await.unwrap().contains(&ask), "once enough agreed it does not age out");
+    g.client()
+        .execute("UPDATE spine_asks SET held = jsonb_set(held::jsonb, '{ready_at}', '\"2020-01-01T00:00:00.000Z\"')::text WHERE ask_id = $1", &[&ask])
+        .await
+        .unwrap();
+    assert_eq!(proof_live::release_ready(&mut gm, &world).await.unwrap(), vec![ask.clone()], "the wait is over: it happens");
+    assert_eq!(seat_state().await, "decommissioned");
+    assert_eq!(knock(port, "GET", "/council", None, &bo).await.1["waiting"], json!([]), "done: nothing waits");
+    let (_, view) = knock(port, "GET", &format!("/ask/{ask}"), None, &jb).await;
+    assert_eq!((&view["status"], &view["proof"]), (&json!("replied"), &json!("L3-group")), "{view}");
+    assert!(view["reply"].as_str().is_some_and(|r| r.starts_with("Done, on the council's word (mia and cy) after your code: scout is decommissioned")), "{view}");
+    // a second act: one of the council cancels it; and one left short of its yeses is cancelled after 24 hours
+    g.client().execute("UPDATE spine_body_seats SET state = 'rested' WHERE name = 'scout' AND scope = $1", &[&world.scope]).await.unwrap();
+    let (_, held) = knock(port, "POST", "/bodies/decommission", Some(&json!({"name": "scout"})), &jb).await;
+    let ask2 = held["held"].as_str().unwrap().to_string();
+    knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask2, "approve": true, "code": code(&jb_secret)})), &jb).await;
+    knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask2, "approve": true})), &mia).await;
+    let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask2, "approve": false})), &ann).await;
+    assert_eq!(s, 403, "not the asker, not on the council, does not govern");
+    g.client().execute("UPDATE spine_asks SET asked_at = now() - interval '23 hours' WHERE ask_id = $1", &[&ask2]).await.unwrap();
+    assert!(!proof_live::expire_holds(&mut gm, &world, proof::HOLD_TTL_MIN).await.unwrap().contains(&ask2), "fifteen minutes is not the council's limit");
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask2, "approve": false})), &bo).await;
+    assert!(s == 200 || s == 202, "one of the council stops it: {s} {r}");
+    let (_, view) = knock(port, "GET", &format!("/ask/{ask2}"), None, &jb).await;
+    assert_eq!(view["status"], json!("cancelled"), "{view}");
+    let (_, held) = knock(port, "POST", "/bodies/decommission", Some(&json!({"name": "scout"})), &jb).await;
+    let ask3 = held["held"].as_str().unwrap().to_string();
+    g.client().execute("UPDATE spine_asks SET asked_at = now() - interval '25 hours' WHERE ask_id = $1", &[&ask3]).await.unwrap();
+    assert!(proof_live::expire_holds(&mut gm, &world, proof::HOLD_TTL_MIN).await.unwrap().contains(&ask3), "not enough answers in 24 hours: cancelled");
+    assert_eq!(seat_state().await, "rested", "nothing ran");
+    // removing the council restores the old rule
+    let (s, made) = knock(port, "POST", "/council", Some(&json!({"members": []})), &jb).await;
+    assert_eq!(s, 202, "{made}");
+    knock(port, "POST", "/confirm", Some(&json!({"ask_id": made["held"], "approve": true, "code": code(&jb_secret)})), &jb).await;
+    let (s, held) = knock(port, "POST", "/bodies/decommission", Some(&json!({"name": "scout"})), &jb).await;
+    assert_eq!((s, &held["level"]), (202, &json!("L3-code")), "{held}");
+    knock(port, "POST", "/confirm", Some(&json!({"ask_id": held["held"], "approve": false})), &jb).await;
+
     // 3. the owner's one yes: the same self passes
     let (s, r) = knock(port, "POST", "/identities/approve", Some(&json!({})), &jb).await;
     assert_eq!(s, 202, "{r}");

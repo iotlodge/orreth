@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "title": "THE GUIDE · what you can say here, and what happens",
   "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
   "sections": [
@@ -696,7 +696,7 @@
         },
         {
           "say": "decommission bob",
-          "does": "Only the owner of this world can do this (since 0.3.0; a person who may govern can rest an agent instead). The grave, held at L3 (your code), for a RESTED body only: its lease, its bench, its gateway key and its mind assignment removed; its schedules, watches and intentions rested; its wear links closed. Its DID, its joins and its record STAY. The crafts nobody wears any more are pruned by the beat, never now."
+          "does": "Only the owner of this world can do this (since 0.3.0; a person who may govern can rest an agent instead). The grave, held at L3 (your code), for a RESTED body only: its lease, its bench, its gateway key and its mind assignment removed; its schedules, watches and intentions rested; its wear links closed. Its DID, its joins and its record STAY. The crafts nobody wears any more are pruned by the beat, never now. Where the owner has named a council (see \"the council is …\"), your code is followed by the council's agreement and a waiting period before it happens."
         },
         {
           "say": "restore bob",
@@ -733,6 +733,10 @@
         {
           "say": "mia manages ann · nobody manages ann · who manages whom · mia stands in for me for 3 days · end my stand-in · remove ann's passkey",
           "does": "The second person. A grave act needs two people: the one who asks, and a second. \"mia manages ann\" is the owner's word, on the six-digit code: from then on a grave act of ann's needs mia's yes and no other person's. Where nobody is recorded as a person's manager (\"nobody manages ann\" removes the record), the second person is a master or the owner, never the asker. \"mia stands in for me for 3 days\" (or \"for 12 hours\", or \"until 2026-12-30\") is anyone's own word, on their own code, 30 days at most: until it ends, mia can give the second person's yes in your place, and the record says it was a stand-in's and for whom. \"end my stand-in\" ends it now. \"who manages whom\" lists both; a person who may govern sees everyone's, anyone else their own. \"remove ann's passkey\" is for a lost or stolen passkey, asked by a person who may govern: your code first, then a second person (ann's manager or their stand-in, or a master or the owner). It is never one person alone. The passkey cannot approve anything again; what it approved before still checks."
+        },
+        {
+          "say": "the council is mia, bo and cy, 2 must agree · the council is mia, bo and cy, 2 must agree, then wait 2 hours · who is on the council · remove the council",
+          "does": "The council: several named people who must agree before an agent is retired for good. Naming it is the owner's word, on the six-digit code: who is on it, how many must agree (at least 2), and how long it then waits (one hour unless you say otherwise; \"wait no time\" to \"wait 7 days\"). With a council named, \"decommission bob\" takes three things: your six-digit code; then that many of the council each saying yes from their own seat within 24 hours (a stand-in can answer for one of them, a person answers once, and the person who asked never counts); then the waiting period, during which you, anyone on the council or a person who may govern can still cancel it. The chat shows who has agreed, who is still needed, and when it will happen. If not enough of them answer in 24 hours it is cancelled and nothing is done. \"remove the council\" makes retiring an agent the owner's alone again."
         },
         {
           "say": "summon critic · dismiss critic · summon bob",

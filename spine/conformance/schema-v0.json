@@ -5,15 +5,15 @@
  "generated_at": "2026-12-21",
  "cases": [
   {
-   "name": "schema_version: both kernels carry the same number - 26: 0.3.0 A5c LEVEL 4 (spine_managers, spine_standins, spine_approval_roles)",
+   "name": "schema_version: both kernels carry the same number - 27: 0.3.0 A5d LEVEL 5 (spine_councils)",
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 26
+    "version": 27
    }
   },
   {
-   "name": "schema_tables: every table both kernels stand on at this version, the version table among them - 68 tables at schema 26 (spine_managers, spine_standins and spine_approval_roles joined at 0.3.0 A5c; spine_builtins and spine_identity_attrs joined at 0.3.0 A2b; spine_origin_refusals joined at 0.3.0 A2; spine_identities joined at 0.3.0 A1; spine_devices, spine_challenges and spine_approvals at A0b)",
+   "name": "schema_tables: every table both kernels stand on at this version, the version table among them - 69 tables at schema 27 (spine_councils joined at 0.3.0 A5d; spine_managers, spine_standins and spine_approval_roles joined at 0.3.0 A5c; spine_builtins and spine_identity_attrs joined at 0.3.0 A2b; spine_origin_refusals joined at 0.3.0 A2; spine_identities joined at 0.3.0 A1; spine_devices, spine_challenges and spine_approvals at A0b)",
    "kind": "schema_tables",
    "input": {},
    "expect": {
@@ -28,6 +28,7 @@
      "spine_body_seats",
      "spine_builtins",
      "spine_challenges",
+     "spine_councils",
      "spine_desk",
      "spine_devices",
      "spine_digests",
@@ -87,7 +88,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 68
+    "count": 69
    }
   }
  ]

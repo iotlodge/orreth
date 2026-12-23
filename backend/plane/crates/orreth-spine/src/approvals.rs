@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A0b (canon 0012 §3a · §17): THE PASSKEY ON THE GROUND, the pure half · 2026-12-20
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: the council's level takes the same two steps as a second person's · 2026-12-22
 //! THE PASSKEY ON THE GROUND — the pure half (canon 0012 §3a decision 1 ·
 //! `orreth_spine.approvals`, law for law; fixture `approvals-v0.json`).
 //!
@@ -53,7 +54,8 @@ pub fn tap_may(level: &str, needs_code: bool, code_ok: bool, by_is_asker: bool) 
     match level {
         "L2" => true,
         "L3-code" => by_is_asker,
-        "L3-master" => {
+        // 0.3.0 A5d: the council's level takes the same two steps
+        "L3-master" | "L3-group" => {
             if needs_code && !code_ok {
                 by_is_asker
             } else {
@@ -68,7 +70,7 @@ pub fn tap_may(level: &str, needs_code: bool, code_ok: bool, by_is_asker: bool) 
 pub fn proof_kind(level: &str, asker_step: bool, tapped: bool) -> &'static str {
     if tapped {
         "passkey"
-    } else if level == "L3-code" || (level == "L3-master" && asker_step) {
+    } else if level == "L3-code" || (crate::proof::two_step(level) && asker_step) {
         "code"
     } else {
         "click"

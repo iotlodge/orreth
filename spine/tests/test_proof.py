@@ -648,3 +648,209 @@ def test_the_second_persons_doors_in_a_world_of_their_own(pg, monkeypatch):
         assert seats.get(port, "/seconds")[1]["standins"] == []
     finally:
         rig.stop()
+
+
+# ---- 0.3.0 A5d LEVEL 5: THE COUNCIL (canon 0012 §6) ----
+
+def _rested_seat(pg, name: str, by: str) -> None:
+    from orreth_spine import experiments as xp
+    xp.ensure_schema(pg)
+    pg.execute("INSERT INTO spine_body_seats (name, scope, template, at_path, state, version, by_did) VALUES (%s, %s, %s, %s, 'rested', 1, %s)",
+               (name, ev.universe(), name + ".template", ev.universe(), by))
+
+
+def _confirm_council(pg, owner, o_secret, members, **kw) -> dict:
+    made = proof.hold_council(pg, by=owner, members=members, **kw)
+    dispatch.confirm_ask(pg, made["held"], approve=True, person=owner, code=proof.totp(o_secret))
+    return made
+
+
+def test_the_council_must_agree_before_an_agent_is_retired_and_then_it_waits(pg, monkeypatch):
+    """Level 5 as JB locked it (2026-12-22): the owner names a council and a number; retiring an agent
+    for good then takes the owner's code, that many different people of the council (a stand-in may
+    answer for one, a person answers once, the asker never counts), and a waiting period in which it
+    can still be cancelled. With no council it is the owner's alone, as before."""
+    from orreth_spine import approvals, experiments as xp
+    owner = _sit_owner(pg, monkeypatch)
+    o_secret = _enrolled(pg, owner)
+    mia, bo, cy, dee, zed = (_person(n) for n in ("mia", "bo", "cy", "dee", "zed"))
+    for who in (mia, bo, cy, dee):
+        _enrolled(pg, who)
+    _rested_seat(pg, "scout", owner)
+    assert xp.hold_decom(pg, owner, "scout")["level"] == "L3-code"              # no council: the owner's alone
+    assert proof.council_view(pg) == {"council": None, "words": proof.NO_COUNCIL, "waiting": []}
+
+    # naming the council: the owner's, on the code, and it must make sense
+    with pytest.raises(proof.SecondRefused, match="Only the owner"):
+        proof.hold_council(pg, by=mia, members=[mia, bo], need=2)
+    with pytest.raises(proof.SecondRefused, match="at least 2 people"):
+        proof.hold_council(pg, by=owner, members=[mia])
+    with pytest.raises(proof.SecondRefused, match="I do not know " + proof.short(zed)):
+        proof.hold_council(pg, by=owner, members=[mia, zed], need=2)
+    with pytest.raises(proof.SecondRefused, match="At least 2 of the council must agree"):
+        proof.hold_council(pg, by=owner, members=[mia, bo, cy], need=1)
+    with pytest.raises(proof.SecondRefused, match="at most 2 can be asked"):
+        proof.hold_council(pg, by=owner, members=[mia, bo], need=3)
+    with pytest.raises(proof.SecondRefused, match="from no time to 7 days"):
+        proof.hold_council(pg, by=owner, members=[mia, bo], need=2, wait_s=8 * 86400)
+    made = _confirm_council(pg, owner, o_secret, [proof.short(mia), bo, cy], need=2)
+    assert (made["need"], made["wait_s"]) == (2, 3600)                           # one hour unless the owner says otherwise
+    seen = proof.council_view(pg)
+    assert seen["council"] == {"members": sorted([mia, bo, cy]), "need": 2, "wait_s": 3600}
+    assert "2 of the council must agree within 24 hours, and then it waits 1 hour" in seen["words"]
+    assert any(e["type"] == proof.COUNCIL_SET and e["payload"]["need"] == 2 for e in _events_for(pg, ev.universe()))
+
+    # retiring scout now needs the council
+    g = xp.hold_decom(pg, owner, "scout")
+    ask = g["held"]
+    assert g["level"] == "L3-group"
+    held, reply = pg.execute("SELECT held, reply FROM spine_asks WHERE ask_id = %s", (ask,)).fetchone()
+    held = json.loads(held)
+    assert held["group"] == {"members": sorted([mia, bo, cy]), "need": 2, "wait_s": 3600} and held["yes"] == [] and held["needs_code"]
+    assert "then the council" in reply and "2 of " in reply and "waits 1 hour" in reply and "in 24 hours" in reply
+    with pytest.raises(proof.NotConfirmed):                                      # the council before the owner's code
+        dispatch.confirm_ask(pg, ask, approve=True, person=mia)
+    out = dispatch.confirm_ask(pg, ask, approve=True, person=owner, code=proof.totp(o_secret))
+    assert (out["step"], out["next"]) == ("code", "group")
+    with pytest.raises(proof.NotConfirmed):                                      # the asker never counts
+        dispatch.confirm_ask(pg, ask, approve=True, person=owner)
+    with pytest.raises(proof.NotConfirmed):                                      # not on the council
+        dispatch.confirm_ask(pg, ask, approve=True, person=dee)
+    out = dispatch.confirm_ask(pg, ask, approve=True, person=mia)
+    assert (out["step"], out["have"], out["need"]) == ("group", 1, 2)
+    assert xp.seat_of(pg, "scout")["state"] == "rested"                          # one yes retired nothing
+    view = proof.second_for_view(pg, owner, json.loads(pg.execute("SELECT held FROM spine_asks WHERE ask_id = %s", (ask,)).fetchone()[0]))
+    assert view.startswith(f"1 of 2 have agreed ({proof.short(mia)}). Still needed: 1 more from ")
+    held = json.loads(pg.execute("SELECT held FROM spine_asks WHERE ask_id = %s", (ask,)).fetchone()[0])
+    assert proof.group_seat(pg, owner, mia, held)["ok"] is False                 # a person answers once
+    # cy names dee as a stand-in; dee answers for cy's seat, and the record says so
+    pg.execute("INSERT INTO spine_standins (standin_id, scope, person, standin, until) VALUES (%s, %s, %s, %s, now() + interval '1 hour')",
+               ("sti_" + secrets.token_hex(4), ev.universe(), cy, dee))
+    assert proof.group_seat(pg, owner, dee, held) == {"ok": True, "role": "stand-in", "for": cy, "seat": cy}
+    out = dispatch.confirm_ask(pg, ask, approve=True, person=dee)
+    assert (out["step"], out["have"], out["need"]) == ("wait", 2, 2) and out["ready_at"] > ev.now_iso()
+    assert xp.seat_of(pg, "scout")["state"] == "rested"                          # enough agreed: it waits, it has not happened
+    held = json.loads(pg.execute("SELECT held FROM spine_asks WHERE ask_id = %s", (ask,)).fetchone()[0])
+    assert proof.second_for_view(pg, owner, held).startswith("Enough of the council have agreed (")
+    with pytest.raises(proof.NotConfirmed):                                      # a further yes is nothing
+        dispatch.confirm_ask(pg, ask, approve=True, person=bo)
+    roles = [approvals.view(pg, a).get("second") for a in approvals.of_ref(pg, ask)]
+    assert {"role": "member", "for": None} in roles and {"role": "stand-in", "for": cy} in roles
+    assert proof.release_ready(pg) == [] and proof.expire_holds(pg) == []          # the wait is not over, and it does not age out
+    pg.execute("UPDATE spine_asks SET asked_at = now() - interval '2 days' WHERE ask_id = %s", (ask,))
+    assert proof.expire_holds(pg) == []                                          # once enough agreed, only the wait or a cancel ends it
+    held["ready_at"] = "2020-01-01T00:00:00.000Z"
+    pg.execute("UPDATE spine_asks SET held = %s WHERE ask_id = %s", (json.dumps(held), ask))
+    assert proof.release_ready(pg) == [ask]                                      # the wait is over: it happens
+    assert xp.seat_of(pg, "scout")["state"] == "decommissioned"
+    status, level, reply = pg.execute("SELECT status, proof, reply FROM spine_asks WHERE ask_id = %s", (ask,)).fetchone()
+    assert (status, level) == ("replied", "L3-group")
+    assert reply.startswith(f"Done, on the council's word ({proof.short(mia)} and {proof.short(dee)}) after your code: scout is decommissioned")
+
+    # cancelled during the wait by one of the council; a stranger's no is refused
+    _rested_seat(pg, "rover", owner)
+    ask2 = xp.hold_decom(pg, owner, "rover")["held"]
+    dispatch.confirm_ask(pg, ask2, approve=True, person=owner, code=proof.totp(o_secret))
+    dispatch.confirm_ask(pg, ask2, approve=True, person=mia)
+    assert dispatch.confirm_ask(pg, ask2, approve=True, person=bo)["step"] == "wait"
+    with pytest.raises(proof.NotConfirmed):
+        dispatch.confirm_ask(pg, ask2, approve=False, person=dee)                # not the asker, not on the council, does not govern
+    dispatch.confirm_ask(pg, ask2, approve=False, person=cy)                     # one of the council stops it
+    assert pg.execute("SELECT status FROM spine_asks WHERE ask_id = %s", (ask2,)).fetchone()[0] == "cancelled"
+    assert xp.seat_of(pg, "rover")["state"] == "rested" and proof.release_ready(pg) == []
+
+    # not enough answers in 24 hours: cancelled, nothing ran; fifteen minutes is not the limit
+    ask3 = xp.hold_decom(pg, owner, "rover")["held"]
+    dispatch.confirm_ask(pg, ask3, approve=True, person=owner, code=proof.totp(o_secret))
+    dispatch.confirm_ask(pg, ask3, approve=True, person=mia)
+    pg.execute("UPDATE spine_asks SET asked_at = now() - interval '23 hours' WHERE ask_id = %s", (ask3,))
+    assert proof.expire_holds(pg) == []
+    pg.execute("UPDATE spine_asks SET asked_at = now() - interval '25 hours' WHERE ask_id = %s", (ask3,))
+    assert proof.expire_holds(pg) == [ask3]
+    status, reply = pg.execute("SELECT status, reply FROM spine_asks WHERE ask_id = %s", (ask3,)).fetchone()
+    assert status == "cancelled" and reply == proof.EXPIRED_REPLY and xp.seat_of(pg, "rover")["state"] == "rested"
+
+    # the owner on the council cannot be counted when the owner asks; no wait runs on the last yes; removing it restores the old rule
+    _confirm_council(pg, owner, o_secret, [owner, mia], need=2, wait_s=0)
+    with pytest.raises(xp.ExperimentRefused, match="cannot reach 2 yeses without you"):
+        xp.hold_decom(pg, owner, "rover")
+    _confirm_council(pg, owner, o_secret, [mia, bo], need=2, wait_s=0)
+    ask4 = xp.hold_decom(pg, owner, "rover")["held"]
+    dispatch.confirm_ask(pg, ask4, approve=True, person=owner, code=proof.totp(o_secret))
+    dispatch.confirm_ask(pg, ask4, approve=True, person=bo)
+    out = dispatch.confirm_ask(pg, ask4, approve=True, person=mia)
+    assert out["level"] == "L3-group" and xp.seat_of(pg, "rover")["state"] == "decommissioned"
+    _confirm_council(pg, owner, o_secret, [])
+    assert proof.council(pg) is None
+    with pytest.raises(proof.SecondRefused, match="There is no council"):
+        proof.hold_council(pg, by=owner, members=[])
+
+
+@rails
+def test_the_councils_doors_in_a_world_of_their_own(pg, monkeypatch):
+    """Level 5 through the Console's doors, on a kernel lit for this proof alone: the owner names the
+    council on the code; retiring an agent then waits for the owner's code, two of the council, and
+    the waiting period; the ask's view says who has agreed and when it will happen; the kernel's own
+    release runs it when the wait is over."""
+    monkeypatch.setenv("SPINE_SCOPE", "u:council-" + secrets.token_hex(3))
+    rig = glass.BridgeRig(gateway=None, port=0, home=None).start()
+    try:
+        assert rig.wait_ready(30)
+        port, sc = rig.port, ev.scope()
+        own = seats.owner(port)
+        mia, bo, cy, ann = (_person(n) for n in ("mia", "bo", "cy", "ann"))
+        for who in (mia, bo, cy, ann):
+            seats.seat(port, who)
+        code = lambda who: proof.totp(seats._SECRETS[(sc, who)])   # noqa: E731
+        short = proof.short
+        assert seats.get(port, "/council", person=ann)[1] == {"council": None, "words": proof.NO_COUNCIL, "waiting": []}
+        assert seats.post(port, "/council", {"members": [short(mia), short(bo)], "need": 2}, person=mia) == (
+            400, {"error": "Only the owner of this world can name the council."})
+        s, no = seats.post(port, "/council", {"members": [short(mia)]})
+        assert s == 400 and no["error"].startswith("A council needs at least 2 people.")
+        s, made = seats.post(port, "/council", {"members": [short(mia), short(bo), short(cy)], "need": 2, "wait_s": 7200})
+        assert (s, made["need"], made["wait_s"], made["level"]) == (202, 2, 7200, "L3-code"), made
+        assert seats.post(port, "/confirm", {"ask_id": made["held"], "approve": True, "code": code(own)})[0] in (200, 202)
+        seen = seats.get(port, "/council", person=ann)[1]
+        assert seen["council"] == {"members": sorted([mia, bo, cy]), "need": 2, "wait_s": 7200} and "waits 2 hours" in seen["words"]
+        assert seen["waiting"] == []
+
+        with psycopg.connect(rig.dsn, autocommit=True) as conn:
+            conn.execute("INSERT INTO spine_body_seats (name, scope, template, at_path, state, version, by_did)"
+                         " VALUES ('scout', %s, 'scout.template', %s, 'rested', 1, %s)", (sc, sc, own))
+        s, held = seats.post(port, "/bodies/decommission", {"name": "scout"})
+        assert (s, held["level"]) == (202, "L3-group"), held
+        ask = held["held"]
+        view = seats.get(port, "/ask/" + ask)[1]
+        assert view["hold"]["level"] == "L3-group" and view["hold"]["agreed"] == [] and "ready_at" not in view["hold"]
+        assert view["hold"]["second"].startswith("2 of the council must agree. Still needed: 2 more from ")
+        assert "then the council" in view["reply"] and "waits 2 hours" in view["reply"]
+        assert seats.post(port, "/confirm", {"ask_id": ask, "approve": True}, person=mia)[0] == 403      # before the owner's code
+        s, out = seats.post(port, "/confirm", {"ask_id": ask, "approve": True, "code": code(own)})
+        assert s in (200, 202) and out["next"] == "group", out
+        assert seats.post(port, "/confirm", {"ask_id": ask, "approve": True}, person=ann)[0] == 403      # not on the council
+        assert seats.get(port, "/council", person=bo)[1]["waiting"] == [ask]      # a member who opens the Console later still finds it
+        s, out = seats.post(port, "/confirm", {"ask_id": ask, "approve": True}, person=mia)
+        assert s in (200, 202) and (out["step"], out["have"], out["need"]) == ("group", 1, 2), out
+        assert seats.post(port, "/confirm", {"ask_id": ask, "approve": True}, person=mia)[0] == 403      # a person answers once
+        s, out = seats.post(port, "/confirm", {"ask_id": ask, "approve": True}, person=cy)
+        assert s in (200, 202) and out["step"] == "wait" and out["ready_at"], out
+        view = seats.get(port, "/ask/" + ask)[1]
+        assert view["status"] == "awaiting-confirm" and view["hold"]["agreed"] == [mia, cy] and view["hold"]["ready_at"] == out["ready_at"]
+        assert view["hold"]["second"].startswith(f"Enough of the council have agreed ({short(mia)} and {short(cy)}). It will happen at ")
+        assert seats.post(port, "/confirm", {"ask_id": ask, "approve": True}, person=bo)[0] == 403       # a further yes is nothing
+        with psycopg.connect(rig.dsn, autocommit=True) as conn:
+            assert conn.execute("SELECT state FROM spine_body_seats WHERE name = 'scout' AND scope = %s", (sc,)).fetchone()[0] == "rested"
+            conn.execute("UPDATE spine_asks SET held = jsonb_set(held::jsonb, '{ready_at}', '\"2020-01-01T00:00:00.000Z\"')::text"
+                         " WHERE ask_id = %s", (ask,))
+        view, until = None, time.time() + 60                      # the kernel's own beat releases it
+        while time.time() < until:
+            view = seats.get(port, "/ask/" + ask)[1]
+            if view["status"] != "awaiting-confirm":
+                break
+            time.sleep(1)
+        assert view["status"] == "replied", view
+        assert view["proof"] == "L3-group" and view["reply"].startswith(
+            f"Done, on the council's word ({short(mia)} and {short(cy)}) after your code: scout is decommissioned")
+    finally:
+        rig.stop()

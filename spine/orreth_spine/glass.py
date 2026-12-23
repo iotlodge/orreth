@@ -205,6 +205,9 @@ def ask_view(conn, ask_id: str) -> dict | None:
                       "level": h.get("level", "L2"),                 # what the hold demands
                       **({"probation": True} if h.get("probation") else {}),   # 0.3.0 A5b: held because the agent is on probation
                       **({"second": sw} if (sw := proof.second_for_view(conn, row[1], h)) else {}),   # 0.3.0 A5c: who the second person must be
+                      **({"agreed": [y.get("by") for y in h.get("yes") or []],                      # 0.3.0 A5d: the council — who has agreed,
+                          **({"ready_at": h["ready_at"]} if h.get("ready_at") else {})}             # and when it will happen once enough have
+                         if h.get("level") == proof.GROUP_LEVEL else {}),
                       **({"needs_code": True, "code_ok": bool(h.get("code_ok"))}   # W5: the asker's
                          if h.get("needs_code") else {})}            # code, then the master
                      if row[2] == "awaiting-confirm" and (h := json.loads(row[13] or "{}")) else None),
@@ -843,6 +846,9 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             if path == "/bodies":                        # the page asks every kernel; this one governs no processes, and says so (was a 404, seen 2026-12-22)
                 return self._json(200, {"mode": "none", "spine": str(GLASS_DIR.parent), "bodies": [],
                                         "words": "this kernel starts no agents as programs of its own — its agents run inside it, and the crew list shows them"})
+            if path == "/council":                       # 0.3.0 A5d LEVEL 5: who is on the council, how many must agree, how long it then waits
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    return self._json(200, proof.council_view(conn))
             if path == "/seconds":                       # 0.3.0 A5c LEVEL 4: who manages whom, who stands in for whom (a governing seat sees everyone's)
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, proof.seconds_view(conn, person, all_people=bool(who and who.get("govern"))))
@@ -1186,7 +1192,7 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     except levels.LevelRefused as e:
                         return self._json(400, {"error": str(e)})
                 return self._json(202, made)
-            if path in ("/managers", "/standins", "/standins/end", "/devices/remove-other"):   # 0.3.0 A5c LEVEL 4: the second person's records
+            if path in ("/managers", "/standins", "/standins/end", "/devices/remove-other", "/council"):   # 0.3.0 A5c LEVEL 4: the second person's records
                 if not person:
                     return self._json(401, {"error": "this is a person's word — knock with your seat"})
                 with psycopg.connect(dsn, autocommit=True) as conn:
@@ -1195,6 +1201,9 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                         if path == "/managers":
                             made = proof.hold_manager(conn, by=person, person=str(p.get("person") or ""),
                                                       manager=str(p.get("manager") or "") or None, session=sess)
+                        elif path == "/council":                 # 0.3.0 A5d: the owner names the council (no members removes it)
+                            made = proof.hold_council(conn, by=person, members=list(p.get("members") or []),
+                                                      need=_int_or_none(p.get("need")), wait_s=_int_or_none(p.get("wait_s")), session=sess)
                         elif path == "/devices/remove-other":    # another person's lost passkey: the asker's code, then a second person
                             made = proof.hold_device_removal(conn, by=person, about=str(p.get("person") or ""),
                                                              pick=str(p.get("device") or "") or None, session=sess)
@@ -1674,6 +1683,13 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             self.end_headers()
 
     return Handler
+
+
+def _int_or_none(v) -> int | None:
+    try:
+        return None if v in (None, "") else int(v)
+    except (TypeError, ValueError):
+        return None
 
 
 def _standin_secs(p: dict) -> float | None:

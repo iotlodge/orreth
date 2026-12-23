@@ -70,7 +70,7 @@ def tap_may(level: str, needs_code: bool, code_ok: bool, by_is_asker: bool) -> b
         return True
     if level == "L3-code":
         return by_is_asker
-    if level == "L3-master":
+    if level in ("L3-master", "L3-group"):       # 0.3.0 A5d: the council's level takes the same two steps
         return by_is_asker if (needs_code and not code_ok) else not by_is_asker
     return False
 
@@ -79,7 +79,7 @@ def proof_kind(level: str, asker_step: bool, tapped: bool) -> str:
     """What the record says the proof was. Never more than was given."""
     if tapped:
         return "passkey"
-    if level == "L3-code" or (level == "L3-master" and asker_step):
+    if level == "L3-code" or (level in ("L3-master", "L3-group") and asker_step):
         return "code"
     return "click"
 

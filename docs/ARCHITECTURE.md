@@ -213,7 +213,7 @@ carries them:
 | Organ | What it is | Its doors |
 |---|---|---|
 | **DESK** | Who is seated and who may come in — the seat a person takes with a code from their authenticator, and the join desk every body walks through. | `/seat` · `/enroll` · `/join` |
-| **GROUND** | The kernel's memory: one Postgres database, one schema with one writer ever, fifty-two tables at schema 12 at 0.2.1, sixty-eight at schema 26 on the 0.3.0 branch — every ask, reply, fact, lease, watch, meter line, verdict, thumb and hop. | `/recall` · `/export` · `/fact/:id` · `/parked` |
+| **GROUND** | The kernel's memory: one Postgres database, one schema with one writer ever, fifty-two tables at schema 12 at 0.2.1, sixty-nine at schema 27 on the 0.3.0 branch — every ask, reply, fact, lease, watch, meter line, verdict, thumb and hop. | `/recall` · `/export` · `/fact/:id` · `/parked` |
 | **GATEWAY** | The meter: LiteLLM, run and managed by the kernel. Every body has its own virtual key wearing its budget; every answer comes back with its cost. | `/minds` · `/minds/spend` |
 | **SHELF** | Every service the kernel governs — tools, MCP servers, stores, sources and minds — and every craft a body is made of — templates, prompts, skills, policies, graphs, bindings and golden sets, addressed by name and pin, never a self — on one lifecycle ladder: registered → versioned → healthy or unhealthy → retired. The wear table says which body wears which craft at which version; a draft lives under its author until the cut. A graph declaration may branch (a way out wears `when`: the hull's edge · the ask's words · the last reply; one default at most; forward only), and the body's hull picks the way out as the run goes. | `/services` · `/wear` · `/drafts` |
 | **MONITOR** | The operating state, live: the rails, the bodies, the asks, the watches, the health checks, the harness, and every lever. | `/monitor` · `/harness` · `/levers` · `/bodies` |
@@ -676,7 +676,8 @@ seen by a person who may govern, with one red line on the Monitor (three of the 
 detections). The second piece is built too: a governing person can put an agent on probation,
 which holds every tool it uses for a governing person's yes. The third piece is level 4: a grave
 act's second person is the asker's manager or their stand-in, and a lost passkey takes two
-people. Not built: escalation level 5 (the rest of A5);
+people. The fourth piece is level 5: a council the owner names must agree before an agent is
+retired for good, and then it waits (one council, that one act). Not built:
 the lookup `across cells`. The Analyzer's own agent, which answers a plain question by writing
 lookups and has the kernel list them under its answer, is built and proven only with a scripted
 mind: it has not been tried with a real model.

@@ -46,7 +46,8 @@ from . import outbox
 
 CLASSES = ("routine", "consequential", "grave")        # the ladder, in order
 LEVEL_OF_CLASS = {"routine": "L1", "consequential": "L2", "grave": "L3"}
-LEVELS = ("L1", "L2", "L3-code", "L3-master")
+LEVELS = ("L1", "L2", "L3-code", "L3-master", "L3-group")   # L3-group: 0.3.0 A5d LEVEL 5, several named people
+TWO_STEP = ("L3-master", "L3-group")                    # the asker's own proof first, then other people
 KERNEL = "the kernel"                                   # the holder of its own acts
 STEP_S, DIGITS, DRIFT, REST_AFTER = 30, 6, 1, 3         # RFC 6238 · ±1 step · three wrongs rest
 
@@ -208,6 +209,11 @@ def ensure_schema(conn) -> None:
             "CREATE TABLE IF NOT EXISTS spine_approval_roles ("
             " approval_id text PRIMARY KEY, scope text NOT NULL, role text NOT NULL, for_person text,"
             " at timestamptz NOT NULL DEFAULT now())")
+        # 0.3.0 A5d LEVEL 5 (schema 27): the council — who is on it, how many must agree, how long it then waits
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS spine_councils ("
+            " scope text PRIMARY KEY, members text NOT NULL, need int NOT NULL, wait_s int NOT NULL, set_by text NOT NULL,"
+            " approval text, set_at timestamptz NOT NULL DEFAULT now())")
         cur.execute(
             "CREATE TABLE IF NOT EXISTS spine_proof_attempts ("
             " attempt_id bigserial PRIMARY KEY, ask_id text NOT NULL,"
@@ -357,7 +363,7 @@ def record_attempt(conn, ask_id: str, *, by: str, level: str, ok: bool) -> int:
 
 
 def judge(conn, ask_id: str, *, level: str, asker: str, by: str,
-          code: str | None = None, about: str | None = None) -> None:
+          code: str | None = None, about: str | None = None, held: dict | None = None) -> None:
     """The door's judgement of a proof for a held act. L2 needs no proof
     beyond the click. L3-code: the asker's own authenticator, the code
     given. L3-master: `by` is a declared master and never the asker.
@@ -366,6 +372,8 @@ def judge(conn, ask_id: str, *, level: str, asker: str, by: str,
     if level == "L3-code":
         secret = active_secret(conn, asker)
         ok = secret is not None and verify(secret, code)
+    elif level == GROUP_LEVEL:               # 0.3.0 A5d: one of the council, or a stand-in for one, once each, never the asker
+        ok = group_seat(conn, asker, by, held or {})["ok"]
     elif level == "L3-master":
         ok = second(conn, asker, by, about)["ok"]   # 0.3.0 A5c: the asker's manager or their stand-in; else a master or the owner
     else:
@@ -548,6 +556,10 @@ def question_second(question: str, asker: str, manager: str | None) -> str:
 
 def second_for_view(conn, asker: str, held: dict) -> str | None:
     """The line an ask's view carries for a level 4 hold: who the second person must be."""
+    if held.get("level") == GROUP_LEVEL:      # 0.3.0 A5d: who has agreed, who is still needed, or when it will happen
+        g = held.get("group") or {}
+        return group_progress_words(list(g.get("members") or []), int(g.get("need") or 0), list(held.get("yes") or []),
+                                    held.get("ready_at"), asker)
     if held.get("level") != "L3-master":
         return None
     about = held.get("about")
@@ -646,6 +658,219 @@ def standin_end(conn, *, by: str) -> dict:
             e = _event(STANDIN_ENDED, by, {"standin_id": sid, "ended_by": by}, by)
             outbox.add_row(cur, ev.encode(e), e["message_id"])
     return {"ended": len(done), "words": standin_ended_words(len(done))}
+
+
+# ---- 0.3.0 A5d LEVEL 5: THE COUNCIL (canon 0012 §6) — several named people, a time limit, a waiting period ----
+
+COUNCIL_TOOL = "council.set"
+GROUP_LEVEL = "L3-group"
+GROUP_TTL_MIN = 24 * 60                # a council's act waits a day for its yeses
+WAIT_DEFAULT_S, WAIT_MAX_S = 3600, 7 * 86400
+NEED_MIN = 2
+COUNCIL_SET = "orreth.council.set.v1"
+ROLE_MEMBER = "member"
+OWNER_ONLY_COUNCIL = "Only the owner of this world can name the council."
+NO_COUNCIL = ("There is no council. Retiring an agent for good is the owner's alone, on the six-digit code. "
+              "To name one, say for example: the council is mia, bo and cy, 2 must agree")
+GROUP_EXPIRED = "no word came from enough of the council in 24 hours — doing nothing cancels"
+
+
+def names_words(people: list) -> str:
+    """Short names in order, as a person would say them: "bo", "bo and cy", "bo, cy and mia"."""
+    n = [short(p) for p in people]
+    return n[0] if len(n) == 1 else (", ".join(n[:-1]) + " and " + n[-1]) if n else "nobody"
+
+
+def wait_words(secs: int) -> str:
+    secs = int(secs)
+    if secs <= 0:
+        return "no time"
+    for size, one in ((86400, "day"), (3600, "hour"), (60, "minute")):
+        if secs % size == 0:
+            k = secs // size
+            return f"{k} {one}" + ("" if k == 1 else "s")
+    return f"{secs} seconds"
+
+
+def council_refusal(members: list, unknown: list, need: int, wait_s: int) -> str | None:
+    """`members` are distinct person DIDs; `unknown` those of them with no six-digit code here."""
+    if len(members) < NEED_MIN:
+        return f"A council needs at least {NEED_MIN} people. For one second person, record a manager instead: mia manages ann"
+    if unknown:
+        return (f"I do not know {names_words(sorted(unknown))} here. Each person on the council must set up their "
+                "six-digit code first.")
+    if need < NEED_MIN:
+        return f"At least {NEED_MIN} of the council must agree. Say for example: the council is mia, bo and cy, 2 must agree"
+    if need > len(members):
+        return f"You named {len(members)} people, so at most {len(members)} can be asked to agree."
+    if wait_s < 0 or wait_s > WAIT_MAX_S:
+        return "The waiting period can be from no time to 7 days."
+    return None
+
+
+def council_ask_words(members: list, need: int, wait_s: int) -> str:
+    if not members:
+        return "removing the council"
+    return (f"naming the council: {names_words(sorted(members))}; {need} must agree; then it waits "
+            f"{wait_words(wait_s)}")
+
+
+def council_words(members: list, need: int, wait_s: int) -> str:
+    if not members:
+        return "There is no council now. Retiring an agent for good is the owner's alone again, on the six-digit code"
+    wait = ("and then it happens at once" if int(wait_s) <= 0
+            else f"and then it waits {wait_words(wait_s)}, so it can still be cancelled")
+    return (f"The council is {names_words(sorted(members))}. To retire an agent for good, the owner gives the six-digit "
+            f"code, {need} of the council must agree within 24 hours, {wait}")
+
+
+def group_short(asker: str, members: list, need: int) -> str | None:
+    """Can the council still reach its number when `asker` (who never counts) is the one asking?"""
+    if len([m for m in members if m != asker]) >= need:
+        return None
+    return (f"The council cannot reach {need} yeses without you: you are on it, and the person who asks never counts. "
+            "Add another person to the council first.")
+
+
+def group_role(asker: str, by: str, members: list, stands_for: list, yes: list) -> dict:
+    """May `by` give one of the council's yeses, and for which seat? Never the asker. A person
+    gives one yes only. A member answers for their own seat; a stand-in for a member answers
+    for that member's seat, once. `yes` are the yeses so far: `{by, seat}`."""
+    no = {"ok": False, "role": None, "for": None, "seat": None}
+    if not by or not asker or by == asker or any(y.get("by") == by for y in yes):
+        return no
+    taken = {y.get("seat") for y in yes}
+    if by in members and by not in taken:
+        return {"ok": True, "role": ROLE_MEMBER, "for": None, "seat": by}
+    for p in sorted(stands_for):
+        if p in members and p != asker and p not in taken:
+            return {"ok": True, "role": ROLE_STANDIN, "for": p, "seat": p}
+    return no
+
+
+def group_may_cancel(person: str, asker: str, members: list, governs: bool) -> bool:
+    return bool(person) and (person == asker or person in members or bool(governs))
+
+
+def group_question(what: str, members: list, need: int, wait_s: int) -> str:
+    after = ("It happens on the last yes." if int(wait_s) <= 0 else
+             f"After the last yes it waits {wait_words(wait_s)} before it happens, and it can be cancelled until then.")
+    return (f"This needs proof that it is you, then the council. {what} is grave: type the six digits from your "
+            f"authenticator and confirm; then {need} of {names_words(members)} must each confirm it. {after} "
+            "Cancel is the default, and if not enough of them answer in 24 hours it is cancelled. "
+            "Three wrong codes put this act to rest.")
+
+
+def group_progress_words(members: list, need: int, yes: list, ready_at: str | None, asker: str) -> str:
+    """The line a council's hold carries: who has agreed, who is still needed, or when it will happen."""
+    said = [y.get("by") for y in yes]
+    if ready_at:
+        return (f"Enough of the council have agreed ({names_words(said)}). It will happen at "
+                f"{ready_at[:16].replace('T', ' ')} UTC unless someone cancels it before then.")
+    taken = {y.get("seat") for y in yes}
+    left = [m for m in members if m not in taken and m != asker]
+    have = f"{len(yes)} of {need} have agreed ({names_words(said)})." if yes else f"{need} of the council must agree."
+    return f"{have} Still needed: {need - len(yes)} more from {names_words(left)}, or a stand-in for one of them. It can never be {short(asker)}."
+
+
+# -- the council on the ground --
+
+def council(conn) -> dict | None:
+    ensure_schema(conn)
+    r = conn.execute("SELECT members, need, wait_s FROM spine_councils WHERE scope = %s", (ev.universe(),)).fetchone()
+    return {"members": json.loads(r[0]), "need": int(r[1]), "wait_s": int(r[2])} if r else None
+
+
+def council_view(conn) -> dict:
+    c = council(conn)
+    # the acts waiting for the council now (the asker's code given), oldest first: a person who opens the
+    # Console after the notice went by still finds them
+    waiting = [r[0] for r in conn.execute(
+        "SELECT ask_id FROM spine_asks WHERE scope = %s AND served_by = %s AND status = 'awaiting-confirm' AND"
+        " held::jsonb ->> 'level' = %s AND coalesce(held::jsonb ->> 'code_ok', '') = 'true' ORDER BY asked_at",
+        (ev.scope(), KERNEL, GROUP_LEVEL)).fetchall()]
+    return {"council": c, "words": (council_words(c["members"], c["need"], c["wait_s"]) + ".") if c else NO_COUNCIL,
+            "waiting": waiting}
+
+
+def hold_council(conn, *, by: str, members: list, need: int | None = None, wait_s: int | None = None,
+                 session: str | None = None) -> dict:
+    """The owner names the council (or, with no members, removes it) — held for the six-digit code."""
+    from . import seat
+    seat.ensure_schema(conn)
+    if seat.owner(conn) != by:
+        raise SecondRefused(OWNER_ONLY_COUNCIL)
+    people = sorted({person_did(m) for m in members if str(m or "").strip()})
+    if not people:
+        if council(conn) is None:
+            raise SecondRefused(NO_COUNCIL)
+        need, wait_s = 0, 0
+    else:
+        need = len(people) if need is None else int(need)
+        wait_s = WAIT_DEFAULT_S if wait_s is None else int(wait_s)
+        no = council_refusal(people, [p for p in people if not enrolled(conn, p)], need, wait_s)
+        if no:
+            raise SecondRefused(no)
+    held = hold_kernel_act(conn, text=council_ask_words(people, need, wait_s), person=by, tool=COUNCIL_TOOL,
+                           args={"members": people, "need": need, "wait_s": wait_s}, level=SECOND_LEVEL, session=session,
+                           cls=SECOND_CLASS)
+    return {"held": held, "level": SECOND_LEVEL, "class": SECOND_CLASS, "members": people, "need": need, "wait_s": wait_s}
+
+
+def council_in(conn, args: dict, *, by: str, ask: str) -> str:
+    members, need, wait_s = list(args.get("members") or []), int(args.get("need") or 0), int(args.get("wait_s") or 0)
+    cur = conn.cursor()
+    if not members:
+        cur.execute("DELETE FROM spine_councils WHERE scope = %s", (ev.universe(),))
+    else:
+        cur.execute("INSERT INTO spine_councils (scope, members, need, wait_s, set_by, approval) VALUES (%s, %s, %s, %s, %s, %s)"
+                    " ON CONFLICT (scope) DO UPDATE SET members = EXCLUDED.members, need = EXCLUDED.need, wait_s = EXCLUDED.wait_s,"
+                    " set_by = EXCLUDED.set_by, approval = EXCLUDED.approval, set_at = now()",
+                    (ev.universe(), json.dumps(members), need, wait_s, by, _approval_of(cur, ask)))
+    e = _event(COUNCIL_SET, ev.universe(), {"members": members, "need": need, "wait_s": wait_s, "set_by": by}, by)
+    outbox.add_row(cur, ev.encode(e), e["message_id"])
+    return council_words(members, need, wait_s)
+
+
+def group_seat(conn, asker: str, by: str, held: dict) -> dict:
+    """THE CHECK for a council's hold: may `by` give one of its yeses now?"""
+    g = held.get("group") or {}
+    if held.get("ready_at"):
+        return {"ok": False, "role": None, "for": None, "seat": None}      # enough have agreed: it only waits now
+    return group_role(asker, by, list(g.get("members") or []), standing_for(conn, by), list(held.get("yes") or []))
+
+
+def group_yes(conn, ask_id: str, held: dict, *, asker: str, by: str, approval_id: str) -> dict:
+    """One of the council said yes (its approval is already stored): the hold counts it. Returns
+    `{"done": True}` when the act may run now, else what is still owed; the hold and its notice
+    are written here."""
+    from datetime import datetime, timedelta, timezone
+    from .resident import CONFIRM_NEEDED, _next_seq
+    role = group_seat(conn, asker, by, held)
+    g = held["group"]
+    note_role(conn, approval_id, role)
+    held.setdefault("yes", []).append({"by": by, "seat": role["seat"], "role": role["role"], "for": role["for"],
+                                       "approval": approval_id, "at": ev.now_iso()})
+    have, need = len(held["yes"]), int(g["need"])
+    if have >= need and int(g["wait_s"]) <= 0:
+        with conn.transaction():
+            conn.execute("UPDATE spine_asks SET held = %s WHERE ask_id = %s", (json.dumps(held), ask_id))
+        return {"done": True}
+    if have >= need:
+        held["ready_at"] = (datetime.now(timezone.utc) + timedelta(seconds=int(g["wait_s"]))).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    with conn.transaction():
+        cur = conn.cursor()
+        cur.execute("UPDATE spine_asks SET held = %s WHERE ask_id = %s", (json.dumps(held), ask_id))
+        n = ev.make_envelope(
+            kind="event", type=CONFIRM_NEEDED, universe_id=ev.universe(), scope_path=ev.scope(),
+            payload={"ref": ask_id, "hash": "sha256:-", "tool": held.get("tool"), "class": held.get("class"),
+                     "level": GROUP_LEVEL, "needs_code": True, "code_ok": True,
+                     "step": "wait" if held.get("ready_at") else "group", "have": have, "need": need, "approval": approval_id},
+            correlation_id=ask_id, authority_chain=[asker, by, KERNEL],
+            aggregate={"type": "ask", "id": ask_id, "sequence": _next_seq(cur, ask_id)})
+        outbox.add_row(cur, ev.encode(n), n["message_id"])
+    return {"done": False, "step": "wait" if held.get("ready_at") else "group", "have": have, "need": need,
+            **({"ready_at": held["ready_at"]} if held.get("ready_at") else {})}
 
 
 # -- another person's lost passkey: two people, never one --
@@ -796,6 +1021,23 @@ EXPIRED_REPLY = ("Cancelled — no word came, and doing nothing cancels. Nothing
                  "ask again when you are ready.")
 
 
+def release_ready(conn) -> list[str]:
+    """0.3.0 A5d: a council's act whose waiting period is over now runs. Returns the asks released."""
+    cur = conn.cursor()
+    cur.execute("SELECT ask_id, held FROM spine_asks WHERE scope = %s AND served_by = %s AND status = 'awaiting-confirm'"
+                " AND (held::jsonb ->> 'ready_at') IS NOT NULL AND (held::jsonb ->> 'ready_at')::timestamptz <= now()",
+                (ev.universe(), KERNEL))
+    out = []
+    for aid, raw in cur.fetchall():
+        yes = (json.loads(raw) or {}).get("yes") or []
+        try:
+            settle_kernel_act(conn, aid, approve=True, by=(yes[-1]["by"] if yes else KERNEL), level=GROUP_LEVEL)
+            out.append(aid)
+        except NotConfirmed:
+            pass                                    # cancelled by a hand in between, or the act could no longer run
+    return out
+
+
 def expire_holds(conn, minutes: int = HOLD_TTL_MIN) -> list[str]:
     """W35's boundary (walk #11): every act the KERNEL holds with no word for
     `minutes` is settled as a cancel — recorded, the act never ran — so a
@@ -803,12 +1045,20 @@ def expire_holds(conn, minutes: int = HOLD_TTL_MIN) -> list[str]:
     were found holding the kernel's Resiliency). Returns the asks settled."""
     cur = conn.cursor()
     cur.execute("SELECT ask_id FROM spine_asks WHERE scope = %s AND served_by = %s"
-                " AND status = 'awaiting-confirm' AND asked_at < now() - make_interval(mins => %s)",
-                (ev.universe(), KERNEL, int(minutes)))
+                " AND status = 'awaiting-confirm' AND asked_at < now() - make_interval(mins => %s)"
+                " AND coalesce(held::jsonb ->> 'level', '') <> %s",
+                (ev.universe(), KERNEL, int(minutes), GROUP_LEVEL))
+    due = [(aid, expired_words(minutes)) for (aid,) in cur.fetchall()]
+    # 0.3.0 A5d: a council's act waits 24 hours for its yeses; once enough agreed it is no longer waiting for a word
+    cur.execute("SELECT ask_id FROM spine_asks WHERE scope = %s AND served_by = %s"
+                " AND status = 'awaiting-confirm' AND asked_at < now() - make_interval(mins => %s)"
+                " AND held::jsonb ->> 'level' = %s AND (held::jsonb ->> 'ready_at') IS NULL",
+                (ev.universe(), KERNEL, GROUP_TTL_MIN, GROUP_LEVEL))
+    due += [(aid, GROUP_EXPIRED) for (aid,) in cur.fetchall()]
     out = []
-    for (aid,) in cur.fetchall():
+    for aid, why in due:
         try:
-            settle_kernel_act(conn, aid, approve=False, by=KERNEL, reason=expired_words(minutes))
+            settle_kernel_act(conn, aid, approve=False, by=KERNEL, reason=why)
             out.append(aid)
         except NotConfirmed:
             pass                                    # settled by a hand in between: one face
@@ -817,7 +1067,7 @@ def expire_holds(conn, minutes: int = HOLD_TTL_MIN) -> list[str]:
 
 def hold_kernel_act(conn, *, text: str, person: str, tool: str, args: dict,
                     level: str, session: str | None = None,
-                    cls: str = "grave", needs_code: bool = False) -> str:
+                    cls: str = "grave", needs_code: bool = False, group: dict | None = None) -> str:
     """An act the KERNEL itself holds (no resident serves it — stopping one
     of the kernel's intentions): the ask row is born held, with its
     CONFIRM_NEEDED and its marker in one transaction. No ask.received is
@@ -831,7 +1081,7 @@ def hold_kernel_act(conn, *, text: str, person: str, tool: str, args: dict,
     held = {"tool": tool, "args": dict(args), "class": cls, "level": level}
     if args.get("about"):                 # 0.3.0 A5c: an act about another person — their manager may be the second person
         held["about"] = str(args["about"])
-    needs_code = bool(needs_code) and level == "L3-master"   # L3-code IS the code; the flag
+    needs_code = bool(needs_code) and level in TWO_STEP      # L3-code IS the code; the flag
     if needs_code:                       # W5: the asker's code, then the master's click
         held["needs_code"], held["code_ok"] = True, False
     capital = text[:1].upper() + text[1:]
@@ -839,6 +1089,10 @@ def hold_kernel_act(conn, *, text: str, person: str, tool: str, args: dict,
     question = capital if whole_question(tool, person) else question_for(level, capital, needs_code=needs_code)   # W166 · W168
     if level == "L3-master" and not args.get("about"):   # 0.3.0 A5c: the question names the manager where one is recorded
         question = question_second(question, person, manager_of(conn, person))
+    if level == GROUP_LEVEL:              # 0.3.0 A5d: the council as it stands NOW rides the hold; a later change does not reach it
+        held["group"] = {"members": sorted(group["members"]), "need": int(group["need"]), "wait_s": int(group["wait_s"])}
+        held["yes"] = []
+        question = group_question(capital, held["group"]["members"], held["group"]["need"], held["group"]["wait_s"])
     n = ev.make_envelope(
         kind="event", type=CONFIRM_NEEDED, universe_id=ev.universe(), scope_path=ev.universe(),
         payload={"ref": ask_id, "hash": ev.content_hash(text), "tool": tool,
@@ -937,6 +1191,8 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
                 result = manager_in(conn, held["args"], by=asker, ask=ask_id)
             elif held["tool"] == STANDIN_TOOL:           # 0.3.0 A5c: a person names their own stand-in for a stated time
                 result = standin_in(conn, held["args"], by=asker, ask=ask_id)
+            elif held["tool"] == COUNCIL_TOOL:           # 0.3.0 A5d: the owner names the council
+                result = council_in(conn, held["args"], by=asker, ask=ask_id)
             elif held["tool"] == DEVICE_TOOL:            # 0.3.0 A5c: another person's lost passkey, removed on two people's yes
                 result = device_remove_in(conn, held["args"], by=asker, ask=ask_id, confirmed_by=by)
             elif held["tool"] == "identity.approve":     # 0.3.0 A1: THE ONE YES — the owner approves the awaiting births, by the list's hash
@@ -964,6 +1220,10 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
             elif level == "L3-code":
                 note(f"the code was right — the {held['tool']} act ran · proof {level}")
                 reply = f"Done, on your code: {result}."
+            elif level == GROUP_LEVEL:           # 0.3.0 A5d: the council's word, after the asker's own proof and the wait
+                names = names_words([y["by"] for y in held.get("yes") or []])
+                note(f"the council agreed ({names}) after the asker's code — the {held['tool']} act ran · proof {level}")
+                reply = f"Done, on the council's word ({names}) after your code: {result}."
             else:
                 word = ((" after the asker's device signed" if held.get("code_how") == "passkey"
                          else " after the asker's code") if held.get("needs_code") else "")
