@@ -907,7 +907,7 @@ Step 12 walked again on the kernel at `01a2b05`: mia's `decommission greeter` na
 `rest greeter` said only a person who may govern can do this. JB closed Part 3 ("that's a wrap for Part 3").
 Parts 4 and 5 are still to walk.
 
-### SPEC-A5-01, Part 4 — as JB walked it, 2026-12-23 (his PASS or FAIL not yet given)
+### SPEC-A5-01, Part 4 — PASS, JB, 2026-12-23 (on the second walk, recorded below)
 
 Step 13: "Nobody is recorded as anyone's manager, and nobody is standing in for anyone right now." Step 14:
 `mia manages jb` waited for JB's proof (he used his passkey) and was recorded; `who manages whom` said so.
@@ -926,3 +926,13 @@ who may not govern can ask to stop or restart the kernel's own intention (a seco
 
 JB's ask, to keep: the Analyzer view is confusing and ugly to use and wants the same care the Guide got. Not
 designed, not built.
+
+Part 4 walked again on the kernel at `2cd0b26`, every window refreshed. The stand-in's end time read "Dec 23,
+4:05 PM your time". JB's stop of the kernel's intention showed in both mia's and bo's windows; bo's button read
+"Confirm as the second person", his click ran it, and the reply said "on bo's word standing in for mia". The
+restart went the same way and the intention stood again. `end my stand-in` ended it. mia's stop of a kernel
+intention was refused: "Only a person who may govern this world can stop or restart the kernel's own
+intentions." Not walked: bo's click being turned away while he stands in for nobody (the suites hold it).
+Seen, and then fixed in the page: in bo's window the record line under the act reads "proved by you, then confirmed by a
+second person", though it was JB who proved it and bo who confirmed.
+JB marked Part 4 a PASS. Part 5 is still to walk.

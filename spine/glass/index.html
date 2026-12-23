@@ -2323,7 +2323,7 @@ function renderOutcome(id, v, line){
       const rested = v.status === "cancelled" && /^rested/i.test(v.reply || "");
       const said = v.status === "cancelled" ? (onClock ? "no word came — cancelled on the kernel's clock" : takenBack ? "the kernel took this proposal back — nobody cancelled it" : rested ? "put to rest after three wrong tries" : "you cancelled") : v.status === "replied" ? "you said yes" : v.status;   // the record keeps every word; nobody scrolls past a dead question
       held.className = "msg theirs folded-hold";
-      held.innerHTML = `<div class="who">the kernel</div><span class="meta">held for your answer · ${esc(said)} · ${hhmm(v.replied_at || v.asked_at)} · ${v.status === "cancelled" ? "nothing was done" : esc(proofWords(v.proof, line._tapped || wasSigned(v)))} · recorded</span>`;   // W61 · W160 · W167: what was given, in words — never the level's code name
+      held.innerHTML = `<div class="who">the kernel</div><span class="meta">held for your answer · ${esc(said)} · ${hhmm(v.replied_at || v.asked_at)} · ${v.status === "cancelled" ? "nothing was done" : esc(proofWords(v.proof, line._tapped || wasSigned(v), v.person))} · recorded</span>`;   // W61 · W160 · W167: what was given, in words — never the level's code name
     }
   }
   const bubble = line._duty && v.status === "replied"
@@ -2332,7 +2332,7 @@ function renderOutcome(id, v, line){
   if (v.reply && !line._duty) bubble.prepend(copyBtn(() => stripMarks(v.reply)));            // W10
   if (v.reply && !line._duty && v.served_by !== "the kernel") bubble.appendChild(thumbs(id));   // Phase 8 sp5: Experience
   if (line._stopping && v.status === "replied")                                             // W5 · W20: the act's outcome
-    put("journey", `${VERB_DONE[line._verb || "stop"]} · “${esc(line._stopping)}” · ${esc(proofWords(v.proof, wasSigned(v)))} · recorded, never deleted`);
+    put("journey", `${VERB_DONE[line._verb || "stop"]} · “${esc(line._stopping)}” · ${esc(proofWords(v.proof, wasSigned(v), v.person))} · recorded, never deleted`);
   if (v.status === "refused"){                                                              // W19: refused at the door
     put("journey", `refused at the door · ${hhmm(v.replied_at || v.asked_at)} · recorded, never in flight`); return; }
   if (v.offer && v.offer.ask){                                                              // the monitor's offer, one click
@@ -2349,7 +2349,7 @@ function renderOutcome(id, v, line){
        (v.window ? ` · ${dayLabel(new Date(v.window.from))} → ${dayLabel(new Date(v.window.to))}` : "") +
        (read ? ` · ${esc(read)}` : "") +                                     // it read,
        (standsWords(v) ? ` · ${esc(standsWords(v))}` : "") +                 // 0.3.0 A3 THE STAMP: whose yes this work stands on
-       (v.proof && v.proof !== "L1" ? ` · ${esc(proofWords(v.proof, wasSigned(v)))}` : "") +      // the proof it wore (P6 sp1), in words (W167)
+       (v.proof && v.proof !== "L1" ? ` · ${esc(proofWords(v.proof, wasSigned(v), v.person))}` : "") +      // the proof it wore (P6 sp1), in words (W167)
        ` · completed ${hhmm(v.replied_at)}` + (line._row || (v.proof && v.proof !== "L1") ? "" : ` (${secs(v.asked_at, v.replied_at)})`));  // when — W162: a held act's seconds were the person's own reading time, so they are not shown
   }
 }
@@ -2450,9 +2450,10 @@ function sinceWords(iso){                          // W90 (walk #21): a "since" 
   return today ? t : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${t}`;
 }
 function wasSigned(v){ return /on your device's signature|signed by their device/.test((v && v.reply) || ""); }
-function proofWords(level, signed){             // W167 (JB's A1 walk): say what was given, never the level's code name
-  return level === "L3-group" ? "proved by you, then agreed by the council"
-       : level === "L3-master" ? "proved by you, then confirmed by a second person"
+function proofWords(level, signed, asker){      // W167 (JB's A1 walk): say what was given, never the level's code name
+  const by = asker && PERSON && asker !== PERSON ? `proved by ${whoIs(asker)}` : "proved by you";   // W197: the asker proved it; a second person reading this is not "you"
+  return level === "L3-group" ? `${by}, then agreed by the council`
+       : level === "L3-master" ? `${by}, then confirmed by a second person`
        : level === "L3-code" ? (signed ? "proved with a passkey" : "proved with a six-digit code")
        : level === "L2" ? "confirmed with a deliberate click" : "confirmed with a click";
 }
