@@ -1674,6 +1674,18 @@
    }
   },
   {
+   "name": "identity_probation_words: scout / True / with the reason",
+   "kind": "identity_probation_words",
+   "input": {
+    "name": "scout",
+    "on": true,
+    "why": "I am testing probation."
+   },
+   "expect": {
+    "words": "scout is on probation. Reason on record: I am testing probation. It can still think and reply, but every tool it uses now waits for a yes from a person who may govern. Say \"lift scout's probation\" to end it."
+   }
+  },
+  {
    "name": "identity_probation_hold_words: scout / acquire",
    "kind": "identity_probation_hold_words",
    "input": {
@@ -1706,7 +1718,8 @@
     ],
     "why_max": 300,
     "govern_only": "Only a person who may govern this world can put an agent on probation or lift it.",
-    "owner_only_decom": "Only the owner of this world can retire an agent for good. A person who may govern can rest it instead."
+    "owner_only_decom": "Only the owner of this world can retire an agent for good. A person who may govern can rest it instead.",
+    "govern_only_act": "Only a person who may govern this world can do this. You can read and write here."
    }
   }
  ]

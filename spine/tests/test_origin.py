@@ -220,7 +220,8 @@ def test_an_agent_on_probation_has_every_tool_use_held_until_it_is_lifted(pg, wo
             identities.set_probation(pg, name, on, by=world["me"], why=why)
         assert str(e.value) == words
     done = identities.set_probation(pg, "scout", True, by=world["me"], why="it kept writing the same note")
-    assert (done["state"], done["did"]) == ("probation", scout) and done["words"] == identities.probation_words("scout", True)
+    assert (done["state"], done["did"]) == ("probation", scout) and done["words"] == identities.probation_words("scout", True, "it kept writing the same note")
+    assert "Reason on record: it kept writing the same note." in done["words"]
     with pytest.raises(identities.IdentityRefused) as e:
         identities.set_probation(pg, "scout", True, by=world["me"], why="again")
     assert str(e.value) == "scout is already on probation."

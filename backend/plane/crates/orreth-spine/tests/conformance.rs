@@ -2965,11 +2965,12 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             exp["words"].clone(),
             "the words"
         ),
-        "identity_probation_words" => same!(identities::probation_words(s(&inp["name"]), inp["on"].as_bool().unwrap()), s(&exp["words"]), "the words"),
+        "identity_probation_words" => same!(identities::probation_words(s(&inp["name"]), inp["on"].as_bool().unwrap(), inp["why"].as_str()), s(&exp["words"]), "the words"),
         "identity_probation_hold_words" => same!(identities::probation_hold_words(s(&inp["name"]), s(&inp["tool"])), s(&exp["words"]), "the words"),
         "identity_probation_names" => {
             let got = json!({"benchable": identities::BENCHABLE, "why_max": identities::WHY_MAX, "govern_only": identities::PROBATION_GOVERN_ONLY,
-                             "owner_only_decom": orreth_spine::experiments::OWNER_ONLY_DECOM});
+                             "owner_only_decom": orreth_spine::experiments::OWNER_ONLY_DECOM,
+                             "govern_only_act": orreth_spine::experiments::GOVERN_ONLY_ACT});
             same!(got, exp.clone(), "the names");
         }
         "identity_may_take_owner" => {

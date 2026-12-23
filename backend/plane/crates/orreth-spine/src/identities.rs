@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL, the pure half · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196: the probation reply repeats the reason given · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION (canon 0012 §4.4): the sweep's rule, the refusals and the words · 2026-12-22
 //! IDENTITIES BORN OF AN APPROVAL — the pure half (canon 0012 §4.1 the origin
 //! of life · `orreth_spine.identities`, law for law; fixture
@@ -257,10 +258,13 @@ pub fn probation_refusal(name: &str, kind: Option<&str>, state: Option<&str>, on
 }
 
 /// `identities.probation_words`.
-pub fn probation_words(name: &str, on: bool) -> String {
+pub fn probation_words(name: &str, on: bool, why: Option<&str>) -> String {
     if on {
+        // W196: the reply repeats the reason given
+        let said = why.unwrap_or("").trim().trim_end_matches(['.', '!', '?']).trim();
+        let reason = if said.is_empty() { String::new() } else { format!(" Reason on record: {said}.") };
         format!(
-            "{name} is on probation. It can still think and reply, but every tool it uses now waits for a yes \
+            "{name} is on probation.{reason} It can still think and reply, but every tool it uses now waits for a yes \
              from a person who may govern. Say \"lift {name}'s probation\" to end it."
         )
     } else {

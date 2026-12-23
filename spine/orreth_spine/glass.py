@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196 (JB's walk of SPEC-A5-01 Part 3): at the retire door everyone who is not the owner hears the owner-only words; the general refusal at the experiment and agent doors is plain · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a · A5b: the detections doors, the probation door, removal the owner's alone · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: THE CLOCK at every door (the reference has no pool; `pool` reads null) · 2026-09-28
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the shelf's doors (`/services…`); the built-ins registered and probed at boot · 2026-09-22
@@ -1255,10 +1256,10 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             if path in ("/experiments/promote", "/experiments/decline",
                         "/bodies/rest", "/bodies/decommission", "/bodies/restore"):   # Phase 8 sp4: THE EXPERIMENT AND THE CUT — the stamped acts
                 with psycopg.connect(dsn, autocommit=True) as conn:
-                    if not proof.governs(conn, person):
-                        return self._json(403, {"error": "these are a governing seat's acts — yours reads and writes"})
-                    if path == "/bodies/decommission" and seat.owner(conn) != person:   # 0.3.0 A5b (JB's lock): removal is the owner's alone
+                    if path == "/bodies/decommission" and seat.owner(conn) != person:   # 0.3.0 A5b (JB's lock): removal is the owner's alone; W196: said to everyone who is not the owner
                         return self._json(403, {"error": _xp.OWNER_ONLY_DECOM})
+                    if not proof.governs(conn, person):
+                        return self._json(403, {"error": _xp.GOVERN_ONLY_ACT})
                     sess = str(p.get("session") or "") or None
                     try:
                         if path == "/experiments/promote":

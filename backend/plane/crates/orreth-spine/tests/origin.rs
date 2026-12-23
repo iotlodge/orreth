@@ -189,7 +189,7 @@ async fn a_self_with_no_yes_is_refused_until_the_owner_approves_and_watch_only_r
     let (s, no) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "scout", "on": true})), &jb).await;
     assert_eq!((s, &no["error"]), (400, &json!("Say why, so the reason is on record: put scout on probation because <your reason>")), "{no}");
     let (s, on) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "scout", "on": true, "why": "it kept writing the same note"})), &jb).await;
-    assert_eq!((s, &on["state"], &on["did"], &on["words"]), (200, &json!("probation"), &json!(scout), &json!(identities::probation_words("scout", true))), "{on}");
+    assert_eq!((s, &on["state"], &on["did"], &on["words"]), (200, &json!("probation"), &json!(scout), &json!(identities::probation_words("scout", true, Some("it kept writing the same note")))), "{on}");
     let (s, no) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "scout", "on": true, "why": "again"})), &jb).await;
     assert_eq!((s, &no["error"]), (400, &json!("scout is already on probation.")));
     let (_, seen) = knock(port, "GET", "/identities", None, &jb).await;
@@ -218,10 +218,15 @@ async fn a_self_with_no_yes_is_refused_until_the_owner_approves_and_watch_only_r
     let mia = [("authorization", mia_wire.as_str())];
     let (s, no) = knock(port, "POST", "/bodies/decommission", Some(&json!({"name": "scout"})), &mia).await;
     assert_eq!((s, &no["error"]), (403, &json!(orreth_spine::experiments::OWNER_ONLY_DECOM)), "removal is the owner's alone: {no}");
+    // W196: a person who may not govern is told the same owner-only words at the retire door, and plain words at the rest door
+    let (s, no) = knock(port, "POST", "/bodies/decommission", Some(&json!({"name": "scout"})), &ann).await;
+    assert_eq!((s, &no["error"]), (403, &json!(orreth_spine::experiments::OWNER_ONLY_DECOM)), "{no}");
+    let (s, no) = knock(port, "POST", "/bodies/rest", Some(&json!({"name": "scout"})), &ann).await;
+    assert_eq!((s, &no["error"]), (403, &json!(orreth_spine::experiments::GOVERN_ONLY_ACT)), "{no}");
     let (s, yes) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held_ask, "approve": true})), &mia).await;
     assert!(s == 200 || s == 202, "a governing person's yes releases it: {s} {yes}");
     let (s, off) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "scout", "on": false})), &mia).await;
-    assert_eq!((s, &off["state"], &off["words"]), (200, &json!("active"), &json!(identities::probation_words("scout", false))), "{off}");
+    assert_eq!((s, &off["state"], &off["words"]), (200, &json!("active"), &json!(identities::probation_words("scout", false, None))), "{off}");
     let (s, no) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "scout", "on": false})), &jb).await;
     assert_eq!((s, &no["error"]), (400, &json!("scout is not on probation.")));
 

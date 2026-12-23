@@ -661,5 +661,5 @@ pub async fn set_probation(g: &mut Ground, w: &World, name: &str, on: bool, by: 
     }
     let state = get(g, &w.scope, &did).await?.map(|r| r["state"].clone()).unwrap_or(Value::Null);
     let name = get(g, &w.scope, &did).await?.map(|r| t(&r, "name").to_string()).unwrap_or(name);
-    Ok(json!({"name": name, "did": did, "state": state, "words": probation_words(&name, on)}))
+    Ok(json!({"name": name, "did": did, "state": state, "words": probation_words(&name, on, if on { why } else { None })}))
 }

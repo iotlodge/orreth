@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196 (JB's walk of SPEC-A5-01 Part 3): at the retire door everyone who is not the owner hears the owner-only words; the general refusal at the experiment and agent doors is plain · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a · A5b: the detections doors, the probation door, removal the owner's alone · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: THE POOL at every door (`ground` borrows a line) · THE CLOCK middleware · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: the schedule and intent loops as tasks · /monitor · /schedules · /harness · /intentions/stop|restart · 2026-09-23
@@ -3438,7 +3439,7 @@ async fn experiments_post(
         let mut g = ground(&app).await?;
         let w = &app.cfg.world;
         if !desk_live::governs(g.client(), &w.scope, &person).await? {
-            return Err(RoadError::Forbidden("these are a governing seat's acts — yours reads and writes".into()));
+            return Err(RoadError::Forbidden(crate::experiments::GOVERN_ONLY_ACT.into()));
         }
         let xid = s_or(&p, "experiment_id", "");
         if path == "/experiments/decline" {
@@ -3469,18 +3470,16 @@ async fn bodies_rung(
     let out = async {
         let mut g = ground(&app).await?;
         let w = &app.cfg.world;
+        // 0.3.0 A5b (JB's lock): removal is the owner's alone; W196: said to everyone who is not the owner
+        if path == "/bodies/decommission" && crate::seat_live::owner(&g, &w.scope).await?.as_deref() != Some(person.as_str()) {
+            return Err(RoadError::Forbidden(crate::experiments::OWNER_ONLY_DECOM.into()));
+        }
         if !desk_live::governs(g.client(), &w.scope, &person).await? {
-            return Err(RoadError::Forbidden("these are a governing seat's acts — yours reads and writes".into()));
+            return Err(RoadError::Forbidden(crate::experiments::GOVERN_ONLY_ACT.into()));
         }
         let tool = match path.as_str() {
             "/bodies/rest" => crate::experiments::REST_TOOL,
-            "/bodies/decommission" => {
-                // 0.3.0 A5b (JB's lock): removal is the owner's alone
-                if crate::seat_live::owner(&g, &w.scope).await?.as_deref() != Some(person.as_str()) {
-                    return Err(RoadError::Forbidden(crate::experiments::OWNER_ONLY_DECOM.into()));
-                }
-                crate::experiments::DECOM_TOOL
-            }
+            "/bodies/decommission" => crate::experiments::DECOM_TOOL,
             _ => crate::experiments::RESTORE_TOOL,
         };
         let name = s_or(&p, "name", "").trim().to_lowercase();

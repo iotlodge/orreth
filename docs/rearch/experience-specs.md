@@ -658,7 +658,7 @@ different browser (W195).
 
 ### Part 3 — probation and removal (A5b)
 
-Use an agent you can spare. `greeter` is used here.
+`greeter` is used for the probation itself. It has no tools, so step 10 uses the `librarian`, which has the weather tool (W196).
 
 8. **A reason is required.**
 
@@ -673,16 +673,25 @@ Use an agent you can spare. `greeter` is used here.
    put greeter on probation because I am testing probation
    ```
 
-   PASS: the reply says greeter is on probation and why.
+   PASS: the reply says greeter is on probation and repeats your reason.
 
    ```
    who lives here
    ```
 
    PASS: greeter's line shows probation and your reason.
-10. **A tool use waits.** Ask greeter to do something that uses one of its tools. PASS: the tool
-    use waits in the chat for a yes from a person who may govern; the reply still arrives for
-    anything that needs no tool.
+10. **A tool use waits.** Just after the librarian's hourly job, so the job is not held up:
+
+    ```
+    put librarian on probation because I am testing probation
+    ```
+
+    ```
+    librarian, what is the weather right now?
+    ```
+
+    PASS: the weather tool's use waits in the chat for your yes, and the answer arrives after it.
+    Then `lift librarian's probation`.
 11. **Lift it.**
 
     ```
@@ -696,7 +705,8 @@ Use an agent you can spare. `greeter` is used here.
     decommission greeter
     ```
 
-    PASS: refused, saying only the owner can do this.
+    PASS: refused, saying only the owner can retire an agent for good. Then, still as mia,
+    `rest greeter`. PASS: refused, saying only a person who may govern can do this.
 
 ### Part 4 — the second person (A5c, level 4)
 
@@ -882,3 +892,12 @@ Monitor's red line after step 6 was not reported. Both parts passed on JB's word
 
 JB's thought on the list, to keep: each stop could offer a next act, such as "resolve" or "investigate". Not
 designed, not built.
+
+### SPEC-A5-01, Part 3 — as JB walked it, 2026-12-23 (his PASS or FAIL not yet given; step 12 to walk again)
+
+Step 8 refused for want of a reason. Step 9 put greeter on probation; the reply did not repeat the reason.
+Step 10 could not be walked with greeter, which has no tools; walked again with the librarian, the weather
+tool's use waited for JB's yes and the answer came after it. Step 11 lifted both. Step 12: mia was refused,
+in old words that never named the owner. That is W196, cured in both kernels; step 12 is to be walked again
+after a kernel restart. Seen and not changed: the waiting card runs the probation sentence and the general
+"Are you sure?" sentence together, and the weather answer opens with "Done, on your word:".

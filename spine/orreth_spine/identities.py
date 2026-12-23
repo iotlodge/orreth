@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL — one row per self, its birth and the person's yes behind it · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196: the probation reply repeats the reason given · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION (canon 0012 §4.4): a governing person puts an agent on probation and lifts it; the sweep keeps it · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the list says where the law stands (`law`) · 2026-12-21
 """IDENTITIES BORN OF AN APPROVAL (canon 0012 §4.1 the origin of life · §17 A1).
@@ -226,9 +227,10 @@ def probation_refusal(name: str, kind: str | None, state: str | None, on: bool, 
     return None
 
 
-def probation_words(name: str, on: bool) -> str:
+def probation_words(name: str, on: bool, why: str | None = None) -> str:
     if on:
-        return (f"{name} is on probation. It can still think and reply, but every tool it uses now waits for a yes "
+        said = (why or "").strip().rstrip(".!?").strip()         # W196: the reply repeats the reason given
+        return (f"{name} is on probation." + (f" Reason on record: {said}." if said else "") + " It can still think and reply, but every tool it uses now waits for a yes "
                 f"from a person who may govern. Say \"lift {name}'s probation\" to end it.")
     return f"{name}'s probation is lifted. It may use its tools again without asking."
 
@@ -507,7 +509,7 @@ def set_probation(conn, name: str, on: bool, *, by: str, why: str | None = None,
         outbox.add_row(cur, ev.encode(e), e["message_id"])
     if not on:
         sweep(conn)                                             # back to where the ground says it stands (born, active)
-    return {"name": name, "did": row["did"], "state": get(conn, row["did"])["state"], "words": probation_words(name, on)}
+    return {"name": name, "did": row["did"], "state": get(conn, row["did"])["state"], "words": probation_words(name, on, why if on else None)}
 
 
 # -- attributes on the ground (0.3.0 A2b) --

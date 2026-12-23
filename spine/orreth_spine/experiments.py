@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp4, THE EXPERIMENT AND THE CUT · 2026-10-07
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196 (JB's walk of SPEC-A5-01 Part 3): at the retire door everyone who is not the owner hears the owner-only words; the general refusal at the experiment and agent doors is plain · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: with a council named, retiring an agent for good waits for the council · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b: removal is the owner's alone (the words) · 2026-12-22
 """THE EXPERIMENT AND THE CUT (canon 0010 §5, lock 4 · 0005 Phase 8 sp4).
@@ -57,6 +58,7 @@ ACT_CLASS = "consequential"
 OPEN_LEVEL = "L2"
 REST_LEVEL = "L2"
 DECOM_LEVEL = "L3-code"
+GOVERN_ONLY_ACT = "Only a person who may govern this world can do this. You can read and write here."   # 0.3.0 W196: the plain refusal at the experiment and agent doors
 OWNER_ONLY_DECOM = "Only the owner of this world can retire an agent for good. A person who may govern can rest it instead."   # 0.3.0 A5b (JB's lock)
 RESTORE_LEVEL = "L2"
 

@@ -1177,12 +1177,13 @@ def test_fixture(contract, case):
     elif kind == "identity_probation_refusal":
         assert identities.probation_refusal(inp["name"], inp["kind"], inp["state"], inp["on"], inp["why"]) == exp["words"]
     elif kind == "identity_probation_words":
-        assert identities.probation_words(inp["name"], inp["on"]) == exp["words"]
+        assert identities.probation_words(inp["name"], inp["on"], inp.get("why")) == exp["words"]
     elif kind == "identity_probation_hold_words":
         assert identities.probation_hold_words(inp["name"], inp["tool"]) == exp["words"]
     elif kind == "identity_probation_names":
         assert {"benchable": list(identities.BENCHABLE), "why_max": identities.WHY_MAX,
-                "govern_only": identities.PROBATION_GOVERN_ONLY, "owner_only_decom": experiments.OWNER_ONLY_DECOM} == exp
+                "govern_only": identities.PROBATION_GOVERN_ONLY, "owner_only_decom": experiments.OWNER_ONLY_DECOM,
+                "govern_only_act": experiments.GOVERN_ONLY_ACT} == exp
     elif kind == "identity_may_take_owner":
         assert identities.may_take_owner(inp["kind"]) == exp["ok"]
     elif kind == "identity_names":

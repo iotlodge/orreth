@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp4, THE EXPERIMENT AND THE CUT: the pure laws · 2026-10-07
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196 (JB's walk of SPEC-A5-01 Part 3): at the retire door everyone who is not the owner hears the owner-only words; the general refusal at the experiment and agent doors is plain · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b: removal is the owner's alone (the words) · 2026-12-22
 //! THE EXPERIMENT AND THE CUT (canon 0010 §5 · 0005 Phase 8 sp4), PURE — the laws
 //! `orreth_spine.experiments` keeps, word for word (fixture `experiments-v0.json`): the
@@ -25,6 +26,8 @@ pub const OPEN_LEVEL: &str = "L2";
 pub const REST_LEVEL: &str = "L2";
 pub const DECOM_LEVEL: &str = "L3-code";
 /// 0.3.0 A5b (JB's lock): removal is the owner's alone.
+/// 0.3.0 W196: the plain refusal at the experiment and agent doors (`experiments.GOVERN_ONLY_ACT`).
+pub const GOVERN_ONLY_ACT: &str = "Only a person who may govern this world can do this. You can read and write here.";
 pub const OWNER_ONLY_DECOM: &str = "Only the owner of this world can retire an agent for good. A person who may govern can rest it instead.";
 pub const RESTORE_LEVEL: &str = "L2";
 pub const EXPERIMENT_OPENED: &str = "orreth.experiment.opened.v1";
