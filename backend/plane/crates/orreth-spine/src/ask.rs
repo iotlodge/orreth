@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp1, the bytes · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a reply that only repeats a failed thought is never read back as a note · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: W26's words · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road: the ask's fact and the door's refusal, as bytes · 2026-09-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp2: the lease facts' pure half — `LEASE_LAPSED` · `LEASE_SEATED` · `lease_payload` · `lease_fact` · 2026-09-28
@@ -274,6 +275,16 @@ pub fn refused_words(reply: Option<&str>) -> bool {
 
 static FAILED_THOUGHT_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)^(i cannot think right now\b|i am out of fuel\b)").unwrap());
+// W192: a reply that only REPEATS a failed thought — the sentence anywhere in its first line, not only at its opening
+static FAILURE_ECHO_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\b(i cannot think right now|i am out of fuel)\b").unwrap());
+
+/// W192: does the reply's FIRST LINE say the body cannot think? Mirrors `harness.echoes_failure`.
+pub fn echoes_failure(reply: Option<&str>) -> bool {
+    let first = reply.unwrap_or("").trim().split('\n').next().unwrap_or("");
+    FAILURE_ECHO_RE.is_match(&fold_ws(first))
+}
+
 // resident.py: f"I am {self.name} — {persona}. " — the body's own introduction
 static INTRO_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)^i am [a-z0-9][\w.-]* — ").unwrap());
@@ -406,7 +417,7 @@ pub fn duty_notes<S: AsRef<str>>(replies: &[S], limit: usize) -> Vec<String> {
         let folded = fold_ws(first);
         let head = folded.trim_start_matches(|c: char| "*#-> \"“'".contains(c));
         // an agent's own decline stays: W21 hands it back named as "an earlier run you declined"
-        if folded.is_empty() || matches!(not_a_plan(Some(first)), Some("a failed thought") | Some("a self-introduction")) || NOTHING_NEW_RE.is_match(head) {
+        if folded.is_empty() || echoes_failure(Some(first)) || matches!(not_a_plan(Some(first)), Some("a failed thought") | Some("a self-introduction")) || NOTHING_NEW_RE.is_match(head) {
             continue;
         }
         if !out.contains(&folded) {

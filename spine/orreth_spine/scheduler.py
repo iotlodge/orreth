@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P4 sp5, the scheduler · 2026-09-18
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a reply that only repeats a failed thought is never read back as a note · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp3 (the re-walk's wounds): W21 a duty is framed as a duty · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the tick under the beat lock (the loops' shadow law) · 2026-09-23
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
@@ -107,14 +108,16 @@ def duty_notes(replies: list[str | None], limit: int = 3) -> list[str]:
     self-introduction (the runner did no work, there is nothing to build
     on, and the sentence is stale the moment the cause is gone), never the
     one-line "nothing new since …" (it says nothing, and a runner that reads
-    it copies its old time forward), and never the same line twice."""
+    it copies its old time forward), and never the same line twice. W192: nor
+    a reply that only repeats a failed thought in other words (a runner copied
+    one from its notes, and went on copying it every hour for a day)."""
     from . import harness
     out: list[str] = []
     for rp in replies or []:
         first = (rp or "").strip().split("\n", 1)[0].strip()
         folded = " ".join(first.split())
         # an agent's own decline stays: W21 hands it back named as "an earlier run you declined", so it is not repeated
-        if not folded or harness.not_a_plan(first) in ("a failed thought", "a self-introduction") or NOTHING_NEW_RE.match(folded.lstrip("*#-> \"“'")):
+        if not folded or harness.echoes_failure(first) or harness.not_a_plan(first) in ("a failed thought", "a self-introduction") or NOTHING_NEW_RE.match(folded.lstrip("*#-> \"“'")):
             continue
         if folded not in out:
             out.append(folded)

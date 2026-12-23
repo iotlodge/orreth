@@ -533,6 +533,39 @@
      "I will not answer it a seventh time."
     ]
    }
+  },
+  {
+   "name": "duty_notes: a reply that only repeats a failed thought in other words is not a note (W192)",
+   "kind": "duty_notes",
+   "input": {
+    "replies": [
+     "I read the state plain: I cannot think right now. The kernel beneath me is not ready.\n\nMy duty asks me to review what was asked today.",
+     "I read the state: I cannot think right now. The note from 21:29 UTC is plain.",
+     "Three people asked about the roster today."
+    ],
+    "limit": 3
+   },
+   "expect": {
+    "notes": [
+     "Three people asked about the roster today."
+    ]
+   }
+  },
+  {
+   "name": "duty_notes: the failure sentence on a LATER line does not hide a real note (W192)",
+   "kind": "duty_notes",
+   "input": {
+    "replies": [
+     "Two asks today, both about the shelf.\nAt 2 PM one run said: I cannot think right now.",
+     "**I am out of fuel** is what the meter said."
+    ],
+    "limit": 3
+   },
+   "expect": {
+    "notes": [
+     "Two asks today, both about the shelf."
+    ]
+   }
   }
  ]
 }

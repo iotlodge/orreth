@@ -208,6 +208,44 @@ class _NoClose:
     def __exit__(self, *a): return False
 
 
+# ---- W192: a copied "I cannot think" is never read back ---------------------------------------
+
+def test_w192_a_reply_that_only_repeats_a_failed_thought_is_never_handed_back_to_a_mind(pg, monkeypatch):
+    """JB's kernel, 2026-12-22: the librarian's hourly duty once copied a real refusal from its notes
+    in its own words, and then copied THAT every hour for a day; the harness's golden case read the
+    same replies and answered with the false sentence. Such a reply is no note for the duty's next
+    run, no context for a plain ask, and a golden case reads none of the body's earlier replies."""
+    _scope(monkeypatch)
+    gw = PackGateway()
+    lib = _body("librarian-resident.v0.json", gw=gw); lib.join(pg)
+    copied = ("I read the state plain: I cannot think right now. The kernel beneath me is not ready.\n\n"
+              "My duty asks me to review what was asked today.")
+    duty = "Review what was asked of you today and note one thing worth remembering."
+    sid = scheduler.declared(pg, "librarian", "role", duty, 3600, lib.identity.did)
+    for _ in range(2):                                   # two runs, each landed with the copied sentence
+        with pg.transaction():
+            pg.cursor().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = %s", (sid,))
+        [occ] = [o for o in scheduler.tick(pg) if o["schedule_id"] == sid]
+        _land(pg, occ["ref"], copied, lib.identity.did)
+    with pg.transaction():
+        pg.cursor().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = %s", (sid,))
+    [occ3] = [o for o in scheduler.tick(pg) if o["schedule_id"] == sid]
+    assert "cannot think" not in glass.ask_view(pg, occ3["ref"])["text"]             # the duty's own ask carries no such note
+    pack = _serve(pg, lib, occ3["ref"], chain=(lib.identity.did,))["reply"]         # the pack, as the mind saw it
+    assert "cannot think" not in pack and "an earlier run you declined" not in pack
+    # a plain ask with no session, answered with the same copied sentence, is not context for the next one
+    a1 = dispatch.submit_ask(pg, "what is on the shelf?", person=ME)
+    _land(pg, a1, copied, lib.identity.did)
+    a2 = dispatch.submit_ask(pg, "and who keeps it?", person=ME)
+    assert "cannot think" not in _serve(pg, lib, a2)["reply"]
+    # a golden case reads none of the body's earlier replies at all
+    before = len(gw.calls)
+    harness.run(pg, lib)
+    packs = [c["prompt"] for c in gw.calls[before:]]
+    assert packs and all("cannot think" not in p and "earlier, asked:" not in p for p in packs)
+    assert harness.echoes_failure(copied) and not harness.echoes_failure("Two asks today.\nOne said: I cannot think right now.")
+
+
 # ---- W21: a duty is a duty ----------------------------------------------------------------
 
 def test_w21_a_duty_is_framed_as_a_duty_and_the_pack_calls_her_earlier_runs_her_own_notes(pg, monkeypatch):

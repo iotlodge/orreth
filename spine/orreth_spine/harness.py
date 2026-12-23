@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P4 sp4, the A/B harness v0 · 2026-09-18
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a reply that only repeats a failed thought is never read back as a note · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp3 (the re-walk's wounds): the world checks — a duty answered · offers arrive as holds · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the world check: every service healthy or retired · 2026-09-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp2, two checks: every MCP server answers initialize · the keeper proposes after strikes, never retires alone · 2026-09-23
@@ -195,6 +196,18 @@ def refused_words(reply: str | None) -> bool:
 
 
 FAILED_THOUGHT_RE = re.compile(r"^(i cannot think right now\b|i am out of fuel\b)", re.I)
+# W192: a reply that only REPEATS a failed thought ("I read the state plain: I cannot think right now. …") — a mind that
+# read an old failure in its notes and copied it. The sentence is not at the opening, so the rule above misses it.
+FAILURE_ECHO_RE = re.compile(r"\b(i cannot think right now|i am out of fuel)\b", re.I)
+
+
+def echoes_failure(reply: str | None) -> bool:
+    """W192: does the reply's FIRST LINE say the body cannot think (anywhere in it, not only at its opening)? Such a
+    reply did no work and is false the moment its cause is gone: it is never handed back to a mind as a note."""
+    first = (reply or "").strip().split("\n", 1)[0]
+    return bool(FAILURE_ECHO_RE.search(" ".join(first.split())))
+
+
 INTRO_RE = re.compile(r"^i am [a-z0-9][\w.-]* — ", re.I)      # resident.py: f"I am {self.name} — {persona}. "
 
 

@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P2 sp1, the body is born · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a reply that only repeats a failed thought is never read back as a note · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: a hold says when it is for probation, and whose yes it needs · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp3, MITL recalls the canon it wears · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp4, placement enforced at birth · 2026-09-21
@@ -646,6 +647,7 @@ class Resident:
                                      f"{d['session'][4:10]} (digest {d['digest_id'][4:10]},"
                                      f" {len(d['sources'])} sources): "
                                      + d["body"].replace("\n", " / "))
+                from .harness import echoes_failure as _echo
                 if session:
                     cur.execute(
                         "SELECT a.text, a.reply, coalesce(j.name, 'a resident'),"
@@ -661,6 +663,8 @@ class Resident:
                         mine = by == self.identity.did
                         if mine and self.function == "grade":
                             continue        # scribe-class: my own words are
+                        if mine and _echo(rp):   # W192: my own "I cannot think" is not context — it is false once its cause is gone
+                            continue
                         if mine:              # never material for my grade
                             notes.append(f"earlier in this session, asked: {t!r} — "
                                          f"I replied: {rp!r} (context, never the answer)")
@@ -682,7 +686,10 @@ class Resident:
                         " WHERE m.parent = %s AND a.served_by = %s AND a.status = 'replied'"
                         " AND a.ask_id <> %s ORDER BY a.replied_at DESC LIMIT 3",
                         (self._current_marker["parent"], self.identity.did, self._current_ask))
+                    from .harness import echoes_failure
                     for rp, at in cur.fetchall():
+                        if echoes_failure(rp):   # W192: a run that only said it could not think is no note — it is never read back
+                            continue
                         when = at.strftime("%H:%M UTC") if at else "earlier"
                         first = " ".join((rp or "").split())[:300]
                         if refused_words(rp):
@@ -691,14 +698,23 @@ class Resident:
                         else:
                             notes.append(f"YOUR OWN NOTES from earlier runs of this duty — "
                                          f"{when}: {first!r}")
+                elif getattr(self, "_current_run", None):
+                    pass    # W192: a golden case measures the template — it reads none of the body's earlier replies
                 else:
+                    from .harness import echoes_failure, refused_words as _declined
                     cur.execute(
                         "SELECT text, reply FROM spine_asks"
                         " WHERE served_by = %s AND status = 'replied'"
-                        " AND session IS NULL ORDER BY replied_at DESC LIMIT 3",
+                        " AND session IS NULL ORDER BY replied_at DESC LIMIT 8",
                         (self.identity.did,))
+                    kept = 0
                     for t, rp in cur.fetchall():
+                        if echoes_failure(rp) or _declined(rp):   # W192: a failure or a decline is not context for the next ask
+                            continue
                         notes.append(f"earlier, asked: {t!r} — I replied: {rp!r}")
+                        kept += 1
+                        if kept >= 3:
+                            break
                 if self.function == "workspace:monitor":
                     from .monitor import snapshot
                     snap = snapshot(conn, rails=False)

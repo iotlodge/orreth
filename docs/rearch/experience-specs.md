@@ -599,6 +599,197 @@ shape a graph of more than one node with a stall per node (canon 0011 §9.4).
 3. **The measure.** Which stall thought where, read off the meter — the maker's opus calls
    separate from poly's sonnet and haiku calls.
 
+## THE APPROVAL LADDER WALK — SPEC-A5-01 (0.3.0 phase A, last step; JB's word 2026-12-22: "I want to complete the walks before we kick off Phase B")
+
+Four pieces, built 2026-12-22 and not yet walked: the list of what the approval rules stopped,
+probation for an agent, the second person on a grave act, and the council. One sitting, about
+thirty minutes. Each typed sentence stands alone in a code block. PASS or FAIL is yours to mark
+on each step; a FAIL gets the next wound number.
+
+**Before you start.** Restart the kernel (`scripts/dev.sh kernel`) so it runs today's build. You
+need your authenticator, and two more people to play: `mia` and `bo`. Each needs their own
+browser window that does not share your seat (a private window, or another browser).
+
+### Part 0 — the librarian after a restart (W192's cure)
+
+1. **The harness.** Open the Monitor a minute after the restart. PASS: the HARNESS card says
+   `2 passed`, nothing failed, and the chat shows no "the harness failed a run" line.
+2. **The hourly duty.** After the librarian's next hourly run (it runs about twenty past and ten
+   to the hour), read its reply in the chat. PASS: it is about what was asked today, or says
+   nothing new. FAIL: it says it cannot think or is waiting for approval.
+
+### Part 1 — two more people
+
+3. **Enroll mia.** In your window:
+
+   ```
+   enroll mia
+   ```
+
+   Scan the code into your authenticator as mia. In mia's window, type the name `mia` and the
+   six digits, then again to take the seat. PASS: mia's window says she is seated.
+4. **Enroll bo** the same way, in a third window. PASS: three windows, three different people.
+
+### Part 2 — what the approval rules stopped (A5a)
+
+5. **The list.** In your window:
+
+   ```
+   read detections
+   ```
+
+   PASS: a list, newest first, each line saying who it was, what it tried, why, and how many
+   times; or one plain sentence that nothing was stopped. No codes or internal names.
+6. **Mark it seen.**
+
+   ```
+   detections seen
+   ```
+
+   PASS: the reply says they are marked as seen and nothing was removed. The Monitor shows no
+   red line for new stops.
+7. **Not for everyone.** In bo's window, type `read detections`. PASS: bo is told this is for a
+   person who may govern; no list is shown.
+
+### Part 3 — probation and removal (A5b)
+
+Use an agent you can spare. `greeter` is used here.
+
+8. **A reason is required.**
+
+   ```
+   put greeter on probation
+   ```
+
+   PASS: refused in plain words, asking for a reason.
+9. **Probation.**
+
+   ```
+   put greeter on probation because I am testing probation
+   ```
+
+   PASS: the reply says greeter is on probation and why.
+
+   ```
+   who lives here
+   ```
+
+   PASS: greeter's line shows probation and your reason.
+10. **A tool use waits.** Ask greeter to do something that uses one of its tools. PASS: the tool
+    use waits in the chat for a yes from a person who may govern; the reply still arrives for
+    anything that needs no tool.
+11. **Lift it.**
+
+    ```
+    lift greeter's probation
+    ```
+
+    PASS: the reply says it is lifted; `who lives here` no longer shows probation.
+12. **Only the owner retires an agent.** In mia's window:
+
+    ```
+    decommission greeter
+    ```
+
+    PASS: refused, saying only the owner can do this.
+
+### Part 4 — the second person (A5c, level 4)
+
+13. **Nobody yet.**
+
+    ```
+    who manages whom
+    ```
+
+    PASS: a plain sentence that no manager is recorded.
+14. **Name your manager.** Use the name you are seated as in place of `jb`:
+
+    ```
+    mia manages jb
+    ```
+
+    PASS: it waits for your six-digit code; after the code the reply says mia is recorded as
+    your manager. `who manages whom` now says so.
+15. **A grave act needs her, and only her.** On the Intentions board, click `stop` beside an
+    intention you can spare, and type your code. PASS: your window says it now waits for mia.
+    In bo's window the act is shown; if he clicks to confirm it, he is turned away and nothing
+    runs. In mia's window her click runs it, and your window says it is done.
+16. **Put it back.** Click `restart` beside the same intention; your code, then mia's click.
+    PASS: it stands again.
+17. **A stand-in.** In mia's window:
+
+    ```
+    bo stands in for me for 1 hour
+    ```
+
+    PASS: it waits for mia's code; then the reply says bo stands in for her until a time shown.
+    Repeat step 15: this time bo's click runs it.
+18. **End it.** In mia's window:
+
+    ```
+    end my stand-in
+    ```
+
+    PASS: the reply says the stand-in has ended. Then, in your window, `nobody manages jb`
+    with your code. PASS: the record is removed.
+
+### Part 5 — the council (A5d, level 5)
+
+19. **None yet.**
+
+    ```
+    who is on the council
+    ```
+
+    PASS: it says there is no council and retiring an agent is the owner's alone.
+20. **Too few.**
+
+    ```
+    the council is mia
+    ```
+
+    PASS: refused; a council needs at least two people.
+21. **Name it.**
+
+    ```
+    the council is mia and bo, 2 must agree, then wait 2 minutes
+    ```
+
+    PASS: it waits for your code; the reply then says who is on the council, that two must
+    agree within 24 hours, and that it then waits 2 minutes.
+22. **Ask to retire an agent.** Rest a spare agent first (`rest greeter`), then:
+
+    ```
+    decommission greeter
+    ```
+
+    PASS: the question says it needs your code and then the council. After your code, your
+    window says two of bo and mia must agree and that it can never be you. You have no button
+    that runs it, only Cancel.
+23. **Found later.** Close mia's window and open it again. PASS: the waiting act is shown to
+    her with "Yes, I agree" without anyone asking again.
+24. **One yes is not enough.** Mia clicks "Yes, I agree". PASS: her window says her yes is
+    counted, 1 of 2. She has no second button. The agent is still only rested.
+25. **The wait.** Bo clicks "Yes, I agree". PASS: both windows say enough have agreed and give
+    the time it will happen. Nothing has happened yet.
+26. **It happens.** Wait for that time plus up to a minute. PASS: your window says it is done
+    on the council's word, naming mia and bo, and `show the seats` lists greeter as
+    decommissioned.
+27. **Cancel during the wait.** Repeat 22 to 25 with another spare agent, and during the wait
+    click Cancel in bo's window. PASS: every window shows it cancelled; the agent is still
+    only rested.
+28. **Back to the old rule.**
+
+    ```
+    remove the council
+    ```
+
+    PASS: after your code, `who is on the council` says there is none.
+
+**Known limits, not failures:** nothing tells mia or bo outside the Console; there is one council
+and it covers retiring an agent only; a passkey tap as the second person or as a council yes is
+built and has not been walked.
+
 ## Walk records
 
 ### Before-walk #1 — the old glass, 2026-09-16 (P0 sp3)
