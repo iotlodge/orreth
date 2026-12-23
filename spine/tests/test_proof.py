@@ -188,7 +188,7 @@ def test_the_kernels_intention_holds_for_a_master_and_the_asker_is_never_their_o
     assert (status, level) == ("replied", "L3-master") and "at rest" in reply
     evs = _events_for(pg, ask_id)
     assert any(e["type"] == resident.REPLY and e["payload"]["proof"] == "L3-master" for e in evs)
-    assert any(e["type"] == resident.JOURNEY and "confirmed as master" in e["payload"]["note"] for e in evs)
+    assert any(e["type"] == resident.JOURNEY and "confirmed as a master or the owner" in e["payload"]["note"] for e in evs)
     st = [e for e in _events_for(pg, r["intention_id"]) if e["type"] == intent.INTENTION_STOPPED]
     assert st and st[0]["payload"]["proof"] == "L3-master" and st[0]["payload"]["confirmed_by"] == master
     assert [a[2] for a in proof.attempts(pg, ask_id)] == [True, False, False, True]   # code · asker · stranger · master
@@ -375,6 +375,8 @@ def test_the_doors_enroll_hold_the_kernels_intention_and_wear_one_face(pg, rig):
             break
         time.sleep(0.2)
     res = next(i for i in ints if i["serves"] == "resiliency")    # Phase 8 sp5: THE OPERATING STATE stands beside it
+    assert _post(port, "/intentions/stop", {"intention_id": res["intention_id"], "person": me}) == (403, {"error": intent.KERNEL_GOVERN_ONLY})   # W198: a person who may not govern cannot even ask
+    seats.govern(port, me)                                                  # so `me` is made a master
     s, b = _post(port, "/intentions/stop", {"intention_id": res["intention_id"], "person": me})
     assert s == 202 and b["level"] == "L3-master" and b["held"].startswith("ask_")
     view = _get(port, "/ask/" + b["held"])

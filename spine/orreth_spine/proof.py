@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp1, L3: the proof demand rises · 2026-09-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197 (JB's walk of SPEC-A5-01 Part 4): the reply names the role the second person said yes in (manager · stand-in · a master or the owner), never “as master” for a manager; the proof question no longer says “you can rest it later” · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4 (canon 0012 §3a · §6): the second person is the asker's manager or their stand-in, else a master or the owner · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the kernel holds and settles `service.retire` at L2 · 2026-09-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp2, the confirmer rides the retire fact's chain (a body proposed, the human cut) · 2026-09-23
@@ -505,6 +506,19 @@ def second_words_about(asker: str, about: str, manager: str | None) -> str:
     return f"The second person must be a master or the owner, or a stand-in for one. It can never be {short(asker)}."
 
 
+def second_as_words(role: dict | None, whose: str) -> str:
+    """In which role the second person said yes, for the reply (W197): never "as master"
+    for a manager. `whose` is the person the manager is recorded for."""
+    r = (role or {}).get("role")
+    if r == ROLE_MANAGER:
+        return f"as {short(whose)}'s manager"
+    if r == ROLE_STANDIN and (role or {}).get("for"):
+        return f"standing in for {short(role['for'])}"
+    if r == ROLE_MASTER:
+        return "as a master or the owner"
+    return "as the second person"
+
+
 def second_words(asker: str, manager: str | None) -> str:
     """Who the second person must be, said in the hold's own words."""
     if manager and manager != asker:
@@ -991,8 +1005,8 @@ def question_for(level: str, what: str, needs_code: bool = False) -> str:
     # W23 (rule 11): the question never claims the act is beyond undoing — a
     # grave act is recorded, and the human can rest what it started later
     # W167 (JB's A1 walk): the words said "your code" while a passkey stood beside it
-    return (f"This needs proof that it is you. {what} is grave — it is recorded, and you can rest "
-            "it later. Type the six digits from your authenticator, then confirm (or use your passkey, "
+    return (f"This needs proof that it is you. {what} is a grave act, and it is recorded under your name. "   # W197
+            "Type the six digits from your authenticator, then confirm (or use your passkey, "
             "if you have added one) — cancel "
             "is the default, and doing nothing cancels. Three wrong codes put this act to rest.")
 
@@ -1228,8 +1242,9 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
                 word = ((" after the asker's device signed" if held.get("code_how") == "passkey"
                          else " after the asker's code") if held.get("needs_code") else "")
                 seal = ", signed by their device" if signed else ""
-                note(f"{by} confirmed as master{word}{seal} — the {held['tool']} act ran · proof {level}")
-                reply = f"Done, on {by.split(':')[-1]}'s word as master{word}{seal}: {result}."
+                as_ = second_as_words(second(conn, asker, by, held.get("about")), held.get("about") or asker)   # W197
+                note(f"{by} confirmed {as_}{word}{seal} — the {held['tool']} act ran · proof {level}")
+                reply = f"Done, on {by.split(':')[-1]}'s word {as_}{word}{seal}: {result}."
             status, proof = "replied", level
         else:
             why = reason or "the human cancelled"

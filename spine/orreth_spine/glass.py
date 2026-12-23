@@ -1313,6 +1313,9 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                              else ("restart", intent.restart))
                 try:
                     with psycopg.connect(dsn, autocommit=True) as conn:
+                        it = intent.get(conn, iid)             # W198: the kernel's own intentions are a governing person's to ask about
+                        if it and not intent.may_ask_stop(it.get("kind"), proof.governs(conn, person)):
+                            return self._json(403, {"error": intent.KERNEL_GOVERN_ONLY})
                         try:
                             made = act(conn, iid, person)
                         except proof.ProofRequired as pr:      # W5 · W20: ANY intention's stop — and

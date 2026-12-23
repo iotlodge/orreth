@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.36.1",
+  "version": "0.36.3",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -203,7 +203,7 @@
         },
         {
           "say": "keep this world resilient: when a watch goes red, get it green",
-          "does": "An intention: a standing purpose. It wakes up when the thing it watches happens. It is listed in the Analyzer, with a way to stop it."
+          "does": "An intention: a standing purpose. It wakes up when the thing it watches happens. It is listed in the Analyzer, with a way to stop it. The kernel's own intentions can only be stopped or restarted by a person who may govern, and a second person must agree."
         },
         {
           "say": "echo, every 5 seconds, say the time, please",
@@ -390,7 +390,7 @@
         },
         {
           "say": "(a grave action, as the one asking)",
-          "does": "Type your code. The second person then clicks \u201cConfirm as master\u201d in their own window. Nobody types another person's name."
+          "does": "Type your code. The second person then clicks \u201cConfirm as the second person\u201d in their own window. Nobody types another person's name."
         },
         {
           "say": "remove ann's passkey",

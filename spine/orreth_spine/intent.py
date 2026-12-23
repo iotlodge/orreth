@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch intent sp1, the fifth firmware-rail · 2026-09-19
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W198 (JB's lock 2026-12-23: “answer is NO”): only a person who may govern may ask to stop or restart the kernel's own intentions (`may_ask_stop`) · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: the beat runs a council's act when its waiting period is over · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel), walk #7's W5 · W8 · W14 · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp3 (the re-walk's wounds), walk #8's W20 the restart · 2026-09-21
@@ -307,6 +308,16 @@ def listing(conn, *, serves: str | None = None, kind: str | None = None,
                  last_outcome=r[_NCOLS + 3])          # row 3c: the newest attributed outcome, in words
         out.append(d)
     return out
+
+
+KERNEL_GOVERN_ONLY = "Only a person who may govern this world can stop or restart the kernel's own intentions."   # 0.3.0 W198 (JB's lock 2026-12-23: "answer is NO")
+
+
+def may_ask_stop(kind: str | None, governs: bool) -> bool:
+    """May this person even ASK to stop or restart this intention (W198)? The kernel's own
+    intentions: only a person who may govern. A person's or a role's: anyone signed in, as
+    before (rule 11: the human can always stop what the machine manages for them)."""
+    return governs or kind != "kernel"
 
 
 def stop_demand(kind: str) -> dict:

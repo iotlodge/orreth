@@ -272,6 +272,16 @@ async fn a_persons_device_is_added_signs_a_hold_and_the_yes_rechecks() {
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
     let iid = res["intention_id"].as_str().expect("the kernel's Resiliency intention stands").to_string();
+    // W198: a person who may not govern cannot even ask; quinn is then made a master
+    let (s, no) = knock(port, "POST", "/intentions/stop", Some(&json!({"intention_id": iid})), &quinn).await;
+    assert_eq!((s, &no["error"]), (403, &json!(proof::KERNEL_GOVERN_ONLY)), "{no}");
+    {
+        let gm = orreth_spine::ground::Ground::connect(&world.pg_dsn).await.unwrap();
+        gm.client()
+            .execute("INSERT INTO spine_masters (person, declared_by, scope) VALUES ('did:orreth:person:quinn', 'the test', $1)", &[&world.scope])
+            .await
+            .unwrap();
+    }
     let (s, r) = knock(port, "POST", "/intentions/stop", Some(&json!({"intention_id": iid})), &quinn).await;
     assert_eq!((s, r["level"].as_str()), (202, Some("L3-master")), "{r}");
     let stop = r["held"].as_str().unwrap().to_string();
@@ -287,7 +297,7 @@ async fn a_persons_device_is_added_signs_a_hold_and_the_yes_rechecks() {
     let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": stop, "approve": true, "passkey": jb_key.sign(&begun)})), &jb).await;
     assert_eq!((s, r["proof"].as_str()), (202, Some("passkey")), "{r}");
     let v = replied(port, &stop, &quinn).await;
-    assert!(v["reply"].as_str().unwrap().contains("word as master after the asker's device signed, signed by their device: "), "{v}");
+    assert!(v["reply"].as_str().unwrap().contains("word as a master or the owner after the asker's device signed, signed by their device: "), "{v}");
     let (_, seen) = knock(port, "GET", &format!("/approvals?ref={stop}"), None, &quinn).await;
     let got: Vec<(&str, bool)> = seen["approvals"].as_array().unwrap().iter().map(|a| (a["by_person"].as_str().unwrap(), a["checks"].as_bool().unwrap())).collect();
     assert_eq!(got, vec![("did:orreth:person:quinn", true), ("did:orreth:person:jb", true)], "{seen}");

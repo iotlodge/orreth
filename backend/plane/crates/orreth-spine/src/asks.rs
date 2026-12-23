@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197: a second person's yes is said in its true role (manager · stand-in · a master or the owner) · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: a probation hold is released by a governing person alone; the ask view shows it · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: the APPROVE of a kernel-held act runs intent.stop · intent.restart · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: the APPROVE of service.retire and the Stable's acts (mind.*) settles here · 2026-09-24
@@ -1171,10 +1172,13 @@ pub async fn settle_kernel_act_how(
                     " after the asker's code"
                 };
                 let seal = if signed { ", signed by their device" } else { "" };
+                // W197: the role the second person said yes in, never "as master" for a manager
+                let about = held["about"].as_str().filter(|a| !a.is_empty());
+                let as_ = crate::proof::second_as_words(&crate::proof_live::second(&tx, &w.scope, &asker, by, about).await?, about.unwrap_or(&asker));
                 (
-                    format!("{by} confirmed as master{word}{seal} — the {tool} act ran · proof {level}"),
+                    format!("{by} confirmed {as_}{word}{seal} — the {tool} act ran · proof {level}"),
                     format!(
-                        "Done, on {}'s word as master{word}{seal}: {result}.",
+                        "Done, on {}'s word {as_}{word}{seal}: {result}.",
                         by.rsplit(':').next().unwrap_or(by)
                     ),
                 )

@@ -4059,6 +4059,12 @@ async fn intentions_act(app: Arc<App>, seated: Seated, p: Value, restart: bool) 
     let out = async {
         let mut g = ground(&app).await?;
         let w = &app.cfg.world;
+        // W198: the kernel's own intentions are a governing person's to ask about
+        if let Some(it) = intent_live::get(&g, &w.scope, &iid).await? {
+            if !crate::proof::may_ask_stop(it["kind"].as_str(), desk_live::governs(g.client(), &w.scope, &person).await?) {
+                return Err(RoadError::Forbidden(crate::proof::KERNEL_GOVERN_ONLY.into()));
+            }
+        }
         let made = if restart {
             intent_live::restart(&mut g, w, &iid, &person, None, None).await
         } else {

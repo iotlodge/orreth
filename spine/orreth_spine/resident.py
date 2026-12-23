@@ -1497,10 +1497,10 @@ class Resident:
                             ask=ask_id, chain=full_chain)   # AG-7: the same chain
             result = door.call(held["tool"], held["args"], confirmed=True)
             word = {"L3-code": "the code was right",
-                    "L3-master": f"{(by or '?').split(':')[-1]} confirmed as master"
+                    "L3-master": f"{(by or '?').split(':')[-1]} confirmed as the second person"
                     }.get(level, "the human said yes")
             if how == "passkey":                # 0.3.0 A0b: the yes was a device's signature — the words say so
-                word = (f"{(by or '?').split(':')[-1]} confirmed as master, signed by their device"
+                word = (f"{(by or '?').split(':')[-1]} confirmed as the second person, signed by their device"
                         if level == "L3-master" else "the person's device signed")
             self._journey(cur, ask_id,
                           [f"{word} — the {held['tool']} act ran through "

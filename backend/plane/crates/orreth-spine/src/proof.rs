@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp1, the bytes · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197: `second_as_words` (the role the second person said yes in); the proof question no longer says “you can rest it later” · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4 (canon 0012 §3a · §6): who the second person may be, and the words · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #11 cures, W35's boundary: the hold's window and words · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road: otpauth · the hold's words · 2026-09-22
@@ -90,6 +91,15 @@ pub fn ladder<'a>(order: &[&'a str]) -> Result<Vec<&'a str>, ProofError> {
 }
 
 // ---- the stop's demand (intent.py: stop_demand · restart_demand) ------------------
+
+/// 0.3.0 W198 (JB's lock 2026-12-23): `intent.KERNEL_GOVERN_ONLY`.
+pub const KERNEL_GOVERN_ONLY: &str = "Only a person who may govern this world can stop or restart the kernel's own intentions.";
+
+/// May this person even ASK to stop or restart this intention (W198)? The kernel's own: only a
+/// person who may govern. A person's or a role's: anyone signed in. `intent.may_ask_stop`.
+pub fn may_ask_stop(kind: Option<&str>, governs: bool) -> bool {
+    governs || kind != Some("kernel")
+}
 
 /// What the stop (or restart) of an intention demands.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -313,7 +323,7 @@ pub fn question_for(level: &str, what: &str, needs_code: bool) -> String {
         );
     }
     format!(
-        "This needs proof that it is you. {what} is grave — it is recorded, and you can rest it later. Type \
+        "This needs proof that it is you. {what} is a grave act, and it is recorded under your name. Type \
          the six digits from your authenticator, then confirm (or use your passkey, if you have added one) — cancel is the default, and doing \
          nothing cancels. Three wrong codes put this act to rest."
     )
@@ -533,6 +543,17 @@ pub fn standin_ended_words(n: i64) -> String {
         n if n <= 0 => NO_STANDIN.to_string(),
         1 => "Your stand-in is ended.".to_string(),
         n => format!("Your {n} stand-ins are ended."),
+    }
+}
+
+/// In which role the second person said yes, for the reply (W197): never "as master" for a
+/// manager. `whose` is the person the manager is recorded for. `proof.second_as_words`.
+pub fn second_as_words(role: &Value, whose: &str) -> String {
+    match role["role"].as_str() {
+        Some(ROLE_MANAGER) => format!("as {}'s manager", short(whose)),
+        Some(ROLE_STANDIN) if role["for"].as_str().is_some_and(|f| !f.is_empty()) => format!("standing in for {}", short(role["for"].as_str().unwrap_or_default())),
+        Some(ROLE_MASTER) => "as a master or the owner".to_string(),
+        _ => "as the second person".to_string(),
     }
 }
 

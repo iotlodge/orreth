@@ -126,6 +126,7 @@ const PORTED_KINDS: &[&str] = &[
     "second_manager_words",
     "second_standin_refusal",
     "second_standin_words",
+    "second_as_words",
     "second_words",
     "second_words_about",
     "second_question",
@@ -2970,7 +2971,10 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "identity_probation_names" => {
             let got = json!({"benchable": identities::BENCHABLE, "why_max": identities::WHY_MAX, "govern_only": identities::PROBATION_GOVERN_ONLY,
                              "owner_only_decom": orreth_spine::experiments::OWNER_ONLY_DECOM,
-                             "govern_only_act": orreth_spine::experiments::GOVERN_ONLY_ACT});
+                             "govern_only_act": orreth_spine::experiments::GOVERN_ONLY_ACT,
+                             "kernel_intent_govern_only": proof::KERNEL_GOVERN_ONLY,
+                             "may_ask_stop": [proof::may_ask_stop(Some("kernel"), true), proof::may_ask_stop(Some("kernel"), false),
+                                              proof::may_ask_stop(Some("human"), false), proof::may_ask_stop(Some("role"), false)]});
             same!(got, exp.clone(), "the names");
         }
         "identity_may_take_owner" => {
@@ -3037,6 +3041,9 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                 _ => proof::standin_ended_words(inp["n"].as_i64().unwrap_or(0)),
             };
             same!(got, s(&exp["words"]), "the words");
+        }
+        "second_as_words" => {
+            same!(proof::second_as_words(&inp["role"], s(&inp["whose"])), s(&exp["words"]), "the words");
         }
         "second_words" => {
             same!(proof::second_words(s(&inp["asker"]), opt_str(&inp["manager"])), s(&exp["words"]), "the words");

@@ -1719,7 +1719,14 @@
     "why_max": 300,
     "govern_only": "Only a person who may govern this world can put an agent on probation or lift it.",
     "owner_only_decom": "Only the owner of this world can retire an agent for good. A person who may govern can rest it instead.",
-    "govern_only_act": "Only a person who may govern this world can do this. You can read and write here."
+    "govern_only_act": "Only a person who may govern this world can do this. You can read and write here.",
+    "kernel_intent_govern_only": "Only a person who may govern this world can stop or restart the kernel's own intentions.",
+    "may_ask_stop": [
+     true,
+     false,
+     true,
+     true
+    ]
    }
   }
  ]

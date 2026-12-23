@@ -954,6 +954,8 @@ def test_fixture(contract, case):
                else proof.standin_words(inp["person"], inp["standin"], inp["until"]) if inp["which"] == "named"
                else proof.standin_ended_words(inp["n"]))
         assert got == exp["words"]
+    elif kind == "second_as_words":
+        assert proof.second_as_words(inp["role"], inp["whose"]) == exp["words"]
     elif kind == "second_words":
         assert proof.second_words(inp["asker"], inp["manager"]) == exp["words"]
     elif kind == "second_words_about":
@@ -1183,7 +1185,8 @@ def test_fixture(contract, case):
     elif kind == "identity_probation_names":
         assert {"benchable": list(identities.BENCHABLE), "why_max": identities.WHY_MAX,
                 "govern_only": identities.PROBATION_GOVERN_ONLY, "owner_only_decom": experiments.OWNER_ONLY_DECOM,
-                "govern_only_act": experiments.GOVERN_ONLY_ACT} == exp
+                "govern_only_act": experiments.GOVERN_ONLY_ACT, "kernel_intent_govern_only": intent.KERNEL_GOVERN_ONLY,
+                "may_ask_stop": [intent.may_ask_stop(k, g) for k, g in (("kernel", True), ("kernel", False), ("human", False), ("role", False))]} == exp
     elif kind == "identity_may_take_owner":
         assert identities.may_take_owner(inp["kind"]) == exp["ok"]
     elif kind == "identity_names":

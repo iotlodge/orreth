@@ -1,4 +1,5 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197 (JB's walk of SPEC-A5-01 Part 4): the second person is no longer called a master (“Confirm as the second person”); a time the kernel writes in UTC is shown in the reader's own time · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W195 (JB's walk of SPEC-A5-01 Part 1): “take seat” · “sign in as mia” typed by a signed-in person get a plain answer (every normal window of one browser shares the sign-in; use a private window or another browser); the enroll reply says where and how the new person signs in · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — THE GUIDE REBUILT (JB's ask 2026-12-23): sections grouped by what a person wants to do, a search, one section at a time, plain words; GUIDE on the sill · 2026-12-23
      Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #20 cures: W78 the kernel's own hop drawn from its reply · W79 the BODIES card reads the kernel's process state (life · PARKED words) · W81 the Analyzer row's words no longer squeezed by its meta · the row's "last red" chip · 2026-09-28
@@ -1748,7 +1749,7 @@ async function actOnIntention(o, verb){        // never a second click, never th
     body: JSON.stringify({intention_id: o.ref, person: PERSON, session: SESSION || undefined})}).then(x=>x.json()).catch(()=>null);
   if (r && r.held){                            // held: a human's for the code (L3-code); the kernel's for the code, THEN a master (L3-master)
     PENDING[r.held] = el("journey", `${verb === "stop" ? "stopping" : "restarting"} “${esc(words)}” is grave — the kernel holds it: ` +
-      (r.level === "L3-master" ? "your code first, then a declared master's click" : verb === "stop" ? "your code rests it" : "your code stands it again") + `…`);
+      (r.level === "L3-master" ? "your code first, then a second person's click" : verb === "stop" ? "your code rests it" : "your code stands it again") + `…`);
     PENDING[r.held]._stopping = words; PENDING[r.held]._verb = verb;
     const v = await fetch("/ask/" + r.held).then(x=>x.json()).catch(()=>null);   // the hold may have landed before its notice
     if (v && v.status === "awaiting-confirm") renderOutcome(r.held, v, PENDING[r.held]);
@@ -1935,7 +1936,12 @@ function cite(html){
     const name = CITES[path + "#" + n] || CITES[path.split("/").pop() + "#" + n];
     return name ? `<span class="cite" title="${path}#${n}">${esc(name)}</span>` : all; });
 }
-const esc = s => s.replace(/[&<>"]/g,
+// W197: the kernel writes times as "2026-12-23 22:13 UTC" (the record's own clock); a person reads them in their own time
+const localTimes = s => s.indexOf(" UTC") < 0 ? s : s.replace(/\b(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC\b/g, (all, d, hm) => {
+  const at = new Date(`${d}T${hm}:00Z`);
+  return isNaN(at) ? all : at.toLocaleString([], {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}) + " your time";
+});
+const esc = s => localTimes(s).replace(/[&<>"]/g,
   ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 
 const FANS = {};      // fanout ids -> {ids:[], replies:{}, offered:false}
@@ -2299,9 +2305,9 @@ function renderOutcome(id, v, line){
     PENDING[id] = el("journey", level === "L3-group" ? (step === "code" ? "held — your code first, then the council · cancel is the default"
                                                         : hold.ready_at ? "enough of the council have agreed — it waits before it happens · cancel still stops it"
                                                         : "held — it waits for the council · cancel is the default")
-                              : step === "code" ? (level === "L3-master" ? "held — your code first, then a declared master's click · cancel is the default"
+                              : step === "code" ? (level === "L3-master" ? "held — your code first, then a second person's click · cancel is the default"
                                                                             : "held — this needs proof that it is you: your six-digit code, or your passkey if you have added one · cancel is the default")   // W167
-                              : step === "master" ? (v.person !== PERSON ? `held — ${whoIs(v.person)}'s code was right · your click as a declared master runs it · cancel is the default`
+                              : step === "master" ? (v.person !== PERSON ? `held — ${whoIs(v.person)}'s code was right · if you are the second person named below, your click runs it · cancel is the default`
                                                                           : "held — this needs a second named person · cancel is the default")
                               : "held at the interlock — your word decides");
     PENDING[id]._row = row; PENDING[id]._stopping = line._stopping; PENDING[id]._verb = line._verb;   // the verb rides along: "standing again", not "at rest", after a restart
@@ -2471,9 +2477,9 @@ function holdRow(id, step, level, asker, hold){   // one hold row: Cancel defaul
     row.innerHTML = `<button class="btn-cancel">Cancel (default)</button><button class="btn-yes">Yes, I agree</button>`;
   else if (step === "master" && asker && asker === PERSON)   // P7 sp8 row 3: the asker waits — a declared master confirms from THEIR OWN seat
     row.innerHTML = `<button class="btn-cancel">Cancel (default)</button>` +
-      `<span class="stepwords">a declared master confirms this from their own seat — open this ask in their glass; cancel is the default</span>`;
+      `<span class="stepwords">the second person confirms this from their own window, signed in as themselves; cancel is the default</span>`;
   else if (step === "master")                                // a second person — seated as themselves — clicks
-    row.innerHTML = `<button class="btn-cancel">Cancel (default)</button><button class="btn-yes">Confirm as master</button>`;
+    row.innerHTML = `<button class="btn-cancel">Cancel (default)</button><button class="btn-yes">Confirm as the second person</button>`;
   else
     row.innerHTML = `<button class="btn-cancel">Cancel (default)</button><button class="btn-yes">Yes — do it</button>`;
   // 0.3.0 A0b: where this person holds a passkey and theirs is the proof owed, the device signs — the code or the click stays beside it
@@ -2539,7 +2545,7 @@ async function decide(id, approve, row, code, by, level, passkey){    // `by` is
     const msg = row.parentNode; row.remove();
     const next = holdRow(id, "master", level, PERSON);
     const state = (PENDING[id] && PENDING[id]._verb === "restart") ? "stays AT REST" : "STANDS";   // the hold's words (walk #8): what stands meanwhile
-    const words = `${passkey ? "your passkey signed" : "your code is right"} — the intention ${state} until a declared master confirms · cancel is the default`;
+    const words = `${passkey ? "your passkey signed" : "your code is right"} — the intention ${state} until the second person confirms · cancel is the default`;
     if (msg){ msg.insertAdjacentHTML("beforeend", `<div class="stepline">✓ ${esc(words)} · ${hhmm(new Date().toISOString())}</div>`); msg.appendChild(next); }
     if (PENDING[id]){ PENDING[id].textContent = words; PENDING[id]._row = next; }
     next.querySelector(".btn-cancel").focus();

@@ -109,7 +109,7 @@ def test_w20_a_rested_intention_is_restarted_through_the_stops_ladder_and_the_st
     v = glass.ask_view(pg, ask_id)
     assert v["hold"].pop("args") == {"intention_id": h["intention_id"]}                # W73: the act's args ride the view
     assert v["hold"] == {"tool": "intent.restart", "class": "grave", "level": "L3-code"}
-    assert "cannot be undone" not in v["reply"] and "you can rest it later" in v["reply"]   # W23 at L3 too
+    assert "cannot be undone" not in v["reply"] and "recorded under your name" in v["reply"]   # W23 at L3 too; W197: the words no longer promise a rest that does not fit every act
     with pytest.raises(proof.NotConfirmed):                                         # a wrong code: one face
         dispatch.confirm_ask(pg, ask_id, approve=True, person=me, code="000000")
     assert intent.get(pg, h["intention_id"])["active"] is False
@@ -196,7 +196,7 @@ def test_w20_the_restart_door_holds_and_the_glass_wears_the_verb(pg, monkeypatch
     # the glass: the verb on the rested row, the words, the sysline, the master hold's words
     assert 'data-restart=' in GLASS and 'restartIntention' in GLASS and '"/intentions/" + verb' in GLASS
     assert "restart|resume" in GLASS and "intention standing again" in GLASS
-    assert "the intention ${state} until a declared master confirms · cancel is the default" in GLASS
+    assert "the intention ${state} until the second person confirms · cancel is the default" in GLASS
     assert '"STANDS"' in GLASS and '"stays AT REST"' in GLASS
 
 

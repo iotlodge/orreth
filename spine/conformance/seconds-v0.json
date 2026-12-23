@@ -2210,6 +2210,66 @@
      "L3-group"
     ]
    }
+  },
+  {
+   "name": "second_as_words: a manager",
+   "kind": "second_as_words",
+   "input": {
+    "role": {
+     "ok": true,
+     "role": "manager",
+     "for": null
+    },
+    "whose": "did:orreth:person:ann"
+   },
+   "expect": {
+    "words": "as ann's manager"
+   }
+  },
+  {
+   "name": "second_as_words: a stand-in",
+   "kind": "second_as_words",
+   "input": {
+    "role": {
+     "ok": true,
+     "role": "stand-in",
+     "for": "did:orreth:person:mia"
+    },
+    "whose": "did:orreth:person:ann"
+   },
+   "expect": {
+    "words": "standing in for mia"
+   }
+  },
+  {
+   "name": "second_as_words: a master or the owner",
+   "kind": "second_as_words",
+   "input": {
+    "role": {
+     "ok": true,
+     "role": "master",
+     "for": null
+    },
+    "whose": "did:orreth:person:ann"
+   },
+   "expect": {
+    "words": "as a master or the owner"
+   }
+  },
+  {
+   "name": "second_as_words: no role",
+   "kind": "second_as_words",
+   "input": {
+    "role": {
+     "ok": false,
+     "role": null,
+     "for": null
+    },
+    "whose": "did:orreth:person:ann"
+   },
+   "expect": {
+    "words": "as the second person"
+   }
   }
  ]
 }

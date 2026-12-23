@@ -193,7 +193,7 @@ def test_the_asker_signs_then_a_master_signs_two_people_two_approvals(pg):
     cur = pg.cursor()
     cur.execute("SELECT reply FROM spine_asks WHERE ask_id = %s", (ask_id,))
     reply = cur.fetchone()[0]
-    assert "word as master after the asker's device signed, signed by their device" in reply
+    assert "word as a master or the owner after the asker's device signed, signed by their device" in reply
     both = approvals.of_ref(pg, ask_id)
     for one in both:
         _fits(one)
@@ -216,7 +216,7 @@ def test_a_yes_by_code_or_by_click_is_recorded_as_exactly_that(pg):
     assert not any(approvals.recheck(pg, a) for a in both)
     cur = pg.cursor()
     cur.execute("SELECT reply FROM spine_asks WHERE ask_id = %s", (ask_id,))
-    assert "word as master after the asker's code:" in cur.fetchone()[0]    # the old words, unchanged
+    assert "word as a master or the owner after the asker's code:" in cur.fetchone()[0]    # W197: the role, said truly
     cancelled, _r = _hold(pg, me, "L3-code")
     dispatch.confirm_ask(pg, cancelled, approve=False, person=me)
     assert approvals.of_ref(pg, cancelled) == []                             # a cancel is not a yes
@@ -298,6 +298,8 @@ def test_the_doors_add_a_device_sign_a_hold_and_show_the_approval(pg, rig):
             break
         time.sleep(0.2)
     res = next(i for i in ints if i["serves"] == "resiliency")
+    assert _call(port, "POST", "/intentions/stop", {"intention_id": res["intention_id"]}, person=me) == (403, {"error": intent.KERNEL_GOVERN_ONLY})   # W198: a person who may not govern cannot even ask
+    seats.govern(port, me)                                                  # so `me` is made a master
     s, b = _call(port, "POST", "/intentions/stop", {"intention_id": res["intention_id"]}, person=me)
     assert s == 202 and b["level"] == "L3-master"
     s, cb = _call(port, "POST", "/confirm/begin", {"ask_id": b["held"]}, person=me)

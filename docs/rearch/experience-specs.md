@@ -730,7 +730,8 @@ different browser (W195).
     In bo's window the act is shown; if he clicks to confirm it, he is turned away and nothing
     runs. In mia's window her click runs it, and your window says it is done.
 16. **Put it back.** Click `restart` beside the same intention; your code, then mia's click.
-    PASS: it stands again.
+    PASS: it stands again. Then, in mia's window, click `stop` beside one of the kernel's own
+    intentions. PASS: she is told only a person who may govern can stop or restart those (W198).
 17. **A stand-in.** In mia's window:
 
     ```
@@ -893,7 +894,7 @@ Monitor's red line after step 6 was not reported. Both parts passed on JB's word
 JB's thought on the list, to keep: each stop could offer a next act, such as "resolve" or "investigate". Not
 designed, not built.
 
-### SPEC-A5-01, Part 3 — as JB walked it, 2026-12-23 (his PASS or FAIL not yet given; step 12 to walk again)
+### SPEC-A5-01, Part 3 — PASS, JB, 2026-12-23
 
 Step 8 refused for want of a reason. Step 9 put greeter on probation; the reply did not repeat the reason.
 Step 10 could not be walked with greeter, which has no tools; walked again with the librarian, the weather
@@ -901,3 +902,27 @@ tool's use waited for JB's yes and the answer came after it. Step 11 lifted both
 in old words that never named the owner. That is W196, cured in both kernels; step 12 is to be walked again
 after a kernel restart. Seen and not changed: the waiting card runs the probation sentence and the general
 "Are you sure?" sentence together, and the weather answer opens with "Done, on your word:".
+
+Step 12 walked again on the kernel at `01a2b05`: mia's `decommission greeter` named the owner, and her
+`rest greeter` said only a person who may govern can do this. JB closed Part 3 ("that's a wrap for Part 3").
+Parts 4 and 5 are still to walk.
+
+### SPEC-A5-01, Part 4 — as JB walked it, 2026-12-23 (his PASS or FAIL not yet given)
+
+Step 13: "Nobody is recorded as anyone's manager, and nobody is standing in for anyone right now." Step 14:
+`mia manages jb` waited for JB's proof (he used his passkey) and was recorded; `who manages whom` said so.
+Step 15: JB stopped the kernel's intention "keep this world resilient" from the Analyzer; after his proof it
+showed at once in mia's window, and her click ran it. Not reported: bo being turned away. Step 16 was walked
+from mia's window, not JB's: mia asked for the restart with her code, and because nobody manages mia it went
+to a master or the owner, so JB confirmed it. That is the rule as locked ("a named manager, else any
+master"), walked by accident. Step 17: `bo stands in for me for 1 hour` waited for mia's code and was
+recorded. Not walked: bo's click running a grave act of JB's while he stands in. Step 18: `end my stand-in`
+ended it.
+
+Seen on the way (the first two and the stand-in card's wording are W197, cured): the second person is called a master everywhere ("Confirm as
+master", "your click as a declared master runs it", "Done, on mia's word as master") when mia is JB's manager
+and not a master; times are shown in UTC ("until 2026-12-23 22:13 UTC"), not the person's own time; a person
+who may not govern can ask to stop or restart the kernel's own intention (a second person must still agree). JB's answer to that last one: no. It is W198, cured: the kernel now refuses such a person at the door.
+
+JB's ask, to keep: the Analyzer view is confusing and ugly to use and wants the same care the Guide got. Not
+designed, not built.
