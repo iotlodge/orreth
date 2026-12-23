@@ -859,3 +859,10 @@ now); the why printed ids (words now). Not walkable: an opt-out session
 (no words for it yet); killing a body. Phase 5 stays BUILT, whole on the
 next walk of SCOPE-01 · SESSION-01 · MARK-01's fourth bar.
 The before-walk remainder (old glass) stays owed.
+
+### SPEC-A5-01, Part 0 — PASS, JB, 2026-12-23
+
+Part 0 (the librarian after a restart) passed on JB's word, on the kernel at `1f4b3dc`. The hourly job at
+10:35 AM carried the kernel's facts and the four things actually asked, and the librarian answered about those.
+The test run at 10:45 AM passed 2 of 2. On the way the walk found W192 (cured twice), W193 (cured) and W194
+(open). Parts 1 to 5 are still to walk.

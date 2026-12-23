@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE WIZARD's words (new agent · make an agent · open the wizard) · 2026-10-12
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE STUDIO sp11: the brief is a body's sentence, named · 2026-10-16
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: the device words (add this device · my devices · remove device) · 2026-12-20
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — THE GUIDE REBUILT (JB's ask 2026-12-23): sections grouped by what a person wants to do; the groups are held whole · 2026-12-23
 """THE GUIDE NEVER DRIFTS FROM THE GLASS (JB, 2026-10-06, after the sp2 walk: "ensure that it
 remains updated so it doesn't drift too far from what we know we can do").
 
@@ -105,6 +106,14 @@ def test_the_guide_reads_whole():
     assert g["format"] == "orreth-guide/1" and g["sections"]
     ids = [s["id"] for s in g["sections"]]
     assert len(ids) == len(set(ids)), "a section id repeats"
+    groups = [x["id"] for x in g["groups"]]                    # the guide's navigation: what a person wants to do
+    assert len(groups) == len(set(groups)) and all(x.get("title") and x.get("blurb") for x in g["groups"])
+    assert {s.get("group") for s in g["sections"]} == set(groups), "every section stands in a group, and no group is empty"
+    for s in g["sections"]:                                    # larger crayons (rule 13): a lead a newcomer can read in one breath, no build history
+        assert len(s["lead"]) <= 700, f"section {s['id']}: the lead is too long to read ({len(s['lead'])})"
+        words = s["title"] + " " + s["lead"] + " " + " ".join(e["does"] for e in s["entries"])
+        for stale in ("spoonful", "canon 00", "Phase 8", "JB,", "(W1", " sp1", " sp2", " sp9"):
+            assert stale not in words, f"section {s['id']}: build history ({stale!r}) is not for the reader"
     for s in g["sections"]:
         assert s.get("when") in ("chat", "crew", "monitor", "band", "workshop"), f"section {s['id']}: `when` names the pull it stands in"
         assert s.get("title") and s.get("lead") and s.get("entries"), f"section {s['id']} is whole: title, lead, entries"

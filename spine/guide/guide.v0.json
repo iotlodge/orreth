@@ -1,778 +1,1171 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.35.0",
-  "title": "THE GUIDE · what you can say here, and what happens",
-  "kept_by": "the kernel — the same words on every door; Fable keeps it current with each spoonful (JB's law 2026-10-06: the guide turns with every word the glass learns or stops hearing — test_guide holds it to the parsers)",
+  "version": "0.36.0",
+  "title": "The Guide",
+  "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
+  "groups": [
+    {
+      "id": "start",
+      "title": "Start here",
+      "blurb": "How to ask, and the words this Console uses."
+    },
+    {
+      "id": "ask",
+      "title": "Ask for something",
+      "blurb": "One answer, a piece of work, or something that keeps running."
+    },
+    {
+      "id": "approve",
+      "title": "Approve, stop and stay in control",
+      "blurb": "What needs your yes, how strong a yes, and how to stop anything."
+    },
+    {
+      "id": "people",
+      "title": "You and other people",
+      "blurb": "Signing in, adding people, passkeys, and what is known about you."
+    },
+    {
+      "id": "agents",
+      "title": "Agents, tools and AI models",
+      "blurb": "Who and what works here, and who approved each one."
+    },
+    {
+      "id": "build",
+      "title": "Make or change an agent",
+      "blurb": "The Studio, drafts, trying a change, and retiring an agent."
+    },
+    {
+      "id": "history",
+      "title": "See what happened",
+      "blurb": "What was asked, what was done for it, and who said yes."
+    },
+    {
+      "id": "health",
+      "title": "Check the system is healthy",
+      "blurb": "The main screen, the Monitor, alarms and scores."
+    },
+    {
+      "id": "worlds",
+      "title": "More than one world",
+      "blurb": "A second kernel, and floors and rooms inside one."
+    }
+  ],
   "sections": [
     {
-      "id": "chat",
+      "id": "basics",
       "when": "chat",
-      "title": "The chat",
-      "lead": "Type to the crew. A reply always arrives whole. THE CHAT IS A WINDOW: drag it by its header, size it by its corner grip; where you put it is remembered for each place — the Panel, the wall, the Studio — and a double-click on its header puts it back. C opens and closes it (when you are not typing); Esc closes one thing at a time — in the chat over the Studio, the chat. With the Studio open its header offers ⌖ pin to the Studio: pinned, the chat is the Studio's own column (the panes make room); ⌖ unpin lets it float again.",
+      "group": "start",
+      "title": "The basics",
+      "lead": "Type in the chat box and press Enter. An agent answers, and the whole answer arrives at once. Every phrase in this guide that sits in a box is something you can type: click it and it is put in the chat box for you. Nothing is sent until you press Enter.",
       "entries": [
         {
           "say": "what is the temperature outside?",
-          "does": "A thought: the librarian answers with its tools; every body it needs is asked."
-        },
-        {
-          "say": "(drag the ask's corner · Shift+Enter)",
-          "does": "THE ASK RESIZES (JB, 2026-10-16): the chat's ask is a box you can drag taller by its corner for a long ask, so you see what you wrote; the height is remembered in this browser, like the theme and the chat's place. Enter sends; Shift+Enter breaks a line; ASK sends too. The same box everywhere — over the Panel, the Studio, every pull."
+          "does": "A plain question. With no name in front, the librarian answers, using its tools."
         },
         {
           "say": "echo, say the word HERON once",
-          "does": "A name at the head sends the ask to that body alone."
+          "does": "Start with an agent's name and a comma, and only that agent answers."
         },
         {
-          "say": "librarian, remember that I went to the trailer today",
-          "does": "The librarian keeps the words in the Record. Ask later: \"what do you remember about the trailer?\""
+          "say": "(the FOCUS line at the top of the chat)",
+          "does": "When you open the Monitor, the Analyzer or the Studio, the chat talks to that screen's own agent, not the librarian. The FOCUS line says who is answering. Press Esc to close the screen and talk to the librarian again."
         },
         {
-          "say": "between 9am and noon, what did I ask?",
-          "does": "Sets the time window the crew reads from; \"since yesterday\" works too."
+          "say": "guide \u00b7 help \u00b7 ?",
+          "does": "Opens this guide at the part that matches the screen you are on."
         },
         {
-          "say": "follow up on this by counting the asks",
-          "does": "A child of the origin last opened in the Analyzer."
+          "say": "tour \u00b7 show me around \u00b7 what am I looking at",
+          "does": "A short walk around the main screen, one part at a time, in plain words. Use the left and right arrow keys to move and Esc to leave. The TOUR switch at the bottom of the screen starts it too."
         },
         {
-          "say": "summon MITL",
-          "does": "The Master Mind In The Loop reads the canon and says what a change touches; every hold offers \"expected impact?\"."
+          "say": "how the kernel works \u00b7 how does the kernel work \u00b7 the map",
+          "does": "Opens a drawing of how the system is put together, with the path one ask takes numbered 1 to 7 and live numbers on the boxes. Click a box to read it or fold it. Drag to move, scroll to zoom, Esc to close. HOW IT WORKS at the bottom of the screen opens it too."
         },
         {
-          "say": "export compliance for this session",
-          "does": "A table of every ask, act and reply with its chain of who acted for whom, signed by the kernel; two downloads beneath it, JSON and CSV."
+          "say": "(Enter \u00b7 Shift+Enter \u00b7 drag the corner of the chat box)",
+          "does": "Enter sends. Shift+Enter starts a new line. Drag the corner of the chat box to make it taller for a long ask. The size is remembered in this browser."
         },
         {
-          "say": "list my sessions · new session",
-          "does": "Your worldlines, newest first, each with its short version; a new session archives the old one — nothing is deleted."
+          "say": "(move the chat \u00b7 press C \u00b7 press Esc)",
+          "does": "The chat is a window. Drag it by its top bar and size it by its corner; double-click the top bar to put it back. C opens and closes it when you are not typing. Esc closes one thing at a time."
         },
         {
-          "say": "guide · help · ?",
-          "does": "This guide, opened to where you are."
+          "say": "(pin to the Studio, on the chat's top bar)",
+          "does": "With the Studio open, this makes the chat a fixed column beside it. Unpin lets it float again."
         },
         {
-          "say": "(open a reply's journey — the ⌄ on its line)",
-          "does": "Every hop the body took, in order: heard the ask · recalled N notes · routed to the chat edge (a human's ask) — or the work edge (a duty, an objective) or the event edge (a marker it is interested in) · the work node runs graph mind.v0: think · thought it through the metered gateway. Since Phase 8 sp2 every body runs this HULL and its template's graph is the work node."
+          "say": "(click the sun or the moon at the top)",
+          "does": "Switches between the light and the dark look. Your choice is remembered in this browser."
+        },
+        {
+          "say": "(open the details under a reply \u2014 the small arrow on its line)",
+          "does": "Shows each step the agent took to answer: it heard the ask, what it recalled, which AI model it used, and which tools."
         }
       ]
     },
     {
-      "id": "panel",
+      "id": "words",
       "when": "chat",
-      "title": "THE PANEL — the main window",
-      "lead": "The kernel drawn as a control room's panel. Geometry is architecture: every block sits where its declaration puts it and never moves. Light is operations: a fact on the feed lights a lamp or a rail segment, then fades. Colour is origin: amber a person's word, cyan a body's act, violet the kernel's own, red a watch or a hold. A quiet kernel is a dark, still panel. The panel knocks on no door by a clock: the roster, the stations and every lamp follow the feed — a body joining, refused, parked, its lease crossing the line.",
+      "group": "start",
+      "title": "Words this Console uses",
+      "lead": "The screens use some of their own words. Here is what each one means. Where this guide uses a plainer word, the screen's word is given beside it.",
       "entries": [
         {
-          "say": "tour · show me around · what am I looking at",
-          "does": "THE TOUR: a soft line walks you around the panel one part at a time, in plain words — what it is, what to try — with the world still moving underneath. ← → to move, Esc to leave; the TOUR switch on the sill opens it too."
+          "say": "(agent)",
+          "does": "A program that answers asks and does work. The screens also call one a body or a resident, and all of them together the crew."
         },
         {
-          "say": "how the kernel works · how does the kernel work · the map",
-          "does": "HOW THE KERNEL WORKS: a window over the panel draws the kernel's own map — you and your seat, the doors, the hull every body runs, the minds on the meter, the house, the ground, the watches — with one ask's road numbered 1 to 7 across it and this kernel's live numbers on the boxes (its doors, the feed's topics, the ground's tables and schema, the residents seated now). Click a box's header to fold it, a block to read it; drag to pan, wheel to zoom; Esc closes it. HOW IT WORKS on the sill opens it too. The map is a declaration the kernel serves (its map door), the same on every kernel, turned with each spoonful like this guide."
+          "say": "(kernel)",
+          "does": "The core program that runs everything, keeps the record, and asks for your yes. Its built-in agents are sometimes called the house."
         },
         {
-          "say": "(click DESK · GROUND · GATEWAY · SHELF · MONITOR · ANALYZER)",
-          "does": "The kernel's six organs, always seated. A click opens the inspector in place: what it is, its self, what it serves, and one-click doors into the chat, the crew, the monitor or the analyzer."
+          "say": "(world)",
+          "does": "Everything one kernel looks after: its people, agents, tools and record. Also called a universe or a ground. Yours is named at the top of the chat, for example u:dev."
         },
         {
-          "say": "(click a station — planner · librarian · echo …)",
-          "does": "A crew seat. Solid = seated by its lease; dashed = declared, not seated; amber = parked by the kernel. The inspector shows its self, lease, life and last act; \"scope the chat here\" makes the chat speak to that body alone."
+          "say": "(thought \u00b7 objective \u00b7 intention)",
+          "does": "The three kinds of ask. A thought is one answer now. An objective is a piece of work that runs until it is done. An intention is a standing purpose that keeps running until you stop it."
         },
         {
-          "say": "(click a tool under the shelf)",
-          "does": "A tool the kernel governs. Its border says how consequential it is: plain routine, amber consequential, red grave. Retire or restore it from the inspector — a retire holds at the interlock."
+          "say": "(a hold)",
+          "does": "The system has stopped and is waiting for your yes or your cancel. The chat shows \u201cAre you sure?\u201d. Some screens call this the interlock."
         },
         {
-          "say": "(click a row on the running board)",
-          "does": "The intention → objective → thought → action chain, live. A click opens that origin in the Analyzer."
+          "say": "(seat)",
+          "does": "Your signed-in session. It says who you are and what you may do here, and lasts one day."
         },
         {
-          "say": "(click ARCHITECTURE · OPERATIONS · PERFORMANCE on the sill)",
-          "does": "Three soft toggles on one drawing, any combination. ARCHITECTURE shows the empty sockets and the tools; OPERATIONS the rails and the board; PERFORMANCE the numbers: under each organ its doors' p95 (how long the slowest one in twenty knocks took), under the GROUND the pool of lines to the ground (how many are busy, how many knocks wait for one), the outbox's age, the spend, the benches' depth, and THE DOORS row - every door this kernel answered in the last ten minutes, the slowest first, red past one second. A watch can stand on door_p95_ms, pool_busy or pool_waiting."
+          "say": "(owner \u00b7 master \u00b7 a person who may govern)",
+          "does": "The owner is the first person who signed in to this world. A master is a person the owner trusts to approve serious things. Both may govern: approve, stop and manage what works here."
         },
         {
-          "say": "(click FULL SCREEN on the sill, or press F)",
-          "does": "The panel alone, edge to edge, for a wide monitor: the ceiling, the tabs and the floor fold away, the browser goes full screen too (the whole monitor; in the browser's full screen Esc is the browser's and leaves it first — close the chat with C there), and on a wide display the drawing is scaled up to be read from across the room. The sill stays as the one thin bar - the toggles, CHAT, ANALYZER and the way out. Esc or F leaves it. Remembered in this browser."
+          "say": "(the shelf)",
+          "does": "The list of every tool, service and AI model the kernel manages, and the parts agents are made of."
         },
         {
-          "say": "(click a marker chip — structural · quality · resiliency)",
-          "does": "Dims that group's rows on the board and the tape."
+          "say": "(the Stable \u00b7 a stall \u00b7 a mind \u00b7 an LLM)",
+          "does": "The Stable is where AI models are kept. Each model in it is called a stall. Mind and LLM both mean an AI model."
         },
         {
-          "say": "(click ☀ or ☾ in the ceiling)",
-          "does": "The Daylight Glass: the same panel in daylight — paper, ink, bronze — or back to the night. Remembered in this browser; with nothing remembered, your system's own preference decides."
+          "say": "(craft)",
+          "does": "One of the parts an agent is made of: its template, prompts, skills, policy, graph and test cases."
         },
         {
-          "say": "(watch the presence track · a tool's lamp · the scheduler's track)",
-          "does": "A lease lapsing lights the presence track red and the station goes dashed within five seconds; seated again, violet. A tool hop lights the tool's lamp cyan under the shelf and the dispatcher's track toward it. A duty waking on its clock lights the scheduler's track toward the runner. A lever the kernel pulls lights the monitor and the intent track toward the body it acts on — red when it is held at the interlock for your word."
+          "say": "(graph)",
+          "does": "The steps an agent follows to answer, drawn as boxes and arrows."
+        },
+        {
+          "say": "(golden cases)",
+          "does": "An agent's test cases: an ask, and the words a good reply must contain."
+        },
+        {
+          "say": "(the Studio \u00b7 a bench)",
+          "does": "The Studio is the screen where you make or change an agent. It used to be called the Workshop. A bench is your work area for one agent."
+        },
+        {
+          "say": "(a draft \u00b7 a cut)",
+          "does": "A draft is a change only you can see. To cut a draft is to publish it so agents can use it."
+        },
+        {
+          "say": "(a watch)",
+          "does": "An alarm. It turns red while its condition is true, for example \u201casks have been left waiting\u201d."
+        },
+        {
+          "say": "(the Panel \u00b7 the Monitor \u00b7 the Analyzer \u00b7 the Crew)",
+          "does": "The four main screens. The Panel is the main drawing of the system. The Monitor shows health. The Analyzer shows what was asked and done. The Crew shows the agents."
+        },
+        {
+          "say": "(a cell \u00b7 a floor \u00b7 a room)",
+          "does": "A cell is one kernel with its own database. Floors and rooms are smaller areas inside one world."
+        },
+        {
+          "say": "(MITL)",
+          "does": "The Master Mind In The Loop: a helper you can call in to say what an action would affect before you approve it."
         }
-      ]
+      ],
+      "kind": "words"
     },
     {
       "id": "kinds",
       "when": "chat",
-      "title": "The kind of an ask",
-      "lead": "The chip under the composer reads the kind from your words; one click flips it.",
+      "group": "ask",
+      "title": "Three kinds of ask",
+      "lead": "The small label under the chat box shows which kind your words look like. Click it to change the kind before you send.",
       "entries": [
         {
-          "say": "thought: …",
-          "does": "One answer, now."
+          "say": "thought: \u2026",
+          "does": "One answer, now. Nothing is changed."
         },
         {
-          "say": "objective: …",
-          "does": "Work the crew owns until it is done; the Analyzer shows it under its origin."
+          "say": "objective: \u2026",
+          "does": "A piece of work. The agents keep at it until it is done. The Analyzer shows its steps."
         },
         {
           "say": "keep this world resilient: when a watch goes red, get it green",
-          "does": "An intention — a standing purpose that wakes on what it watches; it appears in the Analyzer with its stop."
+          "does": "An intention: a standing purpose. It wakes up when the thing it watches happens. It is listed in the Analyzer, with a way to stop it."
         },
         {
           "say": "echo, every 5 seconds, say the time, please",
-          "does": "A cadence: the intention runs on the clock; \"echo, stop\" rests it, \"echo, restart intention 'every 5 seconds'\" stands it again."
+          "does": "An intention on a timer. \u201cecho, stop\u201d stops it. \u201cecho, restart intention 'every 5 seconds'\u201d starts it again."
         }
       ]
     },
     {
       "id": "involvement",
       "when": "chat",
-      "title": "How much of you a task needs — manual · manual assist · full auto",
-      "lead": "The kind of your ask decides how far the kernel goes without you, and it never goes one step further without a word from you. A THOUGHT moves nothing: you ask, one body answers, you are the whole loop (manual). An OBJECTIVE moves what you asked and stops at every consequence: the planner breaks it into steps, the crew acts, and any step that changes something holds for your Cancel or Yes (manual assist). An INTENTION keeps moving until you rest it: the kernel watches for what you named — a red watch, a clock — plans the next objective itself, files it, and the loop turns; you are told, not asked — except at a consequence, which still holds for you (full auto). Three things tell you which mode a thing is in: the chip under the composer (the kind), the hold row (the kernel is waiting on you), and the Analyzer (every intention and objective by origin, with its stop).",
+      "group": "ask",
+      "title": "How much it does without you",
+      "lead": "The kind of ask decides how far the system goes on its own. Whatever the kind, an action that changes something important still stops and waits for your yes, and you can always stop the work.",
       "entries": [
         {
           "say": "what is the temperature outside?",
-          "does": "MANUAL. A thought: the librarian answers once, with its tools. Nothing in the world changes. Your part: the question."
+          "does": "You do everything (the screens call this manual). You ask, one agent answers once, nothing is changed."
         },
         {
           "say": "objective: get the weather tool healthy again",
-          "does": "MANUAL ASSIST. The planner writes the steps, the crew runs them, the Analyzer shows the tree. When a step would change something (retire, re-pin, refill), the chat shows a hold with Cancel as the default — nothing runs until you click Yes (a grave step asks for your authenticator's code). Your part: one word to start, one word at each hold. Say “stop it” at any time; what was left undone is said."
+          "does": "It works, you decide (manual assist). The planner agent writes the steps and the agents run them. When a step would change something, the chat asks \u201cAre you sure?\u201d and waits, with Cancel as the default. A serious step asks for your six-digit code. Say \u201cstop it\u201d at any time and it tells you what was left undone."
         },
         {
           "say": "keep this world resilient: when a watch goes red, get it green",
-          "does": "FULL AUTO. A standing purpose. The kernel observes (the red), reads the ground itself first — the watch, who it names and their state, the last acts on them, what happened last time — and hands the planner that dossier with the LEVERS it can pull (restart a body · check or restore a service or a mind · retire one); the planner answers with one lever and its reason; the kernel pulls it with its own hands, as a row in the intention’s session, then reads the watch again and says what happened — green after its act wears the cause, green on its own is said to be self-healed, still red tries once more and then hands you the dossier. You read it in the Analyzer (“last red: cured”) and the Intentions band; you are not asked. Consequential steps STILL hold for you: the kernel never lowers the ladder because it is running on its own. Your part: declare once; decide holds when they come; rest it when you want (“stop the … intention” — your code, then a master's click; “restart intention '…'” stands it again)."
+          "does": "It works and plans on its own (full auto). When an alarm turns red, the kernel reads what happened, asks the planner agent for one fix and its reason, applies it, then checks the alarm again and reports the result. You are told, not asked. Steps that change something important still wait for your yes. You see the result in the Analyzer. To stop it: \u201cstop the \u2026 intention\u201d. To start it again: \u201crestart intention '\u2026'\u201d."
         },
         {
           "say": "echo, every 5 seconds, say the time, please",
-          "does": "FULL AUTO on a clock: the same loop, woken by a cadence instead of a red. “echo, stop” rests it."
+          "does": "The same, started by a timer instead of an alarm. \u201cecho, stop\u201d stops it."
         },
         {
-          "say": "summon MITL · expected impact?",
-          "does": "In any mode, before you decide a hold: the Master Mind In The Loop says who and what the act touches, from the canon."
+          "say": "summon MITL \u00b7 expected impact?",
+          "does": "Before you answer an \u201cAre you sure?\u201d, ask what the action would affect."
         },
         {
-          "say": "(the light bulb)",
-          "does": "Manual: you act, the kernel answers. Manual assist: the kernel acts, you decide every consequence. Full auto: the kernel acts and plans, you still decide every consequence and can always stop. The kernel's reach grows with the kind you chose; your hand on the consequences never shrinks."
-        }
-      ]
-    },
-    {
-      "id": "interlock",
-      "when": "chat",
-      "title": "When the kernel asks \"Are you sure?\"",
-      "lead": "A consequential act holds until you decide. Cancel is the default and has the focus; Yes needs a deliberate click.",
-      "entries": [
-        {
-          "say": "Cancel",
-          "does": "Nothing runs; the hold is recorded as cancelled."
-        },
-        {
-          "say": "Yes — do it",
-          "does": "The act runs on your word and wears proof L2; a grave act asks for your authenticator's code instead (\"enroll my authenticator\" once). Every yes is stored as an approval: what was approved, by whom, at which level, and what the proof was."
-        },
-        {
-          "say": "(Confirm with your passkey)",
-          "does": "Shown beside the click or the code once you hold a passkey here (“add a passkey”). Your device asks for your fingerprint, face or PIN and signs this one approval; it may call that “signing in” — those are your device's words, and it is signing the approval shown in the chat. The reply says “on your device's signature” and the settled line says “yes, signed with a passkey”. Where a grave act wants your code, your passkey takes its place; where it wants a second person, they sign with theirs. The code and the click still work, and the record says which proof was given."
-        },
-        {
-          "say": "expected impact?",
-          "does": "MITL says who and what the act touches before you decide."
-        },
-        {
-          "say": "(a proposal from a keeper)",
-          "does": "A keeper never retires, assigns, refills or re-pins alone — it proposes here and you cut; a proposal whose reason has passed withdraws itself."
-        }
-      ]
-    },
-    {
-      "id": "crew",
-      "when": "crew",
-      "title": "The Crew",
-      "lead": "Every body in this world, both sides: what it served and the job it runs. When this kernel seats the bodies itself (the Rust kernel alone), each card says where its process stands — alive, restarting, PARKED or refused. Beneath the bodies stands the shelf — the services the kernel governs and the crafts the bodies are made of.",
-      "entries": [
-        {
-          "say": "what services are here? · show the tools · show the LLMs · show the crafts",
-          "does": "The shelf, from the registry: every tool, MCP server, store, source and LLM — and, since Phase 8 sp2, every CRAFT a body is made of (templates, prompts, skills, policies, graphs, bindings, golden sets) — on one ladder: registered → versioned → healthy | unhealthy → retired. A craft's card says who wears it; the drafts and the cut are under “The shelf widened”."
-        },
-        {
-          "say": "check the services · check the minds",
-          "does": "Every standing service probed by its kind; an LLM answers a one-token ping through the gateway."
-        },
-        {
-          "say": "retire the weather tool · restore the weather tool",
-          "does": "Retire holds at the interlock; restore is a new fact. Retired is dormancy, never deletion."
-        },
-        {
-          "say": "toolkeeper, add the MCP server <name> at <command or URL>",
-          "does": "The word goes straight through the shelf's own door (W132): the kernel connects to the server and its tools land on the shelf under the name you gave, as identities; a template names a tool to let a body use it. Secrets by env NAME only: “… at <URL> secrets OPENAI_API_KEY”. Without a name the chat asks for one. “toolkeeper, check the services” probes what stands."
-        },
-        {
-          "say": "stablekeeper, add the LLM ollama gemma3:270m as gemma",
-          "does": "An LLM wherever it lives — anthropic · openrouter · ollama · openai · compatible — becomes a stall in the Stable and an entry in the gateway; held for your yes. A deal added without a price takes the gateway's own price map (W107: never left at $0 — the meter charges by the pin); say the price yourself to pin another: “… as sonnet at $2 in and $10 out per million”."
-        },
-        {
-          "say": "stablekeeper, repin sonnet",
-          "does": "Re-pins a stall from the market's word — the gateway's price map (or OpenRouter's catalog): the new price, context and modalities land as the next version (held at the interlock, L2); the old pin stays in its history. The cure for a stall that reads $0 in / $0 out."
-        },
-        {
-          "say": "assign librarian to gemma · assign librarian to gemma for fast work · unassign librarian",
-          "does": "Which LLM a body uses, for all its work or one class of work (fast · standard · deep); the card says \"LLM: …\" and why."
-        },
-        {
-          "say": "librarian's fuel · refill librarian by $2",
-          "does": "A body's allowance for this window and what it has spent; a refill holds at the interlock — real spending."
-        },
-        {
-          "say": "schedule an ask for librarian… (on its card)",
-          "does": "A standing duty on the clock, shown on the card's job side; \"rest it\" stops it."
-        },
-        {
-          "say": "restart the echo body",
-          "does": "A body the kernel PARKED (it died three times in five minutes) or refused at birth is tried again on your word — its deaths forgotten, the same self. A body that simply died comes back by itself; nothing is ever deleted."
-        }
-      ]
-    },
-    {
-      "id": "monitor",
-      "when": "monitor",
-      "title": "The Monitoring",
-      "lead": "The operating state of this world, live: the rails, the bodies, the asks, the watches, THE STABLE, the HEALTH CHECKS.",
-      "entries": [
-        {
-          "say": "watch for asks left waiting",
-          "does": "The monitor agent proposes a watch — a hold you cut; a watch is RED while its condition holds and turns in the chat."
-        },
-        {
-          "say": "propose a watch that usd_today > 5",
-          "does": "A watch over the farm: spend today, thoughts per minute, LLMs standing, bodies out of fuel."
-        },
-        {
-          "say": "HEALTH CHECKS",
-          "does": "What must be true of this world, read from the ground now: nine rows, each holds or BROKEN with its words; read every 30 seconds."
-        },
-        {
-          "say": "run the harness against the librarian now",
-          "does": "The golden cases against a body's LLM; a failing run escalates to the chat. From the Rust kernel the run rides the rail to the body and lands when it is done."
-        },
-        {
-          "say": "advance past parked 3",
-          "does": "The RAILS card names every event the dispatcher HOLDS at — bytes the rail carried that were never an envelope, or a fact that can never apply — parked with its evidence, nothing behind it dispatched until a person decides. Your word (or the card's lever) advances it, recorded in your name; nothing is lost silently and nothing loops."
-        }
-      ]
-    },
-    {
-      "id": "analyzer",
-      "when": "band",
-      "title": "The Analyzer",
-      "lead": "What this world is kept for, what was asked under each purpose, and what was checked, shown and done for it. It is read from the kernel's record by lookups, with no model, and it changes nothing. Each list names the lookup that made it, so you can run it again in the chat. Every row is a door.",
-      "entries": [
-        {
-          "say": "(open the Analyzer, then ask in plain words)",
-          "does": "While the Analyzer is open the chat talks to its agent, analyzer. Ask it a plain question about the record, such as “what did I ask for yesterday?” or “who approved the librarian?”. It looks the answer up in the record and can change nothing. Under its answer the kernel lists the exact lookups it ran, each with a name; say “look up again: ” and a name to run one yourself. If it looked nothing up, the answer says so. It is a new built-in agent, so on a world that already exists it waits for the owner's yes before it answers."
-        },
-        {
-          "say": "(click a purpose)",
-          "does": "The yes it stands on, then what was asked under it, newest first (the newest 25). The kernel's own notes under it (thoughts, alarms, marks) open on a click. A purpose of yours or the kernel's keeps its stop."
-        },
-        {
-          "say": "(click something asked)",
-          "does": "What was checked, what was shown and what was done for it, as a tree, then its answer. It also puts the chat in focus on it. Long runs of steps fold; a click opens them."
-        },
-        {
-          "say": "(click “run it in the chat” · “what led to this” · “the states it has held” · “what else may belong with it”)",
-          "does": "Runs that lookup in the chat, in the lookup language, so you can see it, change it and run it again. “What else may belong with it” only proposes; nothing is linked until you say so."
-        },
-        {
-          "say": "mark this as improvement: the echo should say 'hello, friend' first · mark this as an improvement: …",
-          "does": "Marks the LAST reply in this session with a kind from the open vocabulary (improvement · any kind declared) and your note. Every body that declared interest in that kind is asked to act — the critic, under an improvement, is REQUIRED to propose a draft under the body's owner (YOUR DRAFTS gains it; \"load my <body> draft in the workshop\"). With no reply in the session yet the chat says so: ask something first, then mark it."
-        },
-        {
-          "say": "stop the kernel's Resiliency intention",
-          "does": "A grave act: your code, then a second person's click (your manager or their stand-in where one is recorded, otherwise a master or the owner); the intention rests, recorded, never deleted."
-        },
-        {
-          "say": "restart intention '<its words>'",
-          "does": "The reverse, through the same ladder; it \"stands again\"."
-        }
-      ]
-    },
-    {
-      "id": "seat",
-      "when": "chat",
-      "title": "Your seat — who this door knows you are",
-      "lead": "Every door reads who you are from your SEAT, never from the page. You take a seat with the code your authenticator shows; it lasts a day. On a ground no one holds yet, the first person to prove an authenticator becomes its owner; from then on only the owner or a master can enroll someone new. Nobody types a master's name any more — a master confirms a grave act from their own seat, in their own window. Bodies hold the machine's twin: a LEASE, earned at the join desk — a body proves the key behind its DID, and a governing seat says yes.",
-      "entries": [
-        {
-          "say": "(the seat form) your name + the 6-digit code · Take my seat",
-          "does": "The kernel signs a token naming you, what you may do here and until when; the page carries it on every knock. The first proof on an unheld ground: “you hold this ground now”."
-        },
-        {
-          "say": "(the seat form, no one holds the ground yet) your name · Enroll",
-          "does": "The QR for your authenticator; the first code finishes enrolling; the next one takes your seat as the owner."
-        },
-        {
-          "say": "my seat · who am I seated as?",
-          "does": "Seated as whom, until when, and what the seat may do: retrieve · write (· govern for the owner and a master)."
-        },
-        {
-          "say": "leave my seat",
-          "does": "Ends this seat now — recorded, never deleted; the seat form returns. Another window's seat is its own."
-        },
-        {
-          "say": "enroll quinn",
-          "does": "The owner's (or a master's) word: a QR for another person's authenticator; their first code finishes it here; they sit in their own browser with the next."
-        },
-        {
-          "say": "enroll my authenticator",
-          "does": "Re-enrolling yourself is grave: your current code first, then the new QR."
-        },
-        {
-          "say": "(a grave act, as the asker) type your code → the second person clicks Confirm as master in THEIR window",
-          "does": "The two-person law, honestly: the master is a second seated person; the typed name is gone."
-        },
-        {
-          "say": "who is at the door?",
-          "does": "The join desk: every body that asked to join this world, newest first — the crew (admitted on the crew manifest), a stranger waiting for your yes, one turned away. A stranger's knock appears in the chat as a hold: Cancel is the default; only the owner or a master can click Yes."
-        }
-      ]
-    },
-    {
-      "id": "devices",
-      "when": "chat",
-      "title": "Your passkeys — a key your own devices keep, and the kernel never holds",
-      "lead": "A passkey is a key your own phone or laptop makes and keeps. The kernel stores only the public half, so it can check your signature and can never sign for you. Once you hold a passkey here, you confirm a held act with a touch — fingerprint, face or PIN — and the approval is stored with the signature, which any kernel that knows the public half can check again by itself. A passkey is not always tied to one machine: Apple and Google save a passkey to your account, so one made on your laptop also works from your phone, and removing it here removes it for all of them. A hardware security key keeps its passkey on itself only. Adding or removing a passkey is itself an approval, given on your six-digit code. A passkey is bound to this Console's web address by name, so open the Console at http://localhost:4600 on a laptop, never at 127.0.0.1. Your six-digit code keeps working everywhere as the fallback.",
-      "entries": [
-        {
-          "say": "add a passkey · add a passkey as my laptop",
-          "does": "Type the code your authenticator shows; your device asks for your fingerprint, face or PIN (it may call this “signing in”) and makes the key. Unnamed, it is called by where it was made (“made on Mac”). From then on a held act shows “Confirm with your passkey”. “add this device” is heard too."
-        },
-        {
-          "say": "my passkeys",
-          "does": "Every passkey you hold or held here: its name, when it was added, and whether it still stands. The key itself is never shown. “my devices” is heard too."
-        },
-        {
-          "say": "remove passkey my laptop",
-          "does": "On your code: that passkey signs nothing more here, from any device that holds it. What it signed before stays in the record and still checks. Use the exact name “my passkeys” shows. (Another person removing your lost passkey is not built yet.)"
-        },
-        {
-          "say": "(a held act) Confirm with your passkey",
-          "does": "The kernel writes down exactly what you are approving and its content hash; your device signs that statement; the act runs and the reply says it was your device's signature."
-        },
-        {
-          "say": "(not built yet)",
-          "does": "Taking your seat with a passkey (the seat still asks for the six-digit code) · asking for a key that cannot be copied, for the gravest acts · a push to your phone when something waits for you · one passkey known across several cells."
-        }
-      ]
-    },
-    {
-      "id": "identities",
-      "when": "chat",
-      "title": "Who lives here — everyone and everything on this world, and the person's yes behind each",
-      "lead": "Every person, agent, built-in agent, tool, service and AI model here — and the kernel itself — has one permanent record: what it is, when it started, whether it is still serving, and which person approved it. Anything no person has approved yet is shown as waiting for approval, and cannot work until it is approved: an agent waiting cannot use a tool or think, and a tool or an AI model waiting cannot be used. On a new world nothing works until the owner says yes once. The same holds for what the kernel ships built in: the owner approves it once, and after an upgrade only what changed waits again.",
-      "entries": [
-        {
-          "say": "who lives here",
-          "does": "A list grouped by kind — people, agents, built-in agents, tools, services, AI models — with the ones waiting for approval first. Ones that no longer serve are folded away under each kind and kept on the record. “who is waiting” is heard too."
-        },
-        {
-          "say": "approve the births",
-          "does": "The owner's word only. The kernel asks for your passkey or your six-digit code; on your yes, the whole waiting list is approved at once and your yes is recorded for good behind each one. Anything that arrives after the list was shown waits for its own yes. Cancel is the default. “approve the waiting list” is heard too."
-        },
-        {
-          "say": "(nothing to say) register a tool · connect an MCP server · enroll a person",
-          "does": "When a governing seat does one of these, that request is the yes to the birth. It is recorded as a click — what it was, never more."
-        },
-        {
-          "say": "(nothing to say) when something is refused",
-          "does": "The reply says that it cannot work here right now — it is waiting for the owner's approval, or it is resting or retired. It is the same sentence whichever it was. “who lives here” shows which, and a short list of what was stopped so far. A world can be set to only watch (the kernel's SPINE_ORIGIN_LAW setting is “watch”): then nothing is stopped, each time is written down, and the Console says so when you sit down and in “who lives here”."
-        },
-        {
-          "say": "what is built in",
-          "does": "Everything this kernel ships that steers how it and its agents behave: the kernel's own duties, what it watches, its schedule, the crew, tools and levers files, and each built-in agent's template, wiring, policy, graph, test set, prompts and skills. The list shows which have the owner's approval and which are waiting. After an upgrade, only what changed waits again; everything you approved before keeps working."
-        },
-        {
-          "say": "approve the built-in list",
-          "does": "The owner's word only. The kernel asks for your passkey or your six-digit code; on your yes, every waiting built-in item is approved at once and the kernel's own duties stand on that approval. Until then the kernel's own duties do nothing, and an agent made from a waiting item cannot work. Cancel is the default."
-        },
-        {
-          "say": "approve the old records",
-          "does": "The owner's word only. Intentions declared here before approvals were kept show nobody's approval, and do nothing until they have one. Your yes becomes the approval on record for all of them, and the record says it came afterwards. Nothing is thrown away."
-        },
-        {
-          "say": "(nothing to say) when you declare an intention",
-          "does": "Declaring it is your approval. It is recorded as a click, with your name, behind that intention for good."
-        },
-        {
-          "say": "(nothing to say) when you ask for something",
-          "does": "Your ask is your approval. It is recorded as a click with your name, and every tool used, every thought and every step taken for that ask carries it. Under a finished reply the Console says whose approval the work stands on, for example “stands on your ask (your yes, by a click)”. Work done for one of the kernel's own duties stands on the owner's approval of the built-in list; an agent's own routine work stands on the approval of that agent. Work that reaches no person's approval is refused, in the same one sentence as before, and “who lives here” lists it under what was stopped."
-        },
-        {
-          "say": "what was looked up",
-          "does": "Lists the latest lookups that agents made: the lookup in words, who made it, when, for which intention, and how many things it found. An agent's lookup is kept with a fingerprint of its answer, never the answer itself. Your own lookups are not kept."
-        },
-        {
-          "say": "look up again: <the name of a kept lookup, like qry_…>",
-          "does": "Runs a lookup an agent made, again, exactly as it was written then, and tells you whether the answer is the same as it was. If it is different, something changed or more was done since. Nothing is changed by this, and no model is used."
-        },
-        {
-          "say": "look up: from <a thing> walk <what to find>",
-          "does": "Looks things up in the kernel's own record. It only reads: nothing is changed and no model is used, so the same lookup gives the same answer. Start from a thing by its id, or from a kind of thing: intentions, objectives (things asked), observations (checks), evidence, acts (things done), approvals (a yes), links, identities. Then say where to walk. “look up: from int_… walk down” shows everything done for an intention, in order. “look up: from call_41@local walk up” shows what an act belongs to, up to the yes its work stands on. “look up: from did:… walk acts since 7d” shows what someone did this week. “look up: from objectives where state = failed” lists what did not succeed. Add “at 2026-12-01” to see what was true then, “since 2h” or “until 2026-12-01” for a span of time, “show kind, id, state” to pick what is shown, “newest” to turn the order, “limit 50” for how many. You see only your own world: a lookup that may see nothing answers the same as one that finds nothing. Finding things by meaning is not built yet."
-        },
-        {
-          "say": "look up: from <one thing> correlate <content | within 10m>",
-          "does": "Finds other things that may belong with one thing, when no link says so yet. Start from one intention (int_…), one thing asked (obj_…) or one check (obs_…). “correlate content” finds the same words, or for a check an answer with the same content. “correlate within 10m” finds things made within ten minutes of it (any span from 1s to 31d). It looks only at things of the same kind under a different intention, because work under the same intention is already linked. Each one found shows how it was found and a score from 0 to 1. These are candidates, not facts: nothing is recorded, nothing is changed and no model is used. To make one a fact, link it."
-        },
-        {
-          "say": "link: <one thing> <how> <another thing>, found by content",
-          "does": "Records a link between two things: intentions (int_…), things asked (obj_…) or checks (obs_…). How is one of: reuses, depends-on, derived-from, minted-from, supersedes, delegates-to, belongs-with. Use “belongs-with” when the two simply go together and none of the others says it. The link is your yes, and it is kept with your name. The last part is optional. With “, found by content” or “, found within 10m” the kernel checks for itself that the two really are found together that way, and keeps the method and its score with the link. If they are not, nothing is linked and it says so. “reuses” is only between two checks: the open one is then answered by the earlier one."
-        },
-        {
-          "say": "what was asked",
-          "does": "Everything asked here is kept as a record with how it ended: being worked on, waiting for a yes, done, did not succeed, or stopped. This lists the newest twelve, who asked, and what each is filed under: a standing intention, the conversation it was asked in, one of an agent's own duties, or work from before intentions were kept. Nothing is filed under nothing. Add how it ended to see only those: “what was asked that failed”, “what was asked that is running”, “what was asked that was stopped”, “what was asked that is waiting”, “what was asked that is done”. Behind each record the kernel keeps one plain check, “the one asked gave an answer”, and the proof of what the answer was. The kernel does not yet look for earlier work to reuse on its own (not built yet)."
-        },
-        {
-          "say": "mark echo high",
-          "does": "The owner's word only. Sets how critical someone or something is: low, medium, high or critical. Your request is the approval on record, and the earlier value is kept as history. “who lives here” shows it beside the name."
-        },
-        {
-          "say": "classify echo restricted",
-          "does": "The owner's word only. Sets how private someone or something is: public, internal, confidential or restricted. Kept the same way."
-        },
-        {
-          "say": "(not built yet)",
-          "does": "Probation · who may see what, by classification · more than one person's approval for the most critical things · the same record known across several cells."
-        }
-      ]
-    },
-    {
-      "id": "you",
-      "when": "chat",
-      "title": "You — what this ground knows about you",
-      "lead": "Your profile is yours: what you tell this ground about yourself, in your own words, labeled by who said it — “you told me” · “I observed” · “the mirror noticed” (reserved). Every body reads it first when it answers you; a routed ask carries it to the far cell for that answer alone. The YOU tag under the sun shows who this door knows you are.",
-      "entries": [
-        {
-          "say": "my name is JB · call me JB",
-          "does": "Your name, trusted on your word. The newest word wins; the old one stays in the record."
-        },
-        {
-          "say": "I live in Boulder, Colorado · my place is Payson, Arizona · I moved to Bailey, Colorado · remember that I now live in Bailey, Colorado",
-          "does": "Your place, in your words. The kernel looks its coordinates and clock up once (Open-Meteo, no key) and keeps them beside your words as “I observed” — the weather tool then answers for YOUR place, never a fixed point. With no place told, it says so rather than reading someone else's weather. Say it again when you move: the newest place wins, and the old one stays in the record. Only your own words change your profile; an agent can keep a note about you, but a note is not your profile."
-        },
-        {
-          "say": "my time zone is America/Denver · my clock is Europe/Paris",
-          "does": "Your clock, told; every time a body reads you is in it. Untold, the clock of your told place; untold both, the browser's zone, then the ground's dial."
-        },
-        {
-          "say": "remember about me: I take my coffee black",
-          "does": "A free word about you. Every resident reads it in its context, never recites it unasked."
-        },
-        {
-          "say": "what do you know about me? · show my profile · who am I",
-          "does": "The portrait: every live word with its label and the clock this ground would use for you."
-        },
-        {
-          "say": "forget about me: my place · forget my name · forget that I take my coffee black",
-          "does": "A recorded withdrawal on your word — the words no longer read; the record keeps that you said them once. Never a deletion."
+          "say": "(how to tell which one you are in)",
+          "does": "Three places tell you: the kind label under the chat box, an \u201cAre you sure?\u201d row in the chat (the system is waiting for you), and the Analyzer, which lists every intention and objective with its stop."
         }
       ]
     },
     {
       "id": "memory",
       "when": "chat",
-      "title": "Memory, sessions and the export",
-      "lead": "The kernel never forgets: every word acquired is kept verbatim with its lineage; a correction is a sibling, never an overwrite.",
+      "group": "ask",
+      "title": "Remember and forget",
+      "lead": "The librarian keeps notes when you ask it to. Nothing is lost by accident: a correction is kept beside the old words, and removing a note needs your yes.",
       "entries": [
         {
+          "say": "librarian, remember that I went to the trailer today",
+          "does": "The librarian keeps your words as a note."
+        },
+        {
           "say": "what do you remember about the trailer?",
-          "does": "Recall, stemmed and ranked; the librarian answers from the Record, word for word."
-        },
-        {
-          "say": "list my sessions",
-          "does": "Each session's short version — the digest — written from the Record alone; the same on every door."
-        },
-        {
-          "say": "export compliance for this session · export compliance for today",
-          "does": "Signed by the kernel's own self (did:orreth:kernel:…); a stranger can verify the chain and the signature."
+          "does": "The librarian finds its notes on that subject and answers from them, word for word."
         },
         {
           "say": "librarian, forget the trailer note",
-          "does": "The librarian's own purge, held at the interlock (consequential): every version leaves; a tombstone keeps the hashes; the digests that cited it are rebuilt. A body's word, not the glass's — say it to the body that remembers it."
+          "does": "Removes that note for good. The chat asks \u201cAre you sure?\u201d first. The reply then names what was removed, or says plainly that nothing was removed. Say this to the agent that holds the note. To forget something about yourself, see \u201cWhat is known about you\u201d."
         }
       ]
     },
     {
-      "id": "cells",
-      "when": "monitor",
-      "title": "Cells — a second universe, and the seam between them",
-      "lead": "A cell is one universe's home: its own kernel, its own database and role, its own benches, its own bodies and keys. Two cells that name each other can speak over a signed seam. What this world is and where it stands reads in the Monitoring's PULSE and PEERS.",
+      "id": "sessions",
+      "when": "chat",
+      "group": "ask",
+      "title": "Sessions, time, and a signed record",
+      "lead": "A session is one conversation. Old sessions are kept, never deleted.",
       "entries": [
         {
-          "say": "what world is this?",
-          "does": "The universe, the cell it stands in, its epoch, and the peers it names."
+          "say": "list my sessions \u00b7 new session",
+          "does": "Lists your conversations, newest first, each with a short summary. \u201cnew session\u201d starts a fresh one and keeps the old one."
         },
         {
-          "say": "librarian@two, what is the weather?",
-          "does": "An ask that names a cell ROUTES HOME: cell two's own librarian answers, and the answer lands on your ask here, its journey saying so. \"two/librarian, …\" works too."
+          "say": "between 9am and noon, what did I ask?",
+          "does": "Limits the answer to a span of time. \u201csince yesterday\u201d works too."
         },
         {
-          "say": "stop it (on a routed ask's line)",
-          "does": "Rests the ask here and tells its home cell to rest it too — the human can always stop what the machine manages."
+          "say": "follow up on this by counting the asks",
+          "does": "Adds a new ask under the piece of work you last opened in the Analyzer."
         },
         {
-          "say": "scripts/dev.sh cell two (in a terminal)",
-          "does": "Lights a second universe, u:two, on its own database and role, sealed from this one; relight this kernel so it names cell two as a peer (SPINE_PEERS)."
-        },
-        {
-          "say": "re-home this universe to cell three",
-          "does": "Consequential: held at the interlock (your yes). The universe's epoch advances; this kernel then refuses to serve it, and a peer still wearing the old epoch is told to re-hear the world."
-        },
-        {
-          "say": "(when a peer is dark)",
-          "does": "An ask routed to it reads PARKED in plain words — nothing is lost; the moment the peer answers again the ask goes and is answered once. The PEERS view says \"unreachable since\"."
+          "say": "export compliance for this session \u00b7 export compliance for today",
+          "does": "A table of every ask, action and reply, with who acted for whom. The kernel signs it, so someone outside can check it was not altered. Two downloads sit under it: JSON and CSV."
         }
       ]
     },
     {
-      "id": "levels",
-      "when": "monitor",
-      "title": "Levels — the universe, its floors, their rooms",
-      "lead": "One kernel per cell serves three levels on one path: the UNIVERSE (this cell), its FLOORS, and their ROOMS (u:dev/f:ops/r:bob). A crew can be seated on any level by the crew manifest; what a body writes about itself wears its level, and a listing at a level sees everything within it. Mode only tightens down the path: a prod universe's floors and rooms are prod. The GROUND organ names the universe's mode and its levels. The shipped crew seats the echo on floor ops, so the levels line under the GROUND organ reads “floor ops · dev · 1 body” from the first light.",
+      "id": "summon",
+      "when": "chat",
+      "group": "ask",
+      "title": "Bring a helper into the conversation",
+      "lead": "Some agents join a conversation only when you call them, and leave when you send them away. Both are recorded.",
       "entries": [
         {
-          "say": "what levels are here?",
-          "does": "Every floor and room of this universe with its mode, who is seated there, and what rolls up from within it."
+          "say": "summon MITL",
+          "does": "Calls in the Master Mind In The Loop. It reads the project's design documents and says what a change would affect. Every \u201cAre you sure?\u201d also offers \u201cexpected impact?\u201d."
         },
         {
-          "say": "echo, say the word HERON once",
-          "does": "The echo stands on floor ops, yet an ask from the universe reaches it: the address law reads within the universe, and the reply wears the floor's path (u:dev/f:ops) on its journey."
+          "say": "summon critic \u00b7 dismiss critic \u00b7 summon bob",
+          "does": "Calls in, or sends away, any agent that is set up to be called this way. The planner, the critic and the grader are; an agent you make can be."
         },
         {
-          "say": "open floor ops",
-          "does": "Consequential: held at the interlock (a governing seat's yes). A floor under this universe, in the universe's mode — \"open floor ops as prod\" tightens it."
+          "say": "summon identity",
+          "does": "Calls in the identity agent. Ask it who is signed in, what the identity checks found, or whether an agent is who it says. \u201cdismiss identity\u201d sends it away."
         },
         {
-          "say": "open room bob on floor ops as an experiment room",
-          "does": "A room on the floor; an experiment room is where a candidate cut is tried — two arms, the grader's verdict, the stamped promotion — nothing promotes out of it except through the Experiment gate (spoonful 4)."
-        },
-        {
-          "say": "open room loose on floor three as dev",
-          "does": "Under a prod floor, refused in words before anything is held: mode only tightens down the path."
-        },
-        {
-          "say": "SPINE_MODE=prod (in the kernel's environment at light)",
-          "does": "Declares the universe prod when its cell opens; a relight may tighten dev to prod and never loosen it — a prod universe refuses to light as dev."
+          "say": "summon security",
+          "does": "Calls in the security agent. Ask it who was turned away, or what a draft would newly allow. \u201cdismiss security\u201d sends it away."
         }
       ]
     },
     {
-      "id": "shelf-widened",
+      "id": "interlock",
+      "when": "chat",
+      "group": "approve",
+      "title": "When it asks \u201cAre you sure?\u201d",
+      "lead": "An action that changes something important stops and waits for you. Cancel is the default. Yes always takes a deliberate click, never the Enter key.",
+      "entries": [
+        {
+          "say": "Cancel",
+          "does": "Nothing happens. The record shows you cancelled."
+        },
+        {
+          "say": "Yes \u2014 do it",
+          "does": "The action runs on your word. Every yes is kept: what was approved, by whom, and how it was proven."
+        },
+        {
+          "say": "(Confirm with your passkey)",
+          "does": "Shown once you have a passkey here. Your device asks for your fingerprint, face or PIN and signs this one approval. Your device may call this \u201csigning in\u201d; it is signing only the approval shown in the chat. See \u201cPasskeys\u201d."
+        },
+        {
+          "say": "expected impact?",
+          "does": "Before you decide, the helper called MITL says who and what the action would affect."
+        },
+        {
+          "say": "(a suggestion from a keeper agent)",
+          "does": "The agents that look after tools and AI models never retire, assign, refill or re-price anything by themselves. They suggest it here and you decide. A suggestion whose reason has passed withdraws itself."
+        }
+      ]
+    },
+    {
+      "id": "levels-of-yes",
+      "when": "chat",
+      "group": "approve",
+      "title": "How strong a yes is needed",
+      "lead": "The more serious the action, the stronger the proof it asks for. There are five strengths. The chat always tells you which one it needs.",
+      "entries": [
+        {
+          "say": "(1 \u00b7 no question)",
+          "does": "Everyday actions, such as an answer or saving a draft, just happen."
+        },
+        {
+          "say": "(2 \u00b7 a click)",
+          "does": "An action that changes something asks \u201cAre you sure?\u201d. You click Yes, or confirm with your passkey."
+        },
+        {
+          "say": "(3 \u00b7 your code)",
+          "does": "A serious action asks for the six-digit code from your authenticator app, or your passkey."
+        },
+        {
+          "say": "(4 \u00b7 a second person)",
+          "does": "A grave action needs two people: you give your code, then a second person confirms from their own window. See \u201cA second person, and stand-ins\u201d."
+        },
+        {
+          "say": "(5 \u00b7 the council)",
+          "does": "Retiring an agent for good can need several named people to agree, and then a waiting period. See \u201cThe council\u201d."
+        }
+      ]
+    },
+    {
+      "id": "second-person",
+      "when": "chat",
+      "group": "approve",
+      "title": "A second person, and stand-ins",
+      "lead": "A grave action needs two people: the one who asks, and a second person. The second person is never the one who asked.",
+      "entries": [
+        {
+          "say": "mia manages ann \u00b7 nobody manages ann \u00b7 who manages whom",
+          "does": "\u201cmia manages ann\u201d is for the owner, with the six-digit code. From then on, a grave action of ann's needs mia's yes and nobody else's. \u201cnobody manages ann\u201d removes that. Where nobody is set as a person's manager, the second person is a master or the owner. \u201cwho manages whom\u201d lists it all; a person who may govern sees everyone, anyone else sees their own."
+        },
+        {
+          "say": "mia stands in for me for 3 days \u00b7 end my stand-in",
+          "does": "Anyone can say this for themselves, with their own code. It can be \u201cfor 12 hours\u201d or \u201cuntil 2026-12-30\u201d, 30 days at most. Until it ends, mia can give the second yes in your place, and the record says it was a stand-in and for whom. \u201cend my stand-in\u201d ends it now."
+        },
+        {
+          "say": "(a grave action, as the one asking)",
+          "does": "Type your code. The second person then clicks \u201cConfirm as master\u201d in their own window. Nobody types another person's name."
+        },
+        {
+          "say": "remove ann's passkey",
+          "does": "For a lost or stolen passkey. A person who may govern asks, with their code, and then a second person confirms. It is never one person alone. The passkey cannot approve anything again; what it approved before still stands."
+        }
+      ]
+    },
+    {
+      "id": "council",
+      "when": "chat",
+      "group": "approve",
+      "title": "The council",
+      "lead": "A council is a group of named people who must agree before an agent is retired for good.",
+      "entries": [
+        {
+          "say": "the council is mia, bo and cy, 2 must agree \u00b7 the council is mia, bo and cy, 2 must agree, then wait 2 hours",
+          "does": "For the owner, with the six-digit code. You say who is on it, how many must agree (at least 2), and how long to wait afterwards: one hour unless you say otherwise, anything from \u201cwait no time\u201d to \u201cwait 7 days\u201d."
+        },
+        {
+          "say": "who is on the council \u00b7 remove the council",
+          "does": "Shows the council. \u201cremove the council\u201d makes retiring an agent the owner's decision alone again."
+        },
+        {
+          "say": "(what happens when you retire an agent with a council named)",
+          "does": "Three things, in order. Your six-digit code. Then enough council members each say yes from their own window within 24 hours; a stand-in can answer for one of them, each person answers once, and the person who asked does not count. Then the waiting period, during which you, any council member or a person who may govern can still cancel. The chat shows who has agreed, who is still needed and when it will happen. If too few answer in 24 hours, it is cancelled and nothing is done."
+        }
+      ]
+    },
+    {
+      "id": "probation",
+      "when": "chat",
+      "group": "approve",
+      "title": "Put an agent on probation",
+      "lead": "Probation is for an agent you do not fully trust right now. It can still think and reply, but every tool it uses waits in the chat for a yes.",
+      "entries": [
+        {
+          "say": "put scout on probation because it keeps repeating itself \u00b7 lift scout's probation",
+          "does": "For a person who may govern. You must give a reason; it is kept and shown beside the agent in \u201cwho lives here\u201d. While it lasts, each tool the agent uses needs a yes from a person who may govern; the yes of whoever asked the agent is not enough. \u201clift scout's probation\u201d ends it. The kernel never puts an agent on probation by itself."
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "when": "chat",
+      "group": "approve",
+      "title": "Stop something that is running",
+      "lead": "You can always stop what the system is doing. Stopping is recorded and nothing is deleted, so anything stopped can be started again.",
+      "entries": [
+        {
+          "say": "(say \u201cstop it\u201d, or click stop on the ask's line)",
+          "does": "Stops a piece of work at the next safe point and tells you what was left undone."
+        },
+        {
+          "say": "(echo, stop)",
+          "does": "Stops a timer you gave an agent, here the one given to echo."
+        },
+        {
+          "say": "stop the kernel's Resiliency intention",
+          "does": "Stops one of the kernel's own standing purposes. This is grave: your code, then a second person's confirmation. It is rested, not deleted."
+        },
+        {
+          "say": "restart intention '<its words>'",
+          "does": "Starts a stopped intention again, with the same approvals."
+        },
+        {
+          "say": "(to stop an agent itself)",
+          "does": "See \u201cRest, retire or bring back an agent\u201d and \u201cPut an agent on probation\u201d."
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "when": "chat",
+      "group": "people",
+      "title": "Sign in, and add people",
+      "lead": "You sign in with your name and the six-digit code from your authenticator app. Being signed in is called having a seat; it lasts one day. On a brand new world, the first person to sign in becomes its owner. After that, only the owner or a master can add a person.",
+      "entries": [
+        {
+          "say": "(the sign-in form: your name and the 6-digit code, then Take my seat)",
+          "does": "Signs you in. The first person on a new world sees \u201cyou hold this ground now\u201d: you are the owner."
+        },
+        {
+          "say": "(the sign-in form on a new world: your name, then Enroll)",
+          "does": "Shows a QR code for your authenticator app. Your first code finishes the set-up; the next one signs you in as the owner."
+        },
+        {
+          "say": "my seat \u00b7 who am I seated as?",
+          "does": "Shows who you are signed in as, until when, and what you may do: read, write and, for the owner and masters, govern."
+        },
+        {
+          "say": "leave my seat",
+          "does": "Signs you out in this window. Another window stays signed in."
+        },
+        {
+          "say": "enroll quinn",
+          "does": "For the owner or a master. Shows a QR code for the new person's authenticator app. Their first code finishes it; they then sign in from their own browser."
+        },
+        {
+          "say": "enroll my authenticator",
+          "does": "Replaces your own authenticator. It asks for your current code first, then shows the new QR code."
+        },
+        {
+          "say": "who is at the door?",
+          "does": "Lists every agent that asked to join this world, newest first: the ones let in, any waiting for a yes, and any turned away. An unknown agent asking to join shows in the chat as an \u201cAre you sure?\u201d that only the owner or a master can answer."
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "when": "chat",
+      "group": "people",
+      "title": "Passkeys",
+      "lead": "A passkey lets you approve with a touch (fingerprint, face or PIN) instead of typing a code. Your phone or laptop makes the key and keeps it. The kernel stores only the public half, so it can check your signature but can never sign for you. Apple and Google save passkeys to your account, so one made on your laptop also works from your phone. Open the Console at http://localhost:4600, not 127.0.0.1, or the passkey will not match. Your six-digit code always still works.",
+      "entries": [
+        {
+          "say": "add a passkey \u00b7 add a passkey as my laptop",
+          "does": "Type your six-digit code; your device then asks for your fingerprint, face or PIN and makes the key. With no name given, it is named after where it was made, for example \u201cmade on Mac\u201d. \u201cadd this device\u201d means the same."
+        },
+        {
+          "say": "my passkeys",
+          "does": "Lists your passkeys: name, when added, and whether each still works. The key itself is never shown. \u201cmy devices\u201d means the same."
+        },
+        {
+          "say": "remove passkey my laptop",
+          "does": "With your code. That passkey can approve nothing more here, from any device. What it approved before still stands. Use the exact name that \u201cmy passkeys\u201d shows."
+        },
+        {
+          "say": "(Confirm with your passkey, on an \u201cAre you sure?\u201d)",
+          "does": "The kernel writes down exactly what you are approving, your device signs that, and the action runs. The reply says it was signed by your device."
+        },
+        {
+          "say": "(not built yet)",
+          "does": "Signing in with a passkey (signing in still uses the six-digit code). A phone alert when something is waiting for you. One passkey that works across several kernels."
+        }
+      ]
+    },
+    {
+      "id": "you",
+      "when": "chat",
+      "group": "people",
+      "title": "What is known about you",
+      "lead": "Your profile is what you tell this world about yourself, in your own words. Agents read it when they answer you. Only your own words change it. The YOU tag near the top of the screen shows who you are signed in as.",
+      "entries": [
+        {
+          "say": "my name is JB \u00b7 call me JB",
+          "does": "Sets your name. The newest one is used; the old one stays in the record."
+        },
+        {
+          "say": "I live in Boulder, Colorado \u00b7 my place is Payson, Arizona \u00b7 I moved to Bailey, Colorado \u00b7 remember that I now live in Bailey, Colorado",
+          "does": "Sets where you are. The kernel looks up the location and time zone once, so the weather is for your place. If you have not said where you are, it tells you so and does not guess. Say it again when you move."
+        },
+        {
+          "say": "my time zone is America/Denver \u00b7 my clock is Europe/Paris",
+          "does": "Sets your time zone. If you do not set one, your place's time zone is used, then your browser's."
+        },
+        {
+          "say": "remember about me: I take my coffee black",
+          "does": "Any fact about you. Agents take it into account and do not repeat it unless you ask."
+        },
+        {
+          "say": "what do you know about me? \u00b7 show my profile \u00b7 who am I",
+          "does": "Shows everything in your profile and where each part came from."
+        },
+        {
+          "say": "forget about me: my place \u00b7 forget my name \u00b7 forget that I take my coffee black",
+          "does": "Takes that out of your profile. Agents no longer read it. The record keeps only that you once said it."
+        }
+      ]
+    },
+    {
+      "id": "crew",
       "when": "crew",
-      "title": "The shelf widened — the crafts a body is made of, who wears them, your drafts",
-      "lead": "The SHELF (in the CREW pull, beneath the bodies) holds every service the kernel governs (tools, MCP servers, stores, sources, minds) and, since Phase 8 sp2, every CRAFT a body is made of: templates, prompts, skills, policies, graphs, bindings and golden sets. A craft is addressed by its name and pin (librarian.template, mind.v0.graph) and is never a self — its card says “address craft:… (no self)”. The WEAR TABLE says which body wears which craft at which version — “in use by N”. A DRAFT lives under you alone until you CUT it onto the shelf; the cut is held at the interlock. Every body now runs the HULL: hear, recall, route to the chat, work or event edge, then its template's graph as the work node. The SHELF organ's second line counts the crafts.",
+      "group": "agents",
+      "title": "The Crew screen",
+      "lead": "Every agent in this world, one card each. The front of a card shows what the agent has answered; the back shows its regular jobs. A card also says whether the agent is running, restarting, or parked (stopped by the kernel after it failed three times in five minutes). Under the agents is the shelf: the tools, services and AI models.",
       "entries": [
         {
-          "say": "show the crafts · show the templates · show the prompts · show the graphs",
-          "does": "Every craft on the shelf with its ladder state, its health and how many bodies wear it now; a kind's word narrows it (templates · prompts · skills · policies · graphs · bindings · goldens)."
+          "say": "restart the echo body",
+          "does": "Tries again with an agent the kernel parked or could not start. It comes back as the same agent. An agent that simply stopped comes back by itself."
         },
         {
-          "say": "who wears the librarian template? · who wears mind.v0.graph?",
-          "does": "The bodies wearing that component now, by life and version — “librarian.template is worn by 1 body: librarian (life 107, v1)” — the blast radius a change would touch."
+          "say": "(on an agent's card: schedule an ask)",
+          "does": "Gives an agent a regular job on a timer. It shows on the back of its card. \u201crest it\u201d stops it."
+        },
+        {
+          "say": "who is at the door?",
+          "does": "Lists the agents that asked to join, and what was decided for each."
+        },
+        {
+          "say": "(click an agent on the main screen)",
+          "does": "Shows its details. \u201cscope the chat here\u201d makes the chat talk to that agent only."
+        }
+      ]
+    },
+    {
+      "id": "identities",
+      "when": "chat",
+      "group": "agents",
+      "title": "Who is here, and who approved it",
+      "lead": "Every person, agent, tool, service and AI model here has one permanent record: what it is, when it started, whether it still works, and which person approved it. Anything not yet approved is shown as waiting and cannot work: a waiting agent cannot think or use a tool, and a waiting tool or AI model cannot be used. On a new world, nothing works until the owner says yes once.",
+      "entries": [
+        {
+          "say": "who lives here",
+          "does": "The full list by kind: people, agents, built-in agents, tools, services, AI models. Those waiting for approval come first. Those no longer working are folded away and kept. \u201cwho is waiting\u201d means the same."
+        },
+        {
+          "say": "approve the births",
+          "does": "For the owner only. Asks for your passkey or six-digit code, then approves everything on the waiting list at once. Your yes is kept behind each one. Anything that arrives later waits for its own yes. \u201capprove the waiting list\u201d means the same."
+        },
+        {
+          "say": "what is built in",
+          "does": "Everything the kernel ships with that steers how it and its agents behave: its own jobs, alarms and schedule, and each built-in agent's parts. Shows which have the owner's approval. After an upgrade, only what changed waits again."
+        },
+        {
+          "say": "approve the built-in list",
+          "does": "For the owner only, with passkey or code. Approves every waiting built-in item at once. Until then the kernel's own jobs do nothing, and an agent made from a waiting item cannot work."
+        },
+        {
+          "say": "approve the old records",
+          "does": "For the owner only. Intentions made before approvals were recorded have nobody's approval and do nothing. Your yes becomes the approval for all of them, and the record says it was given afterwards."
+        },
+        {
+          "say": "mark echo high",
+          "does": "For the owner only. Sets how critical someone or something is: low, medium, high or critical. Shown beside the name in \u201cwho lives here\u201d."
+        },
+        {
+          "say": "classify echo restricted",
+          "does": "For the owner only. Sets how private someone or something is: public, internal, confidential or restricted."
+        },
+        {
+          "say": "(when you ask for something)",
+          "does": "Your ask is your approval for the work done for it. Under a finished reply the chat says whose approval the work rests on, for example \u201cstands on your ask (your yes, by a click)\u201d. Work that no person's approval is behind is refused."
+        },
+        {
+          "say": "(when you add a tool, connect a service, add a person or start an intention)",
+          "does": "Doing it is your approval of it. It is recorded as a click, with your name."
+        },
+        {
+          "say": "(when something is refused)",
+          "does": "The reply says it cannot work here right now. It is the same sentence whether it is waiting for approval, resting or retired. \u201cwho lives here\u201d shows which, and what has been stopped so far. A world can be set to only take notes and stop nothing (the kernel setting SPINE_ORIGIN_LAW is \u201cwatch\u201d); the Console tells you when you sign in."
+        },
+        {
+          "say": "(not built yet)",
+          "does": "Limiting who may see what by how private it is. The same record shared across several kernels."
+        }
+      ]
+    },
+    {
+      "id": "shelf",
+      "when": "crew",
+      "group": "agents",
+      "title": "Tools and services",
+      "lead": "The shelf lists every tool, service and AI model the kernel manages. Each one is registered, then checked as healthy or unhealthy, and can be retired. Retired means resting: it can be restored, and it is never deleted.",
+      "entries": [
+        {
+          "say": "what services are here? \u00b7 show the tools \u00b7 show the LLMs \u00b7 show the crafts",
+          "does": "Lists what is on the shelf. Name a kind to see only that kind. Crafts are the parts agents are made of."
+        },
+        {
+          "say": "check the services \u00b7 check the minds",
+          "does": "Tests every service now. An AI model is sent a tiny test message."
+        },
+        {
+          "say": "retire the weather tool \u00b7 restore the weather tool",
+          "does": "Retire asks \u201cAre you sure?\u201d first. Restore brings it back."
+        },
+        {
+          "say": "toolkeeper, add the MCP server <name> at <command or URL>",
+          "does": "Connects an outside tool server (MCP is a common standard for these). Its tools appear on the shelf under the name you gave. An agent can use one only if its template names it. Give a secret by the name of its environment variable, never the secret itself: \u201c\u2026 at <URL> secrets OPENAI_API_KEY\u201d. \u201ctoolkeeper, check the services\u201d tests what is there."
+        },
+        {
+          "say": "register the source bob-src from https://github.com/x/bob at a1b2c3d4e5f6 entry bob.graph:build",
+          "does": "Adds a code repository, at one exact commit, that an agent can run as its steps. Test worlds only; a production world refuses."
+        },
+        {
+          "say": "(click a tool on the main screen)",
+          "does": "Shows the tool. Its border shows how serious its actions are: plain for everyday, amber for ones that need a yes, red for grave ones. You can retire or restore it from there."
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "when": "crew",
+      "group": "agents",
+      "title": "AI models and spending",
+      "lead": "The Stable is where AI models are kept. Each agent uses one, and each agent has a spending allowance.",
+      "entries": [
+        {
+          "say": "stablekeeper, add the LLM ollama gemma3:270m as gemma",
+          "does": "Adds an AI model from anthropic, openrouter, ollama, openai or a compatible service. It asks \u201cAre you sure?\u201d. With no price given, the standard price for that model is used. To set one: \u201c\u2026 as sonnet at $2 in and $10 out per million\u201d."
+        },
+        {
+          "say": "stablekeeper, repin sonnet",
+          "does": "Updates a model's price and limits from the current price list. The old values stay in its history. Use this if a model shows a price of $0."
+        },
+        {
+          "say": "assign librarian to gemma \u00b7 assign librarian to gemma for fast work \u00b7 unassign librarian",
+          "does": "Chooses which AI model an agent uses, for all its work or for one class of work: fast, standard or deep. The agent's card shows which and why."
+        },
+        {
+          "say": "librarian's fuel \u00b7 refill librarian by $2",
+          "does": "Shows an agent's spending allowance and what it has used. A refill is real money, so it asks \u201cAre you sure?\u201d."
+        }
+      ]
+    },
+    {
+      "id": "crafts",
+      "when": "crew",
+      "group": "agents",
+      "title": "The parts an agent is made of",
+      "lead": "An agent is made of parts, called crafts: a template, prompts, skills, a policy, a graph (its steps) and golden cases (its tests). Parts live on the shelf with a version number, and the shelf shows which agents use each one.",
+      "entries": [
+        {
+          "say": "show the crafts \u00b7 show the templates \u00b7 show the prompts \u00b7 show the graphs",
+          "does": "Lists the parts, with their state, their health and how many agents use each."
+        },
+        {
+          "say": "who wears the librarian template? \u00b7 who wears mind.v0.graph?",
+          "does": "Lists the agents using that part now. These are the agents a change to it would affect."
         },
         {
           "say": "what is echo made of?",
-          "does": "The components a body wears: “echo.template v1 · pin f249b129 · the-orreth-covenant.policy v1 · echo.v0.graph v1”. A body joined before the wear table shows nothing until its next life, and says so."
+          "does": "Lists the parts one agent uses, with their versions."
         },
         {
-          "say": "my drafts",
-          "does": "Your drafts and no one else's — they live in the ground under your seat, never on the shelf, never in any recall. With none, the words to start one."
-        },
-        {
-          "say": "draft a prompt called greeting: Greet the human by name, warmly.",
-          "does": "Routine: the draft is saved under your seat (saying it again with the same name updates it). A prompt or a skill takes its words after the colon; a template, graph, policy, binding or golden set takes its JSON — draft a template called bob: {\"graph\": \"mind.v0\", \"kind\": \"agent\"}. Half-formed words (no colon) are taught back, never sent to a body."
-        },
-        {
-          "say": "cut the greeting draft",
-          "does": "Consequential: held at the interlock — “cutting the greeting prompt — version 1 onto the shelf”. On your yes the draft lands as version 1, or the next version of a craft already there (a sibling); it is probed at once and the draft is spent. The same bytes twice refuse (“nothing to cut”). A resident's template asks your code (L3); firmware cuts only in a dev universe; an agent's template is refused in words until the Experiment (spoonful 4)."
-        },
-        {
-          "say": "discard the greeting draft",
-          "does": "Lets a draft go — it was never recorded, so nothing is kept."
-        },
-        {
-          "say": "retire the greeting prompt · restore the greeting prompt",
-          "does": "The same ladder every service rides — “the greeting prompt is retired — at rest on the shelf, recorded, never deleted”; restored as a new fact, standing registered again."
+          "say": "retire the greeting prompt \u00b7 restore the greeting prompt",
+          "does": "Rests a part, or brings it back. It is never deleted."
         }
       ]
     },
     {
-      "id": "workshop",
+      "id": "studio",
       "when": "workshop",
-      "title": "The Studio — where a craft is authored: the wizard, your drafts, the canvas, the inspector, the agent, the cut",
-      "lead": "THE STUDIO (the tab on the right, full screen; THE WORKSHOP until 2026-10-16 — the old word is still heard, and its agent is still named workshop) is the one place where all mutability occurs. THE BENCH (canon 0011, JB's lock 2026-10-13): every agent you make has ONE PLACE — a bench under your seat, named for the agent, holding its step, its drafts, its experiment and its hold as ONE ROW OF THE GROUND (leave it, reload, change browsers: it stands where you left it). The left rail lists YOUR BENCHES first (click one to open it where it stands; its drafts under it), then LOOSE DRAFTS, then THE SHELF folded by kind with counts, then THE HOUSE (the crew's own crafts) folded under one row. “+ new agent” opens a NEW bench with THE WIZARD on it and makes an agent in ONE FLOW with no JSON — NAME it → shape its GRAPH (one entry node: echo, the words back; think, a mind; import, a repository's code — a source picked from the shelf or registered right there) → write its GOLDEN CASES in a form (the ask · the words the reply must contain) → SAVE (three ordinary drafts under your seat: the graph name.v0, the golden set name, the template name — each yours to open and edit by hand on the left) → CUT (three cuts in order, each held at the interlock in the chat where your Yes is a click, never Enter; the agent's own cut opens the Experiment) → THE CARD lands in the wizard with the four reviewers' signed words → PROMOTE with where the next life stands → “name joined”. The canvas, the inspector and the declaration fill as the wizard goes; leave it any time and “+ new agent” resumes it. The left rail finds earlier work: YOUR DRAFTS (under your seat alone — never on the shelf, never in any recall) and THE SHELF's crafts by kind, with a filter box. THE TRUE GRAPH (canon 0011 §4, sp9): LangGraph code is an agent's graph — an import node names a source (a repository at a commit, an entry module:callable); the body reads the compiled graph's own shape the first time it runs it and the canvas draws that shape under the drawn graph, INSIDE THE HULL'S RING (hear → recall → route → [the graph] → the reply); ask the agent and the hops the code took light up (a conditional way out is dashed); nothing is drawn by hand. The canvas DRAWS THE DECLARATION: a graph's nodes as blocks (the entry ringed cyan; THINK is the metered mind, ECHO the words back; each node's prompt · skill · tools · mind refs beneath) and its ways out as arrows — a plain arrow is the default (“otherwise”), a violet arrow wears a WHEN: the hull's edge the ask took (chat · work · event), a pattern in the ask's words, or a pattern in the last reply. A node may have several ways out when at most one wears no when; the graph runs forward only. Click a node or an arrow to edit it in the inspector; the DECLARATION box below is the same truth as JSON. SAVE is routine (under your seat); the CUT is yours and holds at the interlock. With the Studio open the chat speaks to its agent, workshop, and your open draft rides your ask so it edits that draft on your words. The MIND chip in the header assigns the agent's stall from the Stable (held at the interlock, L2): an Anthropic stall is Claude the model, metered like every mind; Claude the developer (repo access) is Phase 9, not this chip. Floor and room are not chosen here: a craft's card says where its wearers stand; where a next life stands is a field on the promotion (spoonful 4). THE WORKSPACE (2026-10-09): four panes on one grid — THE SHELF on the left, THE CANVAS over THE DECLARATION in the middle, THE INSPECTOR on the right — over the Panel's own grid, each pane a glass card with the grid showing between them. The chat floats over the Studio as it does over the Panel, a window you place; ⌖ pin to the Studio on the chat's own header makes it the grid's own column (the panes make room) until you ⌖ unpin it — remembered in this browser. Every seam between two panes is a splitter: drag it to size a pane; double-click it for the stock size; the layout is remembered in this browser; ⟲ layout in the header puts every pane back. The ⤢ on the declaration's header gives the declaration the whole middle (click again for the canvas). THE GRAPH MODEL AND THE REPLAY (canon 0011 §4b, sp9b): a node may contain a graph — an import node contains the code's own graph, a subgraph of the code is a node with a graph inside — and every hop a run takes is a record the canvas plays back. THE NESTED DRAWING (canon 0011 §4c, JB's lock 2026-10-14): the canvas draws boxes inside boxes — THE HULL is the outer box (hear → recall → route → work → the reply, the kernel's ring every body runs) and your graph is the box inside its work stage; a box with a graph inside folds and opens by a click on its header (deep ones start folded); drag to pan, wheel to zoom, fit on the right; a run lights the hops it took wherever they are nested. Every hop a compiled graph takes is a record (the hops door, GET /hops); a reply's hops light the nodes in order at their recorded pace, and the bench's card offers “replay case N” to play the trial's run from the room's record.",
+      "group": "build",
+      "title": "The Studio: make an agent",
+      "lead": "The Studio is the full-screen place where you make or change an agent. Open it with the STUDIO tab on the right. It used to be called the Workshop, and that word still works. While it is open, the chat talks to the Studio's own helper agent. Each agent you make gets a bench: a work area that remembers where you left off, even from another browser.",
       "entries": [
         {
+          "say": "open the studio \u00b7 studio \u00b7 close the studio \u00b7 open the workshop \u00b7 workshop \u00b7 close the workshop",
+          "does": "Opens or closes the Studio. Esc closes it too."
+        },
+        {
           "say": "make an agent called greeter that answers hello in three languages, with a golden case per language, on the opus stall",
-          "does": "THE AGENT MAKES IT ALL (THE STUDIO sp11, canon 0011 §6) — with the Studio open the chat speaks to its agent, and a BRIEF like this is the whole making: the workshop agent (on the opus stall by stock; the MIND chip reassigns it) opens the greeter bench under your seat, makes every craft as ordinary drafts on it — the graph greeter.v0, a prompt when it needs words of its own, the golden set with one case per language, the greeter template — and files ONE held act, “put greeter to work”, for your single Yes: in the chat as a hold (“workshop made greeter on your brief · files put it to work · your Yes” — the record says who filed it) and on the bench's card as its second face. Your Yes cuts what it made in order and opens THE EXPERIMENT; the four reviewers judge; “promote greeter” and “say hello to greeter” stay yours. The agent never cuts, promotes, seats, registers or answers a hold (the three modes law). What it made are drafts you can still open and edit by hand on the rail before the Yes — or “let the greeter bench go”. Say what you think of the result: the measure is how well Orreth made it versus Fable."
+          "does": "Describe the agent in one sentence and the helper makes all of it as drafts on a new bench: its steps, its prompt, its test cases and its template. It then asks you for one yes, \u201cput greeter to work\u201d. The helper never publishes or approves anything itself. You can open and edit the drafts before you say yes, or say \u201clet the greeter bench go\u201d to drop them."
         },
         {
-          "say": "new agent · make an agent · open the wizard · open the jonathan bench · resume the jonathan bench · my benches · let the jonathan bench go · close the jonathan bench",
-          "does": "“new agent” (or “+ new agent” on the left) opens a NEW BENCH with the wizard on it: name → graph → golden cases → SAVE → PUT TO WORK (one Yes for the chain) → the card → PROMOTE → joined. “open the <name> bench” opens a bench where it stands (its row on the left does the same; typing an open bench's name at NAME opens it too). “my benches” lists them with their step, their drafts and whether an experiment is open. “let the <name> bench go” (or the card's button) is routine like discard: its drafts are discarded, its open experiment declined, the bench closed — what reached the shelf stands; a bench also closes by itself when its agent joins. The chat's words below remain the record and the walker's way."
+          "say": "new agent \u00b7 make an agent \u00b7 open the wizard",
+          "does": "Starts a step-by-step form for a new agent, with no code to write. \u201c+ new agent\u201d on the left does the same."
         },
         {
-          "say": "(+ new agent — the wizard's steps)",
-          "does": "NAME: a short lowercase name (bob) and a line of what it is for; an agent already seated here gets its NEXT version. GRAPH: the entry node's kind — echo (the sure start: its golden cases pass by the echo's own law), think (a prompt from the shelf and a stall, both optional) or import (a source on the shelf, or “+ register a source now”: its name, the repository's path or URL, the commit, the entry module:callable — a dev universe only). GOLDEN CASES: one row per case, the ask and the words the reply must contain (commas between several); the first row is filled for you. SAVE: routine (L1), the three drafts under YOUR DRAFTS, a draft of the same name and kind updated never doubled. CUT: the graph, then the golden set, then the agent itself — each held at the interlock in the chat, each Yes a click; a cancel leaves the wizard where it stood. THE CARD: the experiment running, then the proposal inline — the candidate's tally in plain words (asked, expected, the reply), the arms, the grader, the critic, the identity chip, the security chip, the leaning — with WHERE THE NEXT LIFE STANDS (the experiment room's floor by stock) and PROMOTE → the interlock, or decline; a failed golden case offers “fix the golden cases”: the experiment declined, the wizard back at GOLDEN CASES, then SAVE and CUT again (what stands is skipped, the golden set lands as its next version, a new experiment opens). THE BENCH KEEPS THE PLACE: every step, the wizard's state and the hold it waits on are the bench's row on the ground — “leave the bench” and its row on the left opens it again, after a reload or from another browser; “let the <name> bench go” starts over; a bench's draft discarded by hand is said on the bench. THE HOLD'S SECOND FACE: a cut or a promotion held at the interlock shows on the bench's card with its own Yes and Cancel — the SAME hold as the one pinned in the chat, answered through the same door, recorded in the chat whichever face you click. THE CARD READS THE GROUND: from the agent's cut to the body joined the wizard reads the experiments door every few seconds (the kernel's notice, if it comes first, lands once) — a card saying “running” is reading, not stuck; the proposal also lands as a card in the chat. A DRAFT ON A BENCH SAYS SO: open it on the left and the inspector names the bench and its step with “open the <name> bench” — the steps live on the bench, not in the draft; an agent's (template) draft with an experiment running or proposed shows that card in its inspector too, with promote and decline. THE RAIL FOLDS WHAT RESTS: retired crafts fold under one row, “N retired crafts at rest · show” (a search by name still finds them); the chat's residents rail folds experiments' trial lives at rest under one chip. JOINED: the body's join lands as the last step; “say hello” puts “name, hello” in the chat."
+          "say": "(the steps of the form)",
+          "does": "Name it. Choose how it answers: echo (repeats your words; the easy start), think (uses an AI model) or import (runs code from a repository; test worlds only). Write its test cases: an ask, and the words a good reply must contain. Save; this makes three drafts only you can see. Put it to work with one yes. A card then shows how the trial went and what four reviewer agents said. Promote it, and it joins the crew. If a test case fails, \u201cfix the golden cases\u201d takes you back to that step."
         },
         {
-          "say": "open the studio · studio · close the studio · open the workshop · workshop · close the workshop",
-          "does": "“open the studio” (or the STUDIO tab on the right) opens it full screen; “close the studio” closes it; the old word, workshop, is heard the same way — the agent that serves it is still named workshop. Opens or closes the Studio pull (one pull at a time; Esc closes it). Opening pushes a focus: the chat speaks to the Studio's agent until you close it — a fresh session keeps that focus while the Studio stands open."
+          "say": "open the jonathan bench \u00b7 resume the jonathan bench \u00b7 my benches \u00b7 let the jonathan bench go \u00b7 close the jonathan bench",
+          "does": "Opens a bench where you left it, lists your benches, or lets one go. Letting a bench go discards its drafts and declines its open trial. Anything already published stays."
         },
         {
-          "say": "load the librarian template in the workshop · load mind.v0 in the workshop · load my bob draft in the workshop · load my bob draft in workshop",
-          "does": "Opens the Studio with that craft or draft loaded. A craft from the shelf is read-only — its address, pin, version, health, who wears it and WHERE each wearer stands; “draft from this” copies it into a new draft of yours (cut it and it lands as the next version, a sibling). A template draws the graph it wears."
+          "say": "load the librarian template in the workshop \u00b7 load mind.v0 in the workshop \u00b7 load my bob draft in the workshop \u00b7 load my bob draft in workshop",
+          "does": "Opens the Studio with that part or draft showing. A published part is read-only; \u201cdraft from this\u201d makes your own copy to change."
         },
         {
-          "say": "(click a node)",
-          "does": "The NODE INSPECTOR: id · kind (think | echo | import — an import node names its SOURCE, a repository on the shelf, from the picker that appears) · prompt and skill (from the shelf; both join the node's system words) · tools (narrows the door to those named — never past what the template declares) · mind (pins a stall) · words; add a node after it, add a way out, make it the entry, remove it. Apply, then SAVE."
+          "say": "(the four areas of the Studio)",
+          "does": "The list on the left has your benches, your loose drafts and the shelf. The drawing in the middle shows the agent's steps. Under it is the same thing as text (JSON). The details of what you clicked are on the right. Drag the line between two areas to resize them; the layout button in the header puts them back."
+        },
+        {
+          "say": "(the MIND button in the header)",
+          "does": "Chooses which AI model the Studio's helper uses. It asks \u201cAre you sure?\u201d."
+        }
+      ]
+    },
+    {
+      "id": "canvas",
+      "when": "workshop",
+      "group": "build",
+      "title": "Edit an agent's steps by hand",
+      "lead": "The drawing shows the agent's steps as boxes, and the ways from one step to the next as arrows. The outer ring is what every agent does (hear the ask, recall, choose a path, reply). Your steps sit inside it. Drag to move, scroll to zoom.",
+      "entries": [
+        {
+          "say": "(click a box)",
+          "does": "Edit that step: its kind (think, echo or import), its prompt and skill, the tools it may use, and its AI model. You can add a step after it, add an arrow, make it the first step, or remove it. Click Apply, then SAVE."
         },
         {
           "say": "(click an arrow)",
-          "does": "THE WAY OUT: set its when — otherwise (the default, at most one per node) · the hull's edge (chat · work · event) · a pattern in the ask · a pattern in the last reply — or remove it. The run takes the first when that holds, else the default, else the line ends there."
+          "does": "Set when that way is taken: always (\u201cotherwise\u201d), by where the ask came from (a person, a job or an event), by words in the ask, or by words in the last reply. The first one that fits is taken."
         },
         {
-          "say": "(SAVE · CUT · discard changes · discard the draft · close the draft · ask the agent) · close the draft · clear the workshop",
-          "does": "SAVE writes the draft under your seat (routine, L1). CUT is the chat's “cut the <name> draft” — held at the interlock, probed at once on your yes. The declaration box takes JSON too (apply it to the canvas); escaped quotes read plain. CLOSE THE DRAFT (or say “clear the workshop”, or click the lit draft row again) clears the canvas and keeps the draft under your seat — the first screen again, with your benches, + new agent and + new draft (a new draft picks its bench, or loose); only discard lets a draft go."
+          "say": "workshop, add an echo node after think \u00b7 workshop, wire a way out of think to greet when the ask says hello",
+          "does": "Ask the Studio's helper to make the change for you. It edits your open draft and the drawing updates. It never publishes."
         },
         {
-          "say": "workshop, add an echo node after think · workshop, wire a way out of think to greet when the ask says hello",
-          "does": "The Studio agent reads your open draft (on your ask alone) and edits it through its draft tool with the whole declaration — the canvas redraws and says so. It never cuts: the cut is yours."
+          "say": "(SAVE \u00b7 CUT \u00b7 discard changes \u00b7 discard the draft \u00b7 close the draft \u00b7 ask the agent) \u00b7 close the draft \u00b7 clear the workshop",
+          "does": "SAVE keeps the draft, for you alone. CUT publishes it and asks \u201cAre you sure?\u201d. \u201cclose the draft\u201d or \u201cclear the workshop\u201d clears the screen and keeps the draft. Only discard removes a draft."
         },
         {
-          "say": "(the MIND chip)",
-          "does": "Assigns the Studio's agent's stall through the Stable's own door — consequential, held at the interlock (L2). “stablekeeper, add the LLM anthropic <model> as <name>” adds a frontier stall to choose from."
+          "say": "(watch a run)",
+          "does": "Ask the agent something and the steps it took light up in order. The bench's card offers \u201creplay case N\u201d to play a trial run back."
+        }
+      ]
+    },
+    {
+      "id": "drafts",
+      "when": "crew",
+      "group": "build",
+      "title": "Drafts",
+      "lead": "A draft is a change only you can see. Nothing else is affected until you cut (publish) it, and publishing asks for your yes.",
+      "entries": [
+        {
+          "say": "my drafts",
+          "does": "Lists your drafts. Nobody else can see them."
+        },
+        {
+          "say": "draft a prompt called greeting: Greet the human by name, warmly.",
+          "does": "Saves a draft. Saying it again with the same name updates it. A prompt or a skill takes its words after the colon. Other parts take JSON, for example: draft a template called bob: {\"graph\": \"mind.v0\", \"kind\": \"agent\"}."
+        },
+        {
+          "say": "cut the greeting draft",
+          "does": "Publishes the draft as the next version. It asks \u201cAre you sure?\u201d. Publishing the same thing twice is refused. For an agent's template, this starts a trial instead: see \u201cTry a change before it goes live\u201d."
+        },
+        {
+          "say": "discard the greeting draft",
+          "does": "Throws the draft away."
+        },
+        {
+          "say": "load my echo draft in the workshop",
+          "does": "Opens a draft in the Studio. When the critic agent has suggested a change to an agent you own, the chat tells you, and the draft appears in your drafts marked as suggested by the critic."
         }
       ]
     },
     {
       "id": "experiment",
       "when": "chat",
-      "title": "The Experiment and the cut — how an agent's change is tried, judged, promoted, rested and retired",
-      "lead": "An AGENT's template never cuts straight onto the shelf. “cut the bob draft” on an agent template OPENS THE EXPERIMENT (held at the interlock, L2): first the evidence must stand — bob's GOLDEN SET on the shelf (every engineered agent is born with one) and the graph its template names. On your yes an EXPERIMENT ROOM opens on a floor of the path (room exp-bob-1 on floor ops) and two arms run there: the CANDIDATE — your draft, instantiated as a trial life of bob's own self in the room, running the golden set through its own graph — and the CURRENT, the standing version (a first version has one arm, said honestly). Then the kernel asks the GRADER and the CRITIC under the experiment's marker; each reads the kernel's record of the arms — never its own words — and writes a SIGNED verdict under its own name (the grader a grade A–F per arm and a side; the critic what changed and a risk: low · medium · high). Since spoonful 6 THE TWO CHIPS review beside them: the IDENTITY chip judges the trial life's claims from the kernel's record — who it joined as (bob's own self, never a new one), what it said it stands on, where it stood, that it left whole — and signs `identity: kept` or `identity: broken`; the SECURITY chip reads what the candidate may do that the standing version may not (every capability widened, the graph, the mind, the policy) against the refusals ground and signs `security: clear` or `security: concern`. Broken claims or a concern hold the promotion; a chip not seated or silent is said as missing, never guessed. Resiliency is whether a watch turned red while the arms ran. THE VERDICT IS A PROPOSAL — THE EXPERIMENT card reaches your chat with the arms, every reviewer by name and where the evidence leans (promote · hold · unsure). The promotion is yours. A promoted agent has a SEAT: where its life stands (a field of the promotion) and its rung on the ladder: active → rested → decommissioned; restore is a new life, never a revival. The prune beat retires, hourly, the crafts nobody wears any more.",
+      "group": "build",
+      "title": "Try a change before it goes live",
+      "lead": "A change to an agent is never published directly. It is tried first: the new version and the current one each run the agent's test cases in a separate trial room. Four reviewer agents then read the results and sign their findings: the grader (a grade from A to F), the critic (what changed, and how risky), the identity agent (is it still the same agent) and the security agent (does it allow anything new). You get a card with all of it and where the evidence leans. Promoting is your decision.",
       "entries": [
         {
           "say": "put bob to work",
-          "does": "ONE WORD TO WORK (canon 0011 §5): one consequential act, held ONCE at the interlock (L2). The kernel cuts what changed on bob's bench in order — first every prompt and skill bob's graph names (W149: a graph that names a prompt no body can read is not whole; one neither drafted nor standing refuses in words), then the graph bob.v0, the golden set bob, then the bob template itself — skips what already stands on the shelf with the same bytes (a line on the hold, not a refusal), and opens THE EXPERIMENT on bob's own cut. The hold names every cut before your Yes; each cut is still its own fact on the shelf. Refused in words before the hold when something is missing (no graph, no golden set, no template draft), when nothing changed (an experiment needs a change to judge), or while an experiment on bob is already running. The bench's PUT TO WORK button and this word are one door; a governing seat's word, like the cut."
+          "does": "One yes for the whole job. Publishes what changed on bob's bench, in order, then starts the trial. The \u201cAre you sure?\u201d lists everything it will publish. It is refused, with the reason, if something is missing, nothing changed, or a trial is already running."
         },
         {
           "say": "cut the bob draft",
-          "does": "On an AGENT template: opens the Experiment instead of cutting — held at L2 in plain words (the room, the arms, the golden set's size, the reviewers). Refused in words before the hold when bob has no golden set on the shelf or its graph is not there. On any other craft the cut lands the version as before."
+          "does": "For an agent's template, this starts the trial; it does not publish. It is refused if bob has no test cases or no steps."
         },
         {
           "say": "show the experiments",
-          "does": "Every experiment of this universe, newest first: the agent, the room, its state (running · proposed · promoted · declined), the arms as they land, where the proposal leans — and every promoted agent's seat."
+          "does": "Lists every trial, newest first: the agent, its state (running, proposed, promoted or declined) and where the result leans."
         },
         {
           "say": "show the seats",
-          "does": "The promoted agents: where each life stands (universe, floor or room), its template's version, and its rung on the ladder (active · rested · decommissioned)."
+          "does": "Lists the promoted agents: where each runs, which version, and whether it is active, rested or retired for good."
         },
         {
-          "say": "promote bob · promote bob to floor ops · promote bob to room x on floor ops",
-          "does": "THE STAMPED PROMOTION of the proposed experiment on bob — held at L2 (a resident's template asks the code, L3). Where the next life stands is a field of it: unsaid, bob stands where it stands now, else at the universe; an experiment room is refused (nothing stands there but an arm). On your yes the candidate lands as the next version (a sibling), the draft is spent, bob's seat is written and the kernel seats bob's next life from the shelf; the room's record is the replay."
+          "say": "promote bob \u00b7 promote bob to floor ops \u00b7 promote bob to room x on floor ops",
+          "does": "Makes the tried version the live one. It asks \u201cAre you sure?\u201d; for a built-in agent it asks for your code. You can say where the agent should run. With nothing said, it stays where it is."
         },
         {
           "say": "decline the bob experiment",
-          "does": "Your no — routine, recorded. The experiment settles declined; the draft stays under your seat to fix and cut again; the room stands (a level is never deleted)."
-        },
+          "does": "Says no. Your draft is kept so you can fix it and try again."
+        }
+      ]
+    },
+    {
+      "id": "retire",
+      "when": "chat",
+      "group": "build",
+      "title": "Rest, retire or bring back an agent",
+      "lead": "Resting an agent stops it and keeps everything. Retiring it for good (the screens say decommission) takes away its access. Its identity and its record are always kept.",
+      "entries": [
         {
           "say": "rest bob",
-          "does": "The ladder's first rung (rule 11), held at L2: bob's life stops at a safe boundary, its self kept, its wear links closed. Only a promoted agent rests here — a crew body is seated by the manifest and rests with the kernel."
-        },
-        {
-          "say": "decommission bob",
-          "does": "Only the owner of this world can do this (since 0.3.0; a person who may govern can rest an agent instead). The grave, held at L3 (your code), for a RESTED body only: its lease, its bench, its gateway key and its mind assignment removed; its schedules, watches and intentions rested; its wear links closed. Its DID, its joins and its record STAY. The crafts nobody wears any more are pruned by the beat, never now. Where the owner has named a council (see \"the council is …\"), your code is followed by the council's agreement and a waiting period before it happens."
+          "does": "Stops bob at a safe point. It asks \u201cAre you sure?\u201d. For agents you promoted; the built-in crew rests with the kernel."
         },
         {
           "say": "restore bob",
-          "does": "A NEW life from the shelf's standing version of bob's template, on its seat — never a revival; held at L2. Refused while the template is retired (say “restore the bob template” first)."
+          "does": "Starts bob again as a fresh run of its current version. It asks \u201cAre you sure?\u201d."
+        },
+        {
+          "say": "decommission bob",
+          "does": "For the owner only, with the six-digit code, and only for an agent that is already rested. Removes its access, its AI model and its allowance, and rests its jobs, alarms and intentions. If the owner has named a council, the council must also agree and a waiting period follows."
+        }
+      ]
+    },
+    {
+      "id": "improve",
+      "when": "chat",
+      "group": "build",
+      "title": "Tell an agent to do better",
+      "lead": "You can rate any reply, and you can mark a reply as needing improvement. A mark goes to the critic agent, which writes a suggested change for that agent's owner to look at.",
+      "entries": [
+        {
+          "say": "(click thumbs up or thumbs down under a reply)",
+          "does": "Rates that reply. A thumbs down opens a small box where you can say what was wrong; leave it empty and the rating is kept without words. Your words are always kept. No agent reads them until they pass a safety check; words that do not pass stay for people to read."
+        },
+        {
+          "say": "mark this as improvement: the echo should say 'hello, friend' first \u00b7 mark this as an improvement: \u2026",
+          "does": "Marks the last reply in this conversation, with your note. The critic then writes a suggested draft for that agent's owner. If there is no reply yet, the chat says so."
+        }
+      ]
+    },
+    {
+      "id": "analyzer",
+      "when": "band",
+      "group": "history",
+      "title": "The Analyzer",
+      "lead": "The Analyzer shows what this world is for, what was asked under each purpose, and what was checked and done for each ask. It only reads the record and changes nothing. Every row can be clicked.",
+      "entries": [
+        {
+          "say": "(open the Analyzer, then ask a plain question)",
+          "does": "While it is open, the chat talks to the analyzer agent. Ask things like \u201cwhat did I ask for yesterday?\u201d or \u201cwho approved the librarian?\u201d. It looks the answer up in the record. Under its answer is a list of the exact lookups it ran, so you can run one again yourself."
+        },
+        {
+          "say": "(click a purpose)",
+          "does": "Shows the approval behind it, then what was asked under it, newest first. Your own purposes have a stop button."
+        },
+        {
+          "say": "(click something that was asked)",
+          "does": "Shows what was checked, shown and done for it, step by step, then its answer. Long runs of steps are folded; click to open them."
+        },
+        {
+          "say": "(click \u201crun it in the chat\u201d \u00b7 \u201cwhat led to this\u201d \u00b7 \u201cthe states it has held\u201d \u00b7 \u201cwhat else may belong with it\u201d)",
+          "does": "Runs that lookup in the chat so you can see it, change it and run it again. \u201cWhat else may belong with it\u201d only suggests; nothing is linked until you say so."
+        }
+      ]
+    },
+    {
+      "id": "asked",
+      "when": "chat",
+      "group": "history",
+      "title": "What was asked, and how it ended",
+      "lead": "Everything asked here is kept, with how it ended.",
+      "entries": [
+        {
+          "say": "what was asked",
+          "does": "Lists the newest twelve asks: who asked, how each ended, and what it belongs to (a standing intention, a conversation, or one of an agent's own jobs). Add an ending to narrow it: \u201cwhat was asked that failed\u201d, \u201c\u2026 that is running\u201d, \u201c\u2026 that was stopped\u201d, \u201c\u2026 that is waiting\u201d, \u201c\u2026 that is done\u201d."
+        }
+      ]
+    },
+    {
+      "id": "lookups",
+      "when": "chat",
+      "group": "history",
+      "title": "Look things up in the record",
+      "lead": "Lookups read the kernel's record directly. They change nothing and use no AI model, so the same lookup always gives the same answer. You see only your own world.",
+      "entries": [
+        {
+          "say": "look up: from <a thing> walk <what to find>",
+          "does": "Start from one thing by its id, or from a kind of thing: intentions, objectives, observations (checks), evidence, acts (things done), approvals, links or identities. Then say where to go. Examples: \u201clook up: from int_\u2026 walk down\u201d shows everything done for an intention. \u201clook up: from call_41@local walk up\u201d shows what an action belongs to, up to the yes behind it. \u201clook up: from did:\u2026 walk acts since 7d\u201d shows what someone did this week. \u201clook up: from objectives where state = failed\u201d lists what did not succeed. You can add \u201cat 2026-12-01\u201d, \u201csince 2h\u201d, \u201cuntil 2026-12-01\u201d, \u201cshow kind, id, state\u201d, \u201cnewest\u201d or \u201climit 50\u201d."
+        },
+        {
+          "say": "look up: from <one thing> correlate <content | within 10m>",
+          "does": "Finds other things that may belong with one thing when nothing links them yet. \u201ccorrelate content\u201d finds the same words. \u201ccorrelate within 10m\u201d finds things made within ten minutes of it (any span from 1s to 31d). Each result has a score from 0 to 1. These are suggestions; nothing is recorded."
+        },
+        {
+          "say": "link: <one thing> <how> <another thing>, found by content",
+          "does": "Records that two things belong together. How is one of: reuses, depends-on, derived-from, minted-from, supersedes, delegates-to, belongs-with. Use belongs-with when none of the others fits. The link is kept with your name. The last part is optional: with \u201c, found by content\u201d or \u201c, found within 10m\u201d the kernel checks that for itself first, and links nothing if it is not so."
+        },
+        {
+          "say": "what was looked up",
+          "does": "Lists the latest lookups agents made: what, who, when, for which intention, and how many things were found. Your own lookups are not kept."
+        },
+        {
+          "say": "look up again: <the name of a kept lookup, like qry_\u2026>",
+          "does": "Runs an agent's lookup again exactly as it was, and tells you whether the answer is the same as before. A different answer means something has changed since."
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "when": "chat",
+      "group": "history",
+      "title": "What people said, and what was stopped",
+      "lead": "Two lists for a person who may govern. Reading them changes nothing, and agents cannot read them.",
+      "entries": [
+        {
+          "say": "read feedback",
+          "does": "What people wrote with their thumbs down, newest first, with the result of the safety check for each: waiting, passed, or held and why."
+        },
+        {
+          "say": "read detections \u00b7 detections seen",
+          "does": "\u201cread detections\u201d lists what the approval rules stopped, new ones first: who it was, what it tried, and why. Each line counts how many times. The Monitor shows a red line while any is new. \u201cdetections seen\u201d marks them as seen; nothing is removed, and the same thing happening again shows as new."
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "when": "chat",
+      "group": "health",
+      "title": "The main screen (the Panel)",
+      "lead": "The main screen is a drawing of the system. Every part stays in its place. A part lights up when something happens there, then fades. The colour says who caused it: amber for a person, cyan for an agent, violet for the kernel, red for an alarm or something waiting for a yes. A quiet system is a dark, still screen.",
+      "entries": [
+        {
+          "say": "(click DESK \u00b7 GROUND \u00b7 GATEWAY \u00b7 SHELF \u00b7 MONITOR \u00b7 ANALYZER)",
+          "does": "The six built-in parts of the kernel. A click shows what the part is and does, with buttons to the chat, the Crew, the Monitor or the Analyzer."
+        },
+        {
+          "say": "(click an agent \u2014 planner \u00b7 librarian \u00b7 echo \u2026)",
+          "does": "A solid outline means it is running, dashed means it is listed but not running, amber means the kernel parked it. The details show its identity, how long it has run and its last action."
+        },
+        {
+          "say": "(click a tool under the shelf)",
+          "does": "Shows the tool and lets you retire or restore it."
+        },
+        {
+          "say": "(click a row on the running board)",
+          "does": "The running board lists work as it happens. A click opens that piece of work in the Analyzer."
+        },
+        {
+          "say": "(click ARCHITECTURE \u00b7 OPERATIONS \u00b7 PERFORMANCE at the bottom)",
+          "does": "Three layers you can switch on and off. ARCHITECTURE shows empty places and tools. OPERATIONS shows the flow of work. PERFORMANCE shows numbers: how slow each part was at its slowest, how busy the database connections are, what was spent, and every request answered in the last ten minutes, slowest first and red if it took more than a second."
+        },
+        {
+          "say": "(click FULL SCREEN at the bottom, or press F)",
+          "does": "Shows only the drawing, edge to edge, for a large display. Esc or F leaves it."
+        },
+        {
+          "say": "(click a marker label \u2014 structural \u00b7 quality \u00b7 resiliency)",
+          "does": "Dims that group of rows."
+        },
+        {
+          "say": "(lights to watch for)",
+          "does": "An agent that stops answering turns its outline dashed within five seconds. A tool lights cyan while it is used. A timed job lights the line to the agent that runs it. A fix the kernel applies lights the line to the agent it acts on, red while it waits for your yes."
+        }
+      ]
+    },
+    {
+      "id": "monitor",
+      "when": "monitor",
+      "group": "health",
+      "title": "The Monitor",
+      "lead": "The Monitor shows the health of this world, live: the agents, the asks, the alarms, the AI models and the health checks. While it is open, the chat talks to the monitor agent.",
+      "entries": [
+        {
+          "say": "show the measurements \u00b7 open the monitor",
+          "does": "Opens the Monitor at the five scores. See \u201cThe five scores\u201d."
+        },
+        {
+          "say": "watch for asks left waiting",
+          "does": "Asks the monitor agent to suggest an alarm (a watch). You approve it. An alarm is red while its condition is true, and the chat tells you when it changes."
+        },
+        {
+          "say": "propose a watch that usd_today > 5",
+          "does": "An alarm on a number: money spent today, answers per minute, AI models available, or agents out of allowance."
+        },
+        {
+          "say": "(the HEALTH CHECKS card)",
+          "does": "Nine things that must be true of this world, each shown as holding or broken, in words. They are checked every 30 seconds."
+        },
+        {
+          "say": "run the harness against the librarian now",
+          "does": "Runs the librarian's test cases now. A failed run is reported in the chat. The Monitor's HARNESS card has a \u201crun it\u201d button for the same thing."
+        },
+        {
+          "say": "advance past parked 3",
+          "does": "For when the kernel has stopped at a message it cannot process. The RAILS card shows what it stopped at and why. Nothing behind it moves until a person decides. This tells the kernel to skip it; the skip is recorded with your name."
         }
       ]
     },
     {
       "id": "operating-state",
       "when": "monitor",
-      "title": "The Operating State — the five measurements, the kernel's watches and intention on them, thumbs, summon, the critic's proposals, a repo'd graph",
-      "lead": "THE OPERATING STATE is the kernel's scorecard: five measurements, each 1.0 at the ideal, read live and shown on the MONITOR pull as MEASUREMENTS — TRUST (graded live replies that passed), RECALL (served asks replayable by their marker chain), EFFICIENCY (serves inside their latency class: a chat ask 30 s, work and events 180 s), EXPERIENCE (thumbs up over thumbs given), COST (spend a serving ask can be named for). These are v0 coverage ratios, said as such. A measurement reads UNKNOWN while nothing is there to measure — never a silent 1.0 — and an unknown turns no watch red. The kernel watches each (red below 1.0) and holds ONE intention on them, THE OPERATING STATE, beside Resiliency: the watch is the discriminator — the measurements' reds reach the Operating State, every other red Resiliency. The grader hears every live reply: a few per minute, under a grading marker beneath the reply's own ask, and signs its verdict — Trust reads it. Raw feedback never reaches a body: your thumbs feed Experience and the grader's evidence; an improvement marked on a body's reply reaches the critic, whose PROPOSE tool lands a draft under that body's owner, who cuts it in the Studio and lets the Experiment judge it.",
+      "group": "health",
+      "title": "The five scores",
+      "lead": "The Monitor shows five scores, each between 0 and 1, where 1 is ideal. A score reads \u201cunknown\u201d when there is nothing to measure yet. The kernel keeps an alarm on each one, red when it is below 1, and one standing purpose, the Operating State, that works on those alarms.",
       "entries": [
         {
-          "say": "show the measurements · open the monitor",
-          "does": "The MEASUREMENTS card on the Monitor pull: each of the five with its value (or unknown) and its words — how many of what over how many of what."
+          "say": "(trust)",
+          "does": "The share of graded replies that passed. The grader agent reads a few live replies each minute and signs its verdict."
         },
         {
-          "say": "(click 👍 or 👎 under a reply)",
-          "does": "A thumb on that reply, recorded under your seat. It counts toward the Experience measurement at once. A thumb down opens a small field where you can say what was wrong; leave it empty, or wait eight seconds, and the thumb is recorded with no words. Your words are always kept. No agent reads them until they pass a safety check: fixed rules first (not too long, no hidden characters), then the security agent. Words that pass become evidence the grader may weigh. Words that do not pass stay for people to read."
+          "say": "(recall)",
+          "does": "The share of answered asks whose steps can be traced back through the record."
         },
         {
-          "say": "read feedback",
-          "does": "For a person who may govern this world: what people wrote with their thumbs, newest first, each with what the safety check said (waiting, passed or held, and why). Nothing is changed."
+          "say": "(efficiency)",
+          "does": "The share of answers that came in time: 30 seconds for a chat ask, 180 seconds for work."
         },
         {
-          "say": "read detections · detections seen",
-          "does": "For a person who may govern this world. \"read detections\" lists what the approval rules stopped, new first: who it was, what it tried, and why (it has no approval, it is resting or retired, it is not known here, or the work has no person's approval behind it). Each line counts how many times. The Monitor shows a red line while any is new. \"detections seen\" marks what you were just shown as seen; nothing is removed, and the same stop happening again shows as new again. Agents cannot read this list. Not detected yet: an agent acting above its allowed level, and a refused reuse of earlier work."
+          "say": "(experience)",
+          "does": "Thumbs up as a share of all thumbs given."
         },
         {
-          "say": "put scout on probation because it keeps repeating itself · lift scout's probation",
-          "does": "For a person who may govern this world. Probation benches an agent without resting or retiring it: it can still think and reply, but every tool it uses waits in the chat for a yes from a person who may govern. The asker's own yes is not enough. You must give a reason; it is kept and shown beside the agent in \"who lives here\". \"lift scout's probation\" ends it. The kernel never puts an agent on probation by itself. Retiring an agent for good (\"decommission scout\") is the owner's alone, with the six-digit code."
-        },
-        {
-          "say": "mia manages ann · nobody manages ann · who manages whom · mia stands in for me for 3 days · end my stand-in · remove ann's passkey",
-          "does": "The second person. A grave act needs two people: the one who asks, and a second. \"mia manages ann\" is the owner's word, on the six-digit code: from then on a grave act of ann's needs mia's yes and no other person's. Where nobody is recorded as a person's manager (\"nobody manages ann\" removes the record), the second person is a master or the owner, never the asker. \"mia stands in for me for 3 days\" (or \"for 12 hours\", or \"until 2026-12-30\") is anyone's own word, on their own code, 30 days at most: until it ends, mia can give the second person's yes in your place, and the record says it was a stand-in's and for whom. \"end my stand-in\" ends it now. \"who manages whom\" lists both; a person who may govern sees everyone's, anyone else their own. \"remove ann's passkey\" is for a lost or stolen passkey, asked by a person who may govern: your code first, then a second person (ann's manager or their stand-in, or a master or the owner). It is never one person alone. The passkey cannot approve anything again; what it approved before still checks."
-        },
-        {
-          "say": "the council is mia, bo and cy, 2 must agree · the council is mia, bo and cy, 2 must agree, then wait 2 hours · who is on the council · remove the council",
-          "does": "The council: several named people who must agree before an agent is retired for good. Naming it is the owner's word, on the six-digit code: who is on it, how many must agree (at least 2), and how long it then waits (one hour unless you say otherwise; \"wait no time\" to \"wait 7 days\"). With a council named, \"decommission bob\" takes three things: your six-digit code; then that many of the council each saying yes from their own seat within 24 hours (a stand-in can answer for one of them, a person answers once, and the person who asked never counts); then the waiting period, during which you, anyone on the council or a person who may govern can still cancel it. The chat shows who has agreed, who is still needed, and when it will happen. If not enough of them answer in 24 hours it is cancelled and nothing is done. \"remove the council\" makes retiring an agent the owner's alone again."
-        },
-        {
-          "say": "summon critic · dismiss critic · summon bob",
-          "does": "Summon generalized from MITL's toggle: any body whose template declares `summonable: true` (the planner, the critic and the grader do; an agent's template may) joins this session's crew on your word and leaves it on your word — both recorded. A summoned body's asks are an include's thoughts under the session's objective. MITL keeps its own word (“summon MITL”); a helper is never summoned."
-        },
-        {
-          "say": "load my echo draft in the workshop",
-          "does": "When the critic proposed a draft for a body you own, the chat says so and the draft stands under YOUR DRAFTS, marked “proposed by the critic from marker …”. Read it, cut it (“cut the echo draft”), and — for an agent — the Experiment judges it."
-        },
-        {
-          "say": "register the source bob-src from https://github.com/x/bob at a1b2c3d4e5f6 entry bob.graph:build",
-          "does": "A repo'd source on the shelf (through the shelf door, as any service). A graph node of kind `import` naming it runs the repo's entry inside the hull — fetched once under the body's home at that commit; a compiled LangGraph or a callable of the words — in a dev universe only (a prod universe refuses in words)."
+          "say": "(cost)",
+          "does": "The share of spending that can be tied to a named ask."
         }
       ]
     },
     {
       "id": "chips",
       "when": "chat",
-      "title": "The two chips — identity and security, and the key-check",
-      "lead": "Two firmware bodies of the third kind stand on the crew since spoonful 6. THE IDENTITY CHIP holds the ceremony and the seats — ask it anything and it says who is seated by the ceremony, how many bodies are alive on a lease and how the KEY-CHECK stands — and at the Experiment's gate it judges the trial life's claims. THE KEY-CHECK is its cadence: every seated body is asked, every SPINE_KEYCHECK_S seconds (300 by default; 0 turns it off), to prove it is WHO and WHAT it says — the join desk's challenge repeated: the kernel issues a fresh nonce, the body signs it with the key behind its DID and names the declaration it stands on, the kernel verifies (the key derives the DID, the signature stands over the kernel's own nonce, the hash is the one it joined as) and records the verdict. A body never marks itself proven. A body silent two minutes, a signature that does not stand or a hash that is not the join's is a FAILED check — a fact, the watch metric key_checks_failed, and the kernel's seventh watch turns red (Resiliency sees it). THE SECURITY CHIP reads what a candidate may do that the standing version may not, and THE REFUSALS GROUND — the bodies turned away at the join (a placement or the seats refused) and at the desk (a bad proof, a no, a hold nobody answered); ask it and it says what the ground holds today. Both chips are summonable into a session like the critic. Neither decides anything: each judges and signs under its own name; the promotion stays yours.",
+      "group": "health",
+      "title": "Identity checks",
+      "lead": "Every five minutes the kernel asks each running agent to prove it is who it says, by signing a fresh challenge with its own key. An agent that does not answer in two minutes, or answers wrongly, fails the check, and an alarm turns red. Two built-in agents help here: the identity agent and the security agent. Neither decides anything; each reports and signs what it found.",
       "entries": [
         {
           "say": "show the key checks",
-          "does": "The key-check's line (how many proofs in the last day, how many failed, how many waiting, the cadence) and the last twenty checks — each body by name, when it was asked, and the kernel's verdict in words."
+          "does": "How many checks ran in the last day, how many failed, and the last twenty: each agent, when it was asked, and the result in words."
         },
         {
           "say": "summon identity",
-          "does": "The identity chip joins this session's crew — its thoughts hang under the session's objective; ask it who is seated, what the key-check found, or whether a body is who it says. “dismiss identity” lets it go."
+          "does": "Calls the identity agent into the conversation. Ask it who is signed in or whether an agent is who it says."
         },
         {
           "say": "summon security",
-          "does": "The security chip joins this session's crew; ask it what the refusals ground holds, or what a draft would widen. “dismiss security” lets it go."
+          "does": "Calls the security agent into the conversation. Ask it who was turned away, or what a draft would newly allow."
         },
         {
           "say": "SPINE_KEYCHECK_S=0",
-          "does": "Not a chat word — the kernel's dial: 0 turns the key-check cadence off (the rig's tests set it; a prod cell never should); any other number is the seconds between a body's challenges. The glass's RAILS card and the pulse read the cadence and today's tally."
+          "does": "A kernel setting, not something you type in the chat. It is the number of seconds between checks; 0 turns them off. Never turn them off on a production world."
+        }
+      ]
+    },
+    {
+      "id": "cells",
+      "when": "monitor",
+      "group": "worlds",
+      "title": "A second world, and asking across",
+      "lead": "A cell is one kernel with its own database, agents and keys. Two cells that are set up to know each other can pass asks between them, signed. The Monitor shows which world this is and which others it knows.",
+      "entries": [
+        {
+          "say": "what world is this?",
+          "does": "Names this world, the cell it runs in, and the other cells it knows."
+        },
+        {
+          "say": "librarian@two, what is the weather?",
+          "does": "Sends the ask to the librarian in cell two. The answer comes back here and its details say where it came from. \u201ctwo/librarian, \u2026\u201d works too."
+        },
+        {
+          "say": "stop it (on a routed ask's line)",
+          "does": "Stops the ask here and tells the other cell to stop it too."
+        },
+        {
+          "say": "(when the other cell is not answering)",
+          "does": "The ask waits and nothing is lost. It is sent once, as soon as the other cell answers again. The Monitor says since when it has been unreachable."
+        },
+        {
+          "say": "scripts/dev.sh cell two (in a terminal)",
+          "does": "Starts a second world on its own database. Restart this kernel so it knows about cell two (the kernel setting SPINE_PEERS)."
+        },
+        {
+          "say": "re-home this universe to cell three",
+          "does": "Moves this world to another cell. It asks \u201cAre you sure?\u201d. Afterwards this kernel no longer serves it."
+        }
+      ]
+    },
+    {
+      "id": "levels",
+      "when": "monitor",
+      "group": "worlds",
+      "title": "Floors and rooms",
+      "lead": "Inside one world you can open floors, and rooms on a floor, to keep work apart. An agent can run at any level. Each level is either dev (for testing) or prod (production). A level can be stricter than the one above it, never looser.",
+      "entries": [
+        {
+          "say": "what levels are here?",
+          "does": "Lists every floor and room: its mode, who runs there, and what it contains."
+        },
+        {
+          "say": "open floor ops",
+          "does": "Opens a floor. It asks \u201cAre you sure?\u201d, and the yes must come from a person who may govern. \u201copen floor ops as prod\u201d makes it a production floor."
+        },
+        {
+          "say": "open room bob on floor ops as an experiment room",
+          "does": "Opens a room. An experiment room is where a changed agent is tried; nothing leaves it except by being promoted."
+        },
+        {
+          "say": "open room loose on floor three as dev",
+          "does": "A test room under a production floor is refused, with the reason."
+        },
+        {
+          "say": "echo, say the word HERON once",
+          "does": "An agent on a floor can still be asked from the world above it. The reply's details show the floor it came from."
+        },
+        {
+          "say": "SPINE_MODE=prod (in the kernel's environment at light)",
+          "does": "A kernel setting that makes the whole world production when the kernel starts. A world can go from dev to prod, never back."
         }
       ]
     }

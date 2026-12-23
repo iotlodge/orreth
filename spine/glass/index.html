@@ -1,4 +1,5 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — THE GUIDE REBUILT (JB's ask 2026-12-23): sections grouped by what a person wants to do, a search, one section at a time, plain words; GUIDE on the sill · 2026-12-23
      Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #20 cures: W78 the kernel's own hop drawn from its reply · W79 the BODIES card reads the kernel's process state (life · PARKED words) · W81 the Analyzer row's words no longer squeezed by its meta · the row's "last red" chip · 2026-09-28
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W181 (the profile hears a move said plainly) · A4f THE ANALYZER AGENT (opening the Analyzer puts the chat in focus on its agent; 2026-12-22) · A4e THE ANALYZER ON THE LOOKUP DOOR (the band reads the kept records through POST /query) · 2026-12-22
      Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (W85 · W86 · W87): BODIES one row per name with the earlier selves counted · WATCHES with the author and "rest it" · ASKS lists the asks left waiting, each with "stop it" · PEERS with "forget it" · 2026-09-29
@@ -414,22 +415,62 @@
     border-radius:14px 14px 0 0;background:var(--glass);
     backdrop-filter:blur(10px);box-shadow:0 -14px 44px var(--shadow)}
   #band.open{transform:translateY(0)}
-  /* THE GUIDE (JB's seed, walk #13): a sheet over everything, opened to where you are */
-  #guide{position:fixed;left:12vw;right:12vw;top:6vh;bottom:6vh;transform:translateY(-120%);transition:transform .4s cubic-bezier(.22,.9,.3,1);
-    z-index:12;display:flex;flex-direction:column;border:1px solid var(--seam);border-radius:14px;
+  /* THE GUIDE (JB's seed, walk #13 · REBUILT on JB's ask 2026-12-23): a sheet over everything, opened to where you are.
+     Sections on the left grouped by what you want to do, a search on top, one section at a time on the right.
+     Prose is set in a reading face; a boxed phrase in the Console's own mono is something you TYPE. */
+  #guide{position:fixed;left:6vw;right:6vw;top:5vh;bottom:5vh;transform:translateY(-120%);transition:transform .4s cubic-bezier(.22,.9,.3,1);
+    z-index:12;display:flex;flex-direction:column;border:1px solid var(--seam);border-radius:14px;overflow:hidden;
     background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--glass);
-    backdrop-filter:blur(12px);box-shadow:0 14px 44px var(--shadow2)}
+    backdrop-filter:blur(12px);box-shadow:0 14px 44px var(--shadow2);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif}
   #guide.open{transform:translateY(0)}
-  #guide header{font-size:10.5px;letter-spacing:.2em;color:var(--dim);padding:10px 14px;border-bottom:1px solid var(--seam)}
-  #guide-rows{overflow:auto;padding:8px 14px 16px}
-  #guide-rows .sec{margin:10px 0 14px}
-  #guide-rows .sec.here{border-left:2px solid var(--amber);padding-left:10px}
-  #guide-rows h5{margin:0 0 3px;font-size:11px;letter-spacing:.18em;color:var(--amber)}
-  #guide-rows .lead{color:var(--dim);margin:0 0 6px}
-  #guide-rows .row{display:grid;grid-template-columns:minmax(220px,38%) 1fr;gap:12px;padding:3px 0;border-top:1px dotted var(--seam)}
-  #guide-rows .say{color:var(--ink);cursor:pointer}
-  #guide-rows .say:hover{text-decoration:underline}
-  #guide-rows .does{color:var(--dim)}
+  #guide > header{display:flex;align-items:center;gap:16px;padding:12px 16px;border-bottom:1px solid var(--seam)}
+  #guide .g-title{font-size:17px;color:var(--amber);white-space:nowrap}
+  #guide-find{flex:1;max-width:480px;background:var(--field);border:1px solid var(--seam);border-radius:8px;color:var(--ink);
+    font:inherit;font-size:14px;padding:7px 11px}
+  #guide-find::placeholder{color:var(--dim)}
+  #guide-close{margin-left:auto;font:inherit;font-size:13px;color:var(--dim);background:none;border:1px solid var(--seam);border-radius:8px;padding:6px 11px;cursor:pointer}
+  #guide-close:hover{color:var(--amber);border-color:var(--amber-dim)}
+  #guide-find:focus-visible,#guide button:focus-visible,#guide a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  #guide-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,270px) 1fr}
+  #guide-nav{overflow:auto;padding:4px 10px 18px 12px;border-right:1px solid var(--seam)}
+  #guide-nav .g-gt{font-size:12px;color:var(--dim);margin:16px 8px 4px}
+  #guide-nav a{display:block;padding:5px 9px;border-radius:6px;border-left:2px solid transparent;color:var(--ink);font-size:13.5px;line-height:1.35;cursor:pointer}
+  #guide-nav a:hover{background:var(--hover)}
+  #guide-nav a.on{background:var(--well);border-left-color:var(--amber);color:var(--amber)}
+  #guide-nav a.here::after{content:" \25CF";color:var(--amber);font-size:9px;vertical-align:middle}
+  #guide-nav a.miss{opacity:.35}
+  #guide-rows{overflow:auto;padding:24px 32px 30px;outline:none}
+  #guide-rows .g-in{max-width:900px}
+  #guide-rows .g-crumb{font-size:13px;color:var(--dim)}
+  #guide-rows h3{font-size:24px;font-weight:500;line-height:1.25;color:var(--ink);margin:2px 0 10px}
+  #guide-rows h4{font-size:16px;font-weight:500;margin:26px 0 2px}
+  #guide-rows .g-lead{font-size:15px;line-height:1.6;color:var(--ink);max-width:68ch;margin:0 0 20px}
+  #guide-rows .g-row{display:grid;grid-template-columns:minmax(210px,40%) 1fr;gap:20px;padding:12px 0;border-top:1px solid var(--seam-soft)}
+  #guide-rows .g-say{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;align-items:center}
+  #guide-rows .g-chip{font:12.5px/1.4 "SF Mono","JetBrains Mono",ui-monospace,monospace;text-align:left;color:var(--ink);background:var(--field);
+    border:1px solid var(--amber-dim);border-radius:6px;padding:4px 8px;cursor:pointer}
+  #guide-rows .g-chip:hover{border-color:var(--amber);color:var(--amber)}
+  #guide-rows .g-chip.fixed{cursor:default;border-style:dashed;border-color:var(--seam)}
+  #guide-rows .g-chip.fixed:hover{color:var(--ink);border-color:var(--seam)}
+  #guide-rows .g-note{font-size:13.5px;line-height:1.45;color:var(--dim)}
+  #guide-rows .g-term{font-size:14.5px;color:var(--amber)}
+  #guide-rows .g-hint{font-size:12.5px;color:var(--dim)}
+  #guide-rows .g-does{font-size:14px;line-height:1.58;color:var(--ink);max-width:64ch}
+  #guide-rows .g-link{color:var(--amber);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  #guide-rows .g-none{font-size:15px;color:var(--dim);margin-top:8px}
+  #guide-rows .g-foot{display:flex;justify-content:space-between;gap:12px;margin-top:24px;padding-top:14px;border-top:1px solid var(--seam)}
+  #guide-rows .g-foot button{font:inherit;font-size:13.5px;color:var(--ink);background:none;border:1px solid var(--seam);border-radius:8px;padding:7px 12px;cursor:pointer;text-align:left}
+  #guide-rows .g-foot button:hover{border-color:var(--amber-dim);color:var(--amber)}
+  #guide > footer{font-size:12.5px;color:var(--dim);padding:8px 16px;border-top:1px solid var(--seam)}
+  @media (max-width:820px){
+    #guide{left:2vw;right:2vw;top:2vh;bottom:2vh}
+    #guide-body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+    #guide-nav{max-height:26vh;border-right:none;border-bottom:1px solid var(--seam)}
+    #guide-rows{padding:16px}
+    #guide-rows .g-row{grid-template-columns:1fr;gap:6px}
+  }
+  @media (prefers-reduced-motion:reduce){ #guide{transition:none} }
   /* ---- THE WORKSHOP (Phase 8 sp3, canon 0010): the one place where all mutability occurs — a full-screen pull like THE PANEL ---- */
   #workshop-tab{position:fixed;right:0;top:38vh;writing-mode:vertical-rl;padding:14px 7px;color:var(--dim);font-size:10.5px;
     letter-spacing:.3em;cursor:pointer;border:1px solid var(--seam);border-right:none;border-radius:10px 0 0 10px;background:var(--glass);z-index:8;user-select:none}
@@ -794,6 +835,7 @@
     <button class="tog" data-layer="perf" title="PERFORMANCE — the numbers over the same drawing: under each organ its doors' p95 (how long the slowest of twenty knocks took), under the GROUND the pool of lines to the ground, the outbox's age, the spend, the benches' depth, and THE DOORS row — every door answered in the last ten minutes, the slowest first, red past one second"><span class="lamp"></span>PERFORMANCE</button>
     <span class="chips"><span title="the marker groups — dim a group's rows on the board and the tape">markers</span><span id="mchips"></span></span>
     <button class="tog" id="tourbtn" onclick="tourStart()" title="THE TOUR — a soft line around each part of the panel in turn, in plain words: what it is, what to try · ← → to move, Esc to leave · say 'tour' in the chat any time"><span class="lamp"></span>TOUR</button>
+    <button class="tog" id="guidebtn" onclick="toggleGuide(true)" title="THE GUIDE — everything you can type or click here, in plain words, with a search · say 'guide' in the chat any time"><span class="lamp"></span>GUIDE</button>
     <button class="tog" id="mapbtn" onclick="mapOpen()" title="HOW THE KERNEL WORKS — the kernel's own map in a window: you and your seat, the doors, the hull every body runs, the minds on the meter, the house, the ground, the watches — one ask's road numbered across it, lit by this kernel's live numbers · say 'how the kernel works' in the chat any time · Esc closes it"><span class="lamp"></span>HOW IT WORKS</button>
     <button class="tog" id="wallbtn" onclick="wall(!document.body.classList.contains('wall'), true)" title="FULL SCREEN — the panel alone, edge to edge, for a wide monitor: the ceiling, the tabs and the floor fold away and the browser goes full screen too · Esc or F leaves it · remembered in this browser"><span class="glyph">⛶</span>FULL SCREEN</button>
     <a class="tog" href="https://docs.orreth.ai" target="_blank" rel="noopener" title="THE BOOK — docs.orreth.ai: what Orreth is, how to run it, how to build a body of your own">📖 THE BOOK</a>
@@ -845,8 +887,16 @@
 </div>
 
 <div id="guide" role="dialog" aria-label="the guide">
-  <header onclick="toggleGuide(false)" style="cursor:pointer" title="close the guide">THE GUIDE · what you can say here, and what happens · [Esc] closes this · ▾ close</header>
-  <div id="guide-rows"></div>
+  <header>
+    <span class="g-title">The Guide</span>
+    <input id="guide-find" type="search" placeholder="Search the guide, for example: passkey" aria-label="search the guide" autocomplete="off" spellcheck="false">
+    <button id="guide-close" type="button" onclick="toggleGuide(false)">Close (Esc)</button>
+  </header>
+  <div id="guide-body">
+    <nav id="guide-nav" aria-label="the guide's sections"></nav>
+    <div id="guide-rows" tabindex="-1"></div>
+  </div>
+  <footer>A boxed phrase is something you type. Click it and it is put in the chat box; nothing is sent until you press Enter. Grey text is something you click or see on the screen.</footer>
 </div>
 
 <div id="kmap" role="dialog" aria-label="how the kernel works">
@@ -1130,29 +1180,100 @@ function guideWords(text){
   toggleGuide(true);
   return true;
 }
+/* THE GUIDE REBUILT (JB's ask, 2026-12-23): the sections stand in groups named for what a person wants to do; one
+   section shows at a time; a search reads every phrase and every explanation. The words are the kernel's
+   (`/guide`); this only draws them. A click on a boxed phrase puts it in the chat box and never sends it. */
+let GUIDE = null, guideAt = null;
+function guideSay(say){                       // "(a click) · typed · typed (hint)" → the note and the typed phrases
+  let s = String(say || "").trim(), note = "";
+  if (s.startsWith("(")){
+    const i = s.endsWith(")") ? s.length - 1 : s.indexOf(")");
+    note = s.slice(1, i).trim(); s = s.slice(i + 1).replace(/^\s*·\s*/, "").trim();
+  }
+  const chips = s ? s.split(" · ").map(x => x.trim()).filter(Boolean).map(x => {
+    const m = /^(.*?)\s*\(([^)]*)\)$/.exec(x);
+    const text = m ? m[1] : x;
+    return {text, hint: m ? m[2] : "", fixed: /scripts\/|^SPINE_/.test(text)};      // a terminal command or a kernel setting is not typed in the chat
+  }) : [];
+  return {note, chips};
+}
+function guideRow(e, words){
+  const {note, chips} = guideSay(e.say);
+  let does = esc(e.does);
+  for (const s of GUIDE.sections)             // “A section's title” in an explanation is a way there
+    does = does.split("“" + esc(s.title) + "”").join(`<a class="g-link" data-go="${esc(s.id)}">${esc(s.title)}</a>`);
+  return `<div class="g-row"><div class="g-say">` +
+    (note ? `<span class="${words ? "g-term" : "g-note"}">${esc(note)}</span>` : "") +
+    chips.map(c => `<button type="button" class="g-chip${c.fixed ? " fixed" : ""}"${c.fixed ? "" : ` data-say="${esc(c.text)}" title="put these words in the chat box"`}>${esc(c.text)}</button>` +
+      (c.hint ? `<span class="g-hint">${esc(c.hint)}</span>` : "")).join("") +
+    `</div><div class="g-does">${does}</div></div>`;
+}
+function guideWire(box){
+  box.querySelectorAll("[data-say]").forEach(x => x.onclick = () => {          // a click puts the words in the chat box, never sends them
+    toggleGuide(false); toggleChat(true);
+    const ta = document.getElementById("chat-in");
+    if (ta){ ta.value = x.dataset.say; ta.focus(); }
+  });
+  box.querySelectorAll("[data-go]").forEach(x => x.onclick = () => { document.getElementById("guide-find").value = ""; guideShow(x.dataset.go); });
+}
+function guideNav(hits){
+  const here = whereAmI(), nav = document.getElementById("guide-nav");
+  nav.innerHTML = (GUIDE.groups || []).map(g =>
+    `<div class="g-gt">${esc(g.title)}</div>` + GUIDE.sections.filter(s => s.group === g.id).map(s =>
+      `<a role="button" tabindex="0" data-go="${esc(s.id)}" class="${s.id === guideAt && !hits ? "on" : ""}${here !== "chat" && s.when === here ? " here" : ""}${hits && !hits.has(s.id) ? " miss" : ""}"` +
+      `${here !== "chat" && s.when === here ? ` title="about the screen you have open"` : ""}>${esc(s.title)}</a>`).join("")).join("");
+  nav.querySelectorAll("[data-go]").forEach(x => {
+    x.onclick = () => { document.getElementById("guide-find").value = ""; guideShow(x.dataset.go); };
+    x.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); x.onclick(); } };
+  });
+}
+function guideShow(id){
+  const secs = GUIDE.sections, i = Math.max(0, secs.findIndex(s => s.id === id)), s = secs[i];
+  guideAt = s.id;
+  try { localStorage.setItem("orreth.guide.at", s.id); } catch (e) {}
+  const g = (GUIDE.groups || []).find(x => x.id === s.group), box = document.getElementById("guide-rows");
+  const step = (k, word) => secs[k] ? `<button type="button" data-go="${esc(secs[k].id)}">${word}: ${esc(secs[k].title)}</button>` : `<span></span>`;
+  box.innerHTML = `<div class="g-in"><div class="g-crumb">${esc(g ? g.title : "")}</div><h3>${esc(s.title)}</h3>` +
+    `<p class="g-lead">${esc(s.lead || "")}</p>` + (s.entries || []).map(e => guideRow(e, s.kind === "words")).join("") +
+    `<div class="g-foot">${step(i - 1, "Back")}${step(i + 1, "Next")}</div></div>`;
+  guideWire(box); guideNav(null); box.scrollTop = 0;
+  const on = document.querySelector("#guide-nav a.on"); if (on) on.scrollIntoView({block: "nearest"});
+}
+function guideFind(q){
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean), box = document.getElementById("guide-rows");
+  if (!words.length) return guideShow(guideAt);
+  const has = text => words.every(w => text.toLowerCase().includes(w));
+  const hits = new Set(); let n = 0, html = "";
+  for (const s of GUIDE.sections){
+    const whole = has(s.title + " " + (s.lead || ""));                       // the section itself is about it: show all of it
+    const rows = (s.entries || []).filter(e => whole || has(e.say + " " + e.does));
+    if (!rows.length) continue;
+    hits.add(s.id); n += rows.length;
+    html += `<h4><a class="g-link" data-go="${esc(s.id)}">${esc(s.title)}</a></h4>` + rows.map(e => guideRow(e, s.kind === "words")).join("");
+  }
+  box.innerHTML = `<div class="g-in"><div class="g-crumb">Search</div><h3>${n ? `${n} ${n === 1 ? "result" : "results"} for “${esc(q.trim())}”` : `Nothing matches “${esc(q.trim())}”`}</h3>` +
+    (n ? html : `<p class="g-none">Try one shorter word, or clear the search to browse the sections on the left.</p>`) + `</div>`;
+  guideWire(box); guideNav(hits); box.scrollTop = 0;
+}
 async function toggleGuide(open){
   const now = open ?? !guideBox.classList.contains("open");
   guideBox.classList.toggle("open", now);
   if (!now) return;
-  const g = await fetch("/guide").then(x=>x.json()).catch(()=>null);
-  const box = document.getElementById("guide-rows"); box.innerHTML = "";
-  if (!g){ box.innerHTML = `<div class="meta">the guide door did not answer</div>`; return; }
+  const find = document.getElementById("guide-find"), box = document.getElementById("guide-rows");
+  const g = await fetch("/guide").then(x => x.json()).catch(() => null);
+  if (!g || !(g.sections || []).length){ box.innerHTML = `<div class="g-in"><h3>The guide could not be loaded</h3><p class="g-none">The kernel did not send it. Close this and try again in a moment.</p></div>`; return; }
+  GUIDE = g;
+  if (!GUIDE.groups) GUIDE.groups = [{id: "", title: "Sections"}], GUIDE.sections.forEach(s => s.group = "");
   const here = whereAmI();
-  const secs = [...(g.sections || [])].sort((a, b) => (b.when === here) - (a.when === here));   // where you are, first
-  box.insertAdjacentHTML("beforeend", `<div class="meta">${esc(g.kept_by || "")} · v${esc(g.version || "")}</div>`);
-  for (const s of secs){
-    const d = document.createElement("div"); d.className = "sec" + (s.when === here ? " here" : "");
-    d.innerHTML = `<h5>${esc(s.title)}${s.when === here ? " · you are here" : ""}</h5>` + (s.lead ? `<div class="lead">${esc(s.lead)}</div>` : "") +
-      (s.entries || []).map(e => `<div class="row"><span class="say" data-say="${esc(e.say)}" title="click to put these words in the composer">${esc(e.say)}</span><span class="does">${esc(e.does)}</span></div>`).join("");
-    box.appendChild(d);
-  }
-  box.querySelectorAll("[data-say]").forEach(x => x.onclick = () => {          // a click puts the words in the composer, never sends them
-    const say = x.dataset.say.split(" · ")[0];
-    if (/^\(/.test(say)) return;
-    toggleGuide(false); toggleChat(true);
-    const ta = document.getElementById("chat-in");
-    if (ta){ ta.value = say; ta.focus(); }
-  });
+  let at = null;
+  if (here !== "chat") at = (GUIDE.sections.find(s => s.when === here) || {}).id;   // a screen is open: its own section first
+  if (!at){ try { at = localStorage.getItem("orreth.guide.at"); } catch (e) {} }    // else where you last read
+  if (!GUIDE.sections.some(s => s.id === at)) at = GUIDE.sections[0].id;
+  find.value = "";
+  find.oninput = () => guideFind(find.value);
+  find.onkeydown = e => { if (e.key === "Escape" && find.value){ e.stopPropagation(); find.value = ""; guideFind(""); } };   // Esc clears a search first, then closes
+  guideShow(at);
+  find.focus();
 }
 
 /* ---- THE TOUR (JB, 2026-09-29): the panel itself, in plain words — a soft line around one region of the LIVE
