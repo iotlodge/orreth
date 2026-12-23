@@ -607,8 +607,10 @@ thirty minutes. Each typed sentence stands alone in a code block. PASS or FAIL i
 on each step; a FAIL gets the next wound number.
 
 **Before you start.** Restart the kernel (`scripts/dev.sh kernel`) so it runs today's build. You
-need your authenticator, and two more people to play: `mia` and `bo`. Each needs their own
-browser window that does not share your seat (a private window, or another browser).
+need your authenticator, and two more people to play: `mia` and `bo`. Each needs a browser that
+does not share your sign-in. Every normal window of one browser shares one sign-in, and in Chrome
+all private windows share one too. So: you in your normal window, mia in a private window, bo in a
+different browser (W195).
 
 ### Part 0 — the librarian after a restart (W192's cure)
 
@@ -626,9 +628,12 @@ browser window that does not share your seat (a private window, or another brows
    enroll mia
    ```
 
-   Scan the code into your authenticator as mia. In mia's window, type the name `mia` and the
-   six digits, then again to take the seat. PASS: mia's window says she is seated.
-4. **Enroll bo** the same way, in a third window. PASS: three windows, three different people.
+   Scan the code into your authenticator as mia, and type the first code it shows into the box
+   in your own window to finish. Then open `http://localhost:4600` in a private window. It shows
+   the sign-in form by itself: type `mia` and the next six-digit code, then press "Take my seat".
+   PASS: the top of the chat in that window says mia.
+4. **Enroll bo** the same way, signing bo in from a different browser. PASS: three windows, and
+   the top of each chat names a different person.
 
 ### Part 2 — what the approval rules stopped (A5a)
 
@@ -866,3 +871,14 @@ Part 0 (the librarian after a restart) passed on JB's word, on the kernel at `1f
 10:35 AM carried the kernel's facts and the four things actually asked, and the librarian answered about those.
 The test run at 10:45 AM passed 2 of 2. On the way the walk found W192 (cured twice), W193 (cured) and W194
 (open). Parts 1 to 5 are still to walk.
+
+### SPEC-A5-01, Parts 1 and 2 — PASS, JB, 2026-12-23
+
+Part 1: mia and bo are enrolled and signed in, each in their own browser, beside JB. On the way JB opened a
+normal new window for mia and was still himself there; that is W195, cured in the page, the guide and this
+script. Part 2: `read detections` listed three stops, newest first, in plain words; `detections seen` answered
+"Marked 3 as seen. They stay on record."; bo was told only a person who may govern can read the list. The
+Monitor's red line after step 6 was not reported. Both parts passed on JB's word. Parts 3 to 5 are still to walk.
+
+JB's thought on the list, to keep: each stop could offer a next act, such as "resolve" or "investigate". Not
+designed, not built.

@@ -1,4 +1,5 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W195 (JB's walk of SPEC-A5-01 Part 1): “take seat” · “sign in as mia” typed by a signed-in person get a plain answer (every normal window of one browser shares the sign-in; use a private window or another browser); the enroll reply says where and how the new person signs in · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — THE GUIDE REBUILT (JB's ask 2026-12-23): sections grouped by what a person wants to do, a search, one section at a time, plain words; GUIDE on the sill · 2026-12-23
      Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #20 cures: W78 the kernel's own hop drawn from its reply · W79 the BODIES card reads the kernel's process state (life · PARKED words) · W81 the Analyzer row's words no longer squeezed by its meta · the row's "last red" chip · 2026-09-28
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W181 (the profile hears a move said plainly) · A4f THE ANALYZER AGENT (opening the Analyzer puts the chat in focus on its agent; 2026-12-22) · A4e THE ANALYZER ON THE LOOKUP DOOR (the band reads the kept records through POST /query) · 2026-12-22
@@ -1095,6 +1096,15 @@ async function seatWords(text){                  // "leave my seat" · "who am I
     sysline(esc(r && r.words ? r.words : "your seat is ended"));
     SEAT = null; PERSON = null; GOVERN = false; drawHead(); try { localStorage.removeItem("orreth.seat"); } catch (e) {}
     setTimeout(() => location.reload(), 700);
+    return true;
+  }
+  const sw = SEAT && (t.match(/^(?:([a-z][a-z0-9_-]{1,23}) )?take (?:my |a |the )?seat$/) || t.match(/^(?:sign|log) ?in(?: as ([a-z][a-z0-9_-]{1,23}))?$/) || t.match(/^sit as ([a-z][a-z0-9_-]{1,23})$/));
+  if (sw){                                          // W195: a signed-in person asks to sign in (as someone else) — say how, never hand it to an agent
+    el("msg mine", esc(text));
+    const me = whoIs(PERSON), them = sw[1] && sw[1] !== "my" ? sw[1] : "someone else";
+    el("msg theirs", `<div class="who">the kernel</div>` + (sw[1] && [String(me), String(PERSON)].some(x => x.toLowerCase() === sw[1])
+      ? `You are already signed in as ${esc(me)} in this browser.`
+      : `You are signed in as ${esc(me)} in this browser, and every normal window of this browser shares that sign-in. To sign in as ${esc(them)}, open the Console in a private window or in a different browser. It asks for the name and the six-digit code by itself. For a third person use a different browser again: in Chrome, all private windows share one sign-in.`));
     return true;
   }
   if (/^(my seat|who am i seated as|whose seat is this|am i seated)$/.test(t)){
@@ -3162,14 +3172,14 @@ async function enrollWords(text){             // "enroll my authenticator" · th
     if (!c){ sysline("the enroll door did not answer"); return true; }
     if (c.s === 403){ sysline(`not confirmed — enrolling ${esc(who)} is the owner's or a master's word, and a person already enrolled re-enrolls with their own old code`); return true; }
     if (c.s !== 201){ sysline(esc(c.b && c.b.error ? c.b.error : "the enroll door refused")); return true; }
-    const msg = el("msg theirs", `<div class="who">the kernel</div><span class="stepwords">Enrolling ${esc(who)}: hand them this QR to scan with their authenticator app, then type here the first code it shows to finish. They take their seat in their own browser with the next code.</span>` +
+    const msg = el("msg theirs", `<div class="who">the kernel</div><span class="stepwords">Enrolling ${esc(who)}: hand them this QR to scan with their authenticator app, then type here the first code it shows to finish. After that they sign in from a private window or a different browser, not from another window of this one: it would still be signed in as you.</span>` +
       (c.b.qr ? `<img class="qr" alt="the QR for ${esc(who)}'s authenticator" src="${c.b.qr}">` : "") +
       `<span class="reveal">can't scan? reveal the secret</span><div class="copy" hidden>${esc(c.b.uri)}</div>`);
     const rv = msg.querySelector(".reveal"), cp = msg.querySelector(".copy");
     rv.onclick = () => { cp.hidden = !cp.hidden; rv.textContent = cp.hidden ? "can't scan? reveal the secret" : "hide the secret"; };
     codeRow(msg, `Finish enrolling ${who}`, async (code, row) => {
       const r = await fetch("/enroll/confirm", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({person: who, code})}).catch(()=>null);
-      if (r && r.status === 200){ stepDone(msg, row, `${who}'s authenticator enrolled — they sit with the next code it shows`); return; }
+      if (r && r.status === 200){ stepDone(msg, row, `${who} is enrolled. To sign in, ${who} opens the Console in a private window or a different browser and types the name ${who} and the next code the app shows. A normal new window of this browser is still signed in as you.`); return; }
       stepRefused(msg, row, `finishing ${who}'s authenticator: that code is not this entry's — type the code the app shows now`);
     }, "Not now", () => { msg.querySelectorAll(".qr,.reveal,.copy").forEach(x => x.remove()); sysline(`${esc(who)} was not enrolled — say “enroll ${esc(who)}” to start over`); });
     return true;

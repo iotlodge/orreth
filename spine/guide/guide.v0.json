@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.36.0",
+  "version": "0.36.1",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -482,11 +482,15 @@
         },
         {
           "say": "leave my seat",
-          "does": "Signs you out in this window. Another window stays signed in."
+          "does": "Signs this browser out. Every normal window of the same browser shares one sign-in, so the others are signed out too the next time they are refreshed. A private window or a different browser stays signed in."
+        },
+        {
+          "say": "sign in as mia \u00b7 take seat",
+          "does": "Tells you how to sign in a second person on the same computer: open the Console in a private window or a different browser, and it asks for the name and the six-digit code. A normal new window is still you. In Chrome all private windows share one sign-in, so a third person needs a different browser."
         },
         {
           "say": "enroll quinn",
-          "does": "For the owner or a master. Shows a QR code for the new person's authenticator app. Their first code finishes it; they then sign in from their own browser."
+          "does": "For the owner or a master. Shows a QR code for the new person's authenticator app. Their first code finishes it. They then sign in from a private window or a different browser."
         },
         {
           "say": "enroll my authenticator",

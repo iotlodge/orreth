@@ -26,7 +26,7 @@ GLASS = SPINE / "glass" / "index.html"
 COMMAND_HEADS = (
     "show ", "what was asked", "look up:", "look up again:", "link:", "what was looked up", "read feedback", "read detections", "detections seen", "put ", "lift ", "what services", "what tools", "what minds", "what llms", "which services", "check the ", "retire ", "restore ",
     "toolkeeper, add", "stablekeeper, add", "assign ", "unassign ", "refill ", "restart the ", "advance past",
-    "stop the kernel", "restart intention", "my seat", "who am i seated", "leave my seat", "enroll ", "who is at the door",
+    "stop the kernel", "restart intention", "my seat", "who am i seated", "leave my seat", "sign in as", "take seat", "enroll ", "who is at the door",
     "my name is", "call me ", "i live in", "my place is", "my time zone", "my clock is", "remember about me", "what do you know about me",
     "show my profile", "who am i", "forget ", "list my sessions", "new session", "export compliance", "summon ", "guide", "help",
     "tour", "show me around", "what am i looking at", "what world is this", "re-home ", "what levels", "open floor", "open room",
