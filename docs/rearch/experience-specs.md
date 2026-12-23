@@ -936,3 +936,25 @@ intentions." Not walked: bo's click being turned away while he stands in for nob
 Seen, and then fixed in the page: in bo's window the record line under the act reads "proved by you, then confirmed by a
 second person", though it was JB who proved it and bo who confirmed.
 JB marked Part 4 a PASS. Part 5 is still to walk.
+
+### SPEC-A5-01, Part 5 — PASS, JB, 2026-12-23
+
+Step 19: no council, retiring is the owner's alone. Step 20: `the council is mia` refused, a council needs at
+least 2 people. Step 21: named with JB's passkey; the reply gave the members, 2 to agree within 24 hours, and
+the 2 minute wait. Step 22: `rest greeter`, then `decommission greeter`; after JB's proof his window said 2 of
+bo and mia must agree, that it can never be jb, and offered only Cancel. Steps 24 and 25: mia's yes was counted
+as 1 of 2 and she was left with only Cancel; bo's yes made it enough and both windows gave the time it would
+happen. Step 27 was walked first and on the same agent: the first request was cancelled during the wait and
+greeter stayed rested. Step 26: the second request ran after its wait, "Done, on the council's word (bo and
+mia) after your code". Step 28: `remove the council`, then `who is on the council` said there is none. Not
+reported: step 23 (the waiting act found again after a refresh) and `show the seats` after step 26.
+
+Seen on the way, logged as W201 (open): `rest imp2` (an agent shown in the crew as declared, with no connection)
+answered with a list of intentions to stop, and `decommission imp2` said "imp2 holds no seat this kernel
+wrote"; the waiting card's own text kept saying "Still needed: 2 more from bo and mia" after one and then both
+had agreed, while the green line under it was right; one grey line in mia's window still showed a time in UTC;
+the questions read badly ("… its self and record kept is grave: type …", "… its self kept is consequential");
+the done reply shows a raw identifier and the words lease, gateway key and bench.
+
+**SPEC-A5-01 is walked whole: Parts 0 to 5 PASS on JB's word, 2026-12-23.** Wounds found by the walk: W192 to
+W198 cured; W194, W199, W200 and W201 open.
