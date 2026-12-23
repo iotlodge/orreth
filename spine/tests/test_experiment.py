@@ -88,8 +88,8 @@ def test_the_law_is_pure():
     assert xp.promote_demand("resident")["level"] == "L3-code" and not xp.promote_demand("firmware")["ok"]
     assert xp.ladder_legal("active", "rested") and xp.ladder_legal("rested", "decommissioned")
     assert xp.ladder_legal("decommissioned", "active") and not xp.ladder_legal("active", "decommissioned")
-    assert xp.ladder_refusal("bob", None, "rested").startswith("bob holds no seat this kernel wrote")
-    assert xp.ladder_refusal("bob", "active", "decommissioned") == "bob is active — rest it first; the grave takes a rested body"
+    assert xp.ladder_refusal("bob", None, "rested").startswith("bob cannot be rested, decommissioned or restored here.")
+    assert xp.ladder_refusal("bob", "active", "decommissioned") == "bob is active. Rest it first (say “rest bob”); only a rested agent can be decommissioned."
     assert xp.deploy_at("u:dev", None, None) == "u:dev" and xp.deploy_at("u:dev", "f:ops", "u:dev/f:x") == "u:dev/f:ops"
     assert xp.deploy_at("u:dev", None, "u:dev/f:ops") == "u:dev/f:ops"
     exp = {"agent": "bob", "current_version": 1,
@@ -281,17 +281,17 @@ def test_the_reviewers_sign_their_verdicts_and_the_promotion_seats_the_agent(pg,
         assert joined["life"] == 2                                                   # the trial was life 1 — the same self
         assert [(w["component"], w["version"]) for w in crafts.wears(pg, bob.identity.did) if w["component"] == "bob.template"] == [("bob.template", 1)]
         # THE LADDER: a crew body holds no seat; bob rests (L2), the grave takes a rested body (L3), restore is a new life
-        with pytest.raises(xp.ExperimentRefused, match="grader holds no seat this kernel wrote"):
+        with pytest.raises(xp.ExperimentRefused, match="grader cannot be rested, decommissioned or restored here"):
             xp.hold_rest(pg, PERSON, "grader")
-        with pytest.raises(xp.ExperimentRefused, match="bob is active — rest it first; the grave takes a rested body"):
+        with pytest.raises(xp.ExperimentRefused, match="bob is active. Rest it first"):
             xp.hold_decom(pg, PERSON, "bob")
         hands.clear()
         r = xp.hold_rest(pg, PERSON, "bob")
         out = proof.settle_kernel_act(pg, r["held"], approve=True, by=PERSON)
-        assert out["reply"] == "Done, on your word: bob is at rest — its life stopped at a safe boundary, its self kept, its record whole; say “restore bob” for a new life or “decommission bob” for the grave."
+        assert out["reply"] == "Done, on your word: bob is at rest. It stopped at a safe point, and its identity and its record are kept. Say “restore bob” to start it again, or “decommission bob” to retire it for good."
         assert xp.seat_of(pg, "bob")["state"] == "rested" and hands == [("rest", "bob")]
         assert crafts.wears(pg, bob.identity.did) == []                             # the wear links closed at the rest
-        with pytest.raises(xp.ExperimentRefused, match="bob is rested — only an active body rests"):
+        with pytest.raises(xp.ExperimentRefused, match="bob is already rested. Only an active agent can be rested."):
             xp.hold_rest(pg, PERSON, "bob")
         # the grave (L3-code): live objects removed, the DID and the joins kept
         cur.execute("INSERT INTO spine_leases (did, name, kind, scope, until) VALUES (%s, 'bob', 'agent', %s, now() + interval '1 hour')",
@@ -300,15 +300,15 @@ def test_the_reviewers_sign_their_verdicts_and_the_promotion_seats_the_agent(pg,
         g = xp.hold_decom(pg, PERSON, "bob")
         assert g["level"] == "L3-code"
         out = proof.settle_kernel_act(pg, g["held"], approve=True, by=PERSON, level="L3-code")
-        assert out["reply"].startswith("Done, on your code: bob is decommissioned — removed: its lease, its mind assignment; its DID did:orreth:")
-        assert ", its joins and its record stay; say “restore bob” for a new life from the shelf." in out["reply"]
+        assert out["reply"].startswith("Done, on your code: bob is decommissioned. Removed: its presence here, its model assignment. Its identity and its record are kept.")
+        assert "Say “restore bob” to start it again as a new copy." in out["reply"] and "did:orreth:" not in out["reply"]   # W201: no raw identifier
         assert xp.seat_of(pg, "bob")["state"] == "decommissioned"
         cur.execute("SELECT count(*) FROM spine_joins WHERE did = %s", (bob.identity.did,))
         assert cur.fetchone()[0] == 2                                                # the joins stay
         cur.execute("SELECT count(*) FROM spine_leases WHERE did = %s", (bob.identity.did,))
         assert cur.fetchone()[0] == 0
         [df] = _facts(pg, xp.BODY_DECOMMISSIONED, u)
-        assert df["payload"]["removed"] == ["its lease", "its mind assignment"] and "its DID, its joins and its record" in df["payload"]["kept"]
+        assert df["payload"]["removed"] == ["its presence here", "its model assignment"] and "its DID, its joins and its record" in df["payload"]["kept"]
         # THE PRUNE BEAT: bob's own crafts, worn by no body now and every wearer in the grave, are retired; the spine's own kept
         pruned = sorted(p["component"] for p in xp.prune(pg))
         assert pruned == ["bob.golden", "bob.template", "bob.v0.graph"]

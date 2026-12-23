@@ -253,16 +253,16 @@ async fn the_experiment_opens_on_an_agents_cut_and_the_promotion_seats_its_life(
     // ---- 5. THE LADDER: a crew body holds no seat; the grave takes a rested body only; rest bob at L2 → stopped whole
     let (s, r) = knock(port, "POST", "/bodies/rest", Some(&json!({"name": "echo"})), &jb).await;
     assert_eq!(s, 400, "{r}");
-    assert!(r["error"].as_str().unwrap().contains("echo holds no seat this kernel wrote"), "{r}");
+    assert!(r["error"].as_str().unwrap().contains("echo cannot be rested, decommissioned or restored here"), "{r}");
     let (s, r) = knock(port, "POST", "/bodies/decommission", Some(&json!({"name": "bob"})), &jb).await;
     assert_eq!(s, 400, "{r}");
-    assert!(r["error"].as_str().unwrap().contains("rest it first; the grave takes a rested body"), "{r}");
+    assert!(r["error"].as_str().unwrap().contains("Rest it first (say “rest bob”)"), "{r}");
     let (s, r) = knock(port, "POST", "/bodies/rest", Some(&json!({"name": "bob"})), &jb).await;
     assert_eq!(s, 202, "{r}");
     let rask = r["held"].as_str().unwrap().to_string();
     knock(port, "POST", "/confirm", Some(&json!({"ask_id": rask, "approve": true})), &jb).await;
     let done = wait_for(port, &format!("/ask/{rask}"), &jb_wire, Duration::from_secs(30), |v| v["status"] == json!("replied")).await;
-    assert!(done["reply"].as_str().unwrap().starts_with("Done, on your word: bob is at rest — its life stopped at a safe boundary"), "{done}");
+    assert!(done["reply"].as_str().unwrap().starts_with("Done, on your word: bob is at rest. It stopped at a safe point"), "{done}");
     wait_for(port, "/bodies", &jb_wire, Duration::from_secs(60), |v| {
         v["bodies"].as_array().is_some_and(|a| a.iter().any(|b| b["name"] == json!("bob") && b["state"] == json!("rested")))
     })
@@ -271,7 +271,7 @@ async fn the_experiment_opens_on_an_agents_cut_and_the_promotion_seats_its_life(
     assert_eq!(seats["seats"][0]["state"], json!("rested"));
     let (s, r) = knock(port, "POST", "/bodies/rest", Some(&json!({"name": "bob"})), &jb).await;
     assert_eq!(s, 400, "{r}");
-    assert!(r["error"].as_str().unwrap().contains("bob is rested — only an active body rests"), "{r}");
+    assert!(r["error"].as_str().unwrap().contains("bob is already rested. Only an active agent can be rested."), "{r}");
     println!("ladder · bob rested on the owner's word; its self kept");
 
     lit.stop().await;

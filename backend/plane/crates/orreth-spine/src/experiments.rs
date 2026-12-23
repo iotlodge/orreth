@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp4, THE EXPERIMENT AND THE CUT: the pure laws · 2026-10-07
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W201: the rest and decommission replies and refusals in plain words; no raw identifier in the done reply · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196 (JB's walk of SPEC-A5-01 Part 3): at the retire door everyone who is not the owner hears the owner-only words; the general refusal at the experiment and agent doors is plain · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b: removal is the owner's alone (the words) · 2026-12-22
 //! THE EXPERIMENT AND THE CUT (canon 0010 §5 · 0005 Phase 8 sp4), PURE — the laws
@@ -306,32 +307,30 @@ pub fn ladder_legal(from: &str, to: &str) -> bool {
 /// `experiments.ladder_refusal`: why a rung refuses, in words.
 pub fn ladder_refusal(name: &str, from: Option<&str>, to: &str) -> String {
     let Some(from) = from else {
-        return format!("{name} holds no seat this kernel wrote — only a promoted agent rests, retires or returns here");
+        return format!("{name} cannot be rested, decommissioned or restored here. Only an agent you promoted can be, and {name} was not promoted here."); // W201
     };
     match to {
-        "rested" => format!("{name} is {from} — only an active body rests"),
+        "rested" => format!("{name} is already {from}. Only an active agent can be rested."),
         "decommissioned" => {
             if from == "active" {
-                format!("{name} is {from} — rest it first; the grave takes a rested body")
+                format!("{name} is active. Rest it first (say “rest {name}”); only a rested agent can be decommissioned.")
             } else {
-                format!("{name} is already {from}")
+                format!("{name} is already {from}.")
             }
         }
-        _ => format!("{name} is active — nothing to restore"),
+        _ => format!("{name} is active, so there is nothing to restore."),
     }
 }
 
 pub fn rest_words(name: &str) -> String {
-    format!("{name} is at rest — its life stopped at a safe boundary, its self kept, its record whole; say “restore {name}” for a new life or “decommission {name}” for the grave")
+    format!("{name} is at rest. It stopped at a safe point, and its identity and its record are kept. Say “restore {name}” to start it again, or “decommission {name}” to retire it for good")
 }
 
-pub fn decom_words(name: &str, did: Option<&str>, removed: &[String], kept: &[String]) -> String {
-    let r = if removed.is_empty() { "nothing was standing".to_string() } else { removed.join(", ") };
-    let k = if kept.is_empty() { String::new() } else { format!("; kept: {}", kept.join(", ")) };
-    format!(
-        "{name} is decommissioned — removed: {r}{k}; its DID{}, its joins and its record stay; say “restore {name}” for a new life from the shelf",
-        did.map(|d| format!(" {d}")).unwrap_or_default()
-    )
+/// W201: plain words, and no raw identifier (`_did` stays in the signature and in the recorded fact).
+pub fn decom_words(name: &str, _did: Option<&str>, removed: &[String], kept: &[String]) -> String {
+    let r = if removed.is_empty() { "nothing was running".to_string() } else { removed.join(", ") };
+    let k = if kept.is_empty() { String::new() } else { format!(" Not removed: {}.", kept.join(", ")) };
+    format!("{name} is decommissioned. Removed: {r}.{k} Its identity and its record are kept. Say “restore {name}” to start it again as a new copy")
 }
 
 pub fn restore_words(name: &str, at: &str) -> Result<String, String> {

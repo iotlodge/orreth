@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp4, THE EXPERIMENT AND THE CUT: the ground half · 2026-10-07
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W201: what a decommission removed, named in plain words; the rest and decommission questions reworded · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: with a council named, retiring an agent for good waits for the council · 2026-12-22
 //! THE EXPERIMENT AND THE CUT on the ground — `orreth_spine.experiments` ported (canon 0010 §5 ·
 //! 0005 Phase 8 sp4), schema 7: `spine_experiments` (an agent's candidate against its standing
@@ -818,8 +819,8 @@ async fn rung_check<C: GenericClient>(c: &C, scope: &str, name: &str, to: &str) 
 
 pub async fn hold_rung(g: &mut Ground, w: &World, person: &str, name: &str, tool: &str, session: Option<&str>) -> Result<Value, RoadError> {
     let (to, level, text) = match tool {
-        REST_TOOL => ("rested", REST_LEVEL, format!("resting {name} — its life stops at a safe boundary, its self kept")),
-        DECOM_TOOL => ("decommissioned", DECOM_LEVEL, format!("decommissioning {name} — the grave: its live objects removed, its self and record kept")),
+        REST_TOOL => ("rested", REST_LEVEL, format!("resting {name} (it stops at a safe point and is kept, so it can be restored)")),
+        DECOM_TOOL => ("decommissioned", DECOM_LEVEL, format!("decommissioning {name} (its running parts are removed; its identity and its record are kept)")),
         _ => ("active", RESTORE_LEVEL, String::new()),
     };
     let seat = rung_check(g.client(), &w.scope, name, to).await?;
@@ -870,17 +871,17 @@ pub async fn decom_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str, a
     let (mut removed, mut kept): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
     if let Some(d) = &did {
         if tx.execute("DELETE FROM spine_leases WHERE did = $1", &[d]).await? > 0 {
-            removed.push("its lease".into());
+            removed.push("its presence here".into());
         }
         if let Some(k) = tx.query_opt("SELECT key FROM spine_mind_keys WHERE did = $1 AND scope = $2", &[d, &w.scope]).await? {
             let key: String = k.get(0);
             if let Some(gw) = gw {
                 if let Err(e) = gw.key_delete(&[key]).await {
-                    kept.push(format!("the gateway key at the gateway ({e})"));
+                    kept.push(format!("its key at the model gateway ({e})"));
                 }
             }
             tx.execute("DELETE FROM spine_mind_keys WHERE did = $1 AND scope = $2", &[d, &w.scope]).await?;
-            removed.push("its gateway key".into());
+            removed.push("its key for model calls".into());
         }
         let n = tx
             .execute(
@@ -892,11 +893,11 @@ pub async fn decom_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str, a
             removed.push(format!("{n} watch{}", if n != 1 { "es" } else { "" }));
         }
         if tx.execute("UPDATE spine_wear SET until = clock_timestamp() WHERE did = $1 AND until IS NULL", &[d]).await? > 0 {
-            removed.push("its wear links".into());
+            removed.push("its links to the prompts and skills it used".into());
         }
     }
     if tx.execute("DELETE FROM spine_mind_assignments WHERE subject = $1 AND scope = $2", &[&name, &w.scope]).await? > 0 {
-        removed.push("its mind assignment".into());
+        removed.push("its model assignment".into());
     }
     let n = tx
         .execute(
@@ -927,14 +928,14 @@ pub async fn decom_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str, a
             Ok(ch) => {
                 let q = crate::rails::serve_queue(&w.ns, Some(&name));
                 if ch.queue_delete(q.as_str().into(), lapin::options::QueueDeleteOptions::default()).await.is_ok() {
-                    removed.push("its bench".into());
+                    removed.push("its work queue".into());
                 } else {
-                    kept.push("its bench (the rail would not delete it)".into());
+                    kept.push("its work queue (it could not be deleted)".into());
                 }
             }
-            Err(_) => kept.push("its bench (the rail was dark)".into()),
+            Err(_) => kept.push("its work queue (the message system did not answer)".into()),
         },
-        Err(_) => kept.push("its bench (the rail was dark)".into()),
+        Err(_) => kept.push("its work queue (the message system did not answer)".into()),
     }
     let at = python_str(&seat["at_path"]);
     let mut kept_all = kept.clone();

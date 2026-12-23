@@ -1,4 +1,5 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W201 (JB's walk, 2026-12-23): `rest <an agent in the crew list>` is the agent's word, promoted or not; a council card's own words follow the count; the grey line under it shows local time · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (JB's walk, 2026-12-23): one read of the crew list and of the Monitor at a time per page; a burst of notices asks once more after the read in flight, never once per notice · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197 (JB's walk of SPEC-A5-01 Part 4): the second person is no longer called a master (“Confirm as the second person”); a time the kernel writes in UTC is shown in the reader's own time · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W195 (JB's walk of SPEC-A5-01 Part 1): “take seat” · “sign in as mia” typed by a signed-in person get a plain answer (every normal window of one browser shares the sign-in; use a private window or another browser); the enroll reply says where and how the new person signs in · 2026-12-23
@@ -2317,12 +2318,11 @@ function renderOutcome(id, v, line){
                : twoStep(level) ? "master" : "yes";
     // W67 (walk #18): the master reads the master's words — not the asker's six-digit instructions
     const words = step === "master" && level === "L3-group"   // 0.3.0 A5d: the council — who has agreed, who is still needed, or when it will happen
-      ? (v.person !== PERSON ? `${whoIs(v.person)} asks: ${v.text}. Their code was right. ${hold.second || ""} ${hold.ready_at ? "Cancel still stops it, recorded." : "If you are one of the council, your click is one yes. Cancel stops it for everyone, recorded."}`
-                             : `${v.text}. Your code was right. ${hold.second || ""} You can still cancel it.`)
+      ? councilWords(v, hold)
       : step === "master" && v.person !== PERSON
       ? `${whoIs(v.person)} asks: ${v.text}. Their code was right. ${hold.second || "The second person must be a master or the owner."} If that is you, your click runs it; Cancel is the default and turns it away, recorded.`   // 0.3.0 A5c: who the second person must be
       : v.reply;
-    const m = el("msg theirs", who + esc(words));
+    const m = el("msg theirs", who + `<span class="holdwords">${esc(words)}</span>`);   // W201: in a span, so a counted yes can rewrite it
     document.getElementById("pin").appendChild(m);   // W35 (walk #11): the hold is PINNED above the composer until it settles —
     const row = holdRow(id, step, level, v.person, hold);  // the crew's bubbles never scroll the code row away
     // P6 sp3: every hold offers "expected impact?" — MITL's answer renders here, before Cancel / Yes
@@ -2486,6 +2486,11 @@ function proofWords(level, signed, asker){      // W167 (JB's A1 walk): say what
 function secs(a, b){ return `${Math.max(0, (new Date(b) - new Date(a)) / 1000).toFixed(1)} s`; }
 
 function twoStep(level){ return level === "L3-master" || level === "L3-group"; }   // the asker's own proof first, then other people (0.3.0 A5d: the council's level)
+function councilWords(v, hold){   // W201: one writer for a council card's own words — at first draw and again after every counted yes
+  return v.person !== PERSON
+    ? `${whoIs(v.person)} asks: ${v.text}. Their code was right. ${hold.second || ""} ${hold.ready_at ? "Cancel still stops it, recorded." : "If you are one of the council, your click is one yes. Cancel stops it for everyone, recorded."}`
+    : `${v.text}. Your code was right. ${hold.second || ""} You can still cancel it.`;
+}
 function holdRow(id, step, level, asker, hold){   // one hold row: Cancel default · a typed code, or a MASTER's click from their own seat · Enter never confirms
   const row = document.createElement("div"); row.className = "confirm-row";
   // W69 (walk #19): the word is the asker's own, or a governing seat's — a seat that only reads and writes is shown the hold (nothing runs unseen) and no button
@@ -2564,8 +2569,11 @@ async function decide(id, approve, row, code, by, level, passkey){    // `by` is
     const hold = (v && v.hold) || {};
     const next = holdRow(id, "master", "L3-group", out.step === "code" ? PERSON : (v && v.person), {...hold, answered: out.step !== "code"});
     const words = (out.step === "code" ? (passkey ? "your passkey signed. " : "your code is right. ") : "your yes is counted. ") + (hold.second || "");
-    if (msg){ msg.insertAdjacentHTML("beforeend", `<div class="stepline">✓ ${esc(words)} · ${hhmm(new Date().toISOString())}</div>`); msg.appendChild(next); }
-    if (PENDING[id]){ PENDING[id].textContent = words; PENDING[id]._row = next; }
+    if (msg){
+      const own = msg.querySelector(".holdwords"); if (own && v) own.innerHTML = esc(councilWords(v, hold));   // W201: the card's own words follow the count
+      msg.insertAdjacentHTML("beforeend", `<div class="stepline">✓ ${esc(words)} · ${hhmm(new Date().toISOString())}</div>`); msg.appendChild(next);
+    }
+    if (PENDING[id]){ PENDING[id].textContent = localTimes(words); PENDING[id]._row = next; }   // W201: this line showed the time in UTC
     return;
   }
   if (out && out.step === "code" && out.next === "master"){   // W5: the kernel's — your code is right; now the master
@@ -3293,6 +3301,7 @@ async function stopWords(text){                  // W34 · W39 (walk #11): "stop
   if (m && verb === "stop" && /^rest/i.test(m[2]) && !runner && !kernels && /^[a-z0-9_-]+$/.test(want)){   // W119: "rest bob" is the agent ladder's word
     const r = await fetch("/experiments").then(x=>x.json()).catch(()=>null);                               // when bob holds a promoted seat —
     if (((r && r.seats) || []).some(s => String(s.name || "").toLowerCase() === want)) return false;       // the ladder's parser takes it
+    if (ROSTER.some(x => String(x.name || "").toLowerCase() === want)) return false;                       // W201: any agent in the crew list is the agent's word too — the kernel says plainly why it cannot be rested
   }
   const ints = await fetch("/intentions").then(x=>x.json()).then(x => x.intentions || []).catch(()=>[]);
   const standing = ints.filter(i => (verb === "stop" ? i.active !== false : i.active === false));   // stop a standing one · restart a rested one
@@ -3758,7 +3767,7 @@ async function serviceWords(text){                 // "what services are here?" 
     const door = {rest: "/bodies/rest", decommission: "/bodies/decommission", restore: "/bodies/restore"}[m[1]];
     const r = await fetch(door, {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({name: m[2], person: PERSON, session: SESSION || undefined})}).then(x=>x.json()).catch(()=>null);
     if (r && r.held){
-      const words = {rest: `resting ${esc(m[2])} — its life stops at a safe boundary, its self kept`, decommission: `decommissioning ${esc(m[2])} — the grave: its live objects removed, its self and record kept`, restore: `restoring ${esc(m[2])} — a new life from the shelf, never a revival`}[m[1]];
+      const words = {rest: `resting ${esc(m[2])} (it stops at a safe point and is kept, so it can be restored)`, decommission: `decommissioning ${esc(m[2])} (its running parts are removed; its identity and its record are kept)`, restore: `restoring ${esc(m[2])} — a new life from the shelf, never a revival`}[m[1]];
       PENDING[r.held] = el("journey", `${words} — ${r.level === "L3-group" ? "it waits for your six-digit code, then the council" : "the kernel holds it at the interlock (" + esc(r.level) + ")"}…`);
       const v = await fetch("/ask/" + r.held).then(x=>x.json()).catch(()=>null);
       if (v && v.status === "awaiting-confirm") renderOutcome(r.held, v, PENDING[r.held]);

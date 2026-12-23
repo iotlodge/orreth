@@ -820,7 +820,7 @@
     "to": "rested"
    },
    "expect": {
-    "words": "bob holds no seat this kernel wrote \u2014 only a promoted agent rests, retires or returns here"
+    "words": "bob cannot be rested, decommissioned or restored here. Only an agent you promoted can be, and bob was not promoted here."
    }
   },
   {
@@ -832,7 +832,7 @@
     "to": "rested"
    },
    "expect": {
-    "words": "bob is rested \u2014 only an active body rests"
+    "words": "bob is already rested. Only an active agent can be rested."
    }
   },
   {
@@ -844,7 +844,7 @@
     "to": "decommissioned"
    },
    "expect": {
-    "words": "bob is active \u2014 rest it first; the grave takes a rested body"
+    "words": "bob is active. Rest it first (say \u201crest bob\u201d); only a rested agent can be decommissioned."
    }
   },
   {
@@ -856,7 +856,7 @@
     "to": "decommissioned"
    },
    "expect": {
-    "words": "bob is already decommissioned"
+    "words": "bob is already decommissioned."
    }
   },
   {
@@ -868,7 +868,7 @@
     "to": "active"
    },
    "expect": {
-    "words": "bob is active \u2014 nothing to restore"
+    "words": "bob is active, so there is nothing to restore."
    }
   },
   {
@@ -879,7 +879,7 @@
     "name": "bob"
    },
    "expect": {
-    "words": "bob is at rest \u2014 its life stopped at a safe boundary, its self kept, its record whole; say \u201crestore bob\u201d for a new life or \u201cdecommission bob\u201d for the grave"
+    "words": "bob is at rest. It stopped at a safe point, and its identity and its record are kept. Say \u201crestore bob\u201d to start it again, or \u201cdecommission bob\u201d to retire it for good"
    }
   },
   {
@@ -890,13 +890,13 @@
     "name": "bob",
     "did": "did:orreth:agent:abc",
     "removed": [
-     "its lease",
-     "its bench"
+     "its presence here",
+     "its work queue"
     ],
     "kept": []
    },
    "expect": {
-    "words": "bob is decommissioned \u2014 removed: its lease, its bench; its DID did:orreth:agent:abc, its joins and its record stay; say \u201crestore bob\u201d for a new life from the shelf"
+    "words": "bob is decommissioned. Removed: its presence here, its work queue. Its identity and its record are kept. Say \u201crestore bob\u201d to start it again as a new copy"
    }
   },
   {
@@ -908,11 +908,11 @@
     "did": null,
     "removed": [],
     "kept": [
-     "its bench (the rail was dark)"
+     "its work queue (the message system did not answer)"
     ]
    },
    "expect": {
-    "words": "bob is decommissioned \u2014 removed: nothing was standing; kept: its bench (the rail was dark); its DID, its joins and its record stay; say \u201crestore bob\u201d for a new life from the shelf"
+    "words": "bob is decommissioned. Removed: nothing was running. Not removed: its work queue (the message system did not answer). Its identity and its record are kept. Say \u201crestore bob\u201d to start it again as a new copy"
    }
   },
   {

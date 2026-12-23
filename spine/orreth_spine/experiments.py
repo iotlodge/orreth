@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp4, THE EXPERIMENT AND THE CUT · 2026-10-07
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W201 (JB's walk, 2026-12-23): the rest and decommission questions, replies and refusals in plain words; the done reply no longer shows a raw identifier · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196 (JB's walk of SPEC-A5-01 Part 3): at the retire door everyone who is not the owner hears the owner-only words; the general refusal at the experiment and agent doors is plain · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: with a council named, retiring an agent for good waits for the council · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b: removal is the owner's alone (the words) · 2026-12-22
@@ -307,25 +308,27 @@ def ladder_legal(from_: str, to: str) -> bool:
 def ladder_refusal(name: str, from_: str | None, to: str) -> str:
     """Why a rung refuses, in words."""
     if from_ is None:
-        return f"{name} holds no seat this kernel wrote — only a promoted agent rests, retires or returns here"
+        return (f"{name} cannot be rested, decommissioned or restored here. Only an agent you promoted can be, "
+                f"and {name} was not promoted here.")                       # W201
     if to == "rested":
-        return f"{name} is {from_} — only an active body rests"
+        return f"{name} is already {from_}. Only an active agent can be rested."
     if to == "decommissioned":
-        return f"{name} is {from_} — rest it first; the grave takes a rested body" if from_ == "active" \
-            else f"{name} is already {from_}"
-    return f"{name} is active — nothing to restore"
+        return (f"{name} is active. Rest it first (say “rest {name}”); only a rested agent can be decommissioned."
+                if from_ == "active" else f"{name} is already {from_}.")
+    return f"{name} is active, so there is nothing to restore."
 
 
 def rest_words(name: str) -> str:
-    return (f"{name} is at rest — its life stopped at a safe boundary, its self kept, its record whole; "
-            f"say “restore {name}” for a new life or “decommission {name}” for the grave")
+    return (f"{name} is at rest. It stopped at a safe point, and its identity and its record are kept. "
+            f"Say “restore {name}” to start it again, or “decommission {name}” to retire it for good")
 
 
 def decom_words(name: str, did: str | None, removed: list[str], kept: list[str]) -> str:
-    r = ", ".join(removed) if removed else "nothing was standing"
-    k = "; kept: " + ", ".join(kept) if kept else ""
-    return (f"{name} is decommissioned — removed: {r}{k}; its DID"
-            + (f" {did}" if did else "") + f", its joins and its record stay; say “restore {name}” for a new life from the shelf")
+    # W201: plain words, and no raw identifier (`did` stays in the signature and in the recorded fact)
+    r = ", ".join(removed) if removed else "nothing was running"
+    k = " Not removed: " + ", ".join(kept) + "." if kept else ""
+    return (f"{name} is decommissioned. Removed: {r}.{k} Its identity and its record are kept. "
+            f"Say “restore {name}” to start it again as a new copy")
 
 
 def restore_words(name: str, at: str) -> str:
@@ -918,7 +921,7 @@ def _rung_check(conn, name: str, to: str) -> dict:
 def hold_rest(conn, person: str, name: str, *, session: str | None = None) -> dict:
     from .proof import hold_kernel_act
     _rung_check(conn, name, "rested")
-    held = hold_kernel_act(conn, text=f"resting {name} — its life stops at a safe boundary, its self kept",
+    held = hold_kernel_act(conn, text=f"resting {name} (it stops at a safe point and is kept, so it can be restored)",
                            person=person, tool=REST_TOOL, args={"name": name}, level=REST_LEVEL, session=session, cls=ACT_CLASS)
     return {"held": held, "level": REST_LEVEL, "class": ACT_CLASS, "name": name}
 
@@ -948,7 +951,7 @@ def hold_decom(conn, person: str, name: str, *, session: str | None = None) -> d
         if short:
             raise ExperimentRefused(short)
     level = proof.GROUP_LEVEL if council else DECOM_LEVEL
-    held = hold_kernel_act(conn, text=f"decommissioning {name} — the grave: its live objects removed, its self and record kept",
+    held = hold_kernel_act(conn, text=f"decommissioning {name} (its running parts are removed; its identity and its record are kept)",
                            person=person, tool=DECOM_TOOL, args={"name": name}, level=level, session=session, cls=ACT_CLASS,
                            needs_code=bool(council), group=council)
     return {"held": held, "level": level, "class": ACT_CLASS, "name": name}
@@ -968,7 +971,7 @@ def decom_in(conn, args: dict, by: str, ask: str | None = None, marker: str | No
     if did:
         cur.execute("DELETE FROM spine_leases WHERE did = %s", (did,))
         if cur.rowcount:
-            removed.append("its lease")
+            removed.append("its presence here")
         cur.execute("SELECT key FROM spine_mind_keys WHERE did = %s AND scope = %s", (did, u))
         k = cur.fetchone()
         if k:
@@ -976,19 +979,19 @@ def decom_in(conn, args: dict, by: str, ask: str | None = None, marker: str | No
                 try:
                     gw.key_delete([k[0]])
                 except Exception as e:                       # noqa: BLE001 — the row goes; the gateway is said
-                    kept.append(f"the gateway key at the gateway ({type(e).__name__})")
+                    kept.append(f"its key at the model gateway ({type(e).__name__})")
             cur.execute("DELETE FROM spine_mind_keys WHERE did = %s AND scope = %s", (did, u))
-            removed.append("its gateway key")
+            removed.append("its key for model calls")
         cur.execute("UPDATE spine_watches SET active = false, rested_by = %s, rested_at = now()"
                     " WHERE added_by = %s AND scope = %s AND active", (by, did, u))
         if cur.rowcount:
             removed.append(f"{cur.rowcount} watch{'es' if cur.rowcount != 1 else ''}")
         cur.execute("UPDATE spine_wear SET until = clock_timestamp() WHERE did = %s AND until IS NULL", (did,))
         if cur.rowcount:
-            removed.append("its wear links")
+            removed.append("its links to the prompts and skills it used")
     cur.execute("DELETE FROM spine_mind_assignments WHERE subject = %s AND scope = %s", (name, u))
     if cur.rowcount:
-        removed.append("its mind assignment")
+        removed.append("its model assignment")
     cur.execute("UPDATE spine_schedules SET active = false, rested_by = %s, rested_at = now()"
                 " WHERE runner = %s AND scope = %s AND active AND kind <> 'kernel'", (by, name, u))
     if cur.rowcount:
@@ -1002,9 +1005,9 @@ def decom_in(conn, args: dict, by: str, ask: str | None = None, marker: str | No
     if HOOKS.get("queue"):
         try:
             if HOOKS["queue"](name):
-                removed.append("its bench")
+                removed.append("its work queue")
         except Exception as e:                               # noqa: BLE001
-            kept.append(f"its bench ({type(e).__name__})")
+            kept.append(f"its work queue ({type(e).__name__})")
     kept.append("its DID, its joins and its record")
     _fact(cur, BODY_DECOMMISSIONED, name, {"name": name, "did": did, "removed": removed, "kept": kept, "by": by},
           [by, KERNEL], {"kind": "objective", "id": marker, "parent": None, "by": by} if marker else None,
