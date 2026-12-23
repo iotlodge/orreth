@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P2 sp3, the soul checkpoint · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W193: a memory removal reads the key as the kernel prints it, and a removal of nothing never asks for a yes or reads as done · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: every tool use of a body on probation is held for a governing person · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp2, the tool hop wears the chain (AG-7) · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the hop wears the SERVICE DID; a retired tool refuses · 2026-09-22
@@ -139,6 +140,27 @@ MINDS_ACTS, MINDS_HELD = _acts_of("minds"), _held_of("minds")
 
 class ToolRefused(RuntimeError):
     """The door's teaching refusal — names what was missing."""
+
+
+def purge_key(key: str, name: str) -> str:
+    """W193: the kernel prints a removed memory as `<agent>/<key>`, and a mind copies that form back as
+    the key. One leading `<agent>/` is taken off, so the same memory is meant either way."""
+    key = (key or "").strip().strip("'\"")
+    pre = f"{name}/"
+    return key[len(pre):] if name and key.startswith(pre) else key
+
+
+def nothing_held_words(name: str, key: str) -> str:
+    return (f"Nothing was removed: {name} holds no memory named {key!r}. Check the name and ask again; "
+            "nothing was asked of you because there was nothing to remove.")
+
+
+def _holds_memory(conn, namespace: str, key: str) -> bool:
+    from . import envelope as _ev
+    cur = conn.cursor()
+    cur.execute("SELECT 1 FROM spine_memories WHERE namespace = %s AND key = %s AND scope = %s LIMIT 1",
+                (namespace, key, _ev.scope()))
+    return cur.fetchone() is not None
 
 
 class ConsequentialHold(Exception):
@@ -610,8 +632,9 @@ _BODIES: dict[str, dict] = {
     },
     "purge-memory": {
         "fn": lambda args, conn: (lambda st, dg: (lambda out: (lambda n:
-              f"purged {out['versions']} version(s) of {out['ref']!r}; {n} digest(s) rebuilt; "
-              f"tombstone keeps the hashes")(dg.rebuild_citing(conn, out["ref"])))(
+              (f"purged {out['versions']} version(s) of {out['ref']!r}; {n} digest(s) rebuilt; "
+               f"tombstone keeps the hashes") if out["versions"]            # W193: a removal of nothing never reads as done
+              else nothing_held_words(args["_name"], args["key"]))(dg.rebuild_citing(conn, out["ref"])))(
               st.OrrethStore(conn, by_did=args["_by"]).purge(args["_name"], args["key"])))(
               __import__("orreth_spine.store", fromlist=["OrrethStore"]),
               __import__("orreth_spine.digest", fromlist=["rebuild_citing"])),
@@ -746,6 +769,11 @@ class ToolDoor:
                 chain.check(conn, act="tool", actor=self.did, actor_name=self.name, ask=self.ask, marker=self.marker)
             except origin.OriginRefused as e:
                 raise ToolRefused(e.words) from None
+        if name == "purge-memory" and conn is not None:   # W193: the key is read as the kernel prints it too, and a removal of nothing never asks for a yes
+            key = purge_key(str(args.get("key") or ""), self.name or "")
+            args = dict(args, key=key)
+            if not confirmed and not _holds_memory(conn, self.name or self.did, key):
+                raise ToolRefused(nothing_held_words(self.name or "this agent", key))
         cls = consequence_of(tool, args)
         benched = False                          # 0.3.0 A5b PROBATION: every tool use of a body on probation waits for a governing person
         if conn is not None and not confirmed:

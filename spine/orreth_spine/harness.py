@@ -208,6 +208,25 @@ def echoes_failure(reply: str | None) -> bool:
     return bool(FAILURE_ECHO_RE.search(" ".join(first.split())))
 
 
+# W193: the kernel's own sentences for an act that ran — "Done, on your word: …" is written only after a person's yes
+# released a held act, and "purged N version(s)" only by the removal tool. A mind's plain reply that opens with either
+# claims an act that did not happen (JB's kernel, 2026-12-23: two memories "purged" with no tool used).
+FALSE_DONE_RE = re.compile(r"^done, on (your|the) [a-z' ]{0,40}(word|code|signature)\b|\bpurged \d+ version\(s\)", re.I)
+NOT_DONE_WORDS = ("I did not do that. I wrote that it was done, but I used no tool and nothing was changed. "
+                  "Please ask again. If it needs your yes, the chat will ask you for it before anything happens.")
+
+
+DO_IT_WORDS = ("[From the kernel: your first answer to this said the act was done, but you called no tool, so nothing "
+               "happened. Call the tool for it now. If you cannot, say plainly that you did not do it and why.]")
+
+
+def claims_done(reply: str | None) -> bool:
+    """W193: does a mind's plain reply wear the kernel's own words for an act that ran? Read on the reply's first
+    line, markdown stripped. The kernel never lands such a reply: it lands `NOT_DONE_WORDS` in its place."""
+    first = " ".join((reply or "").strip().split("\n", 1)[0].split()).lstrip("*#-> \"“'")
+    return bool(FALSE_DONE_RE.search(first))
+
+
 INTRO_RE = re.compile(r"^i am [a-z0-9][\w.-]* — ", re.I)      # resident.py: f"I am {self.name} — {persona}. "
 
 

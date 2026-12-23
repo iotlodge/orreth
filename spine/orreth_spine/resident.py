@@ -647,7 +647,7 @@ class Resident:
                                      f"{d['session'][4:10]} (digest {d['digest_id'][4:10]},"
                                      f" {len(d['sources'])} sources): "
                                      + d["body"].replace("\n", " / "))
-                from .harness import echoes_failure as _echo
+                from .harness import echoes_failure as _echo, claims_done as _done
                 if session:
                     cur.execute(
                         "SELECT a.text, a.reply, coalesce(j.name, 'a resident'),"
@@ -664,6 +664,12 @@ class Resident:
                         if mine and self.function == "grade":
                             continue        # scribe-class: my own words are
                         if mine and _echo(rp):   # W192: my own "I cannot think" is not context — it is false once its cause is gone
+                            continue
+                        if mine and _done(rp):   # W193: the kernel wrote that reply after a person's yes released a tool — its words are
+                            notes.append(         # never handed back to copy; a like ask needs the tool again
+                                f"earlier in this session, asked: {t!r} — that act ran THROUGH A TOOL, after the human's yes, "
+                                "and the kernel wrote the reply. A new ask like it is done only by calling the tool again; "
+                                "never write that something was done without calling its tool.")
                             continue
                         if mine:              # never material for my grade
                             notes.append(f"earlier in this session, asked: {t!r} — "
@@ -1332,6 +1338,16 @@ class Resident:
             out = dict(out, steps=list(out["steps"]) + [resumed])
         full_chain = self._full_chain(out.get("read"))
         self._journey(cur, ask_id, out["steps"], full_chain)
+        from .harness import claims_done, NOT_DONE_WORDS, DO_IT_WORDS
+        if not out.get("hold") and claims_done(out.get("reply")):   # W193: a plain reply never wears the kernel's words for an act that ran
+            # the kernel asks ONCE more itself, saying what was wrong — the person is not made to ask twice (JB, 2026-12-23)
+            self._journey(cur, ask_id, ["the reply said an act was done, but no act ran — the kernel asked again"], full_chain)
+            out = self._graph.invoke(dict(initial, text=f"{text}\n\n{DO_IT_WORDS}"))
+            full_chain = self._full_chain(out.get("read"))
+            self._journey(cur, ask_id, out["steps"], full_chain)
+            if not out.get("hold") and claims_done(out.get("reply")):
+                self._journey(cur, ask_id, ["it said so again, and again no act ran — the kernel replaced the reply"], full_chain)
+                out = dict(out, reply=NOT_DONE_WORDS)
         if out.get("hold"):
             held = dict(out["hold"])
             held.setdefault("class", "consequential"); held.setdefault("level", "L2")
@@ -1489,8 +1505,8 @@ class Resident:
             self._journey(cur, ask_id,
                           [f"{word} — the {held['tool']} act ran through "
                            f"the door · proof {level}"], full_chain)
-            self._land_reply(cur, ask_id, f"Done, on your word: {result}",
-                             full_chain, proof=level)
+            self._land_reply(cur, ask_id, result if str(result).startswith("Nothing was removed") else f"Done, on your word: {result}",
+                             full_chain, proof=level)                 # W193: a removal of nothing never reads as done
         else:
             self._journey(cur, ask_id,
                           [f"{reason or 'the human cancelled'} — the "
