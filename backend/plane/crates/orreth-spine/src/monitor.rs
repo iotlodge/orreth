@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops · 2026-09-23
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W199: only a lease renewed since this kernel lit counts as having seen the body alive; a quick restart no longer raises a false dormancy · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK: the Monitor's detections card · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: the doors' latency and the pool in the snapshot · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: the Operating State names the cell and epoch · 2026-09-25
@@ -341,6 +342,9 @@ async fn stable_face(g: &Ground, scope: &str) -> Value {
 /// does not).
 /// When this process lit, and the bodies (by world and name) it has seen alive since (W173: the relight's grace).
 static LIT: std::sync::LazyLock<std::time::Instant> = std::sync::LazyLock::new(std::time::Instant::now);
+/// The same moment on the wall clock, in whole seconds (W199).
+static LIT_WALL: std::sync::LazyLock<i64> =
+    std::sync::LazyLock::new(|| std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0));
 static SEEN_ALIVE: std::sync::LazyLock<std::sync::Mutex<std::collections::HashSet<String>>> =
     std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashSet::new()));
 
@@ -384,10 +388,12 @@ pub async fn snapshot(g: &Ground, w: &World, rails: bool) -> Result<Value, RoadE
     // relight's grace — the `starting` set above misses a body the crew has not reached yet, and one whose process
     // is up but whose lease is not renewed; a body seen alive since the light and then gone is dormant at once
     let lit_for = LIT.elapsed().as_secs_f64();
+    let _ = *LIT_WALL; // read with LIT, so both mark the same moment
     let grace = watch::relight_grace_from(std::env::var("SPINE_RELIGHT_GRACE_S").ok().as_deref());
     let seen: std::collections::HashSet<String> = {
         let mut seen = SEEN_ALIVE.lock().unwrap_or_else(|e| e.into_inner());
-        for b in bodies.iter().filter(|b| b["alive"] == json!(true)) {
+        // W199: only a lease renewed since this kernel lit is this kernel's sight of the body
+        for b in bodies.iter().filter(|b| watch::seen_since_light(b["alive"] == json!(true), b["renewed_at"].as_str().and_then(crate::py::parse_iso_secs), *LIT_WALL)) {
             if let Some(n) = b["name"].as_str() {
                 seen.insert(format!("{scope}/{n}"));
             }

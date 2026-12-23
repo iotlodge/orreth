@@ -69,6 +69,13 @@ pub fn waking(seen_alive: bool, lit_for_s: f64, grace_s: f64) -> bool {
     !seen_alive && lit_for_s < grace_s
 }
 
+/// W199: has THIS kernel seen the body alive? Only a lease renewed since the kernel lit counts.
+/// A lease left standing by the body's earlier process (a quick restart finds it not yet lapsed)
+/// is not this kernel's sight of it (`monitor.seen_since_light`; conformance `relight_seen`).
+pub fn seen_since_light(alive: bool, renewed_s: Option<i64>, lit_s: i64) -> bool {
+    alive && renewed_s.is_some_and(|r| r >= lit_s)
+}
+
 /// The relight's grace in seconds from the setting's raw value (`SPINE_RELIGHT_GRACE_S`; 90 unless set; 0 turns it off).
 pub fn relight_grace_from(raw: Option<&str>) -> f64 {
     match raw {

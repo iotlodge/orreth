@@ -399,7 +399,7 @@ def test_the_roster_follows_the_feed_never_a_timer():
     timer knocks on /crew; both kernels carry the roster's facts on the feed."""
     from orreth_spine import body as _body, glass as _glass
     assert "setInterval(loadRoster" not in GLASS
-    assert 'panelDebounce("roster", loadRoster' in GLASS
+    assert 'panelSettle("roster", loadRoster' in GLASS            # W200: a burst of notices is waited out, then read once
     assert "orreth.body.joined.v1" in GLASS and "orreth.body.refused.v1" in GLASS
     assert _body.JOINED in _glass.FEED_TOPICS and _body.REFUSED in _glass.FEED_TOPICS
     e = _body.joined_fact("echo", "did:orreth:agent:echo0000", "resident", 3, None, scope="u:dev")

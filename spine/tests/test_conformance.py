@@ -668,6 +668,8 @@ def test_fixture(contract, case):
         assert levers.ago_words(inp["s"]) == exp["text"]
     elif kind == "relight_waking":               # W173: a body not yet up since the kernel lit is waking, not dormant
         assert monitor.waking(inp["seen_alive"], inp["lit_for_s"], inp["grace_s"]) == exp["waking"]
+    elif kind == "relight_seen":                 # W199: only a lease renewed since the kernel lit is this kernel's sight of the body
+        assert monitor.seen_since_light(inp["alive"], inp["renewed_s"], inp["lit_s"]) == exp["seen"]
     elif kind == "relight_grace":                # W173: the grace's setting, read
         assert monitor.relight_grace_from(inp["raw"]) == exp["grace_s"]
     elif kind == "pulled_fact":                  # panel sp2: orreth.lever.pulled.v1 — the kernel's pull, a fact on the feed

@@ -1057,6 +1057,66 @@
    }
   },
   {
+   "name": "relight_seen: alive True / renewed 1000 / lit 1000",
+   "kind": "relight_seen",
+   "input": {
+    "alive": true,
+    "renewed_s": 1000,
+    "lit_s": 1000
+   },
+   "expect": {
+    "seen": true
+   }
+  },
+  {
+   "name": "relight_seen: alive True / renewed 1012 / lit 1000",
+   "kind": "relight_seen",
+   "input": {
+    "alive": true,
+    "renewed_s": 1012,
+    "lit_s": 1000
+   },
+   "expect": {
+    "seen": true
+   }
+  },
+  {
+   "name": "relight_seen: alive True / renewed 995 / lit 1000",
+   "kind": "relight_seen",
+   "input": {
+    "alive": true,
+    "renewed_s": 995,
+    "lit_s": 1000
+   },
+   "expect": {
+    "seen": false
+   }
+  },
+  {
+   "name": "relight_seen: alive False / renewed 1012 / lit 1000",
+   "kind": "relight_seen",
+   "input": {
+    "alive": false,
+    "renewed_s": 1012,
+    "lit_s": 1000
+   },
+   "expect": {
+    "seen": false
+   }
+  },
+  {
+   "name": "relight_seen: alive True / renewed None / lit 1000",
+   "kind": "relight_seen",
+   "input": {
+    "alive": true,
+    "renewed_s": null,
+    "lit_s": 1000
+   },
+   "expect": {
+    "seen": false
+   }
+  },
+  {
    "name": "relight_waking: seen alive True / lit 0.0 s / grace 90.0",
    "kind": "relight_waking",
    "input": {

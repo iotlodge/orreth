@@ -1,4 +1,5 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (JB's walk, 2026-12-23): one read of the crew list and of the Monitor at a time per page; a burst of notices asks once more after the read in flight, never once per notice · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197 (JB's walk of SPEC-A5-01 Part 4): the second person is no longer called a master (“Confirm as the second person”); a time the kernel writes in UTC is shown in the reader's own time · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W195 (JB's walk of SPEC-A5-01 Part 1): “take seat” · “sign in as mia” typed by a signed-in person get a plain answer (every normal window of one browser shares the sign-in; use a private window or another browser); the enroll reply says where and how the new person signs in · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — THE GUIDE REBUILT (JB's ask 2026-12-23): sections grouped by what a person wants to do, a search, one section at a time, plain words; GUIDE on the sill · 2026-12-23
@@ -1439,7 +1440,32 @@ function drawChips(){
     box.appendChild(b);
   }
 }
-async function loadRoster(){                      // W18: the rail reads the SAME door as the cards (rule 7)
+/* ---- W200 (JB's walk, 2026-12-23): ONE read of a door at a time, per page. After a restart every agent
+   reconnects within seconds and each sends a notice; each notice used to start its own read of the crew
+   list and the Monitor, and with slow doors those reads piled up on each other, for every person signed in.
+   Now a read already in flight is not started again: the notices that arrive meanwhile ask for ONE more
+   read when it lands. A page asks each door at most once at a time, however many notices arrive. ---- */
+const FLIGHT = {};
+function oneAtATime(name, fn){
+  const f = FLIGHT[name] || (FLIGHT[name] = {running: false, again: false, p: null});
+  if (f.running){ f.again = true; return f.p; }
+  f.running = true;
+  f.p = (async () => {
+    try { await fn(); } catch (e) {}
+    f.running = false;
+    if (f.again){ f.again = false; oneAtATime(name, fn); }
+  })();
+  return f.p;
+}
+let MON_FLY = null;
+function monitorRead(){                            // the Monitor's reading, shared by the readers that only follow notices
+  if (MON_FLY) return MON_FLY;
+  const q = fetch("/monitor").then(x=>x.json()).catch(()=>null);
+  MON_FLY = q; q.then(() => { if (MON_FLY === q) MON_FLY = null; });
+  return q;
+}
+function loadRoster(){ return oneAtATime("roster", loadRosterNow); }
+async function loadRosterNow(){                   // W18: the rail reads the SAME door as the cards (rule 7)
   const r = await fetch("/crew").then(x=>x.json()).catch(()=>null);
   if (!r || !r.crew) return;                      // unseated: the door answers "not seated", no roster
   ROSTER = r.crew.map(c => ({name: c.name, did: c.did, lives: c.lives, kind: c.kind, nature: c.nature || "", alive: !!c.alive, scope: c.scope || "",   // W136: alive and where, for the fold
@@ -2157,7 +2183,7 @@ async function onNotice(n){
     refreshPulls(); return;                          // (the lenses follow)
   }
   if (n.kind === "orreth.watch.turned.v1"){        // W14 → the glass: a watch turned red or green
-    const s = await fetch("/monitor").then(x=>x.json()).catch(()=>null);
+    const s = await monitorRead();                   // W200
     const w = s && (s.watches || []).find(x => x.watch_id === n.ref);
     if (w) sysline(`watch “${esc(w.name)}” turned <span class="${w.red ? "red" : "ok"}">${esc(w.state)}</span>` +
                    ` · value ${esc(String(w.value))}${w.since ? " · since " + sinceWords(w.since) : ""} · ${esc(w.reads || "")}`);
@@ -5354,7 +5380,8 @@ function wsLayoutReset(){ try { localStorage.removeItem("orreth.ws.layout"); } c
 })();
 
 let HC = null, HC_AT = 0;                        // the health checks, read every 30 s (nine laws, some through the gateway)
-async function loadMonitor(){
+function loadMonitor(){ return oneAtATime("monitor", loadMonitorNow); }   // W200: a click's reload that finds one in flight gets one more after it, so it is never stale
+async function loadMonitorNow(){
   const s = await fetch("/monitor").then(x=>x.json()).catch(()=>null);
   if (!s) return;
   // W79 (walk #20): the kernel's OWN view of the bodies it seats as processes — life · state · the parked
@@ -5917,6 +5944,14 @@ const ORGAN_COL = {desk: 1, ground: 5, gateway: 9, shelf: 13, monitor: 17, analy
 (function panelTracks(){ document.querySelectorAll("#rails .track").forEach(t => { for (let i = 0; i < 24; i++){ const s = document.createElement("i"); s.className = "seg"; t.appendChild(s); } }); })();
 function pt(x){ return esc(String(x ?? "")); }
 function hm(iso){ return new Date(iso).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}); }   // the panel's clocks: no seconds
+// W200: wait until the notices go quiet for `quiet` ms (never longer than `most` ms), then read ONCE. A restart sends a notice per
+// agent within seconds; each station is already lit from its own notice, so the list need not be re-read for every one of them.
+function panelSettle(name, fn, quiet, most){
+  const d = PANEL.settles || (PANEL.settles = {}), now = Date.now(), s = d[name] || (d[name] = {t: null, first: 0});
+  if (!s.t) s.first = now;
+  clearTimeout(s.t);
+  s.t = setTimeout(() => { s.t = null; fn(); }, Math.max(0, Math.min(quiet, s.first + most - now)));
+}
 function panelDebounce(name, fn, ms){ if (PANEL.debounces[name]) return; PANEL.debounces[name] = setTimeout(() => { PANEL.debounces[name] = null; fn(); }, ms); }
 function lampRest(id, cls){                        // a lamp's resting state: on (seated · answers) · hold (parked) · red · dark
   const e = document.getElementById(id); if (!e) return; e.dataset.rest = cls || "";
@@ -6007,9 +6042,10 @@ document.getElementById("views").addEventListener("click", e => {
   else if (d.stop) stopWaiting(d.stop);
   else if (d.forget) forgetPeer(d.forget);
 });
-async function panelStations(){                    // the sockets: /crew (the roster) · /monitor (the leases) · /bodies (the kernel's own eyes)
+function panelStations(){ return oneAtATime("stations", panelStationsNow); }   // W200
+async function panelStationsNow(){                 // the sockets: /crew (the roster) · /monitor (the leases) · /bodies (the kernel's own eyes)
   if (!SEAT) return;
-  const [mon, gov] = await Promise.all([fetch("/monitor").then(x=>x.json()).catch(()=>null),
+  const [mon, gov] = await Promise.all([monitorRead(),
                                         fetch("/bodies").then(x => x.ok ? x.json() : null).catch(()=>null)]);
   if (mon) PANEL.MON = mon;
   PANEL.GOV = {}; for (const b of (gov && gov.bodies) || []) PANEL.GOV[b.name] = b;
@@ -6213,7 +6249,7 @@ async function panelNotice(n){
   const k = n.kind || "", words = plainKind(k);
   if (k === "orreth.marker.set.v1"){ panelDebounce("markers", panelMarkers, 250); panelDebounce("analyzer", panelAnalyzer, 700); return; }
   if (k === "orreth.watch.turned.v1"){
-    const s = await fetch("/monitor").then(x=>x.json()).catch(()=>null); if (s) PANEL.MON = s;
+    const s = await monitorRead(); if (s) PANEL.MON = s;   // W200
     const w = s && (s.watches || []).find(x => x.watch_id === n.ref);
     tape(words, w ? `${w.name} · ${w.state || (w.red ? "red" : "green")}` : n.ref, "resiliency");
     lampFlash("l-monitor", w && w.red ? "red" : "on", 900); railLight("relay", ORGAN_COL.monitor, ORGAN_COL.analyzer, w && w.red ? "red" : "agent");
@@ -6225,13 +6261,13 @@ async function panelNotice(n){
   if (k === "orreth.body.parked.v1"){
     tape("body parked", `${n.ref} · the kernel stopped restarting it`, "resiliency");
     stationLit(n.ref, "red", "PARKED by the kernel", 2500); railLight("presence", ORGAN_COL.ground, colOf(n.ref), "red"); lampFlash("l-monitor", "red", 900);
-    panelDebounce("roster", loadRoster, 300); return;
+    panelSettle("roster", loadRoster, 700, 3000); return;
   }
   if (k === "orreth.lease.lapsed.v1" || k === "orreth.lease.seated.v1"){
     const lapsed = k.includes("lapsed");
     tape(lapsed ? "lease lapsed" : "lease seated", `${n.ref} · ${lapsed ? "stopped renewing — dormant until it serves again" : "serves again"}`, lapsed ? "resiliency" : "structural");
     railLight("presence", ORGAN_COL.ground, colOf(n.ref), lapsed ? "red" : "kernel"); stationLit(n.ref, lapsed ? "red" : "kernel", lapsed ? "lease lapsed" : "seated by its lease", 2500);
-    panelDebounce("roster", loadRoster, 300); return;
+    panelSettle("roster", loadRoster, 700, 3000); return;
   }
   if (k === "orreth.level.opened.v1"){   // Phase 8 sp1, THE PATH: a floor or room opened — at light, by the manifest, on a person's word
     const f = await factOf(n); const p = (f && f.payload) || {};
@@ -6244,13 +6280,13 @@ async function panelNotice(n){
     const f = joined ? null : await factOf(n); const who = joined ? n.ref : ((f && f.payload && f.payload.name) || NAMES[n.ref] || n.ref);
     tape(joined ? "body joined" : "body refused", `${who} · ${joined ? "joined this world — a life begins" : "refused at birth by placement"}`, joined ? "structural" : "resiliency");
     lampFlash("l-desk", joined ? "agent" : "red", 900); railLight("presence", ORGAN_COL.ground, ORGAN_COL.desk, joined ? "agent" : "red");
-    panelDebounce("roster", loadRoster, 300); return;
+    panelSettle("roster", loadRoster, 700, 3000); return;
   }
   if (k === "orreth.inbox.parked.v1" || k === "orreth.inbox.advanced.v1"){   // re-base sp1: a poison held at · a person's advance
     const held = k.endsWith("parked.v1");
     tape(held ? "poison parked" : "advanced past it", `${n.ref} · ${held ? "the dispatcher holds at it — a person must advance it" : "the dispatcher goes on, on a person's word"}`, held ? "resiliency" : "structural");
     lampFlash("l-ground", held ? "red" : "human", 1200); railLight("dispatcher", ORGAN_COL.ground, ORGAN_COL.monitor, held ? "red" : "human");
-    const s = await fetch("/monitor").then(x=>x.json()).catch(()=>null); if (s) PANEL.MON = s;
+    const s = await monitorRead(); if (s) PANEL.MON = s;   // W200
     panelMonitorOrgan(); if (document.getElementById("views").children.length) loadMonitor().catch(()=>{});
     return;
   }

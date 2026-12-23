@@ -77,6 +77,7 @@ const PORTED_KINDS: &[&str] = &[
     "firstlight_names",
     // W173 (2026-12-21): the relight's grace (levers-v0)
     "relight_waking",
+    "relight_seen",
     "relight_grace",
     // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW (origin-v0)
     "origin_mode",
@@ -1885,6 +1886,11 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             watch::waking(inp["seen_alive"].as_bool().unwrap(), inp["lit_for_s"].as_f64().unwrap(), inp["grace_s"].as_f64().unwrap()),
             exp["waking"].as_bool().unwrap(),
             "waking"
+        ),
+        "relight_seen" => same!(
+            watch::seen_since_light(inp["alive"].as_bool().unwrap(), inp["renewed_s"].as_i64(), inp["lit_s"].as_i64().unwrap()),
+            exp["seen"].as_bool().unwrap(),
+            "seen"
         ),
         "relight_grace" => same!(watch::relight_grace_from(inp["raw"].as_str()), exp["grace_s"].as_f64().unwrap(), "the grace"),
         "ago_words" => same!(

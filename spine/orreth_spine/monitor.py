@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P4 sp4, the Monitoring workspace · 2026-09-18
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W199 (JB's walk, 2026-12-23): a restart's false alarm. Only a lease renewed since this kernel lit counts as having seen the body alive (`seen_since_light`); a lease left by the body's earlier process no longer ends the relight's grace · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK: the Monitor's detections card · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: the doors' latency in the snapshot · door_p95_ms watchable · 2026-09-28
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel), walk #7's W14 · 2026-09-21
@@ -266,6 +267,7 @@ def _stable(conn) -> dict:
 
 RELIGHT_GRACE_S = 90.0
 _LIT = time.monotonic()             # when this process lit
+_LIT_WALL = int(time.time())        # the same moment on the wall clock, in whole seconds (W199)
 _SEEN_ALIVE: set[str] = set()       # the bodies this process has seen alive since
 
 
@@ -277,6 +279,21 @@ def relight_grace_from(raw: str | None) -> float:
         return max(0.0, float(raw.strip()))
     except ValueError:
         return RELIGHT_GRACE_S
+
+
+def seen_since_light(alive: bool, renewed_s: int | None, lit_s: int) -> bool:
+    """W199: has THIS kernel seen the body alive? Only a lease renewed since the kernel lit
+    counts. A lease left standing by the body's earlier process (a quick restart finds it not
+    yet lapsed) is not this kernel's sight of it (conformance `relight_seen`)."""
+    return bool(alive) and renewed_s is not None and renewed_s >= lit_s
+
+
+def _secs(iso: str | None) -> int | None:
+    try:
+        from datetime import datetime
+        return int(datetime.fromisoformat(str(iso).replace("Z", "+00:00")).timestamp())
+    except (TypeError, ValueError):
+        return None
 
 
 def relight_grace_s() -> float:
@@ -312,7 +329,7 @@ def snapshot(conn, *, rails: bool = True) -> dict:
     at_rest = {s["name"] for s in experiments.seats(conn) if s.get("state") in ("rested", "decommissioned")}
     # W173 (JB, 2026-12-21): a body that has not yet come up since THIS kernel lit is waking, not dormant —
     # for the relight's grace; a body seen alive since the light and then gone is dormant at once
-    _SEEN_ALIVE.update(b["name"] for b in alive)
+    _SEEN_ALIVE.update(b["name"] for b in alive if seen_since_light(True, _secs(b.get("renewed_at")), _LIT_WALL))   # W199
     lit_for = time.monotonic() - _LIT
     dormant = [b for b in bodies if not b["alive"] and b["name"] not in at_rest
                and not waking(b["name"] in _SEEN_ALIVE, lit_for, relight_grace_s())]
