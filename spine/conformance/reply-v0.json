@@ -1,0 +1,537 @@
+{
+ "contract": "orreth.reply/1",
+ "version": 0,
+ "generated_by": "orreth_spine.reply and orreth_spine.levers (the Python reference) - 0.3.0 STRUCTURED REPLIES sp1: the kernel's reply shape (answer, details, what was done, what you can say next, could not), its plain text, and the two notices that carry it",
+ "generated_at": "2026-12-23T23:30:00Z",
+ "cases": [
+  {
+   "name": "reply_shape: an answer alone",
+   "kind": "reply_shape",
+   "input": {
+    "answer": "  It is 41 degrees in Denver   right now. ",
+    "details": [],
+    "did": [],
+    "next": [],
+    "cannot": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "It is 41 degrees in Denver right now."
+    }
+   }
+  },
+  {
+   "name": "reply_plain: an answer alone",
+   "kind": "reply_plain",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "It is 41 degrees in Denver right now."
+    }
+   },
+   "expect": {
+    "text": "It is 41 degrees in Denver right now."
+   }
+  },
+  {
+   "name": "reply_shape: every part",
+   "kind": "reply_shape",
+   "input": {
+    "answer": "Three agents are at rest.",
+    "details": [
+     {
+      "kind": "list",
+      "title": "At rest",
+      "items": [
+       "greeter",
+       " ",
+       "bob  the builder"
+      ]
+     },
+     {
+      "kind": "steps",
+      "items": [
+       "Open the Monitor",
+       "Press run"
+      ]
+     },
+     {
+      "kind": "table",
+      "title": "Doors",
+      "columns": [
+       "door",
+       "half within"
+      ],
+      "rows": [
+       [
+        "/crew",
+        "317 ms"
+       ],
+       [
+        "/monitor"
+       ],
+       [
+        "/ask",
+        "3 s",
+        "extra"
+       ]
+      ]
+     },
+     {
+      "kind": "text",
+      "text": "line one  \nline two\n"
+     },
+     {
+      "kind": "notes",
+      "title": "Notes",
+      "text": "THE WATCH: red\nWHO IT NAMES: echo"
+     }
+    ],
+    "did": [
+     {
+      "what": "looked up the weather for Denver",
+      "result": "41 degrees"
+     },
+     {
+      "what": "",
+      "result": "dropped"
+     },
+     {
+      "what": "saved a memory",
+      "result": ""
+     }
+    ],
+    "next": [
+     {
+      "say": "rest greeter",
+      "does": "Stops greeter at a safe point"
+     },
+     {
+      "say": "who lives here",
+      "does": ""
+     }
+    ],
+    "cannot": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "Three agents are at rest.",
+     "details": [
+      {
+       "kind": "list",
+       "title": "At rest",
+       "items": [
+        "greeter",
+        "bob the builder"
+       ]
+      },
+      {
+       "kind": "steps",
+       "items": [
+        "Open the Monitor",
+        "Press run"
+       ]
+      },
+      {
+       "kind": "table",
+       "title": "Doors",
+       "columns": [
+        "door",
+        "half within"
+       ],
+       "rows": [
+        [
+         "/crew",
+         "317 ms"
+        ],
+        [
+         "/monitor",
+         ""
+        ],
+        [
+         "/ask",
+         "3 s"
+        ]
+       ]
+      },
+      {
+       "kind": "text",
+       "text": "line one\nline two"
+      },
+      {
+       "kind": "notes",
+       "title": "Notes",
+       "text": "THE WATCH: red\nWHO IT NAMES: echo"
+      }
+     ],
+     "did": [
+      {
+       "what": "looked up the weather for Denver",
+       "result": "41 degrees"
+      },
+      {
+       "what": "saved a memory",
+       "result": ""
+      }
+     ],
+     "next": [
+      {
+       "say": "rest greeter",
+       "does": "Stops greeter at a safe point"
+      },
+      {
+       "say": "who lives here",
+       "does": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_plain: every part",
+   "kind": "reply_plain",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "Three agents are at rest.",
+     "details": [
+      {
+       "kind": "list",
+       "title": "At rest",
+       "items": [
+        "greeter",
+        "bob the builder"
+       ]
+      },
+      {
+       "kind": "steps",
+       "items": [
+        "Open the Monitor",
+        "Press run"
+       ]
+      },
+      {
+       "kind": "table",
+       "title": "Doors",
+       "columns": [
+        "door",
+        "half within"
+       ],
+       "rows": [
+        [
+         "/crew",
+         "317 ms"
+        ],
+        [
+         "/monitor",
+         ""
+        ],
+        [
+         "/ask",
+         "3 s"
+        ]
+       ]
+      },
+      {
+       "kind": "text",
+       "text": "line one\nline two"
+      },
+      {
+       "kind": "notes",
+       "title": "Notes",
+       "text": "THE WATCH: red\nWHO IT NAMES: echo"
+      }
+     ],
+     "did": [
+      {
+       "what": "looked up the weather for Denver",
+       "result": "41 degrees"
+      },
+      {
+       "what": "saved a memory",
+       "result": ""
+      }
+     ],
+     "next": [
+      {
+       "say": "rest greeter",
+       "does": "Stops greeter at a safe point"
+      },
+      {
+       "say": "who lives here",
+       "does": ""
+      }
+     ]
+    }
+   },
+   "expect": {
+    "text": "Three agents are at rest.\nAt rest:\n- greeter\n- bob the builder\n1. Open the Monitor\n2. Press run\nDoors:\n- door: /crew; half within: 317 ms\n- door: /monitor; half within: \n- door: /ask; half within: 3 s\nline one\nline two\nNotes:\nTHE WATCH: red\nWHO IT NAMES: echo\nWhat was done:\n- looked up the weather for Denver: 41 degrees\n- saved a memory\nYou can say:\n- rest greeter (Stops greeter at a safe point)\n- who lives here"
+   }
+  },
+  {
+   "name": "reply_shape: could not",
+   "kind": "reply_shape",
+   "input": {
+    "answer": "I could not remove that memory.",
+    "details": [],
+    "did": [],
+    "next": [
+     {
+      "say": "what do you know about me",
+      "does": ""
+     }
+    ],
+    "cannot": "nothing is stored under that name"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "I could not remove that memory.",
+     "next": [
+      {
+       "say": "what do you know about me",
+       "does": ""
+      }
+     ],
+     "cannot": "nothing is stored under that name"
+    }
+   }
+  },
+  {
+   "name": "reply_plain: could not",
+   "kind": "reply_plain",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "I could not remove that memory.",
+     "next": [
+      {
+       "say": "what do you know about me",
+       "does": ""
+      }
+     ],
+     "cannot": "nothing is stored under that name"
+    }
+   },
+   "expect": {
+    "text": "I could not remove that memory.\nThis could not be done: nothing is stored under that name\nYou can say:\n- what do you know about me"
+   }
+  },
+  {
+   "name": "reply_shape: empty and unknown blocks fall away",
+   "kind": "reply_shape",
+   "input": {
+    "answer": "Done.",
+    "details": [
+     {
+      "kind": "chart",
+      "items": [
+       "x"
+      ]
+     },
+     {
+      "kind": "list",
+      "items": []
+     },
+     {
+      "kind": "table",
+      "columns": [],
+      "rows": [
+       [
+        "a"
+       ]
+      ]
+     },
+     {
+      "kind": "text",
+      "text": "  "
+     }
+    ],
+    "did": [],
+    "next": [],
+    "cannot": "  "
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "Done."
+    }
+   }
+  },
+  {
+   "name": "reply_plain: empty and unknown blocks fall away",
+   "kind": "reply_plain",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "Done."
+    }
+   },
+   "expect": {
+    "text": "Done."
+   }
+  },
+  {
+   "name": "reply_shape: values that are not text",
+   "kind": "reply_shape",
+   "input": {
+    "answer": "Count: 3",
+    "details": [
+     {
+      "kind": "list",
+      "items": [
+       3,
+       true,
+       "four"
+      ]
+     }
+    ],
+    "did": [],
+    "next": [],
+    "cannot": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "Count: 3",
+     "details": [
+      {
+       "kind": "list",
+       "items": [
+        "3",
+        "true",
+        "four"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_plain: values that are not text",
+   "kind": "reply_plain",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "Count: 3",
+     "details": [
+      {
+       "kind": "list",
+       "items": [
+        "3",
+        "true",
+        "four"
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "text": "Count: 3\n- 3\n- true\n- four"
+   }
+  },
+  {
+   "name": "reply_handed: two tried",
+   "kind": "reply_handed",
+   "input": {
+    "watch": "a body's lease lapsed",
+    "tried": [
+     {
+      "lever": "body.restart",
+      "args": {
+       "name": "echo"
+      },
+      "outcome": "still-red"
+     },
+     {
+      "lever": "service.retire",
+      "args": {
+       "kind": "tool",
+       "name": "weather"
+      }
+     }
+    ],
+    "dossier_text": "THE WATCH: \"a body's lease lapsed\" is red.\nWHO IT NAMES: echo (body)."
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "This needs you. The check \"a body's lease lapsed\" is still showing a problem after the kernel tried to fix it itself, and it has nothing else to try.",
+     "details": [
+      {
+       "kind": "list",
+       "title": "What the kernel tried",
+       "items": [
+        "body.restart name=echo",
+        "service.retire kind=tool name=weather"
+       ]
+      },
+      {
+       "kind": "notes",
+       "title": "The kernel's own notes, for the record",
+       "text": "THE WATCH: \"a body's lease lapsed\" is red.\nWHO IT NAMES: echo (body)."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_handed: nothing tried",
+   "kind": "reply_handed",
+   "input": {
+    "watch": "bodies-dormant-alert",
+    "tried": [],
+    "dossier_text": "THE WATCH: \"a body's lease lapsed\" is red.\nWHO IT NAMES: echo (body)."
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "This needs you. The check 'bodies-dormant-alert' is still showing a problem after the kernel tried to fix it itself, and it has nothing else to try.",
+     "details": [
+      {
+       "kind": "list",
+       "title": "What the kernel tried",
+       "items": [
+        "nothing"
+       ]
+      },
+      {
+       "kind": "notes",
+       "title": "The kernel's own notes, for the record",
+       "text": "THE WATCH: \"a body's lease lapsed\" is red.\nWHO IT NAMES: echo (body)."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_notice",
+   "kind": "reply_notice",
+   "input": {
+    "watch": "bodies-dormant-alert",
+    "because": "no lever in the list restarts a body that was never started",
+    "dossier_text": "THE WATCH: \"a body's lease lapsed\" is red.\nWHO IT NAMES: echo (body)."
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "This needs you. The check 'bodies-dormant-alert' is showing a problem and the kernel has no fix of its own that fits it, so nothing more is being done about it until you look.",
+     "details": [
+      {
+       "kind": "text",
+       "title": "Why no fix fits",
+       "text": "no lever in the list restarts a body that was never started"
+      },
+      {
+       "kind": "notes",
+       "title": "The kernel's own notes, for the record",
+       "text": "THE WATCH: \"a body's lease lapsed\" is red.\nWHO IT NAMES: echo (body)."
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

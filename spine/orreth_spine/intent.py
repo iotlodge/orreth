@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch intent sp1, the fifth firmware-rail · 2026-09-19
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the no-fix notice carries its reply shape · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W198 (JB's lock 2026-12-23: “answer is NO”): only a person who may govern may ask to stop or restart the kernel's own intentions (`may_ask_stop`) · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: the beat runs a council's act when its waiting period is over · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel), walk #7's W5 · W8 · W14 · 2026-09-21
@@ -685,6 +686,7 @@ def _file_objectives(conn) -> list[dict]:
                                          text=f"no lever fits watch {wname!r}",
                                          reply=_levers.notice_words(wname, read["because"] or note,
                                                                     _levers.dossier_words(d)),
+                                         shape=_levers.notice_shape(wname, read["because"] or note, _levers.dossier_words(d)),
                                          parent_marker=cause, note=note)
                 with conn.transaction():
                     conn.cursor().execute(

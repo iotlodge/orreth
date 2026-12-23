@@ -668,6 +668,16 @@ def test_fixture(contract, case):
         assert levers.ago_words(inp["s"]) == exp["text"]
     elif kind == "relight_waking":               # W173: a body not yet up since the kernel lit is waking, not dormant
         assert monitor.waking(inp["seen_alive"], inp["lit_for_s"], inp["grace_s"]) == exp["waking"]
+    elif kind == "reply_shape":                  # STRUCTURED REPLIES sp1: the kernel's reply shape, made
+        from orreth_spine import reply
+        assert reply.shape(inp["answer"], inp["details"], inp["did"], inp["next"], inp["cannot"]) == exp["shape"]
+    elif kind == "reply_plain":                  # ... and written as plain text
+        from orreth_spine import reply
+        assert reply.plain(inp["shape"]) == exp["text"]
+    elif kind == "reply_handed":
+        assert levers.handed_shape(inp["watch"], inp["tried"], inp["dossier_text"]) == exp["shape"]
+    elif kind == "reply_notice":
+        assert levers.notice_shape(inp["watch"], inp["because"], inp["dossier_text"]) == exp["shape"]
     elif kind == "relight_seen":                 # W199: only a lease renewed since the kernel lit is this kernel's sight of the body
         assert monitor.seen_since_light(inp["alive"], inp["renewed_s"], inp["lit_s"]) == exp["seen"]
     elif kind == "relight_grace":                # W173: the grace's setting, read

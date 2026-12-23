@@ -120,6 +120,7 @@ pub mod passkey; // 0.3.0 A0 (canon 0012 §3a): THE PASSKEY LAW — a person's k
 pub mod placement;
 pub mod profile;
 pub mod proof;
+pub mod reply; // 0.3.0 STRUCTURED REPLIES sp1: the kernel's reply shape (pure)
 pub mod py;
 pub mod rails;
 pub mod schema; // re-base sp1: PURE — the migrator's contract (every DDL, the version, the tables)

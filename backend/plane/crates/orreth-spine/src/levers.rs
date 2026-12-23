@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL · 2026-09-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): `handed_shape` · `notice_shape`, the notices in the kernel's reply shape · 2026-12-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp2: `PULLED` · `pulled_payload` · `pulled_fact` — the kernel's pull is a fact on the feed · 2026-09-28
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W174: the dossier says the day of a moment that is not today · W173: the hand-over opens in plain words · 2026-12-21
 //! `orreth.levers/1` — the pure half of `orreth_spine.levers` (P7 sp8 row 3c,
@@ -577,6 +578,42 @@ pub fn handed_words(watch: &str, tried: &[Value], dossier_text: &str) -> String 
         "This needs you. The check {} is still showing a problem after the kernel tried to fix it itself, and it has \
          nothing else to try. {NOTES_FOLLOW}\nWHAT THE KERNEL TRIED: {what}.\n{dossier_text}",
         repr_str(watch)
+    )
+}
+
+pub const NOTES_TITLE: &str = "The kernel's own notes, for the record";
+
+/// `handed_words` in the kernel's reply shape (STRUCTURED REPLIES sp1; conformance `reply_handed`).
+pub fn handed_shape(watch: &str, tried: &[Value], dossier_text: &str) -> Value {
+    let mut what: Vec<String> = tried.iter().map(|t| with_args(t["lever"].as_str().unwrap_or_default(), &t["args"])).collect();
+    if what.is_empty() {
+        what.push("nothing".into());
+    }
+    crate::reply::shape(
+        &json!(format!(
+            "This needs you. The check {} is still showing a problem after the kernel tried to fix it itself, and it has nothing else to try.",
+            repr_str(watch)
+        )),
+        &json!([{"kind": "list", "title": "What the kernel tried", "items": what},
+                {"kind": "notes", "title": NOTES_TITLE, "text": dossier_text}]),
+        &Value::Null,
+        &Value::Null,
+        &Value::Null,
+    )
+}
+
+/// `notice_words` in the kernel's reply shape (conformance `reply_notice`).
+pub fn notice_shape(watch: &str, because: &str, dossier_text: &str) -> Value {
+    crate::reply::shape(
+        &json!(format!(
+            "This needs you. The check {} is showing a problem and the kernel has no fix of its own that fits it, so nothing more is being done about it until you look.",
+            repr_str(watch)
+        )),
+        &json!([{"kind": "text", "title": "Why no fix fits", "text": because},
+                {"kind": "notes", "title": NOTES_TITLE, "text": dossier_text}]),
+        &Value::Null,
+        &Value::Null,
+        &Value::Null,
     )
 }
 

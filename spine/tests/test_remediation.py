@@ -242,6 +242,9 @@ def test_a_lever_this_door_does_not_serve_is_said_honestly(pg, monkeypatch):
     assert _markers(pg, "observation", r["marker"]) == \
         ["the planner named body.restart for watch \"a body's lease lapsed\" — a lever this door does not serve"]
     assert "This needs you." in glass.ask_view(pg, f["notice"])["reply"]
+    shape = glass.ask_view(pg, f["notice"])["shape"]              # STRUCTURED REPLIES sp1: the notice carries the kernel's reply shape
+    assert shape["v"] == 1 and shape["answer"].startswith("This needs you.") and "\n" not in shape["answer"]
+    assert [d["kind"] for d in shape["details"]] == ["text", "notes"] and shape["details"][0]["title"] == "Why no fix fits"
 
 
 # ---- (c) · (d) a consequential lever holds; a cancel is recorded; a green withdraws the hold ------------
@@ -324,6 +327,8 @@ def test_still_red_plans_once_more_with_what_was_tried_then_hands_the_human_the_
     assert a2["outcome"] == "still-red" and a2["handed"].startswith("ask_")
     handed = glass.ask_view(pg, a2["handed"])
     assert handed["served_by"] == "the kernel" and handed["session"] == r["session"]
+    assert [d["kind"] for d in handed["shape"]["details"]] == ["list", "notes"]   # STRUCTURED REPLIES sp1: what was tried, as a list
+    assert handed["shape"]["details"][0]["title"] == "What the kernel tried" and handed["shape"]["details"][0]["items"]
     assert handed["reply"].startswith("This needs you. The check \"a body's lease lapsed\" is still showing a problem "
                                       "after the kernel tried to fix it itself, and it has nothing else to try.")   # W173
     assert "WHAT THE KERNEL TRIED: service.check name=weather · service.check name=weather." in handed["reply"]

@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the ask's read door serves `shape` · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196 (JB's walk of SPEC-A5-01 Part 3): at the retire door everyone who is not the owner hears the owner-only words; the general refusal at the experiment and agent doors is plain · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a · A5b: the detections doors, the probation door, removal the owner's alone · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: THE CLOCK at every door (the reference has no pool; `pool` reads null) · 2026-09-28
@@ -142,12 +143,13 @@ def ask_view(conn, ask_id: str) -> dict | None:
     # "no such ask" here — the refusal wears one face (covenant rule 4)
     cur.execute("SELECT text, person, status, reply, served_by, target,"
                 " scope, asked_at, replied_at, time_window, session, marker,"
-                " proof, held"
+                " proof, held, reply_shape"
                 " FROM spine_asks WHERE ask_id = %s AND scope = %s",
                 (ask_id, ev.scope()))
     row = cur.fetchone()
     if row is None:
         return None
+    from . import reply as _reply
     origin = None                    # block 11: what this ask serves — its root
     if row[11]:
         cur.execute("SELECT r.marker_id, r.kind, r.parent, r.ref, r.by_did, r.note, r.at, 0"
@@ -190,6 +192,7 @@ def ask_view(conn, ask_id: str) -> dict | None:
         duty = None
     return {"ask_id": ask_id, "text": row[0], "person": row[1],
             "status": row[2], "reply": row[3], "served_by": row[4],
+            "shape": _reply.loads(row[14]),   # STRUCTURED REPLIES sp1: the reply in the kernel's shape, when it has one
             "offer": offer,         # {words, ask} when the monitor offered a watch
             "target": row[5],       # who the ask was routed to: a targeted
             "scope": row[6],        # command reaches only its target

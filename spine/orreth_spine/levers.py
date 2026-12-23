@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL · 2026-09-27
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the “This needs you” notices also carry the kernel's reply shape (`handed_shape` · `notice_shape`) · 2026-12-23
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp2: `PULLED` · `pulled_payload` · `pulled_fact`; `pull` mints the fact with the turn's record · 2026-09-28
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W174: the dossier says the day of a moment that is not today · W173: the hand-over opens in plain words · 2026-12-21
@@ -313,6 +314,30 @@ def notice_words(watch: str, because: str, dossier_text: str) -> str:
             f"WHY NO FIX FITS: {because}.\n{dossier_text}")
 
 
+NOTES_TITLE = "The kernel's own notes, for the record"
+
+
+def handed_shape(watch: str, tried: list[dict], dossier_text: str) -> dict:
+    """`handed_words` in the kernel's reply shape (STRUCTURED REPLIES sp1; conformance `reply_handed`)."""
+    from . import reply
+    what = [f"{t['lever']} {_args_words(t.get('args'))}".rstrip() for t in tried] or ["nothing"]
+    return reply.shape(
+        f"This needs you. The check {watch!r} is still showing a problem after the kernel tried to fix it itself, "
+        "and it has nothing else to try.",
+        details=[{"kind": "list", "title": "What the kernel tried", "items": what},
+                 {"kind": "notes", "title": NOTES_TITLE, "text": dossier_text}])
+
+
+def notice_shape(watch: str, because: str, dossier_text: str) -> dict:
+    """`notice_words` in the kernel's reply shape (conformance `reply_notice`)."""
+    from . import reply
+    return reply.shape(
+        f"This needs you. The check {watch!r} is showing a problem and the kernel has no fix of its own that fits "
+        "it, so nothing more is being done about it until you look.",
+        details=[{"kind": "text", "title": "Why no fix fits", "text": because},
+                 {"kind": "notes", "title": NOTES_TITLE, "text": dossier_text}])
+
+
 # ---- the forensic turn: the dossier from the ground (a) --------------------------------------
 
 def _events(conn, like: str, type_: str, limit: int = 6) -> list[dict]:
@@ -450,13 +475,14 @@ def forensic(conn, watch_id: str, *, episode: str | None = None, bodies: list[di
 # ---- the kernel as the remediation runner (c) --------------------------------------------------
 
 def kernel_row(conn, *, person: str, session: str | None, text: str, reply: str,
-               parent_marker: str | None, note: str | None = None) -> str:
+               parent_marker: str | None, note: str | None = None, shape: dict | None = None) -> str:
     """A hop the KERNEL itself records in the intention's session: an ask
     row served by the kernel, born replied, its marker under the turn's
     cause, its journey note and its reply on the rail — one transaction.
     The chat that promised the intention shows it."""
     from . import markers
     from .resident import JOURNEY, REPLY, ensure_schema as _asks
+    from . import reply as _reply
     _asks(conn); outbox.ensure_schema(conn); markers.ensure_schema(conn)
     ask_id = ids.mint("ask", 8)
     mid = markers.new_id()
@@ -477,8 +503,8 @@ def kernel_row(conn, *, person: str, session: str | None, text: str, reply: str,
         markers.insert(cur, mid, "action", parent_marker, ask_id, KERNEL, (note or text)[:200])
         cur.execute(
             "INSERT INTO spine_asks (ask_id, text, person, status, reply, served_by, scope, session,"
-            " marker, seq, proof, replied_at) VALUES (%s, %s, %s, 'replied', %s, %s, %s, %s, %s, 2, 'L1',"
-            " clock_timestamp())", (ask_id, text, person, reply, KERNEL, ev.universe(), session, mid))
+            " marker, seq, proof, replied_at, reply_shape) VALUES (%s, %s, %s, 'replied', %s, %s, %s, %s, %s, 2, 'L1',"
+            " clock_timestamp(), %s)", (ask_id, text, person, reply, KERNEL, ev.universe(), session, mid, _reply.dumps(shape)))
         outbox.add_row(cur, ev.encode(r), r["message_id"])
 
     outbox.commit_with_outbox(conn, ev.encode(j), j["message_id"], domain)
@@ -631,6 +657,7 @@ def attribute(conn, *, levers: list[dict] | None = None, bodies: list[dict] | No
             words = handed_words(wname, d["tried"], dossier_words(d))
             aid = kernel_row(conn, person=intention["added_by"], session=intention.get("session"),
                              text=f"watch {wname!r} is still red after {TRIES} levers", reply=words,
+                             shape=handed_shape(wname, d["tried"], dossier_words(d)),
                              parent_marker=cause, note=f"handed to the human: watch {wname!r} still red")
             moved.append({"turn_id": tid, "outcome": "still-red", "handed": aid})
     return moved

@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P2 sp1, the body is born · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): `spine_asks.reply_shape`, the reply in the kernel's shape beside its plain text · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a reply that only repeats a failed thought is never read back as a note · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: a hold says when it is for probation, and whose yes it needs · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp3, MITL recalls the canon it wears · 2026-09-21
@@ -251,6 +252,8 @@ def ensure_schema(conn) -> None:
             " replied_at timestamptz)")
         cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"
                     " held text")
+        cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"
+                    " reply_shape text")       # STRUCTURED REPLIES sp1: the reply in the kernel's shape (`reply.py`), beside its plain text
         cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"
                     " resent_at timestamptz")        # W91 THE BENCH SWEEP: dispatched again, once
         cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"

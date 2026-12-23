@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL · 2026-09-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the kernel's own ask row stores its reply shape; the handed notice carries one · 2026-12-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp2: `pull` mints `orreth.lever.pulled.v1` with the turn's record, one transaction · 2026-09-28
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W174: the dossier carries the ground's own day · 2026-12-21
 //! The ground half of `orreth_spine.levers` (P7 sp8 row 3c, THE REMEDIATION
@@ -375,7 +376,9 @@ pub async fn kernel_row(
     reply: &str,
     parent_marker: Option<&str>,
     note: Option<&str>,
+    shape: Option<&Value>, // STRUCTURED REPLIES sp1: the reply in the kernel's shape, when it has one
 ) -> Result<String, RoadError> {
+    let shape2: Option<String> = crate::reply::dumps(shape);
     let ask_id = crate::world::mint_id("ask", 8);
     let mid = markers_live::new_id();
     let marker = json!({"kind": "action", "id": mid, "parent": parent_marker, "by": KERNEL});
@@ -443,10 +446,10 @@ pub async fn kernel_row(
             .map_err(|e| RailError::Refused(e.to_string()))?;
             tx.execute(
                 "INSERT INTO spine_asks (ask_id, text, person, status, reply, served_by, scope, session, \
-                 marker, seq, proof, replied_at) VALUES ($1, $2, $3, 'replied', $4, $5, $6, $7, $8, 2, 'L1', \
-                 clock_timestamp())",
+                 marker, seq, proof, replied_at, reply_shape) VALUES ($1, $2, $3, 'replied', $4, $5, $6, $7, $8, 2, 'L1', \
+                 clock_timestamp(), $9)",
                 &[
-                    &ask2, &text2, &person2, &reply2, &KERNEL, &scope, &session2, &mid2,
+                    &ask2, &text2, &person2, &reply2, &KERNEL, &scope, &session2, &mid2, &shape2,
                 ],
             )
             .await?;
@@ -561,6 +564,7 @@ pub async fn pull(
                 "{} — {result}",
                 with_args(&format!("pulled {name}"), args)
             )),
+            None,
         )
         .await?;
         (aid, false)
@@ -840,6 +844,7 @@ pub async fn attribute(
                     "handed to the human: watch {} still red",
                     repr_str(&wname)
                 )),
+                Some(&crate::levers::handed_shape(&wname, &tried, &dossier_words(&d))),
             )
             .await?;
             moved.push(json!({"turn_id": tid, "outcome": "still-red", "handed": aid}));

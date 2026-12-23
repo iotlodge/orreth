@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the ask's read door serves `shape` · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197: a second person's yes is said in its true role (manager · stand-in · a master or the owner) · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: a probation hold is released by a governing person alone; the ask view shows it · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: the APPROVE of a kernel-held act runs intent.stop · intent.restart · 2026-09-23
@@ -1292,7 +1293,7 @@ pub async fn ask_view(g: &Ground, scope: &str, ask_id: &str) -> Result<Option<Va
         .client()
         .query_opt(
             "SELECT text, person, status, reply, served_by, target, scope, asked_at, replied_at, \
-             time_window, session, marker, proof, held FROM spine_asks WHERE ask_id = $1 AND \
+             time_window, session, marker, proof, held, reply_shape FROM spine_asks WHERE ask_id = $1 AND \
              scope = $2",
             &[&ask_id, &scope],
         )
@@ -1426,6 +1427,7 @@ pub async fn ask_view(g: &Ground, scope: &str, ask_id: &str) -> Result<Option<Va
     Ok(Some(json!({
         "ask_id": ask_id, "text": row.get::<_, String>(0), "person": row.get::<_, String>(1),
         "status": status, "reply": reply, "served_by": served_by,
+        "shape": crate::reply::loads(row.get::<_, Option<String>>(14).as_deref()), // STRUCTURED REPLIES sp1
         "offer": offer, "target": target, "scope": row.get::<_, Option<String>>(6),
         "asked_at": isoformat(row.get::<_, SystemTime>(7)),
         "replied_at": iso_opt(row.get::<_, Option<SystemTime>>(8)),

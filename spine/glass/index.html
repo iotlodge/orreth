@@ -1,4 +1,5 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): `replyCard` draws a reply that carries the kernel's shape (answer · details · what was done · what you can say next · could not); a reply with no shape draws as before · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W201 (JB's walk, 2026-12-23): `rest <an agent in the crew list>` is the agent's word, promoted or not; a council card's own words follow the count; the grey line under it shows local time · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (JB's walk, 2026-12-23): one read of the crew list and of the Monitor at a time per page; a burst of notices asks once more after the read in flight, never once per notice · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197 (JB's walk of SPEC-A5-01 Part 4): the second person is no longer called a master (“Confirm as the second person”); a time the kernel writes in UTC is shown in the reader's own time · 2026-12-23
@@ -212,6 +213,27 @@
   .cite{color:var(--jade);border-bottom:1px dotted var(--jade);cursor:help}
   /* W3: a step that succeeded folds to one line */
   .stepline{color:var(--jade);font-size:11.5px;margin-top:6px}
+  /* STRUCTURED REPLIES sp1: one reply shape, drawn one way — the answer, then what supports it, then what was done, then what to say next */
+  .rs{white-space:normal;line-height:1.5}
+  .rs-a{white-space:pre-wrap}
+  .rs-b{margin-top:9px}
+  .rs-t{color:var(--dim);font-size:11.5px;margin-bottom:2px}
+  .rs ul,.rs ol{margin:0;padding-left:20px}
+  .rs li{margin:1px 0}
+  .rs-pre{white-space:pre-wrap}
+  .rs table{border-collapse:collapse;margin-top:2px}
+  .rs th{text-align:left;font-weight:normal;color:var(--dim);font-size:11.5px;padding:2px 14px 2px 0;border-bottom:1px solid var(--seam)}
+  .rs td{padding:3px 14px 3px 0;border-bottom:1px solid var(--seam);vertical-align:top}
+  .rs-cannot{margin-top:9px;padding:6px 9px;border-left:3px solid var(--red-ink);color:var(--red-ink)}
+  .rs-did li{list-style:"✓  "}
+  .rs-r{color:var(--dim)}
+  .rs-notes{margin-top:9px;color:var(--dim);font-size:11.5px}
+  .rs-notes summary{cursor:pointer}
+  .rs-notes summary:focus-visible,.rs-say:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+  .rs-notes .rs-pre{margin-top:4px;padding-left:10px;border-left:2px solid var(--seam)}
+  .rs-next{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .rs-say{font:inherit;font-size:12px;color:var(--jade);background:transparent;border:1px solid var(--jade);border-radius:6px;padding:2px 8px;cursor:pointer}
+  .rs-say:hover{background:var(--jade);color:var(--bubble-theirs)}
   .steprefused{color:var(--red-ink);font-size:11.5px;margin-top:6px;font-style:italic}
   #chat-body{flex:1;display:flex;min-height:0}
   #rail{width:178px;border-left:1px solid var(--seam);padding:10px 8px;
@@ -1561,7 +1583,7 @@ function anWire(d){                            // the doors inside an open row: 
     if (!v) return; toggleChat(true);
     el("msg mine", `<em>from the Analyzer → ${esc(v.target || "any")}</em><div class="meta">${esc(v.text)}</div>`);
     const m2 = el("msg theirs", `<div class="who">${esc(NAMES[v.served_by] || v.target || "orreth")}</div>` +   // the reply, WHOLE
-       (v.reply ? cite(plain(v.reply)) : `<i>${esc(v.status)} — still on its way</i>`));
+       (v.shape ? replyCard(v.shape) : v.reply ? cite(plain(v.reply)) : `<i>${esc(v.status)} — still on its way</i>`));
     if (v.reply) m2.prepend(copyBtn(() => stripMarks(v.reply))); }; });   // W10
   d.querySelectorAll("[data-obj]").forEach(tw => tw.onclick = async e => {    // something asked under a purpose: its record opens under it
     e.stopPropagation();
@@ -2354,7 +2376,7 @@ function renderOutcome(id, v, line){
   }
   const bubble = line._duty && v.status === "replied"
     ? dutyBubble(name, v)                                                                   // W21: a duty's reply folds to one line
-    : put("msg theirs", who + cite(plain(v.reply || "(no words came back)")));
+    : put("msg theirs", who + (v.shape ? replyCard(v.shape) : cite(plain(v.reply || "(no words came back)"))));   // STRUCTURED REPLIES sp1
   if (v.reply && !line._duty) bubble.prepend(copyBtn(() => stripMarks(v.reply)));            // W10
   if (v.reply && !line._duty && v.served_by !== "the kernel") bubble.appendChild(thumbs(id));   // Phase 8 sp5: Experience
   if (line._stopping && v.status === "replied")                                             // W5 · W20: the act's outcome
@@ -2388,6 +2410,31 @@ function dutyBubble(name, v){              // W21: a duty's reply — the body �
   d.querySelector(".note").onclick = () => { const f = d.querySelector(".full"); f.hidden = !f.hidden; d.classList.toggle("open", !f.hidden); };
   return d;
 }
+/* ---- STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the kernel's reply shape, drawn. A reply that carries a shape
+   (`v.shape`, from `reply.py` · `reply.rs`) is drawn from it: the answer, each detail as what it is (a list is a
+   list, a table is a table, the kernel's notes folded away), what was done, and what the person can say next as
+   buttons that put the words in the box — never sending them. A reply with no shape draws as it always has. ---- */
+function replyCard(s){
+  const title = d => d.title ? `<div class="rs-t">${esc(d.title)}</div>` : "";
+  const details = (s.details || []).map(d =>
+      d.kind === "list"  ? `<div class="rs-b">${title(d)}<ul>${d.items.map(i => `<li>${cite(esc(i))}</li>`).join("")}</ul></div>`
+    : d.kind === "steps" ? `<div class="rs-b">${title(d)}<ol>${d.items.map(i => `<li>${cite(esc(i))}</li>`).join("")}</ol></div>`
+    : d.kind === "table" ? `<div class="rs-b">${title(d)}<table><thead><tr>${d.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${
+                             d.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+    : d.kind === "notes" ? `<details class="rs-notes"><summary>${esc(d.title || "Notes")}</summary><div class="rs-pre">${esc(d.text)}</div></details>`
+    :                      `<div class="rs-b">${title(d)}<div class="rs-pre">${cite(esc(d.text))}</div></div>`).join("");
+  const cannot = s.cannot ? `<div class="rs-cannot">This could not be done: ${esc(s.cannot)}</div>` : "";
+  const did = (s.did || []).length ? `<div class="rs-b"><div class="rs-t">What was done</div><ul class="rs-did">${
+      s.did.map(x => `<li>${esc(x.what)}${x.result ? ` <span class="rs-r">${esc(x.result)}</span>` : ""}</li>`).join("")}</ul></div>` : "";
+  const next = (s.next || []).length ? `<div class="rs-next"><span class="rs-t">You can say</span>${
+      s.next.map(x => `<button type="button" class="rs-say" data-say="${esc(x.say)}"${x.does ? ` title="${esc(x.does)}"` : ""}>${esc(x.say)}</button>`).join("")}</div>` : "";
+  return `<div class="rs"><div class="rs-a">${cite(esc(s.answer || ""))}</div>${cannot}${details}${did}${next}</div>`;
+}
+document.addEventListener("click", e => {          // "You can say": the words go into the box, for the person to send
+  const b = e.target.closest && e.target.closest(".rs-say"); if (!b) return;
+  const box = document.getElementById("chat-in"); if (!box) return;
+  box.value = b.dataset.say; box.focus(); box.dispatchEvent(new Event("input", {bubbles: true}));
+});
 function plain(text){                      // plain words on the glass: markdown
   return esc(text).replace(/^#{1,6}\s+/gm, "")            // headings and bold
                   .replace(/\*\*(.+?)\*\*/g, "$1")      // marks fall away

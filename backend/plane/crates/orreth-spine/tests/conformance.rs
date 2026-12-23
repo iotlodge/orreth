@@ -78,6 +78,10 @@ const PORTED_KINDS: &[&str] = &[
     // W173 (2026-12-21): the relight's grace (levers-v0)
     "relight_waking",
     "relight_seen",
+    "reply_shape",
+    "reply_plain",
+    "reply_handed",
+    "reply_notice",
     "relight_grace",
     // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW (origin-v0)
     "origin_mode",
@@ -1886,6 +1890,22 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             watch::waking(inp["seen_alive"].as_bool().unwrap(), inp["lit_for_s"].as_f64().unwrap(), inp["grace_s"].as_f64().unwrap()),
             exp["waking"].as_bool().unwrap(),
             "waking"
+        ),
+        "reply_shape" => same!(
+            orreth_spine::reply::shape(&inp["answer"], &inp["details"], &inp["did"], &inp["next"], &inp["cannot"]),
+            exp["shape"].clone(),
+            "the shape"
+        ),
+        "reply_plain" => same!(orreth_spine::reply::plain(&inp["shape"]), exp["text"].as_str().unwrap(), "the plain text"),
+        "reply_handed" => same!(
+            levers::handed_shape(inp["watch"].as_str().unwrap(), &inp["tried"].as_array().cloned().unwrap_or_default(), inp["dossier_text"].as_str().unwrap()),
+            exp["shape"].clone(),
+            "the handed shape"
+        ),
+        "reply_notice" => same!(
+            levers::notice_shape(inp["watch"].as_str().unwrap(), inp["because"].as_str().unwrap(), inp["dossier_text"].as_str().unwrap()),
+            exp["shape"].clone(),
+            "the notice shape"
         ),
         "relight_seen" => same!(
             watch::seen_since_light(inp["alive"].as_bool().unwrap(), inp["renewed_s"].as_i64(), inp["lit_s"].as_i64().unwrap()),
