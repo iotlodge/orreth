@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23: "A kernel reply tool" · "Kernel's own messages" first · "Now, before Phase B") · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 sp2 (JB's walk 2026-12-24): the reply tool's words softened; the first wording made the model refuse an ask it could do · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): a judgement is a typed field of the reply tool (`verdict_spec` · `verdict_line`); the security agent is offered the tool · 2026-12-24
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W203 (JB's find 2026-12-24): words written beside an empty `answer` are kept (`with_words`); a reply with no answer says so; a suggestion with a blank in it is dropped (`sayable`) · 2026-12-24
 """THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel.
 
 A reply has five parts:
@@ -241,6 +242,33 @@ def offered(name: str | None, raw: str | None) -> bool:
     return "all" in want or (bool(name) and str(name).lower() in want)
 
 
+NO_ANSWER = "the agent handed in a reply with no answer in it"     # W203: said in the reply's own "could not" line, never an empty card
+_PLACEHOLDER = ("[", "]", "<", ">", "{", "}", "…", "...")
+
+
+def sayable(say) -> bool:
+    """W203: can a person say this as it stands? A suggestion with a blank to fill in (`EXPERIMENT:
+    [diff details]`) is a template, not something to say, and is dropped. This does NOT check that
+    the Console knows the words: its command readers live in the page."""
+    s = _line(say)
+    return bool(s) and len(s) <= 120 and not any(p in s for p in _PLACEHOLDER)
+
+
+def with_words(args, words: str | None) -> tuple[dict, bool]:
+    """W203: an agent that wrote its answer as plain words and then called the tool with an empty
+    `answer` has its words kept: the first paragraph is the answer, the rest a text block. Returns
+    the arguments and whether the words were used."""
+    a = dict(args) if isinstance(args, dict) else {}
+    w = _text(words)
+    if _line(a.get("answer")) or not w:
+        return a, False
+    head, _, rest = w.partition("\n\n")
+    a["answer"] = head
+    if rest.strip():
+        a["details"] = [{"kind": "text", "text": rest}] + [d for d in (a.get("details") or []) if isinstance(d, dict)]
+    return a, True
+
+
 def from_tool(args: dict, did=(), verdict: str | None = None) -> dict:
     """The shape from what an agent passed the tool. Notes are the kernel's own kind, and "what was
     done" is never the agent's: `did` comes from the door. On a turn that must end in a judgement
@@ -251,8 +279,11 @@ def from_tool(args: dict, did=(), verdict: str | None = None) -> dict:
     if line:
         a = dict(a, answer=line)
     details = [d for d in (a.get("details") or []) if isinstance(d, dict) and d.get("kind") != "notes"]
-    nxt = [x for x in (a.get("next") or []) if isinstance(x, dict)][:3]
-    return shape(a.get("answer"), details, did, nxt, a.get("cannot"))
+    nxt = [x for x in (a.get("next") or []) if isinstance(x, dict) and sayable(x.get("say"))][:3]
+    cannot = a.get("cannot")
+    if not _line(a.get("answer")) and not _line(cannot) and not details:
+        cannot = NO_ANSWER                # W203: nothing to show but the kernel's own lines — say so
+    return shape(a.get("answer"), details, did, nxt, cannot)
 
 
 def did_line(tool: str, result) -> dict:

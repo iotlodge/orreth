@@ -1911,13 +1911,13 @@ function thumbs(askId){                            // Phase 8 sp5: a thumb on a 
     const card = d.closest(".msg");                // JB, 2026-12-24: the thumb's line read as part of the reply — it goes under the card
     if (card){ const out = document.createElement("div"); out.className = "thumb-said"; out.style.cssText = "font-size:.82em;opacity:.75;margin:2px 0 6px 4px"; out.innerHTML = said; card.after(out); d.remove(); }
     else d.innerHTML = said; };
-  const why = () => {                              // the field: say why, or leave it — after 8 quiet seconds the thumb goes without words
+  const why = () => {                              // the field: say why, or leave it — after 60 quiet seconds the thumb goes without words (W203: 8 s closed it before JB could type)
     d.innerHTML = `<input class="thumb-why" maxlength="600" placeholder="what was wrong? (you can leave this empty)" style="width:min(420px,60%);font:inherit;padding:2px 6px">` +
       ` <button class="copybtn" data-go="1">send</button> <button class="copybtn" data-go="0" title="record the thumb down with no words">no words</button>` +
       ` <span class="meta">kept for people to read · no agent reads it until it passes a safety check</span>`;
     const box = d.querySelector("input"); let sent = false;
     const go = withWords => { if (sent) return; sent = true; clearTimeout(quiet); give(-1, withWords ? box.value.trim() : ""); };
-    let quiet = setTimeout(() => go(false), 8000);
+    let quiet = setTimeout(() => go(false), 60000);
     box.oninput = () => { clearTimeout(quiet); };  // typing: the timer is off — the person decides
     box.onclick = e => e.stopPropagation();
     box.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") go(true); if (e.key === "Escape") go(false); };

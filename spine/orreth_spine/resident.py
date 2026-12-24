@@ -21,6 +21,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): a confirmed act says when the yes was the person's device signing (`how`) · 2026-12-20
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A4f THE ANALYZER AGENT: the analyzer's starting notes · the looked-up lines under the answer of any body that holds the lookup tool · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): a turn that must end in a judgement is given the reply tool with typed `verdict` and `reason`, asked for first; the kernel writes the line · 2026-12-24
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W203 (JB's find 2026-12-24): an answer written as plain words beside an empty reply-tool call is kept, never dropped · 2026-12-24
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -1084,7 +1085,12 @@ class Resident:
                                 reply = W26_WORDS
                         shape = None                           # STRUCTURED REPLIES sp2: the agent's words, the kernel's record of what was done
                         if door.final is not None:
-                            shape = _reply.from_tool(door.final, door.acts, verdict=judging)
+                            given, kept_words = _reply.with_words(door.final, None if judging else reply)   # W203: words written beside an empty `answer` are the answer
+                            if kept_words:
+                                acts = acts + ["called the reply tool with no answer — the words it wrote beside it are shown as the answer"]
+                            shape = _reply.from_tool(given, door.acts, verdict=judging)
+                            if shape.get("cannot") == _reply.NO_ANSWER:
+                                acts = acts + ["called the reply tool with no answer and wrote no words — the reply says so"]
                             if judging and not _reply.verdict_line(judging, door.final):
                                 acts = acts + [f"used the reply tool but gave no judgement the kernel knows ({', '.join(_reply.VERDICTS[judging])}) — no line was written for it"]
                             reply = _reply.plain(shape) if shape["answer"] or len(shape) > 2 else reply

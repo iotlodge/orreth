@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W203 (2026-12-24): words beside an empty reply-tool call are kept; a suggestion with a blank is dropped · 2026-12-24
 """The glass's laws (canon 0001): the human path runs over HTTP alone —
 ask through the door, journey readable, the full reply in place; the
 interlock renders with cancel as the default and a cancel over HTTP
@@ -339,6 +340,17 @@ def test_probation_holds_a_tool_use_for_a_governing_person_and_the_askers_yes_is
         rig.stop()
 
 
+class _WordsThenEmptyReply:
+    """W203: a mind that writes its answer as plain words and then calls the reply tool with these arguments."""
+
+    def __init__(self, words, args):
+        self.words, self.args = words, args
+
+    def think_acting(self, conn, *, door, **kw):
+        door.call("reply", self.args)
+        return self.words, []
+
+
 def test_the_reply_tool_gives_an_agents_reply_the_kernels_shape(pg, monkeypatch):
     """STRUCTURED REPLIES sp2 (JB's locks 2026-12-23: "A kernel reply tool" · "yes librarian first"): the
     librarian is offered the kernel's reply tool. A reply given through it lands in the kernel's shape:
@@ -371,8 +383,21 @@ def test_the_reply_tool_gives_an_agents_reply_the_kernels_shape(pg, monkeypatch)
         s, filed = seats.post(rig.port, "/ask", {"text": f"Say something plain {tok}", "to": ["librarian"]})
         view = _wait_status(rig.port, filed["ids"][0], ("replied",))
         assert view["shape"] is None and view["reply"] == f"plain words {tok}"
-        # the dial: an agent it does not name is offered no reply tool
+        # W203 (JB's find 2026-12-24): words written beside an empty `answer` are the answer, never dropped;
+        # a suggestion with a blank to fill in is not something a person can say
         from orreth_spine import reply as _reply
+        rig.resident.gateway = _WordsThenEmptyReply(f"I have nothing scheduled {tok}.\n\nMore about that.", {"answer": "", "next": [
+            {"say": "EXPERIMENT: [diff details]"}, {"say": "what is built in"}]})
+        s, filed = seats.post(rig.port, "/ask", {"text": f"Anything scheduled? {tok}", "to": ["librarian"]})
+        view = _wait_status(rig.port, filed["ids"][0], ("replied",))
+        assert view["shape"]["answer"] == f"I have nothing scheduled {tok}." and view["reply"].startswith(view["shape"]["answer"]), view
+        assert view["shape"]["details"] == [{"kind": "text", "text": "More about that."}]
+        assert view["shape"]["next"] == [{"say": "what is built in", "does": ""}]
+        rig.resident.gateway = _WordsThenEmptyReply("", {"answer": "  "})            # no answer and no words: the reply says so
+        s, filed = seats.post(rig.port, "/ask", {"text": f"And now? {tok}", "to": ["librarian"]})
+        view = _wait_status(rig.port, filed["ids"][0], ("replied",))
+        assert view["shape"]["cannot"] == _reply.NO_ANSWER and _reply.NO_ANSWER in view["reply"], view
+        # the dial: an agent it does not name is offered no reply tool
         assert _reply.offered("librarian", None) and not _reply.offered("critic", None)
         assert _reply.offered("critic", "all") and not _reply.offered("librarian", "none")
     finally:
