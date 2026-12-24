@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp2, the Tools keeper · 2026-09-23
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (2026-12-24): schema 29's two indexes; every service's strikes counted in one query (`mcp.strikes_all`) · 2026-12-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, the Stable keeper · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, the Stable keeper · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
@@ -563,6 +564,20 @@ def strikes(conn, name: str) -> int:
     return n
 
 
+STRIKES_ALL = ("WITH last AS (SELECT held::json->'args'->>'name' AS name, max(asked_at) AS at FROM spine_asks WHERE scope = %s AND served_by = 'the kernel' AND held IS NOT NULL AND held::json->>'tool' = 'service.retire' GROUP BY 1) SELECT n.name, coalesce((SELECT coalesce(min(x.rn) FILTER (WHERE x.ok IS DISTINCT FROM false) - 1, count(*)) FROM (SELECT h.ok, row_number() OVER (ORDER BY h.health_id DESC) AS rn FROM spine_service_health h WHERE h.scope = %s AND h.name = n.name AND (l.at IS NULL OR h.at > l.at) ORDER BY h.health_id DESC LIMIT 50) x), 0)::bigint FROM unnest(%s::text[]) AS n(name) LEFT JOIN last l ON l.name = n.name")
+
+
+def strikes_all(conn, names: list[str]) -> dict:
+    """W200: `strikes` for MANY services in ONE query (the same count, service by service). One query
+    a service read the whole health history backwards; with `spine_service_health_name` each service
+    reads its own newest fifty rows and no more."""
+    if not names:
+        return {}
+    cur = conn.cursor()
+    cur.execute(STRIKES_ALL, (ev.universe(), ev.universe(), list(names)))
+    return {r[0]: int(r[1]) for r in cur.fetchall()}
+
+
 def propose_retire(conn, name: str, *, keeper: str, n: int, session: str | None = None,
                    who: str = "the toolkeeper") -> str:
     """The keeper's proposal: a hold at the interlock under ITS OWN DID
@@ -586,14 +601,16 @@ def proposals(conn, *, keeper: str, n: int | None = None, kinds: tuple | None = 
     minds, the stablekeeper (`who`) for minds."""
     n = n or strikes_n()
     out = []
-    for s in services.listing(conn):
+    shelf = services.listing(conn)
+    counted = strikes_all(conn, [s["name"] for s in shelf if s["state"] != "retired"])   # W200: one query, not one a service
+    for s in shelf:
         if s["state"] == "retired":
             continue
         if kinds is not None and s["kind"] not in kinds:
             continue
         if kinds is None and s["kind"] == "mind":
             continue
-        k = strikes(conn, s["name"])
+        k = counted.get(s["name"], 0)
         if k < n:
             continue
         prop = last_proposal(conn, s["name"])

@@ -360,12 +360,9 @@ def keeper_proposes(conn) -> dict:
     hand: every retire fact names a human's ask or a hold."""
     from . import mcp, services
     n = mcp.strikes_n()
-    unproposed = []
-    for s in services.listing(conn):
-        if s["state"] == "retired":
-            continue
-        if mcp.strikes(conn, s["name"]) >= n:
-            unproposed.append(s["name"])            # strikes count since the last proposal: ≥ n = none heard
+    standing = [s["name"] for s in services.listing(conn) if s["state"] != "retired"]
+    counted = mcp.strikes_all(conn, standing)       # W200: one query for every service, not one a service
+    unproposed = [name for name in standing if counted.get(name, 0) >= n]   # strikes count since the last proposal: ≥ n = none heard
     cur = conn.cursor()
     cur.execute("SELECT count(*) FROM spine_markers WHERE scope = %s AND kind = 'observation'"
                 " AND note LIKE '%% retire: retired%%' AND by_did LIKE 'did:orreth:agent:%%'", (ev.universe(),))

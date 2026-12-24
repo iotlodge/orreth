@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch markers sp1, the open vocabulary of WHY · 2026-09-19
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (2026-12-24): schema 29's two indexes; every service's strikes counted in one query (`mcp.strikes_all`) · 2026-12-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp3 (the re-walk's wounds): W21 the schedule row wears its cadence · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #11 cure W40: the origins keep every standing intention · 2026-09-23
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c: an intention's origin row carries its last attributed outcome · 2026-09-27
@@ -69,6 +70,7 @@ def ensure_schema(conn) -> None:
         cur.execute("CREATE INDEX IF NOT EXISTS spine_markers_root ON spine_markers (scope, root)")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_markers_roots ON spine_markers (scope, at)"
                     " WHERE parent IS NULL")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_markers_retired_alone ON spine_markers (scope) WHERE kind = 'observation' AND note LIKE '% retire: retired%' AND by_did LIKE 'did:orreth:agent:%'")   # W200 (schema 29)
         # 0.3.0 A3 THE STAMP (schema 17): every marker carries the approval its work stands on, copied down on write
         cur.execute("ALTER TABLE spine_markers ADD COLUMN IF NOT EXISTS origin text")
         cur.execute("SELECT 1 FROM spine_markers WHERE root IS NULL LIMIT 1")

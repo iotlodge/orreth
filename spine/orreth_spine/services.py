@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the services registry · 2026-09-22
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (2026-12-24): schema 29's two indexes; every service's strikes counted in one query (`mcp.strikes_all`) · 2026-12-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp2, the Tools keeper: the mcp probe is real; record_health; the rig's HOME · 2026-09-23
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, the Stable keeper · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 walk #19, W71: a mind's check writes a stall the gateway no longer lists back from the ladder and pings again · 2026-09-27
@@ -213,6 +214,7 @@ def ensure_schema(conn) -> None:
             " did text NOT NULL, ok boolean, detail text NOT NULL,"
             " at timestamptz NOT NULL DEFAULT now())")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_services_kind ON spine_services (scope, kind)")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_service_health_name ON spine_service_health (scope, name, health_id DESC)")   # W200 (schema 29): a service's newest health results, read directly
         # a ground born before the shelf had one origin grows the column (the public ground did)
         cur.execute("ALTER TABLE spine_services ADD COLUMN IF NOT EXISTS root_marker text")
         cur.execute("ALTER TABLE spine_services ADD COLUMN IF NOT EXISTS shape text")   # Phase 8 sp9 THE TRUE GRAPH: a source's compiled shape, written by the body that ran it (schema 11)

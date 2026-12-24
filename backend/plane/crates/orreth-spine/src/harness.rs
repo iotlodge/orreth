@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops · 2026-09-23
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (JB's word 2026-12-24: “trace … I can only see this getting worse as kernel expands”): `strikes_all`, one query for every service's strikes; the harness door reads the shelf once a knock · 2026-12-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: the run OVER THE RAIL · the A/B arms · the Stable's four checks · 2026-09-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: the tenth check — this cell is sealed · 2026-09-25
 //! The harness's WORLD CHECKS — `orreth_spine.harness.checks` (walk #8; P6.5):
@@ -150,7 +151,10 @@ fn names_of(rows: &[Value], pred: impl Fn(&Value) -> bool) -> Vec<&str> {
 /// P6.5 sp1: every registered service is healthy or retired — read off the
 /// shelf's LAST recorded health; the unhealthy named, the never-probed named.
 pub async fn services_healthy(g: &Ground, scope: &str) -> Result<Value, RoadError> {
-    let rows = services_listing(g, scope, None).await?;
+    Ok(services_healthy_of(services_listing(g, scope, None).await?))
+}
+
+pub fn services_healthy_of(rows: Vec<Value>) -> Value {
     let standing: Vec<Value> = rows
         .iter()
         .filter(|r| r["state"] != json!("retired"))
@@ -177,16 +181,17 @@ pub async fn services_healthy(g: &Ground, scope: &str) -> Result<Value, RoadErro
         }
         d
     };
-    Ok(
         json!({"name": "every service healthy or retired", "ok": unhealthy.is_empty() && unprobed.is_empty(),
-              "detail": detail, "unhealthy": unhealthy, "unprobed": unprobed}),
-    )
+              "detail": detail, "unhealthy": unhealthy, "unprobed": unprobed})
 }
 
 /// P6.5 sp2: every standing MCP server answered initialize at its LAST probe.
 pub async fn mcp_servers_answer(g: &Ground, scope: &str) -> Result<Value, RoadError> {
-    let rows: Vec<Value> = services_listing(g, scope, Some("mcp"))
-        .await?
+    Ok(mcp_servers_answer_of(services_listing(g, scope, Some("mcp")).await?))
+}
+
+pub fn mcp_servers_answer_of(listed: Vec<Value>) -> Value {
+    let rows: Vec<Value> = listed
         .into_iter()
         .filter(|r| r["state"] != json!("retired"))
         .collect();
@@ -208,10 +213,8 @@ pub async fn mcp_servers_answer(g: &Ground, scope: &str) -> Result<Value, RoadEr
         }
         d
     };
-    Ok(
         json!({"name": "every MCP server answers initialize", "ok": silent.is_empty() && unprobed.is_empty(),
-              "detail": detail, "silent": silent, "unprobed": unprobed}),
-    )
+              "detail": detail, "silent": silent, "unprobed": unprobed})
 }
 
 /// The keeper's newest proposal to retire this service (any status) — its asked_at.
@@ -258,21 +261,38 @@ pub async fn strikes(g: &Ground, scope: &str, name: &str) -> Result<i64, RoadErr
     Ok(n)
 }
 
+/// W200: `strikes` for MANY services in ONE query (the same count, service by service: unhealthy
+/// checks in a row, newest first, since the keeper's last proposal about it). One query per service
+/// was three round trips each and read the whole health history backwards: 81 services, half a second
+/// a knock, growing with the history. With `spine_service_health_name` each service reads its own
+/// newest fifty rows and no more.
+pub async fn strikes_all(g: &Ground, scope: &str, names: &[String]) -> Result<std::collections::HashMap<String, i64>, RoadError> {
+    let mut out = std::collections::HashMap::new();
+    if names.is_empty() || !has_table(g, "spine_service_health").await? {
+        return Ok(out);
+    }
+    for r in g.client().query(STRIKES_ALL, &[&scope, &names]).await? {
+        out.insert(r.get::<_, String>(0), r.get::<_, i64>(1));
+    }
+    Ok(out)
+}
+
+pub const STRIKES_ALL: &str = "WITH last AS (SELECT held::json->'args'->>'name' AS name, max(asked_at) AS at FROM spine_asks WHERE scope = $1 AND served_by = 'the kernel' AND held IS NOT NULL AND held::json->>'tool' = 'service.retire' GROUP BY 1) SELECT n.name, coalesce((SELECT coalesce(min(x.rn) FILTER (WHERE x.ok IS DISTINCT FROM false) - 1, count(*)) FROM (SELECT h.ok, row_number() OVER (ORDER BY h.health_id DESC) AS rn FROM spine_service_health h WHERE h.scope = $1 AND h.name = n.name AND (l.at IS NULL OR h.at > l.at) ORDER BY h.health_id DESC LIMIT 50) x), 0)::bigint FROM unnest($2::text[]) AS n(name) LEFT JOIN last l ON l.name = n.name";
+
 /// P6.5 sp2, the strikes rule (rule 11): a service unhealthy across N checks
 /// in a row has a PROPOSAL at the interlock (or the human has heard one
 /// since) — and no service was ever retired by a body's own hand.
 pub async fn keeper_proposes(g: &Ground, scope: &str) -> Result<Value, RoadError> {
+    keeper_proposes_of(g, scope, &services_listing(g, scope, None).await?).await
+}
+
+/// The same check over a shelf already read (W200: the harness door reads the shelf once).
+pub async fn keeper_proposes_of(g: &Ground, scope: &str, shelf: &[Value]) -> Result<Value, RoadError> {
     let n = strikes_n();
-    let mut unproposed = Vec::new();
-    for s in services_listing(g, scope, None).await? {
-        if s["state"] == json!("retired") {
-            continue;
-        }
-        let name = s["name"].as_str().unwrap_or_default().to_string();
-        if strikes(g, scope, &name).await? >= n {
-            unproposed.push(name);
-        }
-    }
+    let standing: Vec<String> =
+        shelf.iter().filter(|s| s["state"] != json!("retired")).map(|s| s["name"].as_str().unwrap_or_default().to_string()).collect();
+    let counted = strikes_all(g, scope, &standing).await?;
+    let unproposed: Vec<String> = standing.into_iter().filter(|name| counted.get(name).copied().unwrap_or(0) >= n).collect();
     let alone: i64 = g
         .client()
         .query_one(
@@ -301,8 +321,11 @@ pub async fn keeper_proposes(g: &Ground, scope: &str) -> Result<Value, RoadError
 
 /// Every standing mind answered its canary at its LAST check (the keeper's beat).
 pub async fn minds_answer(g: &Ground, scope: &str) -> Result<Value, RoadError> {
-    let rows: Vec<Value> = services_listing(g, scope, Some("mind"))
-        .await?
+    Ok(minds_answer_of(services_listing(g, scope, Some("mind")).await?))
+}
+
+pub fn minds_answer_of(listed: Vec<Value>) -> Value {
+    let rows: Vec<Value> = listed
         .into_iter()
         .filter(|r| r["state"] != json!("retired"))
         .collect();
@@ -324,10 +347,8 @@ pub async fn minds_answer(g: &Ground, scope: &str) -> Result<Value, RoadError> {
         }
         d
     };
-    Ok(
         json!({"name": "every mind answers", "ok": silent.is_empty() && unprobed.is_empty(), "detail": detail,
-              "silent": silent, "unprobed": unprobed}),
-    )
+              "silent": silent, "unprobed": unprobed})
 }
 
 /// The gateway answers, and holds a model entry for every standing mind (a
@@ -477,13 +498,15 @@ pub use crate::body::{as_of, as_of_words, assemble, pending, GATEWAY_CHECKS, GAT
 
 /// The nine checks read off the ground alone — milliseconds, live on every knock.
 pub async fn ground_checks(g: &Ground, scope: &str) -> Result<Vec<Value>, RoadError> {
+    let shelf = services_listing(g, scope, None).await?; // W200: the shelf read ONCE a knock (it was read four times)
+    let of_kind = |k: &str| shelf.iter().filter(|r| r["kind"] == json!(k)).cloned().collect::<Vec<Value>>();
     Ok(vec![
         duty_answered(g, scope).await?,
         offers_are_holds(g, scope, 5).await?,
-        services_healthy(g, scope).await?,
-        mcp_servers_answer(g, scope).await?,
-        keeper_proposes(g, scope).await?,
-        minds_answer(g, scope).await?,
+        services_healthy_of(shelf.clone()),
+        mcp_servers_answer_of(of_kind("mcp")),
+        keeper_proposes_of(g, scope, &shelf).await?,
+        minds_answer_of(of_kind("mind")),
         changes_announced(g).await?,
         crate::cells_live::sealed(g).await?, // P7 sp7: the TENTH — this cell's role reaches no other database
         reds_answered(g, scope, 2).await?, // P7 sp8 row 3c: the ELEVENTH — the remediation rail graded

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam · 2026-09-24
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W200: the keeper's beat counts every service's strikes in one query · 2026-12-24
 //! MCP through ONE door, from the kernel's side — the live half of
 //! `orreth_spine.mcp` (P6.5 sp2): the Model Context Protocol client by hand,
 //! JSON-RPC 2.0 over **stdio** (a server command the kernel spawns; its
@@ -13,7 +14,6 @@
 //! cuts. The requests' bytes, the pins and the words are [`crate::mcp`]'s.
 
 use crate::ground::Ground;
-use crate::harness::strikes;
 use crate::mcp::{
     self, initialize_request, list_request, request_bytes, resolve_locator, server_manifest,
     strikes_n, tool_manifest, transport_of, GONE,
@@ -691,7 +691,10 @@ pub async fn proposals(
 ) -> Result<Vec<Value>, RoadError> {
     let n = strikes_n();
     let mut out = Vec::new();
-    for s in services_live::rows(g.client(), &w.scope, None).await? {
+    let shelf = services_live::rows(g.client(), &w.scope, None).await?;
+    let names: Vec<String> = shelf.iter().filter(|s| s["state"] != json!("retired")).map(|s| python_str(&s["name"])).collect();
+    let counted = crate::harness::strikes_all(g, &w.scope, &names).await?; // W200: one query, not one a service
+    for s in shelf {
         if s["state"] == json!("retired") {
             continue;
         }
@@ -702,7 +705,7 @@ pub async fn proposals(
             _ => {}
         }
         let name = python_str(&s["name"]);
-        let k = strikes(g, &w.scope, &name).await?;
+        let k = counted.get(&name).copied().unwrap_or(0);
         if k < n {
             continue;
         }
