@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch intent sp1, the fifth firmware-rail · 2026-09-19
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the loop's hearing reads only turns that have a real objective ask ('-' is the kernel's own mark for none) · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the no-fix notice carries its reply shape · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W198 (JB's lock 2026-12-23: “answer is NO”): only a person who may govern may ask to stop or restart the kernel's own intentions (`may_ask_stop`) · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: the beat runs a council's act when its waiting period is over · 2026-12-22
@@ -95,6 +96,9 @@ def ensure_schema(conn) -> None:
         cur.execute("ALTER TABLE spine_intentions ADD COLUMN IF NOT EXISTS blocked_note text")
         cur.execute("ALTER TABLE spine_intent_turns ADD COLUMN IF NOT EXISTS"
                     " heard boolean NOT NULL DEFAULT false")   # the runner's reply, judged once
+        # W200 (schema 31): the loop reads only the turns still waiting, never every turn ever taken
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_intent_turns_unheard ON spine_intent_turns (objective_ask) WHERE NOT heard AND objective_ask <> '-'")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_intent_turns_unfiled ON spine_intent_turns (plan_ask) WHERE objective_ask IS NULL")
         # W20: the restart is recorded beside the stop — the history stays whole
         cur.execute("ALTER TABLE spine_intentions ADD COLUMN IF NOT EXISTS restarted_by text")
         cur.execute("ALTER TABLE spine_intentions ADD COLUMN IF NOT EXISTS restarted_at timestamptz")
@@ -608,7 +612,8 @@ def _hear_runners(conn) -> list[dict]:
         " JOIN spine_asks a ON a.ask_id = t.objective_ask"
         " LEFT JOIN LATERAL (SELECT name FROM spine_joins WHERE did = a.served_by"
         "   ORDER BY join_id DESC LIMIT 1) j ON true"
-        " WHERE NOT t.heard AND a.status IN ('replied', 'refused') AND i.scope = %s", (ev.universe(),))
+        " WHERE NOT t.heard AND t.objective_ask <> '-' AND a.status IN ('replied', 'refused')"
+        " AND i.scope = %s", (ev.universe(),))
     heard = []
     for tid, iid, marker, runner, blocked, aid, reply, who in cur.fetchall():
         with conn.transaction():

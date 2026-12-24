@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the loop's hearing reads only turns that have a real objective ask ('-' is the kernel's own mark for none) · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the no-fix notice carries its reply shape · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: the beat runs a council's act when its waiting period is over · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: the stop and the restart · `declared` · the loop (interested · plan · on_marker · due · file · hear · turn) · 2026-09-23
@@ -762,8 +763,8 @@ async fn hear_runners(g: &mut Ground, w: &World) -> Result<Vec<Value>, RoadError
              coalesce(j.name, i.runner, 'the crew') FROM spine_intent_turns t JOIN spine_intentions i \
              ON i.intention_id = t.intention_id JOIN spine_asks a ON a.ask_id = t.objective_ask LEFT \
              JOIN LATERAL (SELECT name FROM spine_joins WHERE did = a.served_by   ORDER BY join_id \
-             DESC LIMIT 1) j ON true WHERE NOT t.heard AND a.status IN ('replied', 'refused') AND \
-             i.scope = $1",
+             DESC LIMIT 1) j ON true WHERE NOT t.heard AND t.objective_ask <> '-' AND a.status IN \
+             ('replied', 'refused') AND i.scope = $1",
             &[&w.scope],
         )
         .await?;
