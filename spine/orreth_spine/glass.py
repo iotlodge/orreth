@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the ask view finds its events by what each event's row says it mentions · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W202 (2026-12-24): the relay stands again on a new connection when the ground closes its line · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (2026-12-24): the gateway's ledgers read side by side; the harness door never reads the gateway on a person's knock · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the ask's read door serves `shape` · 2026-12-23
@@ -162,9 +163,13 @@ def ask_view(conn, ask_id: str) -> dict | None:
             [o] = markers.with_words(conn, [markers._row(r0)])
             origin = {"marker": o["id"], "kind": o["kind"], "ref": o["ref"], "by": o["by"],
                       "words": o.get("words") or o.get("note")}
-    cur.execute("SELECT body FROM spine_outbox"
-                " WHERE convert_from(body, 'UTF8') LIKE %s"
-                " ORDER BY outbox_id", (f"%{ask_id}%",))
+    # W200 (schema 32): found by what each event's row says it mentions; an id that is not a well-formed ask id by text
+    if outbox.is_ask_id(ask_id):
+        cur.execute(outbox.ABOUT_ASK, (ask_id, f"%{ask_id}%"))
+    else:
+        cur.execute("SELECT body FROM spine_outbox"
+                    " WHERE convert_from(body, 'UTF8') LIKE %s"
+                    " ORDER BY outbox_id", (f"%{ask_id}%",))
     notes = []
     for (body,) in cur.fetchall():
         try:

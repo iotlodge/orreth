@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P1 sp1, the durability boundary (M1) · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): each event's row says its type, what it is about and the asks it mentions (`facts_of`, schema 32) · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (2026-12-24): schema 30, an index the hot read was missing · 2026-12-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the perf cure before sp2 (JB's word 2026-09-29): the pending index · RETENTION (`keep_days` · `prune`) · 2026-09-29
 """The transactional outbox and its relay (canon 0002, law 2).
@@ -16,6 +17,7 @@ declared budget, new writes refuse BY NAME instead of silently growing
 """
 from __future__ import annotations
 
+import re
 import threading
 import time
 
@@ -144,6 +146,10 @@ def ensure_schema(conn) -> None:
         cur.execute("CREATE INDEX IF NOT EXISTS spine_outbox_message ON spine_outbox (message_id)")   # W200 (schema 30): the facts door reads its events directly
         # schema 3 (2026-12-22, JB's yes): each row says which world it belongs to, so a publisher sends only its own
         cur.execute("ALTER TABLE spine_outbox ADD COLUMN IF NOT EXISTS universe text")
+        # schema 32 (W200, 2026-12-24): each event says its type, what it is about and the asks it mentions,
+        # written beside the sealed event and never inside it; the events already here are read once, at this step
+        for ddl in _FACTS_DDL:
+            cur.execute(ddl)
 
 
 # ---- each publisher sends only its own world's rows (2026-12-22, JB's yes; found at W183) ----------------
@@ -153,6 +159,58 @@ def ensure_schema(conn) -> None:
 # backlog count and the write budget are cut to one world. A row with no world recorded (written before this,
 # or not a fact at all) may still be taken by anyone, so nothing is stranded.
 MINE = " AND (universe = %s OR universe IS NULL)"
+
+
+# ---- what an event says of itself, kept beside its sealed bytes (W200, schema 32) --------------------------
+# An ask's view used to search the text of every event on the ground for the ask's id. Now a row says its
+# type, what it is about (its correlation_id) and every ask it mentions, and the readers find rows by that.
+ASK_ID = "ask_[0-9a-f]{2,64}@[a-z0-9][a-z0-9_-]{0,47}"          # the shape of an ask's id wherever it is written
+_ASK_ID_IN = re.compile(ASK_ID)
+_ASK_ID_WHOLE = re.compile("(?:" + ASK_ID + ")")
+_FACTS_DDL = (
+    "ALTER TABLE spine_outbox ADD COLUMN IF NOT EXISTS type text",
+    "ALTER TABLE spine_outbox ADD COLUMN IF NOT EXISTS about text",
+    "ALTER TABLE spine_outbox ADD COLUMN IF NOT EXISTS mentions text[]",
+    "UPDATE spine_outbox o SET type = CASE WHEN f.ok THEN f.txt::json->>'type' END, about = CASE WHEN f.ok THEN nullif(f.txt::json->>'correlation_id', '') END, mentions = ARRAY(SELECT DISTINCT x[1] FROM regexp_matches(f.txt, '(ask_[0-9a-f]{2,64}@[a-z0-9][a-z0-9_-]{0,47})', 'g') x ORDER BY 1) FROM (SELECT outbox_id, txt, pg_input_is_valid(txt, 'json') AND left(ltrim(txt), 1) = '{' AS ok FROM (SELECT outbox_id, convert_from(body, 'UTF8') AS txt FROM spine_outbox WHERE mentions IS NULL) q) f WHERE o.outbox_id = f.outbox_id",
+    "CREATE INDEX IF NOT EXISTS spine_outbox_about ON spine_outbox (about, type, outbox_id)",
+    "CREATE INDEX IF NOT EXISTS spine_outbox_mentions ON spine_outbox USING gin (mentions)",
+    "CREATE INDEX IF NOT EXISTS spine_outbox_unread ON spine_outbox (outbox_id) WHERE mentions IS NULL",
+)
+ADD_ROW = ("INSERT INTO spine_outbox (message_id, body, universe, type, about, mentions)"
+           " VALUES (%s, %s, %s, %s, %s, %s)")
+# two branches that never overlap, each on its own index: the rows that say what they mention, and the
+# rows written before a row said so (read by their text, so nothing is missed)
+ABOUT_ASK = "SELECT body FROM (SELECT outbox_id, body FROM spine_outbox WHERE mentions @> ARRAY[%s::text] UNION ALL SELECT outbox_id, body FROM spine_outbox WHERE mentions IS NULL AND convert_from(body, 'UTF8') LIKE %s) e ORDER BY outbox_id"
+NEWEST_ABOUT = "SELECT body FROM ((SELECT outbox_id, body FROM spine_outbox WHERE about = %(a)s AND type = %(t)s ORDER BY outbox_id DESC LIMIT %(n)s) UNION ALL (SELECT outbox_id, body FROM spine_outbox WHERE mentions IS NULL AND convert_from(body, 'UTF8') LIKE %(l)s AND convert_from(body, 'UTF8') LIKE %(tl)s ORDER BY outbox_id DESC LIMIT %(n)s)) e ORDER BY outbox_id DESC LIMIT %(n)s"
+
+
+def facts_of(raw: bytes) -> dict:
+    """What an event says of itself: its type, what it is about, and every ask it mentions anywhere
+    in its bytes. Bytes that are not a fact have no type and are about nothing; the asks they
+    mention are still read. The same on both kernels (fixture `outbox_facts`)."""
+    import json
+    raw = bytes(raw)
+    mentions = sorted(set(_ASK_ID_IN.findall(raw.decode("utf-8", "replace"))))
+    try:
+        v = json.loads(raw)
+    except Exception:
+        v = None
+    if not isinstance(v, dict):
+        return {"type": None, "about": None, "mentions": mentions}
+    t, a = v.get("type"), v.get("correlation_id")
+    return {"type": t if isinstance(t, str) else None,
+            "about": a if isinstance(a, str) and a else None, "mentions": mentions}
+
+
+def row_of(message_id: str, raw: bytes, world: str | None = None) -> tuple:
+    """The values of THE ONE WRITE of an event's row (`ADD_ROW`)."""
+    f = facts_of(raw)
+    return (message_id, raw, world if world is not None else universe_of(raw), f["type"], f["about"], f["mentions"])
+
+
+def is_ask_id(id_: str) -> bool:
+    """Is this the whole of a well-formed ask id? Only such an id can be found by what events mention."""
+    return isinstance(id_, str) and bool(_ASK_ID_WHOLE.fullmatch(id_))
 
 
 def universe_of(raw: bytes) -> str | None:
@@ -190,8 +248,7 @@ def commit_with_outbox(conn, raw: bytes, message_id: str,
                     f"budget) before writing more")
         if domain is not None:
             domain(cur)
-        cur.execute("INSERT INTO spine_outbox (message_id, body, universe)"
-                    " VALUES (%s, %s, %s)", (message_id, raw, world))
+        cur.execute(ADD_ROW, row_of(message_id, raw, world))
 
 
 def add_row(cur, raw: bytes, message_id: str) -> None:
@@ -199,8 +256,7 @@ def add_row(cur, raw: bytes, message_id: str) -> None:
     effects that must land state + events atomically (the inbox's
     apply-once effects use this; commit_with_outbox opens its own
     transaction and cannot nest)."""
-    cur.execute("INSERT INTO spine_outbox (message_id, body, universe) VALUES (%s, %s, %s)",
-                (message_id, raw, universe_of(raw)))
+    cur.execute(ADD_ROW, row_of(message_id, raw))
 
 
 def outbox_lag(conn, *, universe: str | None = None) -> dict:

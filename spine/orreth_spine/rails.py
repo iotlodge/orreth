@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P0 sp1, the rig breathes · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the heartbeat's event is written by the outbox's one write (schema 32) · 2026-12-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: topics wear the cell's namespace · 2026-09-25
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp1: the ground breath stands its tables under the one guard · 2026-09-28
 """One breath through each rail (canon 0002).
@@ -56,9 +57,7 @@ def ground_breath(env: dict) -> float:
                 "INSERT INTO spine_heartbeat (message_id, body)"
                 " VALUES (%s, %s) ON CONFLICT DO NOTHING",
                 (env["message_id"], raw))
-            cur.execute(
-                "INSERT INTO spine_outbox (message_id, body, universe) VALUES (%s, %s, %s)",
-                (env["message_id"], raw, _outbox.universe_of(raw)))
+            cur.execute(_outbox.ADD_ROW, _outbox.row_of(env["message_id"], raw))
         with conn.cursor() as cur:
             cur.execute("SELECT body FROM spine_heartbeat WHERE message_id=%s",
                         (env["message_id"],))

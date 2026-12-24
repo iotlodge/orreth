@@ -1074,6 +1074,226 @@
      "g9"
     ]
    }
+  },
+  {
+   "name": "outbox_facts: a fact about an ask",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "{\"type\": \"orreth.reply.v1\", \"correlation_id\": \"ask_4684bcecceab6737@local\", \"payload\": {\"note\": \"done\"}}"
+   },
+   "expect": {
+    "type": "orreth.reply.v1",
+    "about": "ask_4684bcecceab6737@local",
+    "mentions": [
+     "ask_4684bcecceab6737@local"
+    ]
+   }
+  },
+  {
+   "name": "outbox_facts: a fact about one ask that mentions another",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "{\"type\": \"orreth.journey.v1\", \"correlation_id\": \"ask_d6f17046558bfe4b@local\", \"payload\": {\"note\": \"grader: wrote my signed verdict on ask_4684bcecceab6737@local - grade F\", \"ref\": \"ask_d6f17046558bfe4b@local\"}}"
+   },
+   "expect": {
+    "type": "orreth.journey.v1",
+    "about": "ask_d6f17046558bfe4b@local",
+    "mentions": [
+     "ask_4684bcecceab6737@local",
+     "ask_d6f17046558bfe4b@local"
+    ]
+   }
+  },
+  {
+   "name": "outbox_facts: a fact about a watch mentions no ask",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "{\"type\": \"orreth.watch.turned.v1\", \"correlation_id\": \"watch_4894f3446b@local\", \"payload\": {\"to\": \"red\"}}"
+   },
+   "expect": {
+    "type": "orreth.watch.turned.v1",
+    "about": "watch_4894f3446b@local",
+    "mentions": []
+   }
+  },
+  {
+   "name": "outbox_facts: a fact about an agent by name",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "{\"type\": \"orreth.body.parked.v1\", \"correlation_id\": \"echo\", \"payload\": {\"deaths\": 3}}"
+   },
+   "expect": {
+    "type": "orreth.body.parked.v1",
+    "about": "echo",
+    "mentions": []
+   }
+  },
+  {
+   "name": "outbox_facts: an empty correlation is about nothing",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "{\"type\": \"orreth.service.health.v1\", \"correlation_id\": \"\", \"payload\": {}}"
+   },
+   "expect": {
+    "type": "orreth.service.health.v1",
+    "about": null,
+    "mentions": []
+   }
+  },
+  {
+   "name": "outbox_facts: no correlation at all",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "{\"type\": \"orreth.keycheck.v1\"}"
+   },
+   "expect": {
+    "type": "orreth.keycheck.v1",
+    "about": null,
+    "mentions": []
+   }
+  },
+  {
+   "name": "outbox_facts: a type that is not text is no type",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "{\"type\": 7, \"correlation_id\": 9}"
+   },
+   "expect": {
+    "type": null,
+    "about": null,
+    "mentions": []
+   }
+  },
+  {
+   "name": "outbox_facts: the same ask twice is mentioned once, and mentions are sorted",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "{\"type\": \"t\", \"payload\": [\"ask_d6f17046558bfe4b@local\", \"ask_4684bcecceab6737@local\", \"ask_d6f17046558bfe4b@local\"]}"
+   },
+   "expect": {
+    "type": "t",
+    "about": null,
+    "mentions": [
+     "ask_4684bcecceab6737@local",
+     "ask_d6f17046558bfe4b@local"
+    ]
+   }
+  },
+  {
+   "name": "outbox_facts: an ask on another cell",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "{\"type\": \"t\", \"payload\": \"see ask_00ff@cell-b_2 and ask_zz@local\"}"
+   },
+   "expect": {
+    "type": "t",
+    "about": null,
+    "mentions": [
+     "ask_00ff@cell-b_2"
+    ]
+   }
+  },
+  {
+   "name": "outbox_facts: an id with no cell is not an ask id",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "{\"type\": \"t\", \"payload\": \"ask_4684bcecceab6737 alone\"}"
+   },
+   "expect": {
+    "type": "t",
+    "about": null,
+    "mentions": []
+   }
+  },
+  {
+   "name": "outbox_facts: bytes that are not a fact still say the asks they mention",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "not json, but ask_4684bcecceab6737@local"
+   },
+   "expect": {
+    "type": null,
+    "about": null,
+    "mentions": [
+     "ask_4684bcecceab6737@local"
+    ]
+   }
+  },
+  {
+   "name": "outbox_facts: a list is not a fact",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "[{\"type\": \"x\", \"correlation_id\": \"ask_4684bcecceab6737@local\"}]"
+   },
+   "expect": {
+    "type": null,
+    "about": null,
+    "mentions": [
+     "ask_4684bcecceab6737@local"
+    ]
+   }
+  },
+  {
+   "name": "outbox_facts: nothing at all",
+   "kind": "outbox_facts",
+   "input": {
+    "raw": "{}"
+   },
+   "expect": {
+    "type": null,
+    "about": null,
+    "mentions": []
+   }
+  },
+  {
+   "name": "outbox_is_ask_id: a whole ask id",
+   "kind": "outbox_is_ask_id",
+   "input": {
+    "id": "ask_4684bcecceab6737@local"
+   },
+   "expect": {
+    "ok": true
+   }
+  },
+  {
+   "name": "outbox_is_ask_id: an ask id inside other words",
+   "kind": "outbox_is_ask_id",
+   "input": {
+    "id": "x ask_4684bcecceab6737@local"
+   },
+   "expect": {
+    "ok": false
+   }
+  },
+  {
+   "name": "outbox_is_ask_id: no cell",
+   "kind": "outbox_is_ask_id",
+   "input": {
+    "id": "ask_4684bcecceab6737"
+   },
+   "expect": {
+    "ok": false
+   }
+  },
+  {
+   "name": "outbox_is_ask_id: a watch id",
+   "kind": "outbox_is_ask_id",
+   "input": {
+    "id": "watch_4894f3446b@local"
+   },
+   "expect": {
+    "ok": false
+   }
+  },
+  {
+   "name": "outbox_is_ask_id: empty",
+   "kind": "outbox_is_ask_id",
+   "input": {
+    "id": ""
+   },
+   "expect": {
+    "ok": false
+   }
   }
  ]
 }

@@ -136,7 +136,8 @@ async fn fact(c: &Client, rows: &[tokio_postgres::Row]) -> Result<(), RoadError>
         .mint()
         .map_err(|e| RoadError::Refused(e.to_string()))?;
         let raw = crate::envelope::encode(&e).map_err(|e| RoadError::Refused(e.to_string()))?;
-        c.execute("INSERT INTO spine_outbox (message_id, body, universe) VALUES ($1, $2, $3)", &[&e["message_id"].as_str().unwrap_or_default(), &raw, &crate::outbox::universe_of(&raw)]).await?;
+        let f = crate::outbox::facts_of(&raw);
+        c.execute(crate::outbox::ADD_ROW, &[&e["message_id"].as_str().unwrap_or_default(), &raw, &crate::outbox::universe_of(&raw), &f.r#type, &f.about, &f.mentions]).await?;
     }
     Ok(())
 }

@@ -680,6 +680,12 @@ def test_fixture(contract, case):
         assert proof.question_shape(inp["level"], inp["what"], needs_code=inp["needs_code"], second=inp["second"], group=inp["group"]) == exp["shape"]
     elif kind == "reply_done":                   # ... and its outcome
         assert proof.done_shape(inp["what"], inp["reply"]) == exp["shape"]
+    elif kind == "outbox_facts":                 # W200 (schema 32): what an event's row says of it
+        from orreth_spine import outbox as _ob
+        assert _ob.facts_of(inp["raw"].encode()) == exp
+    elif kind == "outbox_is_ask_id":
+        from orreth_spine import outbox as _ob
+        assert _ob.is_ask_id(inp["id"]) == exp["ok"]
     elif kind == "reply_done_what":              # ... and the short name of a done approval
         assert proof.done_what(inp["tool"], inp["person"], inp["asked"]) == exp["what"]
     elif kind == "reply_handed":

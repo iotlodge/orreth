@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL · 2026-09-27
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the dossier finds a watch's turns and an agent's parking by what each event's row says it is about · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the “This needs you” notices also carry the kernel's reply shape (`handed_shape` · `notice_shape`) · 2026-12-23
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp2: `PULLED` · `pulled_payload` · `pulled_fact`; `pull` mints the fact with the turn's record · 2026-09-28
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
@@ -342,9 +343,8 @@ def notice_shape(watch: str, because: str, dossier_text: str) -> dict:
 
 def _events(conn, like: str, type_: str, limit: int = 6) -> list[dict]:
     cur = conn.cursor()
-    cur.execute("SELECT body FROM spine_outbox WHERE convert_from(body, 'UTF8') LIKE %s"
-                " AND convert_from(body, 'UTF8') LIKE %s ORDER BY outbox_id DESC LIMIT %s",
-                (f"%{like}%", f"%{type_}%", limit))
+    # W200 (schema 32): found by what each event's row says it is about; a row written before it said so by its text
+    cur.execute(outbox.NEWEST_ABOUT, {"a": like, "t": type_, "n": limit, "l": f"%{like}%", "tl": f"%{type_}%"})
     out = []
     for (b,) in cur.fetchall():
         try:

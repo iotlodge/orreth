@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the ask view finds its events by what each event's row says it mentions, never by searching every event's text · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the ask's read door serves `shape` · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197: a second person's yes is said in its true role (manager · stand-in · a master or the owner) · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: a probation hold is released by a governing person alone; the ask view shows it · 2026-12-22
@@ -1352,13 +1353,22 @@ pub async fn ask_view(g: &Ground, scope: &str, ask_id: &str) -> Result<Option<Va
                                "how": proof["kind"], "at": s0.get::<_, String>(6)});
         }
     }
-    let bodies = g
-        .client()
-        .query(
-            "SELECT body FROM spine_outbox WHERE convert_from(body, 'UTF8') LIKE $1 ORDER BY outbox_id",
-            &[&format!("%{ask_id}%")],
-        )
-        .await?;
+    // W200 (schema 32): every event that mentions this ask, found by what each event's row says it
+    // mentions; a row written before it said so (`mentions IS NULL`) is still read by its text, so
+    // nothing is missed. An id that is not a well-formed ask id is searched for by text, as before.
+    let like = format!("%{ask_id}%");
+    let bodies = if crate::outbox::is_ask_id(ask_id) {
+        g.client()
+            .query(
+                crate::outbox::ABOUT_ASK,
+                &[&ask_id, &like],
+            )
+            .await?
+    } else {
+        g.client()
+            .query("SELECT body FROM spine_outbox WHERE convert_from(body, 'UTF8') LIKE $1 ORDER BY outbox_id", &[&like])
+            .await?
+    };
     let mut journey = Vec::new();
     for b in &bodies {
         let body: Vec<u8> = b.get(0);

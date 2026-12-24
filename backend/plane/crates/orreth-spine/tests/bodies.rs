@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam · 2026-09-24
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the proof waits for the first gateway reading to land · 2026-12-24
 //! THE BODIES' PROOF (canon 0008 · P7 sp6): the Rust kernel stands ALONE —
 //! no Python Bridge — and SEATS THE CREW: every seat a Python process it
 //! spawns and governs. On the dev rig, by name:
@@ -451,7 +452,18 @@ async fn the_rust_kernel_alone_seats_and_governs_the_crew() {
         .unwrap()
         .get(0);
     assert!(facts >= 1, "a failing run is a fact on the rail");
-    let (_, hz) = get(port, "/harness").await;
+    // W200 (2026-12-24): the first reading of the gateway checks is taken in the background after the kernel
+    // lights, and with the gateway dark it waits up to thirty seconds for it first. This proof used to reach
+    // this line a minute in; since the ask view stopped reading the whole event log it arrives in seconds, so
+    // it waits for the reading to land and does not assume it has.
+    let mut hz = Value::Null;
+    for _ in 0..90 {
+        hz = get(port, "/harness").await.1;
+        if hz["as_of"]["age_s"].is_number() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
     assert_eq!(hz["last"]["template"], json!("librarian"));
     // THE HARNESS DOOR CURE (2026-10-09): the gateway's two are the keeper's reading, served with their age
     assert!(hz["as_of"]["age_s"].is_number() && hz["as_of"]["live"] == json!(false), "{}", hz["as_of"]);

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL · 2026-09-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the dossier finds a watch's turns and an agent's parking by what each event's row says it is about · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the kernel's own ask row stores its reply shape; the handed notice carries one · 2026-12-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp2: `pull` mints `orreth.lever.pulled.v1` with the turn's record, one transaction · 2026-09-28
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W174: the dossier carries the ground's own day · 2026-12-21
@@ -64,9 +65,10 @@ async fn events(g: &Ground, like: &str, r#type: &str, limit: i64) -> Result<Vec<
     let rows = g
         .client()
         .query(
-            "SELECT body FROM spine_outbox WHERE convert_from(body, 'UTF8') LIKE $1 AND \
-             convert_from(body, 'UTF8') LIKE $2 ORDER BY outbox_id DESC LIMIT $3",
-            &[&format!("%{like}%"), &format!("%{type}%"), &limit],
+            // W200 (schema 32): the newest events of this type ABOUT this watch or this agent, found by
+            // what each row says; a row written before it said so is still read by its text
+            crate::outbox::NEWEST_ABOUT,
+            &[&format!("%{like}%"), &format!("%{type}%"), &limit, &like, &r#type],
         )
         .await?;
     let mut out = Vec::new();

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp2, the ground and the rails · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): each event's row says its type, what it is about and the asks it mentions (`facts_of`, schema 32) · 2026-12-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp2: `fact_by_id` — the fact door's read · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the perf cure before sp2 (JB's word 2026-09-29): RETENTION — the outbox is a queue, not the log; published rows past the keep window are pruned under the beat · 2026-09-29
 //! The transactional outbox and its relay — mirrors `orreth_spine.outbox`
@@ -14,8 +15,51 @@
 
 use crate::ground::Ground;
 use crate::rail_error::RailError;
+use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 use tokio_postgres::Transaction;
+
+/// The shape of an ask's id wherever it is written (`ids`: `ask_` + hex + `@` + the cell).
+pub const ASK_ID: &str = "ask_[0-9a-f]{2,64}@[a-z0-9][a-z0-9_-]{0,47}";
+static ASK_ID_IN: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(ASK_ID).expect("the ask id's shape"));
+static ASK_ID_WHOLE: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(&format!("^(?:{ASK_ID})$")).expect("the ask id's shape"));
+
+/// What an event says of itself, kept BESIDE its sealed bytes (W200, schema 32): its type, what
+/// it is about (its `correlation_id`), and every ask it mentions anywhere in its bytes. Bytes
+/// that are not a fact have no type and are about nothing; the asks they mention are still read.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Facts {
+    pub r#type: Option<String>,
+    pub about: Option<String>,
+    pub mentions: Vec<String>,
+}
+
+/// `outbox.facts_of`: read off the bytes, the same on both kernels (fixture `outbox_facts`).
+pub fn facts_of(raw: &[u8]) -> Facts {
+    let txt = String::from_utf8_lossy(raw);
+    let mut mentions: Vec<String> = ASK_ID_IN.find_iter(&txt).map(|m| m.as_str().to_string()).collect();
+    mentions.sort();
+    mentions.dedup();
+    let v: Option<serde_json::Value> = serde_json::from_slice(raw).ok().filter(|v: &serde_json::Value| v.is_object());
+    let s = |k: &str| v.as_ref().and_then(|v| v.get(k)).and_then(|x| x.as_str()).filter(|x| !x.is_empty()).map(str::to_string);
+    Facts { r#type: v.as_ref().and_then(|v| v.get("type")).and_then(|x| x.as_str()).map(str::to_string), about: s("correlation_id"), mentions }
+}
+
+/// Is this the whole of a well-formed ask id? Only such an id can be found by what events mention.
+pub fn is_ask_id(id: &str) -> bool {
+    ASK_ID_WHOLE.is_match(id)
+}
+
+/// Every event that mentions an ask ($1 the id, $2 its `%id%`), oldest first. Two branches that
+/// never overlap, each on its own index: the rows that say what they mention, and the rows
+/// written before a row said so (read by their text, so nothing is missed).
+pub const ABOUT_ASK: &str = "SELECT body FROM (SELECT outbox_id, body FROM spine_outbox WHERE mentions @> ARRAY[$1::text] UNION ALL SELECT outbox_id, body FROM spine_outbox WHERE mentions IS NULL AND convert_from(body, 'UTF8') LIKE $2) e ORDER BY outbox_id";
+/// The newest events of one type about one thing ($1 `%thing%`, $2 `%type%`, $3 how many, $4 the
+/// thing, $5 the type), newest first; the same two branches.
+pub const NEWEST_ABOUT: &str = "SELECT body FROM ((SELECT outbox_id, body FROM spine_outbox WHERE about = $4 AND type = $5 ORDER BY outbox_id DESC LIMIT $3) UNION ALL (SELECT outbox_id, body FROM spine_outbox WHERE mentions IS NULL AND convert_from(body, 'UTF8') LIKE $1 AND convert_from(body, 'UTF8') LIKE $2 ORDER BY outbox_id DESC LIMIT $3)) e ORDER BY outbox_id DESC LIMIT $3";
+
+/// THE ONE WRITE of an event's row, for a transaction or a plain connection.
+pub const ADD_ROW: &str = "INSERT INTO spine_outbox (message_id, body, universe, type, about, mentions) VALUES ($1, $2, $3, $4, $5, $6)";
 
 /// The Python spine's DDL for the outbox, word for word (the heartbeat's
 /// earlier, poorer table grows the missing columns).
@@ -63,11 +107,8 @@ where
 /// Add an outbox row INSIDE a transaction someone else owns — for effects
 /// that must land state + events atomically (the inbox's apply-once effects).
 pub async fn add_row(tx: &Transaction<'_>, raw: &[u8], message_id: &str) -> Result<(), RailError> {
-    tx.execute(
-        "INSERT INTO spine_outbox (message_id, body, universe) VALUES ($1, $2, $3)",
-        &[&message_id, &raw, &universe_of(raw)],
-    )
-    .await?;
+    let f = facts_of(raw);
+    tx.execute(ADD_ROW, &[&message_id, &raw, &universe_of(raw), &f.r#type, &f.about, &f.mentions]).await?;
     Ok(())
 }
 

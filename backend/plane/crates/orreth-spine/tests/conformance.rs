@@ -84,6 +84,9 @@ const PORTED_KINDS: &[&str] = &[
     "reply_question",
     "reply_done",
     "reply_done_what",
+    // W200 (schema 32): what an event's row says of it (bodies-v0)
+    "outbox_facts",
+    "outbox_is_ask_id",
     "reply_notice",
     "relight_grace",
     // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW (origin-v0)
@@ -1907,6 +1910,11 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "the question's shape"
         ),
         "reply_done" => same!(proof::done_shape(inp["what"].as_str().unwrap(), inp["reply"].as_str().unwrap()), exp["shape"].clone(), "the outcome's shape"),
+        "outbox_facts" => {
+            let f = orreth_spine::outbox::facts_of(inp["raw"].as_str().unwrap().as_bytes());
+            same!(json!({"type": f.r#type, "about": f.about, "mentions": f.mentions}), exp.clone(), "what an event's row says of it")
+        }
+        "outbox_is_ask_id" => same!(json!(orreth_spine::outbox::is_ask_id(inp["id"].as_str().unwrap())), exp["ok"].clone(), "a whole ask id"),
         "reply_done_what" => same!(json!(proof::done_what(inp["tool"].as_str().unwrap(), inp["person"].as_str().unwrap(), inp["asked"].as_str().unwrap())), exp["what"].clone(), "the done act's name"),
         "reply_handed" => same!(
             levers::handed_shape(inp["watch"].as_str().unwrap(), &inp["tried"].as_array().cloned().unwrap_or_default(), inp["dossier_text"].as_str().unwrap()),

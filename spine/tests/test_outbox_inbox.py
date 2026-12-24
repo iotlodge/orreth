@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P1 sp1, the durability boundary (M1) · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): an ask's events found by what each row says; an older row by its text · 2026-12-24
 """M1's fault schedule (canon 0002 · 0005 P1 sp1): state and publish-
 intent are inseparable, duplicates cause one effect, gaps refuse to
 guess, the backlog refuses by name, and success never depends on the
@@ -253,3 +254,41 @@ def test_a_publisher_sends_only_its_own_worlds_rows(pg):
     with pg.transaction():                       # the stand-in for an old row is no fact: it leaves with the proof
         pg.cursor().execute("DELETE FROM spine_outbox WHERE message_id = %s", (old,))
     outbox.drain(pg, outbox.MemorySink())
+
+
+# ---- W200 (schema 32): an ask's events are found by what each event's row says, never by every event's text ----
+
+def test_an_asks_events_are_found_by_what_each_row_says_and_an_older_row_by_its_text(pg):
+    import json
+    ask = "ask_" + secrets.token_hex(8) + "@local"
+    other = "ask_" + secrets.token_hex(8) + "@local"
+    mine = []                                     # these rows are not real facts: they leave with the proof (as above)
+
+    def fact(type_, about, note):
+        raw = json.dumps({"type": type_, "correlation_id": about, "payload": {"note": note}}).encode()
+        mine.append("msg_" + secrets.token_hex(6))
+        with pg.transaction():
+            outbox.add_row(pg.cursor(), raw, mine[-1])
+            pg.cursor().execute("UPDATE spine_outbox SET published_at = now() WHERE message_id = %s", (mine[-1],))
+        return raw
+
+    try:
+        own = fact("orreth.journey.v1", ask, "started")
+        cross = fact("orreth.journey.v1", other, f"grader: wrote my signed verdict on {ask}")   # about another ask, mentions this one
+        fact("orreth.journey.v1", other, "nothing to do with it")
+        row = pg.execute("SELECT type, about, mentions FROM spine_outbox WHERE body = %s", (cross,)).fetchone()
+        assert row == ("orreth.journey.v1", other, sorted([ask, other]))   # every ask id in its bytes, its own included
+        # a row written before rows said what they mention (or by an older kernel): still found, by its text
+        old = json.dumps({"type": "orreth.journey.v1", "payload": {"note": f"an old note on {ask}"}}).encode()
+        mine.append("msg_" + secrets.token_hex(6))
+        with pg.transaction():
+            pg.cursor().execute("INSERT INTO spine_outbox (message_id, body, published_at) VALUES (%s, %s, now())", (mine[-1], old))
+        found = [bytes(b) for (b,) in pg.execute(outbox.ABOUT_ASK, (ask, f"%{ask}%")).fetchall()]
+        assert found == [own, cross, old]
+        # the newest of one type about one thing
+        newest = pg.execute(outbox.NEWEST_ABOUT, {"a": other, "t": "orreth.journey.v1", "n": 1,
+                                                 "l": f"%{other}%", "tl": "%orreth.journey.v1%"}).fetchall()
+        assert len(newest) == 1 and b"nothing to do with it" in bytes(newest[0][0])
+    finally:
+        with pg.transaction():
+            pg.cursor().execute("DELETE FROM spine_outbox WHERE message_id = ANY(%s)", (mine,))
