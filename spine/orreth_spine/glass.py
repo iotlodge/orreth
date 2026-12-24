@@ -771,8 +771,10 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, {"crew": crew_view(conn, bodies)})
             if path == "/monitor":
+                from urllib.parse import parse_qs       # W200: the page's timer asks for the held reading (`?held=1`)
+                take_held = (parse_qs(self.path.partition("?")[2]).get("held") or [""])[0] in ("1", "true", "yes")
                 with psycopg.connect(dsn, autocommit=True) as conn:
-                    return self._json(200, monitor.snapshot(conn))
+                    return self._json(200, monitor.snapshot_held(conn) if take_held else monitor.snapshot(conn))
             if path == "/world":                         # P7 sp7: the world card — the universe, its cell, its epoch, its peers
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, cells.card(conn, kernel.did if kernel else None))

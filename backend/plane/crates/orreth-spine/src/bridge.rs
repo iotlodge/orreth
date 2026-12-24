@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the Monitor door serves the held reading to a knock that asks for it (`?held=1`) · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (JB's word 2026-12-24: the Monitor stood blank 7 to 10 s after every restart): the kernel takes the first gateway reading itself at light; the harness door never reads the gateway on a person's knock unless asked with `?now=1` · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196 (JB's walk of SPEC-A5-01 Part 3): at the retire door everyone who is not the owner hears the owner-only words; the general refusal at the experiment and agent doors is plain · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a · A5b: the detections doors, the probation door, removal the owner's alone · 2026-12-22
@@ -3524,10 +3525,16 @@ async fn bodies_rung(
     }
 }
 
-async fn monitor_door(State(app): State<Arc<App>>) -> Response {
+async fn monitor_door(State(app): State<Arc<App>>, Query(q): Q) -> Response {
+    // W200: the page's timer asks for the held reading (`?held=1`); a plain knock reads fresh, as it always did
+    let take_held = q.get("held").is_some_and(|v| matches!(v.as_str(), "1" | "true" | "yes"));
     let out = async {
         let g = ground(&app).await?;
-        monitor::snapshot(&g, &app.cfg.world, true).await
+        if take_held {
+            monitor::snapshot_held(&g, &app.cfg.world).await
+        } else {
+            monitor::snapshot(&g, &app.cfg.world, true).await
+        }
     }
     .await;
     match out {

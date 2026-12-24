@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P4 sp4, Monitoring · leases · harness · 2026-09-18
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the held reading is served while fresh; a plain read is always fresh · 2026-12-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel): the watch's sense (W14) · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: the doors timed, the reference's null pool · 2026-09-28
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (W85 · W86): the roster folded one row per name · a watch's REST · the asks left waiting and a local ask's STOP · the ground's prune · the three doors on the rig · 2026-09-29
@@ -346,3 +347,36 @@ def test_the_rest_the_stop_and_the_forget_doors_on_the_rig(pg, rig):
     s, b = seats.post(port, "/peers/forget", {"cell": "ghost"})
     assert s == 404
     pg.close()
+
+
+# ---- W200 (2026-12-24): THE SHARED READING — the judge's reading is held; the Monitor's timer is served it ----
+
+def test_the_held_reading_is_served_while_fresh_and_a_plain_read_is_always_fresh(pg, monkeypatch):
+    monkeypatch.setattr(monitor, "_benches", lambda names: {})       # the rails' part reads the brokers: not this proof's
+    monkeypatch.setattr(monitor, "_topic_depth", lambda: None)
+    monitor._HELD.clear(); monitor._HELD_RAILS.clear()
+    reads, real = [], monitor.snapshot
+
+    def counted(conn, *, rails=True):
+        reads.append(rails)
+        return real(conn, rails=rails)
+    monkeypatch.setattr(monitor, "snapshot", counted)
+    clock = [1000.0]
+    monkeypatch.setattr(monitor.time, "monotonic", lambda: clock[0])
+
+    monitor.judge(pg)                                                # the judge reads fresh and holds what it read
+    assert reads == [False]
+    clock[0] += 2.5
+    a = monitor.snapshot_held(pg)
+    assert reads == [False], "a fresh held reading is served: nothing is read again"
+    assert a["as_of"] == {"held": True, "age_s": 2.5} and "watches" in a and a["benches"] == {} and a["topic_depth"] is None
+    for _ in range(5):                                               # five people watching cost nothing more
+        monitor.snapshot_held(pg)
+    assert reads == [False]
+    assert "as_of" not in monitor.snapshot(pg) and reads == [False, True], "a plain read is always fresh, and says nothing of age"
+    clock[0] += monitor.HELD_S                                       # the held reading is now too old to serve
+    b = monitor.snapshot_held(pg)
+    assert reads == [False, True, False] and b["as_of"] == {"held": True, "age_s": 0.0}
+    monitor.judge(pg)                                                # the judge never takes the held reading
+    assert reads == [False, True, False, False]
+

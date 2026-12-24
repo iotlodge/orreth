@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P4 sp4, the Monitoring workspace · 2026-09-18
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): THE SHARED READING — the judge's latest reading is held and a Monitor's timer is served it with its age (`snapshot_held`) · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W199 (JB's walk, 2026-12-23): a restart's false alarm. Only a lease renewed since this kernel lit counts as having seen the body alive (`seen_since_light`); a lease left by the body's earlier process no longer ends the relight's grace · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK: the Monitor's detections card · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: the doors' latency in the snapshot · door_p95_ms watchable · 2026-09-28
@@ -406,6 +407,46 @@ def snapshot(conn, *, rails: bool = True) -> dict:
     }
 
 
+# ---- THE SHARED READING (W200, 2026-12-24; JB: "yes we do accept it") ------------------------------------
+# The picture above was computed whole by the judge every three seconds AND by every open Monitor every five:
+# twelve more whole computations a minute for each person watching. Now the judge's latest reading is held in
+# this process, and a Monitor that asks for the held reading (`GET /monitor?held=1`, the page's timer) is served
+# it with its age. The judge itself always reads fresh; a door asked plainly (`GET /monitor`, a person's own
+# act) always reads fresh; a held reading older than HELD_S is never served: the door reads fresh and holds that.
+HELD_S = 4.0                # a held reading is served only while it is at most this old
+_HELD: dict = {}            # (ground, world) -> (read at, the reading without the rails' part)
+_HELD_RAILS: dict = {}      # (ground, world) -> (read at, benches, topic depth)
+
+
+def _held_key(conn) -> tuple:
+    return (outbox.ground_key(conn), ev.universe())
+
+
+def hold(conn, snap: dict) -> None:
+    """Keep a reading just taken (without the rails' part) as this world's held one."""
+    _HELD[_held_key(conn)] = (time.monotonic(), snap)
+
+
+def snapshot_held(conn) -> dict:
+    """The Monitor's picture from the held reading, with `as_of` saying how old it is; read fresh
+    (and held) when none stands that is fresh enough."""
+    key, now = _held_key(conn), time.monotonic()
+    found = _HELD.get(key)
+    if found and now - found[0] <= HELD_S:
+        age, snap = now - found[0], dict(found[1])
+    else:
+        fresh = snapshot(conn, rails=False)
+        hold(conn, fresh)
+        age, snap = 0.0, dict(fresh)
+    rails = _HELD_RAILS.get(key)
+    if not (rails and now - rails[0] <= HELD_S):
+        rails = (now, _benches([b["name"] for b in snap["bodies"]]), _topic_depth())
+        _HELD_RAILS[key] = rails
+    snap["benches"], snap["topic_depth"] = rails[1], rails[2]
+    snap["as_of"] = {"held": True, "age_s": round(age, 1)}
+    return snap
+
+
 def judge(conn) -> list[dict]:
     """Every watch judged against its metric NOW; the ones whose state
     CHANGED are recorded — `last_ok` and `since` on the row, and a
@@ -414,6 +455,7 @@ def judge(conn) -> list[dict]:
     first judged). A standing red records nothing and returns nothing;
     a watch first judged red is a red transition (born red is news)."""
     snap = snapshot(conn, rails=False)
+    hold(conn, snap)                # W200: the reading the judge just took is the one the Monitor's timer is served
     turned = []
     for w in snap["watches"]:
         cur = conn.cursor()

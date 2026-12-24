@@ -4014,7 +4014,7 @@ function toggleMonitor(open){
   layoutChat();
   if (now && !was){
     loadMonitor();
-    monitorBeat = setInterval(loadMonitor, 5000);   // leases move without a notice
+    monitorBeat = setInterval(() => loadMonitor(true), 5000);   // leases move without a notice
     pushFocus({kind: "workspace", id: "ws_monitor", name: "monitor", window: null,
                label: "the Monitoring workspace · its agent, monitor"});
   }
@@ -5440,9 +5440,9 @@ function wsLayoutReset(){ try { localStorage.removeItem("orreth.ws.layout"); } c
 })();
 
 let HC = null, HC_AT = 0, HC_BUSY = false;                        // the health checks, read every 30 s (nine laws, some through the gateway)
-function loadMonitor(){ return oneAtATime("monitor", loadMonitorNow); }   // W200: a click's reload that finds one in flight gets one more after it, so it is never stale
-async function loadMonitorNow(){
-  const s = await fetch("/monitor").then(x=>x.json()).catch(()=>null);
+function loadMonitor(held){ return oneAtATime("monitor", () => loadMonitorNow(held === true)); }   // W200: a click's reload that finds one in flight gets one more after it, so it is never stale
+async function loadMonitorNow(held){             // W200: the timer takes the kernel's held reading (a few seconds old, shared by everyone watching); a click reads fresh
+  const s = await fetch(held ? "/monitor?held=1" : "/monitor").then(x=>x.json()).catch(()=>null);
   if (!s) return;
   // W79 (walk #20): the kernel's OWN view of the bodies it seats as processes — life · state · the parked
   // words — beside the lease the roster shows; the Python door has no /bodies, so it stays a lease alone
@@ -5471,7 +5471,7 @@ async function loadMonitorNow(){
   const v = s.values || {};
   const home = s.home || {};                                                         // P7 sp7: the cell this universe stands in
   // ---- PULSE: the money and the mind as a stat strip; the world's address beneath
-  card("PULSE", `world <b>${esc(s.world)}</b> · cell <b>${esc(home.cell || "?")}</b>${home.epoch ? ` · epoch <b>${home.epoch}</b>` : ""} · feed rev <b>${lastRev ?? "—"}</b>`,
+  card("PULSE", `world <b>${esc(s.world)}</b> · cell <b>${esc(home.cell || "?")}</b>${home.epoch ? ` · epoch <b>${home.epoch}</b>` : ""} · feed rev <b>${lastRev ?? "—"}</b>${s.as_of && s.as_of.held ? ` · read <b>${Math.round(s.as_of.age_s)}</b> s ago` : ""}`,
        `<div class="tiles">` +
        tile(meas(v.usd_today, x => "$" + Number(x).toFixed(4)), "spent today · this world, every mind") +
        tile(meas(v.meter_rate_10m, x => x + " / min"), "thoughts in the last 10 min") +

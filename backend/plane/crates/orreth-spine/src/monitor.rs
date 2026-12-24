@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops · 2026-09-23
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): THE SHARED READING — the judge's latest reading is held and a Monitor's timer is served it with its age (`snapshot_held`) · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W199: only a lease renewed since this kernel lit counts as having seen the body alive; a quick restart no longer raises a false dormancy · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK: the Monitor's detections card · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: the doors' latency and the pool in the snapshot · 2026-09-28
@@ -33,7 +34,9 @@ use crate::world::{iso_opt, isoformat, refused, RoadError, World};
 use lapin::options::QueueDeclareOptions;
 use lapin::types::FieldTable;
 use serde_json::{json, Map, Value};
-use std::time::{Duration, SystemTime};
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex};
+use std::time::{Duration, Instant, SystemTime};
 
 /// A new watch on the ground — the act the interlock guards. The condition is
 /// what the watch catches: red WHEN it holds. Refusals in the reference's words.
@@ -546,6 +549,66 @@ pub async fn snapshot(g: &Ground, w: &World, rails: bool) -> Result<Value, RoadE
     }))
 }
 
+// ---- THE SHARED READING (W200, 2026-12-24; JB: "yes we do accept it") ------------------------------------
+// The picture above was computed whole by the judge every three seconds AND by every open Monitor every five:
+// twelve more whole computations a minute for each person watching. Now the judge's latest reading is held in
+// this process, and a Monitor that asks for the held reading (`GET /monitor?held=1`, the page's timer) is served
+// it with its age. The judge itself always reads fresh; a door asked plainly (`GET /monitor`, a person's own
+// act) always reads fresh; a held reading older than `HELD_S` is never served: the door reads fresh and holds that.
+
+/// A held reading is served only while it is at most this old (the judge reads every three seconds).
+pub const HELD_S: f64 = 4.0;
+type HeldKey = (String, String);
+static HELD: LazyLock<Mutex<HashMap<HeldKey, (Instant, Value)>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+/// The rails' part (the queues and the events rail, read from the brokers), held the same way.
+static HELD_RAILS: LazyLock<Mutex<HashMap<HeldKey, (Instant, Value, Value)>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+
+/// Keep a reading just taken (without the rails' part) as this world's held one.
+pub fn hold(ground: &str, scope: &str, snap: &Value) {
+    if let Ok(mut h) = HELD.lock() {
+        h.insert((ground.to_string(), scope.to_string()), (Instant::now(), snap.clone()));
+    }
+}
+
+/// The held reading and its age, when one stands that is fresh enough.
+fn held(ground: &str, scope: &str) -> Option<(Value, f64)> {
+    let h = HELD.lock().ok()?;
+    let (at, v) = h.get(&(ground.to_string(), scope.to_string()))?;
+    let age = at.elapsed().as_secs_f64();
+    (age <= HELD_S).then(|| (v.clone(), age))
+}
+
+/// `monitor.snapshot_held`: the Monitor's picture from the held reading, with `as_of` saying how
+/// old it is; read fresh (and held) when none stands that is fresh enough.
+pub async fn snapshot_held(g: &Ground, w: &World) -> Result<Value, RoadError> {
+    let (mut snap, age) = match held(g.key(), &w.scope) {
+        Some(found) => found,
+        None => {
+            let fresh = snapshot(g, w, false).await?;
+            hold(g.key(), &w.scope, &fresh);
+            (fresh, 0.0)
+        }
+    };
+    let key = (g.key().to_string(), w.scope.clone());
+    let kept = HELD_RAILS.lock().ok().and_then(|h| h.get(&key).filter(|r| r.0.elapsed().as_secs_f64() <= HELD_S).map(|r| (r.1.clone(), r.2.clone())));
+    let (b, t) = match kept {
+        Some(found) => found,
+        None => {
+            let names: Vec<String> =
+                snap["bodies"].as_array().map(|a| a.iter().map(|b| b["name"].as_str().unwrap_or_default().to_string()).collect()).unwrap_or_default();
+            let (b, t) = (benches(w, &names).await, topic_depth(w).await);
+            if let Ok(mut h) = HELD_RAILS.lock() {
+                h.insert(key, (Instant::now(), b.clone(), t.clone()));
+            }
+            (b, t)
+        }
+    };
+    snap["benches"] = b;
+    snap["topic_depth"] = t;
+    snap["as_of"] = json!({"held": true, "age_s": (age * 10.0).round() / 10.0});
+    Ok(snap)
+}
+
 /// Every watch judged against its metric NOW; the ones whose state CHANGED
 /// are recorded — `last_ok` and `since` on the row, and a
 /// `orreth.watch.turned.v1` fact through the outbox — and returned, each with
@@ -554,6 +617,7 @@ pub async fn snapshot(g: &Ground, w: &World, rails: bool) -> Result<Value, RoadE
 /// red is news). Runs under the intent beat.
 pub async fn judge(g: &mut Ground, w: &World) -> Result<Vec<Value>, RoadError> {
     let snap = snapshot(g, w, false).await?;
+    hold(g.key(), &w.scope, &snap); // W200: the reading the judge just took is the one the Monitor's timer is served
     let mut turned = Vec::new();
     for wv in snap["watches"].as_array().cloned().unwrap_or_default() {
         let wid = wv["watch_id"].as_str().unwrap_or_default().to_string();
