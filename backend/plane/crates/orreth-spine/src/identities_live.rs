@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL, the ground half · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the sweep reads the join records again only when they changed (or once a minute); everything else every pass, as before · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: the sweep keeps it, the list shows its reason, a governing person sets and lifts it · 2026-12-22
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the list says where the law stands (`law`) · 2026-12-21
 //! IDENTITIES BORN OF AN APPROVAL — the ground half (`orreth_spine.identities`,
@@ -31,6 +32,8 @@ use crate::proof_live;
 use crate::seat_live;
 use crate::world::{RoadError, World};
 use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex};
 use tokio_postgres::{Row, Transaction};
 
 const KERNEL: &str = "the kernel";
@@ -94,25 +97,116 @@ fn candidate(source: &'static str, r: &Row) -> Candidate {
     }
 }
 
-/// Every self the ground knows, from its own tables.
-async fn candidates(tx: &Transaction<'_>, u: &str) -> Result<Vec<Candidate>, RoadError> {
-    let mut out = Vec::new();
-    let bodies = tx
+/// One agent's part of the record as the JOIN RECORDS alone show it: its first join (who it
+/// is, when it was born) and whether a newer self now wears its name.
+#[derive(Clone)]
+struct Joined {
+    did: String,
+    name: Option<String>,
+    kind: Option<String>,
+    born_at: String,
+    superseded: Option<String>,
+}
+
+/// What the last pass read from the join records of one world on one ground, and the mark it
+/// read them at.
+struct JoinsHeld {
+    mark: (i64, i64),
+    at: std::time::Instant,
+    rows: Vec<Joined>,
+}
+
+/// W200 (2026-12-24): the join records are written once and never changed, and reading every
+/// one a world ever made was most of this sweep's cost (15 ms every three seconds, growing with
+/// every agent restart). So they are read again only when they have changed, or once a minute
+/// whatever the mark says. EVERYTHING ELSE the sweep reads (the seats, the shelf, the people,
+/// the experiments, the record itself) is still read on every pass: a rest, a retirement or a
+/// probation reaches the record exactly as fast as before.
+static JOINS: LazyLock<Mutex<HashMap<(String, String), JoinsHeld>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+/// The join records are read whole at least this often, whatever the mark says.
+pub const JOINS_REREAD_S: u64 = 60;
+/// How far back the mark counts rows: a join whose id was taken before a newer one but which
+/// landed after it still changes the count.
+const JOINS_MARK_WINDOW: i64 = 1000;
+
+/// The mark: the newest join's id on this ground, and how many joins stand within the window
+/// behind it. Read off the primary key alone.
+async fn joins_mark(tx: &Transaction<'_>) -> Result<(i64, i64), RoadError> {
+    let r = tx
+        .query_one(
+            "SELECT m.top, (SELECT count(*) FROM spine_joins WHERE join_id > m.top - $1) FROM (SELECT \
+             coalesce(max(join_id), 0) AS top FROM spine_joins) m",
+            &[&JOINS_MARK_WINDOW],
+        )
+        .await?;
+    Ok((r.get(0), r.get(1)))
+}
+
+/// The agents the join records name in this world: remembered while the mark stands.
+async fn joined(tx: &Transaction<'_>, ground: &str, u: &str) -> Result<Vec<Joined>, RoadError> {
+    let mark = joins_mark(tx).await?;
+    let key = (ground.to_string(), u.to_string());
+    if let Ok(held) = JOINS.lock() {
+        if let Some(h) = held.get(&key) {
+            if h.mark == mark && h.at.elapsed().as_secs() < JOINS_REREAD_S {
+                return Ok(h.rows.clone());
+            }
+        }
+    }
+    let rows: Vec<Joined> = tx
         .query(
             &format!(
                 "SELECT j.did, j.name, j.kind, to_char(j.joined_at AT TIME ZONE 'UTC', {TS}), CASE WHEN n.did <> j.did \
-                 THEN 'superseded' END, s.state, \
-                 x.person FROM (SELECT DISTINCT ON (did) did, name, kind, joined_at FROM spine_joins WHERE (scope = $1 \
-                 OR scope LIKE $1 || '/%') AND did LIKE 'did:orreth:%' ORDER BY did, join_id) j JOIN (SELECT DISTINCT \
-                 ON (name) name, did FROM spine_joins WHERE (scope = $1 OR scope LIKE $1 || '/%') AND did LIKE \
-                 'did:orreth:%' ORDER BY name, join_id DESC) n ON n.name = j.name LEFT JOIN \
-                 spine_body_seats s ON s.name = j.name AND s.scope = $1 LEFT JOIN LATERAL (SELECT person FROM \
-                 spine_experiments WHERE agent = j.name AND scope = $1 ORDER BY opened_at LIMIT 1) x ON true"
+                 THEN 'superseded' END FROM (SELECT DISTINCT ON (did) did, name, kind, joined_at FROM spine_joins \
+                 WHERE (scope = $1 OR scope LIKE $1 || '/%') AND did LIKE 'did:orreth:%' ORDER BY did, join_id) j JOIN \
+                 (SELECT DISTINCT ON (name) name, did FROM spine_joins WHERE (scope = $1 OR scope LIKE $1 || '/%') AND \
+                 did LIKE 'did:orreth:%' ORDER BY name, join_id DESC) n ON n.name = j.name"
             ),
             &[&u],
         )
-        .await?;
-    out.extend(bodies.iter().map(|r| candidate("body", r)));
+        .await?
+        .iter()
+        .map(|r| Joined { did: r.get(0), name: r.get(1), kind: r.get(2), born_at: r.get(3), superseded: r.get(4) })
+        .collect();
+    if let Ok(mut held) = JOINS.lock() {
+        held.insert(key, JoinsHeld { mark, at: std::time::Instant::now(), rows: rows.clone() });
+    }
+    Ok(rows)
+}
+
+/// Every self the ground knows, from its own tables.
+async fn candidates(tx: &Transaction<'_>, ground: &str, u: &str) -> Result<Vec<Candidate>, RoadError> {
+    let mut out = Vec::new();
+    // the agents: who they are from the join records (remembered while unchanged); where each
+    // stands from its seat, and who first tried it from the experiments, read NOW
+    let seats: HashMap<String, String> = tx
+        .query("SELECT name, state FROM spine_body_seats WHERE scope = $1", &[&u])
+        .await?
+        .iter()
+        .map(|r| (r.get(0), r.get(1)))
+        .collect();
+    let tried: HashMap<String, Option<String>> = tx
+        .query(
+            "SELECT DISTINCT ON (agent) agent, person FROM spine_experiments WHERE scope = $1 AND agent IS NOT NULL ORDER BY agent, opened_at",
+            &[&u],
+        )
+        .await?
+        .iter()
+        .map(|r| (r.get(0), r.get(1)))
+        .collect();
+    for j in joined(tx, ground, u).await? {
+        let name = j.name.clone().unwrap_or_default();
+        out.push(Candidate {
+            source: "body",
+            did: j.did,
+            name: j.name,
+            src_kind: j.kind,
+            born_at: j.born_at,
+            src_state: j.superseded,
+            seat_state: seats.get(&name).cloned(),
+            owner: tried.get(&name).cloned().flatten(),
+        });
+    }
     let services = tx
         .query(
             &format!(
@@ -250,6 +344,7 @@ async fn emit(tx: &Transaction<'_>, e: &Value) -> Result<(), RoadError> {
 pub async fn sweep(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     let (u, cell, now) = (w.scope.as_str(), here(), envelope::now_iso());
     let (mut born, mut moved, mut approved) = (0, 0, 0);
+    let ground = g.key().to_string();
     let tx = g.client_mut().transaction().await?;
     tx.execute("SELECT pg_advisory_xact_lock(742200)", &[]).await?; // one sweep at a time on a ground
     let have: std::collections::HashMap<String, Value> = tx
@@ -258,7 +353,7 @@ pub async fn sweep(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         .iter()
         .map(|r| (r.get::<_, String>(0), row(r)))
         .collect();
-    let found = candidates(&tx, u).await?;
+    let found = candidates(&tx, &ground, u).await?;
     // read only when some self is new or still awaiting
     let needed = found.iter().any(|c| have.get(&c.did).map(|h| h["born_approval"].is_null()).unwrap_or(true));
     let l = if needed { links(&tx, u).await? } else { Links::default() };

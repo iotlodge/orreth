@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL — one row per self, its birth and the person's yes behind it · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the sweep reads the join records again only when they changed (or once a minute); everything else every pass, as before · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196: the probation reply repeats the reason given · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION (canon 0012 §4.4): a governing person puts an agent on probation and lifts it; the sweep keeps it · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the list says where the law stands (`law`) · 2026-12-21
@@ -36,6 +37,7 @@ is held by the fixture `identities-v0.json` on both kernels.
 from __future__ import annotations
 
 import json
+import time
 
 from . import envelope as ev
 from . import ids
@@ -285,22 +287,57 @@ def _event(type_: str, row: dict, payload: dict, chain: list) -> dict:
         correlation_id=row["did"], authority_chain=chain)
 
 
-def _candidates(cur, u: str) -> list[tuple]:
-    """Every self the ground knows, from its own tables:
-    (source, did, name, src_kind, born_at, src_state, seat_state, owner hint)."""
-    out = []
+# W200 (2026-12-24): the join records are written once and never changed, and reading every one a
+# world ever made was most of this sweep's cost (15 ms every three seconds, growing with every agent
+# restart). So they are read again only when they have changed, or once a minute whatever the mark
+# says. EVERYTHING ELSE the sweep reads (the seats, the shelf, the people, the experiments, the record
+# itself) is still read on every pass: a rest, a retirement or a probation reaches the record exactly
+# as fast as before.
+JOINS_REREAD_S = 60          # the join records are read whole at least this often
+_JOINS_MARK_WINDOW = 1000    # a join whose id was taken before a newer one but landed after it still moves the count
+_JOINS: dict = {}            # (ground, world) -> (mark, read at, rows)
+
+
+def _joins_mark(cur) -> tuple:
+    """The newest join's id on this ground, and how many joins stand within the window behind it."""
+    cur.execute("SELECT m.top, (SELECT count(*) FROM spine_joins WHERE join_id > m.top - %s)"
+                " FROM (SELECT coalesce(max(join_id), 0) AS top FROM spine_joins) m", (_JOINS_MARK_WINDOW,))
+    return tuple(cur.fetchone())
+
+
+def _joined(cur, ground: str, u: str) -> list[tuple]:
+    """The agents the join records name in this world, (did, name, kind, born_at, superseded):
+    remembered while the mark stands."""
+    mark, key = _joins_mark(cur), (ground, u)
+    held = _JOINS.get(key)
+    if held and held[0] == mark and time.monotonic() - held[1] < JOINS_REREAD_S:
+        return held[2]
     cur.execute(
-        "SELECT 'body', j.did, j.name, j.kind, " + _TS.format("j.joined_at") + ","
-        " CASE WHEN n.did <> j.did THEN 'superseded' END, s.state, x.person"     # W165: a newer self wears this name now
+        "SELECT j.did, j.name, j.kind, " + _TS.format("j.joined_at") + ","
+        " CASE WHEN n.did <> j.did THEN 'superseded' END"                        # W165: a newer self wears this name now
         " FROM (SELECT DISTINCT ON (did) did, name, kind, joined_at FROM spine_joins"
         "       WHERE (scope = %s OR scope LIKE %s || '/%%') AND did LIKE 'did:orreth:%%' ORDER BY did, join_id) j"
         " JOIN (SELECT DISTINCT ON (name) name, did FROM spine_joins"
         "       WHERE (scope = %s OR scope LIKE %s || '/%%') AND did LIKE 'did:orreth:%%' ORDER BY name, join_id DESC) n"
-        "   ON n.name = j.name"
-        " LEFT JOIN spine_body_seats s ON s.name = j.name AND s.scope = %s"
-        " LEFT JOIN LATERAL (SELECT person FROM spine_experiments WHERE agent = j.name AND scope = %s"
-        "                    ORDER BY opened_at LIMIT 1) x ON true", (u, u, u, u, u, u))
-    out += cur.fetchall()
+        "   ON n.name = j.name", (u, u, u, u))
+    rows = cur.fetchall()
+    _JOINS[key] = (mark, time.monotonic(), rows)
+    return rows
+
+
+def _candidates(cur, u: str, ground: str = "") -> list[tuple]:
+    """Every self the ground knows, from its own tables:
+    (source, did, name, src_kind, born_at, src_state, seat_state, owner hint)."""
+    out = []
+    # the agents: who they are from the join records (remembered while unchanged); where each
+    # stands from its seat, and who first tried it from the experiments, read NOW
+    cur.execute("SELECT name, state FROM spine_body_seats WHERE scope = %s", (u,))
+    seats = dict(cur.fetchall())
+    cur.execute("SELECT DISTINCT ON (agent) agent, person FROM spine_experiments"
+                " WHERE scope = %s AND agent IS NOT NULL ORDER BY agent, opened_at", (u,))
+    tried = dict(cur.fetchall())
+    for did, name, kind, born_at, superseded in _joined(cur, ground, u):
+        out.append(("body", did, name, kind, born_at, superseded, seats.get(name), tried.get(name)))
     cur.execute(
         "SELECT DISTINCT ON (did) 'service', did, name, kind, " + _TS.format("registered_at") + ", state, NULL,"
         " CASE WHEN by_did LIKE 'did:orreth:person:%%' THEN by_did END"
@@ -387,7 +424,7 @@ def sweep(conn) -> dict:
         cur.execute("SELECT pg_advisory_xact_lock(742200)")       # one sweep at a time on a ground
         cur.execute(f"SELECT {_COLS} FROM spine_identities WHERE scope = %s", (u,))
         have = {r[0]: _row(r) for r in cur.fetchall()}
-        found = _candidates(cur, u)
+        found = _candidates(cur, u, outbox.ground_key(conn))
         links = (_links(cur, u) if any(c[1] not in have or have[c[1]]["born_approval"] is None for c in found)
                  else None)                                       # read only when some self is new or still awaiting
         for source, did, name, src_kind, born_at, src_state, seat_state, owner in found:

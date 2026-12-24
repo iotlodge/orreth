@@ -9,6 +9,7 @@ confirmed is the yes for the self it brought; a self's state follows its seat
 and its shelf entry; what the door shows fits `contracts/v1`."""
 import json
 import secrets
+import time
 
 import pytest
 
@@ -205,3 +206,72 @@ def test_a_self_whose_name_a_newer_self_now_wears_is_retired(pg, world):
     moved = [e for e in _events_for(pg, old) if e["type"] == identities.MOVED]
     assert len(moved) == 1 and (moved[0]["payload"]["from"], moved[0]["payload"]["to"]) == ("active", "retired")
     assert identities.sweep(pg) == {"born": 0, "moved": 0, "approved": 0}             # the old self's row is kept, never deleted
+
+
+# ---- W200 (2026-12-24): the sweep reads the join records again only when they changed ----
+
+def _joins_reads(pg, monkeypatch) -> list:
+    """Count how often the sweep reads the join records WHOLE (the costly read)."""
+    reads, real = [], identities._joined
+
+    def counted(cur, ground, u):
+        before = identities._JOINS.get((ground, u))
+        out = real(cur, ground, u)
+        if identities._JOINS.get((ground, u)) is not before:
+            reads.append(u)
+        return out
+    monkeypatch.setattr(identities, "_joined", counted)
+    return reads
+
+
+def test_the_sweep_reads_the_join_records_again_only_when_they_changed(pg, world, monkeypatch):
+    reads = _joins_reads(pg, monkeypatch)
+    a = _body(pg, "ann")
+    identities.sweep(pg)
+    assert len(reads) == 1 and a in _by_did(identities._all(pg))
+    identities.sweep(pg); identities.sweep(pg)
+    assert len(reads) == 1, "nothing joined: the join records are not read again"
+    b = _body(pg, "ben")                                   # a new join: the very next pass sees it
+    identities.sweep(pg)
+    assert len(reads) == 2 and b in _by_did(identities._all(pg))
+
+
+def test_a_rest_and_a_retirement_reach_the_record_on_the_very_next_pass(pg, world, monkeypatch):
+    """The security half: what follows a seat is read on EVERY pass, never remembered."""
+    reads = _joins_reads(pg, monkeypatch)
+    a = _body(pg, "ann", kind="resident")
+    identities.sweep(pg)
+    assert _by_did(identities._all(pg))[a]["state"] == "active"
+    for seat_state, want in (("rested", "rested"), ("decommissioned", "retired")):
+        pg.execute("INSERT INTO spine_body_seats (name, scope, template, at_path, state, by_did) VALUES"
+                   " ('ann', %s, 't', 'p', %s, 'did:orreth:person:x') ON CONFLICT (name, scope) DO UPDATE SET state = EXCLUDED.state",
+                   (ev.universe(), seat_state))
+        identities.sweep(pg)
+        assert _by_did(identities._all(pg))[a]["state"] == want
+    assert len(reads) == 1, "the seat changed twice and the join records were read once"
+
+
+def test_a_join_that_lands_late_with_an_older_id_is_still_seen(pg, world, monkeypatch):
+    """Two joins take their ids in one order and land in the other: the mark counts rows, so the late one moves it."""
+    reads = _joins_reads(pg, monkeypatch)
+    _body(pg, "ann")
+    top = pg.execute("SELECT max(join_id) FROM spine_joins").fetchone()[0]
+    pg.execute("SELECT setval(pg_get_serial_sequence('spine_joins', 'join_id'), %s)", (top + 5,))
+    _body(pg, "ben")                                       # takes id top + 6
+    identities.sweep(pg)
+    late = "did:orreth:agent:" + secrets.token_hex(16)
+    pg.execute("INSERT INTO spine_joins (join_id, did, name, life, template_hash, policy_version, policy_hash, sig, scope, kind)"
+               " VALUES (%s, %s, 'cy', 1, 'sha256:t', 'v1', 'sha256:p', 'sig', %s, 'firmware')", (top + 2, late, ev.universe()))
+    identities.sweep(pg)
+    assert late in _by_did(identities._all(pg)) and len(reads) == 2
+
+
+def test_the_join_records_are_read_whole_once_a_minute_whatever_the_mark_says(pg, world, monkeypatch):
+    reads = _joins_reads(pg, monkeypatch)
+    _body(pg, "ann")
+    identities.sweep(pg)
+    clock = time.monotonic()
+    monkeypatch.setattr(identities.time, "monotonic", lambda: clock + identities.JOINS_REREAD_S + 1)
+    identities.sweep(pg)
+    assert len(reads) == 2
+
