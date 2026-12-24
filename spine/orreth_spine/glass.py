@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W202 (2026-12-24): the relay stands again on a new connection when the ground closes its line · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (2026-12-24): the gateway's ledgers read side by side; the harness door never reads the gateway on a person's knock · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the ask's read door serves `shape` · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196 (JB's walk of SPEC-A5-01 Part 3): at the retire door everyone who is not the owner hears the owner-only words; the general refusal at the experiment and agent doors is plain · 2026-12-23
@@ -1845,15 +1846,28 @@ class BridgeRig:
     # DDL lock forever — every door then queues behind it (found live in
     # the test fixture yesterday, then in the schedule loop today).
     def _relay_loop(self):
+        # W202 (2026-12-24): a pass that fails on a connection the ground has closed ends this
+        # connection's turn, and the loop opens a new one. It used to go round on the dead one
+        # for ever, so after the database restarted no event left the kernel.
         sink = sinks.KafkaSink()
-        with psycopg.connect(self.dsn, autocommit=True) as conn:
-            ground.ensure_all(conn)         # every ground at birth
-            while not self._stop.is_set():
-                try:
-                    outbox.relay_once(conn, sink)
-                except Exception:
-                    pass
-                time.sleep(0.2)
+        born = False
+        while not self._stop.is_set():
+            try:
+                with psycopg.connect(self.dsn, autocommit=True) as conn:
+                    if not born:
+                        ground.ensure_all(conn)         # every ground at birth
+                        born = True
+                    while not self._stop.is_set():
+                        try:
+                            outbox.relay_once(conn, sink)
+                        except Exception:
+                            if conn.closed or conn.broken:
+                                break                   # the line is gone: stand again on a new one
+                        time.sleep(0.2)
+            except Exception:
+                pass                                    # the ground cannot be reached yet
+            if not self._stop.is_set():
+                time.sleep(0.5)
 
     def _dispatch_loop(self):
         import secrets as _sec

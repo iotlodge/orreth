@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W202 (2026-12-24): the relay's failed pass ends its loop, so it stands again on a new connection · 2026-12-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: the dispatcher and the relay on the cell's topics · 2026-09-25
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp1: POISON-PARKING — the dispatcher parks a poison with its evidence and HOLDS at it until a person advances it · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W91 THE LOST SERVE: a returned command stands the dispatcher again, never a footprint · 2026-10-02
@@ -243,11 +244,17 @@ pub async fn run_dispatcher(
 
 /// The relay loop: every 200 ms, the unpublished rows to the events rail —
 /// a refusal is recorded on the row and retried (at-least-once).
+///
+/// W202 (2026-12-24): a pass fails only when the GROUND refused (the broker's refusal is
+/// recorded on the row, never an error). The loop used to throw that failure away and go
+/// round again on the same connection, so after the database restarted every pass failed
+/// silently for ever and no event left the kernel. Now the failure ends the loop: the
+/// caller (`bridge::light`) says "the relay fell" and stands it again on a new connection.
 pub async fn run_relay(g: &Ground, w: &World, stop: Arc<AtomicBool>) -> Result<(), RailError> {
     let mut sink = KafkaSink::new(&w.kafka, &w.ns)?;
     while !stop.load(Ordering::Relaxed) {
         // only this world's rows: another world's are left for its own publisher (2026-12-22)
-        let _ = outbox::relay_once_of(g, &mut sink, 100, Some(crate::chain::universe_of(&w.scope))).await;
+        outbox::relay_once_of(g, &mut sink, 100, Some(crate::chain::universe_of(&w.scope))).await?;
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
     Ok(())

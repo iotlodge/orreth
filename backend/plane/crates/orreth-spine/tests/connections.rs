@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (JB's word 2026-10-08) · 2026-10-08
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W202 (2026-12-24): the relay whose line the ground cut falls, so it can stand again · 2026-12-24
 //! THE GROUND CONNECTIONS PROOF, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test connections -- --nocapture
@@ -251,4 +252,52 @@ async fn the_crew_idle_leaves_the_ground_holding_the_kernels_lines_alone_and_a_s
 
     lit.stop().await;
     let _ = orreth_spine::ground::prune_scope(&mut g, &u).await;
+}
+
+/// W202 (2026-12-24): the ground cuts the relay's own line (what a database restart does to
+/// every line), and the relay loop ENDS with the ground's refusal, which is what lets the
+/// kernel stand it again on a new connection. Before the cure the loop threw the failure
+/// away and went round on the dead line for ever. Only this proof's own line is cut: it
+/// wears a name no other line has.
+#[tokio::test]
+async fn the_relay_falls_when_the_ground_cuts_its_line_so_it_can_stand_again() {
+    if !rig_up("the_relay_falls_when_the_ground_cuts_its_line_so_it_can_stand_again") {
+        return;
+    }
+    let tok = token_hex(4);
+    let world = World {
+        scope: format!("u:relay-{tok}"),
+        ns: format!("t{tok}"),
+        pg_dsn: rails::pg_dsn(),
+        rabbit_url: rails::rabbit_url(),
+        kafka: rails::kafka_bootstrap(),
+    };
+    let name = format!("the relay proof {tok}");
+    let relay_line = orreth_spine::ground::Ground::connect_as(&world.pg_dsn, &name).await.unwrap();
+    let watcher = orreth_spine::ground::Ground::connect_as(&world.pg_dsn, "the relay proof's watcher").await.unwrap();
+    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let (w, s) = (world.clone(), stop.clone());
+    let relay = tokio::spawn(async move { orreth_spine::dispatcher::run_relay(&relay_line, &w, s).await });
+
+    // the loop is going round: its line stands on the ground under its own name
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    assert_eq!(lines_named(&watcher, &name).await, 1, "the relay's line stands");
+    assert!(!relay.is_finished(), "the relay goes round while its line stands");
+
+    let cut: i64 = watcher
+        .client()
+        .query_one(
+            "SELECT count(*) FILTER (WHERE pg_terminate_backend(pid)) FROM pg_stat_activity WHERE datname = \
+             current_database() AND application_name = $1",
+            &[&name],
+        )
+        .await
+        .unwrap()
+        .get(0);
+    assert_eq!(cut, 1, "the ground cut exactly this proof's line");
+
+    let fell = tokio::time::timeout(Duration::from_secs(5), relay).await;
+    stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    let out = fell.expect("the relay ends within five seconds of its line being cut; before W202's cure it never did").unwrap();
+    assert!(out.is_err(), "the relay ends with the ground's refusal, never as a clean stop: {out:?}");
 }
