@@ -398,7 +398,7 @@ def test_the_reply_tool_gives_an_agents_reply_the_kernels_shape(pg, monkeypatch)
         view = _wait_status(rig.port, filed["ids"][0], ("replied",))
         assert view["shape"]["cannot"] == _reply.NO_ANSWER and _reply.NO_ANSWER in view["reply"], view
         # the dial: an agent it does not name is offered no reply tool
-        assert _reply.offered("librarian", None) and not _reply.offered("critic", None)
-        assert _reply.offered("critic", "all") and not _reply.offered("librarian", "none")
+        assert _reply.offered("librarian", None) and _reply.offered("security", None) and not _reply.offered("echo", None)
+        assert _reply.offered("echo", "all") and not _reply.offered("librarian", "none")
     finally:
         rig.stop()

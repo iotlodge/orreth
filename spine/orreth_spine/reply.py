@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 sp2 (JB's walk 2026-12-24): the reply tool's words softened; the first wording made the model refuse an ask it could do · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): a judgement is a typed field of the reply tool (`verdict_spec` · `verdict_line`); the security agent is offered the tool · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W203 (JB's find 2026-12-24): words written beside an empty `answer` are kept (`with_words`); a reply with no answer says so; a suggestion with a blank in it is dropped (`sayable`) · 2026-12-24
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2, THE GRADER AND THE CRITIC (JB 2026-12-24: "Go for the security agent friend and structured replies"): the grader's grade, its comparison of two versions, and the critic's risk are typed fields too · 2026-12-24
 """THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel.
 
 A reply has five parts:
@@ -141,7 +142,7 @@ def loads(raw, status: str | None) -> dict | None:
 TOOL = "reply"
 CAPABILITY = "tools:" + TOOL
 DIAL = "SPINE_REPLY_TOOL"            # which agents are offered the tool: names with commas, or "all", or "none"
-DIAL_DEFAULT = "librarian,security"  # JB, 2026-12-23: "yes librarian first for the reply tool" · 2026-12-24: "Go for the security agent"
+DIAL_DEFAULT = "librarian,security,grader,critic"  # JB, 2026-12-23: "yes librarian first for the reply tool" · 2026-12-24: "Go for the security agent"
 RECORDED = "Your reply is recorded and will be shown to the person. Stop now; say nothing more."
 
 TOOL_SPEC = {
@@ -193,14 +194,44 @@ VERDICTS = {                         # the line's head -> the words a judgement 
     "security": ("clear", "concern"),        # the security agent on an experiment's candidate (chips.review_form)
     "identity": ("kept", "broken"),          # the identity agent on a trial life
     "review": ("pass", "hold"),              # the security agent on a person's words with a thumb (operating.review_ask)
+    "grade": ("A", "B", "C", "D", "E", "F"), # the grader on a live reply (operating.grade_ask)
+    "risk": ("low", "medium", "high"),       # the critic on an experiment's candidate (experiments.review_ask)
 }
+COMPARE = "compare"                  # the grader on an experiment: two grades and which side is better — three lines, not one
+_GRADES = VERDICTS["grade"]
+_SIDES = ("candidate", "current", "neither")
+
+
+def _word(v, words) -> str | None:
+    """The kernel's own word for what was given, whatever its letter case; None when it is not one."""
+    low = _line(v).lower()
+    return next((w for w in words if w.lower() == low), None)
+
+
+def _why(v) -> str:
+    w = _line(v)
+    return f" — {w}" if w else ""
 
 
 def verdict_spec(head: str) -> dict:
     """The reply tool as offered on a turn that must end in a judgement: `verdict` and `reason` are
     required, and `verdict` is one of the kernel's words for that judgement."""
-    words = VERDICTS[head]
     spec = json.loads(json.dumps(TOOL_SPEC))
+    if head == COMPARE:
+        spec["description"] = (
+            "How you hand in your grades. Call it once, as the last thing you do. Grade each side against what was "
+            "asked and expected: a reason, then a grade from A to F. Where no current version ran, set `current_grade` "
+            "to none. Then say in `verdict` which side is better: candidate, current, or neither. The kernel writes the "
+            "lines `current: …`, `candidate: …` and `verdict: …` from these fields, so do not write them yourself.")
+        spec["input_schema"]["properties"] = {
+            "current_reason": {"type": "string", "description": "Why the current version earns its grade, in one line. Leave empty when none ran."},
+            "current_grade": {"type": "string", "enum": list(_GRADES) + ["none"], "description": "The current version's grade, or none when it did not run."},
+            "candidate_reason": {"type": "string", "description": "Why the candidate earns its grade, in one line."},
+            "candidate_grade": {"type": "string", "enum": list(_GRADES), "description": "The candidate's grade."},
+            "verdict": {"type": "string", "enum": list(_SIDES), "description": "Which side is better."}}
+        spec["input_schema"]["required"] = ["current_grade", "candidate_reason", "candidate_grade", "verdict"]
+        return spec
+    words = VERDICTS[head]
     spec["description"] = (
         "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` "
         f"(exactly one of: {', '.join(words)}) and one line of reason in `reason`. The kernel writes the line "
@@ -219,6 +250,10 @@ def verdict_spec(head: str) -> dict:
 
 def verdict_words(head: str) -> str:
     """What the agent is told on a turn that must end in a judgement."""
+    if head == COMPARE:
+        return ("HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill a reason and "
+                "a grade for each side, then `verdict` with the better side. The kernel writes the `current:`, `candidate:` "
+                "and `verdict:` lines from them; where your instructions ask you to answer in those lines, the tool is how you do it.")
     return (f"HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with "
             f"exactly one of: {', '.join(VERDICTS[head])}, and `reason` with one line. The kernel writes the line "
             f"`{head}: <verdict> — <reason>` from them; where your instructions ask you to end with that line, the tool "
@@ -228,12 +263,26 @@ def verdict_words(head: str) -> str:
 def verdict_line(head: str, args) -> str | None:
     """The kernel's own line for a judgement given through the tool, in the form its readers already
     read; None when the judgement is not one of the kernel's words (then nothing is written for it)."""
+    parts = verdict_parts(head, args)
+    return None if parts is None else "\n".join(x for x in parts if x)
+
+
+def verdict_parts(head: str, args) -> tuple[str, str] | None:
+    """A judgement as the reply carries it: the answer line, and the lines that go with it (the two
+    grades of a comparison; empty otherwise). None when any part is not one of the kernel's words."""
     a = args if isinstance(args, dict) else {}
-    v = _line(a.get("verdict")).lower()
-    if v not in VERDICTS.get(head, ()):
+    if head == COMPARE:
+        cur = "none" if _line(a.get("current_grade")).lower() == "none" else _word(a.get("current_grade"), _GRADES)
+        cand, side = _word(a.get("candidate_grade"), _GRADES), _word(a.get("verdict"), _SIDES)
+        if not (cur and cand and side):
+            return None
+        grades = (f"current: {cur}" + ("" if cur == "none" else _why(a.get("current_reason")))
+                  + f"\ncandidate: {cand}" + _why(a.get("candidate_reason")))
+        return f"verdict: {side}", grades
+    v = _word(a.get("verdict"), VERDICTS.get(head, ()))
+    if v is None:
         return None
-    why = " ".join(_line(a.get("reason")).split())
-    return f"{head}: {v}" + (f" — {why}" if why else "")
+    return f"{head}: {v}" + _why(a.get("reason")), ""
 
 
 def offered(name: str | None, raw: str | None) -> bool:
@@ -275,9 +324,11 @@ def from_tool(args: dict, did=(), verdict: str | None = None) -> dict:
     (`verdict` names its head) the answer is the kernel's line for it, written from the typed fields;
     a judgement that is not one of the kernel's words leaves the agent's own answer as it came."""
     a = args if isinstance(args, dict) else {}
-    line = verdict_line(verdict, a) if verdict else None
-    if line:
-        a = dict(a, answer=line)
+    parts = verdict_parts(verdict, a) if verdict else None
+    if parts:
+        a = dict(a, answer=parts[0])
+        if parts[1]:                      # a comparison's two grades: lines of their own, under the answer
+            a["details"] = [{"kind": "text", "text": parts[1]}] + [d for d in (a.get("details") or []) if isinstance(d, dict)]
     details = [d for d in (a.get("details") or []) if isinstance(d, dict) and d.get("kind") != "notes"]
     nxt = [x for x in (a.get("next") or []) if isinstance(x, dict) and sayable(x.get("say"))][:3]
     cannot = a.get("cannot")

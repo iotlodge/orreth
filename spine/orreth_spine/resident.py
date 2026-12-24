@@ -22,6 +22,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A4f THE ANALYZER AGENT: the analyzer's starting notes · the looked-up lines under the answer of any body that holds the lookup tool · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): a turn that must end in a judgement is given the reply tool with typed `verdict` and `reason`, asked for first; the kernel writes the line · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W203 (JB's find 2026-12-24): an answer written as plain words beside an empty reply-tool call is kept, never dropped · 2026-12-24
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2, THE GRADER AND THE CRITIC (JB 2026-12-24: "Go for the security agent friend and structured replies"): the grader's and the critic's judging turns are given the reply tool with typed fields · 2026-12-24
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -1044,9 +1045,14 @@ class Resident:
                     judging = _CHIP_FUNCTIONS[self.function]            # `security: clear|concern` · `identity: kept|broken`
                 elif self._reviewing and self._reviewing == self._current_ask:
                     judging = "review"                                  # `review: pass|hold` on a person's words with a thumb
+                elif self.function == "grade" and self._experiment:
+                    judging = _reply.COMPARE                            # `current:` · `candidate:` · `verdict:` on an experiment's two arms
+                elif self.function == "critique" and self._experiment:
+                    judging = "risk"                                    # `risk: low|medium|high` on an experiment's candidate
+                elif self.function == "grade" and self._grading:
+                    judging = "grade"                                   # `grade: A-F` on a live reply
                 shaped = (_reply.offered(self.name, os.environ.get(_reply.DIAL)) and hasattr(self.gateway, "think_acting")
-                          and (judging or any(c.startswith("tools:") for c in caps) or self.function in _CHIP_FUNCTIONS)
-                          and not self._require_tool)
+                          and not self._require_tool)                   # an agent the setting names is offered the tool, with tools of its own or none
                 judging = judging if shaped else None
                 if shaped:
                     caps = caps + [_reply.CAPABILITY]
@@ -1092,7 +1098,7 @@ class Resident:
                             if shape.get("cannot") == _reply.NO_ANSWER:
                                 acts = acts + ["called the reply tool with no answer and wrote no words — the reply says so"]
                             if judging and not _reply.verdict_line(judging, door.final):
-                                acts = acts + [f"used the reply tool but gave no judgement the kernel knows ({', '.join(_reply.VERDICTS[judging])}) — no line was written for it"]
+                                acts = acts + ["used the reply tool but gave no judgement in the kernel's own words — no line was written for it"]
                             reply = _reply.plain(shape) if shape["answer"] or len(shape) > 2 else reply
                             shape = shape if shape["answer"] or len(shape) > 2 else None
                         elif shaped and (reply or "").strip():  # it did not call the tool: its plain words become the answer

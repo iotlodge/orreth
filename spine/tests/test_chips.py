@@ -175,8 +175,19 @@ def test_the_chips_review_at_the_gate_and_a_concern_holds(pg, monkeypatch, tmp_p
     journey = " / ".join(j["payload"]["note"] for j in _facts(pg, resident.JOURNEY, u) if j["payload"]["ref"] == i_ask)
     assert "routed to the event edge" in journey and "wrote my signed verdict on the experiment" in journey, journey
     # the grader and the critic as before; a chip's concern HOLDS the proposal
-    _serve(pg, grader, exp["reviewers"]["grader"]["ask_id"], "current: none\ncandidate: A — every case\nverdict: candidate")
-    _serve(pg, critic, exp["reviewers"]["critic"]["ask_id"], "one echo node.\nrisk: low — nothing to break")
+    # STRUCTURED REPLIES sp2 (2026-12-24): the grader's comparison and the critic's risk through the reply tool, as
+    # typed fields asked for first; the kernel writes the lines its readers already read
+    g_gw = gateway.FakeActingGateway(script=[("tool", "reply", {"current_grade": "none", "candidate_reason": "every case", "candidate_grade": "a", "verdict": "candidate"})])
+    c_gw = gateway.FakeActingGateway(script=[("tool", "reply", {"reason": "nothing to break", "verdict": "low", "details": [{"kind": "text", "text": "one echo node."}]})])
+    _serve(pg, grader, exp["reviewers"]["grader"]["ask_id"], g_gw)
+    _serve(pg, critic, exp["reviewers"]["critic"]["ask_id"], c_gw)
+    assert g_gw.required == "reply" and c_gw.required == "reply"
+    cur.execute("SELECT reply FROM spine_asks WHERE ask_id = %s", (exp["reviewers"]["grader"]["ask_id"],))
+    assert cur.fetchone()[0] == "verdict: candidate\ncurrent: none\ncandidate: A — every case"
+    cur.execute("SELECT reply FROM spine_asks WHERE ask_id = %s", (exp["reviewers"]["critic"]["ask_id"],))
+    assert cur.fetchone()[0] == "risk: low — nothing to break\none echo node."
+    vs = {v["reviewer"]: v for v in xp.verdicts(pg, xid)}
+    assert vs["grader"]["verdict"] == {"current": None, "candidate": "A", "verdict": "candidate"} and vs["critic"]["verdict"] == {"risk": "low", "line": "nothing to break"}
     xp.beat(pg, spawn_trial=None, publish=None)
     exp = xp.get(pg, xid)
     assert exp["state"] == "proposed" and exp["leaning"] == "hold"

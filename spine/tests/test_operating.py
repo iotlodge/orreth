@@ -160,7 +160,11 @@ def test_the_grader_hears_live_replies_and_signs_and_the_critic_proposes(pg, mon
     assert op.grade_beat(pg) == []                                                # the dial turns it off
     monkeypatch.delenv(op.GRADE_DIAL)
     # the grader serves through its hull: the reply IS its evidence (never its own words); its verdict in the form, SIGNED
-    _serve(pg, grader, gid, "grade: B — it kept every word, plainly")
+    # STRUCTURED REPLIES sp2 (2026-12-24): the grade through the reply tool, a typed field asked for first; the kernel writes the line
+    grader.gateway = gateway.FakeActingGateway(script=[("tool", "reply", {"reason": "it kept every word, plainly", "verdict": "b"})])
+    _serve(pg, grader, gid)
+    assert grader.gateway.required == "reply"
+    assert pg.execute("SELECT reply FROM spine_asks WHERE ask_id = %s", (gid,)).fetchone()[0] == "grade: B — it kept every word, plainly"
     [v] = op.live_verdicts(pg, aid)
     assert v["by_name"] == "grader" and v["verdict"] == {"grade": "B", "line": "it kept every word, plainly"} and len(v["sig"]) == 128
     assert grader.identity.sign({"experiment": None, "reviewer": "grader", "verdict": v["verdict"], "by": grader.identity.did, "on_ask": aid}) == v["sig"]
