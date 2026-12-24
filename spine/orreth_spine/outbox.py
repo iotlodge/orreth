@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P1 sp1, the durability boundary (M1) · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (2026-12-24): schema 30, an index the hot read was missing · 2026-12-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the perf cure before sp2 (JB's word 2026-09-29): the pending index · RETENTION (`keep_days` · `prune`) · 2026-09-29
 """The transactional outbox and its relay (canon 0002, law 2).
 
@@ -140,6 +141,7 @@ def ensure_schema(conn) -> None:
                     " publish_attempts int NOT NULL DEFAULT 0")
         # schema 2: THE RELAY'S POLL walks the pending rows alone, never the whole table
         cur.execute("CREATE INDEX IF NOT EXISTS spine_outbox_pending ON spine_outbox (outbox_id) WHERE published_at IS NULL")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_outbox_message ON spine_outbox (message_id)")   # W200 (schema 30): the facts door reads its events directly
         # schema 3 (2026-12-22, JB's yes): each row says which world it belongs to, so a publisher sends only its own
         cur.execute("ALTER TABLE spine_outbox ADD COLUMN IF NOT EXISTS universe text")
 

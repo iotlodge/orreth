@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp6, THE TWO CHIPS · 2026-10-09
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (2026-12-24): schema 30, an index the hot read was missing · 2026-12-24
 """THE TWO CHIPS (canon 0010 §8, lock 8 · 0005 Phase 8 sp6): identity and security v0.
 
 Two firmware bodies of the third kind join the crew (`templates/firmware-identity.v0.json` ·
@@ -305,6 +306,7 @@ DDL = (
     " ok boolean, words text, verified_at timestamptz)",
     "CREATE INDEX IF NOT EXISTS spine_keychecks_scope_did ON spine_keychecks (scope, did, asked_at DESC)",
     "CREATE INDEX IF NOT EXISTS spine_keychecks_open ON spine_keychecks (scope, verified_at) WHERE verified_at IS NULL",
+    "CREATE INDEX IF NOT EXISTS spine_keychecks_asked ON spine_keychecks (asked_at)",   # W200 (schema 30): the tally reads the last day, not every check ever made
     # the chips' evidence rides the experiment's row: the trial life's claims and the candidate's diff as the beat read them
     "ALTER TABLE spine_experiments ADD COLUMN IF NOT EXISTS claims text",
     "ALTER TABLE spine_experiments ADD COLUMN IF NOT EXISTS diff text",
