@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.36.3",
+  "version": "0.36.4",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -101,6 +101,39 @@
         {
           "say": "(open the details under a reply \u2014 the small arrow on its line)",
           "does": "Shows each step the agent took to answer: it heard the ask, what it recalled, which AI model it used, and which tools."
+        }
+      ]
+    },
+    {
+      "id": "reply-layout",
+      "when": "chat",
+      "group": "start",
+      "title": "How a reply is laid out",
+      "lead": "A reply from the kernel, and now from the librarian, comes in the same few parts, always in the same order. Other agents still answer in plain text for now; they will follow.",
+      "entries": [
+        {
+          "say": "(the answer)",
+          "does": "The first lines: the direct answer, in one to three sentences."
+        },
+        {
+          "say": "(details)",
+          "does": "Anything longer, set out under the answer as a list, numbered steps, a table or a paragraph."
+        },
+        {
+          "say": "(What was done)",
+          "does": "Each thing that was really done for your ask, with a tick. The kernel writes these lines from its own record of the tools that ran. An agent cannot write them, so an agent cannot claim an act that did not happen."
+        },
+        {
+          "say": "(You can say)",
+          "does": "Buttons for what you could say next. Click one and its words are put in the chat box. Nothing is sent until you press Enter."
+        },
+        {
+          "say": "(This could not be done)",
+          "does": "Shown when the ask could not be done, with the reason in one sentence."
+        },
+        {
+          "say": "(a plain reply from the librarian)",
+          "does": "If the librarian's AI model does not use the reply layout, its words are shown as they came, and the record under the reply says so."
         }
       ]
     },
