@@ -174,6 +174,7 @@ const PORTED_KINDS: &[&str] = &[
     "id_here",
     // Phase 8 sp6: THE TWO CHIPS (chips-v0)
     "check_as_of",
+    "check_pending",
     "check_assemble",
     "chip_claims",
     "chip_diff",
@@ -2787,6 +2788,7 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             );
         }
         // THE HARNESS DOOR CURE (2026-10-09): the keeper's reading wears its age; the gateway's two at their place
+        "check_pending" => same!(json!(body::pending()), exp["checks"].clone(), "the pending gateway checks"),
         "check_as_of" => same!(body::as_of_words(inp["age_s"].as_f64().unwrap(), inp["every_s"].as_f64().unwrap()), s(&exp["words"]), "the words"),
         "check_assemble" => {
             let out = body::assemble(inp["ground"].as_array().cloned().unwrap_or_default(), inp["gateway"].as_array().cloned().unwrap_or_default());

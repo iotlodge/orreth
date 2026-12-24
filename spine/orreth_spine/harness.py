@@ -504,6 +504,15 @@ GATEWAY_CHECKS = ("the gateway answers and holds every mind", "the meter and the
 GATEWAY_CHECKS_AT = 6                            # where the two stand in the eleven (after "every mind answers")
 
 
+PENDING_WORDS = "not read yet since the kernel started; the first reading is being taken now"
+
+
+def pending() -> list[dict]:
+    """The two gateway checks before any reading was taken since the kernel started (W200, fixture
+    `check_pending`). Not read is not broken: they hold nothing red, and say so."""
+    return [{"name": n, "ok": True, "pending": True, "detail": PENDING_WORDS} for n in GATEWAY_CHECKS]
+
+
 def _ensure(conn) -> None:
     from .resident import ensure_schema as _ground
     _ground(conn)

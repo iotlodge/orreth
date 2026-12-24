@@ -473,7 +473,7 @@ pub async fn reds_answered(g: &Ground, scope: &str, minutes: i64) -> Result<Valu
 /// spend-log query per keyed body) — are THE STABLE KEEPER'S BEAT'S reading, not the door's: the
 /// beat refreshes them every `SPINE_MIND_CHECK_S`, the door serves them with their age. A read door
 /// reads; a beat audits. `?now=1` runs every check live (the walk's and the proofs' word).
-pub use crate::body::{as_of, as_of_words, assemble, GATEWAY_CHECKS, GATEWAY_CHECKS_AT}; // the pure law lives in body.rs (fixture `check_as_of` · `check_assemble`)
+pub use crate::body::{as_of, as_of_words, assemble, pending, GATEWAY_CHECKS, GATEWAY_CHECKS_AT, PENDING_WORDS}; // the pure law lives in body.rs (fixture `check_as_of` · `check_assemble`)
 
 /// The nine checks read off the ground alone — milliseconds, live on every knock.
 pub async fn ground_checks(g: &Ground, scope: &str) -> Result<Vec<Value>, RoadError> {

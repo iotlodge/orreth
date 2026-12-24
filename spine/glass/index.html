@@ -5439,7 +5439,7 @@ function wsLayoutReset(){ try { localStorage.removeItem("orreth.ws.layout"); } c
   wsLayoutApply();
 })();
 
-let HC = null, HC_AT = 0;                        // the health checks, read every 30 s (nine laws, some through the gateway)
+let HC = null, HC_AT = 0, HC_BUSY = false;                        // the health checks, read every 30 s (nine laws, some through the gateway)
 function loadMonitor(){ return oneAtATime("monitor", loadMonitorNow); }   // W200: a click's reload that finds one in flight gets one more after it, so it is never stale
 async function loadMonitorNow(){
   const s = await fetch("/monitor").then(x=>x.json()).catch(()=>null);
@@ -5497,11 +5497,14 @@ async function loadMonitorNow(){
                                         : note("no assignments — every body uses its template's LLM; say “assign librarian to haiku”")) ||
        note("no LLM in the Stable — say “stablekeeper, add the LLM ollama llama3.2 as llama”"));
   // ---- HEALTH CHECKS: what must be true of this world, read from the ground now (walk #12, W45)
-  if (!HC || Date.now() - HC_AT > 30000){ HC = await fetch("/harness").then(x=>x.json()).catch(()=>null); HC_AT = Date.now(); }
+  if ((!HC || Date.now() - HC_AT > (HC.as_of && HC.as_of.pending ? 3000 : 30000)) && !HC_BUSY){   // W200: the Monitor never waits for this door —
+    HC_BUSY = true;                                  // it is asked in the background and the card fills in when it answers
+    fetch("/harness").then(x=>x.json()).catch(()=>null).then(v => { HC_BUSY = false; HC_AT = Date.now(); if (v){ const first = !HC || (HC.as_of && HC.as_of.pending); HC = v; if (first) loadMonitor(); } });
+  }
   const hc = HC, checks = (hc && hc.checks) || [], broken = checks.filter(c => !c.ok).length;
   card("HEALTH CHECKS", checks.length ? `${broken ? `<span class="red">${broken} broken</span> · ` : ""}<b>${checks.length - broken}</b> of ${checks.length} hold` + (HC_AT ? ` · as of ${hm(new Date(HC_AT).toISOString())}` : "") : "",
        checks.length ? checks.map(c => line({label: esc(c.name), sub: esc(c.detail || ""), subTitle: c.detail || "", value: pill(c.ok ? "holds" : "broken", c.ok ? "ok" : "red")})).join("")
-                     : note("the health door did not answer"));
+                     : note(HC_BUSY ? "reading the health checks…" : "the health door did not answer"));
   // ---- RAILS: the outbox, the topic, the benches, the pool, the poison held at, the doors' clocks
   const benches = Object.entries(s.benches || {}).filter(([k]) => k !== "error")
     .map(([q, n]) => kv("bench " + (q.split(".").slice(3).join(".") || "shared"), n ?? "?")).join("");

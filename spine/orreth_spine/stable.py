@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, the Stable keeper · 2026-09-24
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (2026-12-24): the gateway's ledgers read side by side; the harness door never reads the gateway on a person's knock · 2026-12-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 walk #19, W71: restore_mind writes back a MIND's entry only · 2026-09-27
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W93 THE EMPTY GATEWAY: an empty store's refusal is the empty list · 2026-10-02
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
@@ -1002,6 +1003,9 @@ def spend(conn) -> dict:
             "usd_today": round(sum(r["usd_today"] for r in rows), 6)}
 
 
+RECONCILE_AT_ONCE = 8                    # W200: how many agents' ledgers are read from the gateway at once
+
+
 def reconcile(conn, gw: Gateway | None, n: int = 20, grace_s: int = 30) -> dict:
     """The 100%, thought by thought: the last N metered thoughts of each of
     this world's bodies against the gateway's ledger for the same request
@@ -1019,16 +1023,27 @@ def reconcile(conn, gw: Gateway | None, n: int = 20, grace_s: int = 30) -> dict:
     out = {"checked": 0, "agreed": 0, "fresh": 0, "unkeyed": 0, "mismatched": [], "meter_usd": 0.0, "gateway_usd": 0.0}
     if gw is None:
         return dict(out, words="no gateway to reconcile against")
+    work = []                                # W200: the meter's lines first, then the gateway's ledgers side by side
     for did in dids:
         cur.execute("SELECT request_id, usd, stall, extract(epoch FROM (clock_timestamp() - at)) FROM spine_meter"
                     " WHERE did = %s AND ok AND request_id IS NOT NULL ORDER BY meter_id DESC LIMIT %s", (did, n))
         mine = cur.fetchall()
-        if not mine:
-            continue
+        if mine:
+            work.append((did, mine))
+
+    def ledger(did):
         try:
-            theirs = {r.get("request_id"): r for r in gw.spend_logs(user_id=did)}
+            return gw.spend_logs(user_id=did)
         except GatewayDark as e:
-            return dict(out, words=str(e))
+            return e
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=RECONCILE_AT_ONCE) as pool:
+        ledgers = dict(zip([d for d, _ in work], pool.map(ledger, [d for d, _ in work]))) if work else {}
+    for did, mine in work:
+        got = ledgers[did]
+        if isinstance(got, GatewayDark):
+            return dict(out, words=str(got))
+        theirs = {r.get("request_id"): r for r in got}
         for rid, usd_, stall, age in mine:
             if not str(rid).startswith("chatcmpl-"):      # metered before the ledger's own id was kept (2026-09-24):
                 out["unkeyed"] += 1                       # not comparable, said so — never a wound, never hidden

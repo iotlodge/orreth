@@ -997,6 +997,27 @@
    }
   },
   {
+   "name": "check_pending: before any reading, the two gateway checks hold nothing red and say so",
+   "kind": "check_pending",
+   "input": {},
+   "expect": {
+    "checks": [
+     {
+      "name": "the gateway answers and holds every mind",
+      "ok": true,
+      "pending": true,
+      "detail": "not read yet since the kernel started; the first reading is being taken now"
+     },
+     {
+      "name": "the meter and the gateway agree",
+      "ok": true,
+      "pending": true,
+      "detail": "not read yet since the kernel started; the first reading is being taken now"
+     }
+    ]
+   }
+  },
+  {
    "name": "check_assemble: the gateway's two take their place after \"every mind answers\" (THE HARNESS DOOR CURE, 2026-10-09)",
    "kind": "check_assemble",
    "input": {

@@ -612,9 +612,12 @@ async fn shadow_two_kernels_beat_on_one_ground_one_beat_at_a_time() {
             "{who}: the watch reads the slowest door"
         );
     }
-    let (s, hz) = get(rs_port, "/harness").await;
+    // W200 (2026-12-24): each kernel now takes its first gateway reading itself, at its own moment, so the
+    // plain door may say "not read yet" on one and "15 s ago" on the other. The comparison is of what both
+    // read off one ground and one gateway, so both are asked to read live.
+    let (s, hz) = get(rs_port, "/harness?now=1").await;
     assert_eq!(s, 200);
-    let (_, hz_py) = get(py_port, "/harness").await;
+    let (_, hz_py) = get(py_port, "/harness?now=1").await;
     // P7 sp6 ported the Stable's four checks (every mind answers · the gateway holds every mind ·
     // the meter and the gateway agree · a model change is announced): NINE world checks, read
     // off one ground and one gateway by both kernels — equal on both doors, name for name and

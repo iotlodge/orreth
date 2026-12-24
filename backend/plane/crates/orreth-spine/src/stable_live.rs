@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam · 2026-09-24
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (JB's word 2026-12-24: the Monitor stood blank 7 to 10 s after every restart): `reconcile` reads the agents' gateway ledgers side by side, eight at a time · 2026-12-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: the meter wears its world · 2026-09-25
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the perf cure before sp2 (JB's word 2026-09-29): `mind_line_with` over pre-fetched rows — the crew door reads the Stable once, not once per body · 2026-09-29
 //! THE STABLE on the ground — the live half of `orreth_spine.stable` (P6.5 sp3
@@ -1193,6 +1194,9 @@ pub async fn spend(g: &Ground) -> Result<Value, RoadError> {
 
 /// `stable.reconcile`: the 100%, thought by thought — the last N metered
 /// thoughts of each of this world's bodies against the gateway's ledger.
+/// W200: how many agents' ledgers are read from the gateway at once.
+pub const RECONCILE_AT_ONCE: usize = 8;
+
 pub async fn reconcile(
     g: &Ground,
     scope: &str,
@@ -1224,6 +1228,9 @@ pub async fn reconcile(
     let (mut checked, mut agreed, mut fresh, mut unkeyed) = (0i64, 0i64, 0i64, 0i64);
     let (mut meter_usd, mut gateway_usd) = (0.0f64, 0.0f64);
     let mut mismatched = Vec::new();
+    // W200: the meter's lines first (the ground, one agent after another), then the gateway's ledgers
+    // SIDE BY SIDE, a few at a time. One call after another was one wait per agent: 20 agents, 7 seconds.
+    let mut work = Vec::new();
     for did in dids {
         let mine = g
             .client()
@@ -1233,15 +1240,37 @@ pub async fn reconcile(
                 &[&did, &n],
             )
             .await?;
-        if mine.is_empty() {
-            continue;
+        if !mine.is_empty() {
+            work.push((did, mine));
         }
-        let theirs = match gw.spend_logs(&did).await {
-            Ok(rows) => rows,
-            Err(GatewayDark(w)) => {
+    }
+    let mut ledgers: std::collections::HashMap<String, Result<Vec<Value>, GatewayDark>> = std::collections::HashMap::new();
+    for chunk in work.chunks(RECONCILE_AT_ONCE) {
+        let mut set = tokio::task::JoinSet::new();
+        for (did, _) in chunk {
+            let (gw, did) = (gw.clone(), did.clone());
+            set.spawn(async move {
+                let rows = gw.spend_logs(&did).await;
+                (did, rows)
+            });
+        }
+        while let Some(done) = set.join_next().await {
+            match done {
+                Ok((did, rows)) => {
+                    ledgers.insert(did, rows);
+                }
+                Err(e) => return Err(RoadError::Refused(format!("a gateway read did not finish: {e}"))),
+            }
+        }
+    }
+    for (did, mine) in work {
+        let theirs = match ledgers.remove(&did) {
+            Some(Ok(rows)) => rows,
+            Some(Err(GatewayDark(w))) => {
                 out["words"] = json!(w);
                 return Ok(out);
             }
+            None => Vec::new(),
         };
         for r in &mine {
             let rid: String = r.get(0);

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (JB's word 2026-12-24: the Monitor stood blank 7 to 10 s after every restart): the kernel takes the first gateway reading itself at light; the harness door never reads the gateway on a person's knock unless asked with `?now=1` · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196 (JB's walk of SPEC-A5-01 Part 3): at the retire door everyone who is not the owner hears the owner-only words; the general refusal at the experiment and agent doors is plain · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a · A5b: the detections doors, the probation door, removal the owner's alone · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: THE POOL at every door (`ground` borrows a line) · THE CLOCK middleware · 2026-09-28
@@ -178,6 +179,7 @@ struct App {
     lit_at: String, // JB's ask 2026-09-28: the version whisper — when this kernel was lit, said by the health door
     schema: crate::ground::Migration, // re-base sp1 (lock 2): what the birth found on the ground and what it did
     gateway_checks: GatewayReading, // THE HARNESS DOOR CURE (2026-10-09): the keeper's reading of the two gateway checks
+    gateway_reading_busy: Arc<AtomicBool>, // W200: one first reading at a time, however many knock
 }
 
 /// The Stable keeper's reading of the two gateway checks: when it was read, and the two verdicts.
@@ -188,6 +190,33 @@ async fn refresh_gateway_checks(g: &Ground, w: &World, gw: &Gateway, slot: &Gate
     let checks = harness::gateway_checks(g, &w.scope, gw).await?;
     *slot.write().await = Some((std::time::SystemTime::now(), checks.clone()));
     Ok(checks)
+}
+
+/// W200: the first reading of the two gateway checks after the kernel starts, taken by the kernel in the
+/// background, one at a time however many knock. It waits a little for the gateway to answer first, so a
+/// gateway that is still starting is not written down as dark for the next ten minutes.
+fn first_gateway_reading(app: &Arc<App>) {
+    if app.gateway_reading_busy.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let app = app.clone();
+    tokio::spawn(async move {
+        for _ in 0..15 {
+            if app.gateway.ready().await {
+                break;
+            }
+            tokio::time::sleep(Duration::from_secs(2)).await;
+        }
+        match app.pool.borrow().await {
+            Ok(g) => {
+                if let Err(e) = refresh_gateway_checks(&g, &app.cfg.world, &app.gateway, &app.gateway_checks).await {
+                    eprintln!("the first reading of the gateway checks stumbled: {e}");
+                }
+            }
+            Err(e) => eprintln!("the first reading of the gateway checks could not reach the ground: {e}"),
+        }
+        app.gateway_reading_busy.store(false, Ordering::SeqCst);
+    });
 }
 
 /// A lit bridge: its port, its readiness, its meter, and its stop.
@@ -389,7 +418,9 @@ pub async fn light(cfg: Config) -> Result<Lit, RoadError> {
         lit_at: crate::envelope::now_iso(),
         schema,
         gateway_checks: gateway_reading.clone(),
+        gateway_reading_busy: Arc::new(AtomicBool::new(false)),
     });
+    first_gateway_reading(&app); // W200: taken at light, so the first person to open the Monitor does not wait for it
     let mut tasks = Vec::new();
     // the crew: the benches swept, the boot rite once, the kernel's duties declared, then every seat spawned
     if let Some(b) = bodies_arc.clone() {
@@ -3596,17 +3627,20 @@ async fn harness_door(State(app): State<Arc<App>>, Query(q): Query<HashMap<Strin
             (refresh_gateway_checks(&g, w, &app.gateway, &app.gateway_checks).await?, json!({"live": true, "age_s": 0.0, "every_s": every_s}))
         } else {
             let held = app.gateway_checks.read().await.clone();
-            let (at, checks) = match held {
-                Some(x) => x,
-                None => {
-                    let c = refresh_gateway_checks(&g, w, &app.gateway, &app.gateway_checks).await?; // the first knock reads once
-                    (std::time::SystemTime::now(), c)
+            match held {
+                Some((at, checks)) => {
+                    let age_s = at.elapsed().map(|d| d.as_secs_f64()).unwrap_or(0.0);
+                    let iso = crate::world::isoformat(at);
+                    (harness::as_of(checks, &iso, age_s, every_s), json!({"live": false, "checked_at": iso, "age_s": age_s, "every_s": every_s,
+                                                                           "words": harness::as_of_words(age_s, every_s)}))
                 }
-            };
-            let age_s = at.elapsed().map(|d| d.as_secs_f64()).unwrap_or(0.0);
-            let iso = crate::world::isoformat(at);
-            (harness::as_of(checks, &iso, age_s, every_s), json!({"live": false, "checked_at": iso, "age_s": age_s, "every_s": every_s,
-                                                                   "words": harness::as_of_words(age_s, every_s)}))
+                None => {
+                    // W200: no person's knock pays for the gateway reading. The kernel takes it itself (at
+                    // light, and again here if that has not landed); until then the two say "not read yet".
+                    first_gateway_reading(&app);
+                    (harness::pending(), json!({"live": false, "pending": true, "every_s": every_s, "words": harness::PENDING_WORDS}))
+                }
+            }
         };
         let ch = harness::assemble(ground_checks, gateway_checks);
         let ok = ch.iter().all(|c| c["ok"] == json!(true));

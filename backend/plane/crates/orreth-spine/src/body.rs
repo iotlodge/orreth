@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam · 2026-09-24
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — W200: `pending`, the two gateway checks before any reading · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 (JB's walk 2026-12-24): `verdict` reads a case's `exact` mark, the twin of `harness.verdict` · 2026-12-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp1: lock 4's last poll — a body's JOIN is a fact (orreth.body.joined.v1), so the roster follows the feed · 2026-09-28
 //! `orreth.bodies/1` — the pure laws of `orreth_spine.body` and the rail half
@@ -263,6 +264,14 @@ mod tests {
 pub const GATEWAY_CHECKS: [&str; 2] = ["the gateway answers and holds every mind", "the meter and the gateway agree"];
 /// Where the two gateway checks stand in the eleven (after "every mind answers").
 pub const GATEWAY_CHECKS_AT: usize = 6;
+
+/// `harness.PENDING_WORDS` · `harness.pending`: the two gateway checks before any reading was taken since
+/// the kernel started (W200). Not read is not broken: they hold nothing red, and say so.
+pub const PENDING_WORDS: &str = "not read yet since the kernel started; the first reading is being taken now";
+
+pub fn pending() -> Vec<Value> {
+    GATEWAY_CHECKS.iter().map(|n| json!({"name": n, "ok": true, "pending": true, "detail": PENDING_WORDS})).collect()
+}
 
 /// `harness.assemble`: the eleven in their one order — the ground's nine with the gateway's two at their place.
 pub fn assemble(ground: Vec<Value>, gateway: Vec<Value>) -> Vec<Value> {

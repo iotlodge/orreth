@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (2026-12-24): the gateway's ledgers read side by side; the harness door never reads the gateway on a person's knock · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the ask's read door serves `shape` · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196 (JB's walk of SPEC-A5-01 Part 3): at the retire door everyone who is not the owner hears the owner-only words; the general refusal at the experiment and agent doors is plain · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a · A5b: the detections doors, the probation door, removal the owner's alone · 2026-12-22
@@ -605,6 +606,25 @@ def address_to(conn, text: str, to: list[str] | None, session: str | None = None
     return to
 
 
+_FIRST_READING = threading.Lock()
+
+
+def _first_gateway_reading(dsn: str) -> None:
+    """W200: the first reading of the two gateway checks, taken in the background, one at a time."""
+    if not _FIRST_READING.acquire(blocking=False):
+        return
+
+    def read():
+        try:
+            with psycopg.connect(dsn, autocommit=True) as conn:
+                GATEWAY_READING.update(at=time.time(), checks=harness.gateway_checks(conn))
+        except Exception as e:                       # noqa: BLE001 — a stumble is said; the next knock tries again
+            print(f"the first reading of the gateway checks stumbled: {e}", flush=True)
+        finally:
+            _FIRST_READING.release()
+    threading.Thread(target=read, daemon=True).start()
+
+
 GATEWAY_READING: dict = {"at": None, "checks": None}   # THE HARNESS DOOR CURE (2026-10-09): the Stable keeper's reading of the two
                                                        # gateway checks — the beat writes it, the harness door serves it with its age
 
@@ -934,8 +954,14 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     hq = {k: v[0] for k, v in parse_qs(self.path.split("?", 1)[1]).items()} if "?" in self.path else {}
                     live = str(hq.get("now") or "").lower() in ("1", "true", "yes")
                     every_s = BridgeRig._mind_check_s()
-                    if live or GATEWAY_READING["at"] is None:
+                    if live:
                         GATEWAY_READING.update(at=time.time(), checks=harness.gateway_checks(conn))
+                    elif GATEWAY_READING["at"] is None:  # W200: no person's knock pays for the gateway reading — the
+                        _first_gateway_reading(dsn)      # kernel takes it in the background; until then, "not read yet"
+                        ch = harness.assemble(harness.ground_checks(conn), harness.pending())
+                        return self._json(200, {"checks": ch, "ok": all(c["ok"] for c in ch),
+                                                "as_of": {"live": False, "pending": True, "every_s": every_s, "words": harness.PENDING_WORDS},
+                                                "last": monitor.snapshot(conn, rails=False)["harness"]})
                     if live:
                         ch = harness.assemble(harness.ground_checks(conn), GATEWAY_READING["checks"])
                         as_of = {"live": True, "age_s": 0.0, "every_s": every_s}
