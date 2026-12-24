@@ -20,6 +20,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (JB's word 2026-10-08): a body holds a ground line only while it SERVES (`hold_line` · `release_line`), its working memory's line with it; the lease kept on a cadence; the seat budget honoured at the join · 2026-10-08
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): a confirmed act says when the yes was the person's device signing (`how`) · 2026-12-20
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A4f THE ANALYZER AGENT: the analyzer's starting notes · the looked-up lines under the answer of any body that holds the lookup tool · 2026-12-22
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): a turn that must end in a judgement is given the reply tool with typed `verdict` and `reason`, asked for first; the kernel writes the line · 2026-12-24
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -1037,13 +1038,21 @@ class Resident:
                     worn.append(f"mind pinned to the {node['mind']} stall")
                 node_step = [f"node {node.get('id')}: " + " · ".join(worn)] if worn else []
                 from . import reply as _reply            # STRUCTURED REPLIES sp2: the kernel offers its reply tool (the dial says to whom)
+                judging = None                           # the security agent (2026-12-24): a turn that must end in a judgement
+                if self.function in _CHIP_FUNCTIONS and self._experiment:
+                    judging = _CHIP_FUNCTIONS[self.function]            # `security: clear|concern` · `identity: kept|broken`
+                elif self._reviewing and self._reviewing == self._current_ask:
+                    judging = "review"                                  # `review: pass|hold` on a person's words with a thumb
                 shaped = (_reply.offered(self.name, os.environ.get(_reply.DIAL)) and hasattr(self.gateway, "think_acting")
-                          and any(c.startswith("tools:") for c in caps) and not self._require_tool)
+                          and (judging or any(c.startswith("tools:") for c in caps) or self.function in _CHIP_FUNCTIONS)
+                          and not self._require_tool)
+                judging = judging if shaped else None
                 if shaped:
                     caps = caps + [_reply.CAPABILITY]
-                    system += "\n\n" + _reply.SYSTEM_WORDS
+                    system += "\n\n" + (_reply.verdict_words(judging) if judging else _reply.SYSTEM_WORDS)
                 door = ToolDoor(self._serve_conn, did=self.identity.did,
                                 capabilities=caps, name=self.name,
+                                reply_spec=_reply.verdict_spec(judging) if judging else None,
                                 marker=(self._current_marker or {}).get("id"),
                                 ask=self._current_ask,          # AG-7: the door wears
                                 chain=self._full_chain(s.get("read")))   # the chain
@@ -1061,7 +1070,7 @@ class Resident:
                             model=mind.get("model"), on_delta=deltas,
                             subject=self.name, klass=mind.get("class"),
                             pin=mind.get("pin"), ask=self._current_ask,
-                            require=self._require_tool,   # P6.5 sp3: the Stable decides the mind · sp5: the meter wears the ask · W116: the required tool
+                            require=_reply.TOOL if judging else self._require_tool,   # P6.5 sp3: the Stable decides the mind · sp5: the meter wears the ask · W116: the required tool (a judgement: the reply tool, asked for first)
                             **({"max_rounds": (self.rounds or 3) + (1 if shaped else 0)} if (self.rounds or shaped) else {}))   # sp11: the maker's rounds · sp2: one more for the reply tool
                         if door.final is None and not (reply or "").strip():   # W26: asked again, once (a reply given through the reply tool is not silence)
                             reply, more = self.gateway.think_acting(
@@ -1075,7 +1084,9 @@ class Resident:
                                 reply = W26_WORDS
                         shape = None                           # STRUCTURED REPLIES sp2: the agent's words, the kernel's record of what was done
                         if door.final is not None:
-                            shape = _reply.from_tool(door.final, door.acts)
+                            shape = _reply.from_tool(door.final, door.acts, verdict=judging)
+                            if judging and not _reply.verdict_line(judging, door.final):
+                                acts = acts + [f"used the reply tool but gave no judgement the kernel knows ({', '.join(_reply.VERDICTS[judging])}) — no line was written for it"]
                             reply = _reply.plain(shape) if shape["answer"] or len(shape) > 2 else reply
                             shape = shape if shape["answer"] or len(shape) > 2 else None
                         elif shaped and (reply or "").strip():  # it did not call the tool: its plain words become the answer

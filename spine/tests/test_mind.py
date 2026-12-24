@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P2 sp2, the mind arrives · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 2026-12-24 (JB: "loosen the length check"): the live librarian test no longer fails a right answer for being short · 2026-12-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, W26: a silent mind is asked again once, then the silence is said in words · 2026-09-23
 """The mind's laws (canon 0003 · 0004): no mind thinks off-meter (every
 thought lands a meter line); recall packs the worldline and the
@@ -167,7 +168,7 @@ def test_the_librarian_thinks_for_real(pg):
            f"Hempcrete walls cure for about 28 days (marker {tok}).")
     _ask, (status, reply, _by) = _walk(
         pg, r, "How long does hempcrete cure? Use what you recall.", tok)
-    assert status == "replied" and len(reply) > 40
+    assert status == "replied" and reply.strip()   # 2026-12-24: a length floor failed a right, short answer ("…about 28 days.", 39 characters); the reply tool asks for short answers
     assert "28" in reply                         # the memory reached the mind
     lines = gateway.meter_lines(pg, r.identity.did)
     assert lines[-1][0].startswith("claude-haiku-4-5")

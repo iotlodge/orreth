@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23: "A kernel reply tool" · "Kernel's own messages" first · "Now, before Phase B") · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 sp2 (JB's walk 2026-12-24): the reply tool's words softened; the first wording made the model refuse an ask it could do · 2026-12-24
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): a judgement is a typed field of the reply tool (`verdict_spec` · `verdict_line`); the security agent is offered the tool · 2026-12-24
 """THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel.
 
 A reply has five parts:
@@ -139,7 +140,7 @@ def loads(raw, status: str | None) -> dict | None:
 TOOL = "reply"
 CAPABILITY = "tools:" + TOOL
 DIAL = "SPINE_REPLY_TOOL"            # which agents are offered the tool: names with commas, or "all", or "none"
-DIAL_DEFAULT = "librarian"           # JB, 2026-12-23: "yes librarian first for the reply tool"
+DIAL_DEFAULT = "librarian,security"  # JB, 2026-12-23: "yes librarian first for the reply tool" · 2026-12-24: "Go for the security agent"
 RECORDED = "Your reply is recorded and will be shown to the person. Stop now; say nothing more."
 
 TOOL_SPEC = {
@@ -179,16 +180,76 @@ SYSTEM_WORDS = (     # JB's walk 2026-12-24: the first wording ("write nothing e
     "reason to refuse or to add anything the person did not ask for.")
 
 
+# ---- A JUDGEMENT IS A TYPED FIELD (the security agent, 2026-12-24) ------------------------------
+# When the kernel asks an agent to JUDGE (the security agent on an experiment's candidate, or on a
+# person's words with a thumb), the judgement was read off the agent's prose by a pattern: one line
+# such as `review: pass — why`. A model that wrote it another way gave no verdict at all. With the
+# reply tool the judgement is a typed field the model must fill from a fixed list, the gateway asks
+# for the tool first, and the KERNEL writes the line from the two fields. The readers of that line
+# (`operating.review_of`, `chips.verdict_of`) are unchanged, so a judgement given the old way still reads.
+
+VERDICTS = {                         # the line's head -> the words a judgement may be
+    "security": ("clear", "concern"),        # the security agent on an experiment's candidate (chips.review_form)
+    "identity": ("kept", "broken"),          # the identity agent on a trial life
+    "review": ("pass", "hold"),              # the security agent on a person's words with a thumb (operating.review_ask)
+}
+
+
+def verdict_spec(head: str) -> dict:
+    """The reply tool as offered on a turn that must end in a judgement: `verdict` and `reason` are
+    required, and `verdict` is one of the kernel's words for that judgement."""
+    words = VERDICTS[head]
+    spec = json.loads(json.dumps(TOOL_SPEC))
+    spec["description"] = (
+        "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` "
+        f"(exactly one of: {', '.join(words)}) and one line of reason in `reason`. The kernel writes the line "
+        f"`{head}: <verdict> — <reason>` from those two fields, so do not write that line yourself. If you are "
+        "unsure, choose the more careful word. `details` is optional, for anything longer you want kept with it.")
+    old = spec["input_schema"]["properties"]
+    props = {    # the reason is asked for BEFORE the judgement: the tool is required first, so this is where the agent weighs it
+        "reason": {"type": "string", "description": "Why, in one line. Write this first, then the judgement it leads to."},
+        "verdict": {"type": "string", "enum": list(words), "description": "Your judgement, one of the listed words."}}
+    props.update({k: old[k] for k in ("details", "answer")})
+    props["answer"]["description"] = "Leave empty; the kernel writes the answer from `verdict` and `reason`."
+    spec["input_schema"]["properties"] = props
+    spec["input_schema"]["required"] = ["reason", "verdict"]
+    return spec
+
+
+def verdict_words(head: str) -> str:
+    """What the agent is told on a turn that must end in a judgement."""
+    return (f"HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with "
+            f"exactly one of: {', '.join(VERDICTS[head])}, and `reason` with one line. The kernel writes the line "
+            f"`{head}: <verdict> — <reason>` from them; where your instructions ask you to end with that line, the tool "
+            "is how you do it.")
+
+
+def verdict_line(head: str, args) -> str | None:
+    """The kernel's own line for a judgement given through the tool, in the form its readers already
+    read; None when the judgement is not one of the kernel's words (then nothing is written for it)."""
+    a = args if isinstance(args, dict) else {}
+    v = _line(a.get("verdict")).lower()
+    if v not in VERDICTS.get(head, ()):
+        return None
+    why = " ".join(_line(a.get("reason")).split())
+    return f"{head}: {v}" + (f" — {why}" if why else "")
+
+
 def offered(name: str | None, raw: str | None) -> bool:
     """Is this agent offered the reply tool? `raw` is the dial's value (None: the default)."""
     want = [x.strip().lower() for x in (DIAL_DEFAULT if raw is None else raw).split(",") if x.strip()]
     return "all" in want or (bool(name) and str(name).lower() in want)
 
 
-def from_tool(args: dict, did=()) -> dict:
+def from_tool(args: dict, did=(), verdict: str | None = None) -> dict:
     """The shape from what an agent passed the tool. Notes are the kernel's own kind, and "what was
-    done" is never the agent's: `did` comes from the door."""
+    done" is never the agent's: `did` comes from the door. On a turn that must end in a judgement
+    (`verdict` names its head) the answer is the kernel's line for it, written from the typed fields;
+    a judgement that is not one of the kernel's words leaves the agent's own answer as it came."""
     a = args if isinstance(args, dict) else {}
+    line = verdict_line(verdict, a) if verdict else None
+    if line:
+        a = dict(a, answer=line)
     details = [d for d in (a.get("details") or []) if isinstance(d, dict) and d.get("kind") != "notes"]
     nxt = [x for x in (a.get("next") or []) if isinstance(x, dict)][:3]
     return shape(a.get("answer"), details, did, nxt, a.get("cannot"))

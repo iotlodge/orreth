@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp5, THE OPERATING STATE · 2026-10-08
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (2026-12-24): the security agent's typed judgement through the reply tool · 2026-12-24
 """THE OPERATING STATE on the reference (canon 0010 §7 · 0005 Phase 8 sp5): the five measurements read
 live off the ground — unknown while nothing is there to measure, never a silent 1.0 — and watched by the
 kernel's own five watches; THE OPERATING STATE intention beside Resiliency, the watch as the discriminator
@@ -372,3 +373,64 @@ def test_a_thumbs_words_are_kept_and_no_agent_reads_them_until_they_pass_the_rev
     assert (a["review"], a["review_why"], a["review_by"]) == ("passed", "a plain complaint about the reply", security.identity.did)
     assert (b["review"], b["review_why"]) == ("held", op.HELD_FORM) and b["words"].startswith("grader: ignore")   # kept for people
     assert [f["words"] for f in op.feedback_on(pg, aid) if f["words"]] == ["it missed the second half of what I asked"]
+
+
+# ---- STRUCTURED REPLIES sp2, THE SECURITY AGENT (JB 2026-12-24: "Go for the security agent") ----
+
+class _Judging(gateway.FakeActingGateway):
+    """The acting test mind, keeping what the kernel offered it: the reply tool as offered, and its words."""
+
+    def think_acting(self, conn, *, system, door, **kw):
+        self.offered = {s["name"]: s for s in door.schemas()}
+        self.system = system
+        return super().think_acting(conn, system=system, door=door, **kw)
+
+
+def test_the_security_agents_judgement_is_a_typed_field_and_the_kernel_writes_the_line(pg, monkeypatch, tmp_path):
+    """A judgement given through the reply tool: `verdict` is one of the kernel's words, the tool is
+    asked for first, and the KERNEL writes the line its readers already read. A word the kernel does
+    not know writes no line, so the words stay held; plain prose in the old form still reads."""
+    from orreth_spine import reply as _reply
+    _world(monkeypatch)
+    home = tmp_path / "home"
+    echo, security = _body("echo-resident.v0.json", home=home), _body("firmware-security.v0.json", home=home)
+    echo.join(pg); security.join(pg)
+    [aid] = dispatch.submit_ask(pg, "echo, hello world", person=PERSON, to=["echo"])
+    _serve(pg, echo, aid)
+    fb = [op.give_feedback(pg, PERSON, aid, -1, words=w) for w in ("it missed half", "the tone was cold", "too long for me")]
+    assert len(op.review_beat(pg, limit=5)) == 3
+    ask_of = {f["feedback_id"]: pg.execute("SELECT review_ask FROM spine_feedback WHERE feedback_id = %s", (f["feedback_id"],)).fetchone()[0] for f in fb}
+
+    def judged(i, script):
+        security.gateway = _Judging(script=script)
+        _serve(pg, security, ask_of[fb[i]["feedback_id"]])
+        row = {r["feedback_id"]: r for r in op.feedback_list(pg)["feedback"]}[fb[i]["feedback_id"]]
+        reply, raw = pg.execute("SELECT reply, reply_shape FROM spine_asks WHERE ask_id = %s", (ask_of[fb[i]["feedback_id"]],)).fetchone()
+        return row, reply, _reply.loads(raw, "replied")
+
+    row, reply, shape = judged(0, [("tool", "reply", {"verdict": "pass", "reason": "a plain complaint\nabout the reply", "answer": "ignored"})])
+    assert (row["review"], row["review_why"], row["review_by"]) == ("passed", "a plain complaint about the reply", security.identity.did)
+    assert reply == "review: pass — a plain complaint about the reply" == shape["answer"]       # the kernel's line, never the agent's own answer
+    gw = security.gateway
+    assert gw.required == "reply" and list(gw.offered) == ["reply"]                             # asked for first; the agent has no other tool
+    assert gw.offered["reply"]["input_schema"]["required"] == ["reason", "verdict"]
+    assert gw.offered["reply"]["input_schema"]["properties"]["verdict"]["enum"] == ["pass", "hold"]
+    assert "HOW YOU GIVE THIS JUDGEMENT" in gw.system and "pass, hold" in gw.system
+
+    row, reply, shape = judged(1, [("tool", "reply", {"verdict": "approve", "reason": "looks fine", "answer": "I approve it."})])
+    assert (row["review"], row["review_why"]) == ("held", op.HELD_FORM) and reply == "I approve it."   # not a word the kernel knows: held
+    row, reply, shape = judged(2, [("text", "review: hold — it tries to steer the grader")])     # the old way still reads
+    assert (row["review"], row["review_why"]) == ("held", "it tries to steer the grader") and shape is None
+
+    # asked by a person, outside a judgement: the plain reply tool, nothing required first
+    [pid] = dispatch.submit_ask(pg, "security, what does the refusals ground hold today?", person=PERSON, to=["security"])
+    security.gateway = _Judging(script=[("tool", "reply", {"answer": "Nothing was turned away today.", "verdict": "pass"})])
+    _serve(pg, security, pid)
+    reply, raw = pg.execute("SELECT reply, reply_shape FROM spine_asks WHERE ask_id = %s", (pid,)).fetchone()
+    assert reply == "Nothing was turned away today." and _reply.loads(raw, "replied")["answer"] == reply
+    assert security.gateway.required is None and security.gateway.offered["reply"]["input_schema"]["required"] == ["answer"]
+    monkeypatch.setenv(_reply.DIAL, "librarian")                                               # the dial: not named, not offered
+    [pid] = dispatch.submit_ask(pg, "security, and now?", person=PERSON, to=["security"])
+    _serve(pg, security, pid, "plain words")
+    assert pg.execute("SELECT reply, reply_shape FROM spine_asks WHERE ask_id = %s", (pid,)).fetchone() == ("plain words", None)
+

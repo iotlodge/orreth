@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp6, THE TWO CHIPS · 2026-10-09
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (2026-12-24): the security agent's judgement on an experiment given through the reply tool · 2026-12-24
 """THE TWO CHIPS on the reference (canon 0010 §8 · 0005 Phase 8 sp6): the law pure (the claims, the
 diff, the forms, the card's lines, the key-check's verdicts); the Experiment's gate closing WHOLE —
 the identity and security chips seated and asked beside the grader and the critic, each reading the
@@ -66,7 +67,7 @@ def _seat(pg, body):
 
 
 def _serve(pg, body, ask_id, reply):
-    body.gateway = gateway.FakeGateway(reply=reply)
+    body.gateway = gateway.FakeGateway(reply=reply) if isinstance(reply, str) else reply
     body._serve_conn = pg
     with pg.transaction():
         body._serve_ask(pg.cursor(), ask_id, [PERSON])
@@ -160,10 +161,16 @@ def test_the_chips_review_at_the_gate_and_a_concern_holds(pg, monkeypatch, tmp_p
     assert "End with exactly one line `security: clear` or `security: concern`" in text
     # each chip serves through its hull on the EVENT edge, the kernel's record in its recall, and signs
     _serve(pg, identity, i_ask, "the trial life joined as bob's own self and left whole.\nidentity: kept — the same self, the candidate's hash, the room")
-    _serve(pg, security, s_ask, "the candidate may call the propose tool — a draft under an owner, never a cut.\nsecurity: concern — tools:propose is new to bob")
+    # STRUCTURED REPLIES sp2 (2026-12-24): the security agent gives its judgement through the reply tool, as a typed
+    # field asked for first; the kernel writes the line, and the signed verdict is read from it as before
+    acting = gateway.FakeActingGateway(script=[("tool", "reply", {"verdict": "concern", "reason": "tools:propose is new to bob"})])
+    _serve(pg, security, s_ask, acting)
+    assert acting.required == "reply"
+    cur.execute("SELECT reply FROM spine_asks WHERE ask_id = %s", (s_ask,))
+    assert cur.fetchone()[0] == "security: concern — tools:propose is new to bob"
     vs = {v["reviewer"]: v for v in xp.verdicts(pg, xid)}
     assert vs["identity"]["by"] == identity.identity.did and vs["identity"]["verdict"] == {"identity": "kept", "line": "the same self, the candidate's hash, the room"}
-    assert vs["security"]["by"] == security.identity.did and vs["security"]["verdict"]["security"] == "concern"
+    assert vs["security"]["by"] == security.identity.did and vs["security"]["verdict"] == {"security": "concern", "line": "tools:propose is new to bob"}
     assert identity.identity.sign({"experiment": xid, "reviewer": "identity", "verdict": vs["identity"]["verdict"], "by": identity.identity.did, "on_ask": None}) == vs["identity"]["sig"]
     journey = " / ".join(j["payload"]["note"] for j in _facts(pg, resident.JOURNEY, u) if j["payload"]["ref"] == i_ask)
     assert "routed to the event edge" in journey and "wrote my signed verdict on the experiment" in journey, journey

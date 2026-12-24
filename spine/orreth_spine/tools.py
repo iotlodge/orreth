@@ -11,6 +11,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE STUDIO sp11 THE AGENT MAKES IT ALL (canon 0011 §6): the bench tool · the draft tool files on a bench · 2026-10-16
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the door checks the body and the tool before anything runs · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): the door offers the reply tool as this turn needs it (`reply_spec`) · 2026-12-24
 """The tool door v0 (canon 0004): a resident acts only through a
 governed door.
 
@@ -700,9 +701,10 @@ class ToolDoor:
 
     def __init__(self, conn, *, did: str, capabilities: list[str],
                  name: str | None = None, marker: str | None = None,
-                 ask: str | None = None, chain: list[str] | None = None):
+                 ask: str | None = None, chain: list[str] | None = None, reply_spec: dict | None = None):
         self._conn = conn
         self.did = did
+        self.reply_spec = reply_spec      # the reply tool as offered THIS turn (a judgement's typed fields), else the plain one
         self.name = name                  # the memory namespace (acquire)
         self.marker = marker              # the serving ask's marker (0006)
         self.ask = ask                    # the serving ask (the fact's ref)
@@ -722,7 +724,7 @@ class ToolDoor:
         out = []
         from . import reply as _reply
         if _reply.CAPABILITY in self.capabilities:   # the kernel's reply tool: offered by the kernel, never by a template
-            out.append(dict(_reply.TOOL_SPEC))
+            out.append(dict(self.reply_spec or _reply.TOOL_SPEC))
         for name, t in TOOLS.items():
             if f"tools:{name}" in self.capabilities:
                 out.append({"name": name, "description": t["description"],
