@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp1, L3: the proof demand rises · 2026-09-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES (JB's walk 2026-12-24): a done approval's "what was done" line is a short name (`done_what`), not the whole question; a passkey is called a passkey · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1: `question_shape` · `done_shape`; a held act's question and its outcome are stored in the kernel's reply shape beside their plain text · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197 (JB's walk of SPEC-A5-01 Part 4): the reply names the role the second person said yes in (manager · stand-in · a master or the owner), never “as master” for a manager; the proof question no longer says “you can rest it later” · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4 (canon 0012 §3a · §6): the second person is the asker's manager or their stand-in, else a master or the owner · 2026-12-22
@@ -1037,7 +1038,20 @@ def done_shape(what: str, reply_text: str) -> dict | None:
     if not reply_text.startswith("Done, on ") or ": " not in reply_text:
         return None
     lead, result = reply_text.split(": ", 1)
+    lead = lead.replace("your device's signature", "your passkey")      # JB's walk 2026-12-24: the plain word for it
     return reply.shape(result, did=[{"what": what, "result": lead}])
+
+
+ACT_NAMES = {"builtin.approve": "Approved the built-in list", "identity.approve": "Approved the waiting list",
+             "legacy.approve": "Approved the old records", "join.admit": "Let the newcomer in",
+             "service.retire": "Retired the service"}
+
+
+def done_what(tool: str, person: str, asked: str) -> str:
+    """The name of a done act for "what was done" (conformance `reply_done_what`). A hold that
+    brought its whole question (`whole_question`) has a paragraph for its text, so the act gets a
+    short name of its own (JB's walk 2026-12-24: the whole approval question stood there)."""
+    return ACT_NAMES.get(tool, asked) if whole_question(tool, person) else asked
 
 
 def question_for(level: str, what: str, needs_code: bool = False) -> str:
@@ -1318,7 +1332,7 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
         from . import reply as _reply     # STRUCTURED REPLIES sp1: the outcome's shape replaces the question's
         cur.execute("UPDATE spine_asks SET status = %s, reply = %s, proof = %s, reply_shape = %s,"
                     " replied_at = clock_timestamp() WHERE ask_id = %s",   # W17: the landing, not the start
-                    (status, reply, proof, _reply.dumps(done_shape(asked, reply), status), ask_id))
+                    (status, reply, proof, _reply.dumps(done_shape(done_what(str(held.get("tool") or ""), asker, asked), reply), status), ask_id))
         r = ev.make_envelope(
             kind="event", type=REPLY, universe_id=ev.universe(), scope_path=ev.universe(),
             payload={"ref": ask_id, "hash": ev.content_hash(reply), "proof": proof},

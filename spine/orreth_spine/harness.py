@@ -61,6 +61,9 @@ def golden(template: str, conn=None) -> list[dict]:
     return crafts.golden_for(conn, template)
 
 
+REFUSED_LEAD = "I cannot think right now"     # the kernel's own sentence when an agent or its AI model may not work, or the gateway refused
+
+
 def verdict(cases: list[dict], replies: list[str]) -> dict:
     """The shared law of a run (fixture `harness_verdict`, P7 sp6): a case
     passes when every expected word appears in the reply, case folded; a case
@@ -71,11 +74,12 @@ def verdict(cases: list[dict], replies: list[str]) -> dict:
     for c, reply in zip(cases, replies):
         reply = reply or ""
         exact = c.get("exact") is True
-        ok = all((reply.strip().lower() == str(x).strip().lower()) if exact else (str(x).lower() in reply.lower())
+        refused = reply.strip().startswith(REFUSED_LEAD)   # JB's walk 2026-12-24: a refusal that named the librarian passed "who are you?"
+        ok = not refused and all((reply.strip().lower() == str(x).strip().lower()) if exact else (str(x).lower() in reply.lower())
                  for x in c.get("expect", []))
         passed += ok
         details.append({"ask": c["ask"], "expect": list(c.get("expect", [])), "reply": reply[:300], "ok": bool(ok),
-                        **({"exact": True} if exact else {})})
+                        **({"exact": True} if exact else {}), **({"refused": True} if refused else {})})
     failed = len(cases) - passed
     return {"passed": passed, "failed": failed, "details": details,
             "note": f"harness: {passed} passed, {failed} failed"}

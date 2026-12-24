@@ -83,6 +83,7 @@ const PORTED_KINDS: &[&str] = &[
     "reply_handed",
     "reply_question",
     "reply_done",
+    "reply_done_what",
     "reply_notice",
     "relight_grace",
     // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW (origin-v0)
@@ -1905,6 +1906,7 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "the question's shape"
         ),
         "reply_done" => same!(proof::done_shape(inp["what"].as_str().unwrap(), inp["reply"].as_str().unwrap()), exp["shape"].clone(), "the outcome's shape"),
+        "reply_done_what" => same!(json!(proof::done_what(inp["tool"].as_str().unwrap(), inp["person"].as_str().unwrap(), inp["asked"].as_str().unwrap())), exp["what"].clone(), "the done act's name"),
         "reply_handed" => same!(
             levers::handed_shape(inp["watch"].as_str().unwrap(), &inp["tried"].as_array().cloned().unwrap_or_default(), inp["dossier_text"].as_str().unwrap()),
             exp["shape"].clone(),

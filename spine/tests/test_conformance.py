@@ -678,6 +678,8 @@ def test_fixture(contract, case):
         assert proof.question_shape(inp["level"], inp["what"], needs_code=inp["needs_code"], second=inp["second"], group=inp["group"]) == exp["shape"]
     elif kind == "reply_done":                   # ... and its outcome
         assert proof.done_shape(inp["what"], inp["reply"]) == exp["shape"]
+    elif kind == "reply_done_what":              # ... and the short name of a done approval
+        assert proof.done_what(inp["tool"], inp["person"], inp["asked"]) == exp["what"]
     elif kind == "reply_handed":
         assert levers.handed_shape(inp["watch"], inp["tried"], inp["dossier_text"]) == exp["shape"]
     elif kind == "reply_notice":

@@ -1242,7 +1242,7 @@ pub async fn settle_kernel_act_how(
     tx.execute(
         "UPDATE spine_asks SET status = $1, reply = $2, proof = $3, replied_at = clock_timestamp(), reply_shape = $5 \
          WHERE ask_id = $4",
-        &[&status, &reply, &proof, &ask_id, &crate::reply::dumps(Some(&crate::proof::done_shape(&asked, &reply)), status)], // STRUCTURED REPLIES sp1: the outcome's shape replaces the question's
+        &[&status, &reply, &proof, &ask_id, &crate::reply::dumps(Some(&crate::proof::done_shape(&crate::proof::done_what(&tool, &asker, &asked), &reply)), status)], // STRUCTURED REPLIES sp1: the outcome's shape replaces the question's
     )
     .await?;
     let seq = next_seq(&tx, ask_id).await?;

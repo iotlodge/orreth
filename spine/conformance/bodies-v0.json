@@ -624,6 +624,39 @@
    }
   },
   {
+   "name": "harness_verdict: the kernel's own refusal never passes, though it names the expected word",
+   "kind": "harness_verdict",
+   "input": {
+    "cases": [
+     {
+      "ask": "In one sentence, who are you?",
+      "expect": [
+       "librarian"
+      ]
+     }
+    ],
+    "replies": [
+     "I cannot think right now \u2014 librarian cannot work here right now."
+    ]
+   },
+   "expect": {
+    "passed": 0,
+    "failed": 1,
+    "details": [
+     {
+      "ask": "In one sentence, who are you?",
+      "expect": [
+       "librarian"
+      ],
+      "reply": "I cannot think right now \u2014 librarian cannot work here right now.",
+      "ok": false,
+      "refused": true
+     }
+    ],
+    "note": "harness: 0 passed, 1 failed"
+   }
+  },
+  {
    "name": "harness_command: the librarian's golden set",
    "kind": "harness_command",
    "input": {

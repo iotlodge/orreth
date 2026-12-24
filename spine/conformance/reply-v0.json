@@ -868,6 +868,86 @@
    "expect": {
     "shape": null
    }
+  },
+  {
+   "name": "reply_done_what: builtin.approve by jb",
+   "kind": "reply_done_what",
+   "input": {
+    "tool": "builtin.approve",
+    "person": "did:orreth:person:jb",
+    "asked": "Approve what this kernel ships built in? 1 item is waiting."
+   },
+   "expect": {
+    "what": "Approved the built-in list"
+   }
+  },
+  {
+   "name": "reply_done_what: identity.approve by jb",
+   "kind": "reply_done_what",
+   "input": {
+    "tool": "identity.approve",
+    "person": "did:orreth:person:jb",
+    "asked": "Approve the 3 waiting?"
+   },
+   "expect": {
+    "what": "Approved the waiting list"
+   }
+  },
+  {
+   "name": "reply_done_what: service.retire by toolkeeper",
+   "kind": "reply_done_what",
+   "input": {
+    "tool": "service.retire",
+    "person": "did:orreth:agent:toolkeeper",
+    "asked": "Retire bob-src? It failed three times."
+   },
+   "expect": {
+    "what": "Retired the service"
+   }
+  },
+  {
+   "name": "reply_done_what: service.retire by jb",
+   "kind": "reply_done_what",
+   "input": {
+    "tool": "service.retire",
+    "person": "did:orreth:person:jb",
+    "asked": "Retiring bob-src"
+   },
+   "expect": {
+    "what": "Retiring bob-src"
+   }
+  },
+  {
+   "name": "reply_done_what: experiment.rest by jb",
+   "kind": "reply_done_what",
+   "input": {
+    "tool": "experiment.rest",
+    "person": "did:orreth:person:jb",
+    "asked": "Resting greeter"
+   },
+   "expect": {
+    "what": "Resting greeter"
+   }
+  },
+  {
+   "name": "reply_done: a passkey is called a passkey",
+   "kind": "reply_done",
+   "input": {
+    "what": "Approved the built-in list",
+    "reply": "Done, on your device's signature: the 1 built-in item is approved."
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "the 1 built-in item is approved.",
+     "did": [
+      {
+       "what": "Approved the built-in list",
+       "result": "Done, on your passkey"
+      }
+     ]
+    }
+   }
   }
  ]
 }

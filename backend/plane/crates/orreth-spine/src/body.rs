@@ -157,7 +157,8 @@ pub fn verdict(cases: &[Value], replies: &[Value]) -> Value {
         let low = reply.to_lowercase();
         let expect: Vec<Value> = c["expect"].as_array().cloned().unwrap_or_default();
         let exact = c["exact"] == json!(true); // a case marked `exact`: the whole reply, trimmed, IS the word (JB's walk 2026-12-24)
-        let ok = expect.iter().all(|x| {
+        let refused = reply.trim().starts_with("I cannot think right now"); // the kernel's own refusal never passes a case
+        let ok = !refused && expect.iter().all(|x| {
             let want = crate::py::python_str(x).to_lowercase();
             if exact {
                 low.trim() == want.trim()
@@ -171,6 +172,9 @@ pub fn verdict(cases: &[Value], replies: &[Value]) -> Value {
         let mut d = json!({"ask": c["ask"], "expect": expect, "reply": cut(reply, 300), "ok": ok});
         if exact {
             d["exact"] = json!(true);
+        }
+        if refused {
+            d["refused"] = json!(true);
         }
         details.push(d);
     }

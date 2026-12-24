@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp1, the bytes · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES (JB's walk 2026-12-24): `done_what`, the short name of a done approval; a passkey is called a passkey · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1: `question_shape` · `done_shape`, a held act's question and outcome in the kernel's reply shape · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197: `second_as_words` (the role the second person said yes in); the proof question no longer says “you can rest it later” · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4 (canon 0012 §3a · §6): who the second person may be, and the words · 2026-12-22
@@ -369,9 +370,30 @@ pub fn done_shape(what: &str, reply_text: &str) -> Value {
         return Value::Null;
     }
     match reply_text.split_once(": ") {
-        Some((lead, result)) => crate::reply::shape(&json!(result), &Value::Null, &json!([{"what": what, "result": lead}]), &Value::Null, &Value::Null),
+        Some((lead, result)) => {
+            let lead = lead.replace("your device's signature", "your passkey"); // the plain word for it
+            crate::reply::shape(&json!(result), &Value::Null, &json!([{"what": what, "result": lead}]), &Value::Null, &Value::Null)
+        }
         None => Value::Null,
     }
+}
+
+/// `proof.done_what`: the name of a done act for "what was done". A hold that
+/// brought its whole question has a paragraph for its text, so the act gets a
+/// short name of its own.
+pub fn done_what(tool: &str, person: &str, asked: &str) -> String {
+    if !whole_question(tool, person) {
+        return asked.to_string();
+    }
+    match tool {
+        "builtin.approve" => "Approved the built-in list",
+        "identity.approve" => "Approved the waiting list",
+        "legacy.approve" => "Approved the old records",
+        "join.admit" => "Let the newcomer in",
+        "service.retire" => "Retired the service",
+        _ => asked,
+    }
+    .to_string()
 }
 
 /// The words the chat says when an act is held — plain, for a newcomer
