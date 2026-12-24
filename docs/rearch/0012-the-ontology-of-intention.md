@@ -1587,6 +1587,112 @@ and it had no intention record), 295 under the kernel's two own intentions, and 
 - **The Console has no word for the kept intentions**; the door shows them when asked
   by kind.
 
+### Phase B — the opening notes (2026-12-24, written before B1; nothing here is built or locked)
+
+JB opens Phase B with B1 in a fresh session. His words that evening: “Phase B is ultra critical for the
+kernel and hope it gets into expanding the concept of Hulls, using the factories and other rails of the
+kernel. More rails are welcome especially if we get to show more in the panel.” These notes gather what
+that session needs in one place. Everything marked *Fable's* is a proposal for JB to lock or overturn.
+
+**1. The hull as it stands (read from the code, 2026-12-24).**
+
+| Piece | Where | What it does today |
+|---|---|---|
+| The frame | `spine/orreth_spine/resident.py` `_build_graph` (LangGraph) | hear → recall → route → one of three edges (chat · work · event) → work |
+| Recall | the same, `recall` | packs the agent's notes: its session's replies, its memories, and the kernel's record for a judging turn |
+| Route | `route` | reads the ask's marker: a person's ask is chat, an intention's objective is work, anything else is an event |
+| Work | `work` | walks the agent's own graph, a declaration (`orreth-graph/1`, `spine/graphs/`); step kinds today are `think` and `echo` only |
+| Around the frame | `resident.py`, `body.py`, `tools.py`, `gateway.py` | the join at the desk, the lease, the key-check, a ground line held only while serving, the tool door and its holds, the metered model call, the journey record, the reply |
+| The kernel's side | Rust `bodies.rs`, `body.rs` | starts each agent as its own process, restarts one that dies, parks one that keeps dying; it does not run an agent's graph |
+| The model, from Rust | Rust `gateway.rs` | management calls and a one-word ping only; the kernel never sends a prompt (covenant rule 5) |
+
+So "firmware in Rust" (§9.2) is: a Rust reader of the graph declaration, the frame's laws in Rust, a
+model call with tools from Rust, and resume. The design calls this smaller than it sounds; that has not
+been measured, and the frame alone is about 650 lines of Python with many laws inside `recall`.
+
+**2. The hull as a concept to expand (*Fable's* proposal).** Today "hull" names one Python function.
+Phase B can make it the kernel's contract with ANY agent, whatever runs inside it:
+
+- **What every hull owes the kernel:** a self that joins and keeps a lease · proof of who and what it is
+  when asked (the key-check) · every act stamped with the approval it stands on · the three edges · the
+  tool door, never a tool by another road · the metered model call · the reply contract (below) · a
+  stop: quiesce, pause, stop (§9.1) · its book: what it did, under which objective.
+- **Three kinds of hull, one set of fixtures:** the firmware hull (Rust, compiled into the kernel's
+  program) · the resident hull (Python LangGraph, as today) · the imported hull (a graph built outside
+  and onboarded, JB's words of 2026-12-24 under W200). A hull is then a level of conformance an agent
+  is held to, not a codebase. The fixtures that hold the Rust hull to the Python one in B1 are the same
+  ones an imported graph must pass to be let in.
+- **A fourth edge, duty:** chat, work and event are all "something asked". A firmware agent on duty also
+  acts on its own cadence (§9.3). *Fable's* suggestion: name it as an edge of its own, so a standing
+  check is routed, recorded and stoppable like any other work, and the mind is asked only when a
+  result needs judgment (§9.1).
+
+**3. Rails (*Fable's* suggestions; a rail is added only where it earns its place).** The panel lights
+five today: relay · dispatcher · presence · intent · scheduler. §10 already names intake, decision,
+evolution and notices for later phases. Phase B could add, and show:
+
+| Rail | What rides it | What the panel would show |
+|---|---|---|
+| Duty | each firmware agent's standing checks firing and what each observed | which agents are on duty, their last check, a check that is late |
+| Proof | the key-check's asks and answers (today only a line in the kernel's log) | each agent's last proof and its next, a failed proof in red |
+| Craft | a policy or skill minted, changed, approved, worn (the factories) | what changed, who approved it, which agents wear it |
+| Judgement | the typed verdicts (grade · risk · review · clear or concern) | verdicts as they land, by whom, on what |
+
+**4. The factories in Phase B.** Craft is already versioned and approved by hash (templates, prompts,
+skills, policies, graphs; the built-in list at first light). B2 makes a policy a structured craft (§9.1)
+and has a factory mint it. Two things follow: firmware craft compiled into the binary means its hashes
+are the first-light list; and a changed policy waits for the owner's yes before its agent may work,
+which the origin law already does today for any changed built-in item (seen live 2026-12-24).
+
+**5. What 2026-12-24 settled that the Rust hull must keep.** These exist in the Python body only; B1
+should hold them by fixtures from its first day.
+
+- One reply shape, stored beside the plain text (`reply.py` · `reply.rs`, already shared).
+- "What was done" is written by the kernel from the tools it really ran, never by the agent.
+- A judgement is a typed field in the kernel's own words, asked for first; the kernel writes the line
+  its readers read (`reply.VERDICTS`, `reply.COMPARE`). Proven with a real model for the security agent only.
+- An answer written beside an empty reply-tool call is kept; a reply with no answer says so (W203).
+- A harness case marked `exact` must be answered with exactly the expected word; a refusal never passes.
+
+**6. JB's intentions that land in this phase.**
+
+- **The running agent check** (his words under W200 in `0005`): every active agent proves itself at a
+  random interval between 5 and 30 minutes by its criticality, against the versioned graph it was
+  approved as; an imported graph is analysed or submitted at onboarding. The gaps in today's key-check:
+  a fixed 300-second interval · no cadence by criticality · the agent reports its own hash · no
+  imported-graph onboarding · no automatic rest on failure. It belongs to the identity agent's policy
+  (§9.3) and to the hull's contract above.
+- **A farm's authority to onboard a tool:** “nothing is alive (agent or tool) in kernel unless it is safe
+  and approved and has all the necessary markers/attributes”; onboarding is the farm's firmware's work,
+  with every attribute answered by a person, and usage and spend watched after. It belongs to the
+  toolkeeper's policy. The wider rail (a person's feedback leading to a new capability) is held.
+- **Structured replies' remainder** is done per agent as each is built (list in `0005`).
+
+**7. Performance, entering Phase B.** With no one asking, the database is idle about 98% of the time;
+one quiet minute reads about 3.1 million rows (5.7 million at the start of 2026-12-24). JB's call: deep
+tuning waits for real load from agents on duty. For B: take a one-minute reading as each agent goes on
+duty (method in `0005` under W200), and keep three lessons: a standing check must not read a whole table
+on every pass · a picture many readers want is computed once and shared · a new column or index comes
+with a raised schema number.
+
+**8. B1's decisions for JB (to bring through the question door before any code).**
+
+| # | Decision | Options | *Fable's* lean, and why |
+|---|---|---|---|
+| 1 | Where does a Rust firmware agent run? | inside the kernel's process · its own process of the same program | Its own process. The kernel then still never sees a prompt (rule 5 stays whole), the existing supervision in `bodies.rs` is reused, and one agent's fault cannot take the kernel down. Cost: as many processes and database lines as today. |
+| 2 | Which agent is written first, as the pattern? | the librarian (the design's choice: a schedule and a test set) · the grader (no tools, one judgement, runs every minute) | The grader first, then the librarian. The grader proves the frame, the model call and the typed judgement with the least surface; the librarian then adds tools, memory and a schedule. |
+| 3 | Which step kinds does B1 ship? | all five (think · tool · decide · ask · wait) · a first set | think · tool · ask · wait. `decide` belongs to the decision rail (Phase C); until then a decision is a `think`. |
+| 4 | How does an agent resume after a restart? | a record per step · none for one-step graphs | A ground row at each step boundary, written only for graphs that can wait or ask. A one-thought graph is simply asked again. |
+| 5 | How is the Rust hull held to the Python one? | shared fixtures with a scripted model · side-by-side live runs | Fixtures first (the repo's habit): given an ask, its marker and notes, the same route, the same journey lines, the same tool-door outcomes. Then one live walk by JB per agent. |
+| 6 | When does a Python firmware agent retire? | when its successor passes the fixtures · also its test set · also JB's walk | All three, and it is rested first, not removed, for one release. |
+| 7 | Is duty a fourth edge (note 2)? | yes · keep three | Yes, if JB agrees the standing checks should be routed and stoppable like other work. |
+
+**9. What is not known yet.** The frame's laws have not been read line by line for this purpose · how
+much of LangGraph's saved state the agents rely on · whether MCP tools can be called from the Rust hull
+as they are from Python (`mcp_live.rs` exists; not read for this) · the true size of the port.
+
+---
+
 ## 18. Questions for JB — each with why it is asked
 
 | # | The question | Why it is needed and what it settles |
