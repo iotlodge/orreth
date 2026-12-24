@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P4 sp4, the A/B harness v0 · 2026-09-18
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 (JB's walk 2026-12-24): a case marked `exact` passes only when the whole reply IS the expected word; a refusal that quoted the word had passed · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a reply that only repeats a failed thought is never read back as a note · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp3 (the re-walk's wounds): the world checks — a duty answered · offers arrive as holds · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the world check: every service healthy or retired · 2026-09-22
@@ -62,14 +63,19 @@ def golden(template: str, conn=None) -> list[dict]:
 
 def verdict(cases: list[dict], replies: list[str]) -> dict:
     """The shared law of a run (fixture `harness_verdict`, P7 sp6): a case
-    passes when every expected word appears in the reply, case folded; the
+    passes when every expected word appears in the reply, case folded; a case
+    marked `exact` passes only when the whole reply, trimmed, IS the expected
+    word (JB's walk 2026-12-24: a refusal that quoted the word passed); the
     details keep the reply's first 300 characters; the note is the marker's."""
     details, passed = [], 0
     for c, reply in zip(cases, replies):
         reply = reply or ""
-        ok = all(str(x).lower() in reply.lower() for x in c.get("expect", []))
+        exact = c.get("exact") is True
+        ok = all((reply.strip().lower() == str(x).strip().lower()) if exact else (str(x).lower() in reply.lower())
+                 for x in c.get("expect", []))
         passed += ok
-        details.append({"ask": c["ask"], "expect": list(c.get("expect", [])), "reply": reply[:300], "ok": bool(ok)})
+        details.append({"ask": c["ask"], "expect": list(c.get("expect", [])), "reply": reply[:300], "ok": bool(ok),
+                        **({"exact": True} if exact else {})})
     failed = len(cases) - passed
     return {"passed": passed, "failed": failed, "details": details,
             "note": f"harness: {passed} passed, {failed} failed"}

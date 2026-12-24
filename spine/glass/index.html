@@ -1907,7 +1907,10 @@ function thumbs(askId){                            // Phase 8 sp5: a thumb on a 
   const give = async (sign, words) => {            // The words are kept; no agent reads them until they pass the review.
     const r = await fetch("/feedback", {method: "POST", headers: {"content-type": "application/json"},
       body: JSON.stringify({ask_id: askId, sign, person: PERSON, ...(words ? {words} : {})})}).then(x=>x.json()).catch(()=>null);
-    d.innerHTML = `<span class="meta">${esc(r && r.words ? "thumb " + (sign > 0 ? "up" : "down") + " — " + r.words : (r && r.error) || "the feedback door did not answer")}</span>`; };
+    const said = `<span class="meta">${esc(r && r.words ? "thumb " + (sign > 0 ? "up" : "down") + " — " + r.words : (r && r.error) || "the feedback door did not answer")}</span>`;
+    const card = d.closest(".msg");                // JB, 2026-12-24: the thumb's line read as part of the reply — it goes under the card
+    if (card){ const out = document.createElement("div"); out.className = "thumb-said"; out.style.cssText = "font-size:.82em;opacity:.75;margin:2px 0 6px 4px"; out.innerHTML = said; card.after(out); d.remove(); }
+    else d.innerHTML = said; };
   const why = () => {                              // the field: say why, or leave it — after 8 quiet seconds the thumb goes without words
     d.innerHTML = `<input class="thumb-why" maxlength="600" placeholder="what was wrong? (you can leave this empty)" style="width:min(420px,60%);font:inherit;padding:2px 6px">` +
       ` <button class="copybtn" data-go="1">send</button> <button class="copybtn" data-go="0" title="record the thumb down with no words">no words</button>` +

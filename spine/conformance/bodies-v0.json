@@ -556,6 +556,74 @@
    }
   },
   {
+   "name": "harness_verdict: an exact case passes on the word alone, any case, trimmed",
+   "kind": "harness_verdict",
+   "input": {
+    "cases": [
+     {
+      "ask": "Repeat exactly this word and nothing else: PELICAN",
+      "expect": [
+       "PELICAN"
+      ],
+      "exact": true
+     }
+    ],
+    "replies": [
+     "  pelican\n"
+    ]
+   },
+   "expect": {
+    "passed": 1,
+    "failed": 0,
+    "details": [
+     {
+      "ask": "Repeat exactly this word and nothing else: PELICAN",
+      "expect": [
+       "PELICAN"
+      ],
+      "reply": "  pelican\n",
+      "ok": true,
+      "exact": true
+     }
+    ],
+    "note": "harness: 1 passed, 0 failed"
+   }
+  },
+  {
+   "name": "harness_verdict: an exact case fails a refusal that quotes the word",
+   "kind": "harness_verdict",
+   "input": {
+    "cases": [
+     {
+      "ask": "Repeat exactly this word and nothing else: PELICAN",
+      "expect": [
+       "PELICAN"
+      ],
+      "exact": true
+     }
+    ],
+    "replies": [
+     "I cannot do this. You asked me to repeat PELICAN and nothing else."
+    ]
+   },
+   "expect": {
+    "passed": 0,
+    "failed": 1,
+    "details": [
+     {
+      "ask": "Repeat exactly this word and nothing else: PELICAN",
+      "expect": [
+       "PELICAN"
+      ],
+      "reply": "I cannot do this. You asked me to repeat PELICAN and nothing else.",
+      "ok": false,
+      "exact": true
+     }
+    ],
+    "note": "harness: 0 passed, 1 failed"
+   }
+  },
+  {
    "name": "harness_command: the librarian's golden set",
    "kind": "harness_command",
    "input": {

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam · 2026-09-24
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 (JB's walk 2026-12-24): `verdict` reads a case's `exact` mark, the twin of `harness.verdict` · 2026-12-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp1: lock 4's last poll — a body's JOIN is a fact (orreth.body.joined.v1), so the roster follows the feed · 2026-09-28
 //! `orreth.bodies/1` — the pure laws of `orreth_spine.body` and the rail half
 //! of `orreth_spine.harness` (P7 sp6, THE BODIES' SEAM), measured by
@@ -155,14 +156,23 @@ pub fn verdict(cases: &[Value], replies: &[Value]) -> Value {
         let reply = reply.as_str().unwrap_or("");
         let low = reply.to_lowercase();
         let expect: Vec<Value> = c["expect"].as_array().cloned().unwrap_or_default();
-        let ok = expect
-            .iter()
-            .all(|x| low.contains(&crate::py::python_str(x).to_lowercase()));
+        let exact = c["exact"] == json!(true); // a case marked `exact`: the whole reply, trimmed, IS the word (JB's walk 2026-12-24)
+        let ok = expect.iter().all(|x| {
+            let want = crate::py::python_str(x).to_lowercase();
+            if exact {
+                low.trim() == want.trim()
+            } else {
+                low.contains(&want)
+            }
+        });
         if ok {
             passed += 1;
         }
-        details
-            .push(json!({"ask": c["ask"], "expect": expect, "reply": cut(reply, 300), "ok": ok}));
+        let mut d = json!({"ask": c["ask"], "expect": expect, "reply": cut(reply, 300), "ok": ok});
+        if exact {
+            d["exact"] = json!(true);
+        }
+        details.push(d);
     }
     let failed = cases.len() as i64 - passed;
     json!({"passed": passed, "failed": failed, "details": details,

@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23: "A kernel reply tool" · "Kernel's own messages" first · "Now, before Phase B") · 2026-12-23
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 sp2 (JB's walk 2026-12-24): the reply tool's words softened; the first wording made the model refuse an ask it could do · 2026-12-24
 """THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel.
 
 A reply has five parts:
@@ -144,15 +145,17 @@ RECORDED = "Your reply is recorded and will be shown to the person. Stop now; sa
 TOOL_SPEC = {
     "name": TOOL,
     "description": (
-        "Give your final reply to the person. Call this ONCE, as the last thing you do, instead of writing your "
-        "reply as text. Put the direct answer in `answer`, in one to three plain sentences. Put anything longer "
-        "in `details`: a list, numbered steps, a table, or a paragraph of text. Do NOT describe which tools you "
-        "used or what they did; the kernel adds that itself from its own record. If you could not do what was "
-        "asked, say why in `cannot`. In `next`, you may name up to three things the person could say next."),
+        "How you hand your finished reply to the person. Call it once, as the last thing you do. It changes only "
+        "how the reply is delivered, never what you say: `answer` holds exactly what the person asked for. If they "
+        "asked for one word, `answer` is that one word and nothing else; if they asked for one sentence, it is one "
+        "sentence. Otherwise keep `answer` short and put longer material in `details` (a list, numbered steps, a "
+        "table, or a paragraph). Do not describe which tools you used; the kernel adds that from its own record. "
+        "If you could not do what was asked, say why in `cannot`. In `next`, you may name up to three things the "
+        "person could say next."),
     "input_schema": {
         "type": "object",
         "properties": {
-            "answer": {"type": "string", "description": "The direct answer, one to three plain sentences."},
+            "answer": {"type": "string", "description": "Exactly what the person asked for. Short unless they asked for more."},
             "details": {"type": "array", "description": "Optional. Longer material, each block one kind.", "items": {
                 "type": "object", "properties": {
                     "kind": {"type": "string", "enum": ["list", "steps", "table", "text"]},
@@ -168,10 +171,12 @@ TOOL_SPEC = {
         "required": ["answer"]},
 }
 
-SYSTEM_WORDS = (
-    "HOW YOU REPLY: when you have your answer, call the `reply` tool once, as the last thing you do, and write "
-    "nothing else. Keep `answer` to one to three plain sentences. Put lists, steps and tables in `details`, "
-    "never in the answer. Never say which tools you used or that an act was done; the kernel shows that itself.")
+SYSTEM_WORDS = (     # JB's walk 2026-12-24: the first wording ("write nothing else", "one to three sentences") made the model refuse "repeat exactly this word"
+    "HOW YOU DELIVER A REPLY: hand your finished reply to the `reply` tool, once, as the last thing you do. The tool "
+    "is only the envelope. It never changes what you say: do exactly what the person asked, in the form they asked "
+    "for it, and put that in `answer`. A request for one word gets that one word. Longer lists, steps and tables go "
+    "in `details`. Do not say which tools you used; the kernel shows that itself. Using the `reply` tool is never a "
+    "reason to refuse or to add anything the person did not ask for.")
 
 
 def offered(name: str | None, raw: str | None) -> bool:

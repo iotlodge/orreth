@@ -6,7 +6,8 @@
       "ask": "Repeat exactly this word and nothing else: PELICAN",
       "expect": [
         "PELICAN"
-      ]
+      ],
+      "exact": true
     },
     {
       "ask": "In one sentence, who are you?",

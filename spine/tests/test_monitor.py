@@ -72,13 +72,22 @@ def test_a_watch_holds_at_the_interlock_then_lands_and_is_judged(pg, monkeypatch
         monitor.add_watch(pg, "bad", "no_such_metric", "<=", 1, by="x")
 
 
+class SoundMind(gateway.FakeGateway):
+    """A stand-in model that answers the librarian's two shipped cases as a sound one would: the
+    bare word when asked to repeat it exactly (that case is marked `exact`, 2026-12-24), else a
+    sentence naming itself."""
+
+    def think(self, conn, *, prompt: str, **kw):
+        self.reply = "PELICAN" if "PELICAN" in prompt else "I am the librarian, keeper of records."
+        return super().think(conn, prompt=prompt, **kw)
+
+
 def test_the_harness_passes_a_sound_mind_and_fails_a_degraded_one_on_the_rail(pg, monkeypatch):
     """AG-6's non-scheduled half: golden cases against the librarian's mind;
     a sound mind passes; a degraded one fails, and the failure is a FACT in
     the outbox (orreth.harness.failed.v1) — the escalation the feed carries."""
     monkeypatch.setenv("SPINE_SCOPE", "u:law-" + secrets.token_hex(3))
-    sound = _body("librarian-resident.v0.json", gateway.FakeGateway(
-        reply="PELICAN — and I am the librarian, keeper of records."))
+    sound = _body("librarian-resident.v0.json", SoundMind())
     out = harness.run(pg, sound)
     assert (out["passed"], out["failed"]) == (2, 0)
     degraded = _body("librarian-resident.v0.json", gateway.FakeGateway(reply="…"))
@@ -97,7 +106,7 @@ def test_the_harness_passes_a_sound_mind_and_fails_a_degraded_one_on_the_rail(pg
 def test_the_monitor_door_and_the_harness_door_over_http(pg, rig):
     """The whole rig: seven bodies alive on fresh leases, the snapshot's
     every part, and a harness run on demand against the rig's librarian."""
-    rig.resident.gateway = gateway.FakeGateway(reply="PELICAN, says the librarian")
+    rig.resident.gateway = SoundMind()
     import time
     end = time.monotonic() + 30
     while True:                       # the rig was parked for the tests before this one (lock 5): its bodies renew

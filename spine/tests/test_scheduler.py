@@ -135,8 +135,7 @@ def test_a_role_schedule_declared_by_the_template_lives_in_the_card_and_the_kern
     declares the harness duty; a beat runs the harness through the body
     and records the run as the occurrence."""
     monkeypatch.setenv("SPINE_SCOPE", "u:law-" + secrets.token_hex(3))
-    lib = _body("librarian-resident.v0.json", gateway.FakeGateway(
-        reply="PELICAN — I am the librarian."))
+    lib = _body("librarian-resident.v0.json", __import__("tests.test_monitor", fromlist=["SoundMind"]).SoundMind())
     lib.join(pg); lib.join(pg)                           # two lives, one intention
     card = scheduler.for_runner(pg, "librarian")
     assert len(card["role"]) == 1 and "worth remembering" in card["role"][0]["text"]
