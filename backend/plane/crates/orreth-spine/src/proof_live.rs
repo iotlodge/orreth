@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1: a held act's question is stored in the kernel's reply shape too · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4: managers, stand-ins, the second-person check, another person's lost passkey · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: the kernel HOLDS its own act (`hold_kernel_act`) · 2026-09-23
 //! The proof ladder on the ground — mirrors the live half of
@@ -483,6 +484,15 @@ pub async fn hold_kernel_act_group(
         }
         None => question,
     };
+    // STRUCTURED REPLIES sp1: the same question in the kernel's reply shape
+    let mgr = if level == "L3-master" && about.is_none() { manager_of(g.client(), &w.scope, person).await? } else { None };
+    let second = mgr.as_deref().filter(|m| *m != person).map(crate::proof::short);
+    let q_shape = if crate::proof::whole_question(tool, person) {
+        None
+    } else {
+        Some(crate::proof::question_shape(level, &capital, needs_code, second.as_deref(), held.get("group")))
+    };
+    let q_shape = crate::reply::dumps(q_shape.as_ref(), "awaiting-confirm");
     let mut payload = json!({"ref": ask_id, "hash": content_hash(&Value::String(text.into())),
                              "tool": tool, "class": cls, "level": level});
     if needs_code {
@@ -518,7 +528,7 @@ pub async fn hold_kernel_act_group(
             .map_err(|e| RailError::Refused(e.to_string()))?;
         tx.execute(
             "INSERT INTO spine_asks (ask_id, text, person, status, reply, served_by, held, scope, \
-             session, marker) VALUES ($1, $2, $3, 'awaiting-confirm', $4, $5, $6, $7, $8, $9)",
+             session, marker, reply_shape) VALUES ($1, $2, $3, 'awaiting-confirm', $4, $5, $6, $7, $8, $9, $10)",
             &[
                 &ask2,
                 &text2,
@@ -529,6 +539,7 @@ pub async fn hold_kernel_act_group(
                 &scope,
                 &session,
                 &mid2,
+                &q_shape,
             ],
         )
         .await?;

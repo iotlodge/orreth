@@ -674,6 +674,10 @@ def test_fixture(contract, case):
     elif kind == "reply_plain":                  # ... and written as plain text
         from orreth_spine import reply
         assert reply.plain(inp["shape"]) == exp["text"]
+    elif kind == "reply_question":               # a held act's question, in the shape
+        assert proof.question_shape(inp["level"], inp["what"], needs_code=inp["needs_code"], second=inp["second"], group=inp["group"]) == exp["shape"]
+    elif kind == "reply_done":                   # ... and its outcome
+        assert proof.done_shape(inp["what"], inp["reply"]) == exp["shape"]
     elif kind == "reply_handed":
         assert levers.handed_shape(inp["watch"], inp["tried"], inp["dossier_text"]) == exp["shape"]
     elif kind == "reply_notice":

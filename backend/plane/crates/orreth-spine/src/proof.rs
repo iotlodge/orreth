@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp1, the bytes · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1: `question_shape` · `done_shape`, a held act's question and outcome in the kernel's reply shape · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197: `second_as_words` (the role the second person said yes in); the proof question no longer says “you can rest it later” · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4 (canon 0012 §3a · §6): who the second person may be, and the words · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #11 cures, W35's boundary: the hold's window and words · 2026-09-23
@@ -295,6 +296,82 @@ pub fn otpauth_uri(person: &str, secret_b32: &str, issuer: &str) -> String {
 /// approval of births (W166) and a keeper's own proposal to retire (W168).
 pub fn whole_question(tool: &str, person: &str) -> bool {
     matches!(tool, "join.admit" | "identity.approve" | "builtin.approve" | "legacy.approve") || (tool == "service.retire" && person.starts_with("did:orreth:agent:"))
+}
+
+pub const CODE_STEP: &str = "Type the six digits from your authenticator, or use your passkey if you have added one, and confirm.";
+pub const THREE_WRONG: &str = "Three wrong codes put this act to rest.";
+pub const CANCEL_DEFAULT: &str = "Cancel is the default, and doing nothing cancels.";
+
+/// A held act's question in the kernel's reply shape (STRUCTURED REPLIES sp1; `proof.question_shape`;
+/// conformance `reply_question`). `second` is the short name of the asker's manager, when one is
+/// recorded; `group` is the council.
+pub fn question_shape(level: &str, what: &str, needs_code: bool, second: Option<&str>, group: Option<&Value>) -> Value {
+    let n = Value::Null;
+    if let Some(g) = group.filter(|g| level == GROUP_LEVEL && g.is_object()) {
+        let w = g["wait_s"].as_i64().unwrap_or(0);
+        let wait = if w <= 0 {
+            "It happens on the last yes.".to_string()
+        } else {
+            format!("After the last yes it waits {} before it happens, and it can be cancelled until then.", wait_words(w))
+        };
+        let members: Vec<String> = g["members"].as_array().map(|a| a.iter().filter_map(|m| m.as_str().map(str::to_string)).collect()).unwrap_or_default();
+        return crate::reply::shape(
+            &json!(format!("This needs proof that it is you, then the council: {what}.")),
+            &json!([{"kind": "steps", "title": "What it takes", "items": [
+                        CODE_STEP, format!("{} of {} must each confirm it.", g["need"].as_i64().unwrap_or(0), names_words(&members)), wait]},
+                    {"kind": "list", "title": "Good to know", "items": [
+                        "Cancel is the default.", "If not enough of them answer in 24 hours it is cancelled.", THREE_WRONG]}]),
+            &n, &n, &n,
+        );
+    }
+    if level == "L3-master" {
+        let who = match second {
+            Some(s) => format!("{s}, who manages you, or {s}'s stand-in, confirms it with a click."),
+            None => "A second named person, never you, confirms it with a click.".to_string(),
+        };
+        let mut steps: Vec<String> = if needs_code { vec![CODE_STEP.to_string()] } else { vec![] };
+        steps.push(who);
+        let mut good = vec![CANCEL_DEFAULT];
+        if needs_code {
+            good.push(THREE_WRONG);
+        }
+        let answer = if needs_code {
+            format!("This needs proof that it is you, then a second named person: {what}.")
+        } else {
+            format!("This needs a second named person: {what}.")
+        };
+        return crate::reply::shape(
+            &json!(answer),
+            &json!([{"kind": "steps", "title": "What it takes", "items": steps}, {"kind": "list", "title": "Good to know", "items": good}]),
+            &n, &n, &n,
+        );
+    }
+    if level == "L2" {
+        return crate::reply::shape(
+            &json!(format!("Are you sure? {what}.")),
+            &json!([{"kind": "list", "title": "Good to know", "items": [
+                "It is recorded, and you can restore it later.", "Cancel is the default; a deliberate click confirms."]}]),
+            &n, &n, &n,
+        );
+    }
+    crate::reply::shape(
+        &json!(format!("This needs proof that it is you: {what}.")),
+        &json!([{"kind": "steps", "title": "What it takes", "items": [CODE_STEP]},
+                {"kind": "list", "title": "Good to know", "items": ["It is a grave act, recorded under your name.", CANCEL_DEFAULT, THREE_WRONG]}]),
+        &n, &n, &n,
+    )
+}
+
+/// A held act's outcome in the kernel's reply shape (`proof.done_shape`; conformance `reply_done`):
+/// read from the kernel's own "Done, on …: …" sentence. Null for any other reply.
+pub fn done_shape(what: &str, reply_text: &str) -> Value {
+    if !reply_text.starts_with("Done, on ") {
+        return Value::Null;
+    }
+    match reply_text.split_once(": ") {
+        Some((lead, result)) => crate::reply::shape(&json!(result), &Value::Null, &json!([{"what": what, "result": lead}]), &Value::Null, &Value::Null),
+        None => Value::Null,
+    }
 }
 
 /// The words the chat says when an act is held — plain, for a newcomer

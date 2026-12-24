@@ -192,7 +192,7 @@ def ask_view(conn, ask_id: str) -> dict | None:
         duty = None
     return {"ask_id": ask_id, "text": row[0], "person": row[1],
             "status": row[2], "reply": row[3], "served_by": row[4],
-            "shape": _reply.loads(row[14]),   # STRUCTURED REPLIES sp1: the reply in the kernel's shape, when it has one
+            "shape": _reply.loads(row[14], row[2]),   # STRUCTURED REPLIES sp1: the reply in the kernel's shape, when it has one
             "offer": offer,         # {words, ask} when the monitor offered a watch
             "target": row[5],       # who the ask was routed to: a targeted
             "scope": row[6],        # command reaches only its target

@@ -287,7 +287,13 @@ def test_the_reviewers_sign_their_verdicts_and_the_promotion_seats_the_agent(pg,
             xp.hold_decom(pg, PERSON, "bob")
         hands.clear()
         r = xp.hold_rest(pg, PERSON, "bob")
+        from orreth_spine import glass as _glass      # STRUCTURED REPLIES sp1: the question, then the outcome, in the kernel's reply shape
+        q = _glass.ask_view(pg, r["held"])["shape"]
+        assert q["answer"].startswith("Are you sure? Resting bob") and q["details"][0]["title"] == "Good to know"
         out = proof.settle_kernel_act(pg, r["held"], approve=True, by=PERSON)
+        d = _glass.ask_view(pg, r["held"])["shape"]
+        assert d["answer"].startswith("bob is at rest.") and d["did"] == [
+            {"what": "Resting bob (it stops at a safe point and is kept, so it can be restored)", "result": "Done, on your word"}]
         assert out["reply"] == "Done, on your word: bob is at rest. It stopped at a safe point, and its identity and its record are kept. Say “restore bob” to start it again, or “decommission bob” to retire it for good."
         assert xp.seat_of(pg, "bob")["state"] == "rested" and hands == [("rest", "bob")]
         assert crafts.wears(pg, bob.identity.did) == []                             # the wear links closed at the rest

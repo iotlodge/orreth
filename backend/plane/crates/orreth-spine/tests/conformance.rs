@@ -81,6 +81,8 @@ const PORTED_KINDS: &[&str] = &[
     "reply_shape",
     "reply_plain",
     "reply_handed",
+    "reply_question",
+    "reply_done",
     "reply_notice",
     "relight_grace",
     // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW (origin-v0)
@@ -1897,6 +1899,12 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "the shape"
         ),
         "reply_plain" => same!(orreth_spine::reply::plain(&inp["shape"]), exp["text"].as_str().unwrap(), "the plain text"),
+        "reply_question" => same!(
+            proof::question_shape(inp["level"].as_str().unwrap(), inp["what"].as_str().unwrap(), inp["needs_code"].as_bool().unwrap(), inp["second"].as_str(), Some(&inp["group"])),
+            exp["shape"].clone(),
+            "the question's shape"
+        ),
+        "reply_done" => same!(proof::done_shape(inp["what"].as_str().unwrap(), inp["reply"].as_str().unwrap()), exp["shape"].clone(), "the outcome's shape"),
         "reply_handed" => same!(
             levers::handed_shape(inp["watch"].as_str().unwrap(), &inp["tried"].as_array().cloned().unwrap_or_default(), inp["dossier_text"].as_str().unwrap()),
             exp["shape"].clone(),

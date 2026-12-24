@@ -986,7 +986,7 @@ pub async fn settle_kernel_act_how(
     let tx = g.client_mut().transaction().await?;
     let row = tx
         .query_opt(
-            "SELECT status, held, person, marker FROM spine_asks WHERE ask_id = $1 AND served_by \
+            "SELECT status, held, person, marker, text FROM spine_asks WHERE ask_id = $1 AND served_by \
              = $2 FOR UPDATE",
             &[&ask_id, &KERNEL],
         )
@@ -998,6 +998,11 @@ pub async fn settle_kernel_act_how(
     let held = json_text(row.get::<_, Option<String>>(1).as_deref());
     let asker: String = row.get(2);
     let marker_id: Option<String> = row.get(3);
+    let asked: String = { // STRUCTURED REPLIES sp1: what was asked, as the outcome's shape names it
+        let t: String = row.get(4);
+        let mut c = t.chars();
+        c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
+    };
     let (Some(held), true) = (held, status == "awaiting-confirm") else {
         return Err(RoadError::NotConfirmed { rest: false });
     };
@@ -1235,9 +1240,9 @@ pub async fn settle_kernel_act_how(
     )
     .await?;
     tx.execute(
-        "UPDATE spine_asks SET status = $1, reply = $2, proof = $3, replied_at = clock_timestamp() \
+        "UPDATE spine_asks SET status = $1, reply = $2, proof = $3, replied_at = clock_timestamp(), reply_shape = $5 \
          WHERE ask_id = $4",
-        &[&status, &reply, &proof, &ask_id],
+        &[&status, &reply, &proof, &ask_id, &crate::reply::dumps(Some(&crate::proof::done_shape(&asked, &reply)), status)], // STRUCTURED REPLIES sp1: the outcome's shape replaces the question's
     )
     .await?;
     let seq = next_seq(&tx, ask_id).await?;
@@ -1427,7 +1432,7 @@ pub async fn ask_view(g: &Ground, scope: &str, ask_id: &str) -> Result<Option<Va
     Ok(Some(json!({
         "ask_id": ask_id, "text": row.get::<_, String>(0), "person": row.get::<_, String>(1),
         "status": status, "reply": reply, "served_by": served_by,
-        "shape": crate::reply::loads(row.get::<_, Option<String>>(14).as_deref()), // STRUCTURED REPLIES sp1
+        "shape": crate::reply::loads(row.get::<_, Option<String>>(14).as_deref(), &status), // STRUCTURED REPLIES sp1
         "offer": offer, "target": target, "scope": row.get::<_, Option<String>>(6),
         "asked_at": isoformat(row.get::<_, SystemTime>(7)),
         "replied_at": iso_opt(row.get::<_, Option<SystemTime>>(8)),

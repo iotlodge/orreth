@@ -114,14 +114,17 @@ def plain(s: dict) -> str:
     return "\n".join(lines)
 
 
-def dumps(s: dict | None) -> str | None:
-    """The shape as the ground keeps it (`spine_asks.reply_shape`)."""
-    return json.dumps(s, ensure_ascii=False, sort_keys=True) if s else None
+def dumps(s: dict | None, of: str = "replied") -> str | None:
+    """The shape as the ground keeps it (`spine_asks.reply_shape`), with the ask's state it was written
+    for. A shape belongs to ONE state of its ask: a held act's question is not the shape of its outcome."""
+    return json.dumps({"of": of, "shape": s}, ensure_ascii=False, sort_keys=True) if s else None
 
 
-def loads(raw) -> dict | None:
+def loads(raw, status: str | None) -> dict | None:
+    """The kept shape, only when it was written for the state the ask is in now."""
     try:
-        s = json.loads(raw) if raw else None
+        d = json.loads(raw) if raw else None
     except (TypeError, ValueError):
         return None
+    s = d.get("shape") if isinstance(d, dict) and d.get("of") == status else None
     return s if isinstance(s, dict) and s.get("v") == VERSION else None

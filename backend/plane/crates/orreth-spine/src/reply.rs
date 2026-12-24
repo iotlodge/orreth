@@ -154,13 +154,17 @@ pub fn plain(s: &Value) -> String {
     lines.join("\n")
 }
 
-/// The shape as the ground keeps it (`spine_asks.reply_shape`).
-pub fn dumps(s: Option<&Value>) -> Option<String> {
-    s.filter(|v| v.is_object()).map(Value::to_string)
+/// The shape as the ground keeps it (`spine_asks.reply_shape`), with the ask's state it was written
+/// for. A shape belongs to ONE state of its ask: a held act's question is not the shape of its outcome.
+pub fn dumps(s: Option<&Value>, of: &str) -> Option<String> {
+    s.filter(|v| v.is_object()).map(|v| json!({"of": of, "shape": v}).to_string())
 }
 
-pub fn loads(raw: Option<&str>) -> Value {
+/// The kept shape, only when it was written for the state the ask is in now.
+pub fn loads(raw: Option<&str>, status: &str) -> Value {
     raw.and_then(|r| serde_json::from_str::<Value>(r).ok())
+        .filter(|d| d["of"] == json!(status))
+        .map(|d| d["shape"].clone())
         .filter(|v| v.is_object() && v["v"] == json!(VERSION))
         .unwrap_or(Value::Null)
 }

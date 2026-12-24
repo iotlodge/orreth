@@ -1,7 +1,7 @@
 {
  "contract": "orreth.reply/1",
  "version": 0,
- "generated_by": "orreth_spine.reply and orreth_spine.levers (the Python reference) - 0.3.0 STRUCTURED REPLIES sp1: the kernel's reply shape (answer, details, what was done, what you can say next, could not), its plain text, and the two notices that carry it",
+ "generated_by": "orreth_spine.reply and orreth_spine.levers (the Python reference) - 0.3.0 STRUCTURED REPLIES sp1: the kernel's reply shape (answer, details, what was done, what you can say next, could not), its plain text, the two notices that carry it, and a held act's question and outcome",
  "generated_at": "2026-12-23T23:30:00Z",
  "cases": [
   {
@@ -531,6 +531,342 @@
       }
      ]
     }
+   }
+  },
+  {
+   "name": "reply_question: L2 / code False / second None / council False wait -",
+   "kind": "reply_question",
+   "input": {
+    "level": "L2",
+    "what": "Resting greeter (it stops at a safe point and is kept, so it can be restored)",
+    "needs_code": false,
+    "second": null,
+    "group": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "Are you sure? Resting greeter (it stops at a safe point and is kept, so it can be restored).",
+     "details": [
+      {
+       "kind": "list",
+       "title": "Good to know",
+       "items": [
+        "It is recorded, and you can restore it later.",
+        "Cancel is the default; a deliberate click confirms."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_question: L3-code / code False / second None / council False wait -",
+   "kind": "reply_question",
+   "input": {
+    "level": "L3-code",
+    "what": "Naming the council: bo and mia; 2 must agree; then it waits 2 minutes",
+    "needs_code": false,
+    "second": null,
+    "group": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "This needs proof that it is you: Naming the council: bo and mia; 2 must agree; then it waits 2 minutes.",
+     "details": [
+      {
+       "kind": "steps",
+       "title": "What it takes",
+       "items": [
+        "Type the six digits from your authenticator, or use your passkey if you have added one, and confirm."
+       ]
+      },
+      {
+       "kind": "list",
+       "title": "Good to know",
+       "items": [
+        "It is a grave act, recorded under your name.",
+        "Cancel is the default, and doing nothing cancels.",
+        "Three wrong codes put this act to rest."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_question: L3-master / code True / second None / council False wait -",
+   "kind": "reply_question",
+   "input": {
+    "level": "L3-master",
+    "what": "Stopping the kernel's intention",
+    "needs_code": true,
+    "second": null,
+    "group": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "This needs proof that it is you, then a second named person: Stopping the kernel's intention.",
+     "details": [
+      {
+       "kind": "steps",
+       "title": "What it takes",
+       "items": [
+        "Type the six digits from your authenticator, or use your passkey if you have added one, and confirm.",
+        "A second named person, never you, confirms it with a click."
+       ]
+      },
+      {
+       "kind": "list",
+       "title": "Good to know",
+       "items": [
+        "Cancel is the default, and doing nothing cancels.",
+        "Three wrong codes put this act to rest."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_question: L3-master / code True / second mia / council False wait -",
+   "kind": "reply_question",
+   "input": {
+    "level": "L3-master",
+    "what": "Stopping the kernel's intention",
+    "needs_code": true,
+    "second": "mia",
+    "group": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "This needs proof that it is you, then a second named person: Stopping the kernel's intention.",
+     "details": [
+      {
+       "kind": "steps",
+       "title": "What it takes",
+       "items": [
+        "Type the six digits from your authenticator, or use your passkey if you have added one, and confirm.",
+        "mia, who manages you, or mia's stand-in, confirms it with a click."
+       ]
+      },
+      {
+       "kind": "list",
+       "title": "Good to know",
+       "items": [
+        "Cancel is the default, and doing nothing cancels.",
+        "Three wrong codes put this act to rest."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_question: L3-master / code False / second None / council False wait -",
+   "kind": "reply_question",
+   "input": {
+    "level": "L3-master",
+    "what": "Removing ann's passkey",
+    "needs_code": false,
+    "second": null,
+    "group": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "This needs a second named person: Removing ann's passkey.",
+     "details": [
+      {
+       "kind": "steps",
+       "title": "What it takes",
+       "items": [
+        "A second named person, never you, confirms it with a click."
+       ]
+      },
+      {
+       "kind": "list",
+       "title": "Good to know",
+       "items": [
+        "Cancel is the default, and doing nothing cancels."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_question: L3-group / code True / second None / council True wait 120",
+   "kind": "reply_question",
+   "input": {
+    "level": "L3-group",
+    "what": "Decommissioning greeter (its running parts are removed; its identity and its record are kept)",
+    "needs_code": true,
+    "second": null,
+    "group": {
+     "members": [
+      "did:orreth:person:bo",
+      "did:orreth:person:mia"
+     ],
+     "need": 2,
+     "wait_s": 120
+    }
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "This needs proof that it is you, then the council: Decommissioning greeter (its running parts are removed; its identity and its record are kept).",
+     "details": [
+      {
+       "kind": "steps",
+       "title": "What it takes",
+       "items": [
+        "Type the six digits from your authenticator, or use your passkey if you have added one, and confirm.",
+        "2 of bo and mia must each confirm it.",
+        "After the last yes it waits 2 minutes before it happens, and it can be cancelled until then."
+       ]
+      },
+      {
+       "kind": "list",
+       "title": "Good to know",
+       "items": [
+        "Cancel is the default.",
+        "If not enough of them answer in 24 hours it is cancelled.",
+        "Three wrong codes put this act to rest."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_question: L3-group / code True / second None / council True wait 0",
+   "kind": "reply_question",
+   "input": {
+    "level": "L3-group",
+    "what": "Decommissioning greeter (its running parts are removed; its identity and its record are kept)",
+    "needs_code": true,
+    "second": null,
+    "group": {
+     "members": [
+      "did:orreth:person:bo",
+      "did:orreth:person:cy",
+      "did:orreth:person:mia"
+     ],
+     "need": 2,
+     "wait_s": 0
+    }
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "This needs proof that it is you, then the council: Decommissioning greeter (its running parts are removed; its identity and its record are kept).",
+     "details": [
+      {
+       "kind": "steps",
+       "title": "What it takes",
+       "items": [
+        "Type the six digits from your authenticator, or use your passkey if you have added one, and confirm.",
+        "2 of bo, cy and mia must each confirm it.",
+        "It happens on the last yes."
+       ]
+      },
+      {
+       "kind": "list",
+       "title": "Good to know",
+       "items": [
+        "Cancel is the default.",
+        "If not enough of them answer in 24 hours it is cancelled.",
+        "Three wrong codes put this act to rest."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_done: Done, on the council's word (bo and mia) aft",
+   "kind": "reply_done",
+   "input": {
+    "what": "Decommissioning greeter (its running parts are removed; its identity and its record are kept)",
+    "reply": "Done, on the council's word (bo and mia) after your code: greeter is decommissioned. Removed: its presence here, its work queue. Its identity and its record are kept. Say \u201crestore greeter\u201d to start it again as a new copy."
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "greeter is decommissioned. Removed: its presence here, its work queue. Its identity and its record are kept. Say \u201crestore greeter\u201d to start it again as a new copy.",
+     "did": [
+      {
+       "what": "Decommissioning greeter (its running parts are removed; its identity and its record are kept)",
+       "result": "Done, on the council's word (bo and mia) after your code"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_done: Done, on your word: greeter is at rest. It s",
+   "kind": "reply_done",
+   "input": {
+    "what": "Resting greeter (it stops at a safe point and is kept, so it can be restored)",
+    "reply": "Done, on your word: greeter is at rest. It stopped at a safe point, and its identity and its record are kept. Say \u201crestore greeter\u201d to start it again, or \u201cdecommission greeter\u201d to retire it for good."
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "greeter is at rest. It stopped at a safe point, and its identity and its record are kept. Say \u201crestore greeter\u201d to start it again, or \u201cdecommission greeter\u201d to retire it for good.",
+     "did": [
+      {
+       "what": "Resting greeter (it stops at a safe point and is kept, so it can be restored)",
+       "result": "Done, on your word"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_done: Done, on mia's word as jb's manager after th",
+   "kind": "reply_done",
+   "input": {
+    "what": "Stopping the kernel's intention",
+    "reply": "Done, on mia's word as jb's manager after the asker's device signed: The intention is at rest."
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "The intention is at rest.",
+     "did": [
+      {
+       "what": "Stopping the kernel's intention",
+       "result": "Done, on mia's word as jb's manager after the asker's device signed"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_done: Cancelled \u2014 nothing was done. Cancel is alwa",
+   "kind": "reply_done",
+   "input": {
+    "what": "Resting greeter (it stops at a safe point and is kept, so it can be restored)",
+    "reply": "Cancelled \u2014 nothing was done. Cancel is always the default here."
+   },
+   "expect": {
+    "shape": null
+   }
+  },
+  {
+   "name": "reply_done: Done, on your word",
+   "kind": "reply_done",
+   "input": {
+    "what": "Resting greeter (it stops at a safe point and is kept, so it can be restored)",
+    "reply": "Done, on your word"
+   },
+   "expect": {
+    "shape": null
    }
   }
  ]

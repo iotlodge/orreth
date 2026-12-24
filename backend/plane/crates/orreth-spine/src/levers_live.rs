@@ -378,7 +378,7 @@ pub async fn kernel_row(
     note: Option<&str>,
     shape: Option<&Value>, // STRUCTURED REPLIES sp1: the reply in the kernel's shape, when it has one
 ) -> Result<String, RoadError> {
-    let shape2: Option<String> = crate::reply::dumps(shape);
+    let shape2: Option<String> = crate::reply::dumps(shape, "replied");
     let ask_id = crate::world::mint_id("ask", 8);
     let mid = markers_live::new_id();
     let marker = json!({"kind": "action", "id": mid, "parent": parent_marker, "by": KERNEL});

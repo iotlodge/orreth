@@ -260,9 +260,15 @@ async fn the_experiment_opens_on_an_agents_cut_and_the_promotion_seats_its_life(
     let (s, r) = knock(port, "POST", "/bodies/rest", Some(&json!({"name": "bob"})), &jb).await;
     assert_eq!(s, 202, "{r}");
     let rask = r["held"].as_str().unwrap().to_string();
+    // STRUCTURED REPLIES sp1: the question is served in the kernel's reply shape, then the outcome replaces it
+    let (_, q) = knock(port, "GET", &format!("/ask/{rask}"), None, &jb).await;
+    assert!(q["shape"]["answer"].as_str().is_some_and(|a| a.starts_with("Are you sure? Resting bob")), "{q}");
+    assert_eq!(q["shape"]["details"][0]["title"], json!("Good to know"), "{q}");
     knock(port, "POST", "/confirm", Some(&json!({"ask_id": rask, "approve": true})), &jb).await;
     let done = wait_for(port, &format!("/ask/{rask}"), &jb_wire, Duration::from_secs(30), |v| v["status"] == json!("replied")).await;
     assert!(done["reply"].as_str().unwrap().starts_with("Done, on your word: bob is at rest. It stopped at a safe point"), "{done}");
+    assert!(done["shape"]["answer"].as_str().is_some_and(|a| a.starts_with("bob is at rest.")), "{done}");
+    assert_eq!(done["shape"]["did"][0]["result"], json!("Done, on your word"), "{done}");
     wait_for(port, "/bodies", &jb_wire, Duration::from_secs(60), |v| {
         v["bodies"].as_array().is_some_and(|a| a.iter().any(|b| b["name"] == json!("bob") && b["state"] == json!("rested")))
     })

@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp1, L3: the proof demand rises · 2026-09-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1: `question_shape` · `done_shape`; a held act's question and its outcome are stored in the kernel's reply shape beside their plain text · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197 (JB's walk of SPEC-A5-01 Part 4): the reply names the role the second person said yes in (manager · stand-in · a master or the owner), never “as master” for a manager; the proof question no longer says “you can rest it later” · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4 (canon 0012 §3a · §6): the second person is the asker's manager or their stand-in, else a master or the owner · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the kernel holds and settles `service.retire` at L2 · 2026-09-22
@@ -987,6 +988,58 @@ def seconds_view(conn, person: str, *, all_people: bool) -> dict:
     return {"managers": managers, "standins": standins}
 
 
+CODE_STEP = "Type the six digits from your authenticator, or use your passkey if you have added one, and confirm."
+THREE_WRONG = "Three wrong codes put this act to rest."
+CANCEL_DEFAULT = "Cancel is the default, and doing nothing cancels."
+
+
+def question_shape(level: str, what: str, needs_code: bool = False, second: str | None = None,
+                   group: dict | None = None) -> dict:
+    """A held act's question in the kernel's reply shape (STRUCTURED REPLIES sp1; conformance
+    `reply_question`): what is asked, what it takes as steps, and what is good to know as a list.
+    `second` is the short name of the asker's manager, when one is recorded; `group` is the council."""
+    from . import reply
+    if level == GROUP_LEVEL and group:
+        w = int(group.get("wait_s") or 0)
+        wait = ("It happens on the last yes." if w <= 0 else
+                f"After the last yes it waits {wait_words(w)} before it happens, and it can be cancelled until then.")
+        return reply.shape(
+            f"This needs proof that it is you, then the council: {what}.",
+            details=[{"kind": "steps", "title": "What it takes", "items": [
+                         CODE_STEP, f"{int(group.get('need') or 0)} of {names_words(list(group.get('members') or []))} must each confirm it.", wait]},
+                     {"kind": "list", "title": "Good to know", "items": [
+                         "Cancel is the default.", "If not enough of them answer in 24 hours it is cancelled.", THREE_WRONG]}])
+    if level == "L3-master":
+        who = (f"{second}, who manages you, or {second}'s stand-in, confirms it with a click." if second
+               else "A second named person, never you, confirms it with a click.")
+        return reply.shape(
+            (f"This needs proof that it is you, then a second named person: {what}." if needs_code
+             else f"This needs a second named person: {what}."),
+            details=[{"kind": "steps", "title": "What it takes", "items": ([CODE_STEP] if needs_code else []) + [who]},
+                     {"kind": "list", "title": "Good to know", "items": [CANCEL_DEFAULT] + ([THREE_WRONG] if needs_code else [])}])
+    if level == "L2":
+        return reply.shape(
+            f"Are you sure? {what}.",
+            details=[{"kind": "list", "title": "Good to know", "items": [
+                "It is recorded, and you can restore it later.", "Cancel is the default; a deliberate click confirms."]}])
+    return reply.shape(
+        f"This needs proof that it is you: {what}.",
+        details=[{"kind": "steps", "title": "What it takes", "items": [CODE_STEP]},
+                 {"kind": "list", "title": "Good to know", "items": [
+                     "It is a grave act, recorded under your name.", CANCEL_DEFAULT, THREE_WRONG]}])
+
+
+def done_shape(what: str, reply_text: str) -> dict | None:
+    """A held act's outcome in the kernel's reply shape (conformance `reply_done`): the result as the
+    answer, and the act under "what was done" with whose word it ran on. Read from the kernel's own
+    "Done, on …: …" sentence, so the two can never say different things. None for any other reply."""
+    from . import reply
+    if not reply_text.startswith("Done, on ") or ": " not in reply_text:
+        return None
+    lead, result = reply_text.split(": ", 1)
+    return reply.shape(result, did=[{"what": what, "result": lead}])
+
+
 def question_for(level: str, what: str, needs_code: bool = False) -> str:
     """The words the chat says when an act is held — plain, for a newcomer
     (charter P18). L2 keeps its own words in the resident."""
@@ -1107,6 +1160,10 @@ def hold_kernel_act(conn, *, text: str, person: str, tool: str, args: dict,
         held["group"] = {"members": sorted(group["members"]), "need": int(group["need"]), "wait_s": int(group["wait_s"])}
         held["yes"] = []
         question = group_question(capital, held["group"]["members"], held["group"]["need"], held["group"]["wait_s"])
+    from . import reply as _reply         # STRUCTURED REPLIES sp1: the same question in the kernel's reply shape
+    mgr = manager_of(conn, person) if level == "L3-master" and not args.get("about") else None
+    q_shape = None if whole_question(tool, person) else question_shape(
+        level, capital, needs_code=needs_code, second=short(mgr) if mgr and mgr != person else None, group=held.get("group"))
     n = ev.make_envelope(
         kind="event", type=CONFIRM_NEEDED, universe_id=ev.universe(), scope_path=ev.universe(),
         payload={"ref": ask_id, "hash": ev.content_hash(text), "tool": tool,
@@ -1118,8 +1175,9 @@ def hold_kernel_act(conn, *, text: str, person: str, tool: str, args: dict,
         markers.insert(cur, mid, "objective", None, ask_id, person, origin=None)   # 0.3.0 A3: a held act stands on nothing until its yes (chain.approve_ask)
         cur.execute(
             "INSERT INTO spine_asks (ask_id, text, person, status, reply, served_by, held,"
-            " scope, session, marker) VALUES (%s, %s, %s, 'awaiting-confirm', %s, %s, %s, %s, %s, %s)",
-            (ask_id, text, person, question, KERNEL, json.dumps(held), ev.universe(), session, mid))
+            " scope, session, marker, reply_shape) VALUES (%s, %s, %s, 'awaiting-confirm', %s, %s, %s, %s, %s, %s, %s)",
+            (ask_id, text, person, question, KERNEL, json.dumps(held), ev.universe(), session, mid,
+             _reply.dumps(q_shape, "awaiting-confirm")))
 
     outbox.commit_with_outbox(conn, ev.encode(n), n["message_id"], domain)
     return ask_id
@@ -1135,11 +1193,12 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
     from .resident import JOURNEY, REPLY, _next_seq
     with conn.transaction():
         cur = conn.cursor()
-        cur.execute("SELECT status, held, person, marker FROM spine_asks WHERE ask_id = %s"
+        cur.execute("SELECT status, held, person, marker, text FROM spine_asks WHERE ask_id = %s"
                     " AND served_by = %s FOR UPDATE", (ask_id, KERNEL))
         row = cur.fetchone()
         if row is None or row[0] != "awaiting-confirm" or not row[1]:
             raise NotConfirmed()
+        asked = (row[4] or "")[:1].upper() + (row[4] or "")[1:]
         held = json.loads(row[1]); asker = row[2]
         level = level or held.get("level") or "L3-master"
         marker = markers.as_env(conn, row[3]) if row[3] else None
@@ -1256,9 +1315,10 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
                           "is at rest, recorded; ask again when you are ready." if reason
                      else "Cancelled — nothing was done. Cancel is always the default here.")
             status, proof = "cancelled", "L1"
-        cur.execute("UPDATE spine_asks SET status = %s, reply = %s, proof = %s,"
+        from . import reply as _reply     # STRUCTURED REPLIES sp1: the outcome's shape replaces the question's
+        cur.execute("UPDATE spine_asks SET status = %s, reply = %s, proof = %s, reply_shape = %s,"
                     " replied_at = clock_timestamp() WHERE ask_id = %s",   # W17: the landing, not the start
-                    (status, reply, proof, ask_id))
+                    (status, reply, proof, _reply.dumps(done_shape(asked, reply), status), ask_id))
         r = ev.make_envelope(
             kind="event", type=REPLY, universe_id=ev.universe(), scope_path=ev.universe(),
             payload={"ref": ask_id, "hash": ev.content_hash(reply), "proof": proof},

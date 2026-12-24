@@ -2344,7 +2344,8 @@ function renderOutcome(id, v, line){
       : step === "master" && v.person !== PERSON
       ? `${whoIs(v.person)} asks: ${v.text}. Their code was right. ${hold.second || "The second person must be a master or the owner."} If that is you, your click runs it; Cancel is the default and turns it away, recorded.`   // 0.3.0 A5c: who the second person must be
       : v.reply;
-    const m = el("msg theirs", who + `<span class="holdwords">${esc(words)}</span>`);   // W201: in a span, so a counted yes can rewrite it
+    // STRUCTURED REPLIES sp1: the kernel's own question is drawn from its shape (what is asked · what it takes · good to know)
+    const m = el("msg theirs", who + (v.shape && words === v.reply ? replyCard(v.shape) : `<span class="holdwords">${esc(words)}</span>`));   // W201: in a span, so a counted yes can rewrite it
     document.getElementById("pin").appendChild(m);   // W35 (walk #11): the hold is PINNED above the composer until it settles —
     const row = holdRow(id, step, level, v.person, hold);  // the crew's bubbles never scroll the code row away
     // P6 sp3: every hold offers "expected impact?" — MITL's answer renders here, before Cancel / Yes
