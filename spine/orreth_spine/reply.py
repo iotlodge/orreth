@@ -128,3 +128,69 @@ def loads(raw, status: str | None) -> dict | None:
         return None
     s = d.get("shape") if isinstance(d, dict) and d.get("of") == status else None
     return s if isinstance(s, dict) and s.get("v") == VERSION else None
+
+
+# ---- sp2: THE REPLY TOOL — how an agent gives its reply in the shape -----------------------------
+# One kernel-level tool, the same for every agent that is offered it. The agent calls it ONCE, last,
+# with its answer; the kernel's door keeps what it said (`ToolDoor.final`) and the turn ends. The
+# agent never writes "what was done": the door fills that from the tools it really ran this turn.
+
+TOOL = "reply"
+CAPABILITY = "tools:" + TOOL
+DIAL = "SPINE_REPLY_TOOL"            # which agents are offered the tool: names with commas, or "all", or "none"
+DIAL_DEFAULT = "librarian"           # JB, 2026-12-23: "yes librarian first for the reply tool"
+RECORDED = "Your reply is recorded and will be shown to the person. Stop now; say nothing more."
+
+TOOL_SPEC = {
+    "name": TOOL,
+    "description": (
+        "Give your final reply to the person. Call this ONCE, as the last thing you do, instead of writing your "
+        "reply as text. Put the direct answer in `answer`, in one to three plain sentences. Put anything longer "
+        "in `details`: a list, numbered steps, a table, or a paragraph of text. Do NOT describe which tools you "
+        "used or what they did; the kernel adds that itself from its own record. If you could not do what was "
+        "asked, say why in `cannot`. In `next`, you may name up to three things the person could say next."),
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "answer": {"type": "string", "description": "The direct answer, one to three plain sentences."},
+            "details": {"type": "array", "description": "Optional. Longer material, each block one kind.", "items": {
+                "type": "object", "properties": {
+                    "kind": {"type": "string", "enum": ["list", "steps", "table", "text"]},
+                    "title": {"type": "string"},
+                    "items": {"type": "array", "items": {"type": "string"}, "description": "For list and steps."},
+                    "columns": {"type": "array", "items": {"type": "string"}, "description": "For table."},
+                    "rows": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}, "description": "For table."},
+                    "text": {"type": "string", "description": "For text."}},
+                "required": ["kind"]}},
+            "cannot": {"type": "string", "description": "Only if you could not do it: the reason, in one sentence."},
+            "next": {"type": "array", "description": "Optional. Up to three things the person could say next.", "items": {
+                "type": "object", "properties": {"say": {"type": "string"}, "does": {"type": "string"}}, "required": ["say"]}}},
+        "required": ["answer"]},
+}
+
+SYSTEM_WORDS = (
+    "HOW YOU REPLY: when you have your answer, call the `reply` tool once, as the last thing you do, and write "
+    "nothing else. Keep `answer` to one to three plain sentences. Put lists, steps and tables in `details`, "
+    "never in the answer. Never say which tools you used or that an act was done; the kernel shows that itself.")
+
+
+def offered(name: str | None, raw: str | None) -> bool:
+    """Is this agent offered the reply tool? `raw` is the dial's value (None: the default)."""
+    want = [x.strip().lower() for x in (DIAL_DEFAULT if raw is None else raw).split(",") if x.strip()]
+    return "all" in want or (bool(name) and str(name).lower() in want)
+
+
+def from_tool(args: dict, did=()) -> dict:
+    """The shape from what an agent passed the tool. Notes are the kernel's own kind, and "what was
+    done" is never the agent's: `did` comes from the door."""
+    a = args if isinstance(args, dict) else {}
+    details = [d for d in (a.get("details") or []) if isinstance(d, dict) and d.get("kind") != "notes"]
+    nxt = [x for x in (a.get("next") or []) if isinstance(x, dict)][:3]
+    return shape(a.get("answer"), details, did, nxt, a.get("cannot"))
+
+
+def did_line(tool: str, result) -> dict:
+    """One "what was done" line, from a tool the door ran: its name and the first line of what it told."""
+    first = next((x.strip() for x in _str(result).split("\n") if x.strip()), "")
+    return {"what": f"Used the {tool} tool", "result": first[:200]}
+

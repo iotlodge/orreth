@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P2 sp2, the mind arrives · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2, THE REPLY TOOL (JB's locks 2026-12-23: “A kernel reply tool” · “yes librarian first”): every acting gateway ends the turn when the agent has called the reply tool · 2026-12-23
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel), walk #7's W17 (the meter's clock) · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the meter reads the ladder (the mind's service DID) · 2026-09-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, THE GATEWAY: every mind through LiteLLM with the body's own key; the meter in dollars · 2026-09-24
@@ -118,6 +119,8 @@ def origin_refusal(conn, did: str, *, subject: str | None = None, model: str | N
         return f"I cannot think right now — {e.words}"
     return None
 
+
+_REPLY_TOOL = "reply"            # STRUCTURED REPLIES sp2 (`reply.TOOL`): calling it ends the turn
 
 class MindUnavailable(RuntimeError):
     """No mind could serve — the reason in plain words (the reply the
@@ -317,8 +320,11 @@ class LiteLLMGateway:
                 except ValueError:
                     args = {}
                 result = door.call(f.get("name"), dict(args))   # holds propagate
-                notes.append(f"used the {f.get('name')} tool through the door")
+                if f.get("name") != _REPLY_TOOL:
+                    notes.append(f"used the {f.get('name')} tool through the door")
                 messages.append({"role": "tool", "tool_call_id": c.get("id"), "content": str(result)})
+            if getattr(door, "final", None) is not None:   # STRUCTURED REPLIES sp2: the agent gave its reply through the reply tool — the turn ends
+                return text or "", notes
         return ("I ran out of thinking rounds before finishing — that honesty beats a guess.", notes)
 
 
@@ -413,9 +419,12 @@ class AnthropicGateway:
                 if b.type != "tool_use":
                     continue
                 result = door.call(b.name, dict(b.input))   # holds propagate
-                notes.append(f"used the {b.name} tool through the door")
+                if b.name != _REPLY_TOOL:
+                    notes.append(f"used the {b.name} tool through the door")
                 results.append({"type": "tool_result",
                                 "tool_use_id": b.id, "content": result})
+            if getattr(door, "final", None) is not None:   # STRUCTURED REPLIES sp2: the reply tool ends the turn
+                return "".join(b.text for b in msg.content if b.type == "text"), notes
             messages.append({"role": "user", "content": results})
         return ("I ran out of thinking rounds before finishing — "
                 "that honesty beats a guess.", notes)
@@ -473,6 +482,8 @@ class FakeActingGateway:
         for step in self.script:
             if step[0] == "tool":
                 last = door.call(step[1], step[2])       # holds propagate
+                if step[1] == _REPLY_TOOL:                # STRUCTURED REPLIES sp2: the reply tool ends the turn
+                    return ("", notes)
                 notes.append(f"used the {step[1]} tool through the door")
             else:
                 text = step[1].replace("{result}", last)

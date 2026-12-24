@@ -2234,7 +2234,7 @@ async function onNotice(n){
   }
   if (n.kind === "orreth.body.rested.v1" || n.kind === "orreth.body.decommissioned.v1" || n.kind === "orreth.body.restored.v1"){   // the ladder's facts
     const rung = n.kind.split(".")[2];
-    sysline(`<b>${esc(n.ref)}</b> is ${esc(rung)}${rung === "decommissioned" ? " — its live objects removed; its DID, its joins and its record stay" : rung === "rested" ? " — its self kept; say “restore " + esc(n.ref) + "” for a new life" : " — a new life from the shelf"}`);
+    sysline(`<b>${esc(n.ref)}</b> is ${esc(rung)}${rung === "decommissioned" ? ". Its running parts are removed; its identity and its record are kept" : rung === "rested" ? ". It is kept; say “restore " + esc(n.ref) + "” to start it again" : ", started again as a new copy"}`);   // W201's words, on the notice line too
     if (crewPull.classList.contains("open")) loadCrew();
     return;
   }
@@ -2529,7 +2529,7 @@ function proofWords(level, signed, asker){      // W167 (JB's A1 walk): say what
   return level === "L3-group" ? `${by}, then agreed by the council`
        : level === "L3-master" ? `${by}, then confirmed by a second person`
        : level === "L3-code" ? (signed ? "proved with a passkey" : "proved with a six-digit code")
-       : level === "L2" ? "confirmed with a deliberate click" : "confirmed with a click";
+       : level === "L2" ? (signed ? "confirmed with a passkey" : "confirmed with a deliberate click") : "confirmed with a click";   // JB, 2026-12-23: a passkey yes on an "Are you sure?" said "a deliberate click"
 }
 function secs(a, b){ return `${Math.max(0, (new Date(b) - new Date(a)) / 1000).toFixed(1)} s`; }
 

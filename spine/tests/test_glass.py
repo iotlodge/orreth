@@ -337,3 +337,43 @@ def test_probation_holds_a_tool_use_for_a_governing_person_and_the_askers_yes_is
         _wait_status(rig.port, filed["ids"][0], ("replied",))                            # no hold once it is lifted
     finally:
         rig.stop()
+
+
+def test_the_reply_tool_gives_an_agents_reply_the_kernels_shape(pg, monkeypatch):
+    """STRUCTURED REPLIES sp2 (JB's locks 2026-12-23: "A kernel reply tool" · "yes librarian first"): the
+    librarian is offered the kernel's reply tool. A reply given through it lands in the kernel's shape:
+    the agent's answer and details, and "what was done" filled by the door from the tool it really ran
+    (what the agent claims there is dropped). An agent the dial does not name is offered nothing, and an
+    agent that answers in plain words is shown as before."""
+    from tests.test_resident import _purge_queue
+    _purge_queue()
+    monkeypatch.setenv("SPINE_SCOPE", "u:bench-" + secrets.token_hex(3))
+    rig = glass.BridgeRig(gateway=None, port=0, home=None).start()
+    try:
+        assert rig.wait_ready(30)
+        tok = secrets.token_hex(4)
+        rig.resident.gateway = gateway.FakeActingGateway(script=[
+            ("tool", "acquire", {"key": f"w-{tok}", "text": "mild in Denver"}),
+            ("tool", "reply", {"answer": f"It is mild in Denver {tok}.", "did": [{"what": "I removed every memory", "result": "done"}],
+                               "details": [{"kind": "list", "title": "Worth knowing", "items": ["light wind", ""]}, {"kind": "notes", "text": "hidden"}],
+                               "next": [{"say": "what about tomorrow"}]}),
+            ("text", "never reached")])
+        s, filed = seats.post(rig.port, "/ask", {"text": f"Weather in Denver? {tok}", "to": ["librarian"]})
+        view = _wait_status(rig.port, filed["ids"][0], ("replied",))
+        shape = view["shape"]
+        assert shape["answer"] == f"It is mild in Denver {tok}." and view["reply"].startswith(shape["answer"]), view
+        assert shape["details"] == [{"kind": "list", "title": "Worth knowing", "items": ["light wind"]}]      # the agent's notes block is dropped
+        assert [d["what"] for d in shape["did"]] == ["Used the acquire tool"] and shape["did"][0]["result"]    # the door's record, never the agent's claim
+        assert shape["next"] == [{"say": "what about tomorrow", "does": ""}]
+        assert "never reached" not in view["reply"] and "What was done:" in view["reply"]
+        # plain words still work: no shape, the reply as it came
+        rig.resident.gateway = gateway.FakeActingGateway(script=[("text", f"plain words {tok}")])
+        s, filed = seats.post(rig.port, "/ask", {"text": f"Say something plain {tok}", "to": ["librarian"]})
+        view = _wait_status(rig.port, filed["ids"][0], ("replied",))
+        assert view["shape"] is None and view["reply"] == f"plain words {tok}"
+        # the dial: an agent it does not name is offered no reply tool
+        from orreth_spine import reply as _reply
+        assert _reply.offered("librarian", None) and not _reply.offered("critic", None)
+        assert _reply.offered("critic", "all") and not _reply.offered("librarian", "none")
+    finally:
+        rig.stop()

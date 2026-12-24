@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P2 sp3, the soul checkpoint · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2, THE REPLY TOOL (JB's locks 2026-12-23: “A kernel reply tool” · “yes librarian first”): the door offers the kernel's `reply` tool to an agent that has it, keeps what the agent passed it, and keeps the tools it really ran · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W193: a memory removal reads the key as the kernel prints it, and a removal of nothing never asks for a yes or reads as done · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: every tool use of a body on probation is held for a governing person · 2026-12-22
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp2, the tool hop wears the chain (AG-7) · 2026-09-21
@@ -711,12 +712,17 @@ class ToolDoor:
         if did not in self.chain:
             self.chain.append(did)
         self.capabilities = capabilities
+        self.final = None                 # STRUCTURED REPLIES sp2: what the agent passed the reply tool, when it has
+        self.acts: list[dict] = []        # the tools this door really ran this turn — the reply's "what was done"
         ensure_schema(conn)
 
     def schemas(self) -> list[dict]:
         """The declared tools only — the mind never even sees a tool the
         body may not use."""
         out = []
+        from . import reply as _reply
+        if _reply.CAPABILITY in self.capabilities:   # the kernel's reply tool: offered by the kernel, never by a template
+            out.append(dict(_reply.TOOL_SPEC))
         for name, t in TOOLS.items():
             if f"tools:{name}" in self.capabilities:
                 out.append({"name": name, "description": t["description"],
@@ -751,6 +757,10 @@ class ToolDoor:
             raise ToolRefused(
                 f"this body never declared the {name!r} tool — a template "
                 "declares its tools, or the door stays shut")
+        from . import reply as _reply
+        if name == _reply.TOOL:           # STRUCTURED REPLIES sp2: the reply is not an act on the world — nothing is held,
+            self.final = dict(args) if isinstance(args, dict) else {}   # journaled as a tool use, or checked for a birth; the door keeps the words
+            return _reply.RECORDED
         tool = TOOLS.get(name) or self._shelf_tool(name)   # P6.5 sp2: or an MCP-born tool on the shelf
         if tool is None:
             raise ToolRefused(f"no tool named {name!r} lives on this shelf")
@@ -802,6 +812,8 @@ class ToolDoor:
             ok = True
         except Exception as e:
             result, ok = f"{type(e).__name__}: {e}"[:300], False
+        if name != "mark":                # what this door really ran, for the reply's "what was done"
+            self.acts.append(_reply.did_line(name, (getattr(result, "journal", "") or result) if ok else "it failed"))
         from . import envelope as ev, markers, outbox
         public = {k: v for k, v in args.items() if not k.startswith("_")}
         chain = self.chain + [service or f"tool:{name}"]   # the hop, end to end: the service's

@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P2 sp1, the body is born · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2, THE REPLY TOOL (JB's locks 2026-12-23: “A kernel reply tool” · “yes librarian first”): an agent the dial names is offered the reply tool; its reply lands in the kernel's shape, with what was done filled from the door's record · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): `spine_asks.reply_shape`, the reply in the kernel's shape beside its plain text · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a reply that only repeats a failed thought is never read back as a note · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: a hold says when it is for probation, and whose yes it needs · 2026-12-22
@@ -225,6 +226,7 @@ class _State(TypedDict):
     steps: list
     notes: list
     hold: dict | None
+    shape: dict | None  # STRUCTURED REPLIES sp2: the reply in the kernel's shape, when the agent gave it through the reply tool
     read: list          # the DIDs whose results this mind read (the chain)
     edge: str           # Phase 8 sp2: which of the hull's edges this ask took — chat · work · event
 
@@ -1034,6 +1036,12 @@ class Resident:
                     mind = dict(mind, pin=str(node["mind"]))
                     worn.append(f"mind pinned to the {node['mind']} stall")
                 node_step = [f"node {node.get('id')}: " + " · ".join(worn)] if worn else []
+                from . import reply as _reply            # STRUCTURED REPLIES sp2: the kernel offers its reply tool (the dial says to whom)
+                shaped = (_reply.offered(self.name, os.environ.get(_reply.DIAL)) and hasattr(self.gateway, "think_acting")
+                          and any(c.startswith("tools:") for c in caps) and not self._require_tool)
+                if shaped:
+                    caps = caps + [_reply.CAPABILITY]
+                    system += "\n\n" + _reply.SYSTEM_WORDS
                 door = ToolDoor(self._serve_conn, did=self.identity.did,
                                 capabilities=caps, name=self.name,
                                 marker=(self._current_marker or {}).get("id"),
@@ -1054,8 +1062,8 @@ class Resident:
                             subject=self.name, klass=mind.get("class"),
                             pin=mind.get("pin"), ask=self._current_ask,
                             require=self._require_tool,   # P6.5 sp3: the Stable decides the mind · sp5: the meter wears the ask · W116: the required tool
-                            **({"max_rounds": self.rounds} if self.rounds else {}))   # sp11: the maker's rounds
-                        if not (reply or "").strip():          # W26: asked again, once
+                            **({"max_rounds": (self.rounds or 3) + (1 if shaped else 0)} if (self.rounds or shaped) else {}))   # sp11: the maker's rounds · sp2: one more for the reply tool
+                        if door.final is None and not (reply or "").strip():   # W26: asked again, once (a reply given through the reply tool is not silence)
                             reply, more = self.gateway.think_acting(
                                 self._serve_conn, did=self.identity.did,
                                 system=system, prompt=prompt, door=door,
@@ -1063,14 +1071,21 @@ class Resident:
                                 subject=self.name, klass=mind.get("class"), pin=mind.get("pin"), ask=self._current_ask,
                                 require=self._require_tool, **({"max_rounds": self.rounds} if self.rounds else {}))
                             acts, retried = acts + more, [W26_STEP]
-                            if not (reply or "").strip():
+                            if door.final is None and not (reply or "").strip():
                                 reply = W26_WORDS
+                        shape = None                           # STRUCTURED REPLIES sp2: the agent's words, the kernel's record of what was done
+                        if door.final is not None:
+                            shape = _reply.from_tool(door.final, door.acts)
+                            reply = _reply.plain(shape) if shape["answer"] or len(shape) > 2 else reply
+                            shape = shape if shape["answer"] or len(shape) > 2 else None
+                        elif shaped and (reply or "").strip():  # it did not call the tool: its plain words become the answer
+                            acts = acts + ["did not use the reply tool — its plain words are shown as they came"]
                         if "tools:lookup" in caps:             # 0.3.0 A4f (JB's lock 2026-12-22: "answer plus the lookups"):
                             from . import query                # the kernel, not the mind, says which lookups were run
                             reply = (reply or "") + query.shown(
                                 self._serve_conn, ask=self._current_ask, by=self.identity.did,
                                 owed=self.function == "workspace:analyzer")
-                        return {"reply": reply,
+                        return {"reply": reply, "shape": None if "tools:lookup" in caps else shape,   # a lookup's kernel lines are text for now
                                 "steps": s["steps"] + node_step + acts + retried
                                 + ["thought it through the metered gateway"]}
                     reply = self.gateway.think(
@@ -1324,7 +1339,7 @@ class Resident:
         self._grading = None
         self._reviewing = None
         initial = {"text": text, "reply": "", "steps": [], "notes": [],
-                   "hold": None, "read": [], "edge": ""}
+                   "hold": None, "shape": None, "read": [], "edge": ""}
         resumed = None
         if self._ckpt_graph is not None:            # MEM-2: resume at the hop
             config = {"configurable": {"thread_id": ask_id}}
@@ -1350,7 +1365,7 @@ class Resident:
             self._journey(cur, ask_id, out["steps"], full_chain)
             if not out.get("hold") and claims_done(out.get("reply")):
                 self._journey(cur, ask_id, ["it said so again, and again no act ran — the kernel replaced the reply"], full_chain)
-                out = dict(out, reply=NOT_DONE_WORDS)
+                out = dict(out, reply=NOT_DONE_WORDS, shape=None)
         if out.get("hold"):
             held = dict(out["hold"])
             held.setdefault("class", "consequential"); held.setdefault("level", "L2")
@@ -1378,7 +1393,7 @@ class Resident:
                            "sequence": _next_seq(cur, ask_id)})
             outbox.add_row(cur, ev.encode(n), n["message_id"])
             return
-        self._land_reply(cur, ask_id, out["reply"], full_chain)
+        self._land_reply(cur, ask_id, out["reply"], full_chain, shape=out.get("shape"))
         if self._reviewing:                           # W184: the review lands with the reply, in its own transaction
             from . import operating as _op
             landed = _op.review_land(cur, self._reviewing, out.get("reply") or "", self.identity.did)
@@ -1449,16 +1464,16 @@ class Resident:
             outbox.add_row(cur, ev.encode(j), j["message_id"])
 
     def _land_reply(self, cur, ask_id: str, reply: str, chain: list,
-                    status: str = "replied", proof: str = "L1") -> None:
+                    status: str = "replied", proof: str = "L1", shape: dict | None = None) -> None:
         # P6 sp1: every act's record wears its proof level (L1 · L2 ·
         # L3-code · L3-master) on the row AND on the reply's envelope
         # W17: replied_at is the LANDING on the ground's clock — clock_timestamp(),
         # never now(): inside the serve's one transaction now() is the transaction's
         # START, and a long thought read "completed (0.2 s)" on the glass
         cur.execute(
-            "UPDATE spine_asks SET status = %s, reply = %s, proof = %s,"
+            "UPDATE spine_asks SET status = %s, reply = %s, proof = %s, reply_shape = %s,"
             " served_by = %s, replied_at = clock_timestamp() WHERE ask_id = %s",
-            (status, reply, proof, self.identity.did, ask_id))
+            (status, reply, proof, __import__("orreth_spine.reply", fromlist=["dumps"]).dumps(shape, status), self.identity.did, ask_id))
         r = ev.make_envelope(
             kind="event", type=REPLY, universe_id=ev.universe(), scope_path=self.scope,
             payload={"ref": ask_id, "hash": ev.content_hash(reply), "proof": proof},
