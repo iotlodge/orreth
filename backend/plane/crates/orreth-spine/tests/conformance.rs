@@ -624,6 +624,9 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "duty_text" => {
             let every = inp["every_s"].as_i64().unwrap();
             same!(ask::cadence_words(every), s(&exp["cadence"]), "cadence");
+            if exp.get("check").is_some() {
+                same!(ask::check_text(s(&inp["runner"]), s(&inp["text"]), every), s(&exp["check"]), "a quiet standing check's line"); // 0.3.0 B2
+            }
             let notes = strings(&inp["asked"]);
             if exp.get("standing").is_some() {
                 same!(ask::STANDING_WORDS, s(&exp["standing"]), "the kernel's standing line"); // W192
@@ -1929,10 +1932,15 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "the question's shape"
         ),
         "reply_done" => same!(proof::done_shape(inp["what"].as_str().unwrap(), inp["reply"].as_str().unwrap()), exp["shape"].clone(), "the outcome's shape"),
+        // these two laws live in a module built only with the `rails` feature; a plain `cargo test` (the CI's) skips them and says so
+        #[cfg(not(feature = "rails"))]
+        "outbox_facts" | "outbox_is_ask_id" => same!(json!("skipped: needs the rails feature"), json!("skipped: needs the rails feature"), "skipped"),
+        #[cfg(feature = "rails")]
         "outbox_facts" => {
             let f = orreth_spine::outbox::facts_of(inp["raw"].as_str().unwrap().as_bytes());
             same!(json!({"type": f.r#type, "about": f.about, "mentions": f.mentions}), exp.clone(), "what an event's row says of it")
         }
+        #[cfg(feature = "rails")]
         "outbox_is_ask_id" => same!(json!(orreth_spine::outbox::is_ask_id(inp["id"].as_str().unwrap())), exp["ok"].clone(), "a whole ask id"),
         "reply_done_what" => same!(json!(proof::done_what(inp["tool"].as_str().unwrap(), inp["person"].as_str().unwrap(), inp["asked"].as_str().unwrap())), exp["what"].clone(), "the done act's name"),
         "reply_handed" => same!(

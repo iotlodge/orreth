@@ -3,6 +3,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp3 (the re-walk's wounds): W21 a duty is framed as a duty · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the tick under the beat lock (the loops' shadow law) · 2026-09-23
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a quiet standing check (`spine_schedules.quiet`) is framed in one plain line for a person, not as a duty for a model · 2026-12-25
 """The scheduler — a kernel organ (canon 0004: three schedulers, one
 body). A SCHEDULE is a standing intention on the ground: HUMAN (the
 identity's, CRUD through the door), ROLE (declared by a body's template,
@@ -49,10 +50,19 @@ def ensure_schema(conn) -> None:
             " added_at timestamptz NOT NULL DEFAULT now())")
         cur.execute("ALTER TABLE spine_schedules ADD COLUMN IF NOT EXISTS"
                     " marker text")                 # the intention's marker
+        cur.execute("ALTER TABLE spine_schedules ADD COLUMN IF NOT EXISTS"
+                    " quiet boolean NOT NULL DEFAULT false")   # 0.3.0 B2: a standing check run by fixed code
         cur.execute(
             "CREATE TABLE IF NOT EXISTS spine_occurrences ("
             " occurrence_id text PRIMARY KEY, schedule_id text NOT NULL,"
             " ref text, at timestamptz NOT NULL DEFAULT now())")
+
+
+def check_text(runner: str, text: str, every_s: int) -> str:
+    """A QUIET standing check's occurrence, in one plain line for a person (0.3.0 B2;
+    conformance `duty_text`). Fixed code runs it, so nothing is framed for a model."""
+    return (f"Standing check for {runner} ({cadence_words(every_s)}): “{' '.join(str(text).split())}” "
+            "Fixed code runs it. No AI model is asked unless it finds something wrong.")
 
 
 def cadence_words(every_s: int) -> str:
@@ -282,22 +292,25 @@ def _tick(conn, bodies: dict | None) -> list[dict]:
     except Exception:                      # noqa: BLE001 — a record that cannot settle never stops a duty
         pass
     cur = conn.cursor()
-    cur.execute("SELECT schedule_id, runner, kind, text, every_s, added_by, marker, last_at"
+    cur.execute("SELECT schedule_id, runner, kind, text, every_s, added_by, marker, last_at, quiet"
                 " FROM spine_schedules WHERE active AND next_at <= now() AND scope = %s"
                 " ORDER BY next_at", (ev.universe(),))
     occurred = []
     from .resident import HUMAN_ZONE_DEFAULT, HUMAN_ZONE_DIAL
     import os
     zone = os.environ.get(HUMAN_ZONE_DIAL, HUMAN_ZONE_DEFAULT)
-    for sid, runner, kind, text, every_s, by, marker, last_at in cur.fetchall():
+    for sid, runner, kind, text, every_s, by, marker, last_at, quiet in cur.fetchall():
         ref = None
         if kind == "kernel" and text.startswith("run the harness"):
             body = (bodies or {}).get(runner)
             if body is not None:              # an OBSERVATION under the intention
                 ref = harness.run(conn, body, parent_marker=marker)["run_id"]
         else:                                 # an occurrence: an objective under it —
-            asked, total = asked_since(conn, runner, last_at)        # W192: facts from the kernel, never the runner's own notes
-            framed = duty_text(text, every_s, _clock(last_at, zone), asked, total)   # framed as a DUTY (W21)
+            if quiet:                         # 0.3.0 B2: a check run by fixed code, said in one plain line
+                framed = check_text(runner, text, every_s)
+            else:
+                asked, total = asked_since(conn, runner, last_at)        # W192: facts from the kernel, never the runner's own notes
+                framed = duty_text(text, every_s, _clock(last_at, zone), asked, total)   # framed as a DUTY (W21)
             ref = dispatch.submit_ask(conn, framed, person=by, to=[runner],
                                       parent_marker=marker)[0]
         oid = ids.mint("occ", 5)

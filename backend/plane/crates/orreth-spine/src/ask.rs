@@ -8,6 +8,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W92 THE LOOP ON A FAILED THOUGHT: not_a_plan · 2026-10-02
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W89: stopped_words names the ask · 2026-10-02
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W91 THE BENCH SWEEP: swept_words · rested_words · 2026-10-02
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a quiet standing check in one plain line (`check_text`) · 2026-12-25
 //! `orreth.ask/1` and the word-shaped laws of `orreth.intent/1` — the pure
 //! half of `orreth_spine.dispatch` (the address at the head of an ask, W7;
 //! the door's refusal for a body that is not here, W19), `harness` (a reply
@@ -388,6 +389,16 @@ pub fn echo_reply(name: &str, text: &str) -> String {
 
 /// The cadence in a human's word: hourly · daily · weekly · every N hours ·
 /// every N minutes · every N seconds.
+/// `scheduler.check_text`: a QUIET standing check's occurrence, in one plain line for a person (0.3.0 B2).
+/// Fixed code runs it, so nothing is framed for a model.
+pub fn check_text(runner: &str, text: &str, every_s: i64) -> String {
+    format!(
+        "Standing check for {runner} ({}): \u{201c}{}\u{201d} Fixed code runs it. No AI model is asked unless it finds something wrong.",
+        cadence_words(every_s),
+        text.split_whitespace().collect::<Vec<_>>().join(" ")
+    )
+}
+
 pub fn cadence_words(every_s: i64) -> String {
     let n = every_s;
     match n {

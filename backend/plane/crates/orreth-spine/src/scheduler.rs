@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops · 2026-09-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a duty's ask carries the kernel's record of what the runner was asked, never the runner's own notes · 2026-12-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: the kernel's harness duty runs over the rail · 2026-09-24
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a quiet standing check is framed in one plain line for a person · 2026-12-25
 //! The scheduler — a kernel organ (`orreth_spine.scheduler`; canon 0004:
 //! three schedulers, one body). A SCHEDULE is a standing intention on the
 //! ground: HUMAN (the identity's, CRUD through the door), ROLE (declared by a
@@ -237,6 +238,7 @@ type Due = (
     String,
     Option<String>,
     Option<SystemTime>,
+    bool,
 );
 
 async fn tick_inner(g: &mut Ground, w: &World, zone: &str) -> Result<Vec<Value>, RoadError> {
@@ -245,7 +247,7 @@ async fn tick_inner(g: &mut Ground, w: &World, zone: &str) -> Result<Vec<Value>,
     let rows = g
         .client()
         .query(
-            "SELECT schedule_id, runner, kind, text, every_s, added_by, marker, last_at FROM \
+            "SELECT schedule_id, runner, kind, text, every_s, added_by, marker, last_at, quiet FROM \
              spine_schedules WHERE active AND next_at <= now() AND scope = $1 ORDER BY next_at",
             &[&w.scope],
         )
@@ -262,11 +264,12 @@ async fn tick_inner(g: &mut Ground, w: &World, zone: &str) -> Result<Vec<Value>,
                 r.get(5),
                 r.get(6),
                 r.get(7),
+                r.get(8),
             )
         })
         .collect();
     let mut occurred = Vec::new();
-    for (sid, runner, kind, text, every_s, by, marker, last_at) in due {
+    for (sid, runner, kind, text, every_s, by, marker, last_at, quiet) in due {
         let r#ref: Option<String> = if kind == "kernel" && text.starts_with("run the harness") {
             // P7 sp6: the run asked of the body over the rail — an OBSERVATION under the intention
             let cases = crate::harness::golden(&runner);
@@ -291,7 +294,8 @@ async fn tick_inner(g: &mut Ground, w: &World, zone: &str) -> Result<Vec<Value>,
                 .await?;
             let asked: Vec<String> = rows.iter().map(|x| x.get::<_, Option<String>>(0).unwrap_or_default()).collect();
             let total: Option<i64> = rows.first().map(|x| x.get(1));
-            let framed = duty_text(&text, every_s as i64, since.as_deref(), &asked, total.or(Some(0)));
+            // 0.3.0 B2: a check run by fixed code is said in one plain line, not framed as a duty for a model
+            let framed = if quiet { crate::ask::check_text(&runner, &text, every_s as i64) } else { duty_text(&text, every_s as i64, since.as_deref(), &asked, total.or(Some(0))) };
             let filed = asks::submit_ask(
                 g,
                 w,

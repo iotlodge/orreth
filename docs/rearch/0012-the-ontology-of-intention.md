@@ -2265,6 +2265,37 @@ one act, `propose-probation`, and the yes it needs (a click by a person who may 
 - **For JB's kernel:** Identity's policy file changed (the act was added), so after a rebuild
   and restart it waits again for `approve the built-in list`.
 
+### B2, found on JB's first walk of a duty (2026-12-25, JB's word: “they appear in chat unprompted; do all three”)
+
+JB ran Identity on the Rust hull on his own kernel. The record showed it working as built: the
+policy worn and approved, the duty every five minutes, a clean result from fixed code, no
+model call, nothing raised. Three faults showed, all in what was built that day:
+
+| Found | Cure |
+|---|---|
+| The duty's ask showed in his chat every five minutes, 288 times a day, each saying nothing was wrong. | A schedule run by fixed code is marked quiet, and so is each clean result. The Console does not draw a quiet check until its result arrives, and then only if it found something or asks a person a question. A clean result stays in the schedule's record. |
+| The ask was framed for a model (“the kernel's record: you are seated and working now…”), though no model reads it. | A quiet check is said in one plain line: whose check, how often, the check's words, that fixed code runs it, and that no AI model is asked unless it finds something wrong. Both kernels' schedulers, one fixture. |
+| The policy's daily budget began at midnight UTC, which was 5 PM for him. | The day begins at midnight in the person's time zone (the kernel's zone setting). A zone the database does not know falls back to UTC. |
+
+Schema 34 on both kernels: `spine_schedules.quiet` and `spine_asks.quiet`.
+
+*Said plainly.*
+
+- **Proven live:** the plain line, and the two marks on a clean result and on one that found
+  something.
+- **The Console change is not proven.** Its script parses. Nobody has watched it in a browser
+  keep a clean check out of the chat and show a concern. JB's walk is the proof.
+- **The time zone change is not proven** against a real day's turn.
+- **A quiet check that fails outright** (the agent cannot run it) is drawn, because it is not
+  marked clean. That is intended.
+- **Schedules already on a kernel become quiet at the agent's next join,** not before.
+
+**Also found that day: the repository's CI had failed since 2026-12-24.** The fixture test named a
+module that is built only with a feature turned on, and the CI runs a plain `cargo test`. Every
+push since sent JB a failure email. Cured: without the feature those two cases are skipped and
+say so; the CI's own command now passes on this machine. Said plainly: the CI therefore does not
+check those two cases, and it has never run the live proofs, which need the rig.
+
 *Next in B2:* the remaining Identity objectives · the policy mint · skills that bring tools.
 Cloud reading stays held until JB says. The Architect follows as a new agent.
 

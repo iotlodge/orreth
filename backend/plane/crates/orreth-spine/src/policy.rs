@@ -214,9 +214,18 @@ pub async fn propose(g: &Ground, scope: &str, policy: &Value, seen: &Seen) -> Re
     Ok(None)
 }
 
-/// What this agent has spent on its own thinking today, in dollars.
-pub async fn spent_today(g: &Ground, did: &str) -> Result<f64, RoadError> {
-    Ok(g.client().query_one("SELECT coalesce(sum(usd), 0)::float8 FROM spine_meter WHERE did = $1 AND at >= date_trunc('day', now())", &[&did]).await?.get(0))
+/// What this agent has spent on its own thinking today, in dollars. "Today" starts at midnight in the
+/// person's time zone (the kernel's `SPINE_HUMAN_ZONE`); a zone the ground does not know falls back to UTC.
+pub async fn spent_today(g: &Ground, did: &str, zone: &str) -> Result<f64, RoadError> {
+    let c = g.client();
+    let known = c.query_opt("SELECT 1 FROM pg_timezone_names WHERE name = $1", &[&zone]).await?.is_some();
+    let zone = if known { zone } else { "UTC" };
+    Ok(c.query_one(
+        "SELECT coalesce(sum(usd), 0)::float8 FROM spine_meter WHERE did = $1 AND at >= date_trunc('day', now() AT TIME ZONE $2) AT TIME ZONE $2",
+        &[&did, &zone],
+    )
+    .await?
+    .get(0))
 }
 
 /// The agent joins on the Rust hull: each objective is declared as a standing duty (once, never doubled),
@@ -229,6 +238,8 @@ pub async fn declare(g: &mut Ground, scope: &str, name: &str, did: &str, policy:
             continue;
         }
         let sid = crate::scheduler::declared(g, scope, name, "role", words, every, did).await?;
+        // a check run by fixed code: its clean result stays out of the chat, and its occurrence is said in one plain line
+        g.client().execute("UPDATE spine_schedules SET quiet = true WHERE schedule_id = $1 AND NOT quiet", &[&sid]).await?;
         g.client()
             .execute(
                 "UPDATE spine_schedules SET active = true, rested_by = NULL, rested_at = NULL, every_s = $1, next_at = least(next_at, now() + make_interval(secs => $1::float8)) \

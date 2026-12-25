@@ -12,6 +12,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp1: POISON-PARKING — the dispatcher parks a poison with its evidence and HOLDS at it until a person advances it · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: `level.open` settles at L2 · the feed's 38th topic · the names, refusals and asks read at every level of the universe · 2026-10-05
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): every yes is stored as an approval before the act is released; a device's signature answers a hold (`confirm_begin` · `proved`); the word carries the act's real content hash · 2026-12-20
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: the ask view says whether it is a quiet standing check, and whether its result was clean · 2026-12-25
 //! The ask road on the ground — mirrors `orreth_spine.dispatch` (the write
 //! half) and the ask views of `orreth_spine.glass`: ONE write path. A human's
 //! ask lands on `spine_asks` WITH its marker and its `ask.received` fact in
@@ -1446,6 +1447,16 @@ pub async fn ask_view(g: &Ground, scope: &str, ask_id: &str) -> Result<Option<Va
     } else {
         None
     };
+    // 0.3.0 B2: a standing check run by fixed code (read off the ask's own marker, so it is known the moment the ask is filed), and its clean result
+    let rq = g
+        .client()
+        .query_opt(
+            "SELECT s.quiet, coalesce(a.quiet, false) FROM spine_asks a JOIN spine_markers m ON m.marker_id = a.marker JOIN spine_markers p ON p.marker_id = m.parent \
+             JOIN spine_schedules s ON s.schedule_id = p.ref WHERE a.ask_id = $1",
+            &[&ask_id],
+        )
+        .await?;
+    let (quiet_duty, quiet): (bool, bool) = rq.map(|r| (r.get(0), r.get(1))).unwrap_or((false, false));
     let hops = crate::operating_live::hops_for(g.client(), scope, Some(ask_id.as_ref()), None, None).await?; // sp9b THE REPLAY
     Ok(Some(json!({
         "ask_id": ask_id, "text": row.get::<_, String>(0), "person": row.get::<_, String>(1),
@@ -1456,7 +1467,7 @@ pub async fn ask_view(g: &Ground, scope: &str, ask_id: &str) -> Result<Option<Va
         "replied_at": iso_opt(row.get::<_, Option<SystemTime>>(8)),
         "window": json_text(row.get::<_, Option<String>>(9).as_deref()),
         "session": row.get::<_, Option<String>>(10),
-        "marker": marker, "origin": origin, "duty": duty,
+        "marker": marker, "origin": origin, "duty": duty, "quiet_duty": quiet_duty, "quiet": quiet,
         "stands_on": stands_on, // 0.3.0 A3: THE STAMP
         "objective": crate::objectives_live::brief(g.client(), scope, ask_id).await.unwrap_or(Value::Null), // 0.3.0 A3b: THE RECORDS
         "proof": proof.filter(|p| !p.is_empty()).unwrap_or_else(|| "L1".into()),

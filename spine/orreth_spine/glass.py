@@ -14,6 +14,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel), walk #7's W5 · W12 · W14 · W19 doors · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, the Stable keeper: the gateway is the bridge's lane; the Stable's doors (/minds …); the keeper's beat; W29 · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: the crew is one manifest (spine/crew.v0.json) · 2026-09-24
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: the ask view says whether it is a quiet standing check, and whether its result was clean · 2026-12-25
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp5, memory and the export: the pure laws factored for the fixture; the kernel's own self signs the export · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #13 cures: W51 a roll is a fact the feed carries · W52 the digest in the human's zone · THE GUIDE (JB's seed) · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: the cell's topics · the /world door · the home settled at light · 2026-09-25
@@ -197,7 +198,17 @@ def ask_view(conn, ask_id: str) -> dict | None:
         duty = r1[0] if r1 else None
     except Exception:
         duty = None
+    quiet_duty = quiet = False                    # 0.3.0 B2: a standing check run by fixed code; and its clean result
+    try:
+        cur.execute("SELECT s.quiet, a.quiet FROM spine_asks a JOIN spine_markers m ON m.marker_id = a.marker"
+                    " JOIN spine_markers p ON p.marker_id = m.parent JOIN spine_schedules s ON s.schedule_id = p.ref"
+                    " WHERE a.ask_id = %s", (ask_id,))
+        rq = cur.fetchone()
+        quiet_duty, quiet = bool(rq and rq[0]), bool(rq and rq[1])
+    except Exception:
+        pass
     return {"ask_id": ask_id, "text": row[0], "person": row[1],
+            "quiet_duty": quiet_duty, "quiet": quiet,
             "status": row[2], "reply": row[3], "served_by": row[4],
             "shape": _reply.loads(row[14], row[2]),   # STRUCTURED REPLIES sp1: the reply in the kernel's shape, when it has one
             "offer": offer,         # {words, ask} when the monitor offered a watch

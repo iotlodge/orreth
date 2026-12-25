@@ -215,6 +215,8 @@ def test_fixture(contract, case):
         assert intent.restart_demand(inp["intention_kind"]) == exp
     elif kind == "duty_text":                    # W21: a duty is framed as a duty
         assert scheduler.cadence_words(inp["every_s"]) == exp["cadence"]
+        if "check" in exp:                       # 0.3.0 B2: a quiet standing check's one plain line
+            assert scheduler.check_text(inp["runner"], inp["text"], inp["every_s"]) == exp["check"]
         assert scheduler.duty_text(inp["text"], inp["every_s"], inp["since"], inp["asked"], inp.get("total")) == exp["text"]
         if "standing" in exp:                    # W192: the kernel's own line, word for word on both kernels
             assert scheduler.STANDING_WORDS == exp["standing"]

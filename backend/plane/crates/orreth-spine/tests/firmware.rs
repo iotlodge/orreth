@@ -627,6 +627,9 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
     let journey = one["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
     assert!(journey.contains("on duty under my own policy (key-proofs)") && journey.contains("no model was asked"), "{journey}");
     assert_eq!(metered(a1.clone()).await, 0, "a duty with nothing wrong costs no model call");
+    // said to a person in one plain line, and marked so the Console keeps a clean result out of the chat
+    assert_eq!(one["text"], json!("Standing check for identity (every 5 minutes): \u{201c}Check that every agent alive here has proved who it is.\u{201d} Fixed code runs it. No AI model is asked unless it finds something wrong."), "{one}");
+    assert_eq!((one["quiet_duty"].clone(), one["quiet"].clone()), (json!(true), json!(true)), "{one}");
     println!("on duty · nothing wrong, fixed code answered and no model was asked: {}", one["reply"].as_str().unwrap());
 
     // ---- a proof that was wrong is on the record: the same duty now asks the model to judge it
@@ -642,6 +645,7 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
     let (_, two) = knock(port, "GET", &format!("/ask/{a2}"), None, &jb).await;
     // the agent proposes, a person decides: the duty's ask is now a question to a person, with the model's view beside it
     assert_eq!(two["status"], json!("awaiting-confirm"), "{two}");
+    assert_eq!((two["quiet_duty"].clone(), two["quiet"].clone()), (json!(true), json!(false)), "a check that found something is not quiet: {two}");
     let question = two["reply"].as_str().unwrap();
     assert!(question.starts_with("The identity agent proposes putting identity on probation, because identity gave a wrong proof of who it is when the kernel asked."), "{question}");
     assert!(question.contains("Yes puts identity on probation. No leaves identity as it is.") && question.contains("The identity agent's own view: MODEL JUDGED: the grader's proof was wrong"), "{question}");

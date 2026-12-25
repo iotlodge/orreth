@@ -290,6 +290,8 @@ struct Walked {
     graph: Option<String>,
     /// A tool the door held for a person's yes: the ask waits for them, and no reply lands.
     hold: Value,
+    /// 0.3.0 B2: a standing check that found nothing wrong; the Console keeps it out of the chat.
+    quiet: bool,
 }
 
 impl Agent {
@@ -927,12 +929,13 @@ impl Agent {
                 steps.push(format!("proposed probation for {} \u{2014} held for a person's yes; nothing is changed until then", p["args"]["name"].as_str().unwrap_or_default()));
             }
             let held = proposal.clone().unwrap_or(Value::Null);
-            let done = |steps: Vec<String>, reply: String| Walk::Done(Walked { steps, reply, shape: Value::Null, read: vec![experiments::KERNEL.to_string()], hops: vec![], graph: None, hold: held.clone() });
+            let concern_now = seen.concern;
+            let done = |steps: Vec<String>, reply: String| Walk::Done(Walked { steps, reply, shape: Value::Null, read: vec![experiments::KERNEL.to_string()], hops: vec![], graph: None, quiet: !truthy(&held) && !concern_now, hold: held.clone() });
             if !crate::policy::thinks(&objective, concern) {
                 steps.push(crate::policy::NO_MODEL_STEP.to_string());
                 return Ok(done(steps, found));
             }
-            if let Some(no) = crate::policy::over_budget(&policy, crate::policy::spent_today(g, &self.did).await?) {
+            if let Some(no) = crate::policy::over_budget(&policy, crate::policy::spent_today(g, &self.did, &std::env::var(HUMAN_ZONE_DIAL).unwrap_or_else(|_| "UTC".into())).await?) {
                 steps.push("the day's budget in my policy is spent \u{2014} no model was asked".to_string());
                 return Ok(done(steps, format!("{found} {no}")));
             }
@@ -973,6 +976,7 @@ impl Agent {
                 hops: vec![],
                 graph: None,
                 hold: Value::Null,
+                quiet: false,
             }));
         };
         steps.push(hull::opening_step(&graph));
@@ -1066,7 +1070,7 @@ impl Agent {
     /// What a finished (or ended) run came to.
     fn walked(run: &Value, hops: Vec<Value>, graph: Option<String>) -> Walked {
         let st = &run["state"];
-        Walked { steps: strings(&st["steps"]), reply: st["reply"].as_str().unwrap_or_default().to_string(), shape: st["shape"].clone(), read: strings(&st["read"]), hops, graph, hold: st["hold"].clone() }
+        Walked { steps: strings(&st["steps"]), reply: st["reply"].as_str().unwrap_or_default().to_string(), shape: st["shape"].clone(), read: strings(&st["read"]), hops, graph, hold: st["hold"].clone(), quiet: false }
     }
 
     /// A run that waits where nothing can wait for it (a test-set case): ended in words.
@@ -1418,6 +1422,10 @@ impl Agent {
             .mint()?;
             outbox::add_row(tx, &envelope::encode(&e)?, e["message_id"].as_str().unwrap_or_default()).await?;
             return Ok(true);
+        }
+        if last.quiet {
+            // a standing check that found nothing wrong: marked before its reply lands, so the Console can keep it out of the chat
+            tx.execute("UPDATE spine_asks SET quiet = true WHERE ask_id = $1", &[&ask_id]).await?;
         }
         // the reply: the row, then its fact
         tx.execute(

@@ -226,6 +226,8 @@ def ensure_schema(conn) -> None:
         cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"
                     " asked_from text")              # 0.3.0 B1b: and the ask that agent was serving
         cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"
+                    " quiet boolean")                # 0.3.0 B2: a standing check's clean result, kept out of the chat
+        cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"
                     " seq int NOT NULL DEFAULT 1")
         cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"
                     " target text")

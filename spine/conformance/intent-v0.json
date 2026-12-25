@@ -588,6 +588,38 @@
      "Two asks today, both about the shelf."
     ]
    }
+  },
+  {
+   "name": "duty_text: a quiet standing check, every 300 s",
+   "kind": "duty_text",
+   "input": {
+    "text": "Check that every agent alive here has proved who it is.",
+    "every_s": 300,
+    "since": null,
+    "asked": [],
+    "runner": "identity"
+   },
+   "expect": {
+    "cadence": "every 5 minutes",
+    "text": "\u201cCheck that every agent alive here has proved who it is.\u201d \u2014 your duty every 5 minutes (every 300 s) \u00b7 your first run \u00b7 the kernel's record: you are seated and working now, and any earlier note or memory of yours that says you are waiting or cannot work is out of date \u00b7 nobody asked you anything in the last day",
+    "check": "Standing check for identity (every 5 minutes): \u201cCheck that every agent alive here has proved who it is.\u201d Fixed code runs it. No AI model is asked unless it finds something wrong."
+   }
+  },
+  {
+   "name": "duty_text: a quiet standing check, every 3600 s",
+   "kind": "duty_text",
+   "input": {
+    "text": "Check   the cloud\n identities.",
+    "every_s": 3600,
+    "since": null,
+    "asked": [],
+    "runner": "identity"
+   },
+   "expect": {
+    "cadence": "hourly",
+    "text": "\u201cCheck the cloud identities.\u201d \u2014 your hourly duty (every 3600 s) \u00b7 your first run \u00b7 the kernel's record: you are seated and working now, and any earlier note or memory of yours that says you are waiting or cannot work is out of date \u00b7 nobody asked you anything in the last day",
+    "check": "Standing check for identity (hourly): \u201cCheck the cloud identities.\u201d Fixed code runs it. No AI model is asked unless it finds something wrong."
+   }
   }
  ]
 }
