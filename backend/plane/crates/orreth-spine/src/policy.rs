@@ -6,6 +6,7 @@
 //! - each objective is a standing duty on the kernel's scheduler, declared when the agent joins,
 //!   so it is recorded, shown and rested by a person like every other schedule;
 //! - when a duty comes due, the check it names is run by FIXED CODE here, never by the model;
+//! - what the check finds wrong is written in the detections book, where a person who may govern reads it;
 //! - the model is asked only when the policy says so (`think`: never · on-concern · always), and
 //!   only while the agent's spending today is under the policy's budget.
 //!
@@ -81,8 +82,19 @@ pub fn key_proofs_words(checked: i64, failed: &[String], unanswered: &[String], 
     (true, format!("In the last {hours} hours {checked} proofs were right, and {}.", parts.join("; ")))
 }
 
-/// Run the fixed check an objective names, on the kernel's own record: `(concern, words)`.
-pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<(bool, String), RoadError> {
+/// What a duty's check found.
+pub struct Seen {
+    pub concern: bool,
+    pub words: String,
+    /// Each thing a person should know of: the agent's self, its name, the reason (`origin::PROOF_*`), the check's id.
+    pub raise: Vec<(String, String, &'static str, String)>,
+}
+
+/// The line a duty's answer ends with when it put something in the book.
+pub const RAISED_WORDS: &str = "I have put this in the detections book for a person who may govern.";
+
+/// Run the fixed check an objective names, on the kernel's own record.
+pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen, RoadError> {
     match objective["observe"].as_str() {
         Some("key-proofs") => {
             let hours = chips::KEYCHECK_WINDOW_H;
@@ -97,25 +109,50 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<(bool
             // the latest check of each agent decides: one that failed and then proved itself is not a concern
             let rows = c
                 .query(
-                    "SELECT name, ok, verified_at IS NOT NULL, asked_at < now() - make_interval(secs => $3::float8) FROM \
-                     (SELECT DISTINCT ON (did) name, ok, verified_at, asked_at FROM spine_keychecks WHERE (scope = $1 OR scope LIKE $1 || '/%') \
+                    "SELECT name, ok, verified_at IS NOT NULL, asked_at < now() - make_interval(secs => $3::float8), did, check_id FROM \
+                     (SELECT DISTINCT ON (did) name, ok, verified_at, asked_at, did, check_id FROM spine_keychecks WHERE (scope = $1 OR scope LIKE $1 || '/%') \
                       AND asked_at > now() - make_interval(hours => $2::int) ORDER BY did, asked_at DESC) latest ORDER BY name",
                     &[&scope, &(hours as i32), &(2.0 * chips::cadence_s() as f64)],
                 )
                 .await?;
-            let (mut failed, mut unanswered) = (Vec::new(), Vec::new());
+            let (mut failed, mut unanswered, mut raise) = (Vec::new(), Vec::new(), Vec::new());
             for r in &rows {
                 let (name, ok, verified, late): (String, Option<bool>, bool, bool) = (r.get(0), r.get(1), r.get(2), r.get(3));
+                let (did, check): (String, String) = (r.get(4), r.get(5));
                 if ok == Some(false) {
+                    raise.push((did, name.clone(), crate::origin::PROOF_WRONG, check));
                     failed.push(name);
                 } else if !verified && late {
+                    raise.push((did, name.clone(), crate::origin::PROOF_UNANSWERED, check));
                     unanswered.push(name);
                 }
             }
-            Ok(key_proofs_words(checked, &failed, &unanswered, hours))
+            let (concern, words) = key_proofs_words(checked, &failed, &unanswered, hours);
+            Ok(Seen { concern, words, raise })
         }
-        other => Ok((true, format!("My policy names a check I do not know how to run ({}), so nothing was checked.", other.unwrap_or("none")))),
+        other => Ok(Seen { concern: true, words: format!("My policy names a check I do not know how to run ({}), so nothing was checked.", other.unwrap_or("none")), raise: vec![] }),
     }
+}
+
+/// A CONCERN REACHES A PERSON: each thing the check found is a line in the detections book, the book a
+/// person who may govern already reads (the Monitor's count, "read detections", "detections seen"). One
+/// failed check is written ONCE: the same check found again on the next round adds nothing, so the count
+/// a person sees is of different failures, not of rounds. Returns how many lines were new or counted up.
+pub async fn raise(g: &Ground, scope: &str, seen: &Seen) -> Result<u64, RoadError> {
+    let mut n = 0;
+    for (did, name, reason, check) in &seen.raise {
+        n += g
+            .client()
+            .execute(
+                "INSERT INTO spine_origin_refusals (scope, did, role, act, reason, mode, name) \
+                 SELECT $1, $2, 'actor', 'prove', $3, $4, $5 FROM spine_keychecks k WHERE k.check_id = $6 \
+                 ON CONFLICT (scope, did, role, act, reason, mode) DO UPDATE SET n = spine_origin_refusals.n + 1, last_at = now(), name = EXCLUDED.name \
+                 WHERE spine_origin_refusals.last_at < (SELECT asked_at FROM spine_keychecks WHERE check_id = $6)",
+                &[&scope, did, reason, &crate::origin::DUTY, name, check],
+            )
+            .await?;
+    }
+    Ok(n)
 }
 
 /// What this agent has spent on its own thinking today, in dollars.

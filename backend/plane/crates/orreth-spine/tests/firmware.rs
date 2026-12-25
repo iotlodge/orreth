@@ -646,6 +646,36 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
     assert!(metered(a2.clone()).await >= 1, "the model was asked, and metered");
     println!("on duty · a wrong proof on the record, the model was asked to judge: {}", two["reply"].as_str().unwrap());
 
+    // ---- the concern reaches a person: it is a new line in the detections book, in plain words, counted on the Monitor
+    assert!(journey.contains("put 1 in the detections book for a person who may govern"), "{journey}");
+    let (s, book) = knock(port, "GET", "/detections", None, &jb).await;
+    assert_eq!(s, 200, "{book}");
+    let line = book["detections"].as_array().unwrap().iter().find(|d| d["reason"] == json!("key-proof-wrong")).expect("the wrong proof is in the book").clone();
+    assert_eq!((line["kind"].as_str(), line["name"].as_str(), line["n"].as_i64(), line["new"].as_i64()), (Some("unproven"), Some("grader"), Some(1), Some(1)), "{line}");
+    assert_eq!(
+        line["words"],
+        json!("grader gave a wrong proof of who it is when the kernel asked. The identity agent found this on its duty. Nothing was stopped: a person who may govern decides whether to put grader on probation.")
+    );
+    assert!(book["new"].as_i64().unwrap() >= 1, "the Monitor's count includes it: {book}");
+    let duty_lines = |b: &Value| b["detections"].as_array().unwrap().iter().filter(|d| d["mode"] == json!("duty")).map(|d| (d["n"].as_i64().unwrap(), d["new"].as_i64().unwrap())).collect::<Vec<_>>();
+    // the same failed proof found again on the next round adds nothing: the count is of failures, not of rounds
+    due().await.unwrap();
+    let a3 = occurred(3).await;
+    let (_, three) = knock(port, "GET", &format!("/ask/{a3}"), None, &jb).await;
+    let journey = three["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    assert!(journey.contains("already in the detections book"), "{journey}");
+    let (_, book) = knock(port, "GET", "/detections", None, &jb).await;
+    assert_eq!(duty_lines(&book), vec![(1, 1)], "{book}");
+    // the person marks it seen, as for anything in the book, and it stays on record
+    let (s, seen) = knock(port, "POST", "/detections/seen", Some(&json!({})), &jb).await;
+    assert!(s < 300 && seen["new"] == json!(0), "{s} {seen}");
+    let (_, book) = knock(port, "GET", "/detections", None, &jb).await;
+    assert_eq!(duty_lines(&book), vec![(1, 0)], "seen, and still on record: {book}");
+    // the law's own report of what it stopped does not count what a duty found
+    let (_, law) = knock(port, "GET", "/origin", None, &jb).await;
+    assert!(law["refused"].as_array().is_none_or(|r| r.iter().all(|x| x["mode"] != json!("duty"))), "{law}");
+    println!("raised · the wrong proof is one line in the detections book, counted once across two rounds, and marked seen by a person");
+
     // ---- a person rests the duty: it stays in the record, and it does not come due again
     let (s, r) = knock(port, "POST", "/schedules/rest", Some(&json!({"schedule_id": sid})), &jb).await;
     assert!(s < 300, "rest: {s} {r}");

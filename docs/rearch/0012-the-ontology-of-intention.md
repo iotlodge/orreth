@@ -2160,8 +2160,7 @@ Not designed, not built.
 - **Not proven live:** the budget stop (unit-tested only) · the kernel resting duties for an
   agent on the Python frame, and the Rust agent starting them again (written, not exercised) ·
   the "asked and not answered" case.
-- **A concern goes nowhere yet.** When the model judges a wrong proof, its words are the duty's
-  reply. Nobody is told. No notice, no proposal for probation, no act. That is the next piece.
+- ~~A concern goes nowhere yet.~~ *Built the same day: see “B2, second piece” below.*
 - **One policy, one objective, one check.** Attributes reviewed daily and the cloud check are
   not written. `acts`, `intention` and `stop` are checked and recorded and drive nothing.
 - **Nothing mints a policy yet** (§12's factory), and skills do not yet bring tools. Both are
@@ -2174,9 +2173,56 @@ Not designed, not built.
   the built-in list waits for `approve the built-in list`, and Identity on the Rust hull will
   not work until it is approved.
 
-*Next in B2:* a concern reaches a person (a notice, and a proposal for probation held for a
-person's yes) · the remaining Identity objectives · the policy mint · skills that bring tools.
-Cloud reading stays held until JB says. The Architect follows as a new agent.
+### B2, second piece: a concern reaches a person (2026-12-25, JB's word: “continue with a concern reaching a person”)
+
+A duty's concern now goes where a person who may govern already looks: **the detections book**
+(the Monitor's red count, “read detections”, “detections seen”; A5a). Nothing new was built for
+people to learn.
+
+1. When Identity's check finds an agent whose latest proof was wrong, or one asked and not
+   answered, FIXED CODE writes one line in the book. The model is not needed for this, and a
+   spent budget does not stop it.
+2. The line says, in plain words, who it is, what was found, that nothing was stopped, and that
+   a person who may govern decides whether to put that agent on probation.
+3. **One failed proof is one line, written once.** The same failure found again five minutes
+   later adds nothing. A new failed proof by the same agent counts the line up and shows it as
+   new again.
+4. A person marks it seen like anything in the book. It stays on record.
+5. The approval rule's own report of what it stopped does not count these lines.
+
+*Decisions Fable made alone, JB's to overturn.*
+
+| # | Decision | Why |
+|---|---|---|
+| 24 | **The detections book, not a new notice rail.** | A governing person already reads it, the Monitor already counts it, and it already has “seen”. §10's notices rail is a later phase. |
+| 25 | **Written by fixed code, before and apart from the model.** | A person must be told even when the budget is spent or the model is down. |
+| 26 | **The book's lists of what the approval rules detect are unchanged.** A proof failure is a kind of its own (`unproven`), outside the canon's five. | Those five are about the approval rules; this is about proof of identity. |
+
+**JB on decision 24 (2026-12-25): good for now, to be kept in view.** His words: “having
+additional rails is both a monitoring and potentially performance advantage.” A rail of its own
+for what agents raise to people stays an open option: it would show in the panel, and it would
+keep these lines out of a table the approval rule reads on every check. Not designed, not built.
+
+*Said plainly.*
+
+- **Proven live:** a wrong proof becomes one line with the right words · found again, nothing
+  is added · the Monitor's count includes it · a person marks it seen · the approval rule's
+  report leaves it out. The words are held equal on both kernels by four new fixture cases.
+- **Not proven live:** the “asked and not answered” line · a second failed proof counting the
+  line up.
+- **A person is told only if they look.** The book is read when someone opens the Monitor or
+  says “read detections”. Nothing rings, and nothing is sent to a person who is away.
+- **Identity proposes nothing yet.** The line says a person decides about probation; the person
+  then has to say “put <name> on probation” themselves. A proposal the person answers with
+  one yes is the next piece, on the held-tool rail built on 2026-12-25.
+- **The model's judgement is not in the book.** The line is the kernel's fixed words. What the
+  model said is the duty's reply, in the schedule's record.
+- **No fact rides the rails for it**, so the live panel does not light when a line is written.
+- **Only the Rust identity agent writes these lines.**
+
+*Next in B2:* Identity proposes probation, held for a person's yes · the remaining Identity
+objectives · the policy mint · skills that bring tools. Cloud reading stays held until JB says.
+The Architect follows as a new agent.
 
 ---
 

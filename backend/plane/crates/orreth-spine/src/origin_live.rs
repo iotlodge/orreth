@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A2 (canon 0012 §4.1 · §5 · §17): THE ORIGIN LAW, the ground half · 2026-12-21
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK: the book, its tally and the mark-as-seen · 2026-12-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: what a duty found is in the detections book and is not counted as a stop by the approval rules · 2026-12-25
 //! THE ORIGIN LAW — the ground half (`orreth_spine.origin`, law for law; the
 //! table is the reference's, word for word: `schema::ORIGIN_DDL`).
 //!
@@ -124,7 +125,7 @@ pub async fn refusals(g: &Ground, scope: &str) -> Result<Vec<Value>, RoadError> 
         .query(
             &format!(
                 "SELECT did, name, role, act, reason, mode, n, to_char(first_at AT TIME ZONE 'UTC', {TS}), \
-                 to_char(last_at AT TIME ZONE 'UTC', {TS}) FROM spine_origin_refusals WHERE scope = $1 \
+                 to_char(last_at AT TIME ZONE 'UTC', {TS}) FROM spine_origin_refusals WHERE scope = $1 AND mode <> 'duty' \
                  ORDER BY last_at DESC, did, role, act, reason, mode LIMIT 200"
             ),
             &[&scope],

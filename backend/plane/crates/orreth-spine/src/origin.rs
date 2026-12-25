@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A2 (canon 0012 §4.1 · §5 · §17): THE ORIGIN LAW, the pure half · 2026-12-21
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK (canon 0012 §5): every refusal named as a detection, in plain words · 2026-12-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: what an agent's duty found is a line in the detections book (a wrong or missing proof) · 2026-12-25
 //! THE ORIGIN LAW — the pure half (canon 0012 §5 · `orreth_spine.origin`, law
 //! for law; fixture `origin-v0.json`).
 //!
@@ -123,6 +124,12 @@ pub const DETECTIONS: [&str; 5] = [ORIGIN_MISSING, CHAIN_BROKEN, UNBORN_ACTOR, O
 pub const DETECTED: [&str; 3] = [ORIGIN_MISSING, CHAIN_BROKEN, UNBORN_ACTOR];
 pub const OTHER: &str = "other";
 pub const BUILTIN_AWAITING: &str = "builtin-awaiting";
+// 0.3.0 B2: what an agent's duty found and put in the book for a person who may govern (not a stop by the approval rules)
+pub const PROOF_WRONG: &str = "key-proof-wrong";
+pub const PROOF_UNANSWERED: &str = "key-proof-unanswered";
+pub const UNPROVEN: &str = "unproven";
+/// The row's setting: found on a duty, nothing was stopped.
+pub const DUTY: &str = "duty";
 pub const GOVERN_ONLY: &str = "Only a person who may govern this world can read what the approval rules stopped.";
 
 /// `origin.detection_of`: which of the canon's detections a recorded reason is; one this kernel does not know is `other`.
@@ -133,6 +140,8 @@ pub fn detection_of(reason: &str) -> &'static str {
         CHAIN_BROKEN
     } else if REASONS.contains(&reason) {
         UNBORN_ACTOR
+    } else if reason == PROOF_WRONG || reason == PROOF_UNANSWERED {
+        UNPROVEN
     } else {
         OTHER
     }
@@ -160,6 +169,13 @@ fn why_words(reason: &str) -> Option<&'static str> {
 
 /// `origin.detection_words`: one detection as a plain sentence.
 pub fn detection_words(name: &str, role: &str, act: &str, reason: &str, mode: &str) -> String {
+    if reason == PROOF_WRONG || reason == PROOF_UNANSWERED {
+        // 0.3.0 B2: found on the identity agent's duty
+        let what = if reason == PROOF_WRONG { "gave a wrong proof of who it is when the kernel asked" } else { "was asked to prove who it is and has not answered" };
+        return format!(
+            "{name} {what}. The identity agent found this on its duty. Nothing was stopped: a person who may govern decides whether to put {name} on probation."
+        );
+    }
     let did = act_words(act);
     if role == "intention" {
         return format!("The intention \"{name}\" has no person's approval behind it, so no work was planned for it.");

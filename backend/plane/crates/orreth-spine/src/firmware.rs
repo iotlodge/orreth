@@ -910,9 +910,16 @@ impl Agent {
         let mut steps = vec!["heard the ask, every word".to_string(), hull::recalled_step(notes.len())];
         // 0.3.0 B2, ON DUTY: a duty of the agent's own policy is checked by fixed code; the model is asked only if the policy says so
         if let Some((objective, policy)) = self.duty_of(g, sv).await? {
-            let (concern, found) = crate::policy::observe(g, &self.universe.scope, &objective).await?;
+            let seen = crate::policy::observe(g, &self.universe.scope, &objective).await?;
             let duty = objective["name"].as_str().unwrap_or_default();
             steps.push(format!("on duty under my own policy ({duty}) \u{2014} checked from the kernel's record by fixed code"));
+            // a concern reaches a person: the detections book, written by fixed code whether or not the model is asked
+            let raised = crate::policy::raise(g, &self.universe.scope, &seen).await?;
+            let concern = seen.concern;
+            let found = if seen.raise.is_empty() { seen.words } else { format!("{} {}", seen.words, crate::policy::RAISED_WORDS) };
+            if !seen.raise.is_empty() {
+                steps.push(if raised > 0 { format!("put {raised} in the detections book for a person who may govern") } else { "already in the detections book \u{2014} nothing new was added".to_string() });
+            }
             let done = |steps: Vec<String>, reply: String| Walk::Done(Walked { steps, reply, shape: Value::Null, read: vec![experiments::KERNEL.to_string()], hops: vec![], graph: None, hold: Value::Null });
             if !crate::policy::thinks(&objective, concern) {
                 steps.push(crate::policy::NO_MODEL_STEP.to_string());

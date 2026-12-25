@@ -1377,6 +1377,54 @@
     "other": "other",
     "govern_only": "Only a person who may govern this world can read what the approval rules stopped."
    }
+  },
+  {
+   "name": "origin_detection_of: key-proof-wrong",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "key-proof-wrong"
+   },
+   "expect": {
+    "kind": "unproven"
+   }
+  },
+  {
+   "name": "origin_detection_words: key-proof-wrong, found on a duty",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "grader",
+    "role": "actor",
+    "act": "prove",
+    "reason": "key-proof-wrong",
+    "mode": "duty"
+   },
+   "expect": {
+    "words": "grader gave a wrong proof of who it is when the kernel asked. The identity agent found this on its duty. Nothing was stopped: a person who may govern decides whether to put grader on probation."
+   }
+  },
+  {
+   "name": "origin_detection_of: key-proof-unanswered",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "key-proof-unanswered"
+   },
+   "expect": {
+    "kind": "unproven"
+   }
+  },
+  {
+   "name": "origin_detection_words: key-proof-unanswered, found on a duty",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "grader",
+    "role": "actor",
+    "act": "prove",
+    "reason": "key-proof-unanswered",
+    "mode": "duty"
+   },
+   "expect": {
+    "words": "grader was asked to prove who it is and has not answered. The identity agent found this on its duty. Nothing was stopped: a person who may govern decides whether to put grader on probation."
+   }
   }
  ]
 }

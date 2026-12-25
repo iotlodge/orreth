@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A2 (canon 0012 §4.1 · §5 · §17): THE ORIGIN LAW — an act by a self with no person's yes behind its birth is refused · 2026-12-21
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK (canon 0012 §5): every refusal named as a detection, read by a governing person, marked seen · 2026-12-22
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: what an agent's duty found is a line in the detections book (a wrong or missing proof), and is not counted as a stop by the approval rules · 2026-12-25
 """THE ORIGIN LAW (canon 0012 §4.1 kernel law 1 · §5 the enforcement · §17 A2).
 
 A1 recorded every self and the person's yes behind its birth, and refused
@@ -131,6 +132,11 @@ DETECTIONS = (ORIGIN_MISSING, CHAIN_BROKEN, UNBORN_ACTOR, OVER_REACH, REUSE_REFU
 DETECTED = (ORIGIN_MISSING, CHAIN_BROKEN, UNBORN_ACTOR)      # the three this kernel can detect today
 OTHER = "other"
 BUILTIN_AWAITING = "builtin-awaiting"
+# 0.3.0 B2: what an agent's duty found and put in the book for a person who may govern (not a stop by the approval rules)
+PROOF_WRONG = "key-proof-wrong"
+PROOF_UNANSWERED = "key-proof-unanswered"
+UNPROVEN = "unproven"
+DUTY = "duty"                   # the row's setting: found on a duty, nothing was stopped
 GOVERN_ONLY = "Only a person who may govern this world can read what the approval rules stopped."
 _ACT_WORDS = {"tool": "use a tool", "think": "use an AI model", "ping": "run a health check", "intent.plan": "plan work"}
 _WHY_WORDS = {UNKNOWN: "is not known here", AWAITING: "is still waiting for the owner's approval",
@@ -146,12 +152,19 @@ def detection_of(reason: str) -> str:
         return CHAIN_BROKEN
     if reason in REASONS:
         return UNBORN_ACTOR
+    if reason in (PROOF_WRONG, PROOF_UNANSWERED):
+        return UNPROVEN
     return OTHER
 
 
 def detection_words(name: str, role: str, act: str, reason: str, mode: str) -> str:
     """One detection as a plain sentence: who, what they tried, why it was
     wrong, and whether it was stopped or (on watch) let through."""
+    if reason in (PROOF_WRONG, PROOF_UNANSWERED):     # 0.3.0 B2: found on the identity agent's duty
+        what = ("gave a wrong proof of who it is when the kernel asked" if reason == PROOF_WRONG
+                else "was asked to prove who it is and has not answered")
+        return (f"{name} {what}. The identity agent found this on its duty. Nothing was stopped: "
+                f"a person who may govern decides whether to put {name} on probation.")
     did = _ACT_WORDS.get(act, act)
     if role == "intention":
         what = f"The intention \"{name}\" has no person's approval behind it, so no work was planned for it"
@@ -289,7 +302,7 @@ def refusals(conn) -> list[dict]:
         "SELECT did, name, role, act, reason, mode, n,"
         " to_char(first_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'),"
         " to_char(last_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"')"
-        " FROM spine_origin_refusals WHERE scope = %s ORDER BY last_at DESC, did, role, act, reason, mode LIMIT 200",
+        " FROM spine_origin_refusals WHERE scope = %s AND mode <> 'duty' ORDER BY last_at DESC, did, role, act, reason, mode LIMIT 200",
         (ev.universe(),))
     return [{"did": r[0], "name": r[1], "role": r[2], "act": r[3], "reason": r[4], "mode": r[5], "n": r[6],
              "first_at": r[7], "last_at": r[8]} for r in cur.fetchall()]
