@@ -7,6 +7,8 @@
 //!   so it is recorded, shown and rested by a person like every other schedule;
 //! - when a duty comes due, the check it names is run by FIXED CODE here, never by the model;
 //! - what the check finds wrong is written in the detections book, where a person who may govern reads it;
+//! - for a wrong proof the agent PROPOSES probation, when its policy lists that act: the duty's ask becomes a
+//!   question to a person who may govern, and only their yes puts the agent on probation;
 //! - the model is asked only when the policy says so (`think`: never · on-concern · always), and
 //!   only while the agent's spending today is under the policy's budget.
 //!
@@ -155,6 +157,63 @@ pub async fn raise(g: &Ground, scope: &str, seen: &Seen) -> Result<u64, RoadErro
     Ok(n)
 }
 
+// ---- the agent proposes, a person decides ----
+
+/// The act in a policy's `acts` that lets the agent propose probation.
+pub const PROBATION_ACT: &str = "propose-probation";
+/// What a held proposal is filed as (it is the agent's own act under its policy, not a tool at the door).
+pub const PROBATION_HELD: &str = "probation";
+
+/// The yes an act of this policy needs, or nothing when the policy does not list the act.
+pub fn act_level<'a>(policy: &'a Value, act: &str) -> Option<&'a str> {
+    policy["acts"].as_array()?.iter().find(|a| a["name"].as_str() == Some(act))?["level"].as_str()
+}
+
+/// The reason kept on record when a person says yes.
+pub fn probation_why() -> &'static str {
+    "it gave a wrong proof of who it is when the kernel asked (found by the identity agent on its duty)"
+}
+
+/// What the person is asked. `view` is what the agent's model said about it, when it was asked.
+pub fn proposal_words(name: &str, view: Option<&str>) -> String {
+    let mut q = format!(
+        "The identity agent proposes putting {name} on probation, because {name} gave a wrong proof of who it is when the kernel asked. \
+         On probation, every tool {name} uses waits for a person who may govern. Yes puts {name} on probation. No leaves {name} as it is. \
+         Either answer is recorded, and probation can be lifted later."
+    );
+    if let Some(v) = view.map(str::trim).filter(|v| !v.is_empty()) {
+        q.push_str(&format!(" The identity agent's own view: {v}"));
+    }
+    q
+}
+
+/// THE PROPOSAL: for one agent whose latest proof was wrong, a held act for a person's yes. One at a time
+/// (one ask holds one act); an agent already on probation, or a failed check already proposed, is passed
+/// over, so a person is asked once per failed proof. An agent that only failed to answer is never proposed:
+/// it may simply be down. Nothing when the policy does not list the act.
+pub async fn propose(g: &Ground, scope: &str, policy: &Value, seen: &Seen) -> Result<Option<Value>, RoadError> {
+    let Some(level) = act_level(policy, PROBATION_ACT) else {
+        return Ok(None);
+    };
+    for (did, name, reason, check) in &seen.raise {
+        if *reason != crate::origin::PROOF_WRONG {
+            continue;
+        }
+        let c = g.client();
+        let benched = c.query_opt("SELECT 1 FROM spine_identities WHERE did = $1 AND state = 'probation'", &[did]).await?.is_some();
+        let asked = c
+            .query_opt("SELECT 1 FROM spine_asks WHERE held IS NOT NULL AND held::jsonb -> 'args' ->> 'check' = $1 AND (scope = $2 OR scope LIKE $2 || '/%') LIMIT 1", &[check, &scope])
+            .await?
+            .is_some();
+        if benched || asked {
+            continue;
+        }
+        return Ok(Some(json!({"tool": PROBATION_HELD, "args": {"name": name, "did": did, "check": check, "why": probation_why()},
+                              "class": "consequential", "level": level, "question": proposal_words(name, None)})));
+    }
+    Ok(None)
+}
+
 /// What this agent has spent on its own thinking today, in dollars.
 pub async fn spent_today(g: &Ground, did: &str) -> Result<f64, RoadError> {
     Ok(g.client().query_one("SELECT coalesce(sum(usd), 0)::float8 FROM spine_meter WHERE did = $1 AND at >= date_trunc('day', now())", &[&did]).await?.get(0))
@@ -229,6 +288,18 @@ mod tests {
         assert!(over_budget(&p, 0.10).is_none());
         assert!(over_budget(&p, 0.50).unwrap().starts_with("My policy lets me spend $0.50 a day on my own thinking and $0.50 is spent"));
         assert!(over_budget(&json!({"budget": {"usd_per_day": 0}}), 0.0).is_some(), "a budget of zero never asks the model");
+    }
+
+    #[test]
+    fn the_policy_lists_the_act_and_the_yes_it_needs() {
+        let p = identity();
+        assert_eq!(act_level(&p, PROBATION_ACT), Some("L2"));
+        assert_eq!(act_level(&p, "retire"), None, "an act the policy does not list is not the agent's to take");
+        assert_eq!(act_level(&json!({"acts": []}), PROBATION_ACT), None);
+        let q = proposal_words("grader", Some("its key looks swapped"));
+        assert!(q.starts_with("The identity agent proposes putting grader on probation, because grader gave a wrong proof of who it is when the kernel asked."));
+        assert!(q.contains("Yes puts grader on probation. No leaves grader as it is.") && q.ends_with("The identity agent's own view: its key looks swapped"));
+        assert!(!proposal_words("grader", Some("  ")).contains("own view"));
     }
 
     #[test]

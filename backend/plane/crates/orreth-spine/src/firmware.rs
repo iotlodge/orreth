@@ -909,6 +909,7 @@ impl Agent {
         let (mut notes, mut read) = self.recall(g, sv).await?;
         let mut steps = vec!["heard the ask, every word".to_string(), hull::recalled_step(notes.len())];
         // 0.3.0 B2, ON DUTY: a duty of the agent's own policy is checked by fixed code; the model is asked only if the policy says so
+        let mut proposal: Option<Value> = None;
         if let Some((objective, policy)) = self.duty_of(g, sv).await? {
             let seen = crate::policy::observe(g, &self.universe.scope, &objective).await?;
             let duty = objective["name"].as_str().unwrap_or_default();
@@ -916,11 +917,17 @@ impl Agent {
             // a concern reaches a person: the detections book, written by fixed code whether or not the model is asked
             let raised = crate::policy::raise(g, &self.universe.scope, &seen).await?;
             let concern = seen.concern;
-            let found = if seen.raise.is_empty() { seen.words } else { format!("{} {}", seen.words, crate::policy::RAISED_WORDS) };
+            let found = if seen.raise.is_empty() { seen.words.clone() } else { format!("{} {}", seen.words, crate::policy::RAISED_WORDS) };
             if !seen.raise.is_empty() {
                 steps.push(if raised > 0 { format!("put {raised} in the detections book for a person who may govern") } else { "already in the detections book \u{2014} nothing new was added".to_string() });
             }
-            let done = |steps: Vec<String>, reply: String| Walk::Done(Walked { steps, reply, shape: Value::Null, read: vec![experiments::KERNEL.to_string()], hops: vec![], graph: None, hold: Value::Null });
+            // the agent proposes, a person decides: a wrong proof becomes a question to a person who may govern
+            proposal = crate::policy::propose(g, &self.universe.scope, &policy, &seen).await?;
+            if let Some(p) = &proposal {
+                steps.push(format!("proposed probation for {} \u{2014} held for a person's yes; nothing is changed until then", p["args"]["name"].as_str().unwrap_or_default()));
+            }
+            let held = proposal.clone().unwrap_or(Value::Null);
+            let done = |steps: Vec<String>, reply: String| Walk::Done(Walked { steps, reply, shape: Value::Null, read: vec![experiments::KERNEL.to_string()], hops: vec![], graph: None, hold: held.clone() });
             if !crate::policy::thinks(&objective, concern) {
                 steps.push(crate::policy::NO_MODEL_STEP.to_string());
                 return Ok(done(steps, found));
@@ -970,7 +977,16 @@ impl Agent {
         };
         steps.push(hull::opening_step(&graph));
         let run = hull::start(&graph, text, edge, &notes, &steps, &read);
-        self.walk_on(g, sv, &graph, run, Vec::new()).await
+        let walk = self.walk_on(g, sv, &graph, run, Vec::new()).await?;
+        Ok(match (walk, proposal) {
+            // the model was asked about the concern: its view rides with the question the person is asked
+            (Walk::Done(mut w), Some(mut p)) if !truthy(&w.hold) => {
+                p["question"] = json!(crate::policy::proposal_words(p["args"]["name"].as_str().unwrap_or_default(), Some(&w.reply)));
+                w.hold = p;
+                Walk::Done(w)
+            }
+            (walk, _) => walk,
+        })
     }
 
     /// Is this ask a duty of the agent's own policy? The ask hangs under a schedule's marker, and the
@@ -1375,7 +1391,11 @@ impl Agent {
             // a tool waits for a person's yes: the ask asks them, in plain words, and nothing has run
             let tool = last.hold["tool"].as_str().unwrap_or_default();
             let level = last.hold["level"].as_str().unwrap_or("L2");
-            let mut question = if level == "L2" { interlock_words(tool) } else { crate::proof::question_for(level, &format!("The {tool} act"), false) };
+            let mut question = match last.hold["question"].as_str() {
+                Some(q) => q.to_string(), // the agent's own proposal under its policy, in its own plain words
+                None if level == "L2" => interlock_words(tool),
+                None => crate::proof::question_for(level, &format!("The {tool} act"), false),
+            };
             if truthy(&last.hold["probation"]) {
                 question = format!("{} {question}", crate::identities::probation_hold_words(&self.name, tool));
             }
@@ -1682,6 +1702,16 @@ impl Agent {
                     (_, "L3-master") => format!("{} confirmed as the second person", short_of(pl["by"].as_str())),
                     _ => "the human said yes".to_string(),
                 };
+                if tool == crate::policy::PROBATION_HELD && self.duties.as_ref().is_some_and(|p| crate::policy::act_level(p, crate::policy::PROBATION_ACT).is_some()) {
+                    // the agent's own proposal under its policy: the person's yes is the word that puts the agent on probation
+                    let a = &held["args"];
+                    let by = pl["by"].as_str().unwrap_or_default();
+                    match crate::identities_live::set_probation(g, &self.universe, a["name"].as_str().unwrap_or_default(), true, by, a["why"].as_str(), a["did"].as_str()).await {
+                        Ok(v) => (format!("{word} \u{2014} {} is on probation, on that person's word \u{00b7} proof {level}", a["name"].as_str().unwrap_or_default()), format!("Done, on your word: {}", v["words"].as_str().unwrap_or_default()), "replied"),
+                        Err(RoadError::Refused(why)) => (format!("{word} \u{2014} but nothing was changed"), format!("Nothing was changed: {why}"), "replied"),
+                        Err(e) => return Err(e),
+                    }
+                } else {
                 match door.run(g, &who, &tool, &held["args"]).await? {
                     Told::Said(result) => (
                         format!("{word} \u{2014} the {tool} act ran through the door \u{00b7} proof {level}"),
@@ -1690,6 +1720,7 @@ impl Agent {
                     ),
                     Told::Refused(why) => (format!("{word} \u{2014} but the door refused the {tool} act, and nothing ran"), format!("Nothing was done: {why}"), "replied"),
                     Told::Hold(_) => (format!("{word} \u{2014} but the {tool} act was held again, and nothing ran"), "Nothing was done: the tool was held again.".to_string(), "replied"),
+                }
                 }
             }
         } else {

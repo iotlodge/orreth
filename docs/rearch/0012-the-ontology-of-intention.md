@@ -2111,7 +2111,7 @@ kind `policy`, checked by the same law on both kernels (`crafts.agent_policy`, 2
 |---|---|---|
 | `intention` | the one thing the agent is here for, in plain words | recorded |
 | `objectives` | each: a name, plain words, a cadence in seconds (60 or more), the check the kernel runs (`observe`), what counts as good (`accept`), when the model is asked (`think`: never · on-concern · always) | yes |
-| `acts` | each act the agent may take and the yes it needs (L1 to L3-group); an empty list means it takes none | checked, not used: no agent acts under a policy yet |
+| `acts` | each act the agent may take and the yes it needs (L1 to L3-group); an empty list means it takes none | yes, since the third piece: `propose-probation` |
 | `budget` | dollars a day for the agent's own thinking | yes |
 | `stop` | how a person stops it, in plain words | recorded |
 
@@ -2220,9 +2220,53 @@ keep these lines out of a table the approval rule reads on every check. Not desi
 - **No fact rides the rails for it**, so the live panel does not light when a line is written.
 - **Only the Rust identity agent writes these lines.**
 
-*Next in B2:* Identity proposes probation, held for a person's yes · the remaining Identity
-objectives · the policy mint · skills that bring tools. Cloud reading stays held until JB says.
-The Architect follows as a new agent.
+### B2, third piece: Identity proposes probation, held for a person's yes (2026-12-25, JB's word: “continue with Identity proposing probation, held for my yes”)
+
+The first ACT an agent takes under its own policy. Identity's policy (now version 0.2.0) lists
+one act, `propose-probation`, and the yes it needs (a click by a person who may govern).
+
+1. On its duty, when an agent's latest proof of who it is was wrong, Identity proposes putting
+   that agent on probation. The duty's ask stops being an answer and becomes a question to a
+   person, on the held-act rail built earlier the same day.
+2. The question says who, why, what probation means, what yes and no each do, and that it can
+   be lifted later. When the model was asked about the concern, its view is added at the end,
+   marked as Identity's own view.
+3. **Nothing changes until a person says yes.** A yes puts the agent on probation in that
+   person's name, with the reason on record. A no leaves the agent as it is.
+4. **One failed proof is proposed once.** An agent already on probation is not proposed again.
+5. An agent that only failed to ANSWER is never proposed; it may simply be down. It stays a
+   line in the detections book.
+6. The asker of the duty is Identity itself, so only a person who may govern can answer
+   (the kernel's existing rule for held acts, W69).
+
+*Decisions Fable made alone, JB's to overturn.*
+
+| # | Decision | Why |
+|---|---|---|
+| 27 | **Fixed code proposes; the model only adds its view.** | A proposal must not depend on a model being up or in budget, and a person decides either way. |
+| 28 | **Only a wrong proof is proposed, never a missing one.** | A silent agent is more often down than false. |
+| 29 | **One proposal per round of the duty.** A second agent with a wrong proof is proposed on the next round, five minutes later. | One ask holds one act. |
+| 30 | **The proposal is the agent's own act under its policy, not a tool at the door.** | No tool file changes, and an act an agent's policy does not list cannot be taken. |
+
+*Said plainly.*
+
+- **Proven live, scripted model:** the question with the model's view · nothing changed before
+  the yes · the same failure not proposed twice · the yes putting the agent on probation with
+  the reason and the person on record.
+- **Not proven live:** a no · two agents with wrong proofs · a proposal when the model was not
+  asked · the kernel refusing a yes from a person who may not govern (the kernel's rule, proven
+  elsewhere, not here).
+- **The proof's agent on probation was Identity itself**, because it was the only agent in that
+  test world. Identity can propose its own probation; a person decides.
+- **A person is asked only if they look.** The question waits with the other held acts. Nothing
+  rings, and a question nobody answers waits for ever.
+- **Not checked by me:** where the Console shows this question to a governing person who is
+  not the asker. JB's walk will show it.
+- **For JB's kernel:** Identity's policy file changed (the act was added), so after a rebuild
+  and restart it waits again for `approve the built-in list`.
+
+*Next in B2:* the remaining Identity objectives · the policy mint · skills that bring tools.
+Cloud reading stays held until JB says. The Architect follows as a new agent.
 
 ---
 

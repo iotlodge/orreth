@@ -1,7 +1,7 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "identity",
- "version": "0.1.0",
+ "version": "0.2.0",
  "agent": "identity",
  "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
  "intention": "Every self here is known, keyed and current.",
@@ -15,7 +15,12 @@
    "think": "on-concern"
   }
  ],
- "acts": [],
+ "acts": [
+  {
+   "name": "propose-probation",
+   "level": "L2"
+  }
+ ],
  "budget": {
   "usd_per_day": 0.5
  },

@@ -605,7 +605,7 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
         async move {
             let end = Instant::now() + Duration::from_secs(120);
             loop {
-                let rows = g.client().query("SELECT o.ref FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref WHERE o.schedule_id = $1 AND a.status IN ('replied', 'failed') ORDER BY o.at", &[&sid]).await.unwrap();
+                let rows = g.client().query("SELECT o.ref FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref WHERE o.schedule_id = $1 AND a.status IN ('replied', 'failed', 'awaiting-confirm', 'cancelled') ORDER BY o.at", &[&sid]).await.unwrap();
                 if rows.len() as i64 >= n {
                     return rows[(n - 1) as usize].get::<_, String>(0);
                 }
@@ -632,29 +632,38 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
     // ---- a proof that was wrong is on the record: the same duty now asks the model to judge it
     g.client()
         .execute(
-            "INSERT INTO spine_keychecks (check_id, scope, did, name, nonce, asked_at, answered_at, ok, words, verified_at) VALUES ($1, $2, 'did:orreth:proof:grader', 'grader', 'n', now(), now(), false, 'the proof was wrong', now())",
-            &[&format!("kc-{tok}"), &u],
+            "INSERT INTO spine_keychecks (check_id, scope, did, name, nonce, asked_at, answered_at, ok, words, verified_at) VALUES ($1, $2, $3, 'identity', 'n', now(), now(), false, 'the proof was wrong', now())",
+            &[&format!("kc-{tok}"), &u, &did],
         )
         .await
         .unwrap();
     due().await.unwrap();
     let a2 = occurred(2).await;
     let (_, two) = knock(port, "GET", &format!("/ask/{a2}"), None, &jb).await;
-    assert!(two["reply"].as_str().unwrap().contains("MODEL JUDGED: the grader's proof was wrong"), "{two}");
+    // the agent proposes, a person decides: the duty's ask is now a question to a person, with the model's view beside it
+    assert_eq!(two["status"], json!("awaiting-confirm"), "{two}");
+    let question = two["reply"].as_str().unwrap();
+    assert!(question.starts_with("The identity agent proposes putting identity on probation, because identity gave a wrong proof of who it is when the kernel asked."), "{question}");
+    assert!(question.contains("Yes puts identity on probation. No leaves identity as it is.") && question.contains("The identity agent's own view: MODEL JUDGED: the grader's proof was wrong"), "{question}");
+    let state = || {
+        let (c, did) = (g.client(), did.clone());
+        async move { c.query_opt("SELECT state FROM spine_identities WHERE did = $1", &[&did]).await.unwrap().map(|r| r.get::<_, String>(0)) }
+    };
+    assert_ne!(state().await.as_deref(), Some("probation"), "nothing is changed until a person says yes");
     let journey = two["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
-    assert!(journey.contains("the check found a concern \u{2014} the model is asked to judge it"), "{journey}");
+    assert!(journey.contains("the check found a concern \u{2014} the model is asked to judge it") && journey.contains("proposed probation for identity \u{2014} held for a person's yes"), "{journey}");
     assert!(metered(a2.clone()).await >= 1, "the model was asked, and metered");
-    println!("on duty · a wrong proof on the record, the model was asked to judge: {}", two["reply"].as_str().unwrap());
+    println!("proposed · a wrong proof on the record, the model judged and the person is asked: {question}");
 
     // ---- the concern reaches a person: it is a new line in the detections book, in plain words, counted on the Monitor
     assert!(journey.contains("put 1 in the detections book for a person who may govern"), "{journey}");
     let (s, book) = knock(port, "GET", "/detections", None, &jb).await;
     assert_eq!(s, 200, "{book}");
     let line = book["detections"].as_array().unwrap().iter().find(|d| d["reason"] == json!("key-proof-wrong")).expect("the wrong proof is in the book").clone();
-    assert_eq!((line["kind"].as_str(), line["name"].as_str(), line["n"].as_i64(), line["new"].as_i64()), (Some("unproven"), Some("grader"), Some(1), Some(1)), "{line}");
+    assert_eq!((line["kind"].as_str(), line["name"].as_str(), line["n"].as_i64(), line["new"].as_i64()), (Some("unproven"), Some("identity"), Some(1), Some(1)), "{line}");
     assert_eq!(
         line["words"],
-        json!("grader gave a wrong proof of who it is when the kernel asked. The identity agent found this on its duty. Nothing was stopped: a person who may govern decides whether to put grader on probation.")
+        json!("identity gave a wrong proof of who it is when the kernel asked. The identity agent found this on its duty. Nothing was stopped: a person who may govern decides whether to put identity on probation.")
     );
     assert!(book["new"].as_i64().unwrap() >= 1, "the Monitor's count includes it: {book}");
     let duty_lines = |b: &Value| b["detections"].as_array().unwrap().iter().filter(|d| d["mode"] == json!("duty")).map(|d| (d["n"].as_i64().unwrap(), d["new"].as_i64().unwrap())).collect::<Vec<_>>();
@@ -663,7 +672,8 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
     let a3 = occurred(3).await;
     let (_, three) = knock(port, "GET", &format!("/ask/{a3}"), None, &jb).await;
     let journey = three["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
-    assert!(journey.contains("already in the detections book"), "{journey}");
+    assert!(journey.contains("already in the detections book") && !journey.contains("proposed probation"), "the same failed proof is proposed once: {journey}");
+    assert_eq!(three["status"], json!("replied"), "{three}");
     let (_, book) = knock(port, "GET", "/detections", None, &jb).await;
     assert_eq!(duty_lines(&book), vec![(1, 1)], "{book}");
     // the person marks it seen, as for anything in the book, and it stays on record
@@ -675,6 +685,16 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
     let (_, law) = knock(port, "GET", "/origin", None, &jb).await;
     assert!(law["refused"].as_array().is_none_or(|r| r.iter().all(|x| x["mode"] != json!("duty"))), "{law}");
     println!("raised · the wrong proof is one line in the detections book, counted once across two rounds, and marked seen by a person");
+
+    // ---- the person's yes: the agent is on probation, on that person's word, with the reason on record
+    let (s, c) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": a2, "approve": true})), &jb).await;
+    assert!(s < 300, "the yes: {s} {c}");
+    let done = wait_for(port, &format!("/ask/{a2}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("replied")).await;
+    assert!(done["reply"].as_str().unwrap().starts_with("Done, on your word: "), "{done}");
+    assert_eq!(state().await.as_deref(), Some("probation"));
+    let why = g.client().query_one("SELECT probation_why, probation_by FROM spine_identities WHERE did = $1", &[&did]).await.unwrap();
+    assert!(why.get::<_, Option<String>>(0).unwrap().starts_with("it gave a wrong proof of who it is") && why.get::<_, Option<String>>(1).as_deref() == Some("did:orreth:person:jb"), "the reason and the person are on record");
+    println!("decided · on the person's yes the agent is on probation: {}", done["reply"].as_str().unwrap());
 
     // ---- a person rests the duty: it stays in the record, and it does not come due again
     let (s, r) = knock(port, "POST", "/schedules/rest", Some(&json!({"schedule_id": sid})), &jb).await;
