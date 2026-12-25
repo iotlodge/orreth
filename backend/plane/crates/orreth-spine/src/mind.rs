@@ -124,6 +124,13 @@ impl Deltas {
 
 // ---- the door (the reply tool first) ---------------------------------------------------------------
 
+/// What a call at the door came to: what the tool told, or why the door refused (nothing ran).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Told {
+    Said(String),
+    Refused(String),
+}
+
 /// The tools this door can run for an agent today, beside the kernel's reply tool.
 pub const CARRIED_TOOLS: [&str; 1] = ["lookup"];
 
@@ -191,8 +198,18 @@ impl Door {
 
     /// One call at the door: what the tool told, as the mind reads it. A refusal is told in words.
     pub async fn call(&mut self, g: &mut Ground, who: &Who<'_>, name: &str, args: &Value) -> Result<String, RoadError> {
+        Ok(match self.run(g, who, name, args).await? {
+            Told::Said(s) | Told::Refused(s) => s,
+        })
+    }
+
+    /// One call at the door, with a refusal told apart from a result (a graph's `tool` step reads which).
+    pub async fn run(&mut self, g: &mut Ground, who: &Who<'_>, name: &str, args: &Value) -> Result<Told, RoadError> {
+        if name == reply::TOOL && self.reply_spec.is_some() {
+            return Ok(Told::Said(self.at_once(name, args).unwrap_or_default()));
+        }
         if let Some(said) = self.at_once(name, args) {
-            return Ok(said);
+            return Ok(Told::Refused(said));
         }
         let decl = self.tools.iter().find(|d| d["name"].as_str() == Some(name)).cloned().unwrap_or(Value::Null);
         let u = who.universe.scope.clone();
@@ -200,16 +217,16 @@ impl Door {
         let row = g.client().query_opt("SELECT did, state FROM spine_services WHERE scope = $1 AND kind = 'tool' AND name = $2", &[&u, &name]).await?;
         let service: Option<String> = row.as_ref().map(|r| r.get(0));
         if row.as_ref().is_some_and(|r| r.get::<_, String>(1) == "retired") {
-            return Ok(format!("the {name} tool is retired on this shelf \u{2014} at rest, never deleted; the human restores it (\"restore the {name} tool\") before it serves again"));
+            return Ok(Told::Refused(format!("the {name} tool is retired on this shelf \u{2014} at rest, never deleted; the human restores it (\"restore the {name} tool\") before it serves again")));
         }
         // the agent acting and the tool it uses each stand on a person's yes; so does the work itself
         let served_name = format!("the {name} tool");
         let served = service.as_deref().map(|d| (d, served_name.as_str()));
         if let Some(words) = origin_live::check(g, who.universe, "tool", who.did, Some(who.name), served).await {
-            return Ok(words);
+            return Ok(Told::Refused(words));
         }
         if let Some(words) = work_refusal(g, who, "tool").await {
-            return Ok(words);
+            return Ok(Told::Refused(words));
         }
         // a tool that must wait for a person: this door cannot hold one yet, so it does not run
         let class = crate::tools::consequence_of(&decl, Some(&args));
@@ -219,10 +236,10 @@ impl Door {
             .await?
             .is_some();
         if class != "routine" || benched {
-            return Ok(format!(
+            return Ok(Told::Refused(format!(
                 "the {name} tool was not run: {} and the kernel's Rust agents cannot hold a tool for a person yet \u{2014} nothing was done",
                 if benched { "this agent is on probation, so every tool it uses waits for a person's yes," } else { "this use needs a person's yes," }
-            ));
+            )));
         }
         // the act
         let (told, journal, ok) = match name {
@@ -291,7 +308,7 @@ impl Door {
         .mint()?;
         crate::outbox::add_row(&tx, &crate::envelope::encode(&e)?, e["message_id"].as_str().unwrap_or_default()).await?;
         tx.commit().await?;
-        Ok(if ok { told } else { format!("the {name} tool failed honestly: {told}") })
+        Ok(Told::Said(if ok { told } else { format!("the {name} tool failed honestly: {told}") }))
     }
 }
 
@@ -501,7 +518,7 @@ async fn meter_line(
 
 /// THE CHECK for the work itself (`chain.check`): an act done for an ask must reach a person's
 /// yes. `Some(words)`, the one face, when the law enforces and it does not.
-async fn work_refusal(g: &mut Ground, who: &Who<'_>, act: &str) -> Option<String> {
+pub(crate) async fn work_refusal(g: &mut Ground, who: &Who<'_>, act: &str) -> Option<String> {
     let ask = who.ask?;
     let m = origin_live::mode();
     let read = g

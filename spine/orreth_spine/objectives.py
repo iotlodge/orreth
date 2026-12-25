@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A3b (canon 0012 §4.2 · §4.3 · §4.4 · §4.6 · §17): THE RECORDS · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b: `spine_runs`, a run that waits, saved (written by the kernel's Rust agents) · 2026-12-25
 """THE RECORDS (canon 0012 §4.2–§4.6; JB's three locks, 2026-12-21).
 
 A3 gave every stamp the approval its work stands on. A3b makes the work
@@ -267,6 +268,13 @@ def ensure_schema(conn) -> None:
         cur.execute("CREATE INDEX IF NOT EXISTS spine_queries_recent ON spine_queries (universe, at DESC)")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_queries_by ON spine_queries (by_did, at DESC)")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_queries_intention ON spine_queries (intention_id, at DESC) WHERE intention_id IS NOT NULL")
+        cur.execute(                               # B1b: a run that waits (for another agent's answer, or for time), saved so the agent picks it up again; one row per ask
+            "CREATE TABLE IF NOT EXISTS spine_runs ("
+            " ask_id text PRIMARY KEY, scope text NOT NULL, did text NOT NULL, name text NOT NULL, status text NOT NULL DEFAULT 'waiting',"
+            " waiting_kind text, waiting_ref text, until timestamptz, run jsonb NOT NULL, context jsonb NOT NULL,"
+            " saved_at timestamptz NOT NULL DEFAULT clock_timestamp(), ended_at timestamptz, ended_why text)")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_runs_waiting ON spine_runs (did) WHERE status = 'waiting'")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_runs_ref ON spine_runs (waiting_ref)")
 
 
 # The one statement that makes an ask an objective. Set-based, so a whole old

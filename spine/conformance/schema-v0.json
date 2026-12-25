@@ -9,7 +9,7 @@
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 32
+    "version": 33
    }
   },
   {
@@ -71,6 +71,7 @@
      "spine_proof_attempts",
      "spine_queries",
      "spine_refusals",
+     "spine_runs",
      "spine_schedules",
      "spine_schema",
      "spine_seam_nonces",
@@ -88,7 +89,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 69
+    "count": 70
    }
   }
  ]

@@ -1971,8 +1971,64 @@ will be important for humans and agents (that bidirectional theme).” It is to 
 the time is right: my reading is once more than the grader runs on the Rust hull and the door
 carries the tools those agents use. It must read plainly for a person and be usable by an agent.
 
-*Next in B1b (part 2), in order:* ~~the test-set command~~ · ~~`lookup` through the door~~ · the `tool` and `ask` steps (the sub-agent call) · then the choice of the next
-agent to move.
+**B1b part 2, third piece — the `tool`, `ask` and `wait` steps (2026-12-25, JB's word: “continue
+with the tool and ask steps”).** An agent on the Rust hull now runs every step kind its graph may
+declare except `import`.
+
+| Step | What happens |
+|---|---|
+| `tool` | One declared tool goes through the door with the step's own arguments and no model. The door's checks and its record are the same as for a tool a model calls. What the tool told becomes a note for later steps. A refusal is a line in the journey and the reply opens “CANNOT ACT”. |
+| `ask` | The sub-agent call. A new ask is filed through the kernel to the agent named, under the caller's own ask, for the same person, standing on the same yes. The run is saved and waits. When the answer lands, the run goes on with the answer as a note, and the one who answered joins the line of those who stand behind the reply. |
+| `wait` | The run is saved and rests for the seconds declared, then goes on. |
+
+*A run that waits is saved on the ground* (decision 4 of B1, now built): one row per ask in
+`spine_runs` (schema 33, both kernels), holding the run and what the serve needs to go on. The
+agent looks at its waiting runs every 300 ms, and only while it has one (and once when a life
+starts). So an agent that is killed while a run waits picks the run up in its next life.
+
+*What stops an ask step, each said in the journey and never guessed:*
+
+1. The law of who may be asked: never itself, never an agent already in the line this ask came
+   through, never a line longer than three. The line is read from the asks themselves
+   (`spine_asks.asked_by` · `asked_from`, written in the same transaction as the ask).
+2. The agent named is not here.
+3. The asker, the one asked, or the work does not stand on a person's yes (the origin law).
+
+*What ends a wait:* the answer · the rest being over · five minutes with no answer (the reply
+then says so and the run ends) · the person's ask being answered or stopped by another road
+(the run ends and writes nothing) · three stumbles on the way back (the run ends, with why).
+A waiting run is never tried for ever, and a ground that cannot be read is looked at again
+after 30 seconds, not 300 ms.
+
+*Decisions Fable made alone, JB's to overturn.*
+
+| # | Decision | Why |
+|---|---|---|
+| 10 | **The ask filed by an ask step is the person's ask, carried on**: same person, the asking agent added to the line behind it, hung directly under the caller's ask. | It then stands on the same yes with nothing new to approve, and the one asked sees it as work assigned to it. |
+| 11 | **Two new columns on an ask** (`asked_by`, `asked_from`) hold who filed it and from which ask. | The law of who may be asked must read a record written together with the ask. Read from the saved run instead, an agent could be asked before its caller's run was saved. |
+| 12 | **A wait for an answer lasts five minutes at most** (`ASK_WAIT_S`). The ask that was not answered is left open for the one asked. | A run must not wait for ever, and the caller cannot stop another agent's work. |
+| 13 | **A test-set case asks no other agent and does not rest.** An ask step is refused in words; a rest is over at once. | A test set measures the agent's own graph and must give the same result each time. |
+| 14 | **The answer is passed on as its plain words**, not as typed fields. | The reply's typed shape is kept on the ask and could be passed on; what a later step should read of it is a design choice I did not want to make by accident. |
+
+*Said plainly.*
+
+- **No shipped graph uses these steps.** The proof uses a proof-only graph and template.
+- **No real model was involved.** The model in the proof is scripted.
+- **The proof is one Rust agent asking one Python agent.** A Rust agent asking a Rust agent is the
+  same road and is not proven, because only the grader runs on the Rust hull.
+- **While a run waits, the person sees nothing new.** The journey's lines are written when the
+  reply lands, not as each step ends.
+- **An agent serves one command at a time.** A waiting run does not block it; a thought does.
+- **`import` steps are not run by the Rust hull.** It says so in words.
+- **A tool that must wait for a person's yes still does not run on the Rust hull** (decision 7).
+  *Timing, on JB's question (2026-12-25):* it is built before any agent whose tools change
+  something moves to the Rust hull. Identity and Architect are both meant to make governed
+  changes in the cloud, so it is the first piece of work for whichever of them goes next. It is
+  the same saved run as above, held for a person in place of another agent, with the reply
+  shown to the person as a question and the tool run on their yes.
+
+*Next in B1b (part 2), in order:* ~~the test-set command~~ · ~~`lookup` through the door~~ · ~~the `tool` and `ask` steps (the sub-agent call)~~ · then the choice of the next
+agent to move (JB's: Identity and Architect are named; Fable's recommendation is in the session's reply).
 
 ---
 

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b: an ask filed by an agent's `ask` step says who filed it and from which ask (`Submit.asked` → `spine_asks.asked_by` · `asked_from`) and carries the asking agent's chain (`Submit.also`) · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the ask view finds its events by what each event's row says it mentions, never by searching every event's text · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the ask's read door serves `shape` · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W197: a second person's yes is said in its true role (manager · stand-in · a master or the owner) · 2026-12-23
@@ -300,6 +301,10 @@ pub struct Submit {
     pub parent_marker: Option<String>,
     pub kind: Option<String>,
     pub zone: Option<String>,
+    /// 0.3.0 B1b: who else stands behind this ask, after the person (an agent's `ask` step: the asking agent's chain).
+    pub also: Vec<String>,
+    /// 0.3.0 B1b: an agent's `ask` step filed this ask: the asking agent's name, and the ask it was serving.
+    pub asked: Option<(String, String)>,
 }
 
 /// One id for an untargeted ask, the list for a fan-out.
@@ -425,7 +430,7 @@ pub async fn submit_ask(g: &mut Ground, w: &World, s: Submit) -> Result<Submitte
             &ask_id,
             payload,
             fanout.as_deref(),
-            &[&s.person],
+            &std::iter::once(s.person.as_str()).chain(s.also.iter().map(String::as_str)).collect::<Vec<_>>(),
             &marker,
         );
         let raw = envelope::encode(&e)?;
@@ -444,6 +449,7 @@ pub async fn submit_ask(g: &mut Ground, w: &World, s: Submit) -> Result<Submitte
             parent.clone(),
             s.zone.clone().filter(|z| !z.is_empty()),
         );
+        let (asked_by, asked_from) = s.asked.clone().map(|(n, a)| (Some(n), Some(a))).unwrap_or_default();
         outbox::commit_with_outbox(g, &raw, &mid, None, async move |tx| {
             let what = crate::hash::content_hash(&json!(text)); // 0.3.0 A3 THE STAMP: a person's ask is their yes, over its words
             markers_live::insert_with(tx, &mk, &kd, pa.as_deref(), &a, &person, None, &sc, markers_live::Stamp::Auto { what: Some(&what) })
@@ -451,8 +457,8 @@ pub async fn submit_ask(g: &mut Ground, w: &World, s: Submit) -> Result<Submitte
                 .map_err(rail)?;
             tx.execute(
                 "INSERT INTO spine_asks (ask_id, text, person, target, fanout, scope, \
-                 time_window, session, state, marker, zone) VALUES ($1, $2, $3, $4, $5, $6, $7, \
-                 $8, $9, $10, $11)",
+                 time_window, session, state, marker, zone, asked_by, asked_from) VALUES ($1, $2, $3, $4, $5, $6, $7, \
+                 $8, $9, $10, $11, $12, $13)",
                 &[
                     &a,
                     &text,
@@ -465,6 +471,8 @@ pub async fn submit_ask(g: &mut Ground, w: &World, s: Submit) -> Result<Submitte
                     &st,
                     &mk,
                     &zone,
+                    &asked_by,
+                    &asked_from,
                 ],
             )
             .await?;

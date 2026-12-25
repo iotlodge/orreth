@@ -968,6 +968,7 @@ impl Seam {
                 parent_marker: None,
                 kind: None,
                 zone: None,
+                ..Default::default()
             },
         )
         .await?;

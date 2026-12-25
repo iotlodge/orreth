@@ -15,24 +15,33 @@
 //! ground line, not two. The landing re-reads the ask under a lock: an ask already settled by
 //! another is left alone and the work is dropped, said on the agent's own line.
 //!
-//! What this spoonful carries: an agent whose function is `grade`, with a mind and no tools of
-//! its own (`carries`). The kernel seats on this hull only the agents the setting
-//! `SPINE_FIRMWARE_HULL` names AND this hull carries; every other seat stays on the Python frame.
-//! Not carried yet, said in words when met: a `tool`, `ask`, `wait` or `import` step · a held
-//! tool and its release.
+//! What this hull carries: an agent whose function is `grade`, with a mind, and of tools only those
+//! the door runs (`mind::CARRIED_TOOLS`) (`carries`). The kernel seats on this hull only the agents
+//! the setting `SPINE_FIRMWARE_HULL` names AND this hull carries; every other seat stays on the
+//! Python frame.
+//!
+//! Its graph's steps: `think` · `echo` · `tool` (one declared tool through the door, no model) ·
+//! `ask` (the sub-agent call: an ask filed through the kernel under this one, for the same person)
+//! · `wait`. A run that waits, for another agent's answer or for time, is saved on the ground
+//! (`spine_runs`, one row per ask) and the command is acknowledged; the agent looks at its waiting
+//! runs on a cadence, only while it has one, and goes on when it may. The saved run's own row is
+//! what makes the reply land once. Not carried yet, said in words when met: an `import` step · a
+//! tool held for a person's yes and its release.
 
 use crate::envelope::{self, Mint};
 use crate::ground::Ground;
 use crate::hash::content_hash;
 use crate::kernel_self::KernelSelf;
-use crate::mind::{self, Deltas, Door, Lane, MindOf, Who};
+use crate::mind::{self, Deltas, Door, Lane, MindOf, Told, Who};
 use crate::py::{python_str, repr_str, truthy};
 use crate::rail_error::RailError;
 use crate::world::{mint_id, within_sql, RoadError, World};
 use crate::{ask, body, chips, crafts, crafts_live, desk, experiments, experiments_live, hull, inbox, invoke, levels, operating, outbox, placement, presence, profile, profile_live, rails, reply, services_live, store};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio_postgres::Transaction;
@@ -164,9 +173,23 @@ struct Agent {
     rounds: usize,
     /// The shipped tool declarations (`tools.v0.json`): what the door may offer.
     tools: Vec<Value>,
+    /// Does this agent hold a run that waits? Looked at on a cadence only while it does (and once at the start of a life).
+    has_waits: AtomicBool,
+    /// How often each waiting run has stumbled on its way back, in this life.
+    stumbles: Mutex<HashMap<String, u32>>,
 }
 
+/// How long a run waits for another agent's answer before it says so and ends, in seconds.
+pub const ASK_WAIT_S: i64 = 300;
+/// How often an agent with a waiting run looks whether it may go on.
+const RESUME_EVERY: Duration = Duration::from_millis(300);
+/// After the ground could not be read for waiting runs, how long before it is looked at again, in seconds.
+const RESUME_BACKOFF_S: u64 = 30;
+/// A waiting run that stumbles this many times on its way back is ended, never tried for ever.
+const RESUME_TRIES: u32 = 3;
+
 /// What one serve is about.
+#[derive(Clone)]
 struct Serving {
     ask: String,
     text: String,
@@ -184,6 +207,54 @@ struct Serving {
     pin: Option<String>,
     /// A test-set case measures the template: it reads none of this agent's earlier replies (W192).
     case: bool,
+}
+
+impl Serving {
+    /// As a saved run keeps it, so a later life of this agent can go on with the same serve.
+    fn to_value(&self) -> Value {
+        json!({"ask": self.ask, "text": self.text, "person": self.person, "session": self.session, "window": self.window, "state": self.state,
+               "marker": self.marker, "chain": self.chain, "grading": self.grading, "experiment": self.experiment, "pin": self.pin, "case": self.case})
+    }
+
+    fn from_value(v: &Value) -> Serving {
+        let text = |k: &str| v[k].as_str().unwrap_or_default().to_string();
+        let opt = |k: &str| v[k].as_str().map(str::to_string);
+        Serving {
+            ask: text("ask"),
+            text: text("text"),
+            person: text("person"),
+            session: opt("session"),
+            window: v["window"].clone(),
+            state: text("state"),
+            marker: Some(v["marker"].clone()).filter(|m| !m.is_null()),
+            chain: strings(&v["chain"]),
+            grading: opt("grading"),
+            experiment: opt("experiment"),
+            pin: opt("pin"),
+            case: v["case"].as_bool().unwrap_or(false),
+        }
+    }
+}
+
+/// A walk of the graph: finished, or waiting at a step (for another agent's answer, or for time).
+enum Walk {
+    Done(Walked),
+    Waits { run: Value, hops: Vec<Value>, graph: Option<String> },
+}
+
+/// What a serve carries across a wait: the journey lines of walks already finished, and whether the
+/// kernel has already asked once more (W193).
+#[derive(Default)]
+struct Carry {
+    journeys: Vec<(Vec<String>, Vec<String>)>,
+    redone: bool,
+}
+
+/// How a serve's end is written exactly once: by the command that started it, or by the saved run's own row.
+#[derive(Clone, Copy)]
+enum By<'a> {
+    Message(&'a str),
+    Resume,
 }
 
 /// What one walk of the graph came to.
@@ -776,7 +847,7 @@ impl Agent {
     // ---- the walk -----------------------------------------------------------------------------------
 
     /// Hear, recall, route, then the agent's own graph one step at a time (`hull::start/step/feed`).
-    async fn walk(&self, g: &mut Ground, sv: &mut Serving, text: &str) -> Result<Walked, RoadError> {
+    async fn walk(&self, g: &mut Ground, sv: &mut Serving, text: &str) -> Result<Walk, RoadError> {
         let (notes, read) = self.recall(g, sv).await?;
         let mut steps = vec!["heard the ask, every word".to_string(), hull::recalled_step(notes.len())];
         if !read.is_empty() {
@@ -802,37 +873,52 @@ impl Agent {
         let Some(graph) = self.graph_declaration(g).await else {
             let want = repr_str(self.template["graph"].as_str().unwrap_or_default());
             steps.push(format!("the work node found no graph named {want} \u{2014} nothing ran"));
-            return Ok(Walked {
+            return Ok(Walk::Done(Walked {
                 steps,
                 reply: format!("CANNOT ACT: my template names the graph {want}, which is not on the shelf nor shipped with the spine \u{2014} nothing ran; register it, or restore it."),
                 shape: Value::Null,
                 read,
                 hops: vec![],
                 graph: None,
-            });
+            }));
         };
         steps.push(hull::opening_step(&graph));
-        let mut run = hull::start(&graph, text, edge, &notes, &steps, &read);
-        let mut hops: Vec<Value> = Vec::new();
+        let run = hull::start(&graph, text, edge, &notes, &steps, &read);
+        self.walk_on(g, sv, &graph, run, Vec::new()).await
+    }
+
+    /// Walk on from a run: a new one, or one that waited and has its answer.
+    async fn walk_on(&self, g: &mut Ground, sv: &Serving, graph: &Value, mut run: Value, mut hops: Vec<Value>) -> Result<Walk, RoadError> {
+        let name = graph["name"].as_str().map(str::to_string);
         loop {
-            let s = hull::step(&graph, &run);
+            let s = hull::step(graph, &run);
             let what = s["do"].as_str().unwrap_or("done").to_string();
             if what == "done" {
                 break;
             }
+            if what == "resume" {
+                return Ok(Walk::Waits { run, hops, graph: name }); // still waiting: nothing to do yet
+            }
             let t0 = Instant::now();
             let node = s["node"].as_str().unwrap_or_default().to_string();
             let at = envelope::now_iso();
-            let in_hash = content_hash(&json!(run["state"]["text"].as_str().unwrap_or_default()));
+            let text = run["state"]["text"].as_str().unwrap_or_default().to_string();
+            let in_hash = content_hash(&json!(text));
             let outcome = match what.as_str() {
                 "think" => self.think_step(g, sv, &s["declared"], &run["state"]).await?,
                 "echo" => {
                     let mut st = strings(&run["state"]["steps"]);
                     st.push(format!("echoed every word \u{2014} none summarized away ({})", self.template["persona"].as_str().filter(|p| !p.is_empty()).unwrap_or("a plain-spoken echo")));
-                    json!({"reply": ask::echo_reply(&self.name, text), "steps": st})
+                    json!({"reply": ask::echo_reply(&self.name, &text), "steps": st})
+                }
+                "tool" => self.tool_step(g, sv, &s, &run["state"]).await?,
+                "ask" => self.ask_step(g, sv, &s, &run["state"]).await?,
+                "wait" => {
+                    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
+                    json!({"until": envelope::iso_millis(now + s["seconds"].as_u64().unwrap_or(1) * 1000)})
                 }
                 other => {
-                    // not carried by this spoonful: said, never guessed; the line ends at this step
+                    // not carried by this hull: said, never guessed; the line ends at this step
                     let mut st = strings(&run["state"]["steps"]);
                     st.push(format!("node {node}: a {other} step \u{2014} the kernel's firmware agent does not run it yet"));
                     run["state"]["steps"] = json!(st);
@@ -843,19 +929,240 @@ impl Agent {
                     break;
                 }
             };
-            run = hull::feed(&graph, &run, &outcome);
+            run = hull::feed(graph, &run, &outcome);
             hops.push(json!({"node": node, "ns": [], "step": hops.len() + 1, "at": at, "took_ms": t0.elapsed().as_millis() as i64,
                              "ok": hull::hop_ok(&run), "in_hash": in_hash, "out_hash": content_hash(&json!(run["state"]["reply"].as_str().unwrap_or_default()))}));
+            if run["status"] == json!(hull::WAITING) {
+                if sv.case && run["waiting"]["kind"] == json!("wait") {
+                    // a test-set case measures the graph and does not rest: the wait is over at once
+                    run = hull::feed(graph, &run, &json!({"woke": true}));
+                    continue;
+                }
+                return Ok(Walk::Waits { run, hops, graph: name });
+            }
         }
+        Ok(Walk::Done(Self::walked(&run, hops, name)))
+    }
+
+    /// What a finished (or ended) run came to.
+    fn walked(run: &Value, hops: Vec<Value>, graph: Option<String>) -> Walked {
         let st = &run["state"];
-        Ok(Walked {
-            steps: strings(&st["steps"]),
-            reply: st["reply"].as_str().unwrap_or_default().to_string(),
-            shape: st["shape"].clone(),
-            read: strings(&st["read"]),
-            hops,
-            graph: graph["name"].as_str().map(str::to_string),
+        Walked { steps: strings(&st["steps"]), reply: st["reply"].as_str().unwrap_or_default().to_string(), shape: st["shape"].clone(), read: strings(&st["read"]), hops, graph }
+    }
+
+    /// A run that waits where nothing can wait for it (a test-set case): ended in words.
+    fn stalled(walk: Walk) -> Walked {
+        match walk {
+            Walk::Done(w) => w,
+            Walk::Waits { mut run, hops, graph } => {
+                run["state"]["reply"] = json!("CANNOT ACT: this run waits at a step, and nothing waits for a test-set case \u{2014} nothing further ran.");
+                run["state"]["shape"] = Value::Null;
+                Self::walked(&run, hops, graph)
+            }
+        }
+    }
+
+    /// The door for a step: the tools the template declares that this door carries, their acts filed under the ask's marker.
+    fn door_for(&self, sv: &Serving, state: &Value, caps: &[String]) -> Door {
+        let decls: Vec<Value> = self.tools.iter().filter(|d| d["name"].as_str().is_some_and(|n| caps.iter().any(|c| c.strip_prefix("tools:") == Some(n)))).cloned().collect();
+        let marker = sv.marker.as_ref().and_then(|m| m["id"].as_str().map(str::to_string));
+        Door::shut().with_tools(decls, marker, hull::full_chain(&sv.chain, &strings(&state["read"]), &self.did))
+    }
+
+    /// A `tool` step: one declared tool through the door with the step's own arguments, and no model.
+    async fn tool_step(&self, g: &mut Ground, sv: &Serving, s: &Value, state: &Value) -> Result<Value, RoadError> {
+        let mut door = self.door_for(sv, state, &self.caps());
+        let who = self.who(Some(sv.ask.as_str()).filter(|a| !a.is_empty()));
+        Ok(match door.run(g, &who, s["tool"].as_str().unwrap_or_default(), &s["args"]).await? {
+            Told::Said(result) => json!({"result": result}),
+            Told::Refused(why) => json!({"refused": why}),
         })
+    }
+
+    /// The line of agents this ask came through, the first asker first (each filed the next by an `ask` step).
+    async fn lineage(&self, g: &Ground, ask_id: &str) -> Result<Vec<String>, RoadError> {
+        let mut line = Vec::new();
+        let mut cur = ask_id.to_string();
+        for _ in 0..=hull::ASK_DEPTH {
+            let Some(r) = g.client().query_opt("SELECT asked_by, asked_from FROM spine_asks WHERE ask_id = $1", &[&cur]).await? else { break };
+            let (Some(by), Some(from)) = (r.get::<_, Option<String>>(0), r.get::<_, Option<String>>(1)) else { break };
+            line.insert(0, by);
+            cur = from;
+        }
+        Ok(line)
+    }
+
+    /// An `ask` step, the sub-agent call: another agent is asked through the kernel, under this ask, on the
+    /// same person's yes. The run then waits for the answer. Refused in words when the law says no.
+    async fn ask_step(&self, g: &mut Ground, sv: &Serving, s: &Value, state: &Value) -> Result<Value, RoadError> {
+        let refused = |why: String| Ok(json!({"refused": why}));
+        let to = s["to"].as_str().unwrap_or_default().trim().to_string();
+        if sv.case || sv.ask.is_empty() {
+            return refused("a test-set case asks no other agent".into());
+        }
+        if let Some(why) = hull::may_ask(&self.name, &to, &self.lineage(g, &sv.ask).await?, hull::ASK_DEPTH) {
+            return refused(why);
+        }
+        let u = self.universe.scope.clone();
+        if let Some(why) = crate::asks::absent(g, &u, &to).await? {
+            return refused(why);
+        }
+        // the asker, the one asked and the work itself each stand on a person's yes
+        let asked: Option<String> = g
+            .client()
+            .query_opt("SELECT did FROM spine_joins WHERE name = $1 AND (scope = $2 OR scope LIKE $2 || '/%') ORDER BY join_id DESC LIMIT 1", &[&to, &u])
+            .await?
+            .map(|r| r.get(0));
+        let who = self.who(Some(sv.ask.as_str()));
+        if let Some(words) = crate::origin_live::check(g, &self.universe, "ask", &self.did, Some(&self.name), asked.as_deref().map(|d| (d, to.as_str()))).await {
+            return refused(words);
+        }
+        if let Some(words) = mind::work_refusal(g, &who, "ask").await {
+            return refused(words);
+        }
+        let chain = hull::full_chain(&sv.chain, &strings(&state["read"]), &self.did);
+        let made = crate::asks::submit_ask(
+            g,
+            &self.universe,
+            crate::asks::Submit {
+                text: python_str(&s["text"]),
+                person: sv.person.clone(),
+                to: Some(vec![to.clone()]),
+                parent_marker: sv.marker.as_ref().and_then(|m| m["id"].as_str().map(str::to_string)),
+                also: chain.into_iter().filter(|d| d != &sv.person).collect(),
+                asked: Some((self.name.clone(), sv.ask.clone())),
+                ..Default::default()
+            },
+        )
+        .await?;
+        Ok(json!({"asked": made.ids().first().cloned().unwrap_or_default()}))
+    }
+
+    // ---- a run that waits ---------------------------------------------------------------------------
+
+    /// Save a waiting run: the run itself, and what the serve needs to go on. One row per ask.
+    async fn keep(&self, tx: &Transaction<'_>, ask_id: &str, run: &Value, ctx: &Value) -> Result<(), RailError> {
+        let w = &run["waiting"];
+        let kind = w["kind"].as_str().unwrap_or_default();
+        let (asked, until) = if kind == "ask" { (w["ref"].as_str(), None) } else { (None, w["until"].as_str()) };
+        tx.execute(
+            "INSERT INTO spine_runs (ask_id, scope, did, name, status, waiting_kind, waiting_ref, until, run, context) VALUES ($1, $2, $3, $4, \
+             'waiting', $5, $6, coalesce($7::text::timestamptz, clock_timestamp() + make_interval(secs => $8::double precision)), $9::text::jsonb, \
+             $10::text::jsonb) ON CONFLICT (ask_id) DO UPDATE SET status = 'waiting', waiting_kind = EXCLUDED.waiting_kind, waiting_ref = \
+             EXCLUDED.waiting_ref, until = EXCLUDED.until, run = EXCLUDED.run, context = EXCLUDED.context, saved_at = clock_timestamp(), \
+             ended_at = NULL, ended_why = NULL",
+            &[&ask_id, &self.universe.scope, &self.did, &self.name, &kind, &asked, &until, &(ASK_WAIT_S as f64), &run.to_string(), &ctx.to_string()],
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// End a saved run without a reply, saying why.
+    async fn end_run(&self, g: &Ground, ask_id: &str, why: &str) -> Result<(), RoadError> {
+        g.client()
+            .execute("UPDATE spine_runs SET status = 'ended', ended_at = clock_timestamp(), ended_why = $2 WHERE ask_id = $1 AND status = 'waiting'", &[&ask_id, &why])
+            .await?;
+        Ok(())
+    }
+
+    /// Look at this agent's waiting runs and go on with each that may: the answer has landed, the rest is over,
+    /// or the wait has run out. Returns how many still wait.
+    async fn resume_due(&self, g: &mut Ground) -> Result<usize, RoadError> {
+        let rows = g
+            .client()
+            .query(
+                "SELECT r.ask_id, r.run::text, r.context::text, r.until <= clock_timestamp(), p.status, c.status, c.reply, c.served_by FROM spine_runs r \
+                 LEFT JOIN spine_asks p ON p.ask_id = r.ask_id LEFT JOIN spine_asks c ON c.ask_id = r.waiting_ref WHERE r.did = $1 AND r.status = \
+                 'waiting' ORDER BY r.saved_at",
+                &[&self.did],
+            )
+            .await?;
+        type Row = (String, String, String, bool, Option<String>, Option<String>, Option<String>, Option<String>);
+        let rows: Vec<Row> = rows.iter().map(|r| (r.get(0), r.get(1), r.get(2), r.get::<_, Option<bool>>(3).unwrap_or(false), r.get(4), r.get(5), r.get(6), r.get(7))).collect();
+        let mut still = 0;
+        for row in rows {
+            let ask_id = row.0.clone();
+            if self.stumbles.lock().map(|m| m.get(&ask_id).copied().unwrap_or(0)).unwrap_or(0) >= RESUME_TRIES {
+                continue; // it could not even be ended on the ground: left alone for the rest of this life
+            }
+            match self.resume_one(g, row).await {
+                Ok(true) => still += 1,
+                Ok(false) => {}
+                Err(e) => {
+                    let n = self.stumbles.lock().map(|mut m| { let n = m.entry(ask_id.clone()).or_insert(0); *n += 1; *n }).unwrap_or(RESUME_TRIES);
+                    let why: String = e.to_string().chars().take(200).collect();
+                    say(&format!("{}: going on with {ask_id} stumbled ({n} of {RESUME_TRIES}): {why}", self.name));
+                    if n >= RESUME_TRIES {
+                        let _ = self.end_run(g, &ask_id, &format!("ended after {RESUME_TRIES} stumbles: {why}")).await;
+                    } else {
+                        still += 1;
+                    }
+                }
+            }
+        }
+        Ok(still)
+    }
+
+    /// One waiting run: `true` when it still waits.
+    async fn resume_one(&self, g: &mut Ground, row: (String, String, String, bool, Option<String>, Option<String>, Option<String>, Option<String>)) -> Result<bool, RoadError> {
+        let (ask_id, run, ctx, due, parent, child, child_reply, child_by) = row;
+        if parent.as_deref() != Some("received") {
+            // the ask was answered, stopped or removed while the run waited: the run ends, nothing is written on the ask
+            self.end_run(g, &ask_id, "the ask was settled while this run waited").await?;
+            return Ok(false);
+        }
+        let run: Value = serde_json::from_str(&run).unwrap_or(Value::Null);
+        let ctx: Value = serde_json::from_str(&ctx).unwrap_or(Value::Null);
+        let mut sv = Serving::from_value(&ctx["serving"]);
+        let hops = ctx["hops"].as_array().cloned().unwrap_or_default();
+        let carry = Carry {
+            journeys: ctx["journeys"].as_array().map(|a| a.iter().map(|j| (strings(&j[0]), strings(&j[1]))).collect()).unwrap_or_default(),
+            redone: ctx["redone"].as_bool().unwrap_or(false),
+        };
+        let w = run["waiting"].clone();
+        let asked = w["kind"] == json!("ask");
+        let settled = asked && child.as_deref().is_some_and(|s| s != "received" && s != "awaiting-confirm");
+        if !(settled || due) {
+            return Ok(true);
+        }
+        let to = w["to"].as_str().unwrap_or("the agent").to_string();
+        let end_with = |mut run: Value, line: String, reply: String| {
+            let mut st = strings(&run["state"]["steps"]);
+            st.push(line);
+            run["state"]["steps"] = json!(st);
+            run["state"]["reply"] = json!(reply);
+            run["state"]["shape"] = Value::Null;
+            Walk::Done(Self::walked(&run, hops.clone(), ctx["graph"].as_str().map(str::to_string)))
+        };
+        let node = w["node"].as_str().unwrap_or_default();
+        let graph = self.graph_declaration(g).await.filter(|gd| gd["name"] == run["graph"]);
+        let walk = match graph {
+            None => end_with(
+                run.clone(),
+                format!("step {node}: the graph this run was walking is no longer the one I wear \u{2014} the run ended here"),
+                "CANNOT ACT: the graph this run was walking is no longer the one I wear \u{2014} nothing further ran.".into(),
+            ),
+            Some(_) if asked && !settled => end_with(
+                run.clone(),
+                format!("step {node}: {to} did not answer within {} minutes \u{2014} the run ended here", ASK_WAIT_S / 60),
+                format!("CANNOT ACT: I asked {to} and it did not answer within {} minutes \u{2014} nothing further ran.", ASK_WAIT_S / 60),
+            ),
+            Some(graph) => {
+                let outcome = if asked {
+                    let answer = child_reply.filter(|r| !r.is_empty()).unwrap_or_else(|| format!("(no words: the ask ended as {})", child.as_deref().unwrap_or("unknown")));
+                    let mut o = json!({"answer": answer, "name": to});
+                    if let Some(by) = child_by.filter(|_| child.as_deref() == Some("replied")) {
+                        o["by"] = json!(by);
+                    }
+                    o
+                } else {
+                    json!({"woke": true})
+                };
+                let run = hull::feed(&graph, &run, &outcome);
+                self.walk_on(g, &sv, &graph, run, hops.clone()).await?
+            }
+        };
+        Ok(self.settle(g, &mut sv, walk, carry, By::Resume).await? == "waiting")
     }
 
     // ---- the landing --------------------------------------------------------------------------------
@@ -1031,6 +1338,11 @@ impl Agent {
             inbox::apply_once(g, &consumer, message_id, async |_tx| Ok(())).await?;
             return Ok("absorbed");
         }
+        if g.client().query_opt("SELECT 1 FROM spine_runs WHERE ask_id = $1 AND status = 'waiting'", &[&ask_id]).await?.is_some() {
+            // this ask's run waits at a step: a command sent again never starts it over
+            inbox::apply_once(g, &consumer, message_id, async |_tx| Ok(())).await?;
+            return Ok("absorbed");
+        }
         let person: String = row.get(1);
         let marker_id: Option<String> = row.get(3);
         let marker = crate::markers_live::as_env(g, &self.universe.scope, marker_id.as_deref()).await?;
@@ -1049,54 +1361,106 @@ impl Agent {
             case: false,
         };
         let text = sv.text.clone();
-        let mut out = self.walk(g, &mut sv, &text).await?;
-        let mut journeys: Vec<(Vec<String>, Vec<String>)> = vec![(out.steps.clone(), hull::full_chain(&sv.chain, &out.read, &self.did))];
-        let (mut reply_text, mut shape) = (out.reply.clone(), out.shape.clone());
-        if ask::claims_done(Some(&reply_text)) {
-            // W193: a plain reply never wears the kernel's words for an act that ran; the kernel asks once more itself
+        let walk = self.walk(g, &mut sv, &text).await?;
+        self.settle(g, &mut sv, walk, Carry::default(), By::Message(message_id)).await
+    }
+
+    /// Bring a serve to its end: save a run that waits, or land the reply. Returns "served", "absorbed",
+    /// "dropped" or "waiting".
+    async fn settle(&self, g: &mut Ground, sv: &mut Serving, mut walk: Walk, mut carry: Carry, by: By<'_>) -> Result<&'static str, RoadError> {
+        let ask_id = sv.ask.clone();
+        let ask_id = ask_id.as_str();
+        let consumer = format!("resident:{}", self.name);
+        loop {
+            let out = match walk {
+                Walk::Waits { run, hops, graph } => {
+                    let ctx = json!({"serving": sv.to_value(), "hops": hops, "graph": graph, "redone": carry.redone,
+                                     "journeys": carry.journeys.iter().map(|(s, c)| json!([s, c])).collect::<Vec<_>>()});
+                    match by {
+                        By::Message(mid) => {
+                            inbox::apply_once(g, &consumer, mid, async |tx| self.keep(tx, ask_id, &run, &ctx).await).await?;
+                        }
+                        By::Resume => {
+                            let tx = g.client_mut().transaction().await?;
+                            self.keep(&tx, ask_id, &run, &ctx).await?;
+                            tx.commit().await?;
+                        }
+                    }
+                    self.has_waits.store(true, Ordering::Relaxed);
+                    return Ok("waiting");
+                }
+                Walk::Done(out) => out,
+            };
             let ch = hull::full_chain(&sv.chain, &out.read, &self.did);
-            journeys.push((vec!["the reply said an act was done, but no act ran \u{2014} the kernel asked again".into()], ch));
-            out = self.walk(g, &mut sv, &format!("{text}\n\n{DO_IT_WORDS}")).await?;
-            let ch = hull::full_chain(&sv.chain, &out.read, &self.did);
-            journeys.push((out.steps.clone(), ch.clone()));
-            (reply_text, shape) = (out.reply.clone(), out.shape.clone());
+            carry.journeys.push((out.steps.clone(), ch.clone()));
+            let (mut reply_text, mut shape) = (out.reply.clone(), out.shape.clone());
             if ask::claims_done(Some(&reply_text)) {
-                journeys.push((vec!["it said so again, and again no act ran \u{2014} the kernel replaced the reply".into()], ch));
+                // W193: a plain reply never wears the kernel's words for an act that ran; the kernel asks once more itself
+                if !carry.redone {
+                    carry.redone = true;
+                    carry.journeys.push((vec!["the reply said an act was done, but no act ran \u{2014} the kernel asked again".into()], ch));
+                    let text = format!("{}\n\n{DO_IT_WORDS}", sv.text);
+                    walk = self.walk(g, sv, &text).await?;
+                    continue;
+                }
+                carry.journeys.push((vec!["it said so again, and again no act ran \u{2014} the kernel replaced the reply".into()], ch));
                 (reply_text, shape) = (NOT_DONE_WORDS.to_string(), Value::Null);
             }
+            let journeys = &carry.journeys;
+            // the stamp and the record the steps are written under: one read for the run
+            let stamp: (Option<String>, Option<String>, Option<String>) = g
+                .client()
+                .query_opt("SELECT a.marker, m.root, m.origin FROM spine_asks a LEFT JOIN spine_markers m ON m.marker_id = a.marker WHERE a.ask_id = $1", &[&ask_id])
+                .await?
+                .map(|r| (r.get(0), r.get(1), r.get(2)))
+                .unwrap_or_default();
+            let seen: Option<String> = g
+                .client()
+                .query_opt(
+                        "SELECT b.observation_id FROM spine_objectives o JOIN spine_observations b ON b.objective_id = o.objective_id WHERE o.ask_id = $1 ORDER BY b.at LIMIT 1",
+                        &[&ask_id],
+                )
+                .await
+                .ok()
+                .flatten()
+                .map(|r| r.get(0));
+            return match by {
+                By::Message(mid) => {
+                    let landed = AtomicBool::new(false);
+                    let res = inbox::apply_once(g, &consumer, mid, async |tx| {
+                        let ok = self.land(tx, sv, journeys, &out, &reply_text, &shape, &stamp, seen.as_deref()).await?;
+                        landed.store(ok, Ordering::Relaxed);
+                        Ok(())
+                    })
+                    .await?;
+                    if !matches!(res, inbox::Outcome::Applied) {
+                        Ok("absorbed")
+                    } else if !landed.load(Ordering::Relaxed) {
+                        say(&format!("{}: {ask_id} was settled by another while I thought \u{2014} my work on it was dropped, nothing written", self.name));
+                        Ok("dropped")
+                    } else {
+                        Ok("served")
+                    }
+                }
+                By::Resume => {
+                    // the saved run's own row is the once: whoever ends it lands the reply
+                    let tx = g.client_mut().transaction().await?;
+                    let mine = tx
+                        .execute("UPDATE spine_runs SET status = 'ended', ended_at = clock_timestamp(), ended_why = 'replied' WHERE ask_id = $1 AND status = 'waiting'", &[&ask_id])
+                        .await?
+                        == 1;
+                    if !mine {
+                        return Ok("dropped");
+                    }
+                    let ok = self.land(&tx, sv, journeys, &out, &reply_text, &shape, &stamp, seen.as_deref()).await?;
+                    if !ok {
+                        tx.execute("UPDATE spine_runs SET ended_why = 'the ask was settled by another while this run went on' WHERE ask_id = $1", &[&ask_id]).await?;
+                    }
+                    tx.commit().await?;
+                    Ok(if ok { "served" } else { "dropped" })
+                }
+            };
         }
-        // the stamp and the record the steps are written under: one read for the run
-        let stamp: (Option<String>, Option<String>, Option<String>) = g
-            .client()
-            .query_opt("SELECT a.marker, m.root, m.origin FROM spine_asks a LEFT JOIN spine_markers m ON m.marker_id = a.marker WHERE a.ask_id = $1", &[&ask_id])
-            .await?
-            .map(|r| (r.get(0), r.get(1), r.get(2)))
-            .unwrap_or_default();
-        let seen: Option<String> = g
-            .client()
-            .query_opt(
-                "SELECT b.observation_id FROM spine_objectives o JOIN spine_observations b ON b.objective_id = o.objective_id WHERE o.ask_id = $1 ORDER BY b.at LIMIT 1",
-                &[&ask_id],
-            )
-            .await
-            .ok()
-            .flatten()
-            .map(|r| r.get(0));
-        let landed = std::sync::atomic::AtomicBool::new(false);
-        let res = inbox::apply_once(g, &consumer, message_id, async |tx| {
-            let ok = self.land(tx, &sv, &journeys, &out, &reply_text, &shape, &stamp, seen.as_deref()).await?;
-            landed.store(ok, Ordering::Relaxed);
-            Ok(())
-        })
-        .await?;
-        if !matches!(res, inbox::Outcome::Applied) {
-            return Ok("absorbed");
-        }
-        if !landed.load(Ordering::Relaxed) {
-            say(&format!("{}: {ask_id} was settled by another while I thought \u{2014} my work on it was dropped, nothing written", self.name));
-            return Ok("dropped");
-        }
-        Ok("served")
     }
 
     /// THE RUNNING CHECK, the agent's side: sign the kernel's nonce with the key behind this DID and
@@ -1165,7 +1529,7 @@ impl Agent {
                 pin: arm.clone(),
                 case: true,
             };
-            let out = self.walk(g, &mut sv, &text).await?;
+            let out = Self::stalled(self.walk(g, &mut sv, &text).await?);
             replies.push(json!(out.reply));
             walks.push(out);
         }
@@ -1478,6 +1842,8 @@ pub async fn run(args: Args) -> i32 {
         universe,
         scope: scope.clone(),
         tools: crate::tools::declarations(&spine).unwrap_or_default(),
+        has_waits: AtomicBool::new(true),
+        stumbles: Mutex::new(HashMap::new()),
         spine,
         lane,
         deltas,
@@ -1536,6 +1902,8 @@ pub async fn run(args: Args) -> i32 {
     let mut line: Option<Ground> = None;
     let mut line_last = Instant::now();
     let mut lease_at = Instant::now();
+    let mut waits_at = Instant::now();
+    let mut waits_every = RESUME_EVERY;
     let mut bench: Option<(lapin::Connection, lapin::Channel)> = None;
     while !stop.load(Ordering::Relaxed) {
         // the lease, kept on a cadence: on the held line while serving, else on one opened for the renew alone
@@ -1549,6 +1917,31 @@ pub async fn run(args: Args) -> i32 {
             };
             if renewed {
                 lease_at = Instant::now();
+            }
+        }
+        // a run that waits (for another agent's answer, or for time) is looked at on a cadence, on the held line
+        if agent.has_waits.load(Ordering::Relaxed) && waits_at.elapsed() >= waits_every {
+            waits_at = Instant::now();
+            if line.is_none() {
+                if let Ok(mut g) = Ground::connect_as(&world.pg_dsn, &line_name).await {
+                    let _ = g.ensure_all().await;
+                    line = Some(g);
+                }
+            }
+            if let Some(g) = line.as_mut() {
+                match agent.resume_due(g).await {
+                    Ok(n) => {
+                        agent.has_waits.store(n > 0, Ordering::Relaxed);
+                        waits_every = RESUME_EVERY;
+                    }
+                    Err(e) => {
+                        // said once, then looked at again much later: a ground that cannot answer is never hammered
+                        say(&format!("{name} could not look at its waiting runs (it looks again in {RESUME_BACKOFF_S} s): {}", e.to_string().chars().take(200).collect::<String>()));
+                        waits_every = Duration::from_secs(RESUME_BACKOFF_S);
+                        line = None;
+                    }
+                }
+                line_last = Instant::now();
             }
         }
         if bench.is_none() {
@@ -1639,6 +2032,34 @@ pub async fn run(args: Args) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_serve_is_saved_and_read_back_whole() {
+        let sv = Serving {
+            ask: "ask_1@local".into(),
+            text: "is the echo here?".into(),
+            person: "did:orreth:person:jb".into(),
+            session: Some("ses_1".into()),
+            window: json!({"from": "a", "to": "b"}),
+            state: "in".into(),
+            marker: Some(json!({"kind": "objective", "id": "mk_1", "parent": null, "by": "did:orreth:person:jb"})),
+            chain: vec!["did:orreth:person:jb".into()],
+            grading: Some("ask_0@local".into()),
+            experiment: None,
+            pin: Some("stall-a".into()),
+            case: false,
+        };
+        let back = Serving::from_value(&serde_json::from_str(&sv.to_value().to_string()).unwrap());
+        assert_eq!(back.to_value(), sv.to_value());
+        // a serve with no marker reads back with none, never an empty one
+        let bare = Serving { marker: None, session: None, grading: None, pin: None, ..sv.clone() };
+        let back = Serving::from_value(&bare.to_value());
+        assert!(back.marker.is_none() && back.session.is_none() && back.grading.is_none() && back.pin.is_none());
+        // a run that waits where nothing can wait for it ends in words
+        let run = json!({"status": "waiting", "waiting": {"kind": "ask"}, "state": {"steps": ["s"], "reply": "", "shape": null, "read": []}});
+        let w = Agent::stalled(Walk::Waits { run, hops: vec![], graph: Some("g".into()) });
+        assert!(w.reply.starts_with("CANNOT ACT: this run waits at a step"), "{}", w.reply);
+    }
 
     #[test]
     fn the_setting_names_the_seats_and_the_hull_says_what_it_carries() {

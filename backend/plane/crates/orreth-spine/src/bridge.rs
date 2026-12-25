@@ -2314,6 +2314,7 @@ async fn ask_post(
                         parent_marker: parent.clone(),
                         kind: Some(kind.clone()),
                         zone: zone.clone(),
+                        ..Default::default()
                     },
                 )
                 .await?;
@@ -2332,6 +2333,7 @@ async fn ask_post(
                 parent_marker: parent,
                 kind: Some(kind),
                 zone,
+                ..Default::default()
             },
         )
         .await?;

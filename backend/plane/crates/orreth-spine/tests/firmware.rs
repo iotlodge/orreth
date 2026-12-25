@@ -128,6 +128,147 @@ async fn a_declared_tool_runs_through_the_rust_door_checked_and_recorded() {
     proof(true).await;
 }
 
+/// B1b part 2: the grader walks a graph with a `tool` step, a `wait` step and an `ask` step (the sub-agent call).
+/// It is killed while it rests, and its next life goes on from the saved run. The echo (a Python process) answers
+/// the Rust agent's ask through the kernel; an agent that is not here is not asked, and the run goes on.
+#[tokio::test]
+async fn a_graph_with_tool_wait_and_ask_steps_survives_a_kill() {
+    if !rig_up("a_graph_with_tool_wait_and_ask_steps_survives_a_kill") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    let tok = token_hex(3);
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "3600");
+    std::env::set_var("SPINE_GRADE_LIVE", "off"); // this proof asks the grader itself; the grade beat stays out of it
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    let last_words = "The echo spoke back, word for word.";
+    std::env::set_var("SPINE_FAKE_SCRIPT", json!([{"text": last_words}]).to_string());
+    std::env::set_var("SPINE_FIRMWARE_HULL", "grader");
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    // a proof-only template: the shipped grader, with the lookup tool declared and a proof-only graph named
+    let mut t: Value = serde_json::from_str(&std::fs::read_to_string(spine_dir().join("templates/firmware-grader.v0.json")).unwrap()).unwrap();
+    t["capabilities"] = json!(["ask", "tools:lookup"]);
+    t["graph"] = json!("flow.v0");
+    let template = home.join("grader-with-a-flow.json");
+    std::fs::write(&template, t.to_string()).unwrap();
+    let crew = home.join("crew.v0.json");
+    std::fs::write(&crew, json!({"format": "orreth-crew/1", "seats": [{"template": "templates/echo-resident.v0.json"}, {"template": template.display().to_string()}]}).to_string()).unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch");
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let jb = sit(port, "jb").await;
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| {
+        body_of(v, "echo")["state"] == json!("alive") && body_of(v, "grader")["state"] == json!("alive")
+    })
+    .await;
+    let did = body_of(&v, "grader")["did"].as_str().unwrap().to_string();
+    let echo = body_of(&v, "echo")["did"].as_str().unwrap().to_string();
+    let pid = body_of(&v, "grader")["pid"].as_u64().unwrap() as u32;
+
+    // ---- the graph, on the shelf: look something up, rest, ask the echo, ask someone who is not here, then think
+    let flow = json!({"format": "orreth-graph/1", "name": "flow.v0", "version": "0.1.0", "words": "a proof graph: a tool, a rest, two asks, a thought",
+        "entry": "look",
+        "nodes": [{"id": "look", "kind": "tool", "tool": "lookup", "args": {"query": "from identities limit 3"}},
+                  {"id": "rest", "kind": "wait", "seconds": 8},
+                  {"id": "second", "kind": "ask", "to": "echo", "text": "say this back: {ask}"},
+                  {"id": "ghost", "kind": "ask", "to": "nobody"},
+                  {"id": "sum", "kind": "think"}],
+        "edges": [{"from": "look", "to": "rest"}, {"from": "rest", "to": "second"}, {"from": "second", "to": "ghost"}, {"from": "ghost", "to": "sum"}]});
+    let (s, r) = knock(port, "POST", "/services", Some(&json!({"name": "flow.v0.graph", "kind": "graph", "manifest": flow})), &jb).await;
+    assert_eq!(s, 201, "{r}");
+
+    // ---- asked: the run looks up, then rests; the grader is killed while it rests
+    let (s, asked) = knock(port, "POST", "/ask", Some(&json!({"text": "grader, the walk's word is OTTER", "to": ["grader"]})), &jb).await;
+    assert_eq!(s, 201, "{asked}");
+    let aid = asked["ids"][0].as_str().unwrap().to_string();
+    let end = Instant::now() + Duration::from_secs(90);
+    loop {
+        let w: Option<String> = g.client().query_opt("SELECT waiting_kind FROM spine_runs WHERE ask_id = $1 AND status = 'waiting'", &[&aid]).await.unwrap().map(|r| r.get(0));
+        if w.as_deref() == Some("wait") {
+            break;
+        }
+        assert!(Instant::now() < end, "the run never came to its rest");
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    let looked: i64 = g.client().query_one("SELECT count(*) FROM spine_tool_calls WHERE did = $1 AND tool = 'lookup' AND ask = $2 AND ok", &[&did, &aid]).await.unwrap().get(0);
+    assert_eq!(looked, 1, "the tool step ran through the door and was recorded before the rest");
+    unsafe { libc::kill(pid as libc::pid_t, libc::SIGKILL) };
+    println!("resting · the run is saved at its rest (the lookup already recorded); the grader was killed (pid {pid})");
+
+    // ---- the next life goes on from the saved run: the rest ends, the echo is asked and answers, the thought lands
+    let done = wait_for(port, &format!("/ask/{aid}"), &jb, Duration::from_secs(180), |v| v["status"] == json!("replied")).await;
+    assert_eq!(done["served_by"], json!(did), "the same self served it: {done}");
+    assert_eq!(done["reply"].as_str().unwrap().trim(), last_words, "{done}");
+    let journey = done["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    for line in ["step look: used the lookup tool through the door", "step rest: resting for 8 seconds", "step rest: the wait is over",
+                 "step second: asked echo", "step second: echo answered", "step ghost: nobody was not asked"] {
+        assert!(journey.contains(line), "the journey says {line:?}: {journey}");
+    }
+    let life: i32 = g.client().query_one("SELECT max(life) FROM spine_joins WHERE did = $1", &[&did]).await.unwrap().get(0);
+    assert_eq!(life, 2, "the run was picked up by the agent's next life");
+    let run = g.client().query_one("SELECT status, ended_why FROM spine_runs WHERE ask_id = $1", &[&aid]).await.unwrap();
+    assert_eq!((run.get::<_, String>(0), run.get::<_, Option<String>>(1)), ("ended".to_string(), Some("replied".to_string())));
+    // the ask the grader filed: one, to the echo, under the grader's own ask, on the same person's yes, answered by the echo
+    let subs = g.client().query("SELECT c.status, c.target, c.text, c.served_by, c.person, cm.parent = p.marker, cm.origin IS NOT DISTINCT FROM pm.origin, cm.root = pm.root \
+        FROM spine_asks c JOIN spine_markers cm ON cm.marker_id = c.marker JOIN spine_asks p ON p.ask_id = c.asked_from JOIN spine_markers pm ON pm.marker_id = p.marker \
+        WHERE c.asked_by = 'grader' AND c.asked_from = $1", &[&aid]).await.unwrap();
+    assert_eq!(subs.len(), 1, "one ask was filed: the agent that is not here was never asked");
+    let c = &subs[0];
+    assert_eq!((c.get::<_, String>(0), c.get::<_, Option<String>>(1), c.get::<_, Option<String>>(3)), ("replied".to_string(), Some("echo".to_string()), Some(echo.clone())));
+    assert_eq!(c.get::<_, String>(2), "say this back: grader, the walk's word is OTTER");
+    assert_eq!(c.get::<_, String>(4), "did:orreth:person:jb", "the ask is the person's, carried on");
+    assert!(c.get::<_, bool>(5) && c.get::<_, bool>(6) && c.get::<_, bool>(7), "it hangs under the grader's ask and stands on the same yes");
+    let hops: Vec<String> = g.client().query("SELECT node FROM spine_hops WHERE ref = $1 ORDER BY step", &[&aid]).await.unwrap().iter().map(|r| r.get(0)).collect();
+    assert_eq!(hops, ["look", "rest", "second", "ghost", "sum"], "every step is on the record, in order");
+    println!("flowed · killed at its rest, the grader's next life went on: the rest ended, the echo answered its ask, nobody was not asked, the thought landed");
+
+    let pids: Vec<u32> = ["echo", "grader"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+}
+
 async fn proof(tooled: bool) {
     let tok = token_hex(3);
     let u = format!("u:fw-{tok}");

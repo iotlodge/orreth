@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P2 sp1, the body is born · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b: `spine_asks.asked_by` · `asked_from` (an ask filed by an agent's `ask` step) · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2, THE REPLY TOOL (JB's locks 2026-12-23: “A kernel reply tool” · “yes librarian first”): an agent the dial names is offered the reply tool; its reply lands in the kernel's shape, with what was done filled from the door's record · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): `spine_asks.reply_shape`, the reply in the kernel's shape beside its plain text · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a reply that only repeats a failed thought is never read back as a note · 2026-12-22
@@ -220,6 +221,10 @@ def ensure_schema(conn) -> None:
                     " reply_shape text")       # STRUCTURED REPLIES sp1: the reply in the kernel's shape (`reply.py`), beside its plain text
         cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"
                     " resent_at timestamptz")        # W91 THE BENCH SWEEP: dispatched again, once
+        cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"
+                    " asked_by text")                # 0.3.0 B1b: an agent's `ask` step filed this ask: the asking agent's name
+        cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"
+                    " asked_from text")              # 0.3.0 B1b: and the ask that agent was serving
         cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"
                     " seq int NOT NULL DEFAULT 1")
         cur.execute("ALTER TABLE spine_asks ADD COLUMN IF NOT EXISTS"
