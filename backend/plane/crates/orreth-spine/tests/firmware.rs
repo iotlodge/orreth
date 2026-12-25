@@ -105,11 +105,30 @@ fn alive(pid: u32) -> bool {
     unsafe { libc::kill(pid as libc::pid_t, 0) == 0 }
 }
 
+/// The two proofs set the process's own settings, so they run one after the other.
+static ONE_AT_A_TIME: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 #[tokio::test]
 async fn the_grader_runs_as_a_process_of_the_kernels_own_program() {
     if !rig_up("the_grader_runs_as_a_process_of_the_kernels_own_program") {
         return;
     }
+    let _one = ONE_AT_A_TIME.lock().await;
+    proof(false).await;
+}
+
+/// B1b part 2: an agent whose template declares the `lookup` tool uses it through the Rust door. The call is
+/// checked and recorded (its row, its kept lookup, its fact), and the reply says what was done.
+#[tokio::test]
+async fn a_declared_tool_runs_through_the_rust_door_checked_and_recorded() {
+    if !rig_up("a_declared_tool_runs_through_the_rust_door_checked_and_recorded") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    proof(true).await;
+}
+
+async fn proof(tooled: bool) {
     let tok = token_hex(3);
     let u = format!("u:fw-{tok}");
     let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
@@ -127,18 +146,27 @@ async fn the_grader_runs_as_a_process_of_the_kernels_own_program() {
     std::env::remove_var("SPINE_GRADE_LIVE");
     std::env::remove_var("SPINE_FAKE_REPLY");
     // the scripted model: one round, the reply tool called with a typed grade
-    std::env::set_var(
-        "SPINE_FAKE_SCRIPT",
-        json!([{"tool": "reply", "args": {"verdict": "B", "reason": "it gave back what was asked, every word"}}]).to_string(),
-    );
+    let grade = json!({"tool": "reply", "args": {"verdict": "B", "reason": "it gave back what was asked, every word"}});
+    let script = if tooled { json!([{"tool": "lookup", "args": {"query": "from identities limit 3"}}, grade]) } else { json!([grade]) };
+    std::env::set_var("SPINE_FAKE_SCRIPT", script.to_string());
     // the grader on the Rust hull: the kernel's own program, started in its agent mode
     std::env::set_var("SPINE_FIRMWARE_HULL", "grader");
     std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    // the tool proof's grader is the shipped one with the lookup tool declared (a proof-only template, in the proof's own home)
+    let grader_template = if tooled {
+        let mut t: Value = serde_json::from_str(&std::fs::read_to_string(spine_dir().join("templates/firmware-grader.v0.json")).unwrap()).unwrap();
+        t["capabilities"] = json!(["ask", "tools:lookup"]);
+        let p = home.join("grader-with-lookup.json");
+        std::fs::write(&p, t.to_string()).unwrap();
+        p.display().to_string()
+    } else {
+        "templates/firmware-grader.v0.json".to_string()
+    };
     let crew = home.join("crew.v0.json");
     std::fs::write(
         &crew,
         json!({"format": "orreth-crew/1",
-               "seats": [{"template": "templates/echo-resident.v0.json"}, {"template": "templates/firmware-grader.v0.json"}]})
+               "seats": [{"template": "templates/echo-resident.v0.json"}, {"template": grader_template}]})
         .to_string(),
     )
     .unwrap();
@@ -184,7 +212,7 @@ async fn the_grader_runs_as_a_process_of_the_kernels_own_program() {
     assert_eq!(j["did"], json!(did));
     assert_eq!(j["admitted_by"], json!("admitted on the crew manifest — this kernel spawned this body"), "{j}");
     let r = g.client().query_one("SELECT life, kind, capabilities, sig FROM spine_joins WHERE did = $1 ORDER BY join_id DESC LIMIT 1", &[&did]).await.unwrap();
-    assert_eq!((r.get::<_, i32>(0), r.get::<_, String>(1), r.get::<_, String>(2)), (1, "firmware".to_string(), "[\"ask\"]".to_string()));
+    assert_eq!((r.get::<_, i32>(0), r.get::<_, String>(1), r.get::<_, String>(2)), (1, "firmware".to_string(), if tooled { "[\"ask\",\"tools:lookup\"]" } else { "[\"ask\"]" }.to_string()));
     assert!(!r.get::<_, String>(3).is_empty(), "the join is signed by the agent's own key");
     let worn: Vec<String> = g
         .client()
@@ -241,6 +269,22 @@ async fn the_grader_runs_as_a_process_of_the_kernels_own_program() {
     assert!(shape.is_some_and(|s| s.contains("\"answer\"")), "the reply kept its shape");
     let m = wait_for(port, "/measurements", &jb, Duration::from_secs(60), |v| !v["measurements"]["trust"]["value"].is_null()).await;
     println!("graded · {gid}: {reply:?} · signed verdict on {aid} · trust now {}", m["measurements"]["trust"]["value"]);
+
+    if tooled {
+        // the tool call: checked, run, and recorded under the ask it served
+        assert!(journey.contains("used the lookup tool through the door"), "{journey}");
+        let tc = g.client().query_one("SELECT ok, result, service IS NOT NULL, authority_chain, marker IS NOT NULL FROM spine_tool_calls WHERE did = $1 AND tool = 'lookup' AND ask = $2", &[&did, &gid]).await.expect("one recorded tool call");
+        assert!(tc.get::<_, bool>(0) && tc.get::<_, Option<String>>(1).unwrap_or_default().starts_with("looked up: "), "{:?}", tc.get::<_, Option<String>>(1));
+        assert!(tc.get::<_, bool>(2) && tc.get::<_, bool>(4), "the call names the tool's own self and wears the ask's stamp");
+        assert!(tc.get::<_, Option<String>>(3).unwrap_or_default().contains(&did), "the agent stands in the chain");
+        let kept: i64 = g.client().query_one("SELECT count(*) FROM spine_queries WHERE by_did = $1 AND ask = $2 AND universe = $3", &[&did, &gid, &u]).await.unwrap().get(0);
+        assert_eq!(kept, 1, "the lookup is kept, so a person can run it again");
+        let shape: String = g.client().query_one("SELECT reply_shape FROM spine_asks WHERE ask_id = $1", &[&gid]).await.unwrap().get::<_, Option<String>>(0).unwrap_or_default();
+        assert!(shape.contains("Used the lookup tool"), "the reply says what was done: {shape}");
+        let facts: i64 = g.client().query_one("SELECT count(*) FROM spine_outbox WHERE convert_from(body, 'UTF8') LIKE '%orreth.tool.called.v1%' AND convert_from(body, 'UTF8') LIKE $1", &[&format!("%{gid}%")]).await.unwrap().get(0);
+        assert_eq!(facts, 1, "the tool call is a fact");
+        println!("tooled · the grader used the lookup tool through the Rust door: checked, kept, recorded, said in its reply");
+    }
 
     // ---- 3. the running check: the kernel asks, the Rust agent proves its key, the kernel verifies
     let kc = wait_for(port, "/keychecks", &jb, Duration::from_secs(120), |v| {

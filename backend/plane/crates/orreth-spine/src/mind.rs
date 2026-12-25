@@ -7,6 +7,9 @@
 //! Covenant rule 5 holds: the KERNEL's process never calls anything here. Only the agent's
 //! process does, so the kernel still never sees a prompt.
 //!
+//! The door (`Door`) is here too: the kernel's reply tool, and the declared tools this hull carries
+//! (`CARRIED_TOOLS`: `lookup`), each real call checked and recorded as the Python `ToolDoor` does.
+//!
 //! The twin of `spine/orreth_spine/gateway.py` (`LiteLLMGateway.think_acting`), with one lane
 //! more for proofs: a fake mind that speaks a fixed reply (`SPINE_FAKE_REPLY`, as the Python
 //! body's) or plays a script of rounds (`SPINE_FAKE_SCRIPT`), and is metered like a real one.
@@ -121,11 +124,22 @@ impl Deltas {
 
 // ---- the door (the reply tool first) ---------------------------------------------------------------
 
-/// The tool door of one thought. B1b carries the kernel's own reply tool only; an agent's other
-/// tools are not offered by this door yet, so a mind never sees one it could not use.
+/// The tools this door can run for an agent today, beside the kernel's reply tool.
+pub const CARRIED_TOOLS: [&str; 1] = ["lookup"];
+
+/// The tool door of one thought: the kernel's own reply tool, and the tools the agent's template
+/// declares that this door carries (`CARRIED_TOOLS`). A mind never sees a tool it could not use.
+/// Every real tool call is checked first (the tool is not retired; the agent, the tool and the
+/// work each stand on a person's yes), then recorded: its row, its marker, its fact.
 #[derive(Debug, Clone, Default)]
 pub struct Door {
     reply_spec: Option<Value>,
+    /// The declarations of the real tools offered this turn (`tools.v0.json` rows).
+    tools: Vec<Value>,
+    /// The marker of the ask being served: a tool's act is filed under it.
+    marker: Option<String>,
+    /// Who stands behind this work so far: the person first, then every self whose words were read.
+    chain: Vec<String>,
     /// What the agent passed the reply tool, when it has.
     pub final_: Option<Value>,
     /// The tools this door really ran this turn: the reply's "what was done".
@@ -143,17 +157,141 @@ impl Door {
         Door { reply_spec: Some(spec.unwrap_or_else(reply::tool_spec)), ..Door::default() }
     }
 
-    pub fn schemas(&self) -> Vec<Value> {
-        self.reply_spec.iter().cloned().collect()
+    /// The same door, also offering these declared tools, their acts filed under `marker`.
+    pub fn with_tools(mut self, decls: Vec<Value>, marker: Option<String>, chain: Vec<String>) -> Door {
+        self.tools = decls.into_iter().filter(|d| d["name"].as_str().is_some_and(|n| CARRIED_TOOLS.contains(&n))).collect();
+        self.marker = marker;
+        self.chain = chain;
+        self
     }
 
-    /// One call at the door: what the tool told, as the mind reads it.
-    pub fn call(&mut self, name: &str, args: &Value) -> String {
-        if name == reply::TOOL && self.reply_spec.is_some() {
-            self.final_ = Some(if args.is_object() { args.clone() } else { json!({}) });
-            return reply::RECORDED.into();
-        }
+    pub fn schemas(&self) -> Vec<Value> {
+        let tools = self.tools.iter().map(|d| json!({"name": d["name"], "description": d["description"], "input_schema": d["input_schema"]}));
+        self.reply_spec.iter().cloned().chain(tools).collect()
+    }
+
+    fn undeclared(name: &str) -> String {
         format!("this body never declared the {} tool \u{2014} a template declares its tools, or the door stays shut", crate::py::repr_str(name))
+    }
+
+    /// The reply tool, or the refusal for a tool this door does not offer. `None`: a real tool, for `call`.
+    fn at_once(&mut self, name: &str, args: &Value) -> Option<String> {
+        if name == reply::TOOL {
+            if self.reply_spec.is_none() {
+                return Some(Self::undeclared(name));
+            }
+            self.final_ = Some(if args.is_object() { args.clone() } else { json!({}) });
+            return Some(reply::RECORDED.into());
+        }
+        if !self.tools.iter().any(|d| d["name"].as_str() == Some(name)) {
+            return Some(Self::undeclared(name));
+        }
+        None
+    }
+
+    /// One call at the door: what the tool told, as the mind reads it. A refusal is told in words.
+    pub async fn call(&mut self, g: &mut Ground, who: &Who<'_>, name: &str, args: &Value) -> Result<String, RoadError> {
+        if let Some(said) = self.at_once(name, args) {
+            return Ok(said);
+        }
+        let decl = self.tools.iter().find(|d| d["name"].as_str() == Some(name)).cloned().unwrap_or(Value::Null);
+        let u = who.universe.scope.clone();
+        let args = if args.is_object() { args.clone() } else { json!({}) };
+        let row = g.client().query_opt("SELECT did, state FROM spine_services WHERE scope = $1 AND kind = 'tool' AND name = $2", &[&u, &name]).await?;
+        let service: Option<String> = row.as_ref().map(|r| r.get(0));
+        if row.as_ref().is_some_and(|r| r.get::<_, String>(1) == "retired") {
+            return Ok(format!("the {name} tool is retired on this shelf \u{2014} at rest, never deleted; the human restores it (\"restore the {name} tool\") before it serves again"));
+        }
+        // the agent acting and the tool it uses each stand on a person's yes; so does the work itself
+        let served_name = format!("the {name} tool");
+        let served = service.as_deref().map(|d| (d, served_name.as_str()));
+        if let Some(words) = origin_live::check(g, who.universe, "tool", who.did, Some(who.name), served).await {
+            return Ok(words);
+        }
+        if let Some(words) = work_refusal(g, who, "tool").await {
+            return Ok(words);
+        }
+        // a tool that must wait for a person: this door cannot hold one yet, so it does not run
+        let class = crate::tools::consequence_of(&decl, Some(&args));
+        let benched = g
+            .client()
+            .query_opt("SELECT 1 FROM spine_identities WHERE did = $1 AND scope = $2 AND state = 'probation'", &[&who.did, &u])
+            .await?
+            .is_some();
+        if class != "routine" || benched {
+            return Ok(format!(
+                "the {name} tool was not run: {} and the kernel's Rust agents cannot hold a tool for a person yet \u{2014} nothing was done",
+                if benched { "this agent is on probation, so every tool it uses waits for a person's yes," } else { "this use needs a person's yes," }
+            ));
+        }
+        // the act
+        let (told, journal, ok) = match name {
+            "lookup" => {
+                let text = args["query"].as_str().unwrap_or_default();
+                match crate::objectives_live::lookup_on(None, g.client(), &u, text, None).await {
+                    Ok(out) => {
+                        let qid = crate::objectives_live::keep_lookup(g.client(), &u, &out, who.did, who.ask).await?;
+                        let kept = crate::query::kept_words(
+                            out["count"].as_i64().unwrap_or(0),
+                            crate::py::truthy(&out["more"]),
+                            &qid,
+                            out["plan_hash"].as_str().unwrap_or_default(),
+                            out["result_hash"].as_str().unwrap_or_default(),
+                        );
+                        (crate::query::told(&out, Some(&qid)), kept, true)
+                    }
+                    Err(RoadError::Refused(e)) => {
+                        let said = format!("That lookup was not read, and nothing was looked up: {e}");
+                        (said.clone(), said, true)
+                    }
+                    Err(e) => (cut(&e.to_string()), cut(&e.to_string()), false),
+                }
+            }
+            _ => ("this door does not carry that tool yet".to_string(), "this door does not carry that tool yet".to_string(), false),
+        };
+        self.acts.push(reply::did_line(name, &json!(if ok { journal.as_str() } else { "it failed" })));
+        // the record: the call's row, an action under the ask's marker, the fact on the feed
+        let mut chain = self.chain.clone();
+        if !chain.iter().any(|d| d == who.did) {
+            chain.push(who.did.to_string());
+        }
+        chain.push(service.clone().unwrap_or_else(|| format!("tool:{name}")));
+        let (marker, root, origin) = stamp_of(g, who).await?;
+        let seen = observation_of(g, &u, who.ask).await;
+        let mut env_marker = crate::markers_live::as_env(g, &u, self.marker.as_deref()).await?;
+        let action = crate::markers_live::new_id();
+        let kept: String = journal.chars().take(500).collect();
+        let tx = g.client_mut().transaction().await?;
+        tx.execute(
+            "INSERT INTO spine_tool_calls (did, tool, args, ok, result, authority_chain, ask, service, marker, root, origin, observation_id) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+            &[&who.did, &name, &args.to_string(), &ok, &kept, &json!(chain).to_string(), &who.ask, &service, &marker, &root, &origin, &seen],
+        )
+        .await?;
+        if ok {
+            let about = format!("{name}:{}", self.marker.as_deref().unwrap_or(who.did));
+            crate::markers_live::insert(&tx, &action, "action", self.marker.as_deref(), &about, who.did, Some(name), &u).await?;
+            env_marker = Some(json!({"kind": "action", "id": action, "parent": self.marker, "by": who.did}));
+        }
+        let mut payload = json!({"ref": who.ask.unwrap_or(who.did), "hash": crate::hash::content_hash(&args), "tool": name, "ok": ok, "by": who.did});
+        if let Some(s) = &service {
+            payload["service"] = json!(s);
+        }
+        let e = crate::envelope::Mint {
+            kind: "event".into(),
+            r#type: crate::export_live::TOOL_CALLED.into(),
+            universe_id: u.clone(),
+            scope_path: u.clone(),
+            payload,
+            correlation_id: who.ask.map(str::to_string),
+            authority_chain: Some(chain),
+            aggregate: None,
+            marker: env_marker,
+        }
+        .mint()?;
+        crate::outbox::add_row(&tx, &crate::envelope::encode(&e)?, e["message_id"].as_str().unwrap_or_default()).await?;
+        tx.commit().await?;
+        Ok(if ok { told } else { format!("the {name} tool failed honestly: {told}") })
     }
 }
 
@@ -453,7 +591,7 @@ pub async fn think(
             let mut last = String::new();
             for step in script {
                 if let Some(tool) = step["tool"].as_str() {
-                    last = door.call(tool, &step["args"]);
+                    last = door.call(g, who, tool, &step["args"]).await?;
                     if door.final_.is_some() {
                         return Ok((String::new(), notes));
                     }
@@ -553,7 +691,7 @@ pub async fn think(
             let f = &c["function"];
             let name = f["name"].as_str().unwrap_or_default();
             let args = serde_json::from_str::<Value>(f["arguments"].as_str().filter(|a| !a.is_empty()).unwrap_or("{}")).unwrap_or(json!({}));
-            let result = door.call(name, &args);
+            let result = door.call(g, who, name, &args).await?;
             if name != reply::TOOL {
                 notes.push(format!("used the {name} tool through the door"));
             }
@@ -578,14 +716,20 @@ mod tests {
     fn the_door_offers_the_reply_tool_and_nothing_undeclared() {
         let mut shut = Door::shut();
         assert!(shut.schemas().is_empty());
-        assert!(shut.call("reply", &json!({"answer": "x"})).contains("never declared the 'reply' tool"));
+        assert!(shut.at_once("reply", &json!({"answer": "x"})).unwrap().contains("never declared the 'reply' tool"));
         assert!(shut.final_.is_none());
         let mut door = Door::with_reply(None);
         assert_eq!(door.schemas().len(), 1);
-        assert!(door.call("lookup", &json!({})).contains("never declared the 'lookup' tool"));
+        assert!(door.at_once("lookup", &json!({})).unwrap().contains("never declared the 'lookup' tool"));
         assert!(door.final_.is_none());
-        assert_eq!(door.call(reply::TOOL, &json!({"answer": "four"})), reply::RECORDED);
+        assert_eq!(door.at_once(reply::TOOL, &json!({"answer": "four"})).unwrap(), reply::RECORDED);
         assert_eq!(door.final_, Some(json!({"answer": "four"})));
+        // a declared tool this door carries is offered beside the reply tool; one it does not carry is never shown
+        let decls = vec![json!({"name": "lookup", "description": "d", "input_schema": {"type": "object"}}), json!({"name": "weather", "description": "w", "input_schema": {}})];
+        let mut tooled = Door::with_reply(None).with_tools(decls, None, vec![]);
+        assert_eq!(tooled.schemas().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect::<Vec<_>>(), ["reply", "lookup"]);
+        assert!(tooled.at_once("lookup", &json!({})).is_none(), "a real tool goes on to the checked call");
+        assert!(tooled.at_once("weather", &json!({})).unwrap().contains("never declared"));
         // a judgement's door carries the judgement's own fields
         let judged = Door::with_reply(Some(reply::verdict_spec("grade")));
         assert!(judged.schemas()[0]["input_schema"]["properties"].get("verdict").is_some());

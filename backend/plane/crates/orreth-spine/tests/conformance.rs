@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp1, the bytes · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b: `query_told` · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4: seconds-v0 (the `second_*` kinds) · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp2, the ground and the rails: rail_names · outbox_row · inbox_key · 2026-09-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road: ladder_step · manifest_pin · ask_fact · refused_fact · ask_kind · otpauth · hold_words · 2026-09-22
@@ -62,6 +63,7 @@ const PORTED_KINDS: &[&str] = &[
     "query_names",
     "query_words",
     "query_kept_words",
+    "query_told",
     "query_found",
     "query_pair",
     "objectives_found",
@@ -1826,6 +1828,7 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             same!(q::words(&plan), s(&exp["words"]).to_string(), "words");
             same!(q::parse(s(&exp["words"]), s(&inp["plan"]["now"])).unwrap(), plan, "the words read back to the same plan");
         }
+        "query_told" => same!(orreth_spine::query::told(&inp["answer"], inp["query_id"].as_str()), s(&exp["told"]).to_string(), "told"),
         "query_kept_words" => same!(
             orreth_spine::query::kept_words(inp["count"].as_i64().unwrap(), inp["more"].as_bool().unwrap(), s(&inp["query_id"]), s(&inp["plan_hash"]), s(&inp["result_hash"])),
             s(&exp["words"]).to_string(),

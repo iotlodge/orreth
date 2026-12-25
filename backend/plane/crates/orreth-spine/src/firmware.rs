@@ -73,9 +73,12 @@ pub fn carries(template: &Value, binding: bool) -> Result<(), String> {
     if !template["mind"].is_object() {
         return Err("the Rust hull carries an agent with an AI model; this template names none".into());
     }
-    let tools: Vec<&str> = template["capabilities"].as_array().map(|a| a.iter().filter_map(Value::as_str).filter(|c| c.starts_with("tools:")).collect()).unwrap_or_default();
+    let tools: Vec<&str> = template["capabilities"]
+        .as_array()
+        .map(|a| a.iter().filter_map(Value::as_str).filter_map(|c| c.strip_prefix("tools:")).filter(|t| *t != reply::TOOL && !mind::CARRIED_TOOLS.contains(t)).collect())
+        .unwrap_or_default();
     if !tools.is_empty() {
-        return Err(format!("the Rust hull's door does not carry these tools yet: {}", tools.join(", ")));
+        return Err(format!("the Rust hull's door does not carry these tools yet: {}", tools.iter().map(|t| format!("tools:{t}")).collect::<Vec<_>>().join(", ")));
     }
     Ok(())
 }
@@ -159,6 +162,8 @@ struct Agent {
     lane: Lane,
     deltas: Option<Deltas>,
     rounds: usize,
+    /// The shipped tool declarations (`tools.v0.json`): what the door may offer.
+    tools: Vec<Value>,
 }
 
 /// What one serve is about.
@@ -730,6 +735,12 @@ impl Agent {
         if shaped {
             system.push_str(&format!("\n\n{}", judging.as_deref().map(reply::verdict_words).unwrap_or_else(|| reply::SYSTEM_WORDS.to_string())));
             door = Door::with_reply(judging.as_deref().map(reply::verdict_spec));
+        }
+        if self.lane.acting() {
+            // the tools the template declares (as this step narrowed them) that this door carries
+            let decls: Vec<Value> = self.tools.iter().filter(|d| d["name"].as_str().is_some_and(|n| caps.iter().any(|c| c.strip_prefix("tools:") == Some(n)))).cloned().collect();
+            let marker = sv.marker.as_ref().and_then(|m| m["id"].as_str().map(str::to_string));
+            door = door.with_tools(decls, marker, hull::full_chain(&sv.chain, &strings(&state["read"]), &self.did));
         }
         let rounds = if self.rounds > 0 { self.rounds } else { mind::ROUNDS };
         let who = self.who(Some(sv.ask.as_str()).filter(|a| !a.is_empty()));
@@ -1466,6 +1477,7 @@ pub async fn run(args: Args) -> i32 {
         policy,
         universe,
         scope: scope.clone(),
+        tools: crate::tools::declarations(&spine).unwrap_or_default(),
         spine,
         lane,
         deltas,
@@ -1643,7 +1655,9 @@ mod tests {
         assert!(carries(&critic, false).unwrap_err().contains("the grader only"));
         let mut tooled = grader.clone();
         tooled["capabilities"] = json!(["ask", "tools:lookup"]);
-        assert!(carries(&tooled, false).unwrap_err().contains("tools:lookup"));
+        assert_eq!(carries(&tooled, false), Ok(()), "the door carries lookup");
+        tooled["capabilities"] = json!(["ask", "tools:lookup", "tools:weather"]);
+        assert_eq!(carries(&tooled, false).unwrap_err(), "the Rust hull's door does not carry these tools yet: tools:weather");
         let mut mindless = grader.clone();
         mindless.as_object_mut().unwrap().remove("mind");
         assert!(carries(&mindless, false).unwrap_err().contains("names none"));

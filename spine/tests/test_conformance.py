@@ -1226,6 +1226,9 @@ def test_fixture(contract, case):
         from orreth_spine import query
         assert query.words(inp["plan"]) == exp["words"]
         assert query.parse(exp["words"], inp["plan"]["now"]) == inp["plan"]
+    elif kind == "query_told":                   # 0.3.0 B1b: an answer as an agent's mind is shown it
+        from orreth_spine import query
+        assert query.told(inp["answer"], inp["query_id"]) == exp["told"]
     elif kind == "query_kept_words":
         from orreth_spine import query
         assert query.kept_words(inp["count"], inp["more"], inp["query_id"], inp["plan_hash"], inp["result_hash"]) == exp["words"]

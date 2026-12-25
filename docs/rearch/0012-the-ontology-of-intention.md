@@ -1874,7 +1874,7 @@ nothing changes; the Python grader serves as before. **The setting is off by def
 - **One real model call has served through it** (JB's walk, below), not many. Failure paths at
   the gateway (a spent allowance, a refusal, a dark gateway) are written and have not been met live.
 - **Only the grader.** Every other agent is still a Python process.
-- **No tool but the reply tool.** `lookup` was named as the first real tool; it is not here.
+- ~~No tool but the reply tool.~~ *`lookup` built in part 2, below. No other tool.*
 - **No `tool`, `ask`, `wait` or `import` step.** The runner knows them; this agent ends the run
   with “CANNOT ACT … does not run yet”. So no sub-agent call yet. No shipped graph uses them.
 - ~~No test-set run.~~ *Built in part 2, below.*
@@ -1937,8 +1937,41 @@ Experiment on the grader would have waited for a run that never came. *Proven li
 run with a named model, and a case that pays a real model (alone, the grader refuses to grade its
 own words, so its cases cost nothing).
 
-*Next in B1b (part 2), in order:* ~~the test-set command~~ · `lookup`
-through the door · the `tool` and `ask` steps (the sub-agent call) · then the choice of the next
+**B1b part 2, second piece — `lookup` through the door (2026-12-25, JB's word: “continue with
+lookup”).** The Rust agent's door now runs a real tool. An agent whose template declares
+`tools:lookup` is offered it, and each call goes through the same steps as the Python door:
+
+1. The tool must be declared by the template, and must not be retired on the shelf.
+2. The agent, the tool, and the work itself must each stand on a person's yes (the origin law).
+3. A use that needs a person's yes, or any use by an agent on probation, does not run.
+4. The lookup runs (read only, no model) and is kept: who made it, for which work, its plan and
+   the hash of its result, so a person can run it again.
+5. The call is recorded: its row, an action under the ask's marker, and its fact on the feed.
+6. The reply's “what was done” says the tool was used.
+
+The words a lookup's answer is shown in are now one law on both sides (`query.told`, six new
+fixture cases, query-v0 273 → 279).
+
+*Decisions Fable made alone, JB's to overturn.*
+
+| # | Decision | Why |
+|---|---|---|
+| 6 | **A refusal at the door is told to the model in words**, and the turn goes on. | The model can then say plainly what it could not do. Nothing is hidden: the refusal is also recorded where the law records it. |
+| 7 | **A tool that would have to wait for a person does not run at all** on the Rust hull, and the agent is told why. The Python frame holds such a tool and asks the person. | Holding a tool for a person's yes, and releasing it, is not built in Rust yet. Refusing is safe; running it would not be. |
+| 8 | **A tool call is recorded the moment it runs**, not with the reply. | The act happened whether or not the reply lands, so its record must not depend on the landing. |
+| 9 | **The door carries `lookup` only.** A template that declares any other tool is still refused by the hull. | Each tool's executor has to be written and proven in Rust before it is offered. |
+
+*Said plainly.* **No agent that runs on the Rust hull today declares `lookup`.** The grader has no
+tools, and the only shipped agent that declares `lookup` is the analyzer, a workspace seat the
+hull does not carry yet. So this is proven with a proof-only copy of the grader's template that
+declares the tool, and with a scripted model. No real model has called a tool through this door.
+
+**Owed, on JB's word (2026-12-25): a guide section for the kernel's Rust agents.** “The guide
+will be important for humans and agents (that bidirectional theme).” It is to be written when
+the time is right: my reading is once more than the grader runs on the Rust hull and the door
+carries the tools those agents use. It must read plainly for a person and be usable by an agent.
+
+*Next in B1b (part 2), in order:* ~~the test-set command~~ · ~~`lookup` through the door~~ · the `tool` and `ask` steps (the sub-agent call) · then the choice of the next
 agent to move.
 
 ---

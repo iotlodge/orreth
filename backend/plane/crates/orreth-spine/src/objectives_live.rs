@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A3b (canon 0012 §4.2–§4.6 · §17): THE RECORDS on the ground — the twin of `orreth_spine/objectives.py` · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b: `keep_lookup`, an agent's lookup kept (the twin of `query.keep`) · 2026-12-25
 //! THE RECORDS on the ground: every ask is made an objective with the kernel's
 //! one observation, the records are SETTLED from the asks (on the beat and at
 //! every read), what was shown is kept as evidence, and a person's link is
@@ -487,6 +488,34 @@ async fn answer_plan(c: &Client, scope: &str, plan: &crate::query::Plan) -> Resu
     let width = if plan.correlate.is_some() { crate::query::CFIELDS.len() } else { crate::query::FIELDS.len() }; // A4d: a candidate's row is wider
     let fetched: Vec<Vec<Option<String>>> = rows.iter().map(|r| (0..width).map(|i| r.get::<_, Option<String>>(i)).collect()).collect();
     Ok(crate::query::shape(plan, &fetched))
+}
+
+/// 0.3.0 B1b (`query.keep`): keep one lookup an agent made: who, for which work, the plan and the
+/// result's hash, never the rows. Returns its name.
+pub async fn keep_lookup(c: &Client, scope: &str, answer: &Value, by: &str, ask: Option<&str>) -> Result<String, RoadError> {
+    let mut work: (Option<String>, Option<String>, Option<String>) = (None, None, None);
+    if let Some(a) = ask {
+        let r = c
+            .query_opt(
+                "SELECT o.objective_id, o.intention_id, (SELECT b.observation_id FROM spine_observations b WHERE b.objective_id = \
+                 o.objective_id ORDER BY b.at LIMIT 1) FROM spine_objectives o WHERE o.ask_id = $1",
+                &[&a],
+            )
+            .await?;
+        if let Some(r) = r {
+            work = (r.get(0), r.get(1), r.get(2));
+        }
+    }
+    let qid = crate::world::mint_id("qry", 8);
+    let count = answer["count"].as_i64().unwrap_or(0) as i32;
+    c.execute(
+        "INSERT INTO spine_queries (query_id, by_did, ask, objective_id, observation_id, intention_id, cost, plan, plan_hash, result_hash, \
+         count, more, universe) VALUES ($1, $2, $3, $4, $5, $6, $7, $8::text::jsonb, $9, $10, $11, $12, $13)",
+        &[&qid, &by, &ask, &work.0, &work.2, &work.1, &crate::query::WALK, &answer["plan"].to_string(), &answer["plan_hash"].as_str().unwrap_or_default(),
+          &answer["result_hash"].as_str().unwrap_or_default(), &count, &crate::py::truthy(&answer["more"]), &universe_of(scope)],
+    )
+    .await?;
+    Ok(qid)
 }
 
 const KEPT_LOOKUPS: &str = "SELECT query_id, by_did, ask, objective_id, observation_id, intention_id, cost, plan::text, plan_hash, result_hash, \
