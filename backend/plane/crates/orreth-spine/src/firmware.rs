@@ -15,7 +15,7 @@
 //! ground line, not two. The landing re-reads the ask under a lock: an ask already settled by
 //! another is left alone and the work is dropped, said on the agent's own line.
 //!
-//! What this hull carries: an agent whose function is `grade`, with a mind, and of tools only those
+//! What this hull carries: the grader and the identity agent (`CARRIED_FUNCTIONS`), with a mind, and of tools only those
 //! the door runs (`mind::CARRIED_TOOLS`) (`carries`). The kernel seats on this hull only the agents
 //! the setting `SPINE_FIRMWARE_HULL` names AND this hull carries; every other seat stays on the
 //! Python frame.
@@ -76,8 +76,8 @@ pub fn carries(template: &Value, binding: bool) -> Result<(), String> {
     if binding {
         return Err("a workspace seat (a binding) is not carried by the Rust hull yet".into());
     }
-    if template["function"].as_str() != Some("grade") {
-        return Err("the Rust hull carries the grader only, so far".into());
+    if !CARRIED_FUNCTIONS.contains(&template["function"].as_str().unwrap_or_default()) {
+        return Err("the Rust hull carries the grader and the identity agent only, so far".into());
     }
     if !template["mind"].is_object() {
         return Err("the Rust hull carries an agent with an AI model; this template names none".into());
@@ -178,6 +178,9 @@ struct Agent {
     /// How often each waiting run has stumbled on its way back, in this life.
     stumbles: Mutex<HashMap<String, u32>>,
 }
+
+/// The agents this hull carries, by their template's function: the grader and the identity agent.
+pub const CARRIED_FUNCTIONS: [&str; 2] = ["grade", "identify"];
 
 /// How long a run waits for another agent's answer before it says so and ends, in seconds.
 pub const ASK_WAIT_S: i64 = 300;
@@ -564,6 +567,24 @@ impl Agent {
                     }
                     read.push(experiments::KERNEL.to_string());
                 }
+            }
+        }
+        // the identity agent holds the ceremony and the seats; under an experiment it reads the trial life's
+        // claims off the kernel's record, never its own words
+        if self.function.as_deref() == Some("identify") {
+            let xp = match &sv.experiment {
+                Some(xid) => experiments_live::get(c, xid).await?,
+                None => None,
+            };
+            match xp {
+                Some(xp) => {
+                    let claims = if truthy(&xp["claims"]) { xp["claims"].clone() } else { crate::chips_live::claims_for(c, &u, &xp).await? };
+                    notes.push(format!("THE TRIAL LIFE'S CLAIMS (the kernel's record) \u{2014} {}", chips::claims_words(&claims)));
+                }
+                None => notes.push(chips::seats_words(&crate::chips_live::seats_held(c, &u).await?)),
+            }
+            if !read.iter().any(|r| r == experiments::KERNEL) {
+                read.push(experiments::KERNEL.to_string());
             }
         }
         // a live reply handed to the grader: the reply IS the evidence, another agent's words
@@ -1286,11 +1307,9 @@ impl Agent {
         }
         .mint()?;
         outbox::add_row(tx, &envelope::encode(&e)?, e["message_id"].as_str().unwrap_or_default()).await?;
-        if self.function.as_deref() != Some("grade") {
-            return Ok(true);
-        }
+        let function = self.function.as_deref().unwrap_or_default();
         // the grader's signed verdict on a LIVE reply (Trust reads it); a reply not in the form is said, never guessed
-        if let Some(gid) = &sv.grading {
+        if let Some(gid) = sv.grading.as_ref().filter(|_| function == "grade") {
             let v = operating::grade_of_live(reply_text);
             let line = if truthy(&v["grade"]) {
                 self.verdict_in(tx, None, "grader", ask_id, &v, reply_text, Some(gid)).await?;
@@ -1300,16 +1319,29 @@ impl Agent {
             };
             self.journey(tx, ask_id, &[line], &chain, sv.marker.as_ref(), true).await?;
         }
-        // the grader's signed verdict on an experiment: the evidence was the kernel's record of the arms
+        // a reviewer's signed verdict on an experiment, under its own name: the evidence was the kernel's record
+        // (the grader compares the arms; the identity agent says whether the trial life's claims were kept)
         if let Some(xid) = &sv.experiment {
-            let v = experiments::grade_of(reply_text);
-            let line = if !v["candidate"].is_null() || !v["verdict"].is_null() {
-                self.verdict_in(tx, Some(xid), "grader", ask_id, &v, reply_text, None).await?;
-                format!("wrote my signed verdict on the experiment {xid} under my own name")
-            } else {
-                format!("no verdict written on the experiment {xid} \u{2014} my reply did not keep the form")
+            let judged = match function {
+                "grade" => {
+                    let v = experiments::grade_of(reply_text);
+                    let kept = !v["candidate"].is_null() || !v["verdict"].is_null();
+                    Some(("grader", v, kept))
+                }
+                f => chips::reviewer_of_function(f).map(|reviewer| {
+                    let (v, kept) = chips::verdict_of(reviewer, reply_text);
+                    (reviewer, v, kept)
+                }),
             };
-            self.journey(tx, ask_id, &[line], &chain, sv.marker.as_ref(), true).await?;
+            if let Some((reviewer, v, kept)) = judged {
+                let line = if kept {
+                    self.verdict_in(tx, Some(xid), reviewer, ask_id, &v, reply_text, None).await?;
+                    format!("wrote my signed verdict on the experiment {xid} under my own name")
+                } else {
+                    format!("no verdict written on the experiment {xid} \u{2014} my reply did not keep the form")
+                };
+                self.journey(tx, ask_id, &[line], &chain, sv.marker.as_ref(), true).await?;
+            }
         }
         Ok(true)
     }
@@ -2073,7 +2105,10 @@ mod tests {
         assert!(carries(&grader, true).unwrap_err().contains("binding"));
         let mut critic = grader.clone();
         critic["function"] = json!("critique");
-        assert!(carries(&critic, false).unwrap_err().contains("the grader only"));
+        assert!(carries(&critic, false).unwrap_err().contains("the grader and the identity agent only"));
+        let mut identity = grader.clone();
+        identity["function"] = json!("identify");
+        assert_eq!(carries(&identity, false), Ok(()), "the identity agent is carried");
         let mut tooled = grader.clone();
         tooled["capabilities"] = json!(["ask", "tools:lookup"]);
         assert_eq!(carries(&tooled, false), Ok(()), "the door carries lookup");

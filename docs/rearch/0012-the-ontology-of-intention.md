@@ -2027,8 +2027,41 @@ after 30 seconds, not 300 ms.
   the same saved run as above, held for a person in place of another agent, with the reply
   shown to the person as a question and the tool run on their yes.
 
-*Next in B1b (part 2), in order:* ~~the test-set command~~ · ~~`lookup` through the door~~ · ~~the `tool` and `ask` steps (the sub-agent call)~~ · then the choice of the next
-agent to move (JB's: Identity and Architect are named; Fable's recommendation is in the session's reply).
+**The second agent on the Rust hull — Identity, as it serves today (2026-12-25, JB's word: “move
+Identity as it serves today”).** `SPINE_FIRMWARE_HULL=grader,identity` seats both on the Rust
+hull. Nothing about what Identity does has changed; it is the same agent, the same self, run by
+the kernel's own program.
+
+What Identity does today, and so what was moved:
+
+1. **At an Experiment's gate** the kernel asks it to judge a trial life. It reads the trial
+   life's claims off the kernel's record (who it joined as, what it said it wore, where it stood,
+   whether it left whole), answers, and ends with `identity: kept` or `identity: broken` and a
+   reason. Its verdict is written under its own name and signed with its own key, in the same
+   transaction as its reply.
+2. **Asked directly**, it is given the kernel's record of the ceremony and the seats to answer from.
+
+*Found on the way, and left as it is.* **Identity is not offered the reply tool today.** The
+setting `SPINE_REPLY_TOOL` names four agents by default (librarian, security, grader, critic),
+each added on JB's word. So Identity answers in plain words and the kernel reads its form line,
+exactly as on the Python frame. Adding it to that list is JB's call; it is one word in a setting.
+
+*Said plainly.*
+
+- **Off by default**, like the grader. JB's own setting names only the grader until he adds
+  `identity`.
+- **Proven with a scripted model.** No real model has answered as Identity on the Rust hull.
+- **Only the gate is proven live.** The direct ask (the ceremony and the seats) is written and
+  not proven live.
+- **Identity has no tools and one step in its graph.** The deeper graph, its cloud identity, and
+  any tool that changes something come after the tool that waits for a person's yes is built on
+  this hull.
+- **The security agent was not moved.** It has one more path (a person's words reviewed with a
+  thumb) that the Rust hull does not carry.
+
+*Next:* the tool that waits for a person's yes, on the Rust hull · then Identity's deeper graph
+and its cloud identity · then the Architect (no Architect is shipped in `spine/` today, so it
+is a new agent, not a move).
 
 ---
 

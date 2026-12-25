@@ -269,6 +269,141 @@ async fn a_graph_with_tool_wait_and_ask_steps_survives_a_kill() {
     let _ = std::fs::remove_dir_all(&home);
 }
 
+/// A draft cut onto the shelf on the owner's yes.
+async fn cut(port: u16, jb: &str, kind: &str, name: &str, body: Value) {
+    let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": kind, "name": name, "body": body})), jb).await;
+    assert_eq!(s, 201, "{d}");
+    let (s, held) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": d["draft"]["draft_id"]})), jb).await;
+    assert_eq!(s, 202, "{held}");
+    let ask_id = held["held"].as_str().unwrap().to_string();
+    knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true})), jb).await;
+    wait_for(port, &format!("/ask/{ask_id}"), jb, Duration::from_secs(30), |v| v["status"] == json!("replied")).await;
+}
+
+/// B1b: THE IDENTITY AGENT ON THE RUST HULL, as it serves today. An experiment opens on a new agent; its trial life
+/// runs; the kernel asks the identity agent to judge the trial life's claims; the identity agent (the kernel's own
+/// program, a Rust process) reads the kernel's record, answers in its form, and signs its verdict under its own
+/// name. The proposal carries its line.
+#[tokio::test]
+async fn the_identity_agent_judges_a_trial_life_from_the_rust_hull() {
+    if !rig_up("the_identity_agent_judges_a_trial_life_from_the_rust_hull") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    let tok = token_hex(3);
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "3600");
+    std::env::set_var("SPINE_GRADE_LIVE", "off");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    // the scripted model: one round of plain words ending in the identity agent's form line. The identity agent is
+    // not offered the reply tool today (`reply::DIAL_DEFAULT` names four agents; it is not one), so it answers in words.
+    let reason = "the trial life joined as bob's own self and wore what it said";
+    std::env::remove_var("SPINE_REPLY_TOOL");
+    std::env::set_var("SPINE_FAKE_SCRIPT", json!([{"text": format!("I read the kernel's record.\nidentity: kept \u{2014} {reason}")}]).to_string());
+    std::env::set_var("SPINE_FIRMWARE_HULL", "identity");
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    let crew = home.join("crew.v0.json");
+    std::fs::write(&crew, json!({"format": "orreth-crew/1", "levels": [{"at": "f:ops"}],
+        "seats": [{"template": "templates/echo-resident.v0.json", "at": "f:ops"}, {"template": "templates/firmware-identity.v0.json"}]}).to_string()).unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch");
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let jb = sit(port, "jb").await;
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| {
+        body_of(v, "echo")["state"] == json!("alive") && body_of(v, "identity")["state"] == json!("alive")
+    })
+    .await;
+    let identity = body_of(&v, "identity").clone();
+    let did = identity["did"].as_str().unwrap().to_string();
+    assert_eq!(identity["hull"], json!("rust"), "{identity}");
+    let said = identity["last_words"].as_array().unwrap().iter().map(|w| w.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    assert!(said.contains("identity is alive: ") && said.contains("the Rust hull") && said.contains("firmware (identify)"), "{said}");
+    println!("seated · the identity agent runs on the Rust hull as {did}");
+
+    // ---- an experiment opens on a new agent; its trial life runs; the identity agent is asked and answers
+    cut(port, &jb, "graph", "bob.v0", json!({"entry": "say", "nodes": [{"id": "say", "kind": "echo"}], "edges": []})).await;
+    cut(port, &jb, "golden", "bob", json!({"template": "bob", "cases": [{"ask": "hello bob", "expect": ["hello"]}, {"ask": "say moon", "expect": ["moon"]}]})).await;
+    let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "template", "name": "bob", "body": {"kind": "agent", "graph": "bob.v0", "nature": "a test agent", "capabilities": ["ask"]}})), &jb).await;
+    assert_eq!(s, 201, "{d}");
+    let (s, held) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": d["draft"]["draft_id"]})), &jb).await;
+    assert_eq!(s, 202, "{held}");
+    knock(port, "POST", "/confirm", Some(&json!({"ask_id": held["held"], "approve": true})), &jb).await;
+    let xs = wait_for(port, "/experiments", &jb, Duration::from_secs(60), |v| v["experiments"].as_array().is_some_and(|a| !a.is_empty())).await;
+    let xid = xs["experiments"][0]["experiment_id"].as_str().unwrap().to_string();
+    let proposed = wait_for(port, &format!("/experiments?id={xid}"), &jb, Duration::from_secs(240), |v| v["experiment"]["state"] == json!("proposed")).await;
+    let words = proposed["experiment"]["proposal"].as_str().unwrap().to_string();
+    assert!(words.contains(&format!("the identity chip finds the trial life's claims kept: {reason}")), "the proposal carries the identity agent's line: {words}");
+
+    // ---- its verdict: one row, under its own name, signed with the key it proved at the desk
+    let vr = g
+        .client()
+        .query_one("SELECT by_did, by_name, reviewer, verdict, sig, ask FROM spine_verdicts WHERE scope = $1 AND experiment_id = $2 AND reviewer = 'identity'", &[&u, &xid])
+        .await
+        .expect("one identity verdict on the experiment");
+    assert_eq!((vr.get::<_, String>(0), vr.get::<_, String>(1)), (did.clone(), "identity".to_string()));
+    let verdict: Value = serde_json::from_str(&vr.get::<_, String>(3)).unwrap();
+    assert_eq!(verdict["identity"], json!("kept"), "{verdict}");
+    let signed = json!({"experiment": xid, "reviewer": "identity", "verdict": verdict, "by": did, "on_ask": null});
+    let pk: String = g.client().query_one("SELECT public_key FROM spine_desk WHERE did = $1 AND status = 'done' ORDER BY asked_at DESC LIMIT 1", &[&did]).await.unwrap().get(0);
+    assert!(signed_by(&pk, &signed, &vr.get::<_, String>(4)), "the verdict's signature verifies against the key the identity agent proved at the desk");
+    // the ask it served: by the Rust agent, in its form
+    let rid: String = vr.get(5);
+    let (_, rv) = knock(port, "GET", &format!("/ask/{rid}"), None, &jb).await;
+    assert_eq!(rv["served_by"], json!(did), "{rv}");
+    assert!(rv["reply"].as_str().unwrap().contains(&format!("identity: kept \u{2014} {reason}")), "{rv}");
+    let journey = rv["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    assert!(journey.contains(&format!("wrote my signed verdict on the experiment {xid} under my own name")), "{journey}");
+    assert!(journey.contains("routed to the event edge"), "{journey}");
+    let metered: i64 = g.client().query_one("SELECT count(*) FROM spine_meter WHERE did = $1 AND ask = $2", &[&did, &rid]).await.unwrap().get(0);
+    assert_eq!(metered, 1, "its one thought is on the meter, under the ask it served");
+    println!("judged · the identity agent found the trial life's claims kept, signed under its own name: {}", &words[..words.len().min(200)]);
+
+    let pids: Vec<u32> = ["echo", "identity"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+}
+
 async fn proof(tooled: bool) {
     let tok = token_hex(3);
     let u = format!("u:fw-{tok}");
