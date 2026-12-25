@@ -9,6 +9,7 @@
 //!
 //! The door (`Door`) is here too: the kernel's reply tool, and the declared tools this hull carries
 //! (`CARRIED_TOOLS`: `lookup`), each real call checked and recorded as the Python `ToolDoor` does.
+//! A use that must wait for a person's yes is returned as a hold (`Told::Hold`) and never run.
 //!
 //! The twin of `spine/orreth_spine/gateway.py` (`LiteLLMGateway.think_acting`), with one lane
 //! more for proofs: a fake mind that speaks a fixed reply (`SPINE_FAKE_REPLY`, as the Python
@@ -129,6 +130,8 @@ impl Deltas {
 pub enum Told {
     Said(String),
     Refused(String),
+    /// The tool waits for a person's yes: `{hold, step}` (`hull::hold_of`). Nothing ran.
+    Hold(Value),
 }
 
 /// The tools this door can run for an agent today, beside the kernel's reply tool.
@@ -138,6 +141,7 @@ pub const CARRIED_TOOLS: [&str; 1] = ["lookup"];
 /// declares that this door carries (`CARRIED_TOOLS`). A mind never sees a tool it could not use.
 /// Every real tool call is checked first (the tool is not retired; the agent, the tool and the
 /// work each stand on a person's yes), then recorded: its row, its marker, its fact.
+/// A use that needs a person's yes is held, not run, unless this door was told the person said yes.
 #[derive(Debug, Clone, Default)]
 pub struct Door {
     reply_spec: Option<Value>,
@@ -147,6 +151,10 @@ pub struct Door {
     marker: Option<String>,
     /// Who stands behind this work so far: the person first, then every self whose words were read.
     chain: Vec<String>,
+    /// A person has said yes to this use: the door runs it without holding it again.
+    confirmed: bool,
+    /// A tool this door held for a person's yes: the thought ends, and the ask waits for them.
+    pub held: Option<Value>,
     /// What the agent passed the reply tool, when it has.
     pub final_: Option<Value>,
     /// The tools this door really ran this turn: the reply's "what was done".
@@ -169,6 +177,12 @@ impl Door {
         self.tools = decls.into_iter().filter(|d| d["name"].as_str().is_some_and(|n| CARRIED_TOOLS.contains(&n))).collect();
         self.marker = marker;
         self.chain = chain;
+        self
+    }
+
+    /// The same door, for a use a person has said yes to.
+    pub fn confirmed(mut self) -> Door {
+        self.confirmed = true;
         self
     }
 
@@ -200,6 +214,10 @@ impl Door {
     pub async fn call(&mut self, g: &mut Ground, who: &Who<'_>, name: &str, args: &Value) -> Result<String, RoadError> {
         Ok(match self.run(g, who, name, args).await? {
             Told::Said(s) | Told::Refused(s) => s,
+            Told::Hold(h) => {
+                self.held = Some(h);
+                format!("the {name} tool waits for a person's yes \u{2014} nothing ran")
+            }
         })
     }
 
@@ -228,18 +246,19 @@ impl Door {
         if let Some(words) = work_refusal(g, who, "tool").await {
             return Ok(Told::Refused(words));
         }
-        // a tool that must wait for a person: this door cannot hold one yet, so it does not run
-        let class = crate::tools::consequence_of(&decl, Some(&args));
-        let benched = g
-            .client()
-            .query_opt("SELECT 1 FROM spine_identities WHERE did = $1 AND scope = $2 AND state = 'probation'", &[&who.did, &u])
-            .await?
-            .is_some();
-        if class != "routine" || benched {
-            return Ok(Told::Refused(format!(
-                "the {name} tool was not run: {} and the kernel's Rust agents cannot hold a tool for a person yet \u{2014} nothing was done",
-                if benched { "this agent is on probation, so every tool it uses waits for a person's yes," } else { "this use needs a person's yes," }
-            )));
+        // a use that must wait for a person: held, never run (an agent on probation waits for every tool it uses)
+        if !self.confirmed {
+            let class = crate::tools::consequence_of(&decl, Some(&args));
+            let benched = g
+                .client()
+                .query_opt("SELECT 1 FROM spine_identities WHERE did = $1 AND scope = $2 AND state = 'probation'", &[&who.did, &u])
+                .await?
+                .is_some();
+            if class != "routine" || benched {
+                let class = if class == "routine" { "consequential".to_string() } else { class };
+                let level = crate::proof::level_for(&class, crate::tools::master(&decl)).unwrap_or("L2");
+                return Ok(Told::Hold(crate::hull::hold_of(name, &args, &class, level, benched)));
+            }
         }
         // the act
         let (told, journal, ok) = match name {
@@ -609,7 +628,7 @@ pub async fn think(
             for step in script {
                 if let Some(tool) = step["tool"].as_str() {
                     last = door.call(g, who, tool, &step["args"]).await?;
-                    if door.final_.is_some() {
+                    if door.held.is_some() || door.final_.is_some() {
                         return Ok((String::new(), notes));
                     }
                     notes.push(format!("used the {tool} tool through the door"));
@@ -713,6 +732,9 @@ pub async fn think(
                 notes.push(format!("used the {name} tool through the door"));
             }
             messages.push(json!({"role": "tool", "tool_call_id": c["id"], "content": result}));
+            if door.held.is_some() {
+                return Ok((String::new(), notes)); // a tool waits for a person: the thought ends here
+            }
         }
         if door.final_.is_some() {
             return Ok((r.text, notes)); // the agent gave its reply through the reply tool: the turn ends

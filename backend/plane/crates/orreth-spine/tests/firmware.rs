@@ -405,6 +405,132 @@ async fn the_identity_agent_judges_a_trial_life_from_the_rust_hull() {
     let _ = std::fs::remove_dir_all(&home);
 }
 
+/// B1b: A TOOL THAT WAITS FOR A PERSON'S YES, on the Rust hull. An agent on probation uses a tool: the tool does not
+/// run, the ask waits for a person in plain words, and the person's yes runs it once through the door. A no cancels,
+/// and a cancelled tool never ran.
+#[tokio::test]
+async fn a_tool_waits_for_a_persons_yes_on_the_rust_hull() {
+    if !rig_up("a_tool_waits_for_a_persons_yes_on_the_rust_hull") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    let tok = token_hex(3);
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "3600");
+    std::env::set_var("SPINE_GRADE_LIVE", "off");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    std::env::remove_var("SPINE_REPLY_TOOL");
+    // the scripted model: it calls the lookup tool, then would speak
+    std::env::set_var("SPINE_FAKE_SCRIPT", json!([{"tool": "lookup", "args": {"query": "from identities limit 3"}}, {"text": "I looked: {result}"}]).to_string());
+    std::env::set_var("SPINE_FIRMWARE_HULL", "identity");
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    // a proof-only template: the shipped identity agent with the lookup tool declared
+    let mut t: Value = serde_json::from_str(&std::fs::read_to_string(spine_dir().join("templates/firmware-identity.v0.json")).unwrap()).unwrap();
+    t["capabilities"] = json!(["ask", "tools:lookup"]);
+    let template = home.join("identity-with-lookup.json");
+    std::fs::write(&template, t.to_string()).unwrap();
+    let crew = home.join("crew.v0.json");
+    std::fs::write(&crew, json!({"format": "orreth-crew/1", "seats": [{"template": template.display().to_string()}]}).to_string()).unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch");
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let jb = sit(port, "jb").await;
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "identity")["state"] == json!("alive")).await;
+    let did = body_of(&v, "identity")["did"].as_str().unwrap().to_string();
+    assert_eq!(body_of(&v, "identity")["hull"], json!("rust"));
+    let calls = |ask: String| {
+        let (g, did) = (&g, did.clone());
+        async move { g.client().query_one("SELECT count(*) FROM spine_tool_calls WHERE did = $1 AND ask = $2", &[&did, &ask]).await.unwrap().get::<_, i64>(0) }
+    };
+
+    // ---- the agent is put on probation: every tool it uses now waits for a person
+    let (s, p) = knock(port, "POST", "/identities/probation", Some(&json!({"name": "identity", "on": true, "why": "this proof watches it"})), &jb).await;
+    assert!(s == 200 || s == 201, "probation: {s} {p}");
+
+    // ---- asked: it reaches for the tool; the tool does not run; the ask waits for the person, in plain words
+    let (s, asked) = knock(port, "POST", "/ask", Some(&json!({"text": "identity, who is here?", "to": ["identity"]})), &jb).await;
+    assert_eq!(s, 201, "{asked}");
+    let aid = asked["ids"][0].as_str().unwrap().to_string();
+    let held = wait_for(port, &format!("/ask/{aid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("awaiting-confirm")).await;
+    let question = held["reply"].as_str().unwrap();
+    assert!(question.starts_with("identity is on probation, so its use of the lookup tool waits for a person who may govern."), "{question}");
+    assert!(question.contains("Are you sure? The lookup act is consequential"), "{question}");
+    let h: Value = serde_json::from_str(&g.client().query_one("SELECT held FROM spine_asks WHERE ask_id = $1", &[&aid]).await.unwrap().get::<_, String>(0)).unwrap();
+    assert_eq!((h["tool"].as_str(), h["level"].as_str(), h["probation"].as_bool(), h["args"]["query"].as_str()), (Some("lookup"), Some("L2"), Some(true), Some("from identities limit 3")), "{h}");
+    assert_eq!(calls(aid.clone()).await, 0, "a held tool has not run");
+    let journey = held["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    assert!(journey.contains("the lookup act is consequential \u{2014} held at the interlock for the human"), "{journey}");
+    println!("held · the lookup tool did not run; the ask waits for a person: {question}");
+
+    // ---- the yes: the tool runs once through the door, recorded, and the reply says it was done on the person's word
+    let (s, c) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": aid, "approve": true})), &jb).await;
+    assert!(s < 300, "the yes: {s} {c}");
+    let done = wait_for(port, &format!("/ask/{aid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("replied")).await;
+    assert!(done["reply"].as_str().unwrap().starts_with("Done, on your word: "), "{done}");
+    assert_eq!((done["served_by"].clone(), done["proof"].clone()), (json!(did), json!("L2")), "{done}");
+    assert_eq!(calls(aid.clone()).await, 1, "the tool ran once, on the yes");
+    let journey = done["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    assert!(journey.contains("the human said yes \u{2014} the lookup act ran through the door \u{00b7} proof L2"), "{journey}");
+    let run = g.client().query_one("SELECT status, ended_why FROM spine_runs WHERE ask_id = $1", &[&aid]).await.unwrap();
+    assert_eq!((run.get::<_, String>(0), run.get::<_, Option<String>>(1)), ("ended".to_string(), Some("released".to_string())), "the claim made before the tool ran is closed");
+    println!("released · on the person's yes the lookup tool ran once through the door: {}", &done["reply"].as_str().unwrap()[..60.min(done["reply"].as_str().unwrap().len())]);
+
+    // ---- a no: nothing runs, and the ask says so
+    let (_, asked) = knock(port, "POST", "/ask", Some(&json!({"text": "identity, who is here now?", "to": ["identity"]})), &jb).await;
+    let bid = asked["ids"][0].as_str().unwrap().to_string();
+    wait_for(port, &format!("/ask/{bid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("awaiting-confirm")).await;
+    knock(port, "POST", "/confirm", Some(&json!({"ask_id": bid, "approve": false})), &jb).await;
+    let no = wait_for(port, &format!("/ask/{bid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("cancelled")).await;
+    assert!(no["reply"].as_str().unwrap().starts_with("Cancelled \u{2014} nothing was done."), "{no}");
+    assert_eq!(calls(bid.clone()).await, 0, "a cancelled tool never ran");
+    println!("cancelled · on the person's no nothing ran");
+
+    let pids: Vec<u32> = ["identity"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+}
+
 async fn proof(tooled: bool) {
     let tok = token_hex(3);
     let u = format!("u:fw-{tok}");

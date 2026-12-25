@@ -2020,7 +2020,7 @@ after 30 seconds, not 300 ms.
   reply lands, not as each step ends.
 - **An agent serves one command at a time.** A waiting run does not block it; a thought does.
 - **`import` steps are not run by the Rust hull.** It says so in words.
-- **A tool that must wait for a person's yes still does not run on the Rust hull** (decision 7).
+- ~~A tool that must wait for a person's yes still does not run on the Rust hull (decision 7).~~ *Built the same day; see “A tool that waits for a person's yes” below.*
   *Timing, on JB's question (2026-12-25):* it is built before any agent whose tools change
   something moves to the Rust hull. Identity and Architect are both meant to make governed
   changes in the cloud, so it is the first piece of work for whichever of them goes next. It is
@@ -2061,9 +2061,46 @@ uses the plain reply tool like the others.
 - **The security agent was not moved.** It has one more path (a person's words reviewed with a
   thumb) that the Rust hull does not carry.
 
-*Next:* the tool that waits for a person's yes, on the Rust hull · then Identity's deeper graph
-and its cloud identity · then the Architect (no Architect is shipped in `spine/` today, so it
-is a new agent, not a move).
+**A tool that waits for a person's yes, on the Rust hull (2026-12-25, JB's word: “continue”;
+the order agreed the same day).** Decision 7 above is replaced: a tool that must wait is now
+HELD on the Rust hull, as on the Python frame.
+
+1. **When a tool waits.** Its use is consequential or grave, or the agent is on probation (then
+   every tool it uses waits). The door does not run it.
+2. **What the person sees.** The ask stops being answered and becomes a question in plain words:
+   what waits, why, that it is recorded and can be rested, and that cancel is the default. The
+   Console shows it as it shows every held act.
+3. **Their answer.** The kernel's door judges the proof, as for every held act, and sends the
+   agent their word. A yes runs the tool once through the door, with the same checks and record
+   as any tool, and the reply opens “Done, on your word:”. A no cancels, and the tool never ran.
+4. **Never twice.** Before the tool runs, one row on the ground says it is being released. If the
+   yes arrives a second time, or the agent dies between running the tool and recording the end,
+   the tool is not run again; the reply says it was started once and asks the person to check.
+
+*Decisions Fable made alone, JB's to overturn.*
+
+| # | Decision | Why |
+|---|---|---|
+| 15 | **At most once.** A tool released on a yes is never run a second time, even at the cost of a reply that says “I do not know how it ended”. | A tool that changes something in the cloud cannot be un-run. Running it twice is worse than asking a person to look. The Python frame runs the tool and writes the record in one database step, which cannot cover a change made outside the database. |
+| 16 | **The claim is a row in `spine_runs`** (status `releasing`), not a change to what was held. | What was held is what the person's yes was given over; it must not be edited afterwards. |
+| 17 | **As on the Python frame, the graph does not go on after the yes.** The reply is the tool's result. | Keeping the two hulls the same. Going on with the graph after a yes is possible now that a run can be saved, and is a design choice for the deeper graphs. |
+
+*Said plainly.*
+
+- **Proven live with one tool and one cause:** `lookup`, held because the agent was on probation,
+  at the lowest proof (a click). A yes and a no are both proven.
+- **Not proven live:** a tool held because its own use is consequential or grave (the Rust door
+  carries no such tool yet) · the stronger proofs (a code, a second person, a device's signature;
+  the kernel's door judges those the same way for every held act, but no Rust agent has been
+  on the other end) · the “never twice” path (written, not exercised) · a hold at a graph's
+  `tool` step (written; the proof holds a tool a model called).
+- **The reply after a yes is the tool's own result**, and a lookup's result is written for a
+  model to read, not a person. That is the same on the Python frame, and it reads poorly.
+- **Scripted model.** No real model was involved.
+
+*Next:* Identity's deeper graph and its cloud identity · then the Architect (no Architect is
+shipped in `spine/` today, so it is a new agent, not a move). Both need tools that the Rust
+door does not carry yet; each tool's executor is written and proven in Rust before it is offered.
 
 ---
 

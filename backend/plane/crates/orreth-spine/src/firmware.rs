@@ -25,8 +25,15 @@
 //! · `wait`. A run that waits, for another agent's answer or for time, is saved on the ground
 //! (`spine_runs`, one row per ask) and the command is acknowledged; the agent looks at its waiting
 //! runs on a cadence, only while it has one, and goes on when it may. The saved run's own row is
-//! what makes the reply land once. Not carried yet, said in words when met: an `import` step · a
-//! tool held for a person's yes and its release.
+//! what makes the reply land once.
+//!
+//! A tool that must wait for a person's yes (its use is consequential or grave, or the agent is on
+//! probation) is HELD, never run: the ask becomes a question to the person in plain words. The
+//! kernel's door judges their answer and sends this agent their word. A yes runs the tool once
+//! through the door; a no cancels. The tool is claimed on the ground before it runs, so it is
+//! never run a second time, even if the yes arrives twice or the agent dies mid-way.
+//!
+//! Not carried yet, said in words when met: an `import` step.
 
 use crate::envelope::{self, Mint};
 use crate::ground::Ground;
@@ -191,6 +198,16 @@ const RESUME_BACKOFF_S: u64 = 30;
 /// A waiting run that stumbles this many times on its way back is ended, never tried for ever.
 const RESUME_TRIES: u32 = 3;
 
+/// The words a person is asked when a tool waits for their yes (`resident.interlock_words`; rule 11: recorded, and it can be rested).
+fn interlock_words(tool: &str) -> String {
+    format!("Are you sure? The {tool} act is consequential \u{2014} it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms.")
+}
+
+/// The last part of a self's name, for a journey line.
+fn short_of(did: Option<&str>) -> String {
+    did.unwrap_or("?").rsplit(':').next().unwrap_or("?").to_string()
+}
+
 /// What one serve is about.
 #[derive(Clone)]
 struct Serving {
@@ -268,6 +285,8 @@ struct Walked {
     read: Vec<String>,
     hops: Vec<Value>,
     graph: Option<String>,
+    /// A tool the door held for a person's yes: the ask waits for them, and no reply lands.
+    hold: Value,
 }
 
 impl Agent {
@@ -839,6 +858,11 @@ impl Agent {
         let require = judging.as_ref().map(|_| reply::TOOL);
         let (mut said, mut acts) =
             mind::think(&self.lane, g, &who, &mind, &system, &prompt, &mut door, require, rounds + usize::from(shaped), self.deltas.as_ref()).await?;
+        if let Some(h) = &door.held {
+            // a tool waits for a person's yes: the thought ended there, and the ask will wait for them
+            let tail = node_step.into_iter().chain(acts).chain([h["step"].as_str().unwrap_or_default().to_string()]).collect();
+            return Ok(json!({"hold": h["hold"], "steps": with(tail)}));
+        }
         let mut retried: Vec<String> = Vec::new();
         if hull::silent(Some(&said), door.final_.as_ref()) {
             // W26: asked again, once
@@ -901,6 +925,7 @@ impl Agent {
                 read,
                 hops: vec![],
                 graph: None,
+                hold: Value::Null,
             }));
         };
         steps.push(hull::opening_step(&graph));
@@ -968,7 +993,7 @@ impl Agent {
     /// What a finished (or ended) run came to.
     fn walked(run: &Value, hops: Vec<Value>, graph: Option<String>) -> Walked {
         let st = &run["state"];
-        Walked { steps: strings(&st["steps"]), reply: st["reply"].as_str().unwrap_or_default().to_string(), shape: st["shape"].clone(), read: strings(&st["read"]), hops, graph }
+        Walked { steps: strings(&st["steps"]), reply: st["reply"].as_str().unwrap_or_default().to_string(), shape: st["shape"].clone(), read: strings(&st["read"]), hops, graph, hold: st["hold"].clone() }
     }
 
     /// A run that waits where nothing can wait for it (a test-set case): ended in words.
@@ -997,6 +1022,7 @@ impl Agent {
         Ok(match door.run(g, &who, s["tool"].as_str().unwrap_or_default(), &s["args"]).await? {
             Told::Said(result) => json!({"result": result}),
             Told::Refused(why) => json!({"refused": why}),
+            Told::Hold(h) => json!({"hold": h["hold"], "steps": [h["step"]]}),
         })
     }
 
@@ -1288,6 +1314,34 @@ impl Agent {
         for (steps, ch) in journeys {
             self.journey(tx, ask_id, steps, ch, sv.marker.as_ref(), true).await?;
         }
+        if truthy(&last.hold) {
+            // a tool waits for a person's yes: the ask asks them, in plain words, and nothing has run
+            let tool = last.hold["tool"].as_str().unwrap_or_default();
+            let level = last.hold["level"].as_str().unwrap_or("L2");
+            let mut question = if level == "L2" { interlock_words(tool) } else { crate::proof::question_for(level, &format!("The {tool} act"), false) };
+            if truthy(&last.hold["probation"]) {
+                question = format!("{} {question}", crate::identities::probation_hold_words(&self.name, tool));
+            }
+            tx.execute(
+                "UPDATE spine_asks SET status = 'awaiting-confirm', reply = $1, served_by = $2, held = $3 WHERE ask_id = $4",
+                &[&question, &self.did, &last.hold.to_string(), &ask_id],
+            )
+            .await?;
+            let e = Mint {
+                kind: "event".into(),
+                r#type: crate::asks::CONFIRM_NEEDED.into(),
+                universe_id: self.universe.scope.clone(),
+                scope_path: self.scope.clone(),
+                payload: json!({"ref": ask_id, "hash": "sha256:-", "tool": tool, "class": last.hold["class"], "level": level}),
+                correlation_id: Some(ask_id.to_string()),
+                authority_chain: Some(chain.clone()),
+                aggregate: Some(json!({"type": "ask", "id": ask_id, "sequence": Self::next_seq(tx, ask_id).await?})),
+                marker: None,
+            }
+            .mint()?;
+            outbox::add_row(tx, &envelope::encode(&e)?, e["message_id"].as_str().unwrap_or_default()).await?;
+            return Ok(true);
+        }
         // the reply: the row, then its fact
         tx.execute(
             "UPDATE spine_asks SET status = 'replied', reply = $1, proof = 'L1', reply_shape = $2, served_by = $3, replied_at = clock_timestamp() WHERE ask_id = $4",
@@ -1426,7 +1480,7 @@ impl Agent {
             let ch = hull::full_chain(&sv.chain, &out.read, &self.did);
             carry.journeys.push((out.steps.clone(), ch.clone()));
             let (mut reply_text, mut shape) = (out.reply.clone(), out.shape.clone());
-            if ask::claims_done(Some(&reply_text)) {
+            if !truthy(&out.hold) && ask::claims_done(Some(&reply_text)) {
                 // W193: a plain reply never wears the kernel's words for an act that ran; the kernel asks once more itself
                 if !carry.redone {
                     carry.redone = true;
@@ -1493,6 +1547,125 @@ impl Agent {
                 }
             };
         }
+    }
+
+    /// The reply's row and its fact, as a person's word on a held tool lands them.
+    async fn land_word(&self, tx: &Transaction<'_>, ask_id: &str, reply_text: &str, chain: &[String], status: &str, proof: &str, marker: Option<&Value>) -> Result<(), RailError> {
+        tx.execute(
+            "UPDATE spine_asks SET status = $1, reply = $2, proof = $3, reply_shape = $4, served_by = $5, replied_at = clock_timestamp() WHERE ask_id = $6",
+            &[&status, &reply_text, &proof, &reply::dumps(None, status), &self.did, &ask_id],
+        )
+        .await?;
+        let e = Mint {
+            kind: "event".into(),
+            r#type: crate::asks::REPLY.into(),
+            universe_id: self.universe.scope.clone(),
+            scope_path: self.scope.clone(),
+            payload: json!({"ref": ask_id, "hash": content_hash(&json!(reply_text)), "proof": proof}),
+            correlation_id: Some(ask_id.to_string()),
+            authority_chain: Some(chain.to_vec()),
+            aggregate: Some(json!({"type": "ask", "id": ask_id, "sequence": Self::next_seq(tx, ask_id).await?})),
+            marker: marker.cloned(),
+        }
+        .mint()?;
+        outbox::add_row(tx, &envelope::encode(&e)?, e["message_id"].as_str().unwrap_or_default()).await?;
+        Ok(())
+    }
+
+    /// A PERSON'S WORD ON A HELD TOOL (`resident._confirm_ask`). The kernel's door has already judged the proof.
+    /// A yes runs the held tool through the door, once; anything else cancels, and a cancelled tool never ran.
+    /// The tool is claimed on the ground BEFORE it runs, so a yes delivered twice, or an agent killed between the
+    /// run and its record, never runs the tool a second time: it says so instead.
+    async fn confirm_ask(&self, g: &mut Ground, env: &Value) -> Result<(), RoadError> {
+        let pl = &env["payload"];
+        let consumer = format!("resident:{}", self.name);
+        let mid = env["message_id"].as_str().unwrap_or_default().to_string();
+        let ask_id = pl["ref"].as_str().unwrap_or_default().to_string();
+        let chain = hull::full_chain(&strings(&env["authority_chain"]), &[], &self.did);
+        let row = g.client().query_opt("SELECT status, held, marker FROM spine_asks WHERE ask_id = $1", &[&ask_id]).await?;
+        let held: Option<Value> = row
+            .as_ref()
+            .filter(|r| r.get::<_, String>(0) == "awaiting-confirm")
+            .and_then(|r| r.get::<_, Option<String>>(1))
+            .and_then(|h| serde_json::from_str(&h).ok());
+        let Some(held) = held else {
+            let note = vec!["a confirm arrived for nothing held \u{2014} refused as stale".to_string()];
+            inbox::apply_once(g, &consumer, &mid, async |tx| self.journey(tx, &ask_id, &note, &chain, None, true).await).await?;
+            return Ok(());
+        };
+        let marker_id: Option<String> = row.as_ref().and_then(|r| r.get(2));
+        let marker = crate::markers_live::as_env(g, &self.universe.scope, marker_id.as_deref()).await?;
+        let tool = held["tool"].as_str().unwrap_or_default().to_string();
+        let level = pl["proof"].as_str().or(held["level"].as_str()).unwrap_or("L2").to_string();
+        let (line, reply_text, status) = if truthy(&pl["approved"]) {
+            // the claim: one row says this tool is being released, written before it runs
+            let claimed = g
+                .client()
+                .execute(
+                    "INSERT INTO spine_runs (ask_id, scope, did, name, status, waiting_kind, run, context) VALUES ($1, $2, $3, $4, 'releasing', 'hold', \
+                     $5::text::jsonb, $6::text::jsonb) ON CONFLICT (ask_id) DO UPDATE SET status = 'releasing', waiting_kind = 'hold', run = EXCLUDED.run, \
+                     context = EXCLUDED.context, saved_at = clock_timestamp(), ended_at = NULL, ended_why = NULL WHERE spine_runs.status <> 'releasing'",
+                    &[&ask_id, &self.universe.scope, &self.did, &self.name, &held.to_string(), &json!({"message": mid}).to_string()],
+                )
+                .await?
+                == 1;
+            if !claimed {
+                (
+                    format!("the yes arrived again, and the {tool} tool had already been started once \u{2014} it was not run a second time"),
+                    format!("I started the {tool} tool on your word and stopped before I could record how it ended. I did not run it again. Please check what it changed before asking again."),
+                    "replied",
+                )
+            } else {
+                let mut door = self.door_for_held(&marker, &chain).confirmed();
+                let who = self.who(Some(ask_id.as_str()));
+                let word = match (pl["how"].as_str(), level.as_str()) {
+                    (Some("passkey"), "L3-master") => format!("{} confirmed as the second person, signed by their device", short_of(pl["by"].as_str())),
+                    (Some("passkey"), _) => "the person's device signed".to_string(),
+                    (_, "L3-code") => "the code was right".to_string(),
+                    (_, "L3-master") => format!("{} confirmed as the second person", short_of(pl["by"].as_str())),
+                    _ => "the human said yes".to_string(),
+                };
+                match door.run(g, &who, &tool, &held["args"]).await? {
+                    Told::Said(result) => (
+                        format!("{word} \u{2014} the {tool} act ran through the door \u{00b7} proof {level}"),
+                        if result.starts_with("Nothing was removed") { result } else { format!("Done, on your word: {result}") },
+                        "replied",
+                    ),
+                    Told::Refused(why) => (format!("{word} \u{2014} but the door refused the {tool} act, and nothing ran"), format!("Nothing was done: {why}"), "replied"),
+                    Told::Hold(_) => (format!("{word} \u{2014} but the {tool} act was held again, and nothing ran"), "Nothing was done: the tool was held again.".to_string(), "replied"),
+                }
+            }
+        } else {
+            let reason = pl["reason"].as_str().filter(|r| !r.is_empty());
+            (
+                format!("{} \u{2014} the {tool} act never ran (cancel is always the default)", reason.unwrap_or("the human cancelled")),
+                if reason.is_some() {
+                    "Rested \u{2014} three wrong proofs were given, so nothing was done. The act is at rest, recorded; ask again when you are ready.".to_string()
+                } else {
+                    "Cancelled \u{2014} nothing was done. Cancel is always the default here.".to_string()
+                },
+                "cancelled",
+            )
+        };
+        let proof = if status == "cancelled" { "L1".to_string() } else { level };
+        inbox::apply_once(g, &consumer, &mid, async |tx| {
+            let still: Option<String> = tx.query_opt("SELECT status FROM spine_asks WHERE ask_id = $1 FOR UPDATE", &[&ask_id]).await?.map(|r| r.get(0));
+            if still.as_deref() == Some("awaiting-confirm") {
+                self.journey(tx, &ask_id, std::slice::from_ref(&line), &chain, marker.as_ref(), true).await?;
+                self.land_word(tx, &ask_id, &reply_text, &chain, status, &proof, marker.as_ref()).await?;
+            }
+            tx.execute("UPDATE spine_runs SET status = 'ended', ended_at = clock_timestamp(), ended_why = 'released' WHERE ask_id = $1 AND status = 'releasing'", &[&ask_id]).await?;
+            Ok(())
+        })
+        .await?;
+        Ok(())
+    }
+
+    /// The door for a held tool a person has said yes to: its act filed under the ask it was held for.
+    fn door_for_held(&self, marker: &Option<Value>, chain: &[String]) -> Door {
+        let caps = self.caps();
+        let decls: Vec<Value> = self.tools.iter().filter(|d| d["name"].as_str().is_some_and(|n| caps.iter().any(|c| c.strip_prefix("tools:") == Some(n)))).cloned().collect();
+        Door::shut().with_tools(decls, marker.as_ref().and_then(|m| m["id"].as_str().map(str::to_string)), chain.to_vec())
     }
 
     /// THE RUNNING CHECK, the agent's side: sign the kernel's nonce with the key behind this DID and
@@ -1645,16 +1818,9 @@ impl Agent {
         let mid = env["message_id"].as_str().unwrap_or_default().to_string();
         let ask_id = env["payload"]["ref"].as_str().unwrap_or_default().to_string();
         let chain = strings(&env["authority_chain"]);
-        let consumer = format!("resident:{}", self.name);
         match env["type"].as_str().unwrap_or_default() {
             t if t == chips::KEYCHECK_CMD => self.answer_keycheck(g, &env).await,
-            CONFIRM_CMD => {
-                // this hull holds no tool for a person yet, so a confirm finds nothing held
-                let ch = hull::full_chain(&chain, &[], &self.did);
-                let note = vec!["a confirm arrived for nothing held \u{2014} refused as stale".to_string()];
-                inbox::apply_once(g, &consumer, &mid, async |tx| self.journey(tx, &ask_id, &note, &ch, None, true).await).await?;
-                Ok(())
-            }
+            CONFIRM_CMD => self.confirm_ask(g, &env).await,
             t if t == body::HARNESS_CMD => self.run_tests(g, &env).await,
             _ => self.serve_ask(g, &mid, &ask_id, chain).await.map(|_| ()),
         }
