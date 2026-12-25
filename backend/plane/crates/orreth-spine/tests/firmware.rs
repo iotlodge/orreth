@@ -174,6 +174,7 @@ async fn the_grader_runs_as_a_process_of_the_kernels_own_program() {
     let did = grader["did"].as_str().unwrap().to_string();
     let pid = grader["pid"].as_u64().unwrap() as u32;
     assert!(did.starts_with("did:orreth:agent:"), "{grader}");
+    assert_eq!((grader["hull"].clone(), body_of(&v, "echo")["hull"].clone()), (json!("rust"), json!("python")), "the kernel says which program runs each agent");
     let said = grader["last_words"].as_array().unwrap().iter().map(|w| w.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
     assert!(said.contains("grader is alive: ") && said.contains("the Rust hull") && said.contains("firmware (grade)"), "{said}");
     assert!(said.contains("grader holds a lease: "), "{said}");

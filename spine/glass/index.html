@@ -3437,7 +3437,7 @@ async function loadCrew(){
     d.innerHTML =
       `<h5>${esc(c.name)} <span class="meta">· ${esc(c.kind)} · life ${c.lives}</span></h5>` +
       `<div class="meta">self …${esc(c.did.slice(-8))} · wearing covenant v${esc(c.policy_version)} · template ${esc(c.template)}</div>` +
-      (PROC[c.name] ? `<div class="meta ${/parked|refused/.test(PROC[c.name].state) ? "bad" : ""}">process: ${PROC[c.name].state === "alive" ? `alive · life ${PROC[c.name].lives} · pid ${PROC[c.name].pid}` :
+      (PROC[c.name] ? `<div class="meta ${/parked|refused/.test(PROC[c.name].state) ? "bad" : ""}">process: ${PROC[c.name].state === "alive" ? `alive · life ${PROC[c.name].lives} · pid ${PROC[c.name].pid}${hullWords(PROC[c.name])}` :
                         PROC[c.name].state === "restarting" ? esc(PROC[c.name].words) :
                         /parked|refused/.test(PROC[c.name].state) ? `<b>${PROC[c.name].state.toUpperCase()}</b> — ${esc(PROC[c.name].words)}` : esc(PROC[c.name].state)}</div>` : "") +   // P7 sp6: the kernel's own eyes on the body it spawned
       (c.mind ? `<div class="meta">LLM: ${c.mind.stall ? `<b>${esc(c.mind.stall)}</b> · ${esc(c.mind.route || "")}${c.mind.klass ? " · " + esc(c.mind.klass) : ""}` : "<b>none can serve</b>"}` +
@@ -6467,6 +6467,8 @@ function scopeChat(name){                          // one click: the chat speaks
   sysline(`the chat now speaks to ${esc(name)} alone — click a resident chip on the right to widen it`);
 }
 function mention(name){ toggleChat(true); const i = document.getElementById("chat-in"); i.value = `${name}, `; i.focus(); }
+// 0.3.0 B1b: which program runs this agent's process, as the kernel that started it says (nothing when it does not say)
+function hullWords(b){ return b && b.hull === "rust" ? " · a Rust process" : b && b.hull === "python" ? " · a Python process" : ""; }
 async function inspectStation(name){
   const cr = await fetch("/crew").then(x=>x.json()).catch(()=>null); const c = cr && cr.crew.find(x => x.name === name); if (!c) return;
   const l = ((PANEL.MON && PANEL.MON.bodies) || []).find(b => b.name === name), g = PANEL.GOV[name], p = c.placement || {};
@@ -6475,7 +6477,7 @@ async function inspectStation(name){
                 ["where does it stand?", () => placementWords(`where does ${name} stand?`)]];
   if (parked) acts.push(["restart it", () => serviceWords(`restart the ${name} body`)]);
   inspect(name, [`${c.kind} · ${c.nature || ""}`.slice(0, 90), c.did, c.refused ? "refused at birth" : l && l.alive ? `alive · until ${hhmm(l.until)}` : "no lease · declared, not seated",
-                 `life ${c.lives}` + (g ? ` · ${g.state}${parked && g.words ? " — " + g.words : ""}` : "") + (p.cell ? ` · cell ${p.cell}` : ""),
+                 `life ${c.lives}` + (g ? ` · ${g.state}${parked && g.words ? " — " + g.words : ""}` : "") + (p.cell ? ` · cell ${p.cell}` : "") + hullWords(g),
                  PANEL.ACT[name] || (c.side_a && c.side_a.asks_served ? `${c.side_a.asks_served} asks served` : "idle"),
                  c.mind ? `${c.mind.stall || "no mind can serve"}${c.mind.last && c.mind.last.usd != null ? " · last thought $" + Number(c.mind.last.usd).toFixed(4) : ""}` : "—"], acts);
 }

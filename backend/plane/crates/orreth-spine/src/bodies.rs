@@ -201,6 +201,9 @@ pub struct BodyState {
     pub exit: Option<i32>,
     pub words: String,
     pub last_words: VecDeque<String>,
+    /// 0.3.0 B1b: which program runs this seat's process: `rust` (the kernel's own program in its
+    /// agent mode) or `python` (the Python frame). A fact about the process, read at each start.
+    pub hull: &'static str,
 }
 
 impl BodyState {
@@ -217,6 +220,7 @@ impl BodyState {
             exit: None,
             words: String::new(),
             last_words: VecDeque::with_capacity(LAST_WORDS),
+            hull: "python",
         }
     }
 
@@ -225,6 +229,7 @@ impl BodyState {
             "name": self.name, "kind": self.kind, "state": self.state, "pid": self.pid, "did": self.did,
             "lives": self.lives, "deaths": self.deaths, "since": self.since, "exit": self.exit,
             "words": self.words, "last_words": self.last_words.iter().cloned().collect::<Vec<_>>(),
+            "hull": self.hull,
         })
     }
 }
@@ -490,18 +495,18 @@ impl Bodies {
     /// names AND that hull carries today; the Python frame for every other. A seat named but not
     /// carried is said on the kernel's own line and stays on the Python frame.
     fn rust_hull(&self, seat: &Seat) -> bool {
+        self.hull_of(seat).0
+    }
+
+    /// The hull for this seat, and why a seat the setting names by name stays on the Python frame.
+    fn hull_of(&self, seat: &Seat) -> (bool, Option<String>) {
         let raw = std::env::var(crate::firmware::HULL_DIAL).ok();
         if !crate::firmware::wanted(&seat.name, raw.as_deref()) {
-            return false;
+            return (false, None);
         }
         match crate::firmware::carries(&seat.template_json, seat.binding.is_some()) {
-            Ok(()) => true,
-            Err(why) => {
-                if raw.as_deref().is_some_and(|r| r.split(',').any(|n| n.trim() == seat.name)) {
-                    eprintln!("{} stays on the Python frame: {why}", seat.name);
-                }
-                false
-            }
+            Ok(()) => (true, None),
+            Err(why) => (false, raw.as_deref().is_some_and(|r| r.split(',').any(|n| n.trim() == seat.name)).then_some(why)),
         }
     }
 
@@ -767,6 +772,12 @@ impl Bodies {
                 .unwrap_or_else(|p| p.into_inner())
                 .tickets
                 .insert(seat.name.clone(), ticket.clone());
+            let (on_rust, why_not) = self.hull_of(&seat);
+            if let Some(why) = why_not {
+                eprintln!("{} stays on the Python frame: {why}", seat.name);
+            }
+            let hull = if on_rust { "rust" } else { "python" };
+            self.set(&seat.name, |s| s.hull = hull);
             let mut child = match self.command(&args, &ticket, &seat).spawn() {
                 Ok(c) => c,
                 Err(e) => {

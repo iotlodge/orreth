@@ -1709,7 +1709,7 @@ running process is the next one, B1b.
 | | What | State |
 |---|---|---|
 | **B1 · the hull's laws and the runner** | the words every agent is handed · how its recalled notes are written · how a thought's outcome becomes the reply the kernel keeps · the graph walked one step at a time | **Built and proven on both kernels by one fixture.** |
-| **B1b · the firmware agent on the ground** | a firmware agent as a process of the kernel's own program: the same self, the join, the lease, the bench, the metered model call, the door, the landing, the signed verdict, the running check | **Part 1 built and proven live with a scripted model** (the grader). Not yet walked by JB with a real model. See “B1b as built” below. |
+| **B1b · the firmware agent on the ground** | a firmware agent as a process of the kernel's own program: the same self, the join, the lease, the bench, the metered model call, the door, the landing, the signed verdict, the running check | **Part 1 built, proven live with a scripted model, and walked by JB with a real model on 2026-12-25** (the grader). See “B1b as built” below. |
 
 **What was built.**
 
@@ -1871,8 +1871,8 @@ nothing changes; the Python grader serves as before. **The setting is off by def
 
 *What part 1 did NOT build, said plainly.*
 
-- **No real model has served through it.** The gateway path is written and compiles; it has not
-  made one paid call. That is JB's walk.
+- **One real model call has served through it** (JB's walk, below), not many. Failure paths at
+  the gateway (a spent allowance, a refusal, a dark gateway) are written and have not been met live.
 - **Only the grader.** Every other agent is still a Python process.
 - **No tool but the reply tool.** `lookup` was named as the first real tool; it is not here.
 - **No `tool`, `ask`, `wait` or `import` step.** The runner knows them; this agent ends the run
@@ -1914,7 +1914,19 @@ nothing changes; the Python grader serves as before. **The setting is off by def
 
 If a step fails, the grader's own lines in the kernel's log say why in words.
 
-*Next in B1b (part 2), in order:* JB's walk with a real model · the test-set command · `lookup`
+*The walk's result (JB, 2026-12-25).* Pass. With the setting on and the origin law enforcing, the
+grader came up on the Rust hull as the same self (life 191). The kernel handed it the librarian's
+reply; it graded it `grade: A — …` through the haiku model (2,445 tokens in, 94 out, $0.0029,
+one step, 1.3 s), with a meter line that names the ask and a signed verdict under its own name.
+This was the first paid model call through the Rust path. Still not seen: words streaming as
+they form (a judgement hands in typed fields and writes none), and the experiment review path.
+
+*Asked by JB on the walk, built the same day:* the Console says which program runs each agent.
+The kernel reports it with each agent's process (`hull` in `/bodies`), and the agent's card and
+its tile on the panel read “a Rust process” or “a Python process”. It shows after the kernel is
+restarted and the page reloaded.
+
+*Next in B1b (part 2), in order:* the test-set command · `lookup`
 through the door · the `tool` and `ask` steps (the sub-agent call) · then the choice of the next
 agent to move.
 
