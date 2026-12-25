@@ -411,4 +411,16 @@ the same files, unchanged — before any module earns the word "ported".
     Stable keeper's reading wears its age: "as of the Stable keeper's beat 40 s ago (it reads the gateway every 10 min)";
     never negative); `check_assemble` — `input.ground` (the nine) · `input.gateway` (the two) → `expect.names` (the two at
     their place after "every mind answers"). 1,104 cases on both kernels.
-
+  - THE HULL'S LAWS (0.3.0 Phase B, B1; 2026-12-25) — a new file, `hull-v0.json` (96 cases): `hull_names` (the fixed
+    words every agent is handed) · `hull_system` (the opening by kind) · `hull_skill` · `hull_seat` · `hull_prompt` ·
+    `hull_note` (`input.what`: grade · thumbs · session · earlier · memory · tool · answer · recalled · read) ·
+    `hull_judging` (which judgement a turn must end in) · `hull_settle` (`input.reply` · `final` (what the agent passed
+    the reply tool) · `did` · `judging` · `shaped` → `expect.reply` · `shape` · `acts`) · `hull_silent` · `hull_hold` ·
+    `hull_chain` · `hull_may_ask` (who an `ask` step may ask) · `hull_fill` (`{ask}` · `{reply}` · `{verdict}` ·
+    `{out:<step>}`) · `hull_run` (THE RUN: `input.graph` and a `script` of outcomes → `expect.trace` (what the hull was
+    told to do at each step), the run at its end, whether it ended well, and the opening line; the Rust runner feeds each
+    step from the run read back from text, since a run is the checkpoint). `reply-v0.json` gains the reply tool
+    (`reply_tool_names` · `reply_tool_verdict_spec` · `reply_verdict` · `reply_offered` · `reply_sayable` ·
+    `reply_with_words` · `reply_from_tool` · `reply_did_line`; 31 → 83). `crafts-v0.json` gains the widened graph law
+    (22 `craft_manifest` cases for tool · ask · wait · `judge` · `rounds`; `graph_next` · `graph_when_words` ·
+    `graph_rounds`; seven refusal sentences turned; 104 → 147).

@@ -396,7 +396,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "node 'a': a node's kind is one of think, echo, import \u2014 got 'fly'"
+    "reason": "node 'a': a node's kind is one of think, echo, import, tool, ask, wait \u2014 got 'fly'"
    }
   },
   {
@@ -436,7 +436,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "node 'a' has two ways out and neither says when \u2014 one way out may be the default; every other wears a `when` (edge \u00b7 ask \u00b7 reply)"
+    "reason": "node 'a' has two ways out and neither says when \u2014 one way out may be the default; every other wears a `when` (edge \u00b7 ask \u00b7 reply \u00b7 verdict)"
    }
   },
   {
@@ -472,7 +472,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "the graph loops at 'a' \u2014 v0 runs forward only"
+    "reason": "the graph loops at 'a' \u2014 a graph that comes back to a step declares `rounds`, the most times one step may run"
    }
   },
   {
@@ -1701,7 +1701,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "node 'r' has two ways out and neither says when \u2014 one way out may be the default; every other wears a `when` (edge \u00b7 ask \u00b7 reply)"
+    "reason": "node 'r' has two ways out and neither says when \u2014 one way out may be the default; every other wears a `when` (edge \u00b7 ask \u00b7 reply \u00b7 verdict)"
    }
   },
   {
@@ -1736,7 +1736,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "the way out of 'r' to 'a': `when` is one of {edge}, {ask} or {reply}"
+    "reason": "the way out of 'r' to 'a': `when` is one of {edge}, {ask}, {reply} or {verdict}"
    }
   },
   {
@@ -1842,7 +1842,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "the way out of 'r' to 'a': `when` is one of {edge}, {ask} or {reply}"
+    "reason": "the way out of 'r' to 'a': `when` is one of {edge}, {ask}, {reply} or {verdict}"
    }
   },
   {
@@ -1881,7 +1881,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "the graph loops at 'r' \u2014 v0 runs forward only"
+    "reason": "the graph loops at 'r' \u2014 a graph that comes back to a step declares `rounds`, the most times one step may run"
    }
   },
   {
@@ -2154,6 +2154,1814 @@
     "path": [
      "r"
     ]
+   }
+  },
+  {
+   "name": "craft_manifest: a tool step (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "p",
+     "nodes": [
+      {
+       "id": "p",
+       "kind": "tool",
+       "tool": "lookup",
+       "args": {
+        "q": "x"
+       }
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: a tool step names no tool (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "p",
+     "nodes": [
+      {
+       "id": "p",
+       "kind": "tool"
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "node 'p': a tool step names its `tool` \u2014 one tool, called through the door"
+   }
+  },
+  {
+   "name": "craft_manifest: a tool step's args are not an object (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "p",
+     "nodes": [
+      {
+       "id": "p",
+       "kind": "tool",
+       "tool": "lookup",
+       "args": [
+        "x"
+       ]
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "node 'p': `args` is an object \u2014 the tool's arguments by name"
+   }
+  },
+  {
+   "name": "craft_manifest: an ask step (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "a",
+     "nodes": [
+      {
+       "id": "a",
+       "kind": "ask",
+       "to": "critic"
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: an ask step names no one (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "a",
+     "nodes": [
+      {
+       "id": "a",
+       "kind": "ask",
+       "to": " "
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "node 'a': an ask step names `to` \u2014 the agent it asks"
+   }
+  },
+  {
+   "name": "craft_manifest: an ask step's text is empty (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "a",
+     "nodes": [
+      {
+       "id": "a",
+       "kind": "ask",
+       "to": "critic",
+       "text": ""
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "node 'a': `text` is the words to ask \u2014 left out, the ask's own words are passed on"
+   }
+  },
+  {
+   "name": "craft_manifest: a wait step (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "w",
+     "nodes": [
+      {
+       "id": "w",
+       "kind": "wait",
+       "seconds": 30
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: a wait step with no seconds (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "w",
+     "nodes": [
+      {
+       "id": "w",
+       "kind": "wait"
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "node 'w': a wait step names `seconds` \u2014 a whole number from 1 to 86400"
+   }
+  },
+  {
+   "name": "craft_manifest: a wait step too long (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "w",
+     "nodes": [
+      {
+       "id": "w",
+       "kind": "wait",
+       "seconds": 86401
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "node 'w': a wait step names `seconds` \u2014 a whole number from 1 to 86400"
+   }
+  },
+  {
+   "name": "craft_manifest: a wait step with a fraction (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "w",
+     "nodes": [
+      {
+       "id": "w",
+       "kind": "wait",
+       "seconds": 1.5
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "node 'w': a wait step names `seconds` \u2014 a whole number from 1 to 86400"
+   }
+  },
+  {
+   "name": "craft_manifest: a wait step with yes for seconds (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "w",
+     "nodes": [
+      {
+       "id": "w",
+       "kind": "wait",
+       "seconds": true
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "node 'w': a wait step names `seconds` \u2014 a whole number from 1 to 86400"
+   }
+  },
+  {
+   "name": "craft_manifest: a think step with a judgement (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think",
+       "judge": "grade"
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: a judgement that is not one (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think",
+       "judge": "vibes"
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "node 'j': `judge` is for a think step, and is one of security, identity, review, grade, risk, compare"
+   }
+  },
+  {
+   "name": "craft_manifest: a judgement on a step that does not think (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "echo",
+       "judge": "grade"
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "node 'j': `judge` is for a think step, and is one of security, identity, review, grade, risk, compare"
+   }
+  },
+  {
+   "name": "craft_manifest: a decide step is not a kind yet (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "d",
+     "nodes": [
+      {
+       "id": "d",
+       "kind": "decide"
+      }
+     ],
+     "edges": []
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "node 'd': a node's kind is one of think, echo, import, tool, ask, wait \u2014 got 'decide'"
+   }
+  },
+  {
+   "name": "craft_manifest: a way out on the judgement (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think",
+       "judge": "grade"
+      },
+      {
+       "id": "s",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "s",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: a way out on an empty judgement pattern (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think"
+      },
+      {
+       "id": "s",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "s",
+       "when": {
+        "verdict": " "
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "the way out of 'j' to 's': `when.verdict` is a pattern \u2014 the words to look for"
+   }
+  },
+  {
+   "name": "craft_manifest: a loop with rounds (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "a",
+     "nodes": [
+      {
+       "id": "a",
+       "kind": "think"
+      },
+      {
+       "id": "b",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b",
+       "when": {
+        "reply": "again"
+       }
+      },
+      {
+       "from": "b",
+       "to": "a"
+      }
+     ],
+     "rounds": 3
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: a loop with no rounds (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "a",
+     "nodes": [
+      {
+       "id": "a",
+       "kind": "think"
+      },
+      {
+       "id": "b",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "a"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "the graph loops at 'a' \u2014 a graph that comes back to a step declares `rounds`, the most times one step may run"
+   }
+  },
+  {
+   "name": "craft_manifest: rounds too many (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "a",
+     "nodes": [
+      {
+       "id": "a",
+       "kind": "think"
+      }
+     ],
+     "edges": [],
+     "rounds": 13
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "`rounds` is how many times one step may run \u2014 a whole number from 1 to 12"
+   }
+  },
+  {
+   "name": "craft_manifest: rounds not a number (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "a",
+     "nodes": [
+      {
+       "id": "a",
+       "kind": "think"
+      }
+     ],
+     "edges": [],
+     "rounds": "3"
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "`rounds` is how many times one step may run \u2014 a whole number from 1 to 12"
+   }
+  },
+  {
+   "name": "craft_manifest: rounds a yes (0.3.0 B1)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "a",
+     "nodes": [
+      {
+       "id": "a",
+       "kind": "think"
+      }
+     ],
+     "edges": [],
+     "rounds": true
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "`rounds` is how many times one step may run \u2014 a whole number from 1 to 12"
+   }
+  },
+  {
+   "name": "graph_path: a loop's default line ends where it would come back (0.3.0 B1)",
+   "kind": "graph_path",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "a",
+     "nodes": [
+      {
+       "id": "a",
+       "kind": "think"
+      },
+      {
+       "id": "b",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "a"
+      }
+     ],
+     "rounds": 2
+    }
+   },
+   "expect": {
+    "path": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "name": "graph_next: the edge",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think"
+      },
+      {
+       "id": "x",
+       "kind": "think"
+      },
+      {
+       "id": "y",
+       "kind": "think"
+      },
+      {
+       "id": "z",
+       "kind": "think"
+      },
+      {
+       "id": "bad",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "bad",
+       "when": {
+        "reply": "(unclosed"
+       }
+      },
+      {
+       "from": "j",
+       "to": "x",
+       "when": {
+        "edge": "work"
+       }
+      },
+      {
+       "from": "j",
+       "to": "y",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "j",
+       "to": "z",
+       "when": {
+        "ask": "WEATHER"
+       }
+      },
+      {
+       "from": "j",
+       "to": "bad"
+      },
+      {
+       "from": "x",
+       "to": "y"
+      },
+      {
+       "from": "y",
+       "to": "z",
+       "when": {
+        "reply": "more"
+       }
+      }
+     ]
+    },
+    "node": "j",
+    "ctx": {
+     "edge": "work",
+     "ask": "",
+     "reply": "",
+     "verdict": null
+    }
+   },
+   "expect": {
+    "next": "x",
+    "why": "the way out to 'bad' has a pattern that does not read \u2014 skipped \u00b7 took the way out to 'x' \u2014 when the ask took the work edge"
+   }
+  },
+  {
+   "name": "graph_next: the whole judgement, any case",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think"
+      },
+      {
+       "id": "x",
+       "kind": "think"
+      },
+      {
+       "id": "y",
+       "kind": "think"
+      },
+      {
+       "id": "z",
+       "kind": "think"
+      },
+      {
+       "id": "bad",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "bad",
+       "when": {
+        "reply": "(unclosed"
+       }
+      },
+      {
+       "from": "j",
+       "to": "x",
+       "when": {
+        "edge": "work"
+       }
+      },
+      {
+       "from": "j",
+       "to": "y",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "j",
+       "to": "z",
+       "when": {
+        "ask": "WEATHER"
+       }
+      },
+      {
+       "from": "j",
+       "to": "bad"
+      },
+      {
+       "from": "x",
+       "to": "y"
+      },
+      {
+       "from": "y",
+       "to": "z",
+       "when": {
+        "reply": "more"
+       }
+      }
+     ]
+    },
+    "node": "j",
+    "ctx": {
+     "edge": "chat",
+     "ask": "",
+     "reply": "",
+     "verdict": "d"
+    }
+   },
+   "expect": {
+    "next": "y",
+    "why": "the way out to 'bad' has a pattern that does not read \u2014 skipped \u00b7 took the way out to 'y' \u2014 when the judgement is /D|E|F/"
+   }
+  },
+  {
+   "name": "graph_next: a part of the judgement is not it",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think"
+      },
+      {
+       "id": "x",
+       "kind": "think"
+      },
+      {
+       "id": "y",
+       "kind": "think"
+      },
+      {
+       "id": "z",
+       "kind": "think"
+      },
+      {
+       "id": "bad",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "bad",
+       "when": {
+        "reply": "(unclosed"
+       }
+      },
+      {
+       "from": "j",
+       "to": "x",
+       "when": {
+        "edge": "work"
+       }
+      },
+      {
+       "from": "j",
+       "to": "y",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "j",
+       "to": "z",
+       "when": {
+        "ask": "WEATHER"
+       }
+      },
+      {
+       "from": "j",
+       "to": "bad"
+      },
+      {
+       "from": "x",
+       "to": "y"
+      },
+      {
+       "from": "y",
+       "to": "z",
+       "when": {
+        "reply": "more"
+       }
+      }
+     ]
+    },
+    "node": "j",
+    "ctx": {
+     "edge": "chat",
+     "ask": "",
+     "reply": "",
+     "verdict": "DD"
+    }
+   },
+   "expect": {
+    "next": "bad",
+    "why": "the way out to 'bad' has a pattern that does not read \u2014 skipped \u00b7 took the default way out to 'bad' \u2014 no `when` held"
+   }
+  },
+  {
+   "name": "graph_next: the ask's words",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think"
+      },
+      {
+       "id": "x",
+       "kind": "think"
+      },
+      {
+       "id": "y",
+       "kind": "think"
+      },
+      {
+       "id": "z",
+       "kind": "think"
+      },
+      {
+       "id": "bad",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "bad",
+       "when": {
+        "reply": "(unclosed"
+       }
+      },
+      {
+       "from": "j",
+       "to": "x",
+       "when": {
+        "edge": "work"
+       }
+      },
+      {
+       "from": "j",
+       "to": "y",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "j",
+       "to": "z",
+       "when": {
+        "ask": "WEATHER"
+       }
+      },
+      {
+       "from": "j",
+       "to": "bad"
+      },
+      {
+       "from": "x",
+       "to": "y"
+      },
+      {
+       "from": "y",
+       "to": "z",
+       "when": {
+        "reply": "more"
+       }
+      }
+     ]
+    },
+    "node": "j",
+    "ctx": {
+     "edge": null,
+     "ask": "the weather please",
+     "reply": "",
+     "verdict": "A"
+    }
+   },
+   "expect": {
+    "next": "z",
+    "why": "the way out to 'bad' has a pattern that does not read \u2014 skipped \u00b7 took the way out to 'z' \u2014 when the ask says /WEATHER/"
+   }
+  },
+  {
+   "name": "graph_next: the default",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think"
+      },
+      {
+       "id": "x",
+       "kind": "think"
+      },
+      {
+       "id": "y",
+       "kind": "think"
+      },
+      {
+       "id": "z",
+       "kind": "think"
+      },
+      {
+       "id": "bad",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "bad",
+       "when": {
+        "reply": "(unclosed"
+       }
+      },
+      {
+       "from": "j",
+       "to": "x",
+       "when": {
+        "edge": "work"
+       }
+      },
+      {
+       "from": "j",
+       "to": "y",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "j",
+       "to": "z",
+       "when": {
+        "ask": "WEATHER"
+       }
+      },
+      {
+       "from": "j",
+       "to": "bad"
+      },
+      {
+       "from": "x",
+       "to": "y"
+      },
+      {
+       "from": "y",
+       "to": "z",
+       "when": {
+        "reply": "more"
+       }
+      }
+     ]
+    },
+    "node": "j",
+    "ctx": {
+     "edge": "chat",
+     "ask": "x",
+     "reply": "y",
+     "verdict": "A"
+    }
+   },
+   "expect": {
+    "next": "bad",
+    "why": "the way out to 'bad' has a pattern that does not read \u2014 skipped \u00b7 took the default way out to 'bad' \u2014 no `when` held"
+   }
+  },
+  {
+   "name": "graph_next: one way out, no words",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think"
+      },
+      {
+       "id": "x",
+       "kind": "think"
+      },
+      {
+       "id": "y",
+       "kind": "think"
+      },
+      {
+       "id": "z",
+       "kind": "think"
+      },
+      {
+       "id": "bad",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "bad",
+       "when": {
+        "reply": "(unclosed"
+       }
+      },
+      {
+       "from": "j",
+       "to": "x",
+       "when": {
+        "edge": "work"
+       }
+      },
+      {
+       "from": "j",
+       "to": "y",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "j",
+       "to": "z",
+       "when": {
+        "ask": "WEATHER"
+       }
+      },
+      {
+       "from": "j",
+       "to": "bad"
+      },
+      {
+       "from": "x",
+       "to": "y"
+      },
+      {
+       "from": "y",
+       "to": "z",
+       "when": {
+        "reply": "more"
+       }
+      }
+     ]
+    },
+    "node": "x",
+    "ctx": {
+     "edge": "chat"
+    }
+   },
+   "expect": {
+    "next": "y",
+    "why": null
+   }
+  },
+  {
+   "name": "graph_next: no way out held",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think"
+      },
+      {
+       "id": "x",
+       "kind": "think"
+      },
+      {
+       "id": "y",
+       "kind": "think"
+      },
+      {
+       "id": "z",
+       "kind": "think"
+      },
+      {
+       "id": "bad",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "bad",
+       "when": {
+        "reply": "(unclosed"
+       }
+      },
+      {
+       "from": "j",
+       "to": "x",
+       "when": {
+        "edge": "work"
+       }
+      },
+      {
+       "from": "j",
+       "to": "y",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "j",
+       "to": "z",
+       "when": {
+        "ask": "WEATHER"
+       }
+      },
+      {
+       "from": "j",
+       "to": "bad"
+      },
+      {
+       "from": "x",
+       "to": "y"
+      },
+      {
+       "from": "y",
+       "to": "z",
+       "when": {
+        "reply": "more"
+       }
+      }
+     ]
+    },
+    "node": "y",
+    "ctx": {
+     "reply": "done"
+    }
+   },
+   "expect": {
+    "next": null,
+    "why": "no way out of 'y' held \u2014 the line ends here"
+   }
+  },
+  {
+   "name": "graph_next: a held way out",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think"
+      },
+      {
+       "id": "x",
+       "kind": "think"
+      },
+      {
+       "id": "y",
+       "kind": "think"
+      },
+      {
+       "id": "z",
+       "kind": "think"
+      },
+      {
+       "id": "bad",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "bad",
+       "when": {
+        "reply": "(unclosed"
+       }
+      },
+      {
+       "from": "j",
+       "to": "x",
+       "when": {
+        "edge": "work"
+       }
+      },
+      {
+       "from": "j",
+       "to": "y",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "j",
+       "to": "z",
+       "when": {
+        "ask": "WEATHER"
+       }
+      },
+      {
+       "from": "j",
+       "to": "bad"
+      },
+      {
+       "from": "x",
+       "to": "y"
+      },
+      {
+       "from": "y",
+       "to": "z",
+       "when": {
+        "reply": "more"
+       }
+      }
+     ]
+    },
+    "node": "y",
+    "ctx": {
+     "reply": "one MORE"
+    }
+   },
+   "expect": {
+    "next": "z",
+    "why": "took the way out to 'z' \u2014 when the reply says /more/"
+   }
+  },
+  {
+   "name": "graph_next: no ways out at all",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think"
+      },
+      {
+       "id": "x",
+       "kind": "think"
+      },
+      {
+       "id": "y",
+       "kind": "think"
+      },
+      {
+       "id": "z",
+       "kind": "think"
+      },
+      {
+       "id": "bad",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "bad",
+       "when": {
+        "reply": "(unclosed"
+       }
+      },
+      {
+       "from": "j",
+       "to": "x",
+       "when": {
+        "edge": "work"
+       }
+      },
+      {
+       "from": "j",
+       "to": "y",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "j",
+       "to": "z",
+       "when": {
+        "ask": "WEATHER"
+       }
+      },
+      {
+       "from": "j",
+       "to": "bad"
+      },
+      {
+       "from": "x",
+       "to": "y"
+      },
+      {
+       "from": "y",
+       "to": "z",
+       "when": {
+        "reply": "more"
+       }
+      }
+     ]
+    },
+    "node": "z",
+    "ctx": {}
+   },
+   "expect": {
+    "next": null,
+    "why": null
+   }
+  },
+  {
+   "name": "graph_next: a missing ctx",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think"
+      },
+      {
+       "id": "x",
+       "kind": "think"
+      },
+      {
+       "id": "y",
+       "kind": "think"
+      },
+      {
+       "id": "z",
+       "kind": "think"
+      },
+      {
+       "id": "bad",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "bad",
+       "when": {
+        "reply": "(unclosed"
+       }
+      },
+      {
+       "from": "j",
+       "to": "x",
+       "when": {
+        "edge": "work"
+       }
+      },
+      {
+       "from": "j",
+       "to": "y",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "j",
+       "to": "z",
+       "when": {
+        "ask": "WEATHER"
+       }
+      },
+      {
+       "from": "j",
+       "to": "bad"
+      },
+      {
+       "from": "x",
+       "to": "y"
+      },
+      {
+       "from": "y",
+       "to": "z",
+       "when": {
+        "reply": "more"
+       }
+      }
+     ]
+    },
+    "node": "j",
+    "ctx": {}
+   },
+   "expect": {
+    "next": "bad",
+    "why": "the way out to 'bad' has a pattern that does not read \u2014 skipped \u00b7 took the default way out to 'bad' \u2014 no `when` held"
+   }
+  },
+  {
+   "name": "graph_when_words: {\"reply\": \"(unclosed\"}",
+   "kind": "graph_when_words",
+   "input": {
+    "edge": {
+     "from": "j",
+     "to": "bad",
+     "when": {
+      "reply": "(unclosed"
+     }
+    }
+   },
+   "expect": {
+    "words": "when the reply says /(unclosed/"
+   }
+  },
+  {
+   "name": "graph_when_words: {\"edge\": \"work\"}",
+   "kind": "graph_when_words",
+   "input": {
+    "edge": {
+     "from": "j",
+     "to": "x",
+     "when": {
+      "edge": "work"
+     }
+    }
+   },
+   "expect": {
+    "words": "when the ask took the work edge"
+   }
+  },
+  {
+   "name": "graph_when_words: {\"verdict\": \"D|E|F\"}",
+   "kind": "graph_when_words",
+   "input": {
+    "edge": {
+     "from": "j",
+     "to": "y",
+     "when": {
+      "verdict": "D|E|F"
+     }
+    }
+   },
+   "expect": {
+    "words": "when the judgement is /D|E|F/"
+   }
+  },
+  {
+   "name": "graph_when_words: {\"ask\": \"WEATHER\"}",
+   "kind": "graph_when_words",
+   "input": {
+    "edge": {
+     "from": "j",
+     "to": "z",
+     "when": {
+      "ask": "WEATHER"
+     }
+    }
+   },
+   "expect": {
+    "words": "when the ask says /WEATHER/"
+   }
+  },
+  {
+   "name": "graph_when_words: null",
+   "kind": "graph_when_words",
+   "input": {
+    "edge": {
+     "from": "j",
+     "to": "bad"
+    }
+   },
+   "expect": {
+    "words": "otherwise"
+   }
+  },
+  {
+   "name": "graph_when_words: null",
+   "kind": "graph_when_words",
+   "input": {
+    "edge": {
+     "from": "x",
+     "to": "y"
+    }
+   },
+   "expect": {
+    "words": "otherwise"
+   }
+  },
+  {
+   "name": "graph_when_words: {\"reply\": \"more\"}",
+   "kind": "graph_when_words",
+   "input": {
+    "edge": {
+     "from": "y",
+     "to": "z",
+     "when": {
+      "reply": "more"
+     }
+    }
+   },
+   "expect": {
+    "words": "when the reply says /more/"
+   }
+  },
+  {
+   "name": "graph_rounds: declared",
+   "kind": "graph_rounds",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "a",
+     "nodes": [
+      {
+       "id": "a",
+       "kind": "think"
+      },
+      {
+       "id": "b",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "a"
+      }
+     ],
+     "rounds": 2
+    }
+   },
+   "expect": {
+    "rounds": 2
+   }
+  },
+  {
+   "name": "graph_rounds: not declared",
+   "kind": "graph_rounds",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "j",
+     "nodes": [
+      {
+       "id": "j",
+       "kind": "think"
+      },
+      {
+       "id": "x",
+       "kind": "think"
+      },
+      {
+       "id": "y",
+       "kind": "think"
+      },
+      {
+       "id": "z",
+       "kind": "think"
+      },
+      {
+       "id": "bad",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "j",
+       "to": "bad",
+       "when": {
+        "reply": "(unclosed"
+       }
+      },
+      {
+       "from": "j",
+       "to": "x",
+       "when": {
+        "edge": "work"
+       }
+      },
+      {
+       "from": "j",
+       "to": "y",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "j",
+       "to": "z",
+       "when": {
+        "ask": "WEATHER"
+       }
+      },
+      {
+       "from": "j",
+       "to": "bad"
+      },
+      {
+       "from": "x",
+       "to": "y"
+      },
+      {
+       "from": "y",
+       "to": "z",
+       "when": {
+        "reply": "more"
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "rounds": 1
+   }
+  },
+  {
+   "name": "graph_rounds: out of range",
+   "kind": "graph_rounds",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "t.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "a",
+     "nodes": [
+      {
+       "id": "a",
+       "kind": "think"
+      }
+     ],
+     "edges": [],
+     "rounds": 99
+    }
+   },
+   "expect": {
+    "rounds": 1
    }
   }
  ]

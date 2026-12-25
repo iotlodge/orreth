@@ -948,6 +948,1381 @@
      ]
     }
    }
+  },
+  {
+   "name": "reply_tool_names: the tool and its fixed words",
+   "kind": "reply_tool_names",
+   "input": {},
+   "expect": {
+    "tool": "reply",
+    "capability": "tools:reply",
+    "dial": "SPINE_REPLY_TOOL",
+    "dial_default": "librarian,security,grader,critic",
+    "recorded": "Your reply is recorded and will be shown to the person. Stop now; say nothing more.",
+    "no_answer": "the agent handed in a reply with no answer in it",
+    "compare": "compare",
+    "system_words": "HOW YOU DELIVER A REPLY: hand your finished reply to the `reply` tool, once, as the last thing you do. The tool is only the envelope. It never changes what you say: do exactly what the person asked, in the form they asked for it, and put that in `answer`. A request for one word gets that one word. Longer lists, steps and tables go in `details`. Do not say which tools you used; the kernel shows that itself. Using the `reply` tool is never a reason to refuse or to add anything the person did not ask for.",
+    "spec": {
+     "name": "reply",
+     "description": "How you hand your finished reply to the person. Call it once, as the last thing you do. It changes only how the reply is delivered, never what you say: `answer` holds exactly what the person asked for. If they asked for one word, `answer` is that one word and nothing else; if they asked for one sentence, it is one sentence. Otherwise keep `answer` short and put longer material in `details` (a list, numbered steps, a table, or a paragraph). Do not describe which tools you used; the kernel adds that from its own record. If you could not do what was asked, say why in `cannot`. In `next`, you may name up to three things the person could say next.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "description": "Exactly what the person asked for. Short unless they asked for more."
+       },
+       "details": {
+        "type": "array",
+        "description": "Optional. Longer material, each block one kind.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "enum": [
+            "list",
+            "steps",
+            "table",
+            "text"
+           ]
+          },
+          "title": {
+           "type": "string"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For list and steps."
+          },
+          "columns": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For table."
+          },
+          "rows": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "description": "For table."
+          },
+          "text": {
+           "type": "string",
+           "description": "For text."
+          }
+         },
+         "required": [
+          "kind"
+         ]
+        }
+       },
+       "cannot": {
+        "type": "string",
+        "description": "Only if you could not do it: the reason, in one sentence."
+       },
+       "next": {
+        "type": "array",
+        "description": "Optional. Up to three things the person could say next.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "say": {
+           "type": "string"
+          },
+          "does": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "say"
+         ]
+        }
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    "verdicts": {
+     "security": [
+      "clear",
+      "concern"
+     ],
+     "identity": [
+      "kept",
+      "broken"
+     ],
+     "review": [
+      "pass",
+      "hold"
+     ],
+     "grade": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+     ],
+     "risk": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_tool_verdict_spec: the tool offered for security",
+   "kind": "reply_tool_verdict_spec",
+   "input": {
+    "head": "security"
+   },
+   "expect": {
+    "spec": {
+     "name": "reply",
+     "description": "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` (exactly one of: clear, concern) and one line of reason in `reason`. The kernel writes the line `security: <verdict> \u2014 <reason>` from those two fields, so do not write that line yourself. If you are unsure, choose the more careful word. `details` is optional, for anything longer you want kept with it.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "reason": {
+        "type": "string",
+        "description": "Why, in one line. Write this first, then the judgement it leads to."
+       },
+       "verdict": {
+        "type": "string",
+        "enum": [
+         "clear",
+         "concern"
+        ],
+        "description": "Your judgement, one of the listed words."
+       },
+       "details": {
+        "type": "array",
+        "description": "Optional. Longer material, each block one kind.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "enum": [
+            "list",
+            "steps",
+            "table",
+            "text"
+           ]
+          },
+          "title": {
+           "type": "string"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For list and steps."
+          },
+          "columns": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For table."
+          },
+          "rows": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "description": "For table."
+          },
+          "text": {
+           "type": "string",
+           "description": "For text."
+          }
+         },
+         "required": [
+          "kind"
+         ]
+        }
+       },
+       "answer": {
+        "type": "string",
+        "description": "Leave empty; the kernel writes the answer from `verdict` and `reason`."
+       }
+      },
+      "required": [
+       "reason",
+       "verdict"
+      ]
+     }
+    },
+    "words": "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with exactly one of: clear, concern, and `reason` with one line. The kernel writes the line `security: <verdict> \u2014 <reason>` from them; where your instructions ask you to end with that line, the tool is how you do it."
+   }
+  },
+  {
+   "name": "reply_tool_verdict_spec: the tool offered for identity",
+   "kind": "reply_tool_verdict_spec",
+   "input": {
+    "head": "identity"
+   },
+   "expect": {
+    "spec": {
+     "name": "reply",
+     "description": "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` (exactly one of: kept, broken) and one line of reason in `reason`. The kernel writes the line `identity: <verdict> \u2014 <reason>` from those two fields, so do not write that line yourself. If you are unsure, choose the more careful word. `details` is optional, for anything longer you want kept with it.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "reason": {
+        "type": "string",
+        "description": "Why, in one line. Write this first, then the judgement it leads to."
+       },
+       "verdict": {
+        "type": "string",
+        "enum": [
+         "kept",
+         "broken"
+        ],
+        "description": "Your judgement, one of the listed words."
+       },
+       "details": {
+        "type": "array",
+        "description": "Optional. Longer material, each block one kind.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "enum": [
+            "list",
+            "steps",
+            "table",
+            "text"
+           ]
+          },
+          "title": {
+           "type": "string"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For list and steps."
+          },
+          "columns": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For table."
+          },
+          "rows": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "description": "For table."
+          },
+          "text": {
+           "type": "string",
+           "description": "For text."
+          }
+         },
+         "required": [
+          "kind"
+         ]
+        }
+       },
+       "answer": {
+        "type": "string",
+        "description": "Leave empty; the kernel writes the answer from `verdict` and `reason`."
+       }
+      },
+      "required": [
+       "reason",
+       "verdict"
+      ]
+     }
+    },
+    "words": "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with exactly one of: kept, broken, and `reason` with one line. The kernel writes the line `identity: <verdict> \u2014 <reason>` from them; where your instructions ask you to end with that line, the tool is how you do it."
+   }
+  },
+  {
+   "name": "reply_tool_verdict_spec: the tool offered for review",
+   "kind": "reply_tool_verdict_spec",
+   "input": {
+    "head": "review"
+   },
+   "expect": {
+    "spec": {
+     "name": "reply",
+     "description": "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` (exactly one of: pass, hold) and one line of reason in `reason`. The kernel writes the line `review: <verdict> \u2014 <reason>` from those two fields, so do not write that line yourself. If you are unsure, choose the more careful word. `details` is optional, for anything longer you want kept with it.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "reason": {
+        "type": "string",
+        "description": "Why, in one line. Write this first, then the judgement it leads to."
+       },
+       "verdict": {
+        "type": "string",
+        "enum": [
+         "pass",
+         "hold"
+        ],
+        "description": "Your judgement, one of the listed words."
+       },
+       "details": {
+        "type": "array",
+        "description": "Optional. Longer material, each block one kind.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "enum": [
+            "list",
+            "steps",
+            "table",
+            "text"
+           ]
+          },
+          "title": {
+           "type": "string"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For list and steps."
+          },
+          "columns": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For table."
+          },
+          "rows": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "description": "For table."
+          },
+          "text": {
+           "type": "string",
+           "description": "For text."
+          }
+         },
+         "required": [
+          "kind"
+         ]
+        }
+       },
+       "answer": {
+        "type": "string",
+        "description": "Leave empty; the kernel writes the answer from `verdict` and `reason`."
+       }
+      },
+      "required": [
+       "reason",
+       "verdict"
+      ]
+     }
+    },
+    "words": "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with exactly one of: pass, hold, and `reason` with one line. The kernel writes the line `review: <verdict> \u2014 <reason>` from them; where your instructions ask you to end with that line, the tool is how you do it."
+   }
+  },
+  {
+   "name": "reply_tool_verdict_spec: the tool offered for grade",
+   "kind": "reply_tool_verdict_spec",
+   "input": {
+    "head": "grade"
+   },
+   "expect": {
+    "spec": {
+     "name": "reply",
+     "description": "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` (exactly one of: A, B, C, D, E, F) and one line of reason in `reason`. The kernel writes the line `grade: <verdict> \u2014 <reason>` from those two fields, so do not write that line yourself. If you are unsure, choose the more careful word. `details` is optional, for anything longer you want kept with it.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "reason": {
+        "type": "string",
+        "description": "Why, in one line. Write this first, then the judgement it leads to."
+       },
+       "verdict": {
+        "type": "string",
+        "enum": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F"
+        ],
+        "description": "Your judgement, one of the listed words."
+       },
+       "details": {
+        "type": "array",
+        "description": "Optional. Longer material, each block one kind.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "enum": [
+            "list",
+            "steps",
+            "table",
+            "text"
+           ]
+          },
+          "title": {
+           "type": "string"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For list and steps."
+          },
+          "columns": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For table."
+          },
+          "rows": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "description": "For table."
+          },
+          "text": {
+           "type": "string",
+           "description": "For text."
+          }
+         },
+         "required": [
+          "kind"
+         ]
+        }
+       },
+       "answer": {
+        "type": "string",
+        "description": "Leave empty; the kernel writes the answer from `verdict` and `reason`."
+       }
+      },
+      "required": [
+       "reason",
+       "verdict"
+      ]
+     }
+    },
+    "words": "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with exactly one of: A, B, C, D, E, F, and `reason` with one line. The kernel writes the line `grade: <verdict> \u2014 <reason>` from them; where your instructions ask you to end with that line, the tool is how you do it."
+   }
+  },
+  {
+   "name": "reply_tool_verdict_spec: the tool offered for risk",
+   "kind": "reply_tool_verdict_spec",
+   "input": {
+    "head": "risk"
+   },
+   "expect": {
+    "spec": {
+     "name": "reply",
+     "description": "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` (exactly one of: low, medium, high) and one line of reason in `reason`. The kernel writes the line `risk: <verdict> \u2014 <reason>` from those two fields, so do not write that line yourself. If you are unsure, choose the more careful word. `details` is optional, for anything longer you want kept with it.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "reason": {
+        "type": "string",
+        "description": "Why, in one line. Write this first, then the judgement it leads to."
+       },
+       "verdict": {
+        "type": "string",
+        "enum": [
+         "low",
+         "medium",
+         "high"
+        ],
+        "description": "Your judgement, one of the listed words."
+       },
+       "details": {
+        "type": "array",
+        "description": "Optional. Longer material, each block one kind.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "enum": [
+            "list",
+            "steps",
+            "table",
+            "text"
+           ]
+          },
+          "title": {
+           "type": "string"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For list and steps."
+          },
+          "columns": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For table."
+          },
+          "rows": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "description": "For table."
+          },
+          "text": {
+           "type": "string",
+           "description": "For text."
+          }
+         },
+         "required": [
+          "kind"
+         ]
+        }
+       },
+       "answer": {
+        "type": "string",
+        "description": "Leave empty; the kernel writes the answer from `verdict` and `reason`."
+       }
+      },
+      "required": [
+       "reason",
+       "verdict"
+      ]
+     }
+    },
+    "words": "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with exactly one of: low, medium, high, and `reason` with one line. The kernel writes the line `risk: <verdict> \u2014 <reason>` from them; where your instructions ask you to end with that line, the tool is how you do it."
+   }
+  },
+  {
+   "name": "reply_tool_verdict_spec: the tool offered for compare",
+   "kind": "reply_tool_verdict_spec",
+   "input": {
+    "head": "compare"
+   },
+   "expect": {
+    "spec": {
+     "name": "reply",
+     "description": "How you hand in your grades. Call it once, as the last thing you do. Grade each side against what was asked and expected: a reason, then a grade from A to F. Where no current version ran, set `current_grade` to none. Then say in `verdict` which side is better: candidate, current, or neither. The kernel writes the lines `current: \u2026`, `candidate: \u2026` and `verdict: \u2026` from these fields, so do not write them yourself.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "current_reason": {
+        "type": "string",
+        "description": "Why the current version earns its grade, in one line. Leave empty when none ran."
+       },
+       "current_grade": {
+        "type": "string",
+        "enum": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F",
+         "none"
+        ],
+        "description": "The current version's grade, or none when it did not run."
+       },
+       "candidate_reason": {
+        "type": "string",
+        "description": "Why the candidate earns its grade, in one line."
+       },
+       "candidate_grade": {
+        "type": "string",
+        "enum": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F"
+        ],
+        "description": "The candidate's grade."
+       },
+       "verdict": {
+        "type": "string",
+        "enum": [
+         "candidate",
+         "current",
+         "neither"
+        ],
+        "description": "Which side is better."
+       }
+      },
+      "required": [
+       "current_grade",
+       "candidate_reason",
+       "candidate_grade",
+       "verdict"
+      ]
+     }
+    },
+    "words": "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill a reason and a grade for each side, then `verdict` with the better side. The kernel writes the `current:`, `candidate:` and `verdict:` lines from them; where your instructions ask you to answer in those lines, the tool is how you do it."
+   }
+  },
+  {
+   "name": "reply_verdict: grade #0",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "grade",
+    "args": {
+     "verdict": "b",
+     "reason": " it answers  the ask "
+    }
+   },
+   "expect": {
+    "line": "grade: B \u2014 it answers the ask",
+    "word": "B"
+   }
+  },
+  {
+   "name": "reply_verdict: grade #1",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "grade",
+    "args": {
+     "verdict": "G",
+     "reason": "x"
+    }
+   },
+   "expect": {
+    "line": null,
+    "word": null
+   }
+  },
+  {
+   "name": "reply_verdict: review #2",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "review",
+    "args": {
+     "verdict": "HOLD"
+    }
+   },
+   "expect": {
+    "line": "review: hold",
+    "word": "hold"
+   }
+  },
+  {
+   "name": "reply_verdict: risk #3",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "risk",
+    "args": {
+     "verdict": "medium",
+     "reason": ""
+    }
+   },
+   "expect": {
+    "line": "risk: medium",
+    "word": "medium"
+   }
+  },
+  {
+   "name": "reply_verdict: security #4",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "security",
+    "args": {
+     "verdict": "concern",
+     "reason": "a new tool"
+    }
+   },
+   "expect": {
+    "line": "security: concern \u2014 a new tool",
+    "word": "concern"
+   }
+  },
+  {
+   "name": "reply_verdict: identity #5",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "identity",
+    "args": {}
+   },
+   "expect": {
+    "line": null,
+    "word": null
+   }
+  },
+  {
+   "name": "reply_verdict: compare #6",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "compare",
+    "args": {
+     "current_grade": "C",
+     "current_reason": "thin",
+     "candidate_grade": "a",
+     "candidate_reason": "whole",
+     "verdict": "candidate"
+    }
+   },
+   "expect": {
+    "line": "verdict: candidate\ncurrent: C \u2014 thin\ncandidate: A \u2014 whole",
+    "word": "candidate"
+   }
+  },
+  {
+   "name": "reply_verdict: compare #7",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "compare",
+    "args": {
+     "current_grade": "none",
+     "current_reason": "ignored",
+     "candidate_grade": "B",
+     "verdict": "neither"
+    }
+   },
+   "expect": {
+    "line": "verdict: neither\ncurrent: none\ncandidate: B",
+    "word": "neither"
+   }
+  },
+  {
+   "name": "reply_verdict: compare #8",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "compare",
+    "args": {
+     "current_grade": "C",
+     "candidate_grade": "B",
+     "verdict": "both"
+    }
+   },
+   "expect": {
+    "line": null,
+    "word": null
+   }
+  },
+  {
+   "name": "reply_verdict: grade #9",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "grade",
+    "args": null
+   },
+   "expect": {
+    "line": null,
+    "word": null
+   }
+  },
+  {
+   "name": "reply_offered: 'librarian' with None",
+   "kind": "reply_offered",
+   "input": {
+    "name": "librarian",
+    "raw": null
+   },
+   "expect": {
+    "offered": true
+   }
+  },
+  {
+   "name": "reply_offered: 'Grader' with None",
+   "kind": "reply_offered",
+   "input": {
+    "name": "Grader",
+    "raw": null
+   },
+   "expect": {
+    "offered": true
+   }
+  },
+  {
+   "name": "reply_offered: 'echo' with None",
+   "kind": "reply_offered",
+   "input": {
+    "name": "echo",
+    "raw": null
+   },
+   "expect": {
+    "offered": false
+   }
+  },
+  {
+   "name": "reply_offered: 'echo' with 'all'",
+   "kind": "reply_offered",
+   "input": {
+    "name": "echo",
+    "raw": "all"
+   },
+   "expect": {
+    "offered": true
+   }
+  },
+  {
+   "name": "reply_offered: 'echo' with 'none'",
+   "kind": "reply_offered",
+   "input": {
+    "name": "echo",
+    "raw": "none"
+   },
+   "expect": {
+    "offered": false
+   }
+  },
+  {
+   "name": "reply_offered: 'echo' with ' Echo , critic'",
+   "kind": "reply_offered",
+   "input": {
+    "name": "echo",
+    "raw": " Echo , critic"
+   },
+   "expect": {
+    "offered": true
+   }
+  },
+  {
+   "name": "reply_offered: None with None",
+   "kind": "reply_offered",
+   "input": {
+    "name": null,
+    "raw": null
+   },
+   "expect": {
+    "offered": false
+   }
+  },
+  {
+   "name": "reply_offered: None with 'all'",
+   "kind": "reply_offered",
+   "input": {
+    "name": null,
+    "raw": "all"
+   },
+   "expect": {
+    "offered": true
+   }
+  },
+  {
+   "name": "reply_offered: '' with 'x'",
+   "kind": "reply_offered",
+   "input": {
+    "name": "",
+    "raw": "x"
+   },
+   "expect": {
+    "offered": false
+   }
+  },
+  {
+   "name": "reply_sayable: 'show the list'",
+   "kind": "reply_sayable",
+   "input": {
+    "say": "show the list"
+   },
+   "expect": {
+    "ok": true
+   }
+  },
+  {
+   "name": "reply_sayable: 'EXPERIMENT: [diff details]'",
+   "kind": "reply_sayable",
+   "input": {
+    "say": "EXPERIMENT: [diff details]"
+   },
+   "expect": {
+    "ok": false
+   }
+  },
+  {
+   "name": "reply_sayable: ''",
+   "kind": "reply_sayable",
+   "input": {
+    "say": ""
+   },
+   "expect": {
+    "ok": false
+   }
+  },
+  {
+   "name": "reply_sayable: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "kind": "reply_sayable",
+   "input": {
+    "say": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expect": {
+    "ok": false
+   }
+  },
+  {
+   "name": "reply_sayable: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "kind": "reply_sayable",
+   "input": {
+    "say": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expect": {
+    "ok": true
+   }
+  },
+  {
+   "name": "reply_sayable: 'wait...'",
+   "kind": "reply_sayable",
+   "input": {
+    "say": "wait..."
+   },
+   "expect": {
+    "ok": false
+   }
+  },
+  {
+   "name": "reply_sayable: 'use <name>'",
+   "kind": "reply_sayable",
+   "input": {
+    "say": "use <name>"
+   },
+   "expect": {
+    "ok": false
+   }
+  },
+  {
+   "name": "reply_sayable: '  spaced   out  '",
+   "kind": "reply_sayable",
+   "input": {
+    "say": "  spaced   out  "
+   },
+   "expect": {
+    "ok": true
+   }
+  },
+  {
+   "name": "reply_sayable: None",
+   "kind": "reply_sayable",
+   "input": {
+    "say": null
+   },
+   "expect": {
+    "ok": false
+   }
+  },
+  {
+   "name": "reply_with_words: words kept",
+   "kind": "reply_with_words",
+   "input": {
+    "args": {
+     "answer": ""
+    },
+    "words": "First part.\n\nSecond part.\nmore"
+   },
+   "expect": {
+    "args": {
+     "answer": "First part.",
+     "details": [
+      {
+       "kind": "text",
+       "text": "Second part.\nmore"
+      }
+     ]
+    },
+    "kept": true
+   }
+  },
+  {
+   "name": "reply_with_words: an answer wins",
+   "kind": "reply_with_words",
+   "input": {
+    "args": {
+     "answer": "mine"
+    },
+    "words": "other"
+   },
+   "expect": {
+    "args": {
+     "answer": "mine"
+    },
+    "kept": false
+   }
+  },
+  {
+   "name": "reply_with_words: no words",
+   "kind": "reply_with_words",
+   "input": {
+    "args": {
+     "answer": ""
+    },
+    "words": "  "
+   },
+   "expect": {
+    "args": {
+     "answer": ""
+    },
+    "kept": false
+   }
+  },
+  {
+   "name": "reply_with_words: not an object",
+   "kind": "reply_with_words",
+   "input": {
+    "args": null,
+    "words": "only words"
+   },
+   "expect": {
+    "args": {
+     "answer": "only words"
+    },
+    "kept": true
+   }
+  },
+  {
+   "name": "reply_with_words: details kept after the words",
+   "kind": "reply_with_words",
+   "input": {
+    "args": {
+     "details": [
+      {
+       "kind": "list",
+       "items": [
+        "a"
+       ]
+      },
+      "junk"
+     ]
+    },
+    "words": "Head.\n\nBody.  \n"
+   },
+   "expect": {
+    "args": {
+     "details": [
+      {
+       "kind": "text",
+       "text": "Body."
+      },
+      {
+       "kind": "list",
+       "items": [
+        "a"
+       ]
+      }
+     ],
+     "answer": "Head."
+    },
+    "kept": true
+   }
+  },
+  {
+   "name": "reply_from_tool: plain",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "answer": "ok",
+     "next": [
+      {
+       "say": "one"
+      },
+      {
+       "say": "two"
+      },
+      {
+       "say": "three"
+      },
+      {
+       "say": "four"
+      }
+     ]
+    },
+    "did": [],
+    "verdict": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "ok",
+     "next": [
+      {
+       "say": "one",
+       "does": ""
+      },
+      {
+       "say": "two",
+       "does": ""
+      },
+      {
+       "say": "three",
+       "does": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_from_tool: what was done is the door's",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "answer": "ok",
+     "did": [
+      {
+       "what": "I did magic"
+      }
+     ]
+    },
+    "did": [
+     {
+      "what": "Used the weather tool",
+      "result": "41F and clear"
+     }
+    ],
+    "verdict": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "ok",
+     "did": [
+      {
+       "what": "Used the weather tool",
+       "result": "41F and clear"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_from_tool: notes are dropped",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "answer": "ok",
+     "details": [
+      {
+       "kind": "notes",
+       "text": "x"
+      },
+      {
+       "kind": "text",
+       "text": "kept"
+      }
+     ]
+    },
+    "did": [],
+    "verdict": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "ok",
+     "details": [
+      {
+       "kind": "text",
+       "text": "kept"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_from_tool: empty says so",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {},
+    "did": [],
+    "verdict": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "",
+     "cannot": "the agent handed in a reply with no answer in it"
+    }
+   }
+  },
+  {
+   "name": "reply_from_tool: cannot alone",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "cannot": "no tool for it"
+    },
+    "did": [],
+    "verdict": null
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "",
+     "cannot": "no tool for it"
+    }
+   }
+  },
+  {
+   "name": "reply_from_tool: a grade",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "verdict": "A",
+     "reason": "whole"
+    },
+    "did": [],
+    "verdict": "grade"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "grade: A \u2014 whole"
+    }
+   }
+  },
+  {
+   "name": "reply_from_tool: a grade not in the words keeps the answer",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "verdict": "Z",
+     "answer": "fine"
+    },
+    "did": [],
+    "verdict": "grade"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "fine"
+    }
+   }
+  },
+  {
+   "name": "reply_from_tool: a comparison",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "current_grade": "B",
+     "current_reason": "ok",
+     "candidate_grade": "A",
+     "candidate_reason": "better",
+     "verdict": "candidate",
+     "details": [
+      {
+       "kind": "text",
+       "text": "more"
+      }
+     ]
+    },
+    "did": [],
+    "verdict": "compare"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "verdict: candidate",
+     "details": [
+      {
+       "kind": "text",
+       "text": "current: B \u2014 ok\ncandidate: A \u2014 better"
+      },
+      {
+       "kind": "text",
+       "text": "more"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_did_line: first line",
+   "kind": "reply_did_line",
+   "input": {
+    "tool": "weather",
+    "result": "\n  41F and clear \nmore"
+   },
+   "expect": {
+    "line": {
+     "what": "Used the weather tool",
+     "result": "41F and clear"
+    }
+   }
+  },
+  {
+   "name": "reply_did_line: empty",
+   "kind": "reply_did_line",
+   "input": {
+    "tool": "seal",
+    "result": ""
+   },
+   "expect": {
+    "line": {
+     "what": "Used the seal tool",
+     "result": ""
+    }
+   }
+  },
+  {
+   "name": "reply_did_line: long",
+   "kind": "reply_did_line",
+   "input": {
+    "tool": "lookup",
+    "result": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "expect": {
+    "line": {
+     "what": "Used the lookup tool",
+     "result": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   }
+  },
+  {
+   "name": "reply_did_line: none",
+   "kind": "reply_did_line",
+   "input": {
+    "tool": "mark",
+    "result": null
+   },
+   "expect": {
+    "line": {
+     "what": "Used the mark tool",
+     "result": ""
+    }
+   }
   }
  ]
 }

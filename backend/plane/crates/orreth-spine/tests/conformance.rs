@@ -34,7 +34,20 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// The kinds this crate has ported — one explicit list, so the report is honest.
+/// 0.3.0 Phase B, B1: the hull's pure laws (`hull-v0.json`), the reply tool (`reply-v0.json`) and the graph's
+/// run-time pick (`crafts-v0.json`) — checked by `check_hull`.
+const HULL_KINDS: &[&str] = &[
+    "hull_names", "hull_system", "hull_skill", "hull_seat", "hull_prompt", "hull_note", "hull_judging", "hull_settle",
+    "hull_silent", "hull_hold", "hull_chain", "hull_may_ask", "hull_fill", "hull_run",
+    "reply_tool_names", "reply_tool_verdict_spec", "reply_verdict", "reply_offered", "reply_sayable", "reply_with_words",
+    "reply_from_tool", "reply_did_line", "graph_next", "graph_when_words", "graph_rounds",
+];
+
 const PORTED_KINDS: &[&str] = &[
+    "hull_names", "hull_system", "hull_skill", "hull_seat", "hull_prompt", "hull_note", "hull_judging", "hull_settle",
+    "hull_silent", "hull_hold", "hull_chain", "hull_may_ask", "hull_fill", "hull_run",
+    "reply_tool_names", "reply_tool_verdict_spec", "reply_verdict", "reply_offered", "reply_sayable", "reply_with_words",
+    "reply_from_tool", "reply_did_line", "graph_next", "graph_when_words", "graph_rounds",
     // 0.3.0 A3 (canon 0012 §4.3): THE STAMP (chain-v0)
     "objectives_state",
     "objectives_state_words",
@@ -499,6 +512,9 @@ fn opt_str(v: &Value) -> Option<&str> {
 
 /// One case, checked as the Python runner checks it. `Err` carries what mismatched.
 fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
+    if HULL_KINDS.contains(&kind) {
+        return check_hull(kind, inp, exp);
+    }
     macro_rules! same {
         ($got:expr, $want:expr, $what:literal) => {{
             let (g, w) = (&$got, &$want);
@@ -3223,6 +3239,142 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                 "kind {other:?} is listed in PORTED_KINDS but the runner has no arm for it"
             ))
         }
+    }
+    Ok(())
+}
+
+/// 0.3.0 Phase B, B1: one case of the hull's pure laws, of the reply tool or of the graph's run-time pick,
+/// checked as `_hull_case` checks it in the Python runner.
+fn check_hull(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
+    use orreth_spine::{hull, reply};
+    macro_rules! same {
+        ($got:expr, $want:expr, $what:literal) => {{
+            let (g, w) = (&$got, &$want);
+            if g != w {
+                return Err(format!("{}: got {}, fixture says {}", $what, g, w));
+            }
+        }};
+    }
+    let st = |v: &Value| v.as_str().unwrap_or_default().to_string();
+    let list = |v: &Value| -> Vec<String> { v.as_array().map(|a| a.iter().map(|x| x.as_str().unwrap_or_default().to_string()).collect()).unwrap_or_default() };
+    let b = |v: &Value| v.as_bool().unwrap_or(false);
+    match kind {
+        "hull_names" => same!(
+            json!({"contract": hull::CONTRACT, "run_version": hull::RUN_VERSION, "ask_depth": hull::ASK_DEPTH, "w26_words": hull::W26_WORDS,
+                   "w26_step": hull::W26_STEP, "thought_step": hull::THOUGHT_STEP, "covenant_slice": hull::COVENANT_SLICE,
+                   "duty_law": hull::DUTY_LAW, "governed_acts_law": hull::GOVERNED_ACTS_LAW, "common_laws": hull::common_laws(),
+                   "mark_words": hull::MARK_WORDS, "propose_words": hull::PROPOSE_WORDS, "grade_own_words": hull::GRADE_OWN_WORDS,
+                   "grade_own_step": hull::GRADE_OWN_STEP}),
+            exp.clone(),
+            "the hull's fixed words"
+        ),
+        "hull_system" => same!(
+            json!(hull::system_words(&st(&inp["name"]), &st(&inp["kind"]), &st(&inp["charge"]), &st(&inp["persona"]), &list(&inp["capabilities"]), inp["own"].as_str())),
+            exp["words"],
+            "the system words"
+        ),
+        "hull_skill" => same!(json!(hull::skill_words(&st(&inp["words"]), &st(&inp["text"]))), exp["words"], "the skill's words"),
+        "hull_seat" => {
+            let w = &inp["world"];
+            let world = hull::world_words(&st(&w["scope"]), &st(&w["level"]), &st(&w["name"]), &st(&w["kind"]), w["function"].as_str());
+            same!(json!(world), exp["world"], "the world's line");
+            same!(json!(hull::seat_words(&st(&inp["clock"]), &world, &st(&inp["person"]), &list(&inp["canon"]))), exp["words"], "the seat's words");
+        }
+        "hull_prompt" => same!(json!(hull::prompt_words(&list(&inp["notes"]), &st(&inp["text"]))), exp["words"], "the prompt"),
+        "hull_note" => {
+            let got = match inp["what"].as_str().unwrap_or_default() {
+                "grade" => hull::note_grade(&st(&inp["who"]), &st(&inp["ask"]), inp["reply"].as_str()),
+                "thumbs" => hull::note_thumbs(&inp["thumbs"]),
+                "session" => hull::note_session(&st(&inp["ask"]), inp["reply"].as_str(), &st(&inp["who"]), b(&inp["mine"]), b(&inp["done"])),
+                "earlier" => hull::note_earlier(&st(&inp["ask"]), inp["reply"].as_str()),
+                "memory" => hull::note_memory(&st(&inp["key"]), &st(&inp["body"])),
+                "tool" => hull::note_tool(&st(&inp["node"]), &st(&inp["tool"]), &st(&inp["result"])),
+                "answer" => hull::note_answer(&st(&inp["node"]), &st(&inp["who"]), &st(&inp["asked"]), &st(&inp["answer"])),
+                "recalled" => hull::recalled_step(inp["n"].as_u64().unwrap_or(0) as usize),
+                _ => hull::read_step(&list(&inp["names"])),
+            };
+            same!(json!(got), exp["words"], "the note");
+        }
+        "hull_judging" => same!(
+            json!(hull::judging_for(inp["function"].as_str(), b(&inp["experiment"]), b(&inp["reviewing"]), b(&inp["grading"]))),
+            exp["judging"],
+            "the judgement the turn must end in"
+        ),
+        "hull_settle" => same!(
+            hull::settle(inp["reply"].as_str(), Some(&inp["final"]).filter(|f| !f.is_null()), &inp["did"], inp["judging"].as_str(), b(&inp["shaped"])),
+            exp.clone(),
+            "the settled reply"
+        ),
+        "hull_silent" => same!(json!(hull::silent(inp["reply"].as_str(), Some(&inp["final"]).filter(|f| !f.is_null()))), exp["silent"], "silent"),
+        "hull_hold" => same!(
+            hull::hold_of(&st(&inp["tool"]), &inp["args"], &st(&inp["class"]), &st(&inp["level"]), b(&inp["probation"])),
+            exp.clone(),
+            "the hold"
+        ),
+        "hull_chain" => same!(json!(hull::full_chain(&list(&inp["chain"]), &list(&inp["read"]), &st(&inp["did"]))), exp["chain"], "the chain"),
+        "hull_may_ask" => same!(
+            json!(hull::may_ask(&st(&inp["me"]), &st(&inp["to"]), &list(&inp["lineage"]), inp["depth"].as_u64().unwrap_or(3) as usize)),
+            exp["refusal"],
+            "may it ask"
+        ),
+        "hull_fill" => same!(hull::fill(&inp["template"], &inp["state"]), exp["value"], "the filled words"),
+        "hull_run" => {
+            let g = &inp["graph"];
+            let mut run = hull::start(g, &st(&inp["text"]), &st(&inp["edge"]), &list(&inp["notes"]), &list(&inp["steps"]), &list(&inp["read"]));
+            let mut trace: Vec<Value> = Vec::new();
+            let mut script: std::collections::VecDeque<Value> = inp["script"].as_array().cloned().unwrap_or_default().into();
+            loop {
+                let step = hull::step(g, &run);
+                let done = step["do"] == json!("done");
+                trace.push(step);
+                if done || script.is_empty() {
+                    break;
+                }
+                // a run is plain data: what is fed is the checkpoint read back from text
+                let saved: Value = serde_json::from_str(&run.to_string()).unwrap();
+                run = hull::feed(g, &saved, &script.pop_front().unwrap());
+            }
+            same!(json!(trace), exp["trace"], "the steps the hull was told to take");
+            same!(run, exp["run"], "the run at its end");
+            same!(json!(hull::hop_ok(&run)), exp["ok"], "ended well");
+            same!(json!(hull::opening_step(g)), exp["opening"], "the opening line");
+        }
+        "reply_tool_names" => {
+            let verdicts: serde_json::Map<String, Value> =
+                ["security", "identity", "review", "grade", "risk"].iter().map(|h| (h.to_string(), json!(reply::verdicts(h)))).collect();
+            same!(
+                json!({"tool": reply::TOOL, "capability": reply::CAPABILITY, "dial": reply::DIAL, "dial_default": reply::DIAL_DEFAULT,
+                       "recorded": reply::RECORDED, "no_answer": reply::NO_ANSWER, "compare": reply::COMPARE,
+                       "system_words": reply::SYSTEM_WORDS, "spec": reply::tool_spec(), "verdicts": verdicts}),
+                exp.clone(),
+                "the reply tool's fixed words"
+            );
+        }
+        "reply_tool_verdict_spec" => {
+            same!(reply::verdict_spec(&st(&inp["head"])), exp["spec"], "the tool as offered for a judgement");
+            same!(json!(reply::verdict_words(&st(&inp["head"]))), exp["words"], "what the agent is told");
+        }
+        "reply_verdict" => {
+            same!(json!(reply::verdict_line(&st(&inp["head"]), &inp["args"])), exp["line"], "the kernel's line");
+            same!(json!(reply::verdict_word(&st(&inp["head"]), &inp["args"])), exp["word"], "the judgement's word");
+        }
+        "reply_offered" => same!(json!(reply::offered(inp["name"].as_str(), inp["raw"].as_str())), exp["offered"], "offered"),
+        "reply_sayable" => same!(json!(reply::sayable(&inp["say"])), exp["ok"], "sayable"),
+        "reply_with_words" => {
+            let (a, kept) = reply::with_words(&inp["args"], inp["words"].as_str());
+            same!(a, exp["args"], "the arguments");
+            same!(json!(kept), exp["kept"], "whether the words were kept");
+        }
+        "reply_from_tool" => same!(reply::from_tool(&inp["args"], &inp["did"], inp["verdict"].as_str()), exp["shape"], "the shape"),
+        "reply_did_line" => same!(reply::did_line(&st(&inp["tool"]), &inp["result"]), exp["line"], "the done line"),
+        "graph_next" => {
+            let (next, why) = crafts::next_node(&inp["graph"], &st(&inp["node"]), &inp["ctx"]);
+            same!(json!(next), exp["next"], "the next step");
+            same!(json!(why), exp["why"], "the journey's words");
+        }
+        "graph_when_words" => same!(json!(crafts::when_words(&inp["edge"])), exp["words"], "the way out in words"),
+        "graph_rounds" => same!(json!(crafts::rounds_of(&inp["graph"])), exp["rounds"], "the rounds"),
+        other => return Err(format!("no arm for the hull kind {other:?}")),
     }
     Ok(())
 }

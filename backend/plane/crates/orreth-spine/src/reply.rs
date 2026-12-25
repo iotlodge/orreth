@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23: "A kernel reply tool" · "Kernel's own messages" first · "Now, before Phase B") · 2026-12-23
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the reply tool's laws ported for the Rust firmware hull (the tool as offered, a judgement's typed fields and the kernel's line, W203's kept words, what was done) · 2026-12-25
 //! THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel
 //! (the twin of `orreth_spine/reply.py`; held to `conformance/reply-v0.json`).
 //!
@@ -167,4 +168,244 @@ pub fn loads(raw: Option<&str>, status: &str) -> Value {
         .map(|d| d["shape"].clone())
         .filter(|v| v.is_object() && v["v"] == json!(VERSION))
         .unwrap_or(Value::Null)
+}
+
+// ---- THE REPLY TOOL (0.3.0 B1: the tool half, ported for the Rust firmware hull) ----------------
+// Law for law with `reply.py` from `TOOL` down. One kernel-level tool, the same for every agent
+// that is offered it: the agent calls it once, last, with its answer; the door keeps what it said
+// and the turn ends. "What was done" is never the agent's: the door fills it from the tools it ran.
+
+pub const TOOL: &str = "reply";
+pub const CAPABILITY: &str = "tools:reply";
+pub const DIAL: &str = "SPINE_REPLY_TOOL";
+pub const DIAL_DEFAULT: &str = "librarian,security,grader,critic";
+pub const RECORDED: &str = "Your reply is recorded and will be shown to the person. Stop now; say nothing more.";
+pub const NO_ANSWER: &str = "the agent handed in a reply with no answer in it";
+pub const COMPARE: &str = "compare";
+const GRADES: [&str; 6] = ["A", "B", "C", "D", "E", "F"];
+const SIDES: [&str; 3] = ["candidate", "current", "neither"];
+const PLACEHOLDER: [&str; 8] = ["[", "]", "<", ">", "{", "}", "\u{2026}", "..."];
+
+pub const SYSTEM_WORDS: &str = "HOW YOU DELIVER A REPLY: hand your finished reply to the `reply` tool, once, as the last thing you do. The tool \
+is only the envelope. It never changes what you say: do exactly what the person asked, in the form they asked \
+for it, and put that in `answer`. A request for one word gets that one word. Longer lists, steps and tables go \
+in `details`. Do not say which tools you used; the kernel shows that itself. Using the `reply` tool is never a \
+reason to refuse or to add anything the person did not ask for.";
+
+/// The words a judgement may be, by the head of its line.
+pub fn verdicts(head: &str) -> &'static [&'static str] {
+    match head {
+        "security" => &["clear", "concern"],
+        "identity" => &["kept", "broken"],
+        "review" => &["pass", "hold"],
+        "grade" => &GRADES,
+        "risk" => &["low", "medium", "high"],
+        _ => &[],
+    }
+}
+
+/// The reply tool as every agent is offered it.
+pub fn tool_spec() -> Value {
+    json!({
+        "name": TOOL,
+        "description": "How you hand your finished reply to the person. Call it once, as the last thing you do. It changes only \
+how the reply is delivered, never what you say: `answer` holds exactly what the person asked for. If they \
+asked for one word, `answer` is that one word and nothing else; if they asked for one sentence, it is one \
+sentence. Otherwise keep `answer` short and put longer material in `details` (a list, numbered steps, a \
+table, or a paragraph). Do not describe which tools you used; the kernel adds that from its own record. \
+If you could not do what was asked, say why in `cannot`. In `next`, you may name up to three things the \
+person could say next.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "answer": {"type": "string", "description": "Exactly what the person asked for. Short unless they asked for more."},
+                "details": {"type": "array", "description": "Optional. Longer material, each block one kind.", "items": {
+                    "type": "object", "properties": {
+                        "kind": {"type": "string", "enum": ["list", "steps", "table", "text"]},
+                        "title": {"type": "string"},
+                        "items": {"type": "array", "items": {"type": "string"}, "description": "For list and steps."},
+                        "columns": {"type": "array", "items": {"type": "string"}, "description": "For table."},
+                        "rows": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}, "description": "For table."},
+                        "text": {"type": "string", "description": "For text."}},
+                    "required": ["kind"]}},
+                "cannot": {"type": "string", "description": "Only if you could not do it: the reason, in one sentence."},
+                "next": {"type": "array", "description": "Optional. Up to three things the person could say next.", "items": {
+                    "type": "object", "properties": {"say": {"type": "string"}, "does": {"type": "string"}}, "required": ["say"]}}},
+            "required": ["answer"]},
+    })
+}
+
+/// The kernel's own word for what was given, whatever its letter case; None when it is not one.
+fn word(v: &Value, words: &[&'static str]) -> Option<&'static str> {
+    let low = line(v).to_lowercase();
+    words.iter().copied().find(|w| w.to_lowercase() == low)
+}
+
+fn why(v: &Value) -> String {
+    let w = line(v);
+    if w.is_empty() {
+        String::new()
+    } else {
+        format!(" \u{2014} {w}")
+    }
+}
+
+/// The reply tool as offered on a turn that must end in a judgement: `verdict` and `reason` are
+/// required, and `verdict` is one of the kernel's words for that judgement.
+pub fn verdict_spec(head: &str) -> Value {
+    let mut spec = tool_spec();
+    if head == COMPARE {
+        spec["description"] = json!("How you hand in your grades. Call it once, as the last thing you do. Grade each side against what was \
+asked and expected: a reason, then a grade from A to F. Where no current version ran, set `current_grade` \
+to none. Then say in `verdict` which side is better: candidate, current, or neither. The kernel writes the \
+lines `current: \u{2026}`, `candidate: \u{2026}` and `verdict: \u{2026}` from these fields, so do not write them yourself.");
+        let mut with_none: Vec<&str> = GRADES.to_vec();
+        with_none.push("none");
+        spec["input_schema"]["properties"] = json!({
+            "current_reason": {"type": "string", "description": "Why the current version earns its grade, in one line. Leave empty when none ran."},
+            "current_grade": {"type": "string", "enum": with_none, "description": "The current version's grade, or none when it did not run."},
+            "candidate_reason": {"type": "string", "description": "Why the candidate earns its grade, in one line."},
+            "candidate_grade": {"type": "string", "enum": GRADES, "description": "The candidate's grade."},
+            "verdict": {"type": "string", "enum": SIDES, "description": "Which side is better."}});
+        spec["input_schema"]["required"] = json!(["current_grade", "candidate_reason", "candidate_grade", "verdict"]);
+        return spec;
+    }
+    let words = verdicts(head);
+    spec["description"] = json!(format!(
+        "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` \
+(exactly one of: {}) and one line of reason in `reason`. The kernel writes the line \
+`{head}: <verdict> \u{2014} <reason>` from those two fields, so do not write that line yourself. If you are \
+unsure, choose the more careful word. `details` is optional, for anything longer you want kept with it.",
+        words.join(", ")
+    ));
+    let old = spec["input_schema"]["properties"].clone();
+    let mut answer = old["answer"].clone();
+    answer["description"] = json!("Leave empty; the kernel writes the answer from `verdict` and `reason`.");
+    spec["input_schema"]["properties"] = json!({
+        "reason": {"type": "string", "description": "Why, in one line. Write this first, then the judgement it leads to."},
+        "verdict": {"type": "string", "enum": words, "description": "Your judgement, one of the listed words."},
+        "details": old["details"],
+        "answer": answer});
+    spec["input_schema"]["required"] = json!(["reason", "verdict"]);
+    spec
+}
+
+/// What the agent is told on a turn that must end in a judgement.
+pub fn verdict_words(head: &str) -> String {
+    if head == COMPARE {
+        return "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill a reason and \
+a grade for each side, then `verdict` with the better side. The kernel writes the `current:`, `candidate:` \
+and `verdict:` lines from them; where your instructions ask you to answer in those lines, the tool is how you do it."
+            .into();
+    }
+    format!(
+        "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with \
+exactly one of: {}, and `reason` with one line. The kernel writes the line \
+`{head}: <verdict> \u{2014} <reason>` from them; where your instructions ask you to end with that line, the tool \
+is how you do it.",
+        verdicts(head).join(", ")
+    )
+}
+
+/// A judgement as the reply carries it: the answer line, and the lines that go with it (the two
+/// grades of a comparison; empty otherwise). None when any part is not one of the kernel's words.
+pub fn verdict_parts(head: &str, args: &Value) -> Option<(String, String)> {
+    if head == COMPARE {
+        let cur = if line(&args["current_grade"]).to_lowercase() == "none" { Some("none") } else { word(&args["current_grade"], &GRADES) }?;
+        let cand = word(&args["candidate_grade"], &GRADES)?;
+        let side = word(&args["verdict"], &SIDES)?;
+        let grades = format!(
+            "current: {cur}{}\ncandidate: {cand}{}",
+            if cur == "none" { String::new() } else { why(&args["current_reason"]) },
+            why(&args["candidate_reason"])
+        );
+        return Some((format!("verdict: {side}"), grades));
+    }
+    let v = word(&args["verdict"], verdicts(head))?;
+    Some((format!("{head}: {v}{}", why(&args["reason"])), String::new()))
+}
+
+/// The kernel's own line for a judgement given through the tool; None when the judgement is not
+/// one of the kernel's words (then nothing is written for it).
+pub fn verdict_line(head: &str, args: &Value) -> Option<String> {
+    let (a, b) = verdict_parts(head, args)?;
+    Some([a, b].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join("\n"))
+}
+
+/// 0.3.0 B1: the judgement alone, in the kernel's own word (a comparison's: the better side) —
+/// what a graph's way out may be conditioned on (`when.verdict`). None when it is not one.
+pub fn verdict_word(head: &str, args: &Value) -> Option<String> {
+    if head == COMPARE {
+        verdict_parts(head, args)?;
+        return word(&args["verdict"], &SIDES).map(str::to_string);
+    }
+    word(&args["verdict"], verdicts(head)).map(str::to_string)
+}
+
+/// Is this agent offered the reply tool? `raw` is the dial's value (None: the default).
+pub fn offered(name: Option<&str>, raw: Option<&str>) -> bool {
+    let want: Vec<String> =
+        raw.unwrap_or(DIAL_DEFAULT).split(',').map(|x| x.trim().to_lowercase()).filter(|x| !x.is_empty()).collect();
+    want.iter().any(|w| w == "all") || name.is_some_and(|n| !n.is_empty() && want.contains(&n.to_lowercase()))
+}
+
+/// W203: can a person say this as it stands? A suggestion with a blank to fill in is dropped.
+pub fn sayable(say: &Value) -> bool {
+    let s = line(say);
+    !s.is_empty() && s.chars().count() <= 120 && !PLACEHOLDER.iter().any(|p| s.contains(p))
+}
+
+fn objects(v: &Value) -> Vec<Value> {
+    items_of(v).into_iter().filter(Value::is_object).collect()
+}
+
+/// W203: an agent that wrote its answer as plain words and then called the tool with an empty
+/// `answer` has its words kept: the first paragraph is the answer, the rest a text block. Returns
+/// the arguments and whether the words were used.
+pub fn with_words(args: &Value, words: Option<&str>) -> (Value, bool) {
+    let mut a = if args.is_object() { args.clone() } else { json!({}) };
+    let w = text(&json!(words.unwrap_or_default()));
+    if !line(&a["answer"]).is_empty() || w.is_empty() {
+        return (a, false);
+    }
+    let (head, rest) = match w.split_once("\n\n") {
+        Some((h, r)) => (h.to_string(), r.to_string()),
+        None => (w.clone(), String::new()),
+    };
+    a["answer"] = json!(head);
+    if !rest.trim().is_empty() {
+        let mut ds = vec![json!({"kind": "text", "text": rest})];
+        ds.extend(objects(&a["details"]));
+        a["details"] = json!(ds);
+    }
+    (a, true)
+}
+
+/// The shape from what an agent passed the tool. "What was done" is never the agent's: `did`
+/// comes from the door. On a turn that must end in a judgement (`verdict` names its head) the
+/// answer is the kernel's line for it, written from the typed fields.
+pub fn from_tool(args: &Value, did: &Value, verdict: Option<&str>) -> Value {
+    let mut a = if args.is_object() { args.clone() } else { json!({}) };
+    if let Some((answer, grades)) = verdict.and_then(|h| verdict_parts(h, &a)) {
+        a["answer"] = json!(answer);
+        if !grades.is_empty() {
+            let mut ds = vec![json!({"kind": "text", "text": grades})];
+            ds.extend(objects(&a["details"]));
+            a["details"] = json!(ds);
+        }
+    }
+    let details: Vec<Value> = objects(&a["details"]).into_iter().filter(|d| d["kind"] != json!("notes")).collect();
+    let next: Vec<Value> = objects(&a["next"]).into_iter().filter(|x| sayable(&x["say"])).take(3).collect();
+    let mut cannot = a["cannot"].clone();
+    if line(&a["answer"]).is_empty() && line(&cannot).is_empty() && details.is_empty() {
+        cannot = json!(NO_ANSWER);
+    }
+    shape(&a["answer"], &json!(details), did, &json!(next), &cannot)
+}
+
+/// One "what was done" line, from a tool the door ran: its name and the first line of what it told.
+pub fn did_line(tool: &str, result: &Value) -> Value {
+    let all = str_of(result);
+    let first = all.split('\n').map(str::trim).find(|x| !x.is_empty()).unwrap_or_default();
+    json!({"what": format!("Used the {tool} tool"), "result": crate::py::cut_chars(first, 200)})
 }

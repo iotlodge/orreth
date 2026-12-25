@@ -74,6 +74,93 @@ def _dials(**env):
                 os.environ[k] = v
 
 
+def _hull_case(kind, inp, exp):
+    """0.3.0 B1: one case of the hull's pure laws (`hull-v0.json`), of the reply tool (`reply-v0.json`) or of the
+    graph's run-time pick (`crafts-v0.json`), checked against the Python reference."""
+    from orreth_spine import hull, reply
+    if kind == "hull_names":
+        assert {"contract": hull.CONTRACT, "run_version": hull.RUN_VERSION, "ask_depth": hull.ASK_DEPTH, "w26_words": hull.W26_WORDS,
+                "w26_step": hull.W26_STEP, "thought_step": hull.THOUGHT_STEP, "covenant_slice": hull.COVENANT_SLICE,
+                "duty_law": hull.DUTY_LAW, "governed_acts_law": hull.GOVERNED_ACTS_LAW, "common_laws": hull.COMMON_LAWS,
+                "mark_words": hull.MARK_WORDS, "propose_words": hull.PROPOSE_WORDS, "grade_own_words": hull.GRADE_OWN_WORDS,
+                "grade_own_step": hull.GRADE_OWN_STEP} == exp
+    elif kind == "hull_system":
+        assert hull.system_words(**inp) == exp["words"]
+    elif kind == "hull_skill":
+        assert hull.skill_words(inp["words"], inp["text"]) == exp["words"]
+    elif kind == "hull_seat":
+        world = hull.world_words(**inp["world"])
+        assert (world, hull.seat_words(clock=inp["clock"], world=world, person=inp["person"], canon=inp["canon"])) == (exp["world"], exp["words"])
+    elif kind == "hull_prompt":
+        assert hull.prompt_words(inp["notes"], inp["text"]) == exp["words"]
+    elif kind == "hull_note":
+        w = inp["what"]
+        got = (hull.note_grade(inp["who"], inp["ask"], inp["reply"]) if w == "grade" else
+               hull.note_thumbs(inp["thumbs"]) if w == "thumbs" else
+               hull.note_session(inp["ask"], inp["reply"], inp["who"], mine=inp["mine"], done=inp["done"]) if w == "session" else
+               hull.note_earlier(inp["ask"], inp["reply"]) if w == "earlier" else
+               hull.note_memory(inp["key"], inp["body"]) if w == "memory" else
+               hull.note_tool(inp["node"], inp["tool"], inp["result"]) if w == "tool" else
+               hull.note_answer(inp["node"], inp["who"], inp["asked"], inp["answer"]) if w == "answer" else
+               hull.recalled_step(inp["n"]) if w == "recalled" else hull.read_step(inp["names"]))
+        assert got == exp["words"]
+    elif kind == "hull_judging":
+        assert hull.judging_for(inp["function"], experiment=inp["experiment"], reviewing=inp["reviewing"], grading=inp["grading"]) == exp["judging"]
+    elif kind == "hull_settle":
+        assert hull.settle(inp["reply"], inp["final"], inp["did"], judging=inp["judging"], shaped=inp["shaped"]) == exp
+    elif kind == "hull_silent":
+        assert hull.silent(inp["reply"], inp["final"]) is exp["silent"]
+    elif kind == "hull_hold":
+        assert hull.hold_of(inp["tool"], inp["args"], inp["class"], inp["level"], inp["probation"]) == exp
+    elif kind == "hull_chain":
+        assert hull.full_chain(inp["chain"], inp["read"], inp["did"]) == exp["chain"]
+    elif kind == "hull_may_ask":
+        assert hull.may_ask(inp["me"], inp["to"], inp["lineage"], inp["depth"]) == exp["refusal"]
+    elif kind == "hull_fill":
+        assert hull.fill(inp["template"], inp["state"]) == exp["value"]
+    elif kind == "hull_run":                     # THE RUN: start, then step and feed by the script; the trace and the last run are the law
+        g = inp["graph"]
+        run = hull.start(g, inp["text"], edge=inp["edge"], notes=inp["notes"], steps=inp["steps"], read=inp["read"])
+        trace, script = [], list(inp["script"])
+        while True:
+            st = hull.step(g, run)
+            trace.append(st)
+            if st["do"] == "done" or not script:
+                break
+            before = json.dumps(run, sort_keys=True)
+            fed = hull.feed(g, run, script.pop(0))
+            assert json.dumps(run, sort_keys=True) == before, "feed changed the run it was given"
+            assert json.loads(json.dumps(fed)) == fed, "a run is plain data: it is the checkpoint"
+            run = fed
+        assert (trace, run, hull.hop_ok(run), hull.opening_step(g)) == (exp["trace"], exp["run"], exp["ok"], exp["opening"])
+    elif kind == "reply_tool_names":
+        assert {"tool": reply.TOOL, "capability": reply.CAPABILITY, "dial": reply.DIAL, "dial_default": reply.DIAL_DEFAULT,
+                "recorded": reply.RECORDED, "no_answer": reply.NO_ANSWER, "compare": reply.COMPARE, "system_words": reply.SYSTEM_WORDS,
+                "spec": reply.TOOL_SPEC, "verdicts": {k: list(v) for k, v in reply.VERDICTS.items()}} == exp
+    elif kind == "reply_tool_verdict_spec":
+        assert (reply.verdict_spec(inp["head"]), reply.verdict_words(inp["head"])) == (exp["spec"], exp["words"])
+    elif kind == "reply_verdict":
+        assert (reply.verdict_line(inp["head"], inp["args"]), reply.verdict_word(inp["head"], inp["args"])) == (exp["line"], exp["word"])
+    elif kind == "reply_offered":
+        assert reply.offered(inp["name"], inp["raw"]) is exp["offered"]
+    elif kind == "reply_sayable":
+        assert reply.sayable(inp["say"]) is exp["ok"]
+    elif kind == "reply_with_words":
+        assert reply.with_words(inp["args"], inp["words"]) == (exp["args"], exp["kept"])
+    elif kind == "reply_from_tool":
+        assert reply.from_tool(inp["args"], inp["did"], inp["verdict"]) == exp["shape"]
+    elif kind == "reply_did_line":
+        assert reply.did_line(inp["tool"], inp["result"]) == exp["line"]
+    elif kind == "graph_next":
+        assert crafts.next_node(inp["graph"], inp["node"], inp["ctx"]) == (exp["next"], exp["why"])
+    elif kind == "graph_when_words":
+        assert crafts.when_words(inp["edge"]) == exp["words"]
+    elif kind == "graph_rounds":
+        assert hull.rounds_of(inp["graph"]) == exp["rounds"]
+    else:
+        raise AssertionError(f"unknown hull case kind {kind!r}")
+
+
 def test_the_suite_has_fixtures():
     assert FIXTURES, "spine/conformance holds no fixtures — the law says every wire change adds one"
 
@@ -673,6 +760,10 @@ def test_fixture(contract, case):
     elif kind == "reply_shape":                  # STRUCTURED REPLIES sp1: the kernel's reply shape, made
         from orreth_spine import reply
         assert reply.shape(inp["answer"], inp["details"], inp["did"], inp["next"], inp["cannot"]) == exp["shape"]
+    # ---- orreth.hull/1 (0.3.0 Phase B, B1): the hull's pure laws, shared with the Rust firmware hull ----
+    elif kind.startswith("hull_") or kind in ("reply_tool_names", "reply_tool_verdict_spec", "reply_verdict", "reply_offered", "reply_sayable",
+                                             "reply_with_words", "reply_from_tool", "reply_did_line", "graph_next", "graph_when_words", "graph_rounds"):
+        _hull_case(kind, inp, exp)
     elif kind == "reply_plain":                  # ... and written as plain text
         from orreth_spine import reply
         assert reply.plain(inp["shape"]) == exp["text"]

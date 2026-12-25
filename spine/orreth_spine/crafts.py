@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp2, THE SHELF WIDENED: the craft kinds · the wear table · the draft shelf · the hull's edges · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp3 THE WORKSHOP v0: the graph declaration BRANCHES (an edge wears `when`: the hull's edge · the ask's words · the last reply), per-node refs typed, the default line and the run-time pick · 2026-10-06
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the graph language grows — tool · ask · wait steps, a think step's `judge`, a way out on `verdict`, loops within `rounds` · 2026-12-25
 """THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9 · 0005 Phase 8 sp2).
 
 JB's laws: *every Agent is a sum of its versioned components; an Agent cannot
@@ -83,8 +84,11 @@ FORMATS = {
     "prompt": "orreth-prompt/1",
     "skill": "orreth-skill/1",
 }
-NODE_KINDS = ("think", "echo", "import")                   # Phase 8 sp5: `import` runs a repo'd graph (a source) inside the hull                       # v0: the metered mind · the words back
-WHEN_KEYS = ("edge", "ask", "reply")                 # sp3: what a way out may be conditioned on
+NODE_KINDS = ("think", "echo", "import", "tool", "ask", "wait")   # Phase 8 sp5: `import` · 0.3.0 B1: `tool` (one tool, no model) · `ask` (another agent, through the kernel) · `wait`
+JUDGES = ("security", "identity", "review", "grade", "risk", "compare")   # 0.3.0 B1: the judgements a think step may be told to end in (`reply.VERDICTS` and the comparison)
+ROUNDS_MAX = 12                              # 0.3.0 B1: the most a graph may declare for `rounds` (how often one step may run)
+WAIT_MAX_S = 86400                           # 0.3.0 B1: a wait step rests a day at most
+WHEN_KEYS = ("edge", "ask", "reply", "verdict")   # 0.3.0 B1: `verdict` — the last judgement, in the kernel's own word
 EDGES = ("chat", "work", "event")                    # the hull's three edges = the three modes of agent interoperability
 STRUCTURAL = ("objective", "intention", "thought", "action", "observation")   # markers.SEED's structural group
 TEMPLATE_KINDS = ("resident", "firmware", "agent")   # the three selves (0010 lock 4)
@@ -227,6 +231,24 @@ def validate_graph(g) -> dict:
             return {"ok": False, "reason": f"node {n['id']!r}: `tools` is a list of tool names"}
         if n.get("kind") == "import" and (not isinstance(n.get("source"), str) or not n["source"].strip()):
             return {"ok": False, "reason": f"node {n['id']!r}: an import node names its `source` — the repo'd source on the shelf (repo · commit · entry)"}
+        # 0.3.0 B1: the three new step kinds and a think step's judgement
+        if n.get("kind") == "tool":
+            if not isinstance(n.get("tool"), str) or not n["tool"].strip():
+                return {"ok": False, "reason": f"node {n['id']!r}: a tool step names its `tool` — one tool, called through the door"}
+            if "args" in n and n["args"] is not None and not isinstance(n["args"], dict):
+                return {"ok": False, "reason": f"node {n['id']!r}: `args` is an object — the tool's arguments by name"}
+        if n.get("kind") == "ask":
+            if not isinstance(n.get("to"), str) or not n["to"].strip():
+                return {"ok": False, "reason": f"node {n['id']!r}: an ask step names `to` — the agent it asks"}
+            if "text" in n and n["text"] is not None and (not isinstance(n["text"], str) or not n["text"].strip()):
+                return {"ok": False, "reason": f"node {n['id']!r}: `text` is the words to ask — left out, the ask's own words are passed on"}
+        if n.get("kind") == "wait":
+            sec = n.get("seconds")
+            if isinstance(sec, bool) or not isinstance(sec, int) or not 1 <= sec <= WAIT_MAX_S:
+                return {"ok": False, "reason": f"node {n['id']!r}: a wait step names `seconds` — a whole number from 1 to {WAIT_MAX_S}"}
+        if "judge" in n and n["judge"] is not None:
+            if n.get("kind") != "think" or n["judge"] not in JUDGES:
+                return {"ok": False, "reason": f"node {n['id']!r}: `judge` is for a think step, and is one of {', '.join(JUDGES)}"}
         ids.append(n["id"])
     entry = g.get("entry")
     if entry not in ids:
@@ -242,19 +264,22 @@ def validate_graph(g) -> dict:
         w = e.get("when")
         if w is None:
             if e["from"] in defaults:
-                return {"ok": False, "reason": f"node {e['from']!r} has two ways out and neither says when — one way out may be the default; every other wears a `when` (edge · ask · reply)"}
+                return {"ok": False, "reason": f"node {e['from']!r} has two ways out and neither says when — one way out may be the default; every other wears a `when` (edge · ask · reply · verdict)"}
             defaults.add(e["from"])
             continue
         if not isinstance(w, dict) or len(w) != 1 or next(iter(w)) not in WHEN_KEYS:
-            return {"ok": False, "reason": f"the way out of {e['from']!r} to {e['to']!r}: `when` is one of {{edge}}, {{ask}} or {{reply}}"}
+            return {"ok": False, "reason": f"the way out of {e['from']!r} to {e['to']!r}: `when` is one of {{edge}}, {{ask}}, {{reply}} or {{verdict}}"}
         k, v = next(iter(w.items()))
         if k == "edge" and v not in EDGES:
             return {"ok": False, "reason": f"the way out of {e['from']!r} to {e['to']!r}: `when.edge` is one of {', '.join(EDGES)} — got {v!r}"}
         if k != "edge" and (not isinstance(v, str) or not v.strip()):
             return {"ok": False, "reason": f"the way out of {e['from']!r} to {e['to']!r}: `when.{k}` is a pattern — the words to look for"}
+    rounds = g.get("rounds")                      # 0.3.0 B1: a graph may come back to a step only when it says how often
+    if rounds is not None and (isinstance(rounds, bool) or not isinstance(rounds, int) or not 1 <= rounds <= ROUNDS_MAX):
+        return {"ok": False, "reason": f"`rounds` is how many times one step may run — a whole number from 1 to {ROUNDS_MAX}"}
     loop = _loops_at(g, ids)
-    if loop is not None:
-        return {"ok": False, "reason": f"the graph loops at {loop!r} — v0 runs forward only"}
+    if loop is not None and rounds is None:
+        return {"ok": False, "reason": f"the graph loops at {loop!r} — a graph that comes back to a step declares `rounds`, the most times one step may run"}
     return {"ok": True, "reason": None}
 
 
@@ -287,7 +312,9 @@ def path(g: dict) -> list[str]:
     seen, cur = [], g.get("entry")
     while cur is not None:
         if cur in seen:
-            raise CraftRefused(f"the graph loops at {cur!r} — v0 runs forward only")
+            if isinstance(g.get("rounds"), int):   # 0.3.0 B1: a graph that declares `rounds` may come back — the default line ends where it would
+                break
+            raise CraftRefused(f"the graph loops at {cur!r} — a graph that comes back to a step declares `rounds`, the most times one step may run")
         seen.append(cur)
         cur = outs.get(cur)
     return seen
@@ -311,11 +338,13 @@ def when_words(e: dict) -> str:
     k, v = next(iter(w.items()))
     if k == "edge":
         return f"when the ask took the {v} edge"
+    if k == "verdict":                            # 0.3.0 B1
+        return f"when the judgement is /{v}/"
     return f"when the {'ask' if k == 'ask' else 'reply'} says /{v}/"
 
 
 def next_node(g: dict, node_id: str, ctx: dict) -> tuple[str | None, str | None]:
-    """THE RUN-TIME PICK (the hull's, Python only — the Rust kernel runs no graph): the first
+    """THE RUN-TIME PICK (the hull's; `crafts.rs` holds the same law since 0.3.0 B1): the first
     way out of `node_id` whose `when` holds, in declaration order — `edge` against the hull's
     edge, `ask` and `reply` as patterns searched (case-blind) in the ask's words and the last
     reply — else the default, else None (the line ends). Returns the next node and the journey's
@@ -332,12 +361,18 @@ def next_node(g: dict, node_id: str, ctx: dict) -> tuple[str | None, str | None]
         k, v = next(iter(w.items()))
         if k == "edge":
             hit = (ctx.get("edge") or "chat") == v
+        elif k == "verdict":                      # 0.3.0 B1: the WHOLE judgement, in the kernel's own word (never a part of it)
+            try:
+                hit = re.fullmatch(str(v), str(ctx.get("verdict") or ""), re.I) is not None
+            except re.error:
+                said.append(f"the way out to {e['to']!r} has a pattern that does not read — skipped")
+                hit = False
         else:
             text = str(ctx.get("ask" if k == "ask" else "reply") or "")
             try:
                 hit = re.search(str(v), text, re.I) is not None
-            except re.error as x:
-                said.append(f"the way out to {e['to']!r} has a pattern that does not read ({x}) — skipped")
+            except re.error:
+                said.append(f"the way out to {e['to']!r} has a pattern that does not read — skipped")
                 hit = False
         if hit:
             words = f"took the way out to {e['to']!r} — {when_words(e)}"

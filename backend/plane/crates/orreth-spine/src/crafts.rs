@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp2, THE SHELF WIDENED: the craft kinds · the wear rows · the hull's edges · the cut's demand · 2026-10-05
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the graph language grows (tool · ask · wait · `judge` · `verdict` · `rounds`); the run-time pick `next_node`, `node`, `when_words`, `rounds_of` ported · 2026-12-25
 //! THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9), PURE — the laws
 //! `orreth_spine.crafts` keeps, word for word (fixture `crafts-v0.json`): the craft
 //! kinds a body is made of (`template · prompt · skill · policy · graph · binding ·
@@ -14,9 +15,16 @@ use serde_json::{json, Value};
 
 pub const CONTRACT: &str = "orreth.crafts/1";
 pub const CRAFT_KINDS: [&str; 7] = ["template", "prompt", "skill", "policy", "graph", "binding", "golden"];
-pub const NODE_KINDS: [&str; 3] = ["think", "echo", "import"]; // Phase 8 sp5: `import` runs a repo'd graph inside the hull
+pub const NODE_KINDS: [&str; 6] = ["think", "echo", "import", "tool", "ask", "wait"]; // 0.3.0 B1: `tool` · `ask` · `wait`
+/// 0.3.0 B1: the judgements a think step may be told to end in.
+pub const JUDGES: [&str; 6] = ["security", "identity", "review", "grade", "risk", "compare"];
+/// 0.3.0 B1: the most a graph may declare for `rounds` (how often one step may run).
+pub const ROUNDS_MAX: i64 = 12;
+/// 0.3.0 B1: a wait step rests a day at most.
+pub const WAIT_MAX_S: i64 = 86400;
+// // Phase 8 sp5: `import` runs a repo'd graph inside the hull
 /// Phase 8 sp3: what a way out may be conditioned on — the hull's edge · the ask's words · the last reply.
-pub const WHEN_KEYS: [&str; 3] = ["edge", "ask", "reply"];
+pub const WHEN_KEYS: [&str; 4] = ["edge", "ask", "reply", "verdict"]; // 0.3.0 B1: `verdict`, the last judgement
 pub const EDGES: [&str; 3] = ["chat", "work", "event"];
 pub const STRUCTURAL: [&str; 5] = ["objective", "intention", "thought", "action", "observation"];
 pub const TEMPLATE_KINDS: [&str; 3] = ["resident", "firmware", "agent"];
@@ -263,6 +271,36 @@ pub fn validate_graph(g: &Value) -> Value {
                 repr_str(&id)
             ));
         }
+        // 0.3.0 B1: the three new step kinds and a think step's judgement
+        let kind = n.get("kind").and_then(Value::as_str).unwrap_or_default();
+        let named = |k: &str| n.get(k).and_then(Value::as_str).is_some_and(|t| !t.trim().is_empty());
+        if kind == "tool" {
+            if !named("tool") {
+                return no(format!("node {}: a tool step names its `tool` — one tool, called through the door", repr_str(&id)));
+            }
+            if n.get("args").is_some_and(|a| !a.is_null() && !a.is_object()) {
+                return no(format!("node {}: `args` is an object — the tool's arguments by name", repr_str(&id)));
+            }
+        }
+        if kind == "ask" {
+            if !named("to") {
+                return no(format!("node {}: an ask step names `to` — the agent it asks", repr_str(&id)));
+            }
+            if n.get("text").is_some_and(|t| !t.is_null()) && !named("text") {
+                return no(format!(
+                    "node {}: `text` is the words to ask — left out, the ask's own words are passed on",
+                    repr_str(&id)
+                ));
+            }
+        }
+        if kind == "wait" && !whole_in(n.get("seconds"), 1, WAIT_MAX_S) {
+            return no(format!("node {}: a wait step names `seconds` — a whole number from 1 to {WAIT_MAX_S}", repr_str(&id)));
+        }
+        if let Some(j) = n.get("judge").filter(|j| !j.is_null()) {
+            if kind != "think" || !j.as_str().is_some_and(|x| JUDGES.contains(&x)) {
+                return no(format!("node {}: `judge` is for a think step, and is one of {}", repr_str(&id), JUDGES.join(", ")));
+            }
+        }
         ids.push(id);
     }
     let entry = g.get("entry");
@@ -286,7 +324,7 @@ pub fn validate_graph(g: &Value) -> Value {
         let Some(w) = e.get("when").filter(|w| !w.is_null()) else {
             if defaults.contains(&from) {
                 return no(format!(
-                    "node {} has two ways out and neither says when — one way out may be the default; every other wears a `when` (edge · ask · reply)",
+                    "node {} has two ways out and neither says when — one way out may be the default; every other wears a `when` (edge · ask · reply · verdict)",
                     repr_str(&from)
                 ));
             }
@@ -294,11 +332,11 @@ pub fn validate_graph(g: &Value) -> Value {
             continue;
         };
         let Some(wm) = w.as_object().filter(|m| m.len() == 1) else {
-            return no(format!("the way out of {} to {}: `when` is one of {{edge}}, {{ask}} or {{reply}}", repr_str(&from), repr_str(&to)));
+            return no(format!("the way out of {} to {}: `when` is one of {{edge}}, {{ask}}, {{reply}} or {{verdict}}", repr_str(&from), repr_str(&to)));
         };
         let (k, v) = wm.iter().next().unwrap();
         if !WHEN_KEYS.contains(&k.as_str()) {
-            return no(format!("the way out of {} to {}: `when` is one of {{edge}}, {{ask}} or {{reply}}", repr_str(&from), repr_str(&to)));
+            return no(format!("the way out of {} to {}: `when` is one of {{edge}}, {{ask}}, {{reply}} or {{verdict}}", repr_str(&from), repr_str(&to)));
         }
         if k == "edge" && !v.as_str().is_some_and(|x| EDGES.contains(&x)) {
             return no(format!(
@@ -313,10 +351,106 @@ pub fn validate_graph(g: &Value) -> Value {
             return no(format!("the way out of {} to {}: `when.{k}` is a pattern — the words to look for", repr_str(&from), repr_str(&to)));
         }
     }
-    if let Some(at) = loops_at(g, &ids) {
-        return no(format!("the graph loops at {} — v0 runs forward only", repr_str(&at)));
+    // 0.3.0 B1: a graph may come back to a step only when it says how often
+    let rounds = g.get("rounds").filter(|r| !r.is_null());
+    if rounds.is_some() && !whole_in(rounds, 1, ROUNDS_MAX) {
+        return no(format!("`rounds` is how many times one step may run — a whole number from 1 to {ROUNDS_MAX}"));
+    }
+    if let Some(at) = loops_at(g, &ids).filter(|_| rounds.is_none()) {
+        return no(format!(
+            "the graph loops at {} — a graph that comes back to a step declares `rounds`, the most times one step may run",
+            repr_str(&at)
+        ));
     }
     ok()
+}
+
+/// Is this a whole number (never a yes/no, never a fraction) from `lo` to `hi`?
+fn whole_in(v: Option<&Value>, lo: i64, hi: i64) -> bool {
+    v.and_then(Value::as_i64).filter(|_| v.is_some_and(|x| x.is_i64() || x.is_u64())).is_some_and(|n| (lo..=hi).contains(&n))
+}
+
+/// How many times one step may run in this graph: what it declares (1 to 12), else once.
+pub fn rounds_of(g: &Value) -> i64 {
+    let r = g.get("rounds");
+    if whole_in(r, 1, ROUNDS_MAX) {
+        r.and_then(Value::as_i64).unwrap_or(1)
+    } else {
+        1
+    }
+}
+
+/// One node of a graph by its id.
+pub fn node<'a>(g: &'a Value, node_id: &str) -> Option<&'a Value> {
+    g.get("nodes")?.as_array()?.iter().find(|n| n.get("id").and_then(Value::as_str) == Some(node_id))
+}
+
+/// A way out, in words (rule 13): `when the ask took the chat edge` · `when the ask says
+/// /weather/` · `when the reply says /HOLD/` · `when the judgement is /D|E|F/` · `otherwise`.
+pub fn when_words(e: &Value) -> String {
+    let Some((k, v)) = e.get("when").and_then(Value::as_object).and_then(|m| m.iter().next()) else {
+        return "otherwise".into();
+    };
+    let v = crate::py::python_str(v);
+    match k.as_str() {
+        "edge" => format!("when the ask took the {v} edge"),
+        "verdict" => format!("when the judgement is /{v}/"),
+        "ask" => format!("when the ask says /{v}/"),
+        _ => format!("when the reply says /{v}/"),
+    }
+}
+
+/// THE RUN-TIME PICK (law for law with `crafts.next_node`): the first way out of `node_id` whose
+/// `when` holds, in declaration order — `edge` against the hull's edge, `ask` and `reply` as
+/// patterns searched (case-blind) in the ask's words and the last reply, `verdict` as a pattern
+/// the WHOLE last judgement must match — else the default, else None (the line ends). Returns
+/// the next node and the journey's words; a pattern that does not read is said and never matches.
+pub fn next_node(g: &Value, node_id: &str, ctx: &Value) -> (Option<String>, Option<String>) {
+    let edges = g.get("edges").and_then(Value::as_array).cloned().unwrap_or_default();
+    let ways: Vec<&Value> =
+        edges.iter().filter(|e| e.is_object() && e.get("from").and_then(Value::as_str) == Some(node_id)).collect();
+    if ways.is_empty() {
+        return (None, None);
+    }
+    let to_of = |e: &Value| e.get("to").and_then(Value::as_str).unwrap_or_default().to_string();
+    let default = ways.iter().find(|e| e.get("when").is_none_or(Value::is_null));
+    let mut said: Vec<String> = Vec::new();
+    let text_of = |k: &str| ctx.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
+    for e in &ways {
+        let Some((k, v)) = e.get("when").and_then(Value::as_object).and_then(|m| m.iter().next()) else {
+            continue;
+        };
+        let pat = crate::py::python_str(v);
+        let hit = if k == "edge" {
+            let edge = text_of("edge");
+            (if edge.is_empty() { "chat" } else { edge.as_str() }) == pat
+        } else {
+            let (src, text) = if k == "verdict" {
+                (format!("^(?:{pat})$"), text_of("verdict"))
+            } else {
+                (pat.clone(), text_of(if k == "ask" { "ask" } else { "reply" }))
+            };
+            match regex::RegexBuilder::new(&src).case_insensitive(true).build() {
+                Ok(re) => re.is_match(&text),
+                Err(_) => {
+                    said.push(format!("the way out to {} has a pattern that does not read — skipped", repr_str(&to_of(e))));
+                    false
+                }
+            }
+        };
+        if hit {
+            said.push(format!("took the way out to {} — {}", repr_str(&to_of(e)), when_words(e)));
+            return (Some(to_of(e)), Some(said.join(" · ")));
+        }
+    }
+    if let Some(d) = default {
+        if ways.len() > 1 {
+            said.push(format!("took the default way out to {} — no `when` held", repr_str(&to_of(d))));
+        }
+        return (Some(to_of(d)), if said.is_empty() { None } else { Some(said.join(" · ")) });
+    }
+    said.push(format!("no way out of {} held — the line ends here", repr_str(node_id)));
+    (None, Some(said.join(" · ")))
 }
 
 /// The first node (in declaration order) that can reach itself along ANY edges — None when
@@ -363,7 +497,13 @@ pub fn path(g: &Value) -> Result<Vec<String>, String> {
     let mut cur = g.get("entry").and_then(Value::as_str).map(str::to_string);
     while let Some(c) = cur {
         if seen.contains(&c) {
-            return Err(format!("the graph loops at {} — v0 runs forward only", repr_str(&c)));
+            if g.get("rounds").is_some_and(|r| r.is_i64() || r.is_u64()) {
+                break; // 0.3.0 B1: a graph that declares `rounds` may come back — the default line ends where it would
+            }
+            return Err(format!(
+                "the graph loops at {} — a graph that comes back to a step declares `rounds`, the most times one step may run",
+                repr_str(&c)
+            ));
         }
         seen.push(c.clone());
         cur = next(&c);
@@ -552,9 +692,9 @@ mod tests {
         let mut two = b.clone();
         two["edges"] = json!([{"from": "r", "to": "c"}, {"from": "r", "to": "w"}]);
         assert_eq!(validate("graph", &two)["reason"],
-                   json!("node 'r' has two ways out and neither says when — one way out may be the default; every other wears a `when` (edge · ask · reply)"));
+                   json!("node 'r' has two ways out and neither says when — one way out may be the default; every other wears a `when` (edge · ask · reply · verdict)"));
         let mut back = b.clone();
         back["edges"] = json!([{"from": "r", "to": "c", "when": {"edge": "chat"}}, {"from": "c", "to": "r"}]);
-        assert_eq!(validate("graph", &back)["reason"], json!("the graph loops at 'r' — v0 runs forward only"));
+        assert_eq!(validate("graph", &back)["reason"], json!("the graph loops at 'r' — a graph that comes back to a step declares `rounds`, the most times one step may run"));
     }
 }

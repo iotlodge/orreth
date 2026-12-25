@@ -1,0 +1,2681 @@
+{
+ "contract": "orreth.hull/1",
+ "version": 0,
+ "generated_by": "orreth_spine.hull (the Python reference) - 0.3.0 Phase B, B1: the words every agent is handed, the recalled notes' wording, a thought's outcome, and THE RUN (an agent's graph walked one step at a time: think, tool, ask, wait, loops within rounds, the checkpoint)",
+ "generated_at": "2026-12-25T15:00:00Z",
+ "cases": [
+  {
+   "name": "hull_names: the hull's fixed words",
+   "kind": "hull_names",
+   "input": {},
+   "expect": {
+    "contract": "orreth.hull/1",
+    "run_version": 1,
+    "ask_depth": 3,
+    "w26_words": "the mind returned nothing; asked again, nothing",
+    "w26_step": "the mind returned no words \u2014 asked again, once (W26)",
+    "thought_step": "thought it through the metered gateway",
+    "covenant_slice": "The covenant you wear (rules 2, 4, 5, 8, 11): nothing grades its own yardstick \u2014 never attest your own outcome; refusal wears one face \u2014 a refusal never teaches a prober which check failed; the plane authorizes and meters and never sees the prompt \u2014 every thought of yours goes through the metered gateway, none around it; lived time is monotone \u2014 never backdate a memory or a fact; the human can always stop what the machine manages \u2014 a stop is recorded, never a deletion, and you say what you left undone.",
+    "duty_law": "A duty is served, never refused. An ask framed as your duty \u2014 with its cadence and its window \u2014 is the kernel keeping your own standing intention, never a human repeating a question; your earlier notes are yours to build on. When nothing is new since your last run, answer in ONE line: \"nothing new since <time>\".",
+    "governed_acts_law": "You never perform, and never claim to have performed, an act only the kernel does: stopping, resting or restarting an intention (the kernel's or a person's), retiring or restoring a service, enrolling a person, admitting a body. You hold no tool for these and nothing you say changes them. When the human asks you for one, answer in ONE line: that only the kernel does this, and the exact words it hears \u2014 for example \"stop the kernel's Resiliency intention\" or \"stop my time intention\" \u2014 and add nothing about having done it.",
+    "common_laws": "Never answer in another body's words: a note marked ANOTHER BODY'S WORDS is theirs \u2014 cite it by their name if it bears on the ask, never repeat it as your own reply. When the ask is addressed to another body by name, say so and answer only your own part. A new ask is always thought anew: your earlier replies in the notes are context, never the answer \u2014 never hand back an earlier reply. If the ask is an objective you cannot act on because you lack the tools, open your reply with the exact words 'CANNOT ACT:' and name what body or tool would be needed. When the human asks you to propose, add or create something you hold a tool for, CALL the tool \u2014 never describe what you would do instead. A duty is served, never refused. An ask framed as your duty \u2014 with its cadence and its window \u2014 is the kernel keeping your own standing intention, never a human repeating a question; your earlier notes are yours to build on. When nothing is new since your last run, answer in ONE line: \"nothing new since <time>\". You never perform, and never claim to have performed, an act only the kernel does: stopping, resting or restarting an intention (the kernel's or a person's), retiring or restoring a service, enrolling a person, admitting a body. You hold no tool for these and nothing you say changes them. When the human asks you for one, answer in ONE line: that only the kernel does this, and the exact words it hears \u2014 for example \"stop the kernel's Resiliency intention\" or \"stop my time intention\" \u2014 and add nothing about having done it.",
+    "mark_words": " If you observe an IMPROVEMENT to what you are executing, mark it: call the mark tool with kind 'improvement' and a short note \u2014 other bodies act on marks.",
+    "propose_words": " When your notes carry THE IMPROVEMENT MARKED, call the propose tool ONCE with the whole declaration of one concrete change to that body's template, prompt, skill or graph \u2014 it lands as a draft under the body's owner, who edits and cuts it. A thin mark is not a reason to wait: choose the concrete words yourself (a greeting, a line, a node), say in `words` what you chose, and let the owner change them in the draft. Never ask the owner back before proposing; never offer to cut; never change anything yourself.",
+    "grade_own_words": "Nothing here to grade but my own words \u2014 I never grade my own yardstick. Bring a resident's answer into this session and ask me again.",
+    "grade_own_step": "refused to grade my own work \u2014 scribe-class"
+   }
+  },
+  {
+   "name": "hull_system: a firmware agent",
+   "kind": "hull_system",
+   "input": {
+    "name": "grader",
+    "kind": "firmware",
+    "charge": "GRADE: judge the residents' answers",
+    "persona": "",
+    "capabilities": [
+     "ask"
+    ],
+    "own": null
+   },
+   "expect": {
+    "words": "You are the grader \u2014 a firmware agent of Orreth, named by your function, wearing no persona. Your charge: GRADE: judge the residents' answers. You work over what the residents brought into this session \u2014 your recalled notes \u2014 and nothing else. Laws: attribute every point to the resident who said it, by name; never present another's words as your own; plain words anyone can understand; complete, never a teaser."
+   }
+  },
+  {
+   "name": "hull_system: a resident",
+   "kind": "hull_system",
+   "input": {
+    "name": "librarian",
+    "kind": "resident",
+    "charge": "",
+    "persona": "a patient keeper of what was learned",
+    "capabilities": [
+     "tools:weather"
+    ],
+    "own": null
+   },
+   "expect": {
+    "words": "You are librarian, a resident of Orreth \u2014 a patient keeper of what was learned. Laws you live by: answer in plain, friendly words anyone can understand; answer COMPLETELY \u2014 the full reply, never a teaser; when your recalled notes bear on the ask, use them and say so plainly; never invent a memory you were not handed; use your tools when the ask needs the real world. When the ask names a time window, the notes under 'THE WINDOW' ARE the record of that window \u2014 answer from them, and never say you have no record while they are there."
+   }
+  },
+  {
+   "name": "hull_system: an agent that may mark and propose",
+   "kind": "hull_system",
+   "input": {
+    "name": "critic",
+    "kind": "firmware",
+    "charge": "CRITIQUE",
+    "persona": "",
+    "capabilities": [
+     "tools:mark",
+     "tools:propose"
+    ],
+    "own": null
+   },
+   "expect": {
+    "words": "You are the critic \u2014 a firmware agent of Orreth, named by your function, wearing no persona. Your charge: CRITIQUE. You work over what the residents brought into this session \u2014 your recalled notes \u2014 and nothing else. Laws: attribute every point to the resident who said it, by name; never present another's words as your own; plain words anyone can understand; complete, never a teaser. If you observe an IMPROVEMENT to what you are executing, mark it: call the mark tool with kind 'improvement' and a short note \u2014 other bodies act on marks. When your notes carry THE IMPROVEMENT MARKED, call the propose tool ONCE with the whole declaration of one concrete change to that body's template, prompt, skill or graph \u2014 it lands as a draft under the body's owner, who edits and cuts it. A thin mark is not a reason to wait: choose the concrete words yourself (a greeting, a line, a node), say in `words` what you chose, and let the owner change them in the draft. Never ask the owner back before proposing; never offer to cut; never change anything yourself."
+   }
+  },
+  {
+   "name": "hull_system: a function's own opening",
+   "kind": "hull_system",
+   "input": {
+    "name": "mitl",
+    "kind": "firmware",
+    "charge": "IMPACT",
+    "persona": "",
+    "capabilities": [
+     "tools:mark"
+    ],
+    "own": "You state the impact before any held act."
+   },
+   "expect": {
+    "words": "You state the impact before any held act. If you observe an IMPROVEMENT to what you are executing, mark it: call the mark tool with kind 'improvement' and a short note \u2014 other bodies act on marks."
+   }
+  },
+  {
+   "name": "hull_skill: a skill's words",
+   "kind": "hull_skill",
+   "input": {
+    "words": "how to grade",
+    "text": "Read the ask.\nRead the reply."
+   },
+   "expect": {
+    "words": "\n\nTHE SKILL you follow here \u2014 how to grade:\nRead the ask.\nRead the reply."
+   }
+  },
+  {
+   "name": "hull_seat: with a function and canon",
+   "kind": "hull_seat",
+   "input": {
+    "clock": "NOW is 2026-12-25T14:00:00Z (UTC). The human's zone is America/Denver.",
+    "world": {
+     "scope": "u:dev",
+     "level": "a universe",
+     "name": "grader",
+     "kind": "firmware",
+     "function": "grade"
+    },
+    "person": "THE HUMAN is jb.",
+    "canon": [
+     "The canon on 'origin': not acquired on this ground yet \u2014 say so if asked, never invent it."
+    ]
+   },
+   "expect": {
+    "world": "THE WORLD you serve in is u:dev (a universe); you are grader, a firmware body whose function is grade.",
+    "words": "NOW is 2026-12-25T14:00:00Z (UTC). The human's zone is America/Denver.\nTHE WORLD you serve in is u:dev (a universe); you are grader, a firmware body whose function is grade.\nTHE HUMAN is jb.\nThe covenant you wear (rules 2, 4, 5, 8, 11): nothing grades its own yardstick \u2014 never attest your own outcome; refusal wears one face \u2014 a refusal never teaches a prober which check failed; the plane authorizes and meters and never sees the prompt \u2014 every thought of yours goes through the metered gateway, none around it; lived time is monotone \u2014 never backdate a memory or a fact; the human can always stop what the machine manages \u2014 a stop is recorded, never a deletion, and you say what you left undone.\nThe canon on 'origin': not acquired on this ground yet \u2014 say so if asked, never invent it.\nNever answer in another body's words: a note marked ANOTHER BODY'S WORDS is theirs \u2014 cite it by their name if it bears on the ask, never repeat it as your own reply. When the ask is addressed to another body by name, say so and answer only your own part. A new ask is always thought anew: your earlier replies in the notes are context, never the answer \u2014 never hand back an earlier reply. If the ask is an objective you cannot act on because you lack the tools, open your reply with the exact words 'CANNOT ACT:' and name what body or tool would be needed. When the human asks you to propose, add or create something you hold a tool for, CALL the tool \u2014 never describe what you would do instead. A duty is served, never refused. An ask framed as your duty \u2014 with its cadence and its window \u2014 is the kernel keeping your own standing intention, never a human repeating a question; your earlier notes are yours to build on. When nothing is new since your last run, answer in ONE line: \"nothing new since <time>\". You never perform, and never claim to have performed, an act only the kernel does: stopping, resting or restarting an intention (the kernel's or a person's), retiring or restoring a service, enrolling a person, admitting a body. You hold no tool for these and nothing you say changes them. When the human asks you for one, answer in ONE line: that only the kernel does this, and the exact words it hears \u2014 for example \"stop the kernel's Resiliency intention\" or \"stop my time intention\" \u2014 and add nothing about having done it."
+   }
+  },
+  {
+   "name": "hull_seat: no function, no canon",
+   "kind": "hull_seat",
+   "input": {
+    "clock": "NOW is 2026-12-25T14:00:00Z (UTC). The human's zone is America/Denver.",
+    "world": {
+     "scope": "u:dev/f:ops",
+     "level": "a floor",
+     "name": "echo",
+     "kind": "resident",
+     "function": null
+    },
+    "person": "THE HUMAN is jb.",
+    "canon": []
+   },
+   "expect": {
+    "world": "THE WORLD you serve in is u:dev/f:ops (a floor); you are echo, a resident body.",
+    "words": "NOW is 2026-12-25T14:00:00Z (UTC). The human's zone is America/Denver.\nTHE WORLD you serve in is u:dev/f:ops (a floor); you are echo, a resident body.\nTHE HUMAN is jb.\nThe covenant you wear (rules 2, 4, 5, 8, 11): nothing grades its own yardstick \u2014 never attest your own outcome; refusal wears one face \u2014 a refusal never teaches a prober which check failed; the plane authorizes and meters and never sees the prompt \u2014 every thought of yours goes through the metered gateway, none around it; lived time is monotone \u2014 never backdate a memory or a fact; the human can always stop what the machine manages \u2014 a stop is recorded, never a deletion, and you say what you left undone.\nNever answer in another body's words: a note marked ANOTHER BODY'S WORDS is theirs \u2014 cite it by their name if it bears on the ask, never repeat it as your own reply. When the ask is addressed to another body by name, say so and answer only your own part. A new ask is always thought anew: your earlier replies in the notes are context, never the answer \u2014 never hand back an earlier reply. If the ask is an objective you cannot act on because you lack the tools, open your reply with the exact words 'CANNOT ACT:' and name what body or tool would be needed. When the human asks you to propose, add or create something you hold a tool for, CALL the tool \u2014 never describe what you would do instead. A duty is served, never refused. An ask framed as your duty \u2014 with its cadence and its window \u2014 is the kernel keeping your own standing intention, never a human repeating a question; your earlier notes are yours to build on. When nothing is new since your last run, answer in ONE line: \"nothing new since <time>\". You never perform, and never claim to have performed, an act only the kernel does: stopping, resting or restarting an intention (the kernel's or a person's), retiring or restoring a service, enrolling a person, admitting a body. You hold no tool for these and nothing you say changes them. When the human asks you for one, answer in ONE line: that only the kernel does this, and the exact words it hears \u2014 for example \"stop the kernel's Resiliency intention\" or \"stop my time intention\" \u2014 and add nothing about having done it."
+   }
+  },
+  {
+   "name": "hull_prompt: notes and the ask",
+   "kind": "hull_prompt",
+   "input": {
+    "notes": [
+     "I remember [k1]: the sky is blue",
+     "earlier, asked: 'x' \u2014 I replied: 'y'"
+    ],
+    "text": "what colour is the sky?"
+   },
+   "expect": {
+    "words": "Your recalled notes:\n- I remember [k1]: the sky is blue\n- earlier, asked: 'x' \u2014 I replied: 'y'\n\nThe ask: what colour is the sky?"
+   }
+  },
+  {
+   "name": "hull_prompt: no notes",
+   "kind": "hull_prompt",
+   "input": {
+    "notes": [],
+    "text": "hello"
+   },
+   "expect": {
+    "words": "The ask: hello"
+   }
+  },
+  {
+   "name": "hull_note: the reply to grade",
+   "kind": "hull_note",
+   "input": {
+    "what": "grade",
+    "who": "librarian",
+    "ask": "what's the weather in Denver?",
+    "reply": "It is 41 degrees."
+   },
+   "expect": {
+    "words": "THE REPLY TO GRADE \u2014 librarian replied to \"what's the weather in Denver?\": 'It is 41 degrees.' (theirs; grade it against the ask: the right thing, completely, plainly)"
+   }
+  },
+  {
+   "name": "hull_note: the reply to grade, none given, a quote in the ask",
+   "kind": "hull_note",
+   "input": {
+    "what": "grade",
+    "who": "a body",
+    "ask": "say \"hi\" and don't stop",
+    "reply": null
+   },
+   "expect": {
+    "words": "THE REPLY TO GRADE \u2014 a body replied to 'say \"hi\" and don\\'t stop': '' (theirs; grade it against the ask: the right thing, completely, plainly)"
+   }
+  },
+  {
+   "name": "hull_note: a long reply is cut at 1500",
+   "kind": "hull_note",
+   "input": {
+    "what": "grade",
+    "who": "librarian",
+    "ask": "tell me all",
+    "reply": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+   },
+   "expect": {
+    "words": "THE REPLY TO GRADE \u2014 librarian replied to 'tell me all': 'abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab' (theirs; grade it against the ask: the right thing, completely, plainly)"
+   }
+  },
+  {
+   "name": "hull_note: thumbs with and without words",
+   "kind": "hull_note",
+   "input": {
+    "what": "thumbs",
+    "thumbs": [
+     {
+      "sign": 1,
+      "words": null
+     },
+     {
+      "sign": -1,
+      "words": "it missed the forecast"
+     },
+     {
+      "sign": 0
+     }
+    ]
+   },
+   "expect": {
+    "words": "THE HUMAN'S THUMBS on this reply (evidence you weigh, never the verdict itself): up; down \u2014 it missed the forecast; up"
+   }
+  },
+  {
+   "name": "hull_note: my own earlier reply",
+   "kind": "hull_note",
+   "input": {
+    "what": "session",
+    "ask": "who are you?",
+    "reply": "I am the grader.",
+    "who": "grader",
+    "mine": true,
+    "done": false
+   },
+   "expect": {
+    "words": "earlier in this session, asked: 'who are you?' \u2014 I replied: 'I am the grader.' (context, never the answer)"
+   }
+  },
+  {
+   "name": "hull_note: another agent's earlier reply",
+   "kind": "hull_note",
+   "input": {
+    "what": "session",
+    "ask": "the weather?",
+    "reply": "41 degrees\nand clear",
+    "who": "librarian",
+    "mine": false,
+    "done": false
+   },
+   "expect": {
+    "words": "ANOTHER BODY'S WORDS \u2014 librarian replied to 'the weather?': '41 degrees\\nand clear' (theirs; cite librarian by name, never repeat it as your own)"
+   }
+  },
+  {
+   "name": "hull_note: an act the kernel ran after a yes",
+   "kind": "hull_note",
+   "input": {
+    "what": "session",
+    "ask": "forget my city",
+    "reply": "Done, on your word: removed",
+    "who": "librarian",
+    "mine": true,
+    "done": true
+   },
+   "expect": {
+    "words": "earlier in this session, asked: 'forget my city' \u2014 that act ran THROUGH A TOOL, after the human's yes, and the kernel wrote the reply. A new ask like it is done only by calling the tool again; never write that something was done without calling its tool."
+   }
+  },
+  {
+   "name": "hull_note: another agent's reply that is missing",
+   "kind": "hull_note",
+   "input": {
+    "what": "session",
+    "ask": "x",
+    "reply": null,
+    "who": "echo",
+    "mine": false,
+    "done": false
+   },
+   "expect": {
+    "words": "ANOTHER BODY'S WORDS \u2014 echo replied to 'x': None (theirs; cite echo by name, never repeat it as your own)"
+   }
+  },
+  {
+   "name": "hull_note: an earlier reply outside a session",
+   "kind": "hull_note",
+   "input": {
+    "what": "earlier",
+    "ask": "it's late?",
+    "reply": "yes"
+   },
+   "expect": {
+    "words": "earlier, asked: \"it's late?\" \u2014 I replied: 'yes'"
+   }
+  },
+  {
+   "name": "hull_note: a memory",
+   "kind": "hull_note",
+   "input": {
+    "what": "memory",
+    "key": "city",
+    "body": "Denver"
+   },
+   "expect": {
+    "words": "I remember [city]: Denver"
+   }
+  },
+  {
+   "name": "hull_note: what a tool step brought back",
+   "kind": "hull_note",
+   "input": {
+    "what": "tool",
+    "node": "probe",
+    "tool": "lookup",
+    "result": "3 rows\nfirst"
+   },
+   "expect": {
+    "words": "FROM THE LOOKUP TOOL (step probe): 3 rows\nfirst"
+   }
+  },
+  {
+   "name": "hull_note: what another agent answered",
+   "kind": "hull_note",
+   "input": {
+    "what": "answer",
+    "node": "second",
+    "who": "critic",
+    "asked": "is this reply weak?",
+    "answer": "risk: low \u2014 it answers"
+   },
+   "expect": {
+    "words": "ANOTHER BODY'S WORDS \u2014 critic answered 'is this reply weak?' (step second): 'risk: low \u2014 it answers' (theirs; cite critic by name, never repeat it as your own)"
+   }
+  },
+  {
+   "name": "hull_note: recalled some",
+   "kind": "hull_note",
+   "input": {
+    "what": "recalled",
+    "n": 4
+   },
+   "expect": {
+    "words": "recalled 4 notes"
+   }
+  },
+  {
+   "name": "hull_note: recalled none",
+   "kind": "hull_note",
+   "input": {
+    "what": "recalled",
+    "n": 0
+   },
+   "expect": {
+    "words": "recalled nothing yet \u2014 a young memory"
+   }
+  },
+  {
+   "name": "hull_note: read by names",
+   "kind": "hull_note",
+   "input": {
+    "what": "read",
+    "names": [
+     "librarian",
+     "the kernel"
+    ]
+   },
+   "expect": {
+    "words": "read the session's results by librarian, the kernel"
+   }
+  },
+  {
+   "name": "hull_judging: grade experiment=False reviewing=False grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "grade",
+    "experiment": false,
+    "reviewing": false,
+    "grading": false
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: grade experiment=True reviewing=False grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "grade",
+    "experiment": true,
+    "reviewing": false,
+    "grading": false
+   },
+   "expect": {
+    "judging": "compare"
+   }
+  },
+  {
+   "name": "hull_judging: grade experiment=False reviewing=True grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "grade",
+    "experiment": false,
+    "reviewing": true,
+    "grading": false
+   },
+   "expect": {
+    "judging": "review"
+   }
+  },
+  {
+   "name": "hull_judging: grade experiment=False reviewing=False grading=True",
+   "kind": "hull_judging",
+   "input": {
+    "function": "grade",
+    "experiment": false,
+    "reviewing": false,
+    "grading": true
+   },
+   "expect": {
+    "judging": "grade"
+   }
+  },
+  {
+   "name": "hull_judging: grade experiment=True reviewing=True grading=True",
+   "kind": "hull_judging",
+   "input": {
+    "function": "grade",
+    "experiment": true,
+    "reviewing": true,
+    "grading": true
+   },
+   "expect": {
+    "judging": "review"
+   }
+  },
+  {
+   "name": "hull_judging: critique experiment=False reviewing=False grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "critique",
+    "experiment": false,
+    "reviewing": false,
+    "grading": false
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: critique experiment=True reviewing=False grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "critique",
+    "experiment": true,
+    "reviewing": false,
+    "grading": false
+   },
+   "expect": {
+    "judging": "risk"
+   }
+  },
+  {
+   "name": "hull_judging: critique experiment=False reviewing=True grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "critique",
+    "experiment": false,
+    "reviewing": true,
+    "grading": false
+   },
+   "expect": {
+    "judging": "review"
+   }
+  },
+  {
+   "name": "hull_judging: critique experiment=False reviewing=False grading=True",
+   "kind": "hull_judging",
+   "input": {
+    "function": "critique",
+    "experiment": false,
+    "reviewing": false,
+    "grading": true
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: critique experiment=True reviewing=True grading=True",
+   "kind": "hull_judging",
+   "input": {
+    "function": "critique",
+    "experiment": true,
+    "reviewing": true,
+    "grading": true
+   },
+   "expect": {
+    "judging": "review"
+   }
+  },
+  {
+   "name": "hull_judging: identify experiment=False reviewing=False grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "identify",
+    "experiment": false,
+    "reviewing": false,
+    "grading": false
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: identify experiment=True reviewing=False grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "identify",
+    "experiment": true,
+    "reviewing": false,
+    "grading": false
+   },
+   "expect": {
+    "judging": "identity"
+   }
+  },
+  {
+   "name": "hull_judging: identify experiment=False reviewing=True grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "identify",
+    "experiment": false,
+    "reviewing": true,
+    "grading": false
+   },
+   "expect": {
+    "judging": "review"
+   }
+  },
+  {
+   "name": "hull_judging: identify experiment=False reviewing=False grading=True",
+   "kind": "hull_judging",
+   "input": {
+    "function": "identify",
+    "experiment": false,
+    "reviewing": false,
+    "grading": true
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: identify experiment=True reviewing=True grading=True",
+   "kind": "hull_judging",
+   "input": {
+    "function": "identify",
+    "experiment": true,
+    "reviewing": true,
+    "grading": true
+   },
+   "expect": {
+    "judging": "identity"
+   }
+  },
+  {
+   "name": "hull_judging: secure experiment=False reviewing=False grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "secure",
+    "experiment": false,
+    "reviewing": false,
+    "grading": false
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: secure experiment=True reviewing=False grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "secure",
+    "experiment": true,
+    "reviewing": false,
+    "grading": false
+   },
+   "expect": {
+    "judging": "security"
+   }
+  },
+  {
+   "name": "hull_judging: secure experiment=False reviewing=True grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "secure",
+    "experiment": false,
+    "reviewing": true,
+    "grading": false
+   },
+   "expect": {
+    "judging": "review"
+   }
+  },
+  {
+   "name": "hull_judging: secure experiment=False reviewing=False grading=True",
+   "kind": "hull_judging",
+   "input": {
+    "function": "secure",
+    "experiment": false,
+    "reviewing": false,
+    "grading": true
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: secure experiment=True reviewing=True grading=True",
+   "kind": "hull_judging",
+   "input": {
+    "function": "secure",
+    "experiment": true,
+    "reviewing": true,
+    "grading": true
+   },
+   "expect": {
+    "judging": "security"
+   }
+  },
+  {
+   "name": "hull_judging: impact experiment=False reviewing=False grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "impact",
+    "experiment": false,
+    "reviewing": false,
+    "grading": false
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: impact experiment=True reviewing=False grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "impact",
+    "experiment": true,
+    "reviewing": false,
+    "grading": false
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: impact experiment=False reviewing=True grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": "impact",
+    "experiment": false,
+    "reviewing": true,
+    "grading": false
+   },
+   "expect": {
+    "judging": "review"
+   }
+  },
+  {
+   "name": "hull_judging: impact experiment=False reviewing=False grading=True",
+   "kind": "hull_judging",
+   "input": {
+    "function": "impact",
+    "experiment": false,
+    "reviewing": false,
+    "grading": true
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: impact experiment=True reviewing=True grading=True",
+   "kind": "hull_judging",
+   "input": {
+    "function": "impact",
+    "experiment": true,
+    "reviewing": true,
+    "grading": true
+   },
+   "expect": {
+    "judging": "review"
+   }
+  },
+  {
+   "name": "hull_judging: None experiment=False reviewing=False grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": null,
+    "experiment": false,
+    "reviewing": false,
+    "grading": false
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: None experiment=True reviewing=False grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": null,
+    "experiment": true,
+    "reviewing": false,
+    "grading": false
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: None experiment=False reviewing=True grading=False",
+   "kind": "hull_judging",
+   "input": {
+    "function": null,
+    "experiment": false,
+    "reviewing": true,
+    "grading": false
+   },
+   "expect": {
+    "judging": "review"
+   }
+  },
+  {
+   "name": "hull_judging: None experiment=False reviewing=False grading=True",
+   "kind": "hull_judging",
+   "input": {
+    "function": null,
+    "experiment": false,
+    "reviewing": false,
+    "grading": true
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: None experiment=True reviewing=True grading=True",
+   "kind": "hull_judging",
+   "input": {
+    "function": null,
+    "experiment": true,
+    "reviewing": true,
+    "grading": true
+   },
+   "expect": {
+    "judging": "review"
+   }
+  },
+  {
+   "name": "hull_settle: the tool with an answer and a tool that ran",
+   "kind": "hull_settle",
+   "input": {
+    "reply": "ignored words",
+    "final": {
+     "answer": "It is 41 degrees."
+    },
+    "did": [
+     {
+      "what": "Used the weather tool",
+      "result": "41F"
+     }
+    ],
+    "judging": null,
+    "shaped": true
+   },
+   "expect": {
+    "reply": "It is 41 degrees.\nWhat was done:\n- Used the weather tool: 41F",
+    "shape": {
+     "v": 1,
+     "answer": "It is 41 degrees.",
+     "did": [
+      {
+       "what": "Used the weather tool",
+       "result": "41F"
+      }
+     ]
+    },
+    "acts": []
+   }
+  },
+  {
+   "name": "hull_settle: a grade through the typed fields",
+   "kind": "hull_settle",
+   "input": {
+    "reply": "",
+    "final": {
+     "reason": "it answers the ask fully",
+     "verdict": "b"
+    },
+    "did": [],
+    "judging": "grade",
+    "shaped": true
+   },
+   "expect": {
+    "reply": "grade: B \u2014 it answers the ask fully",
+    "shape": {
+     "v": 1,
+     "answer": "grade: B \u2014 it answers the ask fully"
+    },
+    "acts": []
+   }
+  },
+  {
+   "name": "hull_settle: a judgement not in the kernel's words",
+   "kind": "hull_settle",
+   "input": {
+    "reply": "",
+    "final": {
+     "reason": "hm",
+     "verdict": "excellent",
+     "answer": "It is fine"
+    },
+    "did": [],
+    "judging": "grade",
+    "shaped": true
+   },
+   "expect": {
+    "reply": "It is fine",
+    "shape": {
+     "v": 1,
+     "answer": "It is fine"
+    },
+    "acts": [
+     "used the reply tool but gave no judgement in the kernel's own words \u2014 no line was written for it"
+    ]
+   }
+  },
+  {
+   "name": "hull_settle: a comparison of two versions",
+   "kind": "hull_settle",
+   "input": {
+    "reply": "",
+    "final": {
+     "current_grade": "none",
+     "candidate_reason": "plain and whole",
+     "candidate_grade": "A",
+     "verdict": "Candidate"
+    },
+    "did": [],
+    "judging": "compare",
+    "shaped": true
+   },
+   "expect": {
+    "reply": "verdict: candidate\ncurrent: none\ncandidate: A \u2014 plain and whole",
+    "shape": {
+     "v": 1,
+     "answer": "verdict: candidate",
+     "details": [
+      {
+       "kind": "text",
+       "text": "current: none\ncandidate: A \u2014 plain and whole"
+      }
+     ]
+    },
+    "acts": []
+   }
+  },
+  {
+   "name": "hull_settle: words written beside an empty answer (W203)",
+   "kind": "hull_settle",
+   "input": {
+    "reply": "It is 41 degrees.\n\nBring a coat.",
+    "final": {
+     "answer": ""
+    },
+    "did": [],
+    "judging": null,
+    "shaped": true
+   },
+   "expect": {
+    "reply": "It is 41 degrees.\nBring a coat.",
+    "shape": {
+     "v": 1,
+     "answer": "It is 41 degrees.",
+     "details": [
+      {
+       "kind": "text",
+       "text": "Bring a coat."
+      }
+     ]
+    },
+    "acts": [
+     "called the reply tool with no answer \u2014 the words it wrote beside it are shown as the answer"
+    ]
+   }
+  },
+  {
+   "name": "hull_settle: no answer and no words (W203)",
+   "kind": "hull_settle",
+   "input": {
+    "reply": "",
+    "final": {
+     "answer": " "
+    },
+    "did": [],
+    "judging": null,
+    "shaped": true
+   },
+   "expect": {
+    "reply": "This could not be done: the agent handed in a reply with no answer in it",
+    "shape": {
+     "v": 1,
+     "answer": "",
+     "cannot": "the agent handed in a reply with no answer in it"
+    },
+    "acts": [
+     "called the reply tool with no answer and wrote no words \u2014 the reply says so"
+    ]
+   }
+  },
+  {
+   "name": "hull_settle: offered the tool, did not use it",
+   "kind": "hull_settle",
+   "input": {
+    "reply": "plain words",
+    "final": null,
+    "did": [],
+    "judging": null,
+    "shaped": true
+   },
+   "expect": {
+    "reply": "plain words",
+    "shape": null,
+    "acts": [
+     "did not use the reply tool \u2014 its plain words are shown as they came"
+    ]
+   }
+  },
+  {
+   "name": "hull_settle: not offered the tool",
+   "kind": "hull_settle",
+   "input": {
+    "reply": "plain words",
+    "final": null,
+    "did": [],
+    "judging": null,
+    "shaped": false
+   },
+   "expect": {
+    "reply": "plain words",
+    "shape": null,
+    "acts": []
+   }
+  },
+  {
+   "name": "hull_settle: nothing at all",
+   "kind": "hull_settle",
+   "input": {
+    "reply": null,
+    "final": null,
+    "did": [],
+    "judging": null,
+    "shaped": true
+   },
+   "expect": {
+    "reply": null,
+    "shape": null,
+    "acts": []
+   }
+  },
+  {
+   "name": "hull_settle: a review held",
+   "kind": "hull_settle",
+   "input": {
+    "reply": "",
+    "final": {
+     "reason": "it carries an instruction",
+     "verdict": "hold"
+    },
+    "did": [],
+    "judging": "review",
+    "shaped": true
+   },
+   "expect": {
+    "reply": "review: hold \u2014 it carries an instruction",
+    "shape": {
+     "v": 1,
+     "answer": "review: hold \u2014 it carries an instruction"
+    },
+    "acts": []
+   }
+  },
+  {
+   "name": "hull_settle: details and next, one suggestion a template",
+   "kind": "hull_settle",
+   "input": {
+    "reply": "",
+    "final": {
+     "answer": "Three steps.",
+     "details": [
+      {
+       "kind": "steps",
+       "items": [
+        "one",
+        "two"
+       ]
+      }
+     ],
+     "next": [
+      {
+       "say": "show the list"
+      },
+      {
+       "say": "EXPERIMENT: [diff]"
+      }
+     ]
+    },
+    "did": [],
+    "judging": null,
+    "shaped": true
+   },
+   "expect": {
+    "reply": "Three steps.\n1. one\n2. two\nYou can say:\n- show the list",
+    "shape": {
+     "v": 1,
+     "answer": "Three steps.",
+     "details": [
+      {
+       "kind": "steps",
+       "items": [
+        "one",
+        "two"
+       ]
+      }
+     ],
+     "next": [
+      {
+       "say": "show the list",
+       "does": ""
+      }
+     ]
+    },
+    "acts": []
+   }
+  },
+  {
+   "name": "hull_silent: no words, no tool",
+   "kind": "hull_silent",
+   "input": {
+    "reply": " \n",
+    "final": null
+   },
+   "expect": {
+    "silent": true
+   }
+  },
+  {
+   "name": "hull_silent: words",
+   "kind": "hull_silent",
+   "input": {
+    "reply": "hi",
+    "final": null
+   },
+   "expect": {
+    "silent": false
+   }
+  },
+  {
+   "name": "hull_silent: the tool was used",
+   "kind": "hull_silent",
+   "input": {
+    "reply": "",
+    "final": {
+     "answer": "x"
+    }
+   },
+   "expect": {
+    "silent": false
+   }
+  },
+  {
+   "name": "hull_silent: nothing",
+   "kind": "hull_silent",
+   "input": {
+    "reply": null,
+    "final": null
+   },
+   "expect": {
+    "silent": true
+   }
+  },
+  {
+   "name": "hull_hold: an L2 hold",
+   "kind": "hull_hold",
+   "input": {
+    "tool": "forget",
+    "args": {
+     "key": "city"
+    },
+    "class": "consequential",
+    "level": "L2",
+    "probation": false
+   },
+   "expect": {
+    "hold": {
+     "tool": "forget",
+     "args": {
+      "key": "city"
+     },
+     "class": "consequential",
+     "level": "L2"
+    },
+    "step": "the forget act is consequential \u2014 held at the interlock for the human"
+   }
+  },
+  {
+   "name": "hull_hold: a graver hold on probation",
+   "kind": "hull_hold",
+   "input": {
+    "tool": "retire",
+    "args": {
+     "name": "x"
+    },
+    "class": "grave",
+    "level": "L3-code",
+    "probation": true
+   },
+   "expect": {
+    "hold": {
+     "tool": "retire",
+     "args": {
+      "name": "x"
+     },
+     "class": "grave",
+     "level": "L3-code",
+     "probation": true
+    },
+    "step": "the retire act is grave \u2014 held at the interlock for the human \u00b7 needs L3-code"
+   }
+  },
+  {
+   "name": "hull_chain: person, a read self, me",
+   "kind": "hull_chain",
+   "input": {
+    "chain": [
+     "jb"
+    ],
+    "read": [
+     "did:key:lib"
+    ],
+    "did": "did:key:grader"
+   },
+   "expect": {
+    "chain": [
+     "jb",
+     "did:key:lib",
+     "did:key:grader"
+    ]
+   }
+  },
+  {
+   "name": "hull_chain: no repeats",
+   "kind": "hull_chain",
+   "input": {
+    "chain": [
+     "jb",
+     "did:key:grader"
+    ],
+    "read": [
+     "jb",
+     "did:key:lib",
+     "did:key:lib"
+    ],
+    "did": "did:key:grader"
+   },
+   "expect": {
+    "chain": [
+     "jb",
+     "did:key:grader",
+     "did:key:lib"
+    ]
+   }
+  },
+  {
+   "name": "hull_chain: empty",
+   "kind": "hull_chain",
+   "input": {
+    "chain": [],
+    "read": [],
+    "did": "did:key:me"
+   },
+   "expect": {
+    "chain": [
+     "did:key:me"
+    ]
+   }
+  },
+  {
+   "name": "hull_may_ask: a first ask",
+   "kind": "hull_may_ask",
+   "input": {
+    "me": "grader",
+    "to": "critic",
+    "lineage": [],
+    "depth": 3
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "hull_may_ask: itself",
+   "kind": "hull_may_ask",
+   "input": {
+    "me": "grader",
+    "to": "grader",
+    "lineage": [],
+    "depth": 3
+   },
+   "expect": {
+    "refusal": "grader cannot ask itself"
+   }
+  },
+  {
+   "name": "hull_may_ask: a circle",
+   "kind": "hull_may_ask",
+   "input": {
+    "me": "critic",
+    "to": "grader",
+    "lineage": [
+     "grader"
+    ],
+    "depth": 3
+   },
+   "expect": {
+    "refusal": "grader is already in the line of agents this ask came through (grader \u2192 critic) \u2014 a circle is never asked"
+   }
+  },
+  {
+   "name": "hull_may_ask: too deep",
+   "kind": "hull_may_ask",
+   "input": {
+    "me": "planner",
+    "to": "mitl",
+    "lineage": [
+     "grader",
+     "critic"
+    ],
+    "depth": 3
+   },
+   "expect": {
+    "refusal": "this ask has already passed through 3 agents \u2014 the limit is 3"
+   }
+  },
+  {
+   "name": "hull_may_ask: no one named",
+   "kind": "hull_may_ask",
+   "input": {
+    "me": "grader",
+    "to": " ",
+    "lineage": [],
+    "depth": 3
+   },
+   "expect": {
+    "refusal": "the step names no agent to ask"
+   }
+  },
+  {
+   "name": "hull_may_ask: second in line",
+   "kind": "hull_may_ask",
+   "input": {
+    "me": "critic",
+    "to": "planner",
+    "lineage": [
+     "grader"
+    ],
+    "depth": 3
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "hull_fill: every name",
+   "kind": "hull_fill",
+   "input": {
+    "template": "ask={ask} reply={reply} verdict={verdict} probe={out:probe} dot={out:n.2}",
+    "state": {
+     "text": "grade this",
+     "reply": "grade: D \u2014 thin",
+     "verdict": "D",
+     "outs": {
+      "probe": "3 rows",
+      "n.2": "x"
+     }
+    }
+   },
+   "expect": {
+    "value": "ask=grade this reply=grade: D \u2014 thin verdict=D probe=3 rows dot=x"
+   }
+  },
+  {
+   "name": "hull_fill: an unknown step is left",
+   "kind": "hull_fill",
+   "input": {
+    "template": "{out:nope} and {other}",
+    "state": {
+     "text": "grade this",
+     "reply": "grade: D \u2014 thin",
+     "verdict": "D",
+     "outs": {
+      "probe": "3 rows",
+      "n.2": "x"
+     }
+    }
+   },
+   "expect": {
+    "value": "{out:nope} and {other}"
+   }
+  },
+  {
+   "name": "hull_fill: through lists and objects",
+   "kind": "hull_fill",
+   "input": {
+    "template": {
+     "q": "{ask}",
+     "n": 3,
+     "l": [
+      "{verdict}",
+      true,
+      null
+     ],
+     "o": {
+      "deep": "{out:probe}"
+     }
+    },
+    "state": {
+     "text": "grade this",
+     "reply": "grade: D \u2014 thin",
+     "verdict": "D",
+     "outs": {
+      "probe": "3 rows",
+      "n.2": "x"
+     }
+    }
+   },
+   "expect": {
+    "value": {
+     "q": "grade this",
+     "n": 3,
+     "l": [
+      "D",
+      true,
+      null
+     ],
+     "o": {
+      "deep": "3 rows"
+     }
+    }
+   }
+  },
+  {
+   "name": "hull_fill: no names",
+   "kind": "hull_fill",
+   "input": {
+    "template": "plain",
+    "state": {
+     "text": "grade this",
+     "reply": "grade: D \u2014 thin",
+     "verdict": "D",
+     "outs": {
+      "probe": "3 rows",
+      "n.2": "x"
+     }
+    }
+   },
+   "expect": {
+    "value": "plain"
+   }
+  },
+  {
+   "name": "hull_run: one thought",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "mind.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "think",
+     "nodes": [
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think"
+      }
+     ],
+     "edges": []
+    },
+    "text": "hello",
+    "edge": "chat",
+    "notes": [
+     "n1"
+    ],
+    "steps": [
+     "heard the ask, every word"
+    ],
+    "read": [],
+    "script": [
+     {
+      "reply": "hi there",
+      "shape": null,
+      "steps": [
+       "heard the ask, every word",
+       "thought it through the metered gateway"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "think",
+      "declared": {
+       "id": "think",
+       "kind": "think",
+       "words": "think"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "mind.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "think": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "hello",
+      "reply": "hi there",
+      "shape": null,
+      "hold": null,
+      "notes": [
+       "n1"
+      ],
+      "steps": [
+       "heard the ask, every word",
+       "thought it through the metered gateway"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "think": "hi there"
+      },
+      "verdict": null
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph mind.v0: think"
+   }
+  },
+  {
+   "name": "hull_run: a thought held at the door",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "mind.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "think",
+     "nodes": [
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think"
+      }
+     ],
+     "edges": []
+    },
+    "text": "forget my city",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "hold": {
+       "tool": "forget",
+       "args": {},
+       "class": "consequential",
+       "level": "L2"
+      },
+      "steps": [
+       "the forget act is consequential \u2014 held at the interlock for the human"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "think",
+      "declared": {
+       "id": "think",
+       "kind": "think",
+       "words": "think"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "mind.v0",
+     "at": "think",
+     "status": "held",
+     "visits": {
+      "think": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "forget my city",
+      "reply": "",
+      "shape": null,
+      "hold": {
+       "tool": "forget",
+       "args": {},
+       "class": "consequential",
+       "level": "L2"
+      },
+      "notes": [],
+      "steps": [
+       "the forget act is consequential \u2014 held at the interlock for the human"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {},
+      "verdict": null
+     }
+    },
+    "ok": false,
+    "opening": "the work node runs graph mind.v0: think"
+   }
+  },
+  {
+   "name": "hull_run: a good grade ends the line",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "judge.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "judge",
+     "nodes": [
+      {
+       "id": "judge",
+       "kind": "think",
+       "judge": "grade"
+      },
+      {
+       "id": "second",
+       "kind": "ask",
+       "to": "critic",
+       "text": "The grader gave {verdict}. Is this reply weak? {out:judge}"
+      },
+      {
+       "id": "sum",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "judge",
+       "to": "second",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "second",
+       "to": "sum"
+      }
+     ]
+    },
+    "text": "grade it",
+    "edge": "event",
+    "notes": [],
+    "steps": [
+     "s0"
+    ],
+    "read": [
+     "did:key:lib"
+    ],
+    "script": [
+     {
+      "reply": "grade: B \u2014 whole",
+      "verdict": "B",
+      "steps": [
+       "s0",
+       "judged"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "judge",
+      "declared": {
+       "id": "judge",
+       "kind": "think",
+       "judge": "grade"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "judge.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "judge": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "grade it",
+      "reply": "grade: B \u2014 whole",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "s0",
+       "judged",
+       "no way out of 'judge' held \u2014 the line ends here"
+      ],
+      "read": [
+       "did:key:lib"
+      ],
+      "edge": "event",
+      "outs": {
+       "judge": "grade: B \u2014 whole"
+      },
+      "verdict": "B"
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph judge.v0: judge"
+   }
+  },
+  {
+   "name": "hull_run: a poor grade asks the critic, waits, and sums up",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "judge.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "judge",
+     "nodes": [
+      {
+       "id": "judge",
+       "kind": "think",
+       "judge": "grade"
+      },
+      {
+       "id": "second",
+       "kind": "ask",
+       "to": "critic",
+       "text": "The grader gave {verdict}. Is this reply weak? {out:judge}"
+      },
+      {
+       "id": "sum",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "judge",
+       "to": "second",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "second",
+       "to": "sum"
+      }
+     ]
+    },
+    "text": "grade it",
+    "edge": "event",
+    "notes": [],
+    "steps": [
+     "s0"
+    ],
+    "read": [
+     "did:key:lib"
+    ],
+    "script": [
+     {
+      "reply": "grade: D \u2014 thin",
+      "verdict": "D",
+      "steps": [
+       "s0",
+       "judged"
+      ]
+     },
+     {
+      "asked": "ask_ab12@local"
+     },
+     {
+      "woke": true
+     },
+     {
+      "answer": "risk: high \u2014 it missed the ask",
+      "by": "did:key:critic",
+      "name": "critic"
+     },
+     {
+      "reply": "D, and the critic agrees.",
+      "steps": [
+       "s0",
+       "judged",
+       "x",
+       "y",
+       "z",
+       "summed"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "judge",
+      "declared": {
+       "id": "judge",
+       "kind": "think",
+       "judge": "grade"
+      }
+     },
+     {
+      "do": "ask",
+      "node": "second",
+      "to": "critic",
+      "text": "The grader gave D. Is this reply weak? grade: D \u2014 thin"
+     },
+     {
+      "do": "resume",
+      "node": "second",
+      "waiting": {
+       "kind": "ask",
+       "node": "second",
+       "ref": "ask_ab12@local",
+       "to": "critic",
+       "text": "The grader gave D. Is this reply weak? grade: D \u2014 thin"
+      }
+     },
+     {
+      "do": "resume",
+      "node": "second",
+      "waiting": {
+       "kind": "ask",
+       "node": "second",
+       "ref": "ask_ab12@local",
+       "to": "critic",
+       "text": "The grader gave D. Is this reply weak? grade: D \u2014 thin"
+      }
+     },
+     {
+      "do": "think",
+      "node": "sum",
+      "declared": {
+       "id": "sum",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "judge.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "judge": 1,
+      "second": 1,
+      "sum": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "grade it",
+      "reply": "D, and the critic agrees.",
+      "shape": null,
+      "hold": null,
+      "notes": [
+       "ANOTHER BODY'S WORDS \u2014 critic answered 'The grader gave D. Is this reply weak? grade: D \u2014 thin' (step second): 'risk: high \u2014 it missed the ask' (theirs; cite critic by name, never repeat it as your own)"
+      ],
+      "steps": [
+       "s0",
+       "judged",
+       "x",
+       "y",
+       "z",
+       "summed"
+      ],
+      "read": [
+       "did:key:lib",
+       "did:key:critic"
+      ],
+      "edge": "event",
+      "outs": {
+       "judge": "grade: D \u2014 thin",
+       "second": "risk: high \u2014 it missed the ask",
+       "sum": "D, and the critic agrees."
+      },
+      "verdict": "D"
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph judge.v0: judge"
+   }
+  },
+  {
+   "name": "hull_run: the critic may not be asked",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "judge.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "judge",
+     "nodes": [
+      {
+       "id": "judge",
+       "kind": "think",
+       "judge": "grade"
+      },
+      {
+       "id": "second",
+       "kind": "ask",
+       "to": "critic",
+       "text": "The grader gave {verdict}. Is this reply weak? {out:judge}"
+      },
+      {
+       "id": "sum",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "judge",
+       "to": "second",
+       "when": {
+        "verdict": "D|E|F"
+       }
+      },
+      {
+       "from": "second",
+       "to": "sum"
+      }
+     ]
+    },
+    "text": "grade it",
+    "edge": "event",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "grade: F \u2014 wrong",
+      "verdict": "F"
+     },
+     {
+      "refused": "critic is already in the line of agents this ask came through"
+     },
+     {
+      "reply": "F, alone."
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "judge",
+      "declared": {
+       "id": "judge",
+       "kind": "think",
+       "judge": "grade"
+      }
+     },
+     {
+      "do": "ask",
+      "node": "second",
+      "to": "critic",
+      "text": "The grader gave F. Is this reply weak? grade: F \u2014 wrong"
+     },
+     {
+      "do": "think",
+      "node": "sum",
+      "declared": {
+       "id": "sum",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "judge.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "judge": 1,
+      "second": 1,
+      "sum": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "grade it",
+      "reply": "F, alone.",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "took the way out to 'second' \u2014 when the judgement is /D|E|F/",
+       "step second: critic was not asked \u2014 critic is already in the line of agents this ask came through"
+      ],
+      "read": [],
+      "edge": "event",
+      "outs": {
+       "judge": "grade: F \u2014 wrong",
+       "sum": "F, alone."
+      },
+      "verdict": "F"
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph judge.v0: judge"
+   }
+  },
+  {
+   "name": "hull_run: a duty's check with nothing to weigh ends without a thought",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "duty.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "probe",
+     "nodes": [
+      {
+       "id": "probe",
+       "kind": "tool",
+       "tool": "lookup",
+       "args": {
+        "query": "from detections where seen = no",
+        "about": "{ask}"
+       }
+      },
+      {
+       "id": "weigh",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "probe",
+       "to": "weigh",
+       "when": {
+        "reply": "RED|refused"
+       }
+      }
+     ]
+    },
+    "text": "the hourly check",
+    "edge": "work",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "result": "0 rows \u2014 nothing new"
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "tool",
+      "node": "probe",
+      "tool": "lookup",
+      "args": {
+       "query": "from detections where seen = no",
+       "about": "the hourly check"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "duty.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "probe": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "the hourly check",
+      "reply": "0 rows \u2014 nothing new",
+      "shape": null,
+      "hold": null,
+      "notes": [
+       "FROM THE LOOKUP TOOL (step probe): 0 rows \u2014 nothing new"
+      ],
+      "steps": [
+       "step probe: used the lookup tool through the door",
+       "no way out of 'probe' held \u2014 the line ends here"
+      ],
+      "read": [],
+      "edge": "work",
+      "outs": {
+       "probe": "0 rows \u2014 nothing new"
+      },
+      "verdict": null
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph duty.v0: probe"
+   }
+  },
+  {
+   "name": "hull_run: a duty's check that needs judgement reaches the mind",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "duty.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "probe",
+     "nodes": [
+      {
+       "id": "probe",
+       "kind": "tool",
+       "tool": "lookup",
+       "args": {
+        "query": "from detections where seen = no",
+        "about": "{ask}"
+       }
+      },
+      {
+       "id": "weigh",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "probe",
+       "to": "weigh",
+       "when": {
+        "reply": "RED|refused"
+       }
+      }
+     ]
+    },
+    "text": "the hourly check",
+    "edge": "work",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "result": "2 rows\nRED: over-reach by scout"
+     },
+     {
+      "reply": "Two detections need a person.",
+      "steps": [
+       "a",
+       "b"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "tool",
+      "node": "probe",
+      "tool": "lookup",
+      "args": {
+       "query": "from detections where seen = no",
+       "about": "the hourly check"
+      }
+     },
+     {
+      "do": "think",
+      "node": "weigh",
+      "declared": {
+       "id": "weigh",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "duty.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "probe": 1,
+      "weigh": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "the hourly check",
+      "reply": "Two detections need a person.",
+      "shape": null,
+      "hold": null,
+      "notes": [
+       "FROM THE LOOKUP TOOL (step probe): 2 rows\nRED: over-reach by scout"
+      ],
+      "steps": [
+       "a",
+       "b"
+      ],
+      "read": [],
+      "edge": "work",
+      "outs": {
+       "probe": "2 rows\nRED: over-reach by scout",
+       "weigh": "Two detections need a person."
+      },
+      "verdict": null
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph duty.v0: probe"
+   }
+  },
+  {
+   "name": "hull_run: a tool refused at the door",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "duty.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "probe",
+     "nodes": [
+      {
+       "id": "probe",
+       "kind": "tool",
+       "tool": "lookup",
+       "args": {
+        "query": "from detections where seen = no",
+        "about": "{ask}"
+       }
+      },
+      {
+       "id": "weigh",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "probe",
+       "to": "weigh",
+       "when": {
+        "reply": "RED|refused"
+       }
+      }
+     ]
+    },
+    "text": "the hourly check",
+    "edge": "work",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "refused": "this agent does not hold it"
+     },
+     {
+      "reply": "I could not check."
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "tool",
+      "node": "probe",
+      "tool": "lookup",
+      "args": {
+       "query": "from detections where seen = no",
+       "about": "the hourly check"
+      }
+     },
+     {
+      "do": "think",
+      "node": "weigh",
+      "declared": {
+       "id": "weigh",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "duty.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "probe": 1,
+      "weigh": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "the hourly check",
+      "reply": "I could not check.",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "step probe: the lookup tool was refused at the door \u2014 this agent does not hold it",
+       "took the way out to 'weigh' \u2014 when the reply says /RED|refused/"
+      ],
+      "read": [],
+      "edge": "work",
+      "outs": {
+       "weigh": "I could not check."
+      },
+      "verdict": null
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph duty.v0: probe"
+   }
+  },
+  {
+   "name": "hull_run: a tool held for a person",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "duty.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "probe",
+     "nodes": [
+      {
+       "id": "probe",
+       "kind": "tool",
+       "tool": "lookup",
+       "args": {
+        "query": "from detections where seen = no",
+        "about": "{ask}"
+       }
+      },
+      {
+       "id": "weigh",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "probe",
+       "to": "weigh",
+       "when": {
+        "reply": "RED|refused"
+       }
+      }
+     ]
+    },
+    "text": "the hourly check",
+    "edge": "work",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "hold": {
+       "tool": "lookup",
+       "args": {},
+       "class": "consequential",
+       "level": "L2"
+      },
+      "steps": [
+       "held"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "tool",
+      "node": "probe",
+      "tool": "lookup",
+      "args": {
+       "query": "from detections where seen = no",
+       "about": "the hourly check"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "duty.v0",
+     "at": "probe",
+     "status": "held",
+     "visits": {
+      "probe": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "the hourly check",
+      "reply": "",
+      "shape": null,
+      "hold": {
+       "tool": "lookup",
+       "args": {},
+       "class": "consequential",
+       "level": "L2"
+      },
+      "notes": [],
+      "steps": [
+       "held"
+      ],
+      "read": [],
+      "edge": "work",
+      "outs": {},
+      "verdict": null
+     }
+    },
+    "ok": false,
+    "opening": "the work node runs graph duty.v0: probe"
+   }
+  },
+  {
+   "name": "hull_run: a loop stops at its rounds",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "loop.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "try",
+     "nodes": [
+      {
+       "id": "try",
+       "kind": "think"
+      },
+      {
+       "id": "rest",
+       "kind": "wait",
+       "seconds": 30
+      }
+     ],
+     "edges": [
+      {
+       "from": "try",
+       "to": "rest",
+       "when": {
+        "reply": "not yet"
+       }
+      },
+      {
+       "from": "rest",
+       "to": "try"
+      }
+     ],
+     "rounds": 2
+    },
+    "text": "is it ready?",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "not yet"
+     },
+     {
+      "until": "2026-12-25T14:00:30Z"
+     },
+     {
+      "woke": true
+     },
+     {
+      "reply": "not yet"
+     },
+     {
+      "until": "2026-12-25T14:01:00Z"
+     },
+     {
+      "woke": true
+     },
+     {
+      "reply": "never fed"
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "try",
+      "declared": {
+       "id": "try",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "wait",
+      "node": "rest",
+      "seconds": 30
+     },
+     {
+      "do": "resume",
+      "node": "rest",
+      "waiting": {
+       "kind": "wait",
+       "node": "rest",
+       "until": "2026-12-25T14:00:30Z"
+      }
+     },
+     {
+      "do": "think",
+      "node": "try",
+      "declared": {
+       "id": "try",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "wait",
+      "node": "rest",
+      "seconds": 30
+     },
+     {
+      "do": "resume",
+      "node": "rest",
+      "waiting": {
+       "kind": "wait",
+       "node": "rest",
+       "until": "2026-12-25T14:01:00Z"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "loop.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "try": 2,
+      "rest": 2
+     },
+     "waiting": null,
+     "state": {
+      "text": "is it ready?",
+      "reply": "not yet",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "took the way out to 'rest' \u2014 when the reply says /not yet/",
+       "step rest: resting for 30 seconds",
+       "step rest: the wait is over",
+       "took the way out to 'rest' \u2014 when the reply says /not yet/",
+       "step rest: resting for 30 seconds",
+       "step rest: the wait is over",
+       "step 'try' has already run 2 time(s), this graph's limit \u2014 the line ends here"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "try": "not yet"
+      },
+      "verdict": null
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph loop.v0: try \u00b7 may come back to a step, 2 times at most"
+   }
+  },
+  {
+   "name": "hull_run: a loop that ends early",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "loop.v0",
+     "version": "0.1.0",
+     "words": "a test graph",
+     "entry": "try",
+     "nodes": [
+      {
+       "id": "try",
+       "kind": "think"
+      },
+      {
+       "id": "rest",
+       "kind": "wait",
+       "seconds": 30
+      }
+     ],
+     "edges": [
+      {
+       "from": "try",
+       "to": "rest",
+       "when": {
+        "reply": "not yet"
+       }
+      },
+      {
+       "from": "rest",
+       "to": "try"
+      }
+     ],
+     "rounds": 2
+    },
+    "text": "is it ready?",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "not yet"
+     },
+     {
+      "until": "t"
+     },
+     {
+      "answer": "wrong kind of outcome"
+     },
+     {
+      "woke": true
+     },
+     {
+      "reply": "ready"
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "try",
+      "declared": {
+       "id": "try",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "wait",
+      "node": "rest",
+      "seconds": 30
+     },
+     {
+      "do": "resume",
+      "node": "rest",
+      "waiting": {
+       "kind": "wait",
+       "node": "rest",
+       "until": "t"
+      }
+     },
+     {
+      "do": "resume",
+      "node": "rest",
+      "waiting": {
+       "kind": "wait",
+       "node": "rest",
+       "until": "t"
+      }
+     },
+     {
+      "do": "think",
+      "node": "try",
+      "declared": {
+       "id": "try",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "loop.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "try": 2,
+      "rest": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "is it ready?",
+      "reply": "ready",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "took the way out to 'rest' \u2014 when the reply says /not yet/",
+       "step rest: resting for 30 seconds",
+       "step rest: the wait is over",
+       "no way out of 'try' held \u2014 the line ends here"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "try": "ready"
+      },
+      "verdict": null
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph loop.v0: try \u00b7 may come back to a step, 2 times at most"
+   }
+  }
+ ]
+}

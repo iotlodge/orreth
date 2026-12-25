@@ -1691,6 +1691,137 @@ with a raised schema number.
 much of LangGraph's saved state the agents rely on · whether MCP tools can be called from the Rust hull
 as they are from Python (`mcp_live.rs` exists; not read for this) · the true size of the port.
 
+### B1 as built — the hull's laws and the graph runner (2026-12-25)
+
+JB opened Phase B on 2026-12-25: “let's start Phase B1”, with four things to hold while building:
+each firmware agent is designed through its role to the kernel and its service to people and
+agents · every one can be chatted with, later by voice · a flow as deep as the agent's role
+justifies · a stretch goal, that firmware (and later the Orreth lifeforce) may use sub-agents
+that are themselves Rust, using the kernel and its inventories. He added: “If you see something
+that should be done, you have permission to do it and we can discuss as needed.”
+
+On that word Fable took its own lean on the seven decisions of the opening notes (table below)
+without the question door. Each is JB's to overturn.
+
+**B1 is built as two, as A0 was.** This spoonful is the laws and the fixture. The agent as a
+running process is the next one, B1b.
+
+| | What | State |
+|---|---|---|
+| **B1 · the hull's laws and the runner** | the words every agent is handed · how its recalled notes are written · how a thought's outcome becomes the reply the kernel keeps · the graph walked one step at a time | **Built and proven on both kernels by one fixture.** |
+| **B1b · the firmware agent on the ground** | a firmware agent as a process of the kernel's own program: the same self, the join, the lease, the bench, the metered model call, the door, the landing, the signed verdict, the running check | Not built. Its design is below. |
+
+**What was built.**
+
+- **`hull.py` and `hull.rs`, one fixture (`conformance/hull-v0.json`, 96 cases).** The laws that
+  lived inside the Python agent frame are now pure functions, written twice and held equal: the
+  opening words by kind, the seat's words, the prompt, each kind of recalled note, which
+  judgement a turn must end in, a thought's outcome (the reply tool's half, W203 included), a
+  hold, the chain, and the runner.
+- **The Python frame calls them.** `resident.py` no longer holds its own copies. So the fixture
+  holds the Rust hull to the frame that serves today, not to a second copy written beside it.
+- **The reply tool's laws in Rust** (`reply.rs`): the tool as offered, the tool as offered for a
+  judgement, the kernel's line for a judgement, words written beside an empty answer, what was
+  done. `reply-v0.json` grew from 31 cases to 83.
+- **THE RUN.** A run is the record of walking an agent's graph, as plain data. `step` says what
+  the hull must do next; `feed` takes what happened and moves on. Saved after any step it is the
+  checkpoint a restarted agent resumes from (decision 4), and the fixture feeds every step from
+  the run read back from text to prove it.
+- **The graph language grew** (`orreth-graph/1`, both kernels, `crafts-v0.json` 104 → 147 cases):
+
+  | Step | What it does |
+  |---|---|
+  | `think` | one metered thought, as before. New: `judge` names the judgement it must end in (grade · risk · review · security · identity · compare), given through the reply tool's typed fields |
+  | `tool` | one tool through the door with fixed arguments and no model. What it brings back is a note for later steps and can decide the way out. This is how a standing check stays cheap: the mind is asked only when the result needs judgement (§9.1) |
+  | `ask` | another agent is asked through the kernel, and the run waits for its answer. This is the sub-agent call |
+  | `wait` | the run rests for a number of seconds |
+  | `echo` · `import` | unchanged |
+
+  A way out may now be conditioned on `verdict`: the last judgement, in the kernel's own word,
+  matched whole (a poor grade can lead to asking the critic; a good one ends the line). A step's
+  words and arguments may carry `{ask}`, `{reply}`, `{verdict}` and `{out:<step>}`.
+- **Loops, within a limit.** A graph may come back to a step only when it declares `rounds`, the
+  most times any one step may run (1 to 12). The run counts, and says so when it stops.
+- **Who may be asked.** `may_ask`: an agent never asks itself, never asks one already in the
+  line of agents an ask came through, and the line is never longer than three.
+
+**Rules changed on purpose (JB opened the rules for 0.3.0 on 2026-12-20).**
+
+- Canon 0011 said `orreth-graph/1` “is not reopened: forward only”. It is reopened: three step
+  kinds, `judge`, `verdict` ways out, and loops under `rounds`. A graph with no `rounds` still
+  refuses a loop, in new words.
+- Seven refusal sentences of the graph check changed their wording (they now name the new kinds
+  and `verdict`); the fixture was turned with them.
+
+**Fable's own decisions, each JB's to overturn.**
+
+| # | Decision (opening notes §8) | Taken |
+|---|---|---|
+| 1 | Where a Rust firmware agent runs | Its own process of the kernel's program. The kernel's own process still never sees a prompt (covenant rule 5) |
+| 2 | Which agent is first | The grader, then the librarian |
+| 3 | Step kinds | think · tool · ask · wait. `decide` waits for the decision rail (Phase C) and is refused as a kind until then |
+| 4 | Resume | The run itself is the checkpoint, one row per ask, written when a run waits or holds. A one-thought graph is simply asked again |
+| 5 | How the Rust hull is held to the Python one | One fixture both run, with the Python frame calling the same functions |
+| 6 | When a Python firmware agent retires | When its Rust successor passes the fixture, its test set and JB's walk. It is rested first, not removed, for one release |
+| 7 | Duty as a fourth edge | Held for B2. A duty is named by the agent's policy, and the policy is B2's work; naming the edge before then would be a guess |
+
+Two more, made alone: the Console's canvas knows the three new step kinds but the Workshop does
+not offer them to a person yet (the Python frame does not run them; it says so in words rather
+than guess) · the engine's own error text was dropped from the “pattern does not read” line,
+so both kernels say the same sentence.
+
+**What B1 did NOT build, said plainly.**
+
+- **Nothing runs differently yet.** No agent is a Rust process. A person sees no change in the
+  Console from this spoonful.
+- **No graph uses the new steps.** The shipped graphs are still `mind.v0` and `echo.v0`.
+- **The Python frame does not run `tool`, `ask` or `wait`.** It replies that the step runs only
+  in the kernel's firmware agents.
+- **Patterns are read by two engines.** A pattern one engine reads and the other does not (a
+  look-behind, a back-reference) is “said and never matches” on the Rust side only.
+- **The order of the reply tool's fields.** The Python frame offers `reason` before `verdict`
+  on purpose. The Rust side sorts field names, which keeps that order for one judgement but
+  puts a comparison's grade before its reason. Whether a model weighs worse for it is unknown.
+- **The clock's words** (the person's time zone) are still written in Python only; the Rust
+  kernel has no time zone data yet. B1b needs it.
+
+**B1b — the firmware agent on the ground (the design, through JB's four points).**
+
+*Its role to the kernel.* A firmware agent is a governed part of the kernel, not a guest of it.
+So it is the kernel's own program started in another mode (`orrethd agent …`), supervised by
+the code that starts today's agents, and it owes the kernel exactly what the opening notes list:
+the same self in every life (the seed it has today, so the Rust grader is the same grader) · the
+join at the desk · a lease kept · the running check answered · every act stamped · the door,
+never a tool by another road · the metered model call · the reply contract · a stop.
+
+*Its service to people and agents.* One hull serves three callers the same way: a person's ask
+(chat), an intention's work, and another agent's `ask` step. Each gets the same reply shape, so
+an agent reading an answer reads typed fields, not prose.
+
+*Chat now, voice later.* Words reach a person as they form through the kernel's existing door
+for them. Voice is presence, not proof (§3a): a voice turn is a chat turn whose words arrive
+and leave as sound, and it changes nothing in the hull. What the hull must not do is hold a
+whole reply until its end, so B1b streams from the first agent.
+
+*A flow as deep as the role.* The grader's role is to judge someone else's reply, and its flow
+today is one thought. With the new steps its graph can be: judge (typed grade) → on a poor
+grade ask the critic whether the reply is weak in a way worth marking → sum up. Whether the
+grader SHOULD do that is a policy question, so the deeper graphs are written with the policies
+in B2 and B3; B1b ships the grader as it serves today, on the new runner.
+
+*Sub-agents (the stretch goal).* An `ask` step is the sub-agent call, and it goes through the
+kernel: a new ask filed under the caller's own, addressed to an agent from the roster, stamped
+with the same origin, metered to the one who thinks, and refused by `may_ask` when it would
+circle or run too deep. Nothing new is needed for the callee to be Rust: it is whichever hull
+that agent runs. The lifeforce (Part 2) would call the same way.
+
+*Order of work in B1b:* the model call from Rust with tools and rounds, metered · the door (the
+reply tool first; `lookup` is the natural first real tool, its law is already in Rust) · the
+agent's life (self, desk, join, what it wears, lease, bench) · the serve (recall, route, the
+run, the landing, the grader's signed verdict) · the running check and the test-set command ·
+one seat in the crew list that says which hull runs it · a live proof with a scripted model ·
+then JB's walk with a real one.
+
 ---
 
 ## 18. Questions for JB — each with why it is asked

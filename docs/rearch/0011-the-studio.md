@@ -178,7 +178,8 @@ would get worse at twenty nodes and ten subgraphs. The lock:
   edges: [{from, to, when?}]}` on both kernels and in the glass. A node may
   CONTAIN a graph. The declared graph keeps its format on the shelf
   (orreth-graph/1 is not reopened: forward only at the cut stays a rule on
-  the craft); the true graph is read in the same vocabulary, so an import
+  the craft — REOPENED 2026-12-25 by 0.3.0 B1, canon 0012 §17 “B1 as built”: a graph
+  that declares `rounds` may come back to a step; one that does not still refuses a loop); the true graph is read in the same vocabulary, so an import
   node contains its true graph and a LangGraph subgraph is a node of kind
   `graph` with its own graph inside (`get_graph(xray=True)` names nested
   nodes `parent:child`; the reading folds them). A loop in the code is a

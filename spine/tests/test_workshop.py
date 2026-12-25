@@ -205,8 +205,10 @@ def test_the_wizards_drafts_are_ordinary_drafts_the_kernel_cuts():
     assert crafts.validate("template", tpl) == {"ok": True, "reason": None}
     # the inspector offers every kind the hull runs, and only those
     html = GLASS.read_text("utf-8")
-    assert 'const NODE_KINDS = ["think", "echo", "import"]' in html, "the glass's node kinds drifted from the kernel's"
-    assert tuple(crafts.NODE_KINDS) == ("think", "echo", "import")
+    assert 'const NODE_KINDS = ["think", "echo", "import"]' in html, "the kinds the Workshop offers a person drifted"
+    # 0.3.0 B1: the kernel reads three more (tool · ask · wait, run by its own firmware agents); the canvas knows all six, offers three
+    assert 'const KNOWN_KINDS = ["think", "echo", "import", "tool", "ask", "wait"]' in html, "the glass's known step kinds drifted from the kernel's"
+    assert tuple(crafts.NODE_KINDS) == ("think", "echo", "import", "tool", "ask", "wait")
 
 
 def test_the_wizard_stands_on_the_first_screen_and_goes_through_the_chats_own_doors():

@@ -121,6 +121,7 @@ pub mod placement;
 pub mod profile;
 pub mod proof;
 pub mod reply; // 0.3.0 STRUCTURED REPLIES sp1: the kernel's reply shape (pure)
+pub mod hull; // 0.3.0 Phase B, B1: THE HULL'S PURE LAWS — the words an agent is handed, a thought's outcome, the graph runner
 pub mod py;
 pub mod rails;
 pub mod schema; // re-base sp1: PURE — the migrator's contract (every DDL, the version, the tables)

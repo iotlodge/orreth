@@ -3,6 +3,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): a judgement is a typed field of the reply tool (`verdict_spec` · `verdict_line`); the security agent is offered the tool · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W203 (JB's find 2026-12-24): words written beside an empty `answer` are kept (`with_words`); a reply with no answer says so; a suggestion with a blank in it is dropped (`sayable`) · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2, THE GRADER AND THE CRITIC (JB 2026-12-24: "Go for the security agent friend and structured replies"): the grader's grade, its comparison of two versions, and the critic's risk are typed fields too · 2026-12-24
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): `verdict_word`, the judgement alone, for a graph's way out · 2026-12-25
 """THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel.
 
 A reply has five parts:
@@ -283,6 +284,15 @@ def verdict_parts(head: str, args) -> tuple[str, str] | None:
     if v is None:
         return None
     return f"{head}: {v}" + _why(a.get("reason")), ""
+
+
+def verdict_word(head: str, args) -> str | None:
+    """0.3.0 B1: the judgement alone, in the kernel's own word (a comparison's: the better side),
+    which a graph's way out may be conditioned on (`when.verdict`). None when it is not one."""
+    a = args if isinstance(args, dict) else {}
+    if head == COMPARE:
+        return _word(a.get("verdict"), _SIDES) if verdict_parts(head, a) else None
+    return _word(a.get("verdict"), VERDICTS.get(head, ()))
 
 
 def offered(name: str | None, raw: str | None) -> bool:

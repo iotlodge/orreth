@@ -4045,6 +4045,7 @@ function refreshPulls(){                 // P17: a change anywhere reflects in
 var workshopPull = document.getElementById("workshop");   // `var`: a pull toggled at load (before this line runs) finds it undefined, never a dead zone
 const WS = {drafts: [], shelf: [], fold: new Map(), foldKey: null, tools: [], sources: [], minds: null, open: null, decl: null, dirty: false, sel: null, selEdge: null, filter: "", stands: {}, retired: false, xp: null,
             benches: [], fold: {}, lit: {}};   // W136 retired folded · W135 the open draft's experiment · sp8 THE BENCH: the person's benches; the rail's folds (kind → open) · sp9: the hops a run lit, by source
+const KNOWN_KINDS = ["think", "echo", "import", "tool", "ask", "wait"];   // 0.3.0 B1: every step kind the kernel reads (tool · ask · wait run in its own firmware agents; the Workshop does not offer them yet)
 const NODE_KINDS = ["think", "echo", "import"], WHEN_KINDS = ["otherwise", "edge", "ask", "reply"], HULL_EDGES = ["chat", "work", "event"];   // THE WIZARD (2026-10-12): import a kind the inspector offers — both kernels run it (sp5); before, the canvas called it "not a kind the hull runs"
 const KIND_WORDS = {think: "THINK · the metered mind", echo: "ECHO · the words back", import: "IMPORT · a repository's code",
                     start: "the graph's own start", end: "the graph's own end", node: "a node of the code", callable: "a plain callable — the words in, the words out", graph: "A GRAPH INSIDE · a subgraph of the code"};   // sp9b THE GRAPH MODEL: one drawer, the code's kinds too
@@ -4308,7 +4309,7 @@ function drawCanvas(){
     key, fold: (path, depth) => WS.fold.has(path) ? WS.fold.get(path) : (path === "hull" || path === DECL ? false : depth >= 3),
     toggleFold: (path, now) => { if (path === "hull" || path === DECL) return; WS.fold.set(path, !now); drawCanvas(); },
     lit: ring.concat(order), hops: order, sel: WS.sel != null ? DECL + ":" + WS.sel : null, selEdge: WS.selEdge != null ? {level: DECL, i: WS.selEdge} : null,
-    declLevel: DECL, entry: String(g.entry), badKinds: NODE_KINDS, editable,
+    declLevel: DECL, entry: String(g.entry), badKinds: KNOWN_KINDS, editable,
     onNode: (it) => { if (it.level !== DECL) return; WS.sel = it.id; WS.selEdge = null; drawWorkshop(); },
     onEdge: (ed) => { if (ed.level !== DECL) return; WS.selEdge = ed.i; WS.sel = null; drawWorkshop(); },
     onBlank: () => { if (WS.sel != null || WS.selEdge != null){ WS.sel = null; WS.selEdge = null; drawWorkshop(); } },

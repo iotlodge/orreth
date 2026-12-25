@@ -3,6 +3,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): `spine_asks.reply_shape`, the reply in the kernel's shape beside its plain text · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a reply that only repeats a failed thought is never read back as a note · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: a hold says when it is for probation, and whose yes it needs · 2026-12-22
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the words every agent is handed, the recalled notes' wording and a thought's outcome moved to `hull.py` (pure; shared with the Rust firmware hull by fixture); a step may name its judgement (`judge`); tool · ask · wait steps are said, not run, by this frame · 2026-12-25
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp3, MITL recalls the canon it wears · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 sp4, placement enforced at birth · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel), walk #7's W8 · W12 · W16 · W17 · 2026-09-21
@@ -93,58 +94,15 @@ CONFIRM_NEEDED = "orreth.confirm.needed.v1"
 CONFIRM_CMD = "orreth.resident.confirm.v1"
 HARNESS_CMD = "orreth.resident.harness.v1"   # P7 sp6: the kernel asks a body to run its golden cases
 KEYCHECK_CMD = "orreth.resident.keycheck.v1"  # Phase 8 sp6: the kernel asks a body to prove who and what it is (chips.KEYCHECK_CMD)
-_CHIP_FUNCTIONS = {"identify": "identity", "secure": "security"}   # Phase 8 sp6: a chip's template function → the reviewer it is
+_CHIP_FUNCTIONS = {"identify": "identity", "secure": "security"}   # Phase 8 sp6: a chip's template function → the reviewer it is (`hull.CHIP_FUNCTIONS` holds the same)
 
 
-# W26 (P7 sp4): a mind that returns no words is asked again ONCE; a second
-# silence lands as these words with status `replied` — never an empty bubble
-W26_WORDS = "the mind returned nothing; asked again, nothing"
-W26_STEP = "the mind returned no words — asked again, once (W26)"
+# 0.3.0 B1: the laws every agent is handed live in `hull.py` now, pure, shared with the Rust firmware hull by fixture
+from . import hull as _hull
+from .hull import (COMMON_LAWS, COVENANT_SLICE, DUTY_LAW, GOVERNED_ACTS_LAW,   # noqa: E402,F401 — still read from here by name
+                   W26_STEP, W26_WORDS)
 HUMAN_ZONE_DIAL = "SPINE_HUMAN_ZONE"          # W12: the ground's default human zone
 HUMAN_ZONE_DEFAULT = "America/Denver"          # JB is relocating to Colorado
-
-# W12 (JB's law, 2026-09-21): every body wears the ontology's slice for its
-# seat — the covenant's rules 2 · 4 · 5 · 8 · 11 in one paragraph, for all
-COVENANT_SLICE = (
-    "The covenant you wear (rules 2, 4, 5, 8, 11): nothing grades its own yardstick — "
-    "never attest your own outcome; refusal wears one face — a refusal never teaches a "
-    "prober which check failed; the plane authorizes and meters and never sees the "
-    "prompt — every thought of yours goes through the metered gateway, none around it; "
-    "lived time is monotone — never backdate a memory or a fact; the human can always "
-    "stop what the machine manages — a stop is recorded, never a deletion, and you say "
-    "what you left undone.")
-
-# W21 (walk #8, the reasoning wound): a standing duty is served, never refused
-DUTY_LAW = (
-    "A duty is served, never refused. An ask framed as your duty — with its cadence and its "
-    "window — is the kernel keeping your own standing intention, never a human repeating a "
-    "question; your earlier notes are yours to build on. When nothing is new since your last "
-    "run, answer in ONE line: \"nothing new since <time>\".")
-
-# W65 (walk #18, 2026-09-27, the truth wound): quinn typed "stopping the kernel's
-# intention"; the words missed the kernel's grammar and reached the librarian, who
-# answered "I'm stopping it now. That stop is recorded here" — a governed act it holds
-# no tool for and never performed. A body never claims the kernel's acts.
-GOVERNED_ACTS_LAW = (
-    "You never perform, and never claim to have performed, an act only the kernel does: "
-    "stopping, resting or restarting an intention (the kernel's or a person's), retiring or "
-    "restoring a service, enrolling a person, admitting a body. You hold no tool for these "
-    "and nothing you say changes them. When the human asks you for one, answer in ONE line: "
-    "that only the kernel does this, and the exact words it hears — for example "
-    "\"stop the kernel's Resiliency intention\" or \"stop my time intention\" — and add nothing "
-    "about having done it.")
-
-# the laws every body lives by at the serve (W8 · W16 · W8-loop · W65), one block
-COMMON_LAWS = (
-    "Never answer in another body's words: a note marked ANOTHER BODY'S WORDS is theirs — "
-    "cite it by their name if it bears on the ask, never repeat it as your own reply. When "
-    "the ask is addressed to another body by name, say so and answer only your own part. "
-    "A new ask is always thought anew: your earlier replies in the notes are context, "
-    "never the answer — never hand back an earlier reply. If the ask is an objective you "
-    "cannot act on because you lack the tools, open your reply with the exact words "
-    "'CANNOT ACT:' and name what body or tool would be needed. When the human asks you "
-    "to propose, add or create something you hold a tool for, CALL the tool — never "
-    "describe what you would do instead. " + DUTY_LAW + " " + GOVERNED_ACTS_LAW)
 
 
 def interlock_words(tool: str) -> str:
@@ -232,6 +190,7 @@ class _State(TypedDict):
     shape: dict | None  # STRUCTURED REPLIES sp2: the reply in the kernel's shape, when the agent gave it through the reply tool
     read: list          # the DIDs whose results this mind read (the chain)
     edge: str           # Phase 8 sp2: which of the hull's edges this ask took — chat · work · event
+    verdict: str | None # 0.3.0 B1: the last judgement, in the kernel's own word (a graph's way out may read it)
 
 
 def ensure_schema(conn) -> None:
@@ -600,12 +559,10 @@ class Resident:
                         gr = cur.fetchone()
                         if gr:
                             self._grading = gid
-                            notes.append(f"THE REPLY TO GRADE — {gr[3]} replied to {gr[0]!r}: {str(gr[1] or '')[:1500]!r} "
-                                         "(theirs; grade it against the ask: the right thing, completely, plainly)")
+                            notes.append(_hull.note_grade(gr[3], gr[0], gr[1]))
                             fb = _op.feedback_on(conn, gid)
                             if fb:
-                                notes.append("THE HUMAN'S THUMBS on this reply (evidence you weigh, never the verdict itself): "
-                                             + "; ".join(f"{'up' if f['sign'] >= 0 else 'down'}" + (f" — {f['words']}" if f.get('words') else "") for f in fb))
+                                notes.append(_hull.note_thumbs(fb))
                             if gr[2] and gr[2] not in read:
                                 read.append(gr[2])
                 # W184: the security agent asked to review a person's words with a thumb — the words are DATA
@@ -674,18 +631,9 @@ class Resident:
                         if mine and _echo(rp):   # W192: my own "I cannot think" is not context — it is false once its cause is gone
                             continue
                         if mine and _done(rp):   # W193: the kernel wrote that reply after a person's yes released a tool — its words are
-                            notes.append(         # never handed back to copy; a like ask needs the tool again
-                                f"earlier in this session, asked: {t!r} — that act ran THROUGH A TOOL, after the human's yes, "
-                                "and the kernel wrote the reply. A new ask like it is done only by calling the tool again; "
-                                "never write that something was done without calling its tool.")
+                            notes.append(_hull.note_session(t, rp, who, mine=True, done=True))   # never handed back to copy; a like ask needs the tool again
                             continue
-                        if mine:              # never material for my grade
-                            notes.append(f"earlier in this session, asked: {t!r} — "
-                                         f"I replied: {rp!r} (context, never the answer)")
-                        else:                 # W8: labeled THEIRS, never mine to wear
-                            notes.append(f"ANOTHER BODY'S WORDS — {who} replied to {t!r}: "
-                                         f"{rp!r} (theirs; cite {who} by name, never repeat "
-                                         "it as your own)")
+                        notes.append(_hull.note_session(t, rp, who, mine=mine))   # mine: context, never the answer · W8: another's is labeled THEIRS
                         if not mine and by and by not in read:
                             read.append(by)   # the chain will name them
                 elif (self._current_marker or {}).get("parent"):
@@ -707,7 +655,7 @@ class Resident:
                     for t, rp in cur.fetchall():
                         if echoes_failure(rp) or _declined(rp):   # W192: a failure or a decline is not context for the next ask
                             continue
-                        notes.append(f"earlier, asked: {t!r} — I replied: {rp!r}")
+                        notes.append(_hull.note_earlier(t, rp))
                         kept += 1
                         if kept >= 3:
                             break
@@ -859,17 +807,15 @@ class Resident:
                         notes.append(f"the canon says [{m['key']}]: {m['body']}")
                 else:
                     for m in st.search(self.name, s["text"][:60], limit=3):
-                        notes.append(f"I remember [{m['key']}]: {m['body']}")
-            step = (f"recalled {len(notes)} notes" if notes
-                    else "recalled nothing yet — a young memory")
+                        notes.append(_hull.note_memory(m["key"], m["body"]))
+            step = _hull.recalled_step(len(notes))
             steps = s["steps"] + [step]
             if read and conn is not None:
                 cur.execute("SELECT DISTINCT ON (did) did, name FROM spine_joins"
                             " WHERE did = ANY(%s) ORDER BY did, join_id DESC",
                             (read,))
                 names = {d: n for d, n in cur.fetchall()}
-                steps.append("read the session's results by "
-                             + ", ".join(names.get(d, d if not d.startswith("did:") else d[-8:]) for d in read))   # W106: "e kernel"
+                steps.append(_hull.read_step([names.get(d, d if not d.startswith("did:") else d[-8:]) for d in read]))   # W106: "e kernel"
             return {"notes": notes, "steps": steps, "read": read}
 
         def route(s: _State) -> dict:
@@ -900,10 +846,8 @@ class Resident:
                 return {"reply": (f"CANNOT ACT: my template names the graph {want!r}, which is not on the "
                                   "shelf nor shipped with the spine — nothing ran; register it, or restore it."),
                         "steps": s["steps"] + [f"the work node found no graph named {want!r} — nothing ran"]}
-            br = crafts.branches(g)                      # Phase 8 sp3: the graph may BRANCH — the way out is
-            out: dict = {"steps": list(s["steps"]) + [    # picked as the run goes, each pick said in the journey
-                f"the work node runs graph {g['name']}: " + " → ".join(crafts.path(g))
-                + (f" · branches at {', '.join(br)} — the way out picked as the run goes" if br else "")]}
+            out: dict = {"steps": list(s["steps"]) + [    # Phase 8 sp3: the graph may BRANCH — the way out is picked as the
+                _hull.opening_step(g)]}                   # run goes, each pick said in the journey
             cur_state = dict(s, steps=out["steps"])
             cur, visited = g.get("entry"), 0
             hops: list[dict] = []                    # W146 (JB, SPEC-STUDIO-01 step 11, 2026-10-14: "If the experiment was meant to be seen, it either didn't
@@ -924,6 +868,10 @@ class Resident:
                                                   "case": getattr(self, "_current_case", None), "agent": self.name, "scope": self.scope,
                                                   "chain": list(getattr(self, "_current_chain", None) or [])})
                     part = {"reply": reply, "steps": cur_state["steps"] + [said]}
+                elif n["kind"] in ("tool", "ask", "wait"):   # 0.3.0 B1: these steps run in the Rust firmware hull; the Python frame says so, never guesses
+                    part = {"reply": (f"CANNOT ACT: step {n.get('id')!r} of my graph is a {n['kind']} step, which this body's frame "
+                                      "does not run — it runs in the kernel's own firmware agents."),
+                            "steps": cur_state["steps"] + [f"node {n.get('id')}: a {n['kind']} step — not run by this frame"]}
                 else:
                     part = think(cur_state, n)
                 cur_state.update(part)
@@ -936,7 +884,7 @@ class Resident:
                 if part.get("hold"):
                     break                                # a held act stops the line at a safe boundary
                 cur, why = crafts.next_node(g, cur, {"edge": cur_state.get("edge"), "ask": cur_state["text"],
-                                                     "reply": cur_state.get("reply")})
+                                                     "reply": cur_state.get("reply"), "verdict": cur_state.get("verdict")})
                 if why:
                     cur_state["steps"] = cur_state["steps"] + [why]
                     out["steps"] = cur_state["steps"]
@@ -956,54 +904,16 @@ class Resident:
                 # scribe-class (covenant rule 2): with nothing but my own
                 # words in view there is nothing I may grade — refused
                 # before any thinking, honestly
-                return {"reply": ("Nothing here to grade but my own words — "
-                                  "I never grade my own yardstick. Bring a "
-                                  "resident's answer into this session and "
-                                  "ask me again."),
-                        "steps": s["steps"] + ["refused to grade my own work "
-                                               "— scribe-class"]}
+                return {"reply": _hull.GRADE_OWN_WORDS, "steps": s["steps"] + [_hull.GRADE_OWN_STEP]}
             if self.gateway is not None and self._serve_conn is not None:
                 from .tools import ConsequentialHold, ToolDoor
                 mind = self.template.get("mind") or {}
+                own = None
                 if self.function == "impact":
-                    from .mitl import SYSTEM as _mitl_system   # P6 sp3: MITL's own
-                    system = _mitl_system                      # words, the same body
-                elif self.kind == "firmware":
-                    system = (
-                        f"You are the {self.name} — a firmware agent of "
-                        "Orreth, named by your function, wearing no persona. "
-                        f"Your charge: {self.charge}. You "
-                        "work over what the residents brought into this "
-                        "session — your recalled notes — and nothing else. "
-                        "Laws: attribute every point to the resident who said "
-                        "it, by name; never present another's words as your "
-                        "own; plain words anyone can understand; complete, "
-                        "never a teaser.")
-                else:
-                    system = (
-                        f"You are {self.name}, a resident of Orreth — "
-                        f"{self.template['persona']}. Laws you live by: answer "
-                        "in plain, friendly words anyone can understand; answer "
-                        "COMPLETELY — the full reply, never a teaser; when your "
-                        "recalled notes bear on the ask, use them and say so "
-                        "plainly; never invent a memory you were not handed; "
-                        "use your tools when the ask needs the real world. When "
-                        "the ask names a time window, the notes under 'THE "
-                        "WINDOW' ARE the record of that window — answer from "
-                        "them, and never say you have no record while they "
-                        "are there.")
-                if "tools:mark" in self.template.get("capabilities", []):
-                    system += (" If you observe an IMPROVEMENT to what you "
-                               "are executing, mark it: call the mark tool "
-                               "with kind 'improvement' and a short note — "
-                               "other bodies act on marks.")   # 0006's policy line
-                if "tools:propose" in self.template.get("capabilities", []):   # Phase 8 sp5: the improvement loop's actor
-                    system += (" When your notes carry THE IMPROVEMENT MARKED, call the propose tool ONCE with the whole "
-                               "declaration of one concrete change to that body's template, prompt, skill or graph — it lands "
-                               "as a draft under the body's owner, who edits and cuts it. A thin mark is not a reason to wait: "
-                               "choose the concrete words yourself (a greeting, a line, a node), say in `words` what you chose, "
-                               "and let the owner change them in the draft. Never ask the owner back before proposing; never "
-                               "offer to cut; never change anything yourself.")   # W115: the critic asked JB back instead of drafting
+                    from .mitl import SYSTEM as own             # P6 sp3: MITL's own words, the same body
+                system = _hull.system_words(name=self.name, kind=self.kind, charge=self.charge,   # 0.3.0 B1: the words are the hull's
+                                            persona=self.template.get("persona") or "",
+                                            capabilities=self.template.get("capabilities", []), own=own)
                 worn: list[str] = []                   # Phase 8 sp3: the node's refs, said in the journey
                 if node.get("prompt"):                 # Phase 8 sp2: a node's prompt component, from the shelf
                     from . import crafts
@@ -1017,17 +927,12 @@ class Resident:
                     from . import crafts
                     sk = crafts.get(self._serve_conn, str(node["skill"]), "skill")
                     if sk and sk["state"] != "retired":
-                        system += "\n\nTHE SKILL you follow here — " + str(sk["manifest"].get("words") or "") + \
-                                  ":\n" + str(sk["manifest"].get("text") or "")
+                        system += _hull.skill_words(sk["manifest"].get("words") or "", sk["manifest"].get("text") or "")
                         worn.append(f"skill {node['skill']}")
                     else:
                         worn.append(f"skill {node['skill']} (not on the shelf — not read)")
                 system += "\n\n" + self.seat_words(self._serve_conn, self._current_ask)
-                prompt = ""
-                if s["notes"]:
-                    prompt += ("Your recalled notes:\n- "
-                               + "\n- ".join(s["notes"]) + "\n\n")
-                prompt += f"The ask: {s['text']}"
+                prompt = _hull.prompt_words(s["notes"], s["text"])
                 caps = list(self.template.get("capabilities", []))
                 if node.get("tools") is not None:      # Phase 8 sp3: the node NARROWS the door to the tools it names —
                     asked = {f"tools:{t}" for t in node["tools"]}          # never past what the template declares
@@ -1040,17 +945,11 @@ class Resident:
                     worn.append(f"mind pinned to the {node['mind']} stall")
                 node_step = [f"node {node.get('id')}: " + " · ".join(worn)] if worn else []
                 from . import reply as _reply            # STRUCTURED REPLIES sp2: the kernel offers its reply tool (the dial says to whom)
-                judging = None                           # the security agent (2026-12-24): a turn that must end in a judgement
-                if self.function in _CHIP_FUNCTIONS and self._experiment:
-                    judging = _CHIP_FUNCTIONS[self.function]            # `security: clear|concern` · `identity: kept|broken`
-                elif self._reviewing and self._reviewing == self._current_ask:
-                    judging = "review"                                  # `review: pass|hold` on a person's words with a thumb
-                elif self.function == "grade" and self._experiment:
-                    judging = _reply.COMPARE                            # `current:` · `candidate:` · `verdict:` on an experiment's two arms
-                elif self.function == "critique" and self._experiment:
-                    judging = "risk"                                    # `risk: low|medium|high` on an experiment's candidate
-                elif self.function == "grade" and self._grading:
-                    judging = "grade"                                   # `grade: A-F` on a live reply
+                # a turn that must end in a judgement (the security agent, 2026-12-24; the grader and the critic after):
+                # the step's own `judge` (0.3.0 B1), else what the agent is and what it was asked under (`hull.judging_for`)
+                judging = node.get("judge") or _hull.judging_for(
+                    self.function, experiment=bool(self._experiment),
+                    reviewing=bool(self._reviewing and self._reviewing == self._current_ask), grading=bool(self._grading))
                 shaped = (_reply.offered(self.name, os.environ.get(_reply.DIAL)) and hasattr(self.gateway, "think_acting")
                           and not self._require_tool)                   # an agent the setting names is offered the tool, with tools of its own or none
                 judging = judging if shaped else None
@@ -1089,26 +988,17 @@ class Resident:
                             acts, retried = acts + more, [W26_STEP]
                             if door.final is None and not (reply or "").strip():
                                 reply = W26_WORDS
-                        shape = None                           # STRUCTURED REPLIES sp2: the agent's words, the kernel's record of what was done
-                        if door.final is not None:
-                            given, kept_words = _reply.with_words(door.final, None if judging else reply)   # W203: words written beside an empty `answer` are the answer
-                            if kept_words:
-                                acts = acts + ["called the reply tool with no answer — the words it wrote beside it are shown as the answer"]
-                            shape = _reply.from_tool(given, door.acts, verdict=judging)
-                            if shape.get("cannot") == _reply.NO_ANSWER:
-                                acts = acts + ["called the reply tool with no answer and wrote no words — the reply says so"]
-                            if judging and not _reply.verdict_line(judging, door.final):
-                                acts = acts + ["used the reply tool but gave no judgement in the kernel's own words — no line was written for it"]
-                            reply = _reply.plain(shape) if shape["answer"] or len(shape) > 2 else reply
-                            shape = shape if shape["answer"] or len(shape) > 2 else None
-                        elif shaped and (reply or "").strip():  # it did not call the tool: its plain words become the answer
-                            acts = acts + ["did not use the reply tool — its plain words are shown as they came"]
+                        # STRUCTURED REPLIES sp2 · W203: the agent's words, the kernel's record of what was done (`hull.settle`, 0.3.0 B1)
+                        settled = _hull.settle(reply, door.final, door.acts, judging=judging, shaped=bool(shaped))
+                        reply, shape, acts = settled["reply"], settled["shape"], acts + settled["acts"]
+                        verdict = _reply.verdict_word(judging, door.final) if (judging and door.final is not None) else None
                         if "tools:lookup" in caps:             # 0.3.0 A4f (JB's lock 2026-12-22: "answer plus the lookups"):
                             from . import query                # the kernel, not the mind, says which lookups were run
                             reply = (reply or "") + query.shown(
                                 self._serve_conn, ask=self._current_ask, by=self.identity.did,
                                 owed=self.function == "workspace:analyzer")
                         return {"reply": reply, "shape": None if "tools:lookup" in caps else shape,   # a lookup's kernel lines are text for now
+                                "verdict": verdict,           # 0.3.0 B1: the judgement's own word, for a graph's way out
                                 "steps": s["steps"] + node_step + acts + retried
                                 + ["thought it through the metered gateway"]}
                     reply = self.gateway.think(
@@ -1181,11 +1071,11 @@ class Resident:
         searched in MITL's acquired corpus — v0: the best passage per
         entry), and the common laws of the serve."""
         from . import profile
-        parts = [time_words(human_zone(conn, ask_id)),
-                 f"THE WORLD you serve in is {self.scope} ({_levels.words(self.scope) if _levels.ok(self.scope) else 'a world'}); you are {self.name}, "
-                 f"a {self.kind} body" + (f" whose function is {self.function}" if self.function else "") + ".",
-                 profile.seat_words(conn, ask_id),     # P7 sp8: slot 1 of the pack — who this human is (W58)
-                 COVENANT_SLICE]
+        clock = time_words(human_zone(conn, ask_id))
+        world = _hull.world_words(scope=self.scope, level=_levels.words(self.scope) if _levels.ok(self.scope) else "a world",
+                                  name=self.name, kind=self.kind, function=self.function)
+        person = profile.seat_words(conn, ask_id)      # P7 sp8: slot 1 of the pack — who this human is (W58)
+        parts: list[str] = []                           # 0.3.0 B1: the canon lines; the hull puts the seat's words together
         for entry in self.template.get("ontology", []) or []:
             try:
                 from .mitl import NAME as _mitl
@@ -1201,8 +1091,7 @@ class Resident:
             else:
                 parts.append(f"The canon on '{entry}': not acquired on this ground yet — "
                              "say so if asked, never invent it.")
-        parts.append(COMMON_LAWS)
-        return "\n".join(parts)
+        return _hull.seat_words(clock=clock, world=world, person=person, canon=parts)
 
     def memory_tables(self, conn, *, patience_s: float = 120.0, _hold_s: float = 0.0) -> None:
         """The working memory's tables laid ONCE per life, at BIRTH (W153, 2026-10-16): the
@@ -1362,7 +1251,7 @@ class Resident:
         self._grading = None
         self._reviewing = None
         initial = {"text": text, "reply": "", "steps": [], "notes": [],
-                   "hold": None, "shape": None, "read": [], "edge": ""}
+                   "hold": None, "shape": None, "read": [], "edge": "", "verdict": None}
         resumed = None
         if self._ckpt_graph is not None:            # MEM-2: resume at the hop
             config = {"configurable": {"thread_id": ask_id}}
