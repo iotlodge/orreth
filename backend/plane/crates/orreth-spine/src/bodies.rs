@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam · 2026-09-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: a seat's `at` — the level it stands on; `manifest` reads the levels; a body is born with its level as `SPINE_SCOPE` · 2026-10-05
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b: which hull runs a seat (`SPINE_FIRMWARE_HULL`): the kernel's own program in its agent mode, or the Python frame · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W155: a seat carries its binding's mind; the crew card reads the template as the body wears it · 2026-12-21
 //! THE BODIES' SEAM (canon 0004 · 0008's end shape · 0005 P7 sp6): the kernel
 //! SPAWNS and GOVERNS the crew as processes. Each seat of the one crew
@@ -484,10 +485,39 @@ impl Bodies {
         PathBuf::from("python3")
     }
 
+    /// 0.3.0 Phase B, B1b: which hull runs this seat. The Rust hull (`orrethd agent …`, the
+    /// kernel's own program as the agent's process) for a seat the setting `SPINE_FIRMWARE_HULL`
+    /// names AND that hull carries today; the Python frame for every other. A seat named but not
+    /// carried is said on the kernel's own line and stays on the Python frame.
+    fn rust_hull(&self, seat: &Seat) -> bool {
+        let raw = std::env::var(crate::firmware::HULL_DIAL).ok();
+        if !crate::firmware::wanted(&seat.name, raw.as_deref()) {
+            return false;
+        }
+        match crate::firmware::carries(&seat.template_json, seat.binding.is_some()) {
+            Ok(()) => true,
+            Err(why) => {
+                if raw.as_deref().is_some_and(|r| r.split(',').any(|n| n.trim() == seat.name)) {
+                    eprintln!("{} stays on the Python frame: {why}", seat.name);
+                }
+                false
+            }
+        }
+    }
+
     fn command(&self, args: &[String], ticket: &str, seat: &Seat) -> tokio::process::Command {
-        let mut c = tokio::process::Command::new(self.python());
-        c.args(["-u", "-m", "orreth_spine.body"])
-            .args(args)
+        // an Experiment's trial life (`--experiment`) stays on the Python frame: the Rust hull does not run trials yet
+        let trial = args.iter().any(|a| a == "--experiment");
+        let mut c = if !trial && self.rust_hull(seat) {
+            let mut c = tokio::process::Command::new(crate::firmware::program());
+            c.arg("agent").env("ORRETH_SPINE", &self.spine);
+            c
+        } else {
+            let mut c = tokio::process::Command::new(self.python());
+            c.args(["-u", "-m", "orreth_spine.body"]);
+            c
+        };
+        c.args(args)
             .current_dir(&self.spine)
             .envs(self.env(seat))
             .env(crate::desk::SPAWN_TICKET_DIAL, ticket) // P7 sp8 row 3b: this life's word at the join desk

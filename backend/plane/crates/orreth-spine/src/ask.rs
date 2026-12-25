@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp1, the bytes · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b: `claims_done` (W193's rule, as `harness.claims_done`), for the Rust hull · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a reply that only repeats a failed thought is never read back as a note · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: W26's words · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road: the ask's fact and the door's refusal, as bytes · 2026-09-22
@@ -285,6 +286,20 @@ pub fn echoes_failure(reply: Option<&str>) -> bool {
     FAILURE_ECHO_RE.is_match(&fold_ws(first))
 }
 
+static FALSE_DONE_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)^done, on (your|the) [a-z' ]{0,40}(word|code|signature)\b|\bpurged \d+ version\(s\)").unwrap()
+});
+
+/// W193: does a PLAIN reply's first line wear the kernel's own words for an act that ran ("Done,
+/// on your word …", "purged 2 version(s)")? Mirrors `harness.claims_done` (B1b: the Rust hull
+/// reads its own replies with it, as the Python frame does).
+pub fn claims_done(reply: Option<&str>) -> bool {
+    let first = reply.unwrap_or("").trim().split('\n').next().unwrap_or("");
+    let first = fold_ws(first);
+    let first = first.trim_start_matches(['*', '#', '-', '>', ' ', '"', '\u{201c}', '\'']);
+    FALSE_DONE_RE.is_match(first)
+}
+
 // resident.py: f"I am {self.name} — {persona}. " — the body's own introduction
 static INTRO_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)^i am [a-z0-9][\w.-]* — ").unwrap());
@@ -469,6 +484,18 @@ pub fn duty_text<S: AsRef<str>>(text: &str, every_s: i64, since: Option<&str>, a
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_plain_reply_that_wears_the_kernels_words_for_an_act() {
+        // W193, as `harness.claims_done` reads it
+        assert!(claims_done(Some("Done, on your word \u{2014} the watch is added.")));
+        assert!(claims_done(Some("**Done, on the owner's signature**\nmore")));
+        assert!(claims_done(Some("> \"done, on your code: it is purged")));
+        assert!(claims_done(Some("I purged 2 version(s) of it.")));
+        assert!(!claims_done(Some("I am done thinking.")));
+        assert!(!claims_done(Some("A line first.\nDone, on your word.")));
+        assert!(!claims_done(None));
+    }
 
     #[test]
     fn the_head_of_an_ask() {

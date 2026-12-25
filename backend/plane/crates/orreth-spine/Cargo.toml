@@ -103,6 +103,11 @@ required-features = ["bridge"]
 name = "chips"
 required-features = ["bridge"]
 
+# 0.3.0 Phase B, B1b: the firmware agent on the ground (the grader as a process of the kernel's own program)
+[[test]]
+name = "firmware"
+required-features = ["bridge"]
+
 # re-base sp2 (2026-09-29): the kernel's binary is `orrethd` — the old `orrethd` crate retired, the name re-based here.
 [[bin]]
 name = "orrethd"

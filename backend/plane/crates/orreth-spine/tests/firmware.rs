@@ -1,0 +1,281 @@
+// PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b THE FIRMWARE AGENT ON THE GROUND: the proof on the rig, with a scripted model · 2026-12-25
+//! THE FIRMWARE AGENT'S PROOF (canon 0012 §17, B1b), on the dev rig, by name:
+//!
+//!     cargo test -p orreth-spine --features bridge --test firmware -- --nocapture
+//!
+//! One Rust kernel lit alone with a two-seat crew: the echo on the Python frame, and THE GRADER AS A
+//! PROCESS OF THE KERNEL'S OWN PROGRAM (`orrethd agent …`, named by `SPINE_FIRMWARE_HULL`). What it
+//! proves: the Rust agent joins through the desk on the kernel's ticket, holds its lease and says
+//! which hull it runs on; what it wears is on the ground; the echo's reply is handed to it under a
+//! grading marker and it serves the ask: recall (the reply it grades), the route, its graph's one
+//! step, the model call (a scripted model that calls the reply tool with a typed grade), the reply
+//! landed, the record of the step, the meter line with the ask, and ITS SIGNED VERDICT under its own
+//! name, which Trust then reads; it answers the kernel's running key check; killed by hand it comes
+//! back as THE SAME SELF, life 2; and at dark it is stopped whole. No model is paid: the gateway
+//! dial points at a dark port. With no rig it prints "rails not up — skipped by name".
+
+#![cfg(feature = "bridge")]
+
+use orreth_spine::bridge::{glass_path, light, Config};
+use orreth_spine::ground::Ground;
+use orreth_spine::world::{token_hex, World};
+use orreth_spine::{proof, proof_live, rails};
+use serde_json::{json, Value};
+use std::time::{Duration, Instant};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
+
+fn port_open(port: u16) -> bool {
+    std::net::TcpStream::connect_timeout(&std::net::SocketAddr::from(([127, 0, 0, 1], port)), Duration::from_millis(400)).is_ok()
+}
+
+fn rig_up(test: &str) -> bool {
+    let up = std::env::var("SPINE_PG").is_ok() || port_open(5433);
+    if !up {
+        println!("rails not up — skipped by name: {test} (start the rig: scripts/dev.sh up)");
+    }
+    up
+}
+
+fn spine_dir() -> std::path::PathBuf {
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../spine")
+}
+
+async fn knock(port: u16, method: &str, path: &str, body: Option<&Value>, wire: &str) -> (u16, Value) {
+    let mut s = TcpStream::connect(("127.0.0.1", port)).await.expect("the door answers");
+    let body = body.map(|b| b.to_string()).unwrap_or_default();
+    let auth = if wire.is_empty() { String::new() } else { format!("authorization: {wire}\r\n") };
+    let req = format!(
+        "{method} {path} HTTP/1.1\r\nhost: 127.0.0.1:{port}\r\ncontent-type: application/json\r\ncontent-length: {}\r\n{auth}connection: close\r\n\r\n{body}",
+        body.len()
+    );
+    s.write_all(req.as_bytes()).await.unwrap();
+    let mut out = Vec::new();
+    s.read_to_end(&mut out).await.unwrap();
+    let text = String::from_utf8_lossy(&out).to_string();
+    let status: u16 = text.split_whitespace().nth(1).and_then(|c| c.parse().ok()).unwrap_or(0);
+    let body = text.split_once("\r\n\r\n").map(|(_, b)| b.to_string()).unwrap_or_default();
+    (status, serde_json::from_str(&body).unwrap_or(Value::Null))
+}
+
+async fn sit(port: u16, person: &str) -> String {
+    let (s, b) = knock(port, "POST", "/enroll", Some(&json!({"person": person})), "").await;
+    assert_eq!(s, 201, "enroll {person}: {b}");
+    let secret = b["secret"].as_str().unwrap().to_string();
+    let code = proof::totp(&secret, proof_live::now_unix()).unwrap();
+    let (s, b) = knock(port, "POST", "/enroll/confirm", Some(&json!({"person": person, "code": code})), "").await;
+    assert_eq!(s, 200, "confirm {person}: {b}");
+    let code = proof::totp(&secret, proof_live::now_unix()).unwrap();
+    let (s, b) = knock(port, "POST", "/seat", Some(&json!({"person": person, "code": code})), "").await;
+    assert_eq!(s, 201, "seat {person}: {b}");
+    format!("Bearer {}", b["wire"].as_str().unwrap())
+}
+
+async fn wait_for(port: u16, path: &str, wire: &str, within: Duration, done: impl Fn(&Value) -> bool) -> Value {
+    let t0 = Instant::now();
+    let mut last = Value::Null;
+    while t0.elapsed() < within {
+        let (_, v) = knock(port, "GET", path, None, wire).await;
+        if done(&v) {
+            return v;
+        }
+        last = v;
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    panic!("{path} never answered as expected within {within:?}; last: {last}");
+}
+
+fn body_of<'a>(bodies: &'a Value, name: &str) -> &'a Value {
+    bodies["bodies"].as_array().and_then(|a| a.iter().find(|b| b["name"] == json!(name))).unwrap_or(&Value::Null)
+}
+
+fn unhex(s: &str) -> Vec<u8> {
+    (0..s.len() / 2).filter_map(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).ok()).collect()
+}
+
+/// Does this key's signature stand over the payload's canonical bytes?
+fn signed_by(key_hex: &str, payload: &Value, sig_hex: &str) -> bool {
+    use ed25519_dalek::{Signature, Verifier, VerifyingKey};
+    let (Ok(k), Ok(sig)) = (<[u8; 32]>::try_from(unhex(key_hex).as_slice()), Signature::from_slice(&unhex(sig_hex))) else { return false };
+    VerifyingKey::from_bytes(&k).is_ok_and(|vk| vk.verify(&orreth_spine::canonical::canonical(payload), &sig).is_ok())
+}
+
+fn alive(pid: u32) -> bool {
+    unsafe { libc::kill(pid as libc::pid_t, 0) == 0 }
+}
+
+#[tokio::test]
+async fn the_grader_runs_as_a_process_of_the_kernels_own_program() {
+    if !rig_up("the_grader_runs_as_a_process_of_the_kernels_own_program") {
+        return;
+    }
+    let tok = token_hex(3);
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    // one home for this proof: the agents' seeds persist across the kill (the same self), nothing under ~/.orreth
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "5");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_GRADE_LIVE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    // the scripted model: one round, the reply tool called with a typed grade
+    std::env::set_var(
+        "SPINE_FAKE_SCRIPT",
+        json!([{"tool": "reply", "args": {"verdict": "B", "reason": "it gave back what was asked, every word"}}]).to_string(),
+    );
+    // the grader on the Rust hull: the kernel's own program, started in its agent mode
+    std::env::set_var("SPINE_FIRMWARE_HULL", "grader");
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    let crew = home.join("crew.v0.json");
+    std::fs::write(
+        &crew,
+        json!({"format": "orreth-crew/1",
+               "seats": [{"template": "templates/echo-resident.v0.json"}, {"template": "templates/firmware-grader.v0.json"}]})
+        .to_string(),
+    )
+    .unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch"); // this proof's agents act with no owner to approve them; tests/origin.rs enforces the law
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let jb = sit(port, "jb").await;
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+
+    // ---- 1. seated: the grader is a process of the kernel's own program, joined through the desk, alive on its lease
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| {
+        body_of(v, "echo")["state"] == json!("alive") && body_of(v, "grader")["state"] == json!("alive")
+    })
+    .await;
+    let grader = body_of(&v, "grader").clone();
+    let did = grader["did"].as_str().unwrap().to_string();
+    let pid = grader["pid"].as_u64().unwrap() as u32;
+    assert!(did.starts_with("did:orreth:agent:"), "{grader}");
+    let said = grader["last_words"].as_array().unwrap().iter().map(|w| w.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    assert!(said.contains("grader is alive: ") && said.contains("the Rust hull") && said.contains("firmware (grade)"), "{said}");
+    assert!(said.contains("grader holds a lease: "), "{said}");
+    let (_, d) = knock(port, "GET", "/join", None, &jb).await;
+    let j = d["joins"].as_array().unwrap().iter().find(|j| j["name"] == json!("grader") && j["status"] == json!("done")).unwrap_or_else(|| panic!("the grader joined through the desk: {d}"));
+    assert_eq!(j["did"], json!(did));
+    assert_eq!(j["admitted_by"], json!("admitted on the crew manifest — this kernel spawned this body"), "{j}");
+    let r = g.client().query_one("SELECT life, kind, capabilities, sig FROM spine_joins WHERE did = $1 ORDER BY join_id DESC LIMIT 1", &[&did]).await.unwrap();
+    assert_eq!((r.get::<_, i32>(0), r.get::<_, String>(1), r.get::<_, String>(2)), (1, "firmware".to_string(), "[\"ask\"]".to_string()));
+    assert!(!r.get::<_, String>(3).is_empty(), "the join is signed by the agent's own key");
+    let worn: Vec<String> = g
+        .client()
+        .query("SELECT kind FROM spine_wear WHERE did = $1 AND until IS NULL ORDER BY kind", &[&did])
+        .await
+        .unwrap()
+        .iter()
+        .map(|r| r.get(0))
+        .collect();
+    assert!(worn.contains(&"template".to_string()) && worn.contains(&"policy".to_string()) && worn.contains(&"graph".to_string()), "what this life wears: {worn:?}");
+    println!("seated · the grader runs on the Rust hull (pid {pid}) as {did}, joined through the desk, wearing {worn:?}");
+
+    // ---- 2. the echo serves an ask; the grade beat hands its reply to the grader; the grader serves it whole
+    let (s, asked) = knock(port, "POST", "/ask", Some(&json!({"text": "echo, the walk's word is HERON", "to": ["echo"]})), &jb).await;
+    assert_eq!(s, 201, "{asked}");
+    let aid = asked["ids"][0].as_str().unwrap().to_string();
+    wait_for(port, &format!("/ask/{aid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("replied")).await;
+    let graded = wait_for(port, "/asks", &jb, Duration::from_secs(180), |v| {
+        v["asks"].as_array().is_some_and(|a| a.iter().any(|x| x["text"].as_str().is_some_and(|t| t.starts_with("grader, grade the reply")) && x["status"] == json!("replied")))
+    })
+    .await;
+    let gid = graded["asks"].as_array().unwrap().iter().find(|x| x["text"].as_str().is_some_and(|t| t.starts_with("grader, grade the reply"))).unwrap()["ask_id"].as_str().unwrap().to_string();
+    let (_, gv) = knock(port, "GET", &format!("/ask/{gid}"), None, &jb).await;
+    assert_eq!(gv["served_by"], json!(did), "the Rust agent served it: {gv}");
+    let reply = gv["reply"].as_str().unwrap();
+    assert!(reply.starts_with("grade: B \u{2014} it gave back what was asked, every word"), "the kernel wrote the line from the typed fields: {reply}");
+    let journey = gv["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    for want in [
+        "grader: heard the ask, every word",
+        "routed to the event edge \u{2014} a marker of kind grading asked for a response",
+        &format!("wrote my signed verdict on {aid} under my own name \u{2014} grade B"),
+    ] {
+        assert!(journey.contains(want), "the journey says {want:?}: {journey}");
+    }
+    // the signed verdict, under the grader's own name, verifies against its own key
+    let vr = g
+        .client()
+        .query_one("SELECT by_did, by_name, reviewer, verdict, sig, experiment_id FROM spine_verdicts WHERE scope = $1 AND on_ask = $2", &[&u, &aid])
+        .await
+        .expect("one verdict on the graded reply");
+    assert_eq!((vr.get::<_, String>(0), vr.get::<_, String>(1), vr.get::<_, String>(2)), (did.clone(), "grader".to_string(), "grader".to_string()));
+    let verdict: Value = serde_json::from_str(&vr.get::<_, String>(3)).unwrap();
+    assert_eq!(verdict["grade"], json!("B"), "{verdict}");
+    assert!(vr.get::<_, Option<String>>(5).is_none());
+    let signed = json!({"experiment": null, "reviewer": "grader", "verdict": verdict, "by": did, "on_ask": aid});
+    let pk: String = g.client().query_one("SELECT public_key FROM spine_desk WHERE did = $1 AND status = 'done' ORDER BY asked_at DESC LIMIT 1", &[&did]).await.unwrap().get(0);
+    assert!(signed_by(&pk, &signed, &vr.get::<_, String>(4)), "the verdict's signature verifies against the key the grader proved at the desk");
+    // the meter line names the ask it served; the step is on the record; the reply kept its shape
+    let mr = g.client().query_one("SELECT count(*), max(model) FROM spine_meter WHERE did = $1 AND ask = $2 AND ok", &[&did, &gid]).await.unwrap();
+    assert!(mr.get::<_, i64>(0) >= 1, "a meter line for the thought, with its ask");
+    let hops: i64 = g.client().query_one("SELECT count(*) FROM spine_hops WHERE scope = $1 AND ref = $2 AND agent = 'grader' AND node = 'think' AND ok", &[&u, &gid]).await.unwrap().get(0);
+    assert_eq!(hops, 1, "the one step of its graph is on the record");
+    let shape: Option<String> = g.client().query_one("SELECT reply_shape FROM spine_asks WHERE ask_id = $1", &[&gid]).await.unwrap().get(0);
+    assert!(shape.is_some_and(|s| s.contains("\"answer\"")), "the reply kept its shape");
+    let m = wait_for(port, "/measurements", &jb, Duration::from_secs(60), |v| !v["measurements"]["trust"]["value"].is_null()).await;
+    println!("graded · {gid}: {reply:?} · signed verdict on {aid} · trust now {}", m["measurements"]["trust"]["value"]);
+
+    // ---- 3. the running check: the kernel asks, the Rust agent proves its key, the kernel verifies
+    let kc = wait_for(port, "/keychecks", &jb, Duration::from_secs(120), |v| {
+        v["keychecks"].as_array().is_some_and(|a| a.iter().any(|k| k["name"] == json!("grader") && k["ok"] == json!(true)))
+    })
+    .await;
+    assert!(kc["keychecks"].as_array().unwrap().iter().all(|k| k["name"] != json!("grader") || k["ok"] != json!(false)), "{kc}");
+    println!("checked · the grader answered the kernel's key check and the kernel verified it");
+
+    // ---- 4. killed by hand, it comes back as THE SAME SELF, life 2
+    unsafe { libc::kill(pid as libc::pid_t, libc::SIGKILL) };
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(180), |v| {
+        let b = body_of(v, "grader");
+        b["state"] == json!("alive") && b["lives"] == json!(2) && b["pid"].as_u64().is_some_and(|p| p as u32 != pid)
+    })
+    .await;
+    assert_eq!(body_of(&v, "grader")["did"], json!(did), "the same self after the kill");
+    let life: i32 = g.client().query_one("SELECT max(life) FROM spine_joins WHERE did = $1", &[&did]).await.unwrap().get(0);
+    assert_eq!(life, 2);
+    println!("returned · the grader came back as the same self, life 2");
+
+    // ---- down, WHOLE: nothing left running
+    let pids: Vec<u32> = ["echo", "grader"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    assert_eq!(pids.len(), 2);
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+    println!("firmware proof: the grader ran as a process of the kernel's own program on {u}, graded a live reply with a scripted model, signed its verdict, answered the key check, returned as the same self after a kill, and stopped whole");
+}

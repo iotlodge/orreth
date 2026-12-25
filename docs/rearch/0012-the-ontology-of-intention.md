@@ -1709,7 +1709,7 @@ running process is the next one, B1b.
 | | What | State |
 |---|---|---|
 | **B1 · the hull's laws and the runner** | the words every agent is handed · how its recalled notes are written · how a thought's outcome becomes the reply the kernel keeps · the graph walked one step at a time | **Built and proven on both kernels by one fixture.** |
-| **B1b · the firmware agent on the ground** | a firmware agent as a process of the kernel's own program: the same self, the join, the lease, the bench, the metered model call, the door, the landing, the signed verdict, the running check | Not built. Its design is below. |
+| **B1b · the firmware agent on the ground** | a firmware agent as a process of the kernel's own program: the same self, the join, the lease, the bench, the metered model call, the door, the landing, the signed verdict, the running check | **Part 1 built and proven live with a scripted model** (the grader). Not yet walked by JB with a real model. See “B1b as built” below. |
 
 **What was built.**
 
@@ -1783,7 +1783,7 @@ so both kernels say the same sentence.
   on purpose. The Rust side sorts field names, which keeps that order for one judgement but
   puts a comparison's grade before its reason. Whether a model weighs worse for it is unknown.
 - **The clock's words** (the person's time zone) are still written in Python only; the Rust
-  kernel has no time zone data yet. B1b needs it.
+  kernel has no time zone data yet. B1b needs it. *(Cured in B1b: the ground's own clock is asked.)*
 
 **B1b — the firmware agent on the ground (the design, through JB's four points).**
 
@@ -1821,6 +1821,102 @@ agent's life (self, desk, join, what it wears, lease, bench) · the serve (recal
 run, the landing, the grader's signed verdict) · the running check and the test-set command ·
 one seat in the crew list that says which hull runs it · a live proof with a scripted model ·
 then JB's walk with a real one.
+
+**B1b as built — part 1, the grader (2026-12-25, JB's word: “let's start Phase B1b”).**
+
+*What a person can do now.* Set `SPINE_FIRMWARE_HULL=grader` and start the kernel. The grader then
+runs as a process of the kernel's own program instead of a Python process. It is the same grader:
+the same DID, the next life. Its first line says “the Rust hull”. Leave the setting out and
+nothing changes; the Python grader serves as before. **The setting is off by default.**
+
+*What was built.*
+
+- **The agent mode of the kernel's program:** `orrethd agent --template <path> [--policy <path>]`
+  (`firmware.rs`). One agent, its own process. The kernel's supervisor starts it, restarts it and
+  stops it exactly as it does a Python agent, and reads the same exit codes.
+- **The model call from Rust** (`mind.rs`): the Stable picks the model, the two origin checks run
+  first (the agent and its model, then the work), the agent's own key pays, the call is streamed,
+  tools and rounds are carried, and every round writes one meter line with the ask, the stamp and
+  the observation. A model that cannot answer is said in the same sentences as the Python side.
+- **The door:** the kernel's reply tool, plain or with a judgement's typed fields. An undeclared
+  tool is answered to the model in words.
+- **The agent's life:** its seed (the one it already has) · the join at the desk on the kernel's
+  ticket · the join row signed by its own key · the joined fact · the rows for what this life
+  wears · placement and the seat budget honoured, a refusal recorded · the lease renewed every
+  5 s · two queues (the shared one and its own) · one ground connection, let go after 5 s idle.
+- **The serve:** recall (an experiment's evidence, the live reply it is handed with the reviewed
+  thumbs, the short versions of earlier sessions, this session's replies, a typed time window,
+  its memories) · the route read off the ask's marker · its graph walked by the B1 runner · the
+  landing (the journey, the record of each step, the reply with its shape) · the grader's signed
+  verdict on a live reply and on an experiment · the kernel's second ask when a plain reply
+  claims an act that never ran.
+- **The running check:** it signs the kernel's nonce with the key behind its DID.
+- **The clock's words in Rust.** The person's time zone is asked of the ground's own clock, so
+  no time zone data was added to the kernel.
+- **The live proof** (`tests/firmware.rs`): a kernel alone with the echo (Python) and the grader
+  (Rust). The grader joins through the desk, wears its parts, grades the echo's reply with a
+  scripted model that calls the reply tool, lands `grade: B — …`, writes a verdict whose
+  signature verifies against the key it proved at the desk, moves Trust off unknown, answers the
+  key check, is killed and comes back as the same self in life 2, and stops whole.
+
+*Decisions Fable made alone. Each is JB's to overturn.*
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | **Which hull runs a seat is a setting (`SPINE_FIRMWARE_HULL`), not a line in the crew file.** The design said “one seat in the crew list”. | The crew file is a built-in file. Changing it makes that item wait for the owner's approval at the next start. A setting changes no file, and JB can turn it back in one word. When the Rust grader has passed his walk the choice can move into the crew file. |
+| 2 | **The hull refuses what it does not carry.** Only an agent whose function is `grade`, with a model and no tools of its own. A seat named in the setting but not carried is said on the kernel's line and stays on the Python frame. | A half-carried agent would look alive and serve wrongly. |
+| 3 | **It thinks first and lands after.** The Python frame holds one transaction and a row lock for the whole serve, model call included. The Rust agent reads and thinks on plain statements, then lands everything in one transaction that re-checks the ask under a lock. | No transaction stays open while a model thinks, and the agent holds one ground connection, not two. |
+| 4 | **A scripted model for proofs** (`SPINE_FAKE_SCRIPT`, used only when the gateway is dark). | With the plain fake reply the reply tool and the signed verdict could not be proven without paying a model. |
+| 5 | **A trial life stays on the Python frame**, even for a seat the setting names. | The Rust hull does not run an Experiment's trial yet. |
+
+*What part 1 did NOT build, said plainly.*
+
+- **No real model has served through it.** The gateway path is written and compiles; it has not
+  made one paid call. That is JB's walk.
+- **Only the grader.** Every other agent is still a Python process.
+- **No tool but the reply tool.** `lookup` was named as the first real tool; it is not here.
+- **No `tool`, `ask`, `wait` or `import` step.** The runner knows them; this agent ends the run
+  with “CANNOT ACT … does not run yet”. So no sub-agent call yet. No shipped graph uses them.
+- **No test-set run.** If the kernel asks, the agent says on its own line that nothing ran. The
+  grader has no test set today.
+- **No held tool, so nothing to confirm.** A confirm is refused as stale.
+- **The experiment review path is written but not proven live.** The proof covers the live-reply
+  grade only.
+- **Words as they form were not asserted.** The scripted model hands in typed fields and writes
+  no words, so the proof never saw a word stream from the Rust agent.
+- **Because it thinks before it lands:** if the same command is delivered twice on the shared
+  queue, two agents can think about one ask at once. Only one reply lands; the other's work is
+  dropped and said. The meter lines of a dropped thought stay, because the model was paid.
+- **Small differences from the Python frame a model may see:** a record handed to the model as
+  JSON has its keys sorted · a time zone the ground does not know is said in the same words but
+  detected by the ground, not by Python's list.
+- **`cargo clippy` already fails on one older loop in `bridge.rs`** (“this loop never actually
+  loops”). Not touched here; said so it is not lost.
+
+*The walk, for JB (a real model).*
+
+1. Stop the kernel: `scripts/dev.sh kernel stop`.
+2. Turn the setting on, either way: add the line `SPINE_FIRMWARE_HULL=grader` to `.env` (the rig
+   reads it at every start), or for one run only start with
+   `SPINE_FIRMWARE_HULL=grader scripts/dev.sh kernel`.
+3. Start the kernel: `scripts/dev.sh kernel` (it rebuilds first). The gateway must be up
+   (`scripts/dev.sh up`), or the grader says it has a fake mind.
+4. Read the kernel's log (`~/.orreth/tmp/kernel.log`) for the grader's first line. It should
+   read “grader is alive: … · every mind through the gateway at … · the Rust hull”, with the
+   same DID as before and the next life number.
+5. Ask any agent something in the chat. Within about a minute the kernel hands that reply to the
+   grader as a new ask that starts “grader, grade the reply …”.
+6. Open that ask. Pass if: the reply starts `grade: <A-F> — …` · its journey says “wrote my
+   signed verdict on … under my own name” · Trust shows a value · the grader's spend shows one
+   more model call.
+7. To go back: remove the line (or start without it) and restart. The Python grader serves
+   again, as the same self.
+
+If a step fails, the grader's own lines in the kernel's log say why in words.
+
+*Next in B1b (part 2), in order:* JB's walk with a real model · the test-set command · `lookup`
+through the door · the `tool` and `ask` steps (the sub-agent call) · then the choice of the next
+agent to move.
 
 ---
 
