@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp2, THE SHELF WIDENED: the craft kinds · the wear rows · the hull's edges · the cut's demand · 2026-10-05
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the graph language grows (tool · ask · wait · `judge` · `verdict` · `rounds`); the run-time pick `next_node`, `node`, `when_words`, `rounds_of` ported · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent's own structured policy (`orreth-agent-policy/1`) is a policy craft · 2026-12-25
 //! THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9), PURE — the laws
 //! `orreth_spine.crafts` keeps, word for word (fixture `crafts-v0.json`): the craft
 //! kinds a body is made of (`template · prompt · skill · policy · graph · binding ·
@@ -124,6 +125,83 @@ fn repr_of(v: Option<&Value>) -> String {
     }
 }
 
+// ---- 0.3.0 Phase B, B2: an agent's own policy, a structured craft (canon 0012 §9.1) ----
+pub const AGENT_POLICY: &str = "orreth-agent-policy/1";
+/// When the agent's model is asked about what a check found.
+pub const POLICY_THINKS: [&str; 3] = ["never", "on-concern", "always"];
+/// The checks the kernel knows how to run, by name.
+pub const POLICY_OBSERVES: [&str; 1] = ["key-proofs"];
+pub const POLICY_MIN_EVERY_S: i64 = 60;
+pub const POLICY_LEVELS: [&str; 5] = ["L1", "L2", "L3-code", "L3-master", "L3-group"];
+
+/// `crafts.agent_policy`: one agent's own policy reads whole, or the reason why not: one intention, its
+/// objectives each with a cadence, a check the kernel knows, what counts as good and when the model is
+/// asked; the acts it may take and the yes each needs; a budget for its own thinking; how a person stops it.
+pub fn agent_policy(m: &Value) -> Value {
+    let words = |v: &Value| v.as_str().is_some_and(|t| !t.trim().is_empty());
+    if !words(&m["name"]) {
+        return no("an agent's policy names itself (`name`)".into());
+    }
+    if s(m, "version").is_empty() {
+        return no("a policy wears a version".into());
+    }
+    if !words(&m["agent"]) {
+        return no("an agent's policy names the agent it governs (`agent`)".into());
+    }
+    if !words(&m["intention"]) {
+        return no("an agent's policy states one intention (`intention`), in plain words".into());
+    }
+    let Some(objs) = m["objectives"].as_array().filter(|o| !o.is_empty()) else {
+        return no("an agent's policy lists its objectives (`objectives`), at least one".into());
+    };
+    let mut seen: Vec<&str> = Vec::new();
+    for (i, o) in objs.iter().enumerate() {
+        let n = i + 1;
+        if !o.is_object() || !words(&o["name"]) {
+            return no(format!("objective {n} wears a name (`name`)"));
+        }
+        let name = o["name"].as_str().unwrap_or_default();
+        if seen.contains(&name) {
+            return no(format!("two objectives share the name {name}"));
+        }
+        seen.push(name);
+        if !words(&o["words"]) {
+            return no(format!("objective {n} says what it checks, in plain words (`words`)"));
+        }
+        if !o["every_s"].as_i64().is_some_and(|e| e >= POLICY_MIN_EVERY_S) || o["every_s"].is_f64() {
+            return no(format!("objective {n} runs on a cadence of at least {POLICY_MIN_EVERY_S} seconds (`every_s`)"));
+        }
+        if !o["observe"].as_str().is_some_and(|x| POLICY_OBSERVES.contains(&x)) {
+            return no(format!("objective {n} names a check the kernel knows (`observe`): one of {}", POLICY_OBSERVES.join(", ")));
+        }
+        if !words(&o["accept"]) {
+            return no(format!("objective {n} says what counts as good (`accept`)"));
+        }
+        if !o["think"].as_str().is_some_and(|x| POLICY_THINKS.contains(&x)) {
+            return no(format!("objective {n} says when the model is asked (`think`): one of {}", POLICY_THINKS.join(", ")));
+        }
+    }
+    let Some(acts) = m["acts"].as_array() else {
+        return no("an agent's policy lists the acts it may take and the yes each needs (`acts`); an empty list means it takes none".into());
+    };
+    for (i, a) in acts.iter().enumerate() {
+        let n = i + 1;
+        if !a.is_object() || !words(&a["name"]) {
+            return no(format!("act {n} wears a name (`name`)"));
+        }
+        if !a["level"].as_str().is_some_and(|x| POLICY_LEVELS.contains(&x)) {
+            return no(format!("act {n} names the yes it needs (`level`): one of {}", POLICY_LEVELS.join(", ")));
+        }
+    }
+    if !m["budget"]["usd_per_day"].as_f64().is_some_and(|u| u >= 0.0) {
+        return no("an agent's policy sets a budget for its own thinking (`budget.usd_per_day`), zero or more".into());
+    }
+    if !words(&m["stop"]) {
+        return no("an agent's policy says how a person stops it (`stop`), in plain words".into());
+    }
+    ok()
+}
+
 /// `crafts.validate`: the declaration reads whole, or the reason why not — one law per kind.
 pub fn validate(kind: &str, manifest: &Value) -> Value {
     if !is_craft(kind) {
@@ -132,6 +210,9 @@ pub fn validate(kind: &str, manifest: &Value) -> Value {
     let Some(m) = manifest.as_object().filter(|m| !m.is_empty()) else {
         return no(format!("a {kind} is a non-empty object — its declaration"));
     };
+    if kind == "policy" && m.get("format").and_then(Value::as_str) == Some(AGENT_POLICY) {
+        return agent_policy(manifest); // 0.3.0 B2: one agent's own structured policy
+    }
     let want = format_of(kind);
     if m.get("format").and_then(Value::as_str) != Some(want) {
         return no(format!(

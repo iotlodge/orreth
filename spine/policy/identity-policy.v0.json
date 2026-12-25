@@ -1,0 +1,23 @@
+{
+ "format": "orreth-agent-policy/1",
+ "name": "identity",
+ "version": "0.1.0",
+ "agent": "identity",
+ "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+ "intention": "Every self here is known, keyed and current.",
+ "objectives": [
+  {
+   "name": "key-proofs",
+   "words": "Check that every agent alive here has proved who it is.",
+   "every_s": 300,
+   "observe": "key-proofs",
+   "accept": "No agent failed its proof, and none has left a proof unanswered.",
+   "think": "on-concern"
+  }
+ ],
+ "acts": [],
+ "budget": {
+  "usd_per_day": 0.5
+ },
+ "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+}

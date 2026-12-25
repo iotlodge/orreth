@@ -3963,6 +3963,687 @@
    "expect": {
     "rounds": 1
    }
+  },
+  {
+   "name": "craft_manifest: the identity agent's own policy",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy with no agent",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "an agent's policy names the agent it governs (`agent`)"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy with no intention",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": " ",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "an agent's policy states one intention (`intention`), in plain words"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy with no objectives",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "an agent's policy lists its objectives (`objectives`), at least one"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy whose objective has no name",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1 wears a name (`name`)"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy with two objectives of one name",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "two objectives share the name key-proofs"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy whose cadence is too short",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 5,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1 runs on a cadence of at least 60 seconds (`every_s`)"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy whose cadence is not a whole number",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300.5,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1 runs on a cadence of at least 60 seconds (`every_s`)"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy whose cadence is true",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": true,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1 runs on a cadence of at least 60 seconds (`every_s`)"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy naming a check the kernel does not know",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "the-weather",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy that does not say what is good",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1 says what counts as good (`accept`)"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy that does not say when the model is asked",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "sometimes"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1 says when the model is asked (`think`): one of never, on-concern, always"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy with no acts list",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "an agent's policy lists the acts it may take and the yes each needs (`acts`); an empty list means it takes none"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy whose act names no level",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose probation",
+       "level": "L9"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "act 1 names the yes it needs (`level`): one of L1, L2, L3-code, L3-master, L3-group"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy whose act is whole",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy with no budget",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "an agent's policy sets a budget for its own thinking (`budget.usd_per_day`), zero or more"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy with a budget below zero",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": -1
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "an agent's policy sets a budget for its own thinking (`budget.usd_per_day`), zero or more"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy with a budget of zero",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy that does not say how it is stopped",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.1.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "an agent's policy says how a person stops it (`stop`), in plain words"
+   }
+  },
+  {
+   "name": "craft_manifest: an agent policy with no version",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a policy wears a version"
+   }
   }
  ]
 }

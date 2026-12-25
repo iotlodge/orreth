@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: a seat's `at` — the level it stands on; `manifest` reads the levels; a body is born with its level as `SPINE_SCOPE` · 2026-10-05
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b: which hull runs a seat (`SPINE_FIRMWARE_HULL`): the kernel's own program in its agent mode, or the Python frame · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W155: a seat carries its binding's mind; the crew card reads the template as the body wears it · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent seated on the Python frame has its own policy's duties rested · 2026-12-25
 //! THE BODIES' SEAM (canon 0004 · 0008's end shape · 0005 P7 sp6): the kernel
 //! SPAWNS and GOVERNS the crew as processes. Each seat of the one crew
 //! manifest (`spine/crew.v0.json`, read by both spines) becomes ONE process —
@@ -666,6 +667,10 @@ impl Bodies {
     pub async fn declare_duties(&self, g: &mut Ground) -> Result<Vec<String>, RoadError> {
         let mut out = Vec::new();
         for s in &self.seats {
+            // 0.3.0 B2: an agent's own policy runs its duties on the Rust hull only; on the Python frame they are rested
+            if !self.rust_hull(s) {
+                crate::policy::rest_for_python(g, &self.world.scope, &s.name, &self.spine).await?;
+            }
             if self
                 .spine
                 .join("golden")

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b THE FIRMWARE AGENT ON THE GROUND (JB 2026-12-25: "let's start Phase B1b"): a firmware agent as a process of the kernel's own program, the grader first · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: on duty under the agent's own policy (worn, declared on the scheduler, checked by fixed code) · a tool held for a person's yes · 2026-12-25
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -170,6 +171,8 @@ struct Agent {
     me: KernelSelf,
     did: String,
     policy: Value,
+    /// 0.3.0 B2: this agent's own structured policy (`policy/<name>-policy.v0.json`), when it ships one.
+    duties: Option<Value>,
     /// The world at its top (the universe): where the Stable, the shelf and the records are read.
     universe: World,
     /// The level this agent is seated on (its own `SPINE_SCOPE`).
@@ -327,7 +330,13 @@ impl Agent {
                 parts["golden"] = json!({"name": tname, "hash": gold["manifest_hash"]});
             }
         }
-        crafts::wear_of(&parts).map_err(RoadError::Refused)
+        let mut worn = crafts::wear_of(&parts).map_err(RoadError::Refused)?;
+        if let Some(p) = &self.duties {
+            // 0.3.0 B2: the agent's own policy is worn too, by its hash, so a changed policy waits for the owner's yes
+            let component = crafts::craft_name(p["name"].as_str().unwrap_or(&self.name), "policy").map_err(RoadError::Refused)?;
+            worn.push(json!({"component": component, "kind": "policy", "hash": content_hash(p)}));
+        }
+        Ok(worn)
     }
 
     /// The join (`Resident.join`): the placement honoured or the refusal recorded; then the join's
@@ -408,6 +417,10 @@ impl Agent {
             .await?;
         }
         tx.commit().await?;
+        if let Some(p) = &self.duties {
+            // 0.3.0 B2: each objective of the agent's own policy is a standing duty on the kernel's scheduler
+            crate::policy::declare(g, &u, &self.name, &self.did, p).await?;
+        }
         for sch in self.template["schedules"].as_array().cloned().unwrap_or_default() {
             let (text, every) = (sch["text"].as_str().unwrap_or_default(), sch["every_s"].as_i64().unwrap_or(0));
             if !text.is_empty() && every > 0 {
@@ -893,8 +906,28 @@ impl Agent {
 
     /// Hear, recall, route, then the agent's own graph one step at a time (`hull::start/step/feed`).
     async fn walk(&self, g: &mut Ground, sv: &mut Serving, text: &str) -> Result<Walk, RoadError> {
-        let (notes, read) = self.recall(g, sv).await?;
+        let (mut notes, mut read) = self.recall(g, sv).await?;
         let mut steps = vec!["heard the ask, every word".to_string(), hull::recalled_step(notes.len())];
+        // 0.3.0 B2, ON DUTY: a duty of the agent's own policy is checked by fixed code; the model is asked only if the policy says so
+        if let Some((objective, policy)) = self.duty_of(g, sv).await? {
+            let (concern, found) = crate::policy::observe(g, &self.universe.scope, &objective).await?;
+            let duty = objective["name"].as_str().unwrap_or_default();
+            steps.push(format!("on duty under my own policy ({duty}) \u{2014} checked from the kernel's record by fixed code"));
+            let done = |steps: Vec<String>, reply: String| Walk::Done(Walked { steps, reply, shape: Value::Null, read: vec![experiments::KERNEL.to_string()], hops: vec![], graph: None, hold: Value::Null });
+            if !crate::policy::thinks(&objective, concern) {
+                steps.push(crate::policy::NO_MODEL_STEP.to_string());
+                return Ok(done(steps, found));
+            }
+            if let Some(no) = crate::policy::over_budget(&policy, crate::policy::spent_today(g, &self.did).await?) {
+                steps.push("the day's budget in my policy is spent \u{2014} no model was asked".to_string());
+                return Ok(done(steps, format!("{found} {no}")));
+            }
+            steps.push(crate::policy::CONCERN_STEP.to_string());
+            notes.push(format!("WHAT YOUR DUTY CHECK FOUND (the kernel's record, read by fixed code) \u{2014} {found} What counts as good: {}", objective["accept"].as_str().unwrap_or_default()));
+            if !read.iter().any(|r| r == experiments::KERNEL) {
+                read.push(experiments::KERNEL.to_string());
+            }
+        }
         if !read.is_empty() {
             let rows = g
                 .client()
@@ -931,6 +964,23 @@ impl Agent {
         steps.push(hull::opening_step(&graph));
         let run = hull::start(&graph, text, edge, &notes, &steps, &read);
         self.walk_on(g, sv, &graph, run, Vec::new()).await
+    }
+
+    /// Is this ask a duty of the agent's own policy? The ask hangs under a schedule's marker, and the
+    /// schedule's words are an objective's words: `(objective, policy)`.
+    async fn duty_of(&self, g: &Ground, sv: &Serving) -> Result<Option<(Value, Value)>, RoadError> {
+        let (Some(policy), Some(parent)) = (&self.duties, sv.marker.as_ref().and_then(|m| m["parent"].as_str())) else {
+            return Ok(None);
+        };
+        let text: Option<String> = g
+            .client()
+            .query_opt(
+                "SELECT s.text FROM spine_markers m JOIN spine_schedules s ON s.schedule_id = m.ref WHERE m.marker_id = $1 AND s.runner = $2",
+                &[&parent, &self.name],
+            )
+            .await?
+            .map(|r| r.get(0));
+        Ok(text.and_then(|t| crate::policy::objective_for(policy, &t).cloned()).map(|o| (o, policy.clone())))
     }
 
     /// Walk on from a run: a new one, or one that waited and has its answer.
@@ -2040,6 +2090,7 @@ pub async fn run(args: Args) -> i32 {
         universe,
         scope: scope.clone(),
         tools: crate::tools::declarations(&spine).unwrap_or_default(),
+        duties: crate::policy::load(&spine, &name),
         has_waits: AtomicBool::new(true),
         stumbles: Mutex::new(HashMap::new()),
         spine,

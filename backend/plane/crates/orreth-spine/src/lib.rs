@@ -200,6 +200,8 @@ pub mod mcp_live;
 #[cfg(feature = "rails")]
 pub mod mitl_live; // re-base sp1: MITL's ground half — the ontology, the toggle, the impact read
 #[cfg(feature = "bridge")]
+pub mod policy; // 0.3.0 Phase B, B2: an agent on duty under its own structured policy (the Rust hull)
+#[cfg(feature = "bridge")]
 pub mod firmware; // 0.3.0 Phase B, B1b: a firmware agent as a process of the kernel's own program (`orrethd agent …`), the grader first
 #[cfg(feature = "rails")]
 pub mod mind; // 0.3.0 Phase B, B1b: the metered model call from Rust, for the agent's own process (the kernel's process never calls it)

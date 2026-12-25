@@ -2098,9 +2098,85 @@ HELD on the Rust hull, as on the Python frame.
   model to read, not a person. That is the same on the Python frame, and it reads poorly.
 - **Scripted model.** No real model was involved.
 
-*Next:* Identity's deeper graph and its cloud identity · then the Architect (no Architect is
-shipped in `spine/` today, so it is a new agent, not a move). Both need tools that the Rust
-door does not carry yet; each tool's executor is written and proven in Rust before it is offered.
+### B2 as built, first piece: an agent on duty under its own policy (2026-12-25)
+
+JB's two answers that day, through the question door: **“B2 policy, Identity first”** and, for
+any reading of a cloud, **“Hold until policy exists.”** No cloud code is written.
+
+**What a policy is now.** Beside the shared covenant policy, an agent may ship ONE policy of its
+own (`spine/policy/<name>-policy.v0.json`, format `orreth-agent-policy/1`). It is a craft of
+kind `policy`, checked by the same law on both kernels (`crafts.agent_policy`, 20 fixture cases):
+
+| Part | What it says | Used today |
+|---|---|---|
+| `intention` | the one thing the agent is here for, in plain words | recorded |
+| `objectives` | each: a name, plain words, a cadence in seconds (60 or more), the check the kernel runs (`observe`), what counts as good (`accept`), when the model is asked (`think`: never · on-concern · always) | yes |
+| `acts` | each act the agent may take and the yes it needs (L1 to L3-group); an empty list means it takes none | checked, not used: no agent acts under a policy yet |
+| `budget` | dollars a day for the agent's own thinking | yes |
+| `stop` | how a person stops it, in plain words | recorded |
+
+**How a duty runs (Rust hull only).**
+
+1. The agent wears its policy by its hash, beside its template and the covenant policy. The
+   policy file ships as a built-in item, so the owner's yes stands behind it, and a changed
+   policy waits for the owner's yes before its agent may work.
+2. At its join the agent declares each objective as a standing duty on the kernel's scheduler.
+   Nothing new was built for this: it is the scheduler rail agents already use.
+3. When a duty comes due the kernel asks the agent, as for any schedule. The agent recognises
+   its own duty and runs the named check with FIXED CODE on the kernel's own record.
+4. If the policy does not call for the model, the answer is the check's result in plain words
+   and no model is asked. If it does, the result is handed to the model as evidence, unless
+   the day's budget is spent; then the agent says so and asks a person to look.
+5. A person rests a duty like any schedule. It stays in the record.
+
+**Identity's first duty: `key-proofs`, every five minutes, model asked on a concern.** It reads
+the kernel's key-check record. A concern is an agent whose latest proof was wrong, or one asked
+and not answered within two rounds. The kernel still runs the key-check itself; this duty reads
+and judges its results.
+
+*Decisions Fable made alone, JB's to overturn.*
+
+| # | Decision | Why |
+|---|---|---|
+| 18 | **A duty rides the scheduler; it is not a timer inside the agent.** | Every firing is then an ask: it has a record, an objective in the book, a place in the Console, and a person's stop, with no new machinery. |
+| 19 | **The check is fixed code named by the policy** (`observe`), from a short list the kernel knows (one today: `key-proofs`). | §9.1: checks stay fast, fixed code, and thinking on every tick burns money. A policy cannot name code that does not exist. |
+| 20 | **The policy is found by the agent's name in the spine's folder,** not named in the template. | The template is a built-in item; naming the policy there would change Identity's template. |
+| 21 | **Duties run on the Rust hull only.** For an agent seated on the Python frame the kernel rests its policy's duties in its own name, and the Rust agent starts them again at its join. A duty a person rested is never started again by the kernel. | The Python frame does not run fixed checks. It would ask the model every five minutes. |
+| 22 | **The budget counts the agent's whole spending today,** not only its duties. | One number a person can reason about. |
+| 23 | **The cadence floor is 60 seconds.** | Each firing writes several rows. Faster checks belong in kernel code, as §9.3 already says for queue depth. |
+
+**JB on decision 22 (2026-12-25): agreed for now, and not the end state.** His words: “at some
+point the kernel will need to differentiate between Job duties of an agent, service to humans,
+service to agents across budgets and costs.” Kept as a long-term objective of a running kernel:
+an agent's spending is to be told apart by what it was for (its own duties · serving a person ·
+serving another agent), each with its own budget and cost. Today one number covers all three.
+Not designed, not built.
+
+*Said plainly.*
+
+- **Proven live:** the policy worn · the duty declared · a duty with nothing wrong answered by
+  fixed code with no model call · a wrong proof on the record bringing the model in · a
+  person's rest. Scripted model; no real model was involved.
+- **Not proven live:** the budget stop (unit-tested only) · the kernel resting duties for an
+  agent on the Python frame, and the Rust agent starting them again (written, not exercised) ·
+  the "asked and not answered" case.
+- **A concern goes nowhere yet.** When the model judges a wrong proof, its words are the duty's
+  reply. Nobody is told. No notice, no proposal for probation, no act. That is the next piece.
+- **One policy, one objective, one check.** Attributes reviewed daily and the cloud check are
+  not written. `acts`, `intention` and `stop` are checked and recorded and drive nothing.
+- **Nothing mints a policy yet** (§12's factory), and skills do not yet bring tools. Both are
+  the rest of B2.
+- **The Console does not show a policy.** The duty appears in the schedules list as any
+  schedule does; nothing says it comes from a policy.
+- **Not measured:** the cost of a duty firing in database reads. Entering Phase B the method
+  was a one-minute reading as each agent goes on duty; that reading is owed.
+- **For JB's kernel:** the new policy file is a new built-in item. After a rebuild and restart,
+  the built-in list waits for `approve the built-in list`, and Identity on the Rust hull will
+  not work until it is approved.
+
+*Next in B2:* a concern reaches a person (a notice, and a proposal for probation held for a
+person's yes) · the remaining Identity objectives · the policy mint · skills that bring tools.
+Cloud reading stays held until JB says. The Architect follows as a new agent.
 
 ---
 

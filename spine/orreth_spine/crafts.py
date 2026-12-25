@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp2, THE SHELF WIDENED: the craft kinds · the wear table · the draft shelf · the hull's edges · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp3 THE WORKSHOP v0: the graph declaration BRANCHES (an edge wears `when`: the hull's edge · the ask's words · the last reply), per-node refs typed, the default line and the run-time pick · 2026-10-06
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the graph language grows — tool · ask · wait steps, a think step's `judge`, a way out on `verdict`, loops within `rounds` · 2026-12-25
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent's own structured policy (`orreth-agent-policy/1`) is a policy craft, and every policy file ships · 2026-12-25
 """THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9 · 0005 Phase 8 sp2).
 
 JB's laws: *every Agent is a sum of its versioned components; an Agent cannot
@@ -148,12 +149,79 @@ def plain(name: str, kind: str) -> str:
     return f"{name} {kind}"
 
 
+# ---- 0.3.0 Phase B, B2: an agent's own policy, a structured craft (canon 0012 §9.1) -----------------------
+AGENT_POLICY = "orreth-agent-policy/1"
+POLICY_THINKS = ("never", "on-concern", "always")      # when the agent's model is asked about what a check found
+POLICY_OBSERVES = ("key-proofs",)                      # the checks the kernel knows how to run, by name
+POLICY_MIN_EVERY_S = 60
+POLICY_LEVELS = ("L1", "L2", "L3-code", "L3-master", "L3-group")
+
+
+def agent_policy(m: dict) -> dict:
+    """One agent's own policy reads whole, or the reason why not: one intention, its objectives each with
+    a cadence, a check the kernel knows, what counts as good and when the model is asked; the acts it may
+    take and the yes each needs; a budget for its own thinking; how a person stops it."""
+    def no(reason):
+        return {"ok": False, "reason": reason}
+
+    def words(v):
+        return isinstance(v, str) and bool(v.strip())
+    if not words(m.get("name")):
+        return no("an agent's policy names itself (`name`)")
+    if not str(m.get("version") or "").strip():
+        return no("a policy wears a version")
+    if not words(m.get("agent")):
+        return no("an agent's policy names the agent it governs (`agent`)")
+    if not words(m.get("intention")):
+        return no("an agent's policy states one intention (`intention`), in plain words")
+    objs = m.get("objectives")
+    if not isinstance(objs, list) or not objs:
+        return no("an agent's policy lists its objectives (`objectives`), at least one")
+    seen = []
+    for i, o in enumerate(objs):
+        n = i + 1
+        if not isinstance(o, dict) or not words(o.get("name")):
+            return no(f"objective {n} wears a name (`name`)")
+        if o["name"] in seen:
+            return no(f"two objectives share the name {o['name']}")
+        seen.append(o["name"])
+        if not words(o.get("words")):
+            return no(f"objective {n} says what it checks, in plain words (`words`)")
+        e = o.get("every_s")
+        if not isinstance(e, int) or isinstance(e, bool) or e < POLICY_MIN_EVERY_S:
+            return no(f"objective {n} runs on a cadence of at least {POLICY_MIN_EVERY_S} seconds (`every_s`)")
+        if o.get("observe") not in POLICY_OBSERVES:
+            return no(f"objective {n} names a check the kernel knows (`observe`): one of {', '.join(POLICY_OBSERVES)}")
+        if not words(o.get("accept")):
+            return no(f"objective {n} says what counts as good (`accept`)")
+        if o.get("think") not in POLICY_THINKS:
+            return no(f"objective {n} says when the model is asked (`think`): one of {', '.join(POLICY_THINKS)}")
+    acts = m.get("acts")
+    if not isinstance(acts, list):
+        return no("an agent's policy lists the acts it may take and the yes each needs (`acts`); an empty list means it takes none")
+    for i, a in enumerate(acts):
+        n = i + 1
+        if not isinstance(a, dict) or not words(a.get("name")):
+            return no(f"act {n} wears a name (`name`)")
+        if a.get("level") not in POLICY_LEVELS:
+            return no(f"act {n} names the yes it needs (`level`): one of {', '.join(POLICY_LEVELS)}")
+    b = m.get("budget")
+    usd = b.get("usd_per_day") if isinstance(b, dict) else None
+    if not isinstance(usd, (int, float)) or isinstance(usd, bool) or usd < 0:
+        return no("an agent's policy sets a budget for its own thinking (`budget.usd_per_day`), zero or more")
+    if not words(m.get("stop")):
+        return no("an agent's policy says how a person stops it (`stop`), in plain words")
+    return {"ok": True, "reason": None}
+
+
 def validate(kind: str, manifest) -> dict:
     """The declaration reads whole, or the reason why not — `{ok, reason}`; one law per kind."""
     if kind not in CRAFT_KINDS:
         return {"ok": False, "reason": f"a craft kind is one of {', '.join(CRAFT_KINDS)} — not {kind!r}"}
     if not isinstance(manifest, dict) or not manifest:
         return {"ok": False, "reason": f"a {kind} is a non-empty object — its declaration"}
+    if kind == "policy" and manifest.get("format") == AGENT_POLICY:      # 0.3.0 B2: one agent's own structured policy
+        return agent_policy(manifest)
     want = FORMATS[kind]
     if manifest.get("format") != want:
         return {"ok": False, "reason": f"a {kind} declares format {want!r} — got {manifest.get('format')!r}"}
@@ -515,10 +583,10 @@ def shipped(spine: str | Path | None = None) -> list[dict]:
         one("template", _read(p))
     for p in sorted((base / FOLDERS["binding"]).glob("*.json")):
         one("binding", _read(p))
-    pol = base / FOLDERS["policy"] / "covenant-policy.v1.json"
-    if pol.exists():
+    for pol in sorted((base / FOLDERS["policy"]).glob("*.json")):   # the covenant policy, and each agent's own (0.3.0 B2)
         doc = _read(pol)
-        one("policy", doc, doc.get("name") or "covenant-policy")
+        if isinstance(doc, dict):
+            one("policy", doc, doc.get("name") or "covenant-policy")
     for p in sorted((base / FOLDERS["graph"]).glob("*.json")):
         one("graph", _read(p))
     for p in sorted((base / FOLDERS["golden"]).glob("*.json")):

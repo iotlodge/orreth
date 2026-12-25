@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp2, THE SHELF WIDENED: the wear table · the draft shelf · the cut · the crafts seeded at light · 2026-10-05
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: every policy file in the folder ships, not the covenant alone · 2026-12-25
 //! THE SHELF WIDENED on the ground — `orreth_spine.crafts` ported (canon 0010 lock 3 · 0004
 //! AG-9 · 0005 Phase 8 sp2), schema 6: THE WEAR TABLE (`spine_wear` — which body wears which
 //! component at which version; the body writes its rows in its join's transaction, this
@@ -77,7 +78,8 @@ pub fn shipped(spine: &Path) -> Vec<Value> {
     for d in folder(spine, "bindings") {
         one("binding", d, None);
     }
-    if let Some(pol) = read_json(&spine.join("policy").join("covenant-policy.v1.json")) {
+    // the covenant policy, and each agent's own (0.3.0 B2)
+    for pol in folder(spine, "policy") {
         let n = pol.get("name").and_then(Value::as_str).unwrap_or("covenant-policy").to_string();
         one("policy", pol, Some(n));
     }

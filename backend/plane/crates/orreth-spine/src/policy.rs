@@ -1,0 +1,205 @@
+// PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent on duty under its own policy · 2026-12-25
+//! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
+//! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
+//! what the Rust hull does with one:
+//!
+//! - each objective is a standing duty on the kernel's scheduler, declared when the agent joins,
+//!   so it is recorded, shown and rested by a person like every other schedule;
+//! - when a duty comes due, the check it names is run by FIXED CODE here, never by the model;
+//! - the model is asked only when the policy says so (`think`: never · on-concern · always), and
+//!   only while the agent's spending today is under the policy's budget.
+//!
+//! A duty runs only on the Rust hull. For an agent seated on the Python frame the kernel rests
+//! the duties in its own name (`RESTED_BY`), and the Rust agent starts them again at its join.
+//! A duty a PERSON rested is never started again by anything but a person.
+
+use crate::chips;
+use crate::ground::Ground;
+use crate::world::RoadError;
+use serde_json::{json, Value};
+use std::path::Path;
+
+/// Who rested a duty when its agent is not on the Rust hull. Never a person's name.
+pub const RESTED_BY: &str = "the kernel (this duty runs on the Rust program only)";
+/// The step a duty's record opens with.
+pub const NO_MODEL_STEP: &str = "nothing needs judgement \u{2014} no model was asked";
+pub const CONCERN_STEP: &str = "the check found a concern \u{2014} the model is asked to judge it";
+
+/// The agent's own policy from the spine's folder: `policy/<name>-policy.v0.json`, read whole and
+/// naming this agent, or nothing.
+pub fn load(spine: &Path, name: &str) -> Option<Value> {
+    let text = std::fs::read_to_string(spine.join("policy").join(format!("{name}-policy.v0.json"))).ok()?;
+    let doc: Value = serde_json::from_str(&text).ok()?;
+    (crate::py::truthy(&crate::crafts::validate("policy", &doc)["ok"]) && doc["agent"] == json!(name)).then_some(doc)
+}
+
+/// The objective whose words a schedule carries.
+pub fn objective_for<'a>(policy: &'a Value, text: &str) -> Option<&'a Value> {
+    policy["objectives"].as_array()?.iter().find(|o| o["words"].as_str() == Some(text))
+}
+
+/// Is the model asked about what this check found?
+pub fn thinks(objective: &Value, concern: bool) -> bool {
+    match objective["think"].as_str() {
+        Some("always") => true,
+        Some("on-concern") => concern,
+        _ => false,
+    }
+}
+
+/// The words when the day's budget is spent, or nothing while there is room.
+pub fn over_budget(policy: &Value, spent_usd: f64) -> Option<String> {
+    let cap = policy["budget"]["usd_per_day"].as_f64().unwrap_or(0.0);
+    (spent_usd >= cap).then(|| {
+        format!(
+            "My policy lets me spend ${cap:.2} a day on my own thinking and ${spent_usd:.2} is spent, so I did not ask my model about this. A person should look."
+        )
+    })
+}
+
+/// THE KEY-PROOFS CHECK, in words: what the kernel's record of the key-checks shows. `failed` and
+/// `unanswered` are agents' names. A concern is any failed proof, or a proof left unanswered.
+pub fn key_proofs_words(checked: i64, failed: &[String], unanswered: &[String], hours: i64) -> (bool, String) {
+    let list = |names: &[String]| names.join(", ");
+    if failed.is_empty() && unanswered.is_empty() {
+        return (
+            false,
+            if checked == 0 {
+                format!("No agent has been asked to prove who it is in the last {hours} hours, so there is nothing to report.")
+            } else {
+                format!("Every proof asked for in the last {hours} hours was given and was right ({checked} of {checked}). Nothing needs a person.")
+            },
+        );
+    }
+    let mut parts = Vec::new();
+    if !failed.is_empty() {
+        parts.push(format!("these agents gave a proof that was wrong: {}", list(failed)));
+    }
+    if !unanswered.is_empty() {
+        parts.push(format!("these agents were asked and have not answered: {}", list(unanswered)));
+    }
+    (true, format!("In the last {hours} hours {checked} proofs were right, and {}.", parts.join("; ")))
+}
+
+/// Run the fixed check an objective names, on the kernel's own record: `(concern, words)`.
+pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<(bool, String), RoadError> {
+    match objective["observe"].as_str() {
+        Some("key-proofs") => {
+            let hours = chips::KEYCHECK_WINDOW_H;
+            let c = g.client();
+            let checked: i64 = c
+                .query_one(
+                    "SELECT count(*) FROM spine_keychecks WHERE (scope = $1 OR scope LIKE $1 || '/%') AND ok IS TRUE AND asked_at > now() - make_interval(hours => $2::int)",
+                    &[&scope, &(hours as i32)],
+                )
+                .await?
+                .get(0);
+            // the latest check of each agent decides: one that failed and then proved itself is not a concern
+            let rows = c
+                .query(
+                    "SELECT name, ok, verified_at IS NOT NULL, asked_at < now() - make_interval(secs => $3::float8) FROM \
+                     (SELECT DISTINCT ON (did) name, ok, verified_at, asked_at FROM spine_keychecks WHERE (scope = $1 OR scope LIKE $1 || '/%') \
+                      AND asked_at > now() - make_interval(hours => $2::int) ORDER BY did, asked_at DESC) latest ORDER BY name",
+                    &[&scope, &(hours as i32), &(2.0 * chips::cadence_s() as f64)],
+                )
+                .await?;
+            let (mut failed, mut unanswered) = (Vec::new(), Vec::new());
+            for r in &rows {
+                let (name, ok, verified, late): (String, Option<bool>, bool, bool) = (r.get(0), r.get(1), r.get(2), r.get(3));
+                if ok == Some(false) {
+                    failed.push(name);
+                } else if !verified && late {
+                    unanswered.push(name);
+                }
+            }
+            Ok(key_proofs_words(checked, &failed, &unanswered, hours))
+        }
+        other => Ok((true, format!("My policy names a check I do not know how to run ({}), so nothing was checked.", other.unwrap_or("none")))),
+    }
+}
+
+/// What this agent has spent on its own thinking today, in dollars.
+pub async fn spent_today(g: &Ground, did: &str) -> Result<f64, RoadError> {
+    Ok(g.client().query_one("SELECT coalesce(sum(usd), 0)::float8 FROM spine_meter WHERE did = $1 AND at >= date_trunc('day', now())", &[&did]).await?.get(0))
+}
+
+/// The agent joins on the Rust hull: each objective is declared as a standing duty (once, never doubled),
+/// and a duty the kernel rested for the Python frame is started again. A duty a person rested stays rested.
+pub async fn declare(g: &mut Ground, scope: &str, name: &str, did: &str, policy: &Value) -> Result<usize, RoadError> {
+    let mut n = 0;
+    for o in policy["objectives"].as_array().into_iter().flatten() {
+        let (words, every) = (o["words"].as_str().unwrap_or_default(), o["every_s"].as_i64().unwrap_or(0));
+        if words.is_empty() || every <= 0 {
+            continue;
+        }
+        let sid = crate::scheduler::declared(g, scope, name, "role", words, every, did).await?;
+        g.client()
+            .execute(
+                "UPDATE spine_schedules SET active = true, rested_by = NULL, rested_at = NULL, every_s = $1, next_at = least(next_at, now() + make_interval(secs => $1::float8)) \
+                 WHERE schedule_id = $2 AND (rested_by = $3 OR (active AND every_s <> $1))",
+                &[&(every as i32), &sid, &RESTED_BY],
+            )
+            .await?;
+        n += 1;
+    }
+    Ok(n)
+}
+
+/// The agent is seated on the Python frame: its policy's duties are rested in the kernel's own name, so
+/// no model is asked on a cadence by a frame that does not run the fixed checks.
+pub async fn rest_for_python(g: &Ground, scope: &str, name: &str, spine: &Path) -> Result<u64, RoadError> {
+    let Some(policy) = load(spine, name) else {
+        return Ok(0);
+    };
+    let words: Vec<String> = policy["objectives"].as_array().into_iter().flatten().filter_map(|o| o["words"].as_str().map(str::to_string)).collect();
+    Ok(g.client()
+        .execute(
+            "UPDATE spine_schedules SET active = false, rested_by = $1, rested_at = now() WHERE scope = $2 AND runner = $3 AND kind = 'role' AND active AND text = ANY($4)",
+            &[&RESTED_BY, &scope, &name, &words],
+        )
+        .await?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn identity() -> Value {
+        load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../spine"), "identity").expect("the shipped identity policy reads whole")
+    }
+
+    #[test]
+    fn the_shipped_identity_policy_reads_whole_and_names_its_duty() {
+        let p = identity();
+        let o = objective_for(&p, "Check that every agent alive here has proved who it is.").expect("the duty is found by its words");
+        assert_eq!((o["name"].as_str(), o["every_s"].as_i64(), o["think"].as_str()), (Some("key-proofs"), Some(300), Some("on-concern")));
+        assert!(objective_for(&p, "something else").is_none());
+        assert!(load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../spine"), "grader").is_none(), "an agent with no policy file has none");
+    }
+
+    #[test]
+    fn the_model_is_asked_only_when_the_policy_says() {
+        assert!(!thinks(&json!({"think": "on-concern"}), false));
+        assert!(thinks(&json!({"think": "on-concern"}), true));
+        assert!(thinks(&json!({"think": "always"}), false));
+        assert!(!thinks(&json!({"think": "never"}), true));
+        assert!(!thinks(&json!({}), true));
+    }
+
+    #[test]
+    fn the_budget_stops_the_thinking_and_says_so() {
+        let p = identity();
+        assert!(over_budget(&p, 0.10).is_none());
+        assert!(over_budget(&p, 0.50).unwrap().starts_with("My policy lets me spend $0.50 a day on my own thinking and $0.50 is spent"));
+        assert!(over_budget(&json!({"budget": {"usd_per_day": 0}}), 0.0).is_some(), "a budget of zero never asks the model");
+    }
+
+    #[test]
+    fn the_key_proofs_check_in_plain_words() {
+        assert_eq!(key_proofs_words(0, &[], &[], 24), (false, "No agent has been asked to prove who it is in the last 24 hours, so there is nothing to report.".into()));
+        assert_eq!(key_proofs_words(7, &[], &[], 24).1, "Every proof asked for in the last 24 hours was given and was right (7 of 7). Nothing needs a person.");
+        let (concern, words) = key_proofs_words(5, &["grader".into()], &["critic".into(), "planner".into()], 24);
+        assert!(concern);
+        assert_eq!(words, "In the last 24 hours 5 proofs were right, and these agents gave a proof that was wrong: grader; these agents were asked and have not answered: critic, planner.");
+    }
+}

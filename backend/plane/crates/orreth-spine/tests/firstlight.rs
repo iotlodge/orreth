@@ -145,7 +145,7 @@ async fn what_the_kernel_ships_waits_for_the_owner_and_every_intention_stands_on
     let awaiting = seen["awaiting"].as_array().unwrap().clone();
     let count = |k: &str| awaiting.iter().filter(|r| r["kind"] == json!(k)).count();
     assert_eq!((count("intention"), count("watch"), count("schedule"), count("file")), (2, 7, 1, 3), "{seen}");
-    assert!(count("template") >= 5 && count("policy") == 1 && seen["approved"].as_array().unwrap().is_empty(), "{seen}");
+    assert!(count("template") >= 5 && count("policy") == 2 && seen["approved"].as_array().unwrap().is_empty(), "{seen}");
     assert_eq!(seen["list_hash"], json!(firstlight::list_hash(&awaiting)));
     assert_eq!(seen["words"], json!(firstlight::awaiting_words(awaiting.len() as i64, "enforce")));
     let key = |r: &Value| (r["kind"].to_string(), r["name"].to_string(), r["hash"].to_string());

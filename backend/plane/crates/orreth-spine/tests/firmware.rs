@@ -531,6 +531,145 @@ async fn a_tool_waits_for_a_persons_yes_on_the_rust_hull() {
     let _ = std::fs::remove_dir_all(&home);
 }
 
+/// B2: THE IDENTITY AGENT ON DUTY UNDER ITS OWN POLICY, on the Rust hull. Its policy's objective is a standing duty
+/// on the kernel's scheduler. When it comes due the check is run by fixed code and no model is asked. When the check
+/// finds a concern the model is asked to judge it. A person rests the duty like any schedule.
+#[tokio::test]
+async fn the_identity_agent_is_on_duty_under_its_own_policy() {
+    if !rig_up("the_identity_agent_is_on_duty_under_its_own_policy") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    let tok = token_hex(3);
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "3600");
+    std::env::set_var("SPINE_GRADE_LIVE", "off");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    std::env::remove_var("SPINE_REPLY_TOOL");
+    // the scripted model, asked only when the check finds a concern
+    std::env::set_var("SPINE_FAKE_SCRIPT", json!([{"text": "MODEL JUDGED: the grader's proof was wrong, so a person should put it on probation."}]).to_string());
+    std::env::set_var("SPINE_FIRMWARE_HULL", "identity");
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    let crew = home.join("crew.v0.json");
+    std::fs::write(&crew, json!({"format": "orreth-crew/1", "seats": [{"template": spine_dir().join("templates/firmware-identity.v0.json").display().to_string()}]}).to_string()).unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch");
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let jb = sit(port, "jb").await;
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "identity")["state"] == json!("alive")).await;
+    let did = body_of(&v, "identity")["did"].as_str().unwrap().to_string();
+    assert_eq!(body_of(&v, "identity")["hull"], json!("rust"));
+    const DUTY: &str = "Check that every agent alive here has proved who it is.";
+
+    // ---- the policy is worn, and its objective is a standing duty on the scheduler, every five minutes
+    let worn: i64 = g.client().query_one("SELECT count(*) FROM spine_wear WHERE did = $1 AND until IS NULL AND component = 'identity.policy' AND kind = 'policy'", &[&did]).await.unwrap().get(0);
+    assert_eq!(worn, 1, "the agent wears its own policy");
+    let sch = g.client().query_one("SELECT schedule_id, every_s, active, kind FROM spine_schedules WHERE scope = $1 AND runner = 'identity' AND text = $2", &[&u, &DUTY]).await.expect("the duty is declared");
+    let sid: String = sch.get(0);
+    assert_eq!((sch.get::<_, i32>(1), sch.get::<_, bool>(2), sch.get::<_, String>(3)), (300, true, "role".to_string()));
+    let due = || {
+        let (c, sid) = (&g, sid.clone());
+        async move { c.client().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = $1", &[&sid]).await }
+    };
+    let occurred = |n: i64| {
+        let (g, sid) = (&g, sid.clone());
+        async move {
+            let end = Instant::now() + Duration::from_secs(120);
+            loop {
+                let rows = g.client().query("SELECT o.ref FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref WHERE o.schedule_id = $1 AND a.status IN ('replied', 'failed') ORDER BY o.at", &[&sid]).await.unwrap();
+                if rows.len() as i64 >= n {
+                    return rows[(n - 1) as usize].get::<_, String>(0);
+                }
+                assert!(Instant::now() < end, "duty occurrence {n} never landed");
+                tokio::time::sleep(Duration::from_millis(300)).await;
+            }
+        }
+    };
+    let metered = |ask: String| {
+        let g = &g;
+        async move { g.client().query_one("SELECT count(*) FROM spine_meter WHERE ask = $1", &[&ask]).await.unwrap().get::<_, i64>(0) }
+    };
+
+    // ---- the duty comes due with nothing wrong: fixed code answers, and no model is asked
+    due().await.unwrap();
+    let a1 = occurred(1).await;
+    let (_, one) = knock(port, "GET", &format!("/ask/{a1}"), None, &jb).await;
+    assert_eq!(one["reply"], json!("No agent has been asked to prove who it is in the last 24 hours, so there is nothing to report."), "{one}");
+    let journey = one["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    assert!(journey.contains("on duty under my own policy (key-proofs)") && journey.contains("no model was asked"), "{journey}");
+    assert_eq!(metered(a1.clone()).await, 0, "a duty with nothing wrong costs no model call");
+    println!("on duty · nothing wrong, fixed code answered and no model was asked: {}", one["reply"].as_str().unwrap());
+
+    // ---- a proof that was wrong is on the record: the same duty now asks the model to judge it
+    g.client()
+        .execute(
+            "INSERT INTO spine_keychecks (check_id, scope, did, name, nonce, asked_at, answered_at, ok, words, verified_at) VALUES ($1, $2, 'did:orreth:proof:grader', 'grader', 'n', now(), now(), false, 'the proof was wrong', now())",
+            &[&format!("kc-{tok}"), &u],
+        )
+        .await
+        .unwrap();
+    due().await.unwrap();
+    let a2 = occurred(2).await;
+    let (_, two) = knock(port, "GET", &format!("/ask/{a2}"), None, &jb).await;
+    assert!(two["reply"].as_str().unwrap().contains("MODEL JUDGED: the grader's proof was wrong"), "{two}");
+    let journey = two["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    assert!(journey.contains("the check found a concern \u{2014} the model is asked to judge it"), "{journey}");
+    assert!(metered(a2.clone()).await >= 1, "the model was asked, and metered");
+    println!("on duty · a wrong proof on the record, the model was asked to judge: {}", two["reply"].as_str().unwrap());
+
+    // ---- a person rests the duty: it stays in the record, and it does not come due again
+    let (s, r) = knock(port, "POST", "/schedules/rest", Some(&json!({"schedule_id": sid})), &jb).await;
+    assert!(s < 300, "rest: {s} {r}");
+    let rested = g.client().query_one("SELECT active, rested_by FROM spine_schedules WHERE schedule_id = $1", &[&sid]).await.unwrap();
+    assert!(!rested.get::<_, bool>(0) && rested.get::<_, Option<String>>(1).is_some(), "the duty is rested by a person, and kept");
+    println!("rested · a person rested the duty; it is kept in the record");
+
+    let pids: Vec<u32> = ["identity"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+}
+
 async fn proof(tooled: bool) {
     let tok = token_hex(3);
     let u = format!("u:fw-{tok}");
