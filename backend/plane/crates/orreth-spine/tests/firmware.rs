@@ -282,7 +282,7 @@ async fn cut(port: u16, jb: &str, kind: &str, name: &str, body: Value) {
 
 /// B1b: THE IDENTITY AGENT ON THE RUST HULL, as it serves today. An experiment opens on a new agent; its trial life
 /// runs; the kernel asks the identity agent to judge the trial life's claims; the identity agent (the kernel's own
-/// program, a Rust process) reads the kernel's record, answers in its form, and signs its verdict under its own
+/// program, a Rust process) reads the kernel's record, hands in its judgement through the reply tool, and signs its verdict under its own
 /// name. The proposal carries its line.
 #[tokio::test]
 async fn the_identity_agent_judges_a_trial_life_from_the_rust_hull() {
@@ -305,11 +305,10 @@ async fn the_identity_agent_judges_a_trial_life_from_the_rust_hull() {
     std::env::set_var("SPINE_GRADE_LIVE", "off");
     std::env::remove_var("SPINE_MODE");
     std::env::remove_var("SPINE_FAKE_REPLY");
-    // the scripted model: one round of plain words ending in the identity agent's form line. The identity agent is
-    // not offered the reply tool today (`reply::DIAL_DEFAULT` names four agents; it is not one), so it answers in words.
+    // the scripted model: one round, the reply tool called with the identity agent's typed judgement
     let reason = "the trial life joined as bob's own self and wore what it said";
     std::env::remove_var("SPINE_REPLY_TOOL");
-    std::env::set_var("SPINE_FAKE_SCRIPT", json!([{"text": format!("I read the kernel's record.\nidentity: kept \u{2014} {reason}")}]).to_string());
+    std::env::set_var("SPINE_FAKE_SCRIPT", json!([{"tool": "reply", "args": {"verdict": "kept", "reason": reason}}]).to_string());
     std::env::set_var("SPINE_FIRMWARE_HULL", "identity");
     std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
     let crew = home.join("crew.v0.json");
@@ -380,6 +379,8 @@ async fn the_identity_agent_judges_a_trial_life_from_the_rust_hull() {
     let (_, rv) = knock(port, "GET", &format!("/ask/{rid}"), None, &jb).await;
     assert_eq!(rv["served_by"], json!(did), "{rv}");
     assert!(rv["reply"].as_str().unwrap().contains(&format!("identity: kept \u{2014} {reason}")), "{rv}");
+    let shape: String = g.client().query_one("SELECT reply_shape FROM spine_asks WHERE ask_id = $1", &[&rid]).await.unwrap().get::<_, Option<String>>(0).unwrap_or_default();
+    assert!(shape.contains("kept"), "the judgement was handed in through the reply tool and kept in the kernel's shape: {shape}");
     let journey = rv["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
     assert!(journey.contains(&format!("wrote my signed verdict on the experiment {xid} under my own name")), "{journey}");
     assert!(journey.contains("routed to the event edge"), "{journey}");

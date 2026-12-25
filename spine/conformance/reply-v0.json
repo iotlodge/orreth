@@ -957,7 +957,7 @@
     "tool": "reply",
     "capability": "tools:reply",
     "dial": "SPINE_REPLY_TOOL",
-    "dial_default": "librarian,security,grader,critic",
+    "dial_default": "librarian,security,grader,critic,identity",
     "recorded": "Your reply is recorded and will be shown to the person. Stop now; say nothing more.",
     "no_answer": "the agent handed in a reply with no answer in it",
     "compare": "compare",
@@ -1773,6 +1773,17 @@
    "kind": "reply_offered",
    "input": {
     "name": "Grader",
+    "raw": null
+   },
+   "expect": {
+    "offered": true
+   }
+  },
+  {
+   "name": "reply_offered: 'identity' with None",
+   "kind": "reply_offered",
+   "input": {
+    "name": "identity",
     "raw": null
    },
    "expect": {

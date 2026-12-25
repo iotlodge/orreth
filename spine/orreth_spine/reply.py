@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23: "A kernel reply tool" · "Kernel's own messages" first · "Now, before Phase B") · 2026-12-23
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — the identity agent is offered the reply tool by default (JB 2026-12-25: "add identity to the reply tool") · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 sp2 (JB's walk 2026-12-24): the reply tool's words softened; the first wording made the model refuse an ask it could do · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): a judgement is a typed field of the reply tool (`verdict_spec` · `verdict_line`); the security agent is offered the tool · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W203 (JB's find 2026-12-24): words written beside an empty `answer` are kept (`with_words`); a reply with no answer says so; a suggestion with a blank in it is dropped (`sayable`) · 2026-12-24
@@ -143,7 +144,7 @@ def loads(raw, status: str | None) -> dict | None:
 TOOL = "reply"
 CAPABILITY = "tools:" + TOOL
 DIAL = "SPINE_REPLY_TOOL"            # which agents are offered the tool: names with commas, or "all", or "none"
-DIAL_DEFAULT = "librarian,security,grader,critic"  # JB, 2026-12-23: "yes librarian first for the reply tool" · 2026-12-24: "Go for the security agent"
+DIAL_DEFAULT = "librarian,security,grader,critic,identity"  # JB, 2026-12-23: "yes librarian first for the reply tool" · 2026-12-24: "Go for the security agent" · 2026-12-25: "add identity to the reply tool"
 RECORDED = "Your reply is recorded and will be shown to the person. Stop now; say nothing more."
 
 TOOL_SPEC = {

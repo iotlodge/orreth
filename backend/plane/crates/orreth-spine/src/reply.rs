@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23: "A kernel reply tool" · "Kernel's own messages" first · "Now, before Phase B") · 2026-12-23
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — the identity agent is offered the reply tool by default (JB 2026-12-25: "add identity to the reply tool") · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the reply tool's laws ported for the Rust firmware hull (the tool as offered, a judgement's typed fields and the kernel's line, W203's kept words, what was done) · 2026-12-25
 //! THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel
 //! (the twin of `orreth_spine/reply.py`; held to `conformance/reply-v0.json`).
@@ -178,7 +179,7 @@ pub fn loads(raw: Option<&str>, status: &str) -> Value {
 pub const TOOL: &str = "reply";
 pub const CAPABILITY: &str = "tools:reply";
 pub const DIAL: &str = "SPINE_REPLY_TOOL";
-pub const DIAL_DEFAULT: &str = "librarian,security,grader,critic";
+pub const DIAL_DEFAULT: &str = "librarian,security,grader,critic,identity"; // JB 2026-12-25: "add identity to the reply tool"
 pub const RECORDED: &str = "Your reply is recorded and will be shown to the person. Stop now; say nothing more.";
 pub const NO_ANSWER: &str = "the agent handed in a reply with no answer in it";
 pub const COMPARE: &str = "compare";

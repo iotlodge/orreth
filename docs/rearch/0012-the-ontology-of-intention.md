@@ -2041,10 +2041,12 @@ What Identity does today, and so what was moved:
    transaction as its reply.
 2. **Asked directly**, it is given the kernel's record of the ceremony and the seats to answer from.
 
-*Found on the way, and left as it is.* **Identity is not offered the reply tool today.** The
-setting `SPINE_REPLY_TOOL` names four agents by default (librarian, security, grader, critic),
-each added on JB's word. So Identity answers in plain words and the kernel reads its form line,
-exactly as on the Python frame. Adding it to that list is JB's call; it is one word in a setting.
+*Found on the way, then changed on JB's word.* Identity was not offered the reply tool: the
+setting `SPINE_REPLY_TOOL` named four agents by default (librarian, security, grader, critic),
+each added on JB's word. **JB, 2026-12-25: “add identity to the reply tool.”** It is now the
+fifth, on both kernels. At an Experiment's gate Identity hands in `kept` or `broken` and a
+reason through the tool's typed fields, and the kernel writes its form line; asked directly, it
+uses the plain reply tool like the others.
 
 *Said plainly.*
 
