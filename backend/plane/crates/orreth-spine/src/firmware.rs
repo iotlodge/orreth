@@ -19,7 +19,7 @@
 //! its own (`carries`). The kernel seats on this hull only the agents the setting
 //! `SPINE_FIRMWARE_HULL` names AND this hull carries; every other seat stays on the Python frame.
 //! Not carried yet, said in words when met: a `tool`, `ask`, `wait` or `import` step · a held
-//! tool and its release · the test-set command.
+//! tool and its release.
 
 use crate::envelope::{self, Mint};
 use crate::ground::Ground;
@@ -175,6 +175,10 @@ struct Serving {
     grading: Option<String>,
     /// The experiment this serve reviews, when it does.
     experiment: Option<String>,
+    /// A test-set run: the model the kernel named for it, when it named one. Nothing outranks it but a step's own.
+    pin: Option<String>,
+    /// A test-set case measures the template: it reads none of this agent's earlier replies (W192).
+    case: bool,
 }
 
 /// What one walk of the graph came to.
@@ -582,7 +586,7 @@ impl Agent {
                     }
                 }
             }
-        } else if parent.is_some() {
+        } else if parent.is_some() || sv.case {
             // W21 · W192: an ask filed under an intention's marker reads none of the earlier runs
         } else {
             let rows = c
@@ -706,6 +710,9 @@ impl Agent {
             class: self.template["mind"]["class"].as_str().map(str::to_string),
             pin: self.template["mind"]["pin"].as_str().map(str::to_string),
         };
+        if sv.pin.is_some() {
+            mind.pin = sv.pin.clone();
+        }
         if let Some(pin) = node["mind"].as_str().filter(|m| !m.is_empty()) {
             mind.pin = Some(pin.to_string());
             worn.push(format!("mind pinned to the {pin} stall"));
@@ -725,7 +732,7 @@ impl Agent {
             door = Door::with_reply(judging.as_deref().map(reply::verdict_spec));
         }
         let rounds = if self.rounds > 0 { self.rounds } else { mind::ROUNDS };
-        let who = self.who(Some(&sv.ask));
+        let who = self.who(Some(sv.ask.as_str()).filter(|a| !a.is_empty()));
         let require = judging.as_ref().map(|_| reply::TOOL);
         let (mut said, mut acts) =
             mind::think(&self.lane, g, &who, &mind, &system, &prompt, &mut door, require, rounds + usize::from(shaped), self.deltas.as_ref()).await?;
@@ -1027,6 +1034,8 @@ impl Agent {
             chain: if chain.is_empty() { vec![person] } else { chain },
             grading: None,
             experiment: None,
+            pin: None,
+            case: false,
         };
         let text = sv.text.clone();
         let mut out = self.walk(g, &mut sv, &text).await?;
@@ -1102,6 +1111,127 @@ impl Agent {
         Ok(())
     }
 
+    /// THE TEST-SET COMMAND (`harness.run_command`): the kernel's cases through this agent's own graph,
+    /// the run recorded under the kernel's run id. A run id already on the ground is the same run asked
+    /// twice: nothing runs again. The cases think first; the run's row, its marker, the record of each
+    /// case's steps and (a failing run) its fact land together.
+    async fn run_tests(&self, g: &mut Ground, env: &Value) -> Result<(), RoadError> {
+        let pl = &env["payload"];
+        let consumer = format!("resident:{}", self.name);
+        let mid = env["message_id"].as_str().unwrap_or_default().to_string();
+        let rid = pl["ref"].as_str().unwrap_or_default().to_string();
+        let u = self.universe.scope.clone();
+        let again = g.client().query_opt("SELECT 1 FROM spine_harness_runs WHERE run_id = $1", &[&rid]).await?.is_some();
+        let arm = pl["arm"].as_str().filter(|a| !a.is_empty()).map(str::to_string);
+        let mut no_arm = false;
+        if let Some(a) = &arm {
+            no_arm = !services_live::get(g.client(), &u, a).await?.is_some_and(|s| s["kind"] == json!("mind"));
+        }
+        if again || no_arm || rid.is_empty() {
+            if no_arm {
+                say(&format!("{}: the test-set run {rid} names the AI model {}, which does not stand in the Stable \u{2014} nothing ran", self.name, repr_str(arm.as_deref().unwrap_or_default())));
+            }
+            inbox::apply_once(g, &consumer, &mid, async |_tx| Ok(())).await?;
+            return Ok(());
+        }
+        let cases: Vec<Value> = pl["cases"].as_array().cloned().unwrap_or_default();
+        let parent = pl["parent_marker"].as_str().map(str::to_string);
+        let mut replies: Vec<Value> = Vec::new();
+        let mut walks: Vec<Walked> = Vec::new();
+        for c in &cases {
+            let text = c["ask"].as_str().unwrap_or_default().to_string();
+            let mut sv = Serving {
+                ask: String::new(),
+                text: text.clone(),
+                person: String::new(),
+                session: None,
+                window: Value::Null,
+                state: "in".into(),
+                marker: None,
+                chain: vec![],
+                grading: None,
+                experiment: None,
+                pin: arm.clone(),
+                case: true,
+            };
+            let out = self.walk(g, &mut sv, &text).await?;
+            replies.push(json!(out.reply));
+            walks.push(out);
+        }
+        let v = body::verdict(&cases, &replies);
+        let (passed, failed) = (v["passed"].as_i64().unwrap_or(0), v["failed"].as_i64().unwrap_or(0));
+        let mut details = v["details"].as_array().cloned().unwrap_or_default();
+        for (i, d) in details.iter_mut().enumerate() {
+            d["case"] = json!(i + 1);
+        }
+        let tname = self.template["name"].as_str().unwrap_or_default().to_string();
+        let version = if self.template["version"].is_null() { "?".to_string() } else { python_str(&self.template["version"]) };
+        let marker_id = crate::markers_live::new_id();
+        let note = v["note"].as_str().unwrap_or_default().to_string();
+        let stamp = crate::chain_live::of_actor(g.client(), &u, &self.did).await?;
+        inbox::apply_once(g, &consumer, &mid, async |tx| {
+            for (i, w) in walks.iter().enumerate() {
+                let (Some(source), false) = (w.graph.as_deref(), w.hops.is_empty()) else { continue };
+                let case = (i + 1) as i32;
+                for h in &w.hops {
+                    tx.execute(
+                        "INSERT INTO spine_hops (scope, ref, run_id, case_no, agent, source, node, ns, step, at, took_ms, ok, in_hash, out_hash, \
+                         marker, root, origin, observation_id) VALUES ($1, NULL, $2, $3, $4, $5, $6, '', $7, $8::text::timestamptz, $9, $10, $11, \
+                         $12, $13, $14, $15, NULL)",
+                        &[&u, &rid, &case, &self.name, &source, &h["node"].as_str().unwrap_or_default(), &(h["step"].as_i64().unwrap_or(0) as i32),
+                          &h["at"].as_str().unwrap_or_default(), &(h["took_ms"].as_i64().unwrap_or(0) as i32), &h["ok"].as_bool(), &h["in_hash"].as_str(),
+                          &h["out_hash"].as_str(), &stamp.0, &stamp.1, &stamp.2],
+                    )
+                    .await?;
+                }
+                let e = Mint {
+                    kind: "event".into(),
+                    r#type: operating::HOPS.into(),
+                    universe_id: u.clone(),
+                    scope_path: self.scope.clone(),
+                    payload: json!({"ref": null, "run": rid, "case": case, "agent": self.name, "source": source,
+                                    "hops": w.hops.iter().map(|h| json!({"node": h["node"], "step": h["step"], "took_ms": h["took_ms"], "ok": h["ok"]})).collect::<Vec<_>>()}),
+                    correlation_id: Some(rid.clone()),
+                    authority_chain: None,
+                    aggregate: Some(json!({"type": "run", "id": rid, "sequence": case})),
+                    marker: None,
+                }
+                .mint()?;
+                outbox::add_row(tx, &envelope::encode(&e)?, e["message_id"].as_str().unwrap_or_default()).await?;
+            }
+            crate::markers_live::insert(tx, &marker_id, "observation", parent.as_deref(), &rid, &self.did, Some(&note), &u)
+                .await
+                .map_err(|e| match e {
+                    RoadError::Rail(r) => r,
+                    other => RailError::Refused(other.to_string()),
+                })?;
+            tx.execute(
+                "INSERT INTO spine_harness_runs (run_id, template, version, passed, failed, details, scope, arm) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+                &[&rid, &tname, &version, &(passed as i32), &(failed as i32), &Value::Array(details.clone()).to_string(), &u, &arm],
+            )
+            .await?;
+            if failed > 0 {
+                let e = Mint {
+                    kind: "event".into(),
+                    r#type: ask::HARNESS_FAILED.into(),
+                    universe_id: u.clone(),
+                    scope_path: u.clone(),
+                    payload: json!({"ref": rid, "hash": "sha256:-", "template": tname, "version": version, "passed": passed, "failed": failed}),
+                    correlation_id: Some(rid.clone()),
+                    authority_chain: Some(vec![self.did.clone()]),
+                    aggregate: None,
+                    marker: Some(json!({"kind": "observation", "id": marker_id, "parent": parent, "by": self.did})),
+                }
+                .mint()?;
+                outbox::add_row(tx, &envelope::encode(&e)?, e["message_id"].as_str().unwrap_or_default()).await?;
+            }
+            Ok(())
+        })
+        .await?;
+        say(&format!("{}: ran the test set {rid}: {passed} passed, {failed} failed", self.name));
+        Ok(())
+    }
+
     /// One command, whatever it is.
     async fn serve(&self, g: &mut Ground, raw: &[u8]) -> Result<(), RoadError> {
         let env = envelope::decode(raw)?;
@@ -1118,11 +1248,7 @@ impl Agent {
                 inbox::apply_once(g, &consumer, &mid, async |tx| self.journey(tx, &ask_id, &note, &ch, None, true).await).await?;
                 Ok(())
             }
-            t if t == body::HARNESS_CMD => {
-                say(&format!("{}: a test-set run was asked of me ({ask_id}) \u{2014} the Rust hull does not run test sets yet; nothing ran", self.name));
-                inbox::apply_once(g, &consumer, &mid, async |_tx| Ok(())).await?;
-                Ok(())
-            }
+            t if t == body::HARNESS_CMD => self.run_tests(g, &env).await,
             _ => self.serve_ask(g, &mid, &ask_id, chain).await.map(|_| ()),
         }
     }

@@ -10,7 +10,8 @@
 //! grading marker and it serves the ask: recall (the reply it grades), the route, its graph's one
 //! step, the model call (a scripted model that calls the reply tool with a typed grade), the reply
 //! landed, the record of the step, the meter line with the ask, and ITS SIGNED VERDICT under its own
-//! name, which Trust then reads; it answers the kernel's running key check; killed by hand it comes
+//! name, which Trust then reads; it answers the kernel's running key check; it runs a test set the
+//! kernel hands it and the run lands under the kernel's id; killed by hand it comes
 //! back as THE SAME SELF, life 2; and at dark it is stopped whole. No model is paid: the gateway
 //! dial points at a dark port. With no rig it prints "rails not up — skipped by name".
 
@@ -248,6 +249,18 @@ async fn the_grader_runs_as_a_process_of_the_kernels_own_program() {
     .await;
     assert!(kc["keychecks"].as_array().unwrap().iter().all(|k| k["name"] != json!("grader") || k["ok"] != json!(false)), "{kc}");
     println!("checked · the grader answered the kernel's key check and the kernel verified it");
+
+    // ---- 3b. the test-set command: the kernel's cases through the Rust agent's own graph, the run under the kernel's id
+    let cases = vec![json!({"ask": "grade this, alone", "expect": ["my own words"]}), json!({"ask": "say HERON", "expect": ["HERON"]})];
+    let rid = orreth_spine::harness::run_over_rail(&g, &world, "grader", &cases, None, None).await.expect("the kernel asks the grader");
+    let run = orreth_spine::harness::wait_run(&g, &rid, Duration::from_secs(120)).await.unwrap().expect("the run lands");
+    assert_eq!((run["template"].clone(), run["passed"].clone(), run["failed"].clone()), (json!("grader"), json!(1), json!(1)), "{run}");
+    // with nothing but its own words in view the grader grades nothing (rule 2), so no model was paid for a case
+    let hops: i64 = g.client().query_one("SELECT count(*) FROM spine_hops WHERE scope = $1 AND run_id = $2 AND agent = 'grader' AND ref IS NULL", &[&u, &rid]).await.unwrap().get(0);
+    assert_eq!(hops, 2, "one recorded step for each case");
+    let facts: i64 = g.client().query_one("SELECT count(*) FROM spine_outbox WHERE convert_from(body, 'UTF8') LIKE '%orreth.harness.failed.v1%' AND convert_from(body, 'UTF8') LIKE $1", &[&format!("%{rid}%")]).await.unwrap().get(0);
+    assert!(facts >= 1, "a failing run is a fact");
+    println!("tested · the grader ran the kernel's test set {rid}: 1 passed, 1 failed, said as a fact");
 
     // ---- 4. killed by hand, it comes back as THE SAME SELF, life 2
     unsafe { libc::kill(pid as libc::pid_t, libc::SIGKILL) };

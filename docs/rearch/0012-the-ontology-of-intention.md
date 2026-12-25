@@ -1877,8 +1877,7 @@ nothing changes; the Python grader serves as before. **The setting is off by def
 - **No tool but the reply tool.** `lookup` was named as the first real tool; it is not here.
 - **No `tool`, `ask`, `wait` or `import` step.** The runner knows them; this agent ends the run
   with “CANNOT ACT … does not run yet”. So no sub-agent call yet. No shipped graph uses them.
-- **No test-set run.** If the kernel asks, the agent says on its own line that nothing ran. The
-  grader has no test set today.
+- ~~No test-set run.~~ *Built in part 2, below.*
 - **No held tool, so nothing to confirm.** A confirm is refused as stale.
 - **The experiment review path is written but not proven live.** The proof covers the live-reply
   grade only.
@@ -1926,7 +1925,19 @@ The kernel reports it with each agent's process (`hull` in `/bodies`), and the a
 its tile on the panel read “a Rust process” or “a Python process”. It shows after the kernel is
 restarted and the page reloaded.
 
-*Next in B1b (part 2), in order:* the test-set command · `lookup`
+**B1b part 2, first piece — the test-set command (2026-12-25, on JB's “continue where you want to
+go next”).** When the kernel hands the Rust agent a set of cases, it now runs each one through
+its own graph and records the run under the kernel's run id, as the Python frame does: the run's
+row, its marker, the record of each case's steps, and a fact when any case fails. A case reads
+none of the agent's earlier replies. A run asked twice runs once. If the kernel names a model
+for the run that does not stand in the Stable, nothing runs and the agent says so on its own
+line. *Why now:* the grader is running on the Rust hull on JB's rig, and without this an
+Experiment on the grader would have waited for a run that never came. *Proven live*
+(`tests/firmware.rs`): two cases, one passed and one failed, the failure a fact. *Not proven:* a
+run with a named model, and a case that pays a real model (alone, the grader refuses to grade its
+own words, so its cases cost nothing).
+
+*Next in B1b (part 2), in order:* ~~the test-set command~~ · `lookup`
 through the door · the `tool` and `ask` steps (the sub-agent call) · then the choice of the next
 agent to move.
 
