@@ -215,6 +215,98 @@ def agent_policy(m: dict) -> dict:
     return {"ok": True, "reason": None}
 
 
+# ---- the policy mint (0.3.0 B2, canon 0012 §9.1; JB's locks 2026-12-26) -------------------------------------------
+#
+# A new version of an agent's own policy is MINTED: a person drafts it, the kernel checks it, a person's
+# yes puts it on the shelf as the next version, and the agent wears the shelf's version. The yes rises
+# when the version WIDENS what the agent may do: then only the owner may mint it, with their code.
+
+LEVEL_WORDS = {"L1": "no further yes", "L2": "a person's click", "L3-code": "a person's code or passkey",
+               "L3-master": "a second person's yes", "L3-group": "the council's yes"}
+THINK_WORDS = {"never": "never", "on-concern": "when a check finds a concern", "always": "at every check"}
+MINT_NARROW_LEVEL, MINT_WIDEN_LEVEL = "L2", "L3-code"
+
+
+def is_agent_policy(manifest) -> bool:
+    return isinstance(manifest, dict) and manifest.get("format") == AGENT_POLICY
+
+
+POLICY_ACTS = ("propose-probation",)     # the acts the kernel knows how to take for an agent under its policy
+
+
+def _usd(v) -> str:
+    cents = int((float(v) * 100 + 0.5) // 1)        # half up, the same on both kernels
+    return f"${cents // 100}.{cents % 100:02d}"
+
+
+def policy_widens(current, candidate: dict) -> list[str]:
+    """What a candidate policy lets its agent do that the current one does not, one plain line each; an
+    empty list means it widens nothing (it narrows, or only rewords). `current` is the version on the
+    shelf, or None when the agent has no policy of its own yet. Both read whole (`agent_policy`)."""
+    if not is_agent_policy(current):
+        return ["this is the agent's first policy of its own"]
+    out = []
+    before = {o["name"]: o for o in current["objectives"]}
+    for o in candidate["objectives"]:
+        b = before.get(o["name"])
+        if b is None:
+            out.append(f"a new duty, {o['name']}, every {o['every_s']} seconds")
+            continue
+        if o["observe"] != b["observe"]:
+            out.append(f"the duty {o['name']} runs a different check ({o['observe']}, was {b['observe']})")
+        if o["every_s"] < b["every_s"]:
+            out.append(f"the duty {o['name']} runs more often (every {o['every_s']} seconds, was {b['every_s']})")
+        if POLICY_THINKS.index(o["think"]) > POLICY_THINKS.index(b["think"]):
+            out.append(f"the duty {o['name']} asks the AI model more often ({THINK_WORDS[o['think']]}, was {THINK_WORDS[b['think']]})")
+    acts = {a["name"]: a for a in current["acts"]}
+    for a in candidate["acts"]:
+        b = acts.get(a["name"])
+        if b is None:
+            out.append(f"a new act it may take, {a['name']}, needing {LEVEL_WORDS[a['level']]}")
+        elif POLICY_LEVELS.index(a["level"]) < POLICY_LEVELS.index(b["level"]):
+            out.append(f"the act {a['name']} needs a lesser yes ({LEVEL_WORDS[a['level']]}, was {LEVEL_WORDS[b['level']]})")
+    now, was = candidate["budget"]["usd_per_day"], current["budget"]["usd_per_day"]
+    if now > was:
+        out.append(f"its budget for thinking rises to {_usd(now)} a day (was {_usd(was)})")
+    return out
+
+
+def mint_refusal(candidate: dict, *, draft_name: str, agent_known: bool) -> str | None:
+    """Why this policy cannot be minted at all, or None. It reads whole already."""
+    name, agent = str(candidate["name"]), str(candidate["agent"])
+    if name != agent:
+        return f"an agent's policy is named for its agent: this one is named {name} and governs {agent}"
+    if draft_name != name:
+        return f"the draft is called {draft_name} and the policy inside it is named {name}: use one name"
+    if not agent_known:
+        return f"no agent named {agent} is on the shelf here, so there is nobody for this policy to govern"
+    for a in candidate["acts"]:
+        if a["name"] not in POLICY_ACTS:
+            return (f"the act {a['name']} is not one the kernel knows how to take for an agent. "
+                    f"The acts it knows: {', '.join(POLICY_ACTS)}")
+    return None
+
+
+def mint_demand(current, candidate: dict) -> dict:
+    """The yes a mint needs: a version that widens nothing needs a governing person's click; one that
+    widens needs the owner, with their code or passkey. `{level, owner, widens}`."""
+    w = policy_widens(current, candidate)
+    return {"level": MINT_WIDEN_LEVEL if w else MINT_NARROW_LEVEL, "owner": bool(w), "widens": w}
+
+
+def mint_owner_only(agent: str, widens: list[str]) -> str:
+    return (f"This version widens what the {agent} agent may do, so only the owner of this world can put it "
+            f"on the shelf. What widens: {'; '.join(widens)}.")
+
+
+def mint_words(agent: str, version: int, widens: list[str]) -> str:
+    """The held act's words: what the mint lands, and what it widens."""
+    head = f"minting version {version} of the {agent} agent's own policy onto the shelf"
+    if widens:
+        return head + ". It widens what the agent may do: " + "; ".join(widens)
+    return head + ". It widens nothing: the agent may do no more than before"
+
+
 def validate(kind: str, manifest) -> dict:
     """The declaration reads whole, or the reason why not — `{ok, reason}`; one law per kind."""
     if kind not in CRAFT_KINDS:
@@ -717,7 +809,7 @@ def seed(conn, *, spine: str | Path | None = None, by: str = KERNEL) -> dict:
     """At light the kernel registers every craft the spine ships (the same self every boot; a
     changed declaration re-pins — a fact, never unhealthy). `{registered, versioned, refused}`."""
     from . import services
-    made, versioned, refused = [], [], []
+    made, versioned, refused, kept = [], [], [], []
     for c in shipped(spine):
         v = validate(c["kind"], c["manifest"])
         if not v["ok"]:
@@ -725,6 +817,10 @@ def seed(conn, *, spine: str | Path | None = None, by: str = KERNEL) -> dict:
             continue
         try:
             before = services.get(conn, c["shelf_name"])
+            if before is not None and c["kind"] == "policy" and is_agent_policy(before.get("manifest")) \
+                    and before["manifest_hash"] != services.pin(c["manifest"]) and minted_by_a_person(conn, c["shelf_name"]):
+                kept.append(c["shelf_name"])      # 0.3.0 B2: a version a person minted stands; the shipped file never overwrites it
+                continue
             if before is not None and before["kind"] == c["kind"] and before["state"] != "retired" \
                     and before["manifest_hash"] != services.pin(c["manifest"]):
                 services.version(conn, c["shelf_name"], c["manifest"], by=by)
@@ -735,7 +831,16 @@ def seed(conn, *, spine: str | Path | None = None, by: str = KERNEL) -> dict:
                 made.append(c["shelf_name"])
         except services.ServiceRefused as e:
             refused.append(f"{c['shelf_name']}: {e}")
-    return {"registered": made, "versioned": versioned, "refused": refused}
+    return {"registered": made, "versioned": versioned, "refused": refused, "kept": kept}
+
+
+def minted_by_a_person(conn, shelf_name: str) -> bool:
+    """Was the version that stands on the shelf put there by someone other than the kernel's own seed?"""
+    cur = conn.cursor()
+    cur.execute("SELECT by_did FROM spine_service_versions WHERE name = %s AND scope = %s ORDER BY version DESC LIMIT 1",
+                (shelf_name, ev.universe()))
+    r = cur.fetchone()
+    return bool(r) and r[0] != KERNEL
 
 
 # ---- the wear table ----------------------------------------------------------------------------------------------
@@ -901,6 +1006,20 @@ def cut_check(conn, person: str, draft_id: str) -> dict:
     if not dem["ok"]:
         raise CraftRefused(dem["reason"])
     shelf_name = craft_name(d["name"], d["kind"])
+    mint = None
+    if d["kind"] == "policy" and is_agent_policy(d["body"]):   # 0.3.0 B2 THE POLICY MINT: an agent's own policy
+        from . import seat
+        tpl = get(conn, str(d["body"]["agent"]), "template")
+        why = mint_refusal(d["body"], draft_name=d["name"], agent_known=bool(tpl and tpl["state"] != "retired"))
+        if why:
+            raise CraftRefused(why)
+        standing = services.get(conn, shelf_name)
+        current = standing["manifest"] if standing and standing["kind"] == "policy" and standing["state"] != "retired" else None
+        mint = mint_demand(current, d["body"])
+        seat.ensure_schema(conn)
+        if mint["owner"] and seat.owner(conn) != person:   # a version that widens is the owner's to mint
+            raise CraftRefused(mint_owner_only(str(d["body"]["agent"]), mint["widens"]))
+        dem = dict(dem, level=mint["level"])
     if dem["gate"] == "experiment":                  # Phase 8 sp4: an agent's cut OPENS the Experiment
         from . import experiments
         try:
@@ -921,8 +1040,11 @@ def cut_check(conn, person: str, draft_id: str) -> dict:
         raise CraftRefused(f"{shelf_name} already stands on the shelf with these exact bytes (version {row['version']}) — nothing to cut")
     else:
         verb, to_version = "version", row["version"] + 1
-    return {"draft": d, "shelf_name": shelf_name, "verb": verb, "version": to_version,
-            "level": dem["level"], "mode": mode, "gate": "shelf"}
+    out = {"draft": d, "shelf_name": shelf_name, "verb": verb, "version": to_version,
+           "level": dem["level"], "mode": mode, "gate": "shelf"}
+    if mint is not None:
+        out["mint"] = dict(mint, agent=str(d["body"]["agent"]))
+    return out
 
 
 def cut_words(name: str, kind: str, verb: str, version: int) -> str:
@@ -941,7 +1063,9 @@ def hold_cut(conn, person: str, draft_id: str, *, session: str | None = None) ->
     if c.get("gate") == "experiment":
         from . import experiments
         return experiments.hold_open(conn, person, draft_id, session=session)["held"]
-    return hold_kernel_act(conn, text=cut_words(c["draft"]["name"], c["draft"]["kind"], c["verb"], c["version"]),
+    text = (mint_words(c["mint"]["agent"], c["version"], c["mint"]["widens"]) if c.get("mint")
+            else cut_words(c["draft"]["name"], c["draft"]["kind"], c["verb"], c["version"]))
+    return hold_kernel_act(conn, text=text,
                            person=person, tool=CUT_TOOL, args={"draft_id": draft_id, "person": person},
                            level=c["level"], session=session, cls=CUT_CLASS)
 

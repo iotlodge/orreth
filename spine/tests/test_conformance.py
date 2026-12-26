@@ -329,6 +329,16 @@ def test_fixture(contract, case):
     elif kind == "craft_split":
         r = crafts.split_name(inp["shelf_name"])
         assert (list(r) if r else None) == exp["craft"]
+    elif kind == "policy_widens":                # 0.3.0 B2 THE POLICY MINT: what a candidate widens, and the yes it needs
+        assert {"widens": crafts.policy_widens(inp["current"], inp["candidate"]),
+                "demand": crafts.mint_demand(inp["current"], inp["candidate"])} == exp
+    elif kind == "mint_refusal":
+        assert {"reason": crafts.mint_refusal(inp["candidate"], draft_name=inp["draft_name"], agent_known=inp["agent_known"])} == exp
+    elif kind == "mint_words":
+        assert {"words": crafts.mint_words(inp["agent"], inp["version"], inp["widens"]),
+                "owner_only": crafts.mint_owner_only(inp["agent"], inp["widens"]) if inp["widens"] else None} == exp
+    elif kind == "mint_names":
+        assert {"acts": list(crafts.POLICY_ACTS), "narrow": crafts.MINT_NARROW_LEVEL, "widen": crafts.MINT_WIDEN_LEVEL} == exp
     elif kind == "craft_manifest":               # the declaration reads whole, or why not — one law per kind
         assert crafts.validate(inp["kind"], inp["manifest"]) == exp
     elif kind == "graph_path":                   # the one path from the entry along the edges

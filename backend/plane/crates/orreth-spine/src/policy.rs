@@ -37,6 +37,21 @@ pub fn load(spine: &Path, name: &str) -> Option<Value> {
     (crate::py::truthy(&crate::crafts::validate("policy", &doc)["ok"]) && doc["agent"] == json!(name)).then_some(doc)
 }
 
+/// 0.3.0 B2 THE POLICY MINT: the agent's own policy as it stands: the shelf's version first (the one a
+/// person minted, or the seed's), the shipped file when the shelf has none that reads whole.
+pub async fn standing<C: tokio_postgres::GenericClient>(c: &C, scope: &str, spine: &Path, name: &str) -> Option<Value> {
+    if let Ok(Some(row)) = crate::crafts_live::get(c, scope, name, "policy").await {
+        let doc = &row["manifest"];
+        if row["state"] != json!("retired") && crate::crafts::is_agent_policy(doc) && crate::py::truthy(&crate::crafts::validate("policy", doc)["ok"]) && doc["agent"] == json!(name) {
+            return Some(doc.clone());
+        }
+    }
+    load(spine, name)
+}
+
+/// Why the kernel rested a duty that is no longer in the agent's policy.
+pub const LEFT_POLICY: &str = "the kernel (this duty is no longer in the agent's policy)";
+
 /// The objective whose words a schedule carries.
 pub fn objective_for<'a>(policy: &'a Value, text: &str) -> Option<&'a Value> {
     policy["objectives"].as_array()?.iter().find(|o| o["words"].as_str() == Some(text))
@@ -325,19 +340,27 @@ pub async fn declare(g: &mut Ground, scope: &str, name: &str, did: &str, policy:
         g.client()
             .execute(
                 "UPDATE spine_schedules SET active = true, rested_by = NULL, rested_at = NULL, every_s = $1, next_at = least(next_at, now() + make_interval(secs => $1::float8)) \
-                 WHERE schedule_id = $2 AND (rested_by = $3 OR (active AND every_s <> $1))",
-                &[&(every as i32), &sid, &RESTED_BY],
+                 WHERE schedule_id = $2 AND (rested_by = $3 OR rested_by = $4 OR (active AND every_s <> $1))",
+                &[&(every as i32), &sid, &RESTED_BY, &LEFT_POLICY], // the kernel's own rests end here; a person's rest stays
             )
             .await?;
         n += 1;
     }
+    // 0.3.0 B2: a duty that left the policy at a mint is rested in the kernel's name and kept in the record
+    let words: Vec<String> = policy["objectives"].as_array().into_iter().flatten().filter_map(|o| o["words"].as_str().map(str::to_string)).collect();
+    g.client()
+        .execute(
+            "UPDATE spine_schedules SET active = false, rested_by = $1, rested_at = now() WHERE scope = $2 AND runner = $3 AND kind = 'role' AND quiet AND active AND NOT (text = ANY($4))",
+            &[&LEFT_POLICY, &scope, &name, &words],
+        )
+        .await?;
     Ok(n)
 }
 
 /// The agent is seated on the Python frame: its policy's duties are rested in the kernel's own name, so
 /// no model is asked on a cadence by a frame that does not run the fixed checks.
 pub async fn rest_for_python(g: &Ground, scope: &str, name: &str, spine: &Path) -> Result<u64, RoadError> {
-    let Some(policy) = load(spine, name) else {
+    let Some(policy) = standing(g.client(), scope, spine, name).await else {
         return Ok(0);
     };
     let words: Vec<String> = policy["objectives"].as_array().into_iter().flatten().filter_map(|o| o["words"].as_str().map(str::to_string)).collect();

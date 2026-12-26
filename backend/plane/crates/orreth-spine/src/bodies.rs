@@ -388,6 +388,18 @@ impl Bodies {
         eprintln!("  [kernel] {name} seated on {at} from the shelf");
     }
 
+    /// 0.3.0 B2: a live body ends its life at the next safe boundary and the governor starts its next one
+    /// at once, the deaths forgotten (a minted policy is worn from that life on). False when it is not alive.
+    pub fn relight(&self, name: &str) -> bool {
+        let live = self.inner.lock().unwrap_or_else(|p| p.into_inner()).pids.contains_key(name);
+        if !live {
+            return false;
+        }
+        self.inner.lock().unwrap_or_else(|p| p.into_inner()).relight.insert(name.to_string());
+        eprintln!("  [kernel] {name} restarts into its next life \u{2014} a new policy stands on the shelf");
+        self.signal(name, libc::SIGINT)
+    }
+
     /// Phase 8 sp4: the ladder's first rung — the body's life stops at a safe boundary and the
     /// governor holds it at rest (its self kept) until the restore.
     pub fn rest(&self, name: &str) {

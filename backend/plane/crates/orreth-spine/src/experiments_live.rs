@@ -669,12 +669,19 @@ pub async fn hold_promote(g: &mut Ground, w: &World, person: &str, experiment_id
 pub enum Hand {
     Seat { name: String, at: String },
     Rest { name: String },
+    /// 0.3.0 B2: a live agent ends its life at the next safe boundary and starts its next one at once (a minted policy).
+    Relight { name: String },
 }
 
 static HANDS: Mutex<Vec<Hand>> = Mutex::new(Vec::new());
 
 fn owe(h: Hand) {
     HANDS.lock().unwrap_or_else(|p| p.into_inner()).push(h);
+}
+
+/// 0.3.0 B2: owe a live agent its next life (run after the settling transaction commits).
+pub fn owe_relight(name: &str) {
+    owe(Hand::Relight { name: name.to_string() });
 }
 
 /// The owed hands, drained — the settle's caller runs them after its commit.
@@ -708,6 +715,11 @@ pub async fn run_hands(g: &mut Ground, w: &World) {
                     }
                 }
                 Hand::Rest { name } => b.rest(&name),
+                Hand::Relight { name } => {
+                    if !b.relight(&name) {
+                        eprintln!("  [kernel] {name} is not alive on this kernel \u{2014} it wears the new policy at its next life");
+                    }
+                }
             }
         }
     }

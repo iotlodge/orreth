@@ -659,6 +659,204 @@ async fn a_skill_brings_its_tools_and_the_keepers_tools_stay_with_built_in_agent
     let _ = std::fs::remove_dir_all(&home);
 }
 
+/// A person seated, keeping the secret their six-digit code is made from.
+async fn sit_keeping(port: u16, person: &str, enrolled_by: &str) -> (String, String) {
+    let (s, b) = knock(port, "POST", "/enroll", Some(&json!({"person": person})), enrolled_by).await;
+    assert_eq!(s, 201, "enroll {person}: {b}");
+    let secret = b["secret"].as_str().unwrap().to_string();
+    let code = proof::totp(&secret, proof_live::now_unix()).unwrap();
+    let (s, b) = knock(port, "POST", "/enroll/confirm", Some(&json!({"person": person, "code": code})), "").await;
+    assert_eq!(s, 200, "confirm {person}: {b}");
+    let code = proof::totp(&secret, proof_live::now_unix()).unwrap();
+    let (s, b) = knock(port, "POST", "/seat", Some(&json!({"person": person, "code": code})), "").await;
+    assert_eq!(s, 201, "seat {person}: {b}");
+    (format!("Bearer {}", b["wire"].as_str().unwrap()), secret)
+}
+
+/// B2: THE POLICY MINT (canon 0012 §9.1; JB's locks 2026-12-26). A person drafts a new version of the identity
+/// agent's own policy. One that widens nothing needs a click; the kernel puts it on the shelf as the next version,
+/// and the agent finishes its work, starts a new life as the same self wearing it, and its duties follow it. One
+/// that widens is refused to anyone but the owner, and from the owner it needs the code. The kernel's start-up seed
+/// leaves a minted version standing.
+#[tokio::test]
+async fn a_policy_is_minted_and_the_agent_starts_a_new_life_under_it() {
+    if !rig_up("a_policy_is_minted_and_the_agent_starts_a_new_life_under_it") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "3600");
+    std::env::set_var("SPINE_GRADE_LIVE", "off");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    std::env::remove_var("SPINE_REPLY_TOOL");
+    std::env::set_var("SPINE_FAKE_SCRIPT", json!([{"text": "MODEL JUDGED: nothing here."}]).to_string());
+    std::env::set_var("SPINE_FIRMWARE_HULL", "identity");
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    let crew = home.join("crew.v0.json");
+    std::fs::write(&crew, json!({"format": "orreth-crew/1", "seats": [{"template": spine_dir().join("templates/firmware-identity.v0.json").display().to_string()}]}).to_string()).unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch");
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let (jb, jb_secret) = sit_keeping(port, "jb", "").await; // the first to sit is the owner
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let mut g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    // a second person who governs here and is not the owner
+    g.client().execute("INSERT INTO spine_masters (person, declared_by, scope) VALUES ('did:orreth:person:mia', 'did:orreth:person:jb', $1)", &[&world.scope]).await.unwrap();
+    let (mia, _) = sit_keeping(port, "mia", &jb).await;
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "identity")["state"] == json!("alive")).await;
+    let did = body_of(&v, "identity")["did"].as_str().unwrap().to_string();
+    const KEYS: &str = "Check that every agent alive here has proved who it is.";
+    const RECORDS: &str = "Review that everyone and everything in use here has a person's approval behind it.";
+    let shipped: Value = serde_json::from_str(&std::fs::read_to_string(spine_dir().join("policy/identity-policy.v0.json")).unwrap()).unwrap();
+
+    // what the record says of the agent now: its lives, the policy it wears, the policy on the shelf, its duties
+    async fn state(g: &Ground, u: &str, did: &str) -> (i64, Option<String>, i32, String) {
+        let lives: i64 = g.client().query_one("SELECT count(*) FROM spine_joins WHERE did = $1", &[&did]).await.unwrap().get(0);
+        let worn: Option<String> = g.client().query_opt("SELECT hash FROM spine_wear WHERE did = $1 AND until IS NULL AND component = 'identity.policy'", &[&did]).await.unwrap().and_then(|r| r.get(0));
+        let shelf = g.client().query_one("SELECT version, manifest_hash FROM spine_services WHERE name = 'identity.policy' AND scope = $1", &[&u]).await.unwrap();
+        (lives, worn, shelf.get(0), shelf.get(1))
+    }
+    async fn duty(g: &Ground, u: &str, text: &str) -> (i32, bool, Option<String>) {
+        let r = g.client().query_one("SELECT every_s, active, rested_by FROM spine_schedules WHERE scope = $1 AND runner = 'identity' AND text = $2", &[&u, &text]).await.unwrap();
+        (r.get(0), r.get(1), r.get(2))
+    }
+    // the duties settle a moment after the new life joins: wait for them, then say what stands
+    async fn duties(g: &Ground, u: &str, want: ((i32, bool, Option<String>), (i32, bool, Option<String>))) -> ((i32, bool, Option<String>), (i32, bool, Option<String>)) {
+        let end = Instant::now() + Duration::from_secs(30);
+        loop {
+            let got = (duty(g, u, KEYS).await, duty(g, u, RECORDS).await);
+            if got == want || Instant::now() >= end {
+                return got;
+            }
+            tokio::time::sleep(Duration::from_millis(300)).await;
+        }
+    }
+    async fn lives_reach(g: &Ground, did: &str, n: i64) {
+        let end = Instant::now() + Duration::from_secs(120);
+        loop {
+            let lives: i64 = g.client().query_one("SELECT count(*) FROM spine_joins WHERE did = $1", &[&did]).await.unwrap().get(0);
+            if lives >= n {
+                return;
+            }
+            assert!(Instant::now() < end, "the agent never reached life {n}");
+            tokio::time::sleep(Duration::from_millis(300)).await;
+        }
+    }
+
+    // ---- 1. as shipped: life 1 wears version 1, the seed's, and both duties stand
+    let (lives, worn, version, pin1) = state(&g, &u, &did).await;
+    assert_eq!((lives, worn.as_deref(), version), (1, Some(pin1.as_str()), 1), "life 1 wears the shelf's version 1");
+    assert_eq!((duty(&g, &u, KEYS).await, duty(&g, &u, RECORDS).await), ((300, true, None), (86400, true, None)));
+    println!("shipped · the identity agent, life 1, wears version 1 of its policy; two duties stand");
+
+    // ---- 2. a version that widens nothing: a slower key check, and the daily review dropped. A click is enough.
+    let mut narrow = shipped.clone();
+    narrow["version"] = json!("0.4.0");
+    narrow["objectives"] = json!([narrow["objectives"][0].clone()]);
+    narrow["objectives"][0]["every_s"] = json!(900);
+    let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "policy", "name": "identity", "body": narrow})), &mia).await;
+    assert_eq!(s, 201, "{d}");
+    let (s, held) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": d["draft"]["draft_id"]})), &mia).await;
+    assert_eq!((s, held["level"].as_str(), held["version"].as_i64()), (202, Some("L2"), Some(2)), "{held}");
+    let ask_id = held["held"].as_str().unwrap().to_string();
+    let (_, q) = knock(port, "GET", &format!("/ask/{ask_id}"), None, &mia).await;
+    assert!(q.to_string().contains("minting version 2 of the identity agent's own policy onto the shelf. It widens nothing: the agent may do no more than before"), "{q}");
+    knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true})), &mia).await;
+    let done = wait_for(port, &format!("/ask/{ask_id}"), &mia, Duration::from_secs(30), |v| v["status"] == json!("replied")).await;
+    assert!(done["reply"].as_str().unwrap().contains("The identity agent finishes the work in hand and starts a new life under this policy"), "{done}");
+    lives_reach(&g, &did, 2).await;
+    let (lives, worn, version, pin2) = state(&g, &u, &did).await;
+    assert_eq!((lives, worn.as_deref(), version), (2, Some(pin2.as_str()), 2), "the same self, life 2, wears version 2");
+    assert_ne!(pin1, pin2);
+    let want = ((900, true, None), (86400, false, Some(orreth_spine::policy::LEFT_POLICY.to_string())));
+    assert_eq!(duties(&g, &u, want.clone()).await, want, "the key check follows the new policy; the duty that left it is rested, and kept");
+    let prev: String = g.client().query_one("SELECT by_did FROM spine_service_versions WHERE name = 'identity.policy' AND scope = $1 AND version = 2", &[&u]).await.unwrap().get(0);
+    assert_ne!(prev, "the kernel", "version 2 was minted by a person");
+    println!("minted · on a person's click version 2 stands on the shelf; the identity agent is on life 2 wearing it; its key check runs every 15 minutes and the daily review is rested");
+
+    // ---- 3. a version that widens (a bigger budget, the daily review back): refused to anyone but the owner
+    let mut wide = shipped.clone();
+    wide["version"] = json!("0.5.0");
+    wide["budget"]["usd_per_day"] = json!(2);
+    let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "policy", "name": "identity", "body": wide})), &mia).await;
+    assert_eq!(s, 201, "{d}");
+    let (s, no) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": d["draft"]["draft_id"]})), &mia).await;
+    assert!((400..500).contains(&s), "{s} {no}");
+    let why = no.to_string();
+    assert!(why.contains("This version widens what the identity agent may do, so only the owner of this world can put it on the shelf.") && why.contains("its budget for thinking rises to $2.00 a day (was $0.50)") && why.contains("a new duty, identity-records, every 86400 seconds") && why.contains("the duty key-proofs runs more often (every 300 seconds, was 900)"), "{why}");
+    println!("refused · a version that widens is not a governing person's to mint: {}", &why[..120.min(why.len())]);
+
+    // ---- 4. the owner mints it, and it needs the owner's code
+    let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "policy", "name": "identity", "body": wide})), &jb).await;
+    assert_eq!(s, 201, "{d}");
+    let (s, held) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": d["draft"]["draft_id"]})), &jb).await;
+    assert_eq!((s, held["level"].as_str(), held["version"].as_i64()), (202, Some("L3-code"), Some(3)), "{held}");
+    let ask_id = held["held"].as_str().unwrap().to_string();
+    let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true})), &jb).await;
+    assert_eq!(s, 403, "a click is not enough for a version that widens");
+    let code = proof::totp(&jb_secret, proof_live::now_unix()).unwrap();
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true, "code": code})), &jb).await;
+    assert!(s < 300, "{s} {r}");
+    wait_for(port, &format!("/ask/{ask_id}"), &jb, Duration::from_secs(30), |v| v["status"] == json!("replied")).await;
+    lives_reach(&g, &did, 3).await;
+    let (lives, worn, version, pin3) = state(&g, &u, &did).await;
+    assert_eq!((lives, worn.as_deref(), version), (3, Some(pin3.as_str()), 3), "life 3 wears version 3");
+    let want = ((300, true, None), (86400, true, None));
+    assert_eq!(duties(&g, &u, want.clone()).await, want, "both duties stand again, at the new policy's cadence");
+    println!("minted · on the owner's code version 3 stands; the identity agent is on life 3 wearing it; both duties stand");
+
+    // ---- 5. the kernel's start-up seed leaves a person's version standing
+    let seeded = orreth_spine::crafts_live::seed(&mut g, &world, &spine_dir()).await.expect("the seed runs");
+    assert!(seeded["kept"].as_array().unwrap().contains(&json!("identity.policy")), "{seeded}");
+    assert_eq!(state(&g, &u, &did).await.2, 3, "the shipped file did not overwrite the minted version");
+    println!("kept · the seed read the shipped file and left the minted version 3 standing");
+
+    let pids: Vec<u32> = ["identity"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+}
+
 /// B2: THE IDENTITY AGENT ON DUTY UNDER ITS OWN POLICY, on the Rust hull. Its policy's objective is a standing duty
 /// on the kernel's scheduler. When it comes due the check is run by fixed code and no model is asked. When the check
 /// finds a concern the model is asked to judge it. A person rests the duty like any schedule.

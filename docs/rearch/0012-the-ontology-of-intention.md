@@ -737,7 +737,7 @@ An operating system leaves nothing hanging. Every open end found, and where it c
 | 9 | Intentions that pull against each other (cost vs resiliency) | priority by criticality, then a person; the debater argues it · B4 |
 | 10 | No budget per intention | §10 · E2 |
 | 11 | Quorum, expiry, cooling-off | §6 · A5 |
-| 12 | Policy is words nothing mints | §9.1 · B2 |
+| 12 | Policy is words nothing mints | §9.1 · B2 · **built 2026-12-26** (“B2, sixth piece”), for an agent's own policy |
 | 13 | Skills bring no tools; firmware-only unenforced | §6 · B2 · **built 2026-12-26** (“B2, fifth piece”) |
 | 14 | No pause or quiesce; crew seats cannot rest | §9.1 · B4 |
 | 15 | No failover inside a model call | stablekeeper's policy · B3 |
@@ -2435,7 +2435,104 @@ the Python frame, named `services` and held `records` and a skill that is nowher
   template, the `records` skill), so after the restart the built-in list waits for
   `approve the built-in list`, and the identity agent waits with it.
 
-*Next in B2:* the policy mint. The cloud check stays held until JB says.
+*Next in B2:* ~~the policy mint~~ (built 2026-12-26, see “B2, sixth piece”). The cloud check stays held until JB says.
+
+### B2, sixth piece: the policy mint (2026-12-26, JB's word: “then continue with the policy mint”)
+
+§9.1 asked that a new version of an agent's own policy be made through a governed path. Until now
+the identity agent's policy was a file the kernel shipped: the only way to change it was to edit the
+file and restart, and nothing said who changed it.
+
+**JB's three locks that morning, through the question door:**
+
+| The question | His answer |
+|---|---|
+| What is the mint? | **Draft, check, yes, shelf.** A person drafts the new version. The kernel checks it. A person's yes puts it on the shelf as the next version, with its hash and a link to the version it came from. The agent wears the shelf's version. The shipped file is version 1, the seed. No trial run. |
+| Whose yes? | **It rises when it widens.** A version that narrows or only rewords needs a governing person's click. A version that widens what the agent may do needs the owner, with their six-digit code or passkey. The kernel works out which, and says why. |
+| When does it take effect? | **At once, as a new life.** The agent finishes the work in hand, ends that life, and starts a new one as the same self wearing the new version. Its duties follow the new policy. The record shows which life wore which version. |
+
+**What is built, on both kernels.**
+
+- **The mint is the cut.** A policy draft goes through the same door as any draft
+  (`draft a policy called identity: {…}`, then `cut the identity draft`). When the draft is an agent's
+  own policy, the kernel applies the mint's rules on top.
+- **What “widens” means, one rule on both kernels** (`crafts.policy_widens`, 18 cases). Each of these
+  is one plain line in the kernel's answer: a new duty · a duty that runs a different check · a duty
+  that runs more often · a duty that asks the AI model more often · a new act · an act that needs a
+  lesser yes · a bigger daily budget · the agent's first policy of its own. Anything else widens
+  nothing: a slower duty, a dropped duty or act, a stricter yes, a smaller budget, changed words.
+- **The yes it needs** (`crafts.mint_demand`): nothing widens, a click (L2); something widens, the
+  owner's code or passkey (L3-code), and the kernel refuses anyone else before anything is held,
+  naming what widens.
+- **What the kernel refuses outright** (`crafts.mint_refusal`, 5 cases): a policy not named for its
+  agent · a draft whose name differs from the policy's · an agent that is not on the shelf · an act
+  the kernel does not know how to take (it knows one today: `propose-probation`).
+- **The held act says what it is:** “minting version 3 of the identity agent's own policy onto the
+  shelf. It widens what the agent may do: …”, or “It widens nothing: the agent may do no more than
+  before.”
+- **The link to the version it came from** is the shelf's own: each version's record carries the
+  hash of the one before it and who made it.
+- **The agent wears the shelf's version** (Rust hull, where an agent's own policy runs). At the start
+  of a life it reads its policy from the shelf, and from the shipped file only when the shelf has
+  none that reads whole.
+- **At once, as a new life** (Rust kernel). When the yes lands, the kernel signals the running agent;
+  it finishes the work in hand, stops, and the governor starts its next life straight away, not
+  counted as a death. The reply says so. If the agent is not running, the reply says it wears the
+  version at its next life.
+- **Duties follow the policy.** A duty whose cadence changed is re-timed. A duty that left the
+  policy is rested in the kernel's name and kept in the record. A duty that returns starts again. A
+  duty a person rested stays rested.
+- **The shipped file never overwrites a minted version.** At start-up the kernel re-reads its
+  shipped files and re-versions any part that differs. For an agent's own policy it now checks who
+  made the version on the shelf: if a person did, it stands, and the start-up answer lists it as kept.
+- **The guide** says how to mint a policy and what makes the yes rise (guide 0.38.0).
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 43 | **The mint uses the draft and cut doors; no new door, table or tool.** | The cut already gives the draft, the held yes, the next version, the hash and the record. A second path would be a second thing to keep true. So the schema number did not change. |
+| 44 | **A different check for the same duty counts as widening.** | The kernel cannot tell whether one check is “more” than another, so a change of check takes the owner's yes. |
+| 45 | **An agent's first policy of its own counts as widening.** | It puts an agent on duty that was not on duty before. |
+| 46 | **Version text (`version`), intention and wording changes widen nothing.** | They change what is said, not what the agent may do. |
+| 47 | **An act the kernel does not know is refused, not stored.** | A policy that names an act nothing can take would read as a permission that does nothing. Today the list is one act; it grows as acts are built. |
+| 48 | **A non-owner who drafts a widening version is refused at the cut, not held for the owner.** | It follows the existing owner-only pattern. The other choice, holding it for the owner to approve, is a real alternative: it would let a governing person propose and the owner decide in one step. |
+| 49 | **The seed's keep rule covers agent policies only.** | That is what the mint needs. The same overwrite exists for every other part a person cuts over a shipped one; logged as W204, not cured here. |
+| 50 | **Under the Python kernel a minted version lands and nothing restarts.** | An agent's own policy runs on the Rust hull only, and the Python kernel has no lever to restart a body. The reply says so. |
+
+**Proven.** Fixtures on both kernels (crafts 185 → 211). Live on the Rust kernel with a scripted
+model (`tests/firmware.rs`, `a_policy_is_minted_and_the_agent_starts_a_new_life_under_it`): the
+identity agent, life 1, wore version 1. A governing person who is not the owner minted a version
+with a slower key check and no daily review, on a click: version 2 stood, the agent was on life 2
+wearing it, the key check ran every 15 minutes and the daily review was rested in the kernel's name.
+The same person was refused a version with a bigger budget, with the three things that widen named.
+The owner minted it: a click alone was refused, the code was accepted, version 3 stood, the agent
+was on life 3 wearing it and both duties stood. The start-up seed then left version 3 standing. On
+the Python kernel (`tests/test_crafts.py`): the same refusals, the two levels of yes, the version
+landing, and the seed keeping it.
+
+**Said plainly, what is not built or not proven:**
+
+- **JB has not walked it.** No person has minted a policy through the Console.
+- **The Console has no form for a policy.** It is written as JSON in a draft. The mint's reasons are
+  shown as the kernel's words; there is no side-by-side view of what changed.
+- **A version cannot be rolled back in one step.** To go back, mint the older text as a new version;
+  if that widens compared with what stands, it needs the owner's code.
+- **Not shown by a proof:** the passkey as the owner's yes for a mint (the code is proven; the
+  passkey goes through the same held-act path) · a mint while the agent is in the middle of a duty ·
+  the “not running” reply.
+- **“Finishes the work in hand”** is the agent's ordinary stop: it ends at its next safe point. A
+  duty that was due in that moment runs in the next life.
+- **A policy still cannot name which skills or tools the agent holds;** those stay in the template.
+  A change of template is not judged for widening.
+- **Only the identity agent has a policy of its own.** The rule is general; the other agents get
+  theirs in B3.
+- **On the Python frame under the Rust kernel** an agent restarts at a mint as well, though its
+  policy does not run there.
+- **For JB's kernel:** no built-in file changed in this piece, so nothing new waits for approval
+  beyond what the fifth piece left.
+
+*Next in B2:* retire proposals · the cloud check (held until JB says). Then the Architect.
 
 ---
 

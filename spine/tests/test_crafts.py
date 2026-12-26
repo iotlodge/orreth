@@ -229,3 +229,62 @@ def test_the_golden_set_is_a_component_the_harness_reads_first(pg, monkeypatch):
     services.version(pg, "librarian.golden", doc, by=PERSON)
     assert len(harness.golden("librarian", pg)) == 3 and len(harness.golden("librarian")) == 2   # the file stays the fallback
     assert harness.golden("nobody", pg) == []
+
+
+def test_a_policy_is_minted_the_yes_rises_when_it_widens_and_the_seed_keeps_it(pg, monkeypatch):
+    """0.3.0 B2 THE POLICY MINT (JB's locks 2026-12-26): a new version of an agent's own policy is drafted, checked,
+    and lands on a person's yes. One that widens nothing asks a click; one that widens is the owner's alone and asks
+    the code; the shipped file never overwrites a version a person minted."""
+    from orreth_spine import seat
+    _world(monkeypatch)
+    levels.ensure_universe(pg, ev.universe())
+    seat.ensure_schema(pg)
+    assert seat.declare_owner(pg, PERSON)
+    services.seed(pg)
+    crafts.seed(pg)
+    shipped = json.loads((Path(crafts.__file__).resolve().parents[1] / "policy" / "identity-policy.v0.json").read_text("utf-8"))
+    one = services.get(pg, "identity.policy")
+    assert one["version"] == 1 and one["by"] == crafts.KERNEL
+    # the policy must be named for a known agent, under the same draft name, with acts the kernel knows
+    for body, name, why in [
+        (dict(shipped, name="ghost", agent="ghost"), "ghost", "no agent named ghost is on the shelf here"),
+        (shipped, "ident", "the draft is called ident and the policy inside it is named identity"),
+        (dict(shipped, acts=shipped["acts"] + [{"name": "retire-anyone", "level": "L3-group"}]), "identity",
+         "the act retire-anyone is not one the kernel knows how to take"),
+    ]:
+        bad = crafts.save_draft(pg, OTHER, "policy", name, body)
+        with pytest.raises(crafts.CraftRefused, match=why):
+            crafts.cut_check(pg, OTHER, bad["draft_id"])
+        crafts.discard_draft(pg, OTHER, bad["draft_id"])
+    # a version that widens nothing: anyone who may cut, on a click
+    narrow = json.loads(json.dumps(shipped)); narrow["version"] = "0.4.0"; narrow["objectives"][0]["every_s"] = 900
+    d = crafts.save_draft(pg, OTHER, "policy", "identity", narrow)
+    c = crafts.cut_check(pg, OTHER, d["draft_id"])
+    assert (c["level"], c["version"], c["mint"]) == ("L2", 2, {"level": "L2", "owner": False, "widens": [], "agent": "identity"})
+    held = crafts.hold_cut(pg, OTHER, d["draft_id"])
+    cur = pg.cursor()
+    cur.execute("SELECT text FROM spine_asks WHERE ask_id = %s", (held,))
+    assert cur.fetchone()[0].startswith("minting version 2 of the identity agent's own policy onto the shelf. It widens nothing")
+    out = proof.settle_kernel_act(pg, held, approve=True, by=OTHER)
+    assert "identity.policy is on the shelf as version 2" in out["reply"] and "This kernel does not restart the identity agent" in out["reply"]
+    two = services.get(pg, "identity.policy")
+    assert two["version"] == 2 and two["manifest"]["objectives"][0]["every_s"] == 900
+    # a version that widens: refused to anyone but the owner; from the owner it is held for the code
+    wide = json.loads(json.dumps(shipped)); wide["version"] = "0.5.0"; wide["budget"]["usd_per_day"] = 2
+    d = crafts.save_draft(pg, OTHER, "policy", "identity", wide)
+    with pytest.raises(crafts.CraftRefused, match="only the owner of this world can put it on the shelf") as no:
+        crafts.cut_check(pg, OTHER, d["draft_id"])
+    assert "its budget for thinking rises to $2.00 a day (was $0.50)" in str(no.value)
+    assert "the duty key-proofs runs more often (every 300 seconds, was 900)" in str(no.value)
+    d = crafts.save_draft(pg, PERSON, "policy", "identity", wide)
+    c = crafts.cut_check(pg, PERSON, d["draft_id"])
+    assert (c["level"], c["mint"]["owner"], len(c["mint"]["widens"])) == ("L3-code", True, 2)
+    held = crafts.hold_cut(pg, PERSON, d["draft_id"])
+    cur.execute("SELECT held FROM spine_asks WHERE ask_id = %s", (held,))
+    assert json.loads(cur.fetchone()[0])["level"] == "L3-code"
+    proof.settle_kernel_act(pg, held, approve=True, by=PERSON, level="L3-code")
+    assert services.get(pg, "identity.policy")["version"] == 3
+    # the kernel's start-up seed reads the shipped file and leaves the person's version standing
+    again = crafts.seed(pg)
+    assert "identity.policy" in again["kept"] and "identity.policy" not in again["versioned"]
+    assert services.get(pg, "identity.policy")["version"] == 3

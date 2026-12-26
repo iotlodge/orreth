@@ -203,6 +203,130 @@ pub fn agent_policy(m: &Value) -> Value {
     ok()
 }
 
+// ---- the policy mint (0.3.0 B2, canon 0012 §9.1; JB's locks 2026-12-26) ----
+//
+// A new version of an agent's own policy is MINTED: a person drafts it, the kernel checks it, a person's
+// yes puts it on the shelf as the next version, and the agent wears the shelf's version. The yes rises
+// when the version WIDENS what the agent may do: then only the owner may mint it, with their code.
+
+/// The acts the kernel knows how to take for an agent under its policy.
+pub const POLICY_ACTS: [&str; 1] = ["propose-probation"];
+pub const MINT_NARROW_LEVEL: &str = "L2";
+pub const MINT_WIDEN_LEVEL: &str = "L3-code";
+
+fn level_words(level: &str) -> &'static str {
+    match level {
+        "L1" => "no further yes",
+        "L2" => "a person's click",
+        "L3-code" => "a person's code or passkey",
+        "L3-master" => "a second person's yes",
+        _ => "the council's yes",
+    }
+}
+
+fn think_words(think: &str) -> &'static str {
+    match think {
+        "never" => "never",
+        "on-concern" => "when a check finds a concern",
+        _ => "at every check",
+    }
+}
+
+pub fn is_agent_policy(manifest: &Value) -> bool {
+    manifest["format"].as_str() == Some(AGENT_POLICY)
+}
+
+fn usd(v: f64) -> String {
+    let cents = (v * 100.0 + 0.5).floor() as i64; // half up, the same on both kernels
+    format!("${}.{:02}", cents / 100, cents % 100)
+}
+
+/// `crafts.policy_widens`: what a candidate policy lets its agent do that the current one does not, one
+/// plain line each; empty means it widens nothing. `current` is the shelf's version, or null.
+pub fn policy_widens(current: &Value, candidate: &Value) -> Vec<String> {
+    if !is_agent_policy(current) {
+        return vec!["this is the agent's first policy of its own".into()];
+    }
+    let mut out = Vec::new();
+    let rank = |list: &[&str], v: &Value| list.iter().position(|x| Some(*x) == v.as_str()).unwrap_or(0);
+    let find = |list: &Value, name: &Value| list.as_array().and_then(|a| a.iter().find(|x| x["name"] == *name).cloned());
+    for o in candidate["objectives"].as_array().into_iter().flatten() {
+        let n = s(o, "name");
+        let Some(b) = find(&current["objectives"], &o["name"]) else {
+            out.push(format!("a new duty, {n}, every {} seconds", o["every_s"]));
+            continue;
+        };
+        if o["observe"] != b["observe"] {
+            out.push(format!("the duty {n} runs a different check ({}, was {})", s(o, "observe"), s(&b, "observe")));
+        }
+        if o["every_s"].as_i64().unwrap_or(0) < b["every_s"].as_i64().unwrap_or(0) {
+            out.push(format!("the duty {n} runs more often (every {} seconds, was {})", o["every_s"], b["every_s"]));
+        }
+        if rank(&POLICY_THINKS, &o["think"]) > rank(&POLICY_THINKS, &b["think"]) {
+            out.push(format!("the duty {n} asks the AI model more often ({}, was {})", think_words(&s(o, "think")), think_words(&s(&b, "think"))));
+        }
+    }
+    for a in candidate["acts"].as_array().into_iter().flatten() {
+        let n = s(a, "name");
+        match find(&current["acts"], &a["name"]) {
+            None => out.push(format!("a new act it may take, {n}, needing {}", level_words(&s(a, "level")))),
+            Some(b) if rank(&POLICY_LEVELS, &a["level"]) < rank(&POLICY_LEVELS, &b["level"]) => {
+                out.push(format!("the act {n} needs a lesser yes ({}, was {})", level_words(&s(a, "level")), level_words(&s(&b, "level"))))
+            }
+            Some(_) => {}
+        }
+    }
+    let (now, was) = (candidate["budget"]["usd_per_day"].as_f64().unwrap_or(0.0), current["budget"]["usd_per_day"].as_f64().unwrap_or(0.0));
+    if now > was {
+        out.push(format!("its budget for thinking rises to {} a day (was {})", usd(now), usd(was)));
+    }
+    out
+}
+
+/// `crafts.mint_refusal`: why this policy cannot be minted at all, or nothing. It reads whole already.
+pub fn mint_refusal(candidate: &Value, draft_name: &str, agent_known: bool) -> Option<String> {
+    let (name, agent) = (s(candidate, "name"), s(candidate, "agent"));
+    if name != agent {
+        return Some(format!("an agent's policy is named for its agent: this one is named {name} and governs {agent}"));
+    }
+    if draft_name != name {
+        return Some(format!("the draft is called {draft_name} and the policy inside it is named {name}: use one name"));
+    }
+    if !agent_known {
+        return Some(format!("no agent named {agent} is on the shelf here, so there is nobody for this policy to govern"));
+    }
+    for a in candidate["acts"].as_array().into_iter().flatten() {
+        if !a["name"].as_str().is_some_and(|n| POLICY_ACTS.contains(&n)) {
+            return Some(format!(
+                "the act {} is not one the kernel knows how to take for an agent. The acts it knows: {}",
+                s(a, "name"),
+                POLICY_ACTS.join(", ")
+            ));
+        }
+    }
+    None
+}
+
+/// `crafts.mint_demand`: the yes a mint needs. `{level, owner, widens}`.
+pub fn mint_demand(current: &Value, candidate: &Value) -> Value {
+    let w = policy_widens(current, candidate);
+    json!({"level": if w.is_empty() { MINT_NARROW_LEVEL } else { MINT_WIDEN_LEVEL }, "owner": !w.is_empty(), "widens": w})
+}
+
+pub fn mint_owner_only(agent: &str, widens: &[String]) -> String {
+    format!("This version widens what the {agent} agent may do, so only the owner of this world can put it on the shelf. What widens: {}.", widens.join("; "))
+}
+
+/// `crafts.mint_words`: the held act's words: what the mint lands, and what it widens.
+pub fn mint_words(agent: &str, version: i64, widens: &[String]) -> String {
+    let head = format!("minting version {version} of the {agent} agent's own policy onto the shelf");
+    if widens.is_empty() {
+        format!("{head}. It widens nothing: the agent may do no more than before")
+    } else {
+        format!("{head}. It widens what the agent may do: {}", widens.join("; "))
+    }
+}
+
 /// A list of names: every one a non-empty word, none twice (an empty list is a list).
 fn names(v: &Value) -> bool {
     let Some(a) = v.as_array() else { return false };

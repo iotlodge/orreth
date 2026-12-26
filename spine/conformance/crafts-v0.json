@@ -5030,6 +5030,1807 @@
     "ok": false,
     "reason": "a template's `skills` is a list of skill names, each once"
    }
+  },
+  {
+   "name": "policy_widens: the same policy widens nothing",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [],
+    "demand": {
+     "level": "L2",
+     "owner": false,
+     "widens": []
+    }
+   }
+  },
+  {
+   "name": "policy_widens: no policy on the shelf: the first of its own",
+   "kind": "policy_widens",
+   "input": {
+    "current": null,
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [
+     "this is the agent's first policy of its own"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "this is the agent's first policy of its own"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: a covenant policy on the shelf is not an agent's own",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-policy/1",
+     "rules": [
+      "x"
+     ]
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [
+     "this is the agent's first policy of its own"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "this is the agent's first policy of its own"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: a slower duty widens nothing",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 900,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [],
+    "demand": {
+     "level": "L2",
+     "owner": false,
+     "widens": []
+    }
+   }
+  },
+  {
+   "name": "policy_widens: a faster duty widens",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 60,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [
+     "the duty key-proofs runs more often (every 60 seconds, was 300)"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "the duty key-proofs runs more often (every 60 seconds, was 300)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: a smaller budget widens nothing",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.25
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [],
+    "demand": {
+     "level": "L2",
+     "owner": false,
+     "widens": []
+    }
+   }
+  },
+  {
+   "name": "policy_widens: a bigger budget widens",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 2.125
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [
+     "its budget for thinking rises to $2.13 a day (was $0.50)"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "its budget for thinking rises to $2.13 a day (was $0.50)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: a whole-dollar budget is written with its cents",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 3
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [
+     "its budget for thinking rises to $3.00 a day (was $0.50)"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "its budget for thinking rises to $3.00 a day (was $0.50)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: the model asked more often widens",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [
+     "the duty identity-records asks the AI model more often (when a check finds a concern, was never)"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "the duty identity-records asks the AI model more often (when a check finds a concern, was never)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: the model asked less often widens nothing",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "never"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [],
+    "demand": {
+     "level": "L2",
+     "owner": false,
+     "widens": []
+    }
+   }
+  },
+  {
+   "name": "policy_widens: a different check for the same duty widens",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "key-proofs",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [
+     "the duty identity-records runs a different check (key-proofs, was identity-records)"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "the duty identity-records runs a different check (key-proofs, was identity-records)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: a duty dropped widens nothing",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [],
+    "demand": {
+     "level": "L2",
+     "owner": false,
+     "widens": []
+    }
+   }
+  },
+  {
+   "name": "policy_widens: an act dropped widens nothing",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [],
+    "demand": {
+     "level": "L2",
+     "owner": false,
+     "widens": []
+    }
+   }
+  },
+  {
+   "name": "policy_widens: an act at a stricter yes widens nothing",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L3-group"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [],
+    "demand": {
+     "level": "L2",
+     "owner": false,
+     "widens": []
+    }
+   }
+  },
+  {
+   "name": "policy_widens: an act at a lesser yes widens",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L1"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [
+     "the act propose-probation needs a lesser yes (no further yes, was a person's click)"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "the act propose-probation needs a lesser yes (no further yes, was a person's click)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: a new act widens",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [
+     "a new act it may take, propose-probation, needing a person's click"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "a new act it may take, propose-probation, needing a person's click"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: reworded only widens nothing",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Everyone here is known.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [],
+    "demand": {
+     "level": "L2",
+     "owner": false,
+     "widens": []
+    }
+   }
+  },
+  {
+   "name": "policy_widens: several at once, in the order found",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 120,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "always"
+      },
+      {
+       "name": "extra",
+       "words": "A second look at the key proofs.",
+       "every_s": 600,
+       "observe": "key-proofs",
+       "accept": "ok",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L1"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 1
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [
+     "the duty key-proofs runs more often (every 120 seconds, was 300)",
+     "the duty identity-records asks the AI model more often (at every check, was never)",
+     "a new duty, extra, every 600 seconds",
+     "the act propose-probation needs a lesser yes (no further yes, was a person's click)",
+     "its budget for thinking rises to $1.00 a day (was $0.50)"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "the duty key-proofs runs more often (every 120 seconds, was 300)",
+      "the duty identity-records asks the AI model more often (at every check, was never)",
+      "a new duty, extra, every 600 seconds",
+      "the act propose-probation needs a lesser yes (no further yes, was a person's click)",
+      "its budget for thinking rises to $1.00 a day (was $0.50)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "mint_refusal: a policy named for its agent, the agent known, passes",
+   "kind": "mint_refusal",
+   "input": {
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "draft_name": "identity",
+    "agent_known": true
+   },
+   "expect": {
+    "reason": null
+   }
+  },
+  {
+   "name": "mint_refusal: refuses: named for another",
+   "kind": "mint_refusal",
+   "input": {
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "draft_name": "security",
+    "agent_known": true
+   },
+   "expect": {
+    "reason": "an agent's policy is named for its agent: this one is named security and governs identity"
+   }
+  },
+  {
+   "name": "mint_refusal: refuses: the draft wears another name",
+   "kind": "mint_refusal",
+   "input": {
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "draft_name": "ident",
+    "agent_known": true
+   },
+   "expect": {
+    "reason": "the draft is called ident and the policy inside it is named identity: use one name"
+   }
+  },
+  {
+   "name": "mint_refusal: refuses: no such agent on the shelf",
+   "kind": "mint_refusal",
+   "input": {
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "draft_name": "identity",
+    "agent_known": false
+   },
+   "expect": {
+    "reason": "no agent named identity is on the shelf here, so there is nobody for this policy to govern"
+   }
+  },
+  {
+   "name": "mint_refusal: refuses: an act the kernel does not know",
+   "kind": "mint_refusal",
+   "input": {
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "retire-anyone",
+       "level": "L3-group"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "draft_name": "identity",
+    "agent_known": true
+   },
+   "expect": {
+    "reason": "the act retire-anyone is not one the kernel knows how to take for an agent. The acts it knows: propose-probation"
+   }
+  },
+  {
+   "name": "mint_words: a version that widens nothing",
+   "kind": "mint_words",
+   "input": {
+    "agent": "identity",
+    "version": 2,
+    "widens": []
+   },
+   "expect": {
+    "words": "minting version 2 of the identity agent's own policy onto the shelf. It widens nothing: the agent may do no more than before",
+    "owner_only": null
+   }
+  },
+  {
+   "name": "mint_words: a version that widens",
+   "kind": "mint_words",
+   "input": {
+    "agent": "identity",
+    "version": 3,
+    "widens": [
+     "a new act it may take, propose-probation, needing a person's click",
+     "its budget for thinking rises to $1.00 a day (was $0.50)"
+    ]
+   },
+   "expect": {
+    "words": "minting version 3 of the identity agent's own policy onto the shelf. It widens what the agent may do: a new act it may take, propose-probation, needing a person's click; its budget for thinking rises to $1.00 a day (was $0.50)",
+    "owner_only": "This version widens what the identity agent may do, so only the owner of this world can put it on the shelf. What widens: a new act it may take, propose-probation, needing a person's click; its budget for thinking rises to $1.00 a day (was $0.50)."
+   }
+  },
+  {
+   "name": "mint_names: the acts the kernel knows and the two levels of yes",
+   "kind": "mint_names",
+   "input": {},
+   "expect": {
+    "acts": [
+     "propose-probation"
+    ],
+    "narrow": "L2",
+    "widen": "L3-code"
+   }
   }
  ]
 }

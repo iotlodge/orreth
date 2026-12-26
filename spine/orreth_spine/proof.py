@@ -1255,6 +1255,9 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
                                   parent_marker=row[3], confirmed_by=by)
                 result = (f"the {made['name']} is on the shelf as version {made['version']} ({made['state']}) — "
                           f"pin {made['manifest_hash'][7:19]}…; the draft is spent")
+                if made["kind"] == "policy" and crafts.is_agent_policy(made["manifest"]):   # 0.3.0 B2 THE POLICY MINT
+                    result += (f". This kernel does not restart the {made['manifest']['agent']} agent: it wears this version "
+                               "at its next life on the Rust program")
             elif held["tool"] == "experiment.open":      # Phase 8 sp4: an agent's cut OPENS the Experiment — the room, the arms, the marker
                 from . import experiments
                 result = experiments.open_in(conn, held["args"], by=asker, ask=ask_id, marker=row[3])

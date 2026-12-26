@@ -2192,6 +2192,12 @@ pub async fn run(args: Args) -> i32 {
             }
         }
     }
+    // 0.3.0 B2 THE POLICY MINT: the agent's own policy as it stands on the shelf (a person's minted version, or
+    // the seed's); the shipped file when the shelf cannot be read yet
+    let duties = match Ground::connect_as(&world.pg_dsn, &format!("orreth body {name}")).await {
+        Ok(g) => crate::policy::standing(g.client(), &universe.scope, &spine, &name).await,
+        Err(_) => crate::policy::load(&spine, &name),
+    };
     let agent = Arc::new(Agent {
         kind: template["kind"].as_str().unwrap_or("resident").to_string(),
         function: template["function"].as_str().map(str::to_string),
@@ -2207,7 +2213,7 @@ pub async fn run(args: Args) -> i32 {
         universe,
         scope: scope.clone(),
         tools: crate::tools::declarations(&spine).unwrap_or_default(),
-        duties: crate::policy::load(&spine, &name),
+        duties,
         held: Mutex::new(None),
         has_waits: AtomicBool::new(true),
         stumbles: Mutex::new(HashMap::new()),

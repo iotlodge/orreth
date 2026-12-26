@@ -431,3 +431,10 @@ the same files, unchanged — before any module earns the word "ported".
     skill's words); 96 → 113. `crafts-v0.json` gains 17 `craft_manifest` cases (a skill's `tools` · `category` ·
     `firmware`; a template's `skills`; 168 → 185). `tools-v0.json` gains `tool_firmware` (`input.name` →
     `expect.firmware`, read from `spine/tools.v0.json`) and `tool_firmware_list` (`expect.names`); 38 → 52.
+  - **0.3.0 Phase B, B2 sixth piece, THE POLICY MINT** — `crafts-v0.json` gains `policy_widens` (`input.current`
+    (the policy on the shelf, or null) · `candidate` → `expect.widens` (one plain line for each thing the candidate
+    lets its agent do that the current one does not) · `demand` (`{level, owner, widens}`: `L2` when nothing widens,
+    `L3-code` and the owner alone when something does)), `mint_refusal` (`input.candidate` · `draft_name` ·
+    `agent_known` → `expect.reason`, or null), `mint_words` (`input.agent` · `version` · `widens` → `expect.words`,
+    the held act's words · `owner_only`, the refusal to anyone but the owner) and `mint_names` (the acts the kernel
+    knows · the two levels); 185 → 211.

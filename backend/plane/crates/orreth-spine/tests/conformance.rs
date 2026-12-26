@@ -292,6 +292,10 @@ const PORTED_KINDS: &[&str] = &[
     "craft_name",
     "craft_split",
     "craft_manifest",
+    "policy_widens",
+    "mint_refusal",
+    "mint_words",
+    "mint_names",
     "graph_path",
     "hull_edge",
     "source_form",
@@ -1023,6 +1027,27 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             same!(got, exp["craft"], "the split");
         }
         "craft_manifest" => same!(crafts::validate(s(&inp["kind"]), &inp["manifest"]), exp.clone(), "the verdict"),
+        // 0.3.0 B2 THE POLICY MINT: what a candidate widens, and the yes it needs
+        "policy_widens" => same!(
+            json!({"widens": crafts::policy_widens(&inp["current"], &inp["candidate"]), "demand": crafts::mint_demand(&inp["current"], &inp["candidate"])}),
+            exp.clone(),
+            "what widens, and the yes it needs"
+        ),
+        "mint_refusal" => same!(
+            json!({"reason": crafts::mint_refusal(&inp["candidate"], s(&inp["draft_name"]), inp["agent_known"] == json!(true))}),
+            exp.clone(),
+            "the refusal"
+        ),
+        "mint_words" => {
+            let w: Vec<String> = inp["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
+            let owner_only = if w.is_empty() { Value::Null } else { json!(crafts::mint_owner_only(s(&inp["agent"]), &w)) };
+            same!(json!({"words": crafts::mint_words(s(&inp["agent"]), inp["version"].as_i64().unwrap_or(0), &w), "owner_only": owner_only}), exp.clone(), "the mint's words");
+        }
+        "mint_names" => same!(
+            json!({"acts": crafts::POLICY_ACTS, "narrow": crafts::MINT_NARROW_LEVEL, "widen": crafts::MINT_WIDEN_LEVEL}),
+            exp.clone(),
+            "the mint's fixed names"
+        ),
         "graph_path" => same!(json!(crafts::path(&inp["graph"]).unwrap()), exp["path"], "the path"),
         "hull_edge" => {
             let e = crafts::hull_edge(opt_str(&inp["marker_kind"]), opt_str(&inp["parent_kind"]));

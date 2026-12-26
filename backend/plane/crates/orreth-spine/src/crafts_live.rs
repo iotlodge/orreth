@@ -102,7 +102,7 @@ pub fn shipped(spine: &Path) -> Vec<Value> {
 /// `crafts.seed`: at light the kernel registers every craft the spine ships — the same self
 /// every boot; a changed declaration re-pins (a fact, never unhealthy). `{registered, versioned, refused}`.
 pub async fn seed(g: &mut Ground, w: &World, spine: &Path) -> Result<Value, RoadError> {
-    let (mut made, mut versioned, mut refused_) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut made, mut versioned, mut refused_, mut kept) = (Vec::new(), Vec::new(), Vec::new(), Vec::<String>::new());
     for c in shipped(spine) {
         let (kind, sn, m) = (python_str(&c["kind"]), python_str(&c["shelf_name"]), c["manifest"].clone());
         let v = validate(&kind, &m);
@@ -111,6 +111,13 @@ pub async fn seed(g: &mut Ground, w: &World, spine: &Path) -> Result<Value, Road
             continue;
         }
         let before = services_live::get(g.client(), &w.scope, &sn).await?;
+        if let Some(b) = &before {
+            // 0.3.0 B2: a policy version a person minted stands; the shipped file never overwrites it
+            if kind == "policy" && crafts::is_agent_policy(&b["manifest"]) && b["manifest_hash"] != json!(crafts::pin(&m)) && minted_by_a_person(g.client(), &w.scope, &sn).await? {
+                kept.push(sn.clone());
+                continue;
+            }
+        }
         let out = match &before {
             Some(b) if b["kind"] == json!(kind) && b["state"] != json!("retired") && b["manifest_hash"] != json!(crafts::pin(&m)) => {
                 services_live::version(g, w, &sn, &m, KERNEL).await.map(|_| versioned.push(sn.clone()))
@@ -125,7 +132,16 @@ pub async fn seed(g: &mut Ground, w: &World, spine: &Path) -> Result<Value, Road
             refused_.push(format!("{sn}: {e}"));
         }
     }
-    Ok(json!({"registered": made, "versioned": versioned, "refused": refused_}))
+    Ok(json!({"registered": made, "versioned": versioned, "refused": refused_, "kept": kept}))
+}
+
+/// Was the version that stands on the shelf put there by someone other than the kernel's own seed?
+pub async fn minted_by_a_person<C: GenericClient>(c: &C, scope: &str, shelf_name: &str) -> Result<bool, RoadError> {
+    let by: Option<String> = c
+        .query_opt("SELECT by_did FROM spine_service_versions WHERE name = $1 AND scope = $2 ORDER BY version DESC LIMIT 1", &[&shelf_name, &scope])
+        .await?
+        .map(|r| r.get(0));
+    Ok(by.is_some_and(|b| b != KERNEL))
 }
 
 /// A craft by its bare name and kind — the shelf's row, or none.
@@ -354,6 +370,32 @@ pub async fn cut_check<C: GenericClient>(c: &C, scope: &str, person: &str, draft
         return Err(refused(python_str(&dem["reason"])));
     }
     let sn = craft_name(&name, &kind).map_err(refused)?;
+    let mut level = dem["level"].clone();
+    let mut mint: Option<Value> = None;
+    if kind == "policy" && crafts::is_agent_policy(&body) {
+        // 0.3.0 B2 THE POLICY MINT: an agent's own policy
+        let agent = python_str(&body["agent"]);
+        let known = get(c, scope, &agent, "template").await?.is_some_and(|t| t["state"] != json!("retired"));
+        if let Some(why) = crafts::mint_refusal(&body, &name, known) {
+            return Err(refused(why));
+        }
+        let current = match services_live::get(c, scope, &sn).await? {
+            Some(row) if row["kind"] == json!("policy") && row["state"] != json!("retired") => row["manifest"].clone(),
+            _ => Value::Null,
+        };
+        let mut m = crafts::mint_demand(&current, &body);
+        if m["owner"] == json!(true) {
+            // a version that widens is the owner's to mint
+            let owner: Option<String> = c.query_opt("SELECT person FROM spine_owner WHERE scope = $1", &[&universe]).await?.map(|r| r.get(0));
+            if owner.as_deref() != Some(person) {
+                let widens: Vec<String> = m["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
+                return Err(refused(crafts::mint_owner_only(&agent, &widens)));
+            }
+        }
+        level = m["level"].clone();
+        m["agent"] = json!(agent);
+        mint = Some(m);
+    }
     if dem["gate"] == json!("experiment") {
         // Phase 8 sp4: an agent's cut OPENS the Experiment — checked now, in words
         let w = World { scope: scope.to_string(), ..World::from_env() };
@@ -378,7 +420,11 @@ pub async fn cut_check<C: GenericClient>(c: &C, scope: &str, person: &str, draft
         }
         Some(row) => ("version", row["version"].as_i64().unwrap_or(1) + 1),
     };
-    Ok(json!({"draft": d, "shelf_name": sn, "verb": verb, "version": version, "level": dem["level"], "mode": mode, "gate": "shelf"}))
+    let mut out = json!({"draft": d, "shelf_name": sn, "verb": verb, "version": version, "level": level, "mode": mode, "gate": "shelf"});
+    if let Some(m) = mint {
+        out["mint"] = m;
+    }
+    Ok(out)
 }
 
 /// `crafts.hold_cut`: the cut is the gate — held at the interlock as the kernel's own act at
@@ -393,10 +439,16 @@ pub async fn hold_cut(g: &mut Ground, w: &World, person: &str, draft_id: &str, s
     }
     let (name, kind) = (python_str(&c["draft"]["name"]), python_str(&c["draft"]["kind"]));
     let level = python_str(&c["level"]);
+    let text = if c["mint"].is_object() {
+        let widens: Vec<String> = c["mint"]["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
+        crafts::mint_words(&python_str(&c["mint"]["agent"]), c["version"].as_i64().unwrap_or(1), &widens)
+    } else {
+        cut_words(&name, &kind, &python_str(&c["verb"]), c["version"].as_i64().unwrap_or(1))
+    };
     let held = crate::proof_live::hold_kernel_act(
         g,
         w,
-        &cut_words(&name, &kind, &python_str(&c["verb"]), c["version"].as_i64().unwrap_or(1)),
+        &text,
         person,
         CUT_TOOL,
         json!({"draft_id": draft_id, "person": person}),
@@ -425,10 +477,25 @@ pub async fn cut_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str) -> 
     let (ok, detail) = probe(tx, &w.scope, &row).await?;
     services_live::record_health_in(tx, w, &sn, ok, &detail, by).await?;
     let hash = python_str(&row["manifest_hash"]);
-    Ok(format!(
+    let mut words = format!(
         "the {sn} is on the shelf as version {} ({}) — pin {}…; the draft is spent",
         row["version"],
         python_str(&row["state"]),
         hash.get(7..19).unwrap_or("")
-    ))
+    );
+    if c["mint"].is_object() {
+        // 0.3.0 B2 (JB's lock: "at once, as a new life"): the agent finishes the work in hand and starts a new life wearing it
+        let agent = python_str(&c["mint"]["agent"]);
+        #[cfg(feature = "bridge")]
+        let running = crate::bodies::handle().is_some_and(|b| b.pid_of(&agent).is_some());
+        #[cfg(not(feature = "bridge"))]
+        let running = false;
+        if running {
+            crate::experiments_live::owe_relight(&agent);
+            words.push_str(&format!(". The {agent} agent finishes the work in hand and starts a new life under this policy"));
+        } else {
+            words.push_str(&format!(". The {agent} agent is not running on this kernel now: it wears this version at its next life"));
+        }
+    }
+    Ok(words)
 }
