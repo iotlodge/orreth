@@ -340,6 +340,10 @@ def test_fixture(contract, case):
     elif kind == "mint_proposed":
         assert {"words": crafts.mint_proposed_words(inp["proposer"], inp["agent"], inp["version"], inp["widens"]),
                 "reply": crafts.mint_proposed_reply(inp["agent"]), "no_owner": crafts.MINT_NO_OWNER, "changed": crafts.MINT_CHANGED} == exp
+    elif kind == "seed_verdict":                 # W204: a person's version stands until the shipped file changes
+        assert {"verdict": crafts.seed_verdict(inp["latest_by_kernel"], inp["last_shipped_pin"], inp["shipped_pin"])} == exp
+    elif kind == "seed_replaced":
+        assert {"words": crafts.seed_replaced_words(inp["shelf_name"], inp["kind"], inp["version"], inp["person"])} == exp
     elif kind == "mint_names":
         assert {"acts": list(crafts.POLICY_ACTS), "narrow": crafts.MINT_NARROW_LEVEL, "widen": crafts.MINT_WIDEN_LEVEL} == exp
     elif kind == "craft_manifest":               # the declaration reads whole, or why not — one law per kind

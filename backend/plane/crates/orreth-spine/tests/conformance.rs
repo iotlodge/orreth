@@ -297,6 +297,8 @@ const PORTED_KINDS: &[&str] = &[
     "mint_words",
     "mint_names",
     "mint_proposed",
+    "seed_verdict",
+    "seed_replaced",
     "graph_path",
     "hull_edge",
     "source_form",
@@ -1053,6 +1055,17 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                 "the words when a version is put to the owner"
             );
         }
+        // W204: a person's version stands until the shipped file changes in a new release
+        "seed_verdict" => same!(
+            json!({"verdict": crafts::seed_verdict(inp["latest_by_kernel"] == json!(true), inp["last_shipped_pin"].as_str(), s(&inp["shipped_pin"]))}),
+            exp.clone(),
+            "what the seed does"
+        ),
+        "seed_replaced" => same!(
+            json!({"words": crafts::seed_replaced_words(s(&inp["shelf_name"]), s(&inp["kind"]), inp["version"].as_i64().unwrap_or(0), s(&inp["person"]))}),
+            exp.clone(),
+            "the line said"
+        ),
         "mint_names" => same!(
             json!({"acts": crafts::POLICY_ACTS, "narrow": crafts::MINT_NARROW_LEVEL, "widen": crafts::MINT_WIDEN_LEVEL}),
             exp.clone(),

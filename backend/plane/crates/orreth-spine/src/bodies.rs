@@ -576,6 +576,13 @@ impl Bodies {
         {
             say(format!("the shelf refused a built-in: {line}"));
         }
+        // W204: a new release replaced a version a person published · a person's version left standing
+        for line in names(&made["replaced"]) {
+            say(format!("the shelf: {line}"));
+        }
+        if !names(&made["kept"]).is_empty() {
+            say(format!("the shelf: left as a person published them (the shipped files have not changed since): {}", names(&made["kept"]).join(", ")));
+        }
         for n in names(&st["retired"]) {
             say(format!(
                 "the shelf: {n}, the old world's built-in mind, retired — the Stable's {} stall serves the same model through the gateway",

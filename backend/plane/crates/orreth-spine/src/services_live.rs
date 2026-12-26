@@ -972,7 +972,8 @@ pub async fn seed(g: &mut Ground, w: &World, spine: &std::path::Path) -> Result<
     for (k, into) in [("registered", &mut made), ("versioned", &mut versioned), ("refused", &mut refused_)] {
         into.extend(cr[k].as_array().into_iter().flatten().map(python_str));
     }
-    Ok(json!({"registered": made, "refused": refused_, "versioned": versioned}))
+    // W204: a person's version left standing · one replaced by a new release
+    Ok(json!({"registered": made, "refused": refused_, "versioned": versioned, "kept": cr["kept"], "replaced": cr["replaced"]}))
 }
 
 /// `services.check_all`: every standing service (of a kind) probed.

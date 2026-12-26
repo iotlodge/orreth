@@ -6851,6 +6851,67 @@
     "no_owner": "This version widens what the agent may do, and that takes the owner's yes. This world has no owner yet, so it cannot be published.",
     "changed": "Nothing was published: the draft was changed after it was put to the owner. Cut the draft again to put the new text to them."
    }
+  },
+  {
+   "name": "seed_verdict: the kernel's own version stands: the shipped text is applied",
+   "kind": "seed_verdict",
+   "input": {
+    "latest_by_kernel": true,
+    "last_shipped_pin": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "shipped_pin": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   },
+   "expect": {
+    "verdict": "apply"
+   }
+  },
+  {
+   "name": "seed_verdict: a person's version, the shipped file unchanged since: kept",
+   "kind": "seed_verdict",
+   "input": {
+    "latest_by_kernel": false,
+    "last_shipped_pin": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "shipped_pin": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expect": {
+    "verdict": "keep"
+   }
+  },
+  {
+   "name": "seed_verdict: a person's version, the shipped file changed in a new release: replaced",
+   "kind": "seed_verdict",
+   "input": {
+    "latest_by_kernel": false,
+    "last_shipped_pin": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "shipped_pin": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   },
+   "expect": {
+    "verdict": "replace"
+   }
+  },
+  {
+   "name": "seed_verdict: a person's version of a part the kernel never shipped before: replaced",
+   "kind": "seed_verdict",
+   "input": {
+    "latest_by_kernel": false,
+    "last_shipped_pin": null,
+    "shipped_pin": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   },
+   "expect": {
+    "verdict": "replace"
+   }
+  },
+  {
+   "name": "seed_replaced: the one line said when a release replaces a person's version",
+   "kind": "seed_replaced",
+   "input": {
+    "shelf_name": "greeting.prompt",
+    "kind": "prompt",
+    "version": 3,
+    "person": "jb"
+   },
+   "expect": {
+    "words": "A new release changed the greeting prompt, so the release's text is now version 3. It replaced version 2, which jb published. That version is still in the history: publish it again if you want it back."
+   }
   }
  ]
 }

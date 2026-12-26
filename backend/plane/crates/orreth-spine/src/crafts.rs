@@ -317,6 +317,29 @@ pub fn mint_owner_only(agent: &str, widens: &[String]) -> String {
     format!("This version widens what the {agent} agent may do, so only the owner of this world can put it on the shelf. What widens: {}.", widens.join("; "))
 }
 
+/// `crafts.seed_verdict` (W204): what the start-up seed does with a shipped part whose text differs from the
+/// version in use: `apply` (the kernel's own version stands) · `keep` (a person's version, the shipped file
+/// unchanged since the kernel last applied it) · `replace` (a person's version, the shipped file changed in a
+/// new release).
+pub fn seed_verdict(latest_by_kernel: bool, last_shipped_pin: Option<&str>, shipped_pin: &str) -> &'static str {
+    if latest_by_kernel {
+        "apply"
+    } else if last_shipped_pin == Some(shipped_pin) {
+        "keep"
+    } else {
+        "replace"
+    }
+}
+
+/// `crafts.seed_replaced_words`: the one line said when a new release replaces a version a person published.
+pub fn seed_replaced_words(shelf_name: &str, kind: &str, version: i64, person: &str) -> String {
+    format!(
+        "A new release changed the {}, so the release's text is now version {version}. It replaced version {}, which {person} published. That version is still in the history: publish it again if you want it back.",
+        plain(shelf_name, kind),
+        version - 1
+    )
+}
+
 pub const MINT_NO_OWNER: &str = "This version widens what the agent may do, and that takes the owner's yes. This world has no owner yet, so it cannot be published.";
 pub const MINT_CHANGED: &str = "Nothing was published: the draft was changed after it was put to the owner. Cut the draft again to put the new text to them.";
 

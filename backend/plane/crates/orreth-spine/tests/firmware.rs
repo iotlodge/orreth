@@ -865,6 +865,30 @@ async fn a_policy_is_minted_and_the_agent_starts_a_new_life_under_it() {
     assert_eq!(state(&g, &u, &did).await.2, 3, "the shipped file did not overwrite the minted version");
     println!("kept · the seed read the shipped file and left the minted version 3 standing");
 
+    // ---- 6. W204 (JB's word 2026-12-26): the same rule for every kind of part. A person's version stands until the
+    //         shipped file itself changes in a new release; then the release's text is applied, and said
+    let ship = home.join("ship");
+    std::fs::create_dir_all(ship.join("prompts")).unwrap();
+    let file = ship.join("prompts/hello.v0.json");
+    std::fs::write(&file, json!({"format": "orreth-prompt/1", "name": "hello", "text": "Say hello."}).to_string()).unwrap();
+    let first = orreth_spine::crafts_live::seed(&mut g, &world, &ship).await.expect("the seed runs");
+    assert_eq!(first["registered"], json!(["hello.prompt"]), "{first}");
+    cut(port, &jb, "prompt", "hello", json!({"text": "Say hello, warmly."})).await;
+    async fn text(g: &Ground, u: &str) -> (i32, Value) {
+        g.client().query_one("SELECT version, manifest::jsonb ->> 'text' FROM spine_services WHERE name = 'hello.prompt' AND scope = $1", &[&u]).await.map(|r| (r.get::<_, i32>(0), json!(r.get::<_, String>(1)))).unwrap()
+    }
+    assert_eq!(text(&g, &u).await, (2, json!("Say hello, warmly.")));
+    let again = orreth_spine::crafts_live::seed(&mut g, &world, &ship).await.unwrap();
+    assert_eq!((again["kept"].clone(), again["versioned"].clone(), again["replaced"].clone()), (json!(["hello.prompt"]), json!([]), json!([])), "{again}");
+    assert_eq!(text(&g, &u).await, (2, json!("Say hello, warmly.")), "a restart with the same shipped file leaves the person's version in use");
+    std::fs::write(&file, json!({"format": "orreth-prompt/1", "name": "hello", "text": "Say hello and ask how they are."}).to_string()).unwrap();
+    let rel = orreth_spine::crafts_live::seed(&mut g, &world, &ship).await.unwrap();
+    assert_eq!(rel["replaced"], json!(["A new release changed the hello prompt, so the release's text is now version 3. It replaced version 2, which jb published. That version is still in the history: publish it again if you want it back."]), "{rel}");
+    assert_eq!(text(&g, &u).await, (3, json!("Say hello and ask how they are.")));
+    let quiet = orreth_spine::crafts_live::seed(&mut g, &world, &ship).await.unwrap();
+    assert_eq!((quiet["kept"].clone(), quiet["versioned"].clone(), quiet["replaced"].clone()), (json!([]), json!([]), json!([])), "{quiet}");
+    println!("kept, then replaced · a person's wording of a shipped prompt stood through a restart; a new release's text replaced it and said so: {}", rel["replaced"][0].as_str().unwrap_or_default());
+
     let pids: Vec<u32> = ["identity"].iter().filter_map(|n| bodies.pid_of(n)).collect();
     lit.stop().await;
     let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;

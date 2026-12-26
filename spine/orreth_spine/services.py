@@ -750,13 +750,14 @@ def seed(conn, *, gateway=None, home: str | os.PathLike | None = _UNSET) -> dict
     from . import crafts                             # Phase 8 sp2: the crafts the spine ships — templates, bindings,
     cr = crafts.seed(conn, by=KERNEL)                # the policy, the graphs, the golden sets, the skills
     made += cr["registered"]; versioned += cr["versioned"]; refused += cr["refused"]
+    kept, replaced = cr.get("kept", []), cr.get("replaced", [])     # W204: a person's version left standing · one replaced by a new release
     if type(gateway).__name__ == "LiteLLMGateway":     # P6.5 sp3: the rig's own stall, through the Stable
         from . import stable
         st = stable.seed(conn, gateway.stable, home=home)
         made += st["registered"]; refused += st["refused"]
         for n in st.get("retired", []):
             refused.append(f"{n}: the old world's built-in mind, retired — the Stable's {stable.DEFAULT_STALL[0]} stall serves the same model through the gateway")
-    return {"registered": made, "refused": refused, "versioned": versioned}
+    return {"registered": made, "refused": refused, "versioned": versioned, "kept": kept, "replaced": replaced}
 
 
 def services_home(agents_home: str | os.PathLike | None) -> Path | None:

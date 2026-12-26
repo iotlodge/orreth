@@ -2086,6 +2086,11 @@ class BridgeRig:
             made = services.seed(conn, gateway=self.gateway, home=self.services_home)
             for line in made["refused"]:
                 print(f"the shelf refused a built-in: {line}", file=sys.stderr, flush=True)
+            for line in made.get("replaced", []):       # W204: a new release replaced a version a person published
+                print(f"the shelf: {line}", file=sys.stderr, flush=True)
+            if made.get("kept"):
+                print("the shelf: left as a person published them (the shipped files have not changed since): "
+                      + ", ".join(made["kept"]), file=sys.stderr, flush=True)
             checked = services.check_all(conn, gateway=self.gateway)
             bad = [c["name"] for c in checked if c["ok"] is False]
             if made["registered"] or made.get("versioned") or bad:

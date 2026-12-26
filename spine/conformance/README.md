@@ -438,4 +438,5 @@ the same files, unchanged — before any module earns the word "ported".
     `agent_known` → `expect.reason`, or null), `mint_words` (`input.agent` · `version` · `widens` → `expect.words`,
     the held act's words · `owner_only`, the refusal to anyone but the owner) and `mint_names` (the acts the kernel
     knows · the two levels) and `mint_proposed` (the words when a governing person puts a widening version to
-    the owner); 185 → 212.
+    the owner); 185 → 212. W204 adds `seed_verdict` (`input.latest_by_kernel` · `last_shipped_pin` · `shipped_pin` →
+    `expect.verdict`: `apply` · `keep` · `replace`) and `seed_replaced` (the one line said); 212 → 217.

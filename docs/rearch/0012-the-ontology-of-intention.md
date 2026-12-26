@@ -2484,9 +2484,10 @@ file and restart, and nothing said who changed it.
 - **Duties follow the policy.** A duty whose cadence changed is re-timed. A duty that left the
   policy is rested in the kernel's name and kept in the record. A duty that returns starts again. A
   duty a person rested stays rested.
-- **The shipped file never overwrites a minted version.** At start-up the kernel re-reads its
-  shipped files and re-versions any part that differs. For an agent's own policy it now checks who
-  made the version on the shelf: if a person did, it stands, and the start-up answer lists it as kept.
+- **A restart does not undo a minted version.** At start-up the kernel re-reads its shipped files.
+  A version a person published stands while the shipped file is the one the kernel last applied; it
+  is replaced only when a new release changes that file, and the kernel says so (W204, cured the
+  same day for every kind of part).
 - **The guide** says how to mint a policy and what makes the yes rise (guide 0.38.0).
 
 **Decisions I made alone (JB may overturn any):**
@@ -2499,10 +2500,10 @@ file and restart, and nothing said who changed it.
 | 46 | **Version text (`version`), intention and wording changes widen nothing.** | They change what is said, not what the agent may do. |
 | 47 | **An act the kernel does not know is refused, not stored.** | A policy that names an act nothing can take would read as a permission that does nothing. Today the list is one act; it grows as acts are built. |
 | 48 | ~~A non-owner who drafts a widening version is refused at the cut.~~ **Overturned by JB the same day** (“hold it for you to approve, so a governing person proposes and you decide in one step”). | Built as he asked: the version is put to the owner and held **in the owner's name**, so only the owner's own code or passkey releases it. The hold carries the hash of the draft's text; if the draft is changed afterwards, the owner's yes publishes nothing and says why. The proposer or the owner can cancel. A world with no owner refuses. |
-| 49 | **The seed's keep rule covers agent policies only.** | That is what the mint needs. The same overwrite exists for every other part a person cuts over a shipped one; logged as W204, not cured here. |
+| 49 | ~~The seed's keep rule covers agent policies only.~~ **Widened the same day on JB's word** (W204: “until the shipped file itself changes in a new release”). | One rule for every kind of part, policies included: a person's version stands while the shipped file is the one the kernel last applied; a new release that changes the file replaces it and says so in one line at start-up. A changed built-in file still waits for the owner's `approve the built-in list`, so a release cannot widen an agent's policy without the owner's yes. |
 | 50 | **Under the Python kernel a minted version lands and nothing restarts.** | An agent's own policy runs on the Rust hull only, and the Python kernel has no lever to restart a body. The reply says so. |
 
-**Proven.** Fixtures on both kernels (crafts 185 → 212). Live on the Rust kernel with a scripted
+**Proven.** Fixtures on both kernels (crafts 185 → 217). Live on the Rust kernel with a scripted
 model (`tests/firmware.rs`, `a_policy_is_minted_and_the_agent_starts_a_new_life_under_it`): the
 identity agent, life 1, wore version 1. A governing person who is not the owner minted a version
 with a slower key check and no daily review, on a click: version 2 stood, the agent was on life 2

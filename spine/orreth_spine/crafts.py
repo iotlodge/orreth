@@ -827,7 +827,7 @@ def seed(conn, *, spine: str | Path | None = None, by: str = KERNEL) -> dict:
     """At light the kernel registers every craft the spine ships (the same self every boot; a
     changed declaration re-pins — a fact, never unhealthy). `{registered, versioned, refused}`."""
     from . import services
-    made, versioned, refused, kept = [], [], [], []
+    made, versioned, refused, kept, replaced = [], [], [], [], []
     for c in shipped(spine):
         v = validate(c["kind"], c["manifest"])
         if not v["ok"]:
@@ -835,30 +835,57 @@ def seed(conn, *, spine: str | Path | None = None, by: str = KERNEL) -> dict:
             continue
         try:
             before = services.get(conn, c["shelf_name"])
-            if before is not None and c["kind"] == "policy" and is_agent_policy(before.get("manifest")) \
-                    and before["manifest_hash"] != services.pin(c["manifest"]) and minted_by_a_person(conn, c["shelf_name"]):
-                kept.append(c["shelf_name"])      # 0.3.0 B2: a version a person minted stands; the shipped file never overwrites it
-                continue
             if before is not None and before["kind"] == c["kind"] and before["state"] != "retired" \
                     and before["manifest_hash"] != services.pin(c["manifest"]):
-                services.version(conn, c["shelf_name"], c["manifest"], by=by)
+                # W204 (JB's word 2026-12-26): a version a person published stands until the shipped file itself
+                # changes in a new release; then the release's text is applied, and said
+                latest_by, last_shipped = seed_history(conn, c["shelf_name"])
+                verdict = seed_verdict(latest_by in (None, KERNEL), last_shipped, services.pin(c["manifest"]))
+                if verdict == "keep":
+                    kept.append(c["shelf_name"])
+                    continue
+                row = services.version(conn, c["shelf_name"], c["manifest"], by=by)
                 versioned.append(c["shelf_name"])
+                if verdict == "replace":
+                    from .proof import short
+                    replaced.append(seed_replaced_words(c["shelf_name"], c["kind"], int(row["version"]), short(latest_by)))
                 continue
             services.register(conn, c["shelf_name"], c["kind"], c["manifest"], by=by)
             if before is None:
                 made.append(c["shelf_name"])
         except services.ServiceRefused as e:
             refused.append(f"{c['shelf_name']}: {e}")
-    return {"registered": made, "versioned": versioned, "refused": refused, "kept": kept}
+    return {"registered": made, "versioned": versioned, "refused": refused, "kept": kept, "replaced": replaced}
 
 
-def minted_by_a_person(conn, shelf_name: str) -> bool:
-    """Was the version that stands on the shelf put there by someone other than the kernel's own seed?"""
+def seed_verdict(latest_by_kernel: bool, last_shipped_pin: str | None, shipped_pin: str) -> str:
+    """W204: what the start-up seed does with a shipped part whose text differs from the version in use.
+    `apply`: the kernel's own version stands, so the shipped text simply becomes the next version. `keep`: a
+    person published the version in use and the shipped file is the same one the kernel last applied, so the
+    person's version stands. `replace`: a person published the version in use and the shipped file has changed
+    since (a new release), so the release's text becomes the next version, and that is said."""
+    if latest_by_kernel:
+        return "apply"
+    return "keep" if last_shipped_pin == shipped_pin else "replace"
+
+
+def seed_replaced_words(shelf_name: str, kind: str, version: int, person: str) -> str:
+    """The one line said when a new release replaces a version a person published."""
+    return (f"A new release changed the {plain(shelf_name, kind)}, so the release's text is now version {version}. "
+            f"It replaced version {version - 1}, which {person} published. That version is still in the history: "
+            "publish it again if you want it back.")
+
+
+def seed_history(conn, shelf_name: str) -> tuple[str | None, str | None]:
+    """Who made the version in use, and the hash of the shipped text the kernel last applied (or None)."""
     cur = conn.cursor()
     cur.execute("SELECT by_did FROM spine_service_versions WHERE name = %s AND scope = %s ORDER BY version DESC LIMIT 1",
                 (shelf_name, ev.universe()))
     r = cur.fetchone()
-    return bool(r) and r[0] != KERNEL
+    cur.execute("SELECT manifest_hash FROM spine_service_versions WHERE name = %s AND scope = %s AND by_did = %s"
+                " ORDER BY version DESC LIMIT 1", (shelf_name, ev.universe(), KERNEL))
+    k = cur.fetchone()
+    return (r[0] if r else None), (k[0] if k else None)
 
 
 # ---- the wear table ----------------------------------------------------------------------------------------------

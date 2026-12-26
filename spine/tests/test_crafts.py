@@ -305,3 +305,42 @@ def test_a_policy_is_minted_the_yes_rises_when_it_widens_and_the_seed_keeps_it(p
     again = crafts.seed(pg)
     assert "identity.policy" in again["kept"] and "identity.policy" not in again["versioned"]
     assert services.get(pg, "identity.policy")["version"] == 3
+
+
+def test_a_persons_version_stands_until_the_shipped_file_changes_in_a_new_release(pg, monkeypatch, tmp_path):
+    """W204 (JB's word 2026-12-26): at start-up the kernel re-reads the files it ships. A version a person published
+    over a shipped part stands while the shipped file is the one the kernel last applied; when a new release changes
+    the file, the release's text becomes the next version, and one plain line says so."""
+    _world(monkeypatch)
+    levels.ensure_universe(pg, ev.universe())
+    services.seed(pg)
+    (tmp_path / "prompts").mkdir()
+    f = tmp_path / "prompts" / "hello.v0.json"
+    f.write_text(json.dumps({"format": "orreth-prompt/1", "name": "hello", "text": "Say hello."}), "utf-8")
+    first = crafts.seed(pg, spine=tmp_path)
+    assert first["registered"] == ["hello.prompt"] and services.get(pg, "hello.prompt")["version"] == 1
+    # a person publishes their own wording over the shipped one
+    d = crafts.save_draft(pg, PERSON, "prompt", "hello", {"text": "Say hello, warmly."})
+    proof.settle_kernel_act(pg, crafts.hold_cut(pg, PERSON, d["draft_id"]), approve=True, by=PERSON)
+    assert services.get(pg, "hello.prompt")["version"] == 2
+    # a restart with the same shipped file: the person's version stands
+    again = crafts.seed(pg, spine=tmp_path)
+    assert again["kept"] == ["hello.prompt"] and again["versioned"] == [] and again["replaced"] == []
+    assert services.get(pg, "hello.prompt")["manifest"]["text"] == "Say hello, warmly."
+    # a new release changes the shipped file: its text becomes version 3, and that is said
+    f.write_text(json.dumps({"format": "orreth-prompt/1", "name": "hello", "text": "Say hello and ask how they are."}), "utf-8")
+    rel = crafts.seed(pg, spine=tmp_path)
+    assert rel["versioned"] == ["hello.prompt"] and rel["kept"] == []
+    assert rel["replaced"] == ["A new release changed the hello prompt, so the release's text is now version 3. It replaced version 2, "
+                               "which test published. That version is still in the history: publish it again if you want it back."]
+    assert services.get(pg, "hello.prompt")["manifest"]["text"] == "Say hello and ask how they are."
+    cur = pg.cursor()
+    cur.execute("SELECT manifest, by_did FROM spine_service_versions WHERE name = 'hello.prompt' AND scope = %s AND version = 2", (ev.universe(),))
+    kept_text, kept_by = cur.fetchone()
+    assert (kept_text if isinstance(kept_text, dict) else json.loads(kept_text))["text"] == "Say hello, warmly." and kept_by == PERSON
+    # the next restart changes nothing; and the kernel's own version is still re-pinned silently when its file changes
+    quiet = crafts.seed(pg, spine=tmp_path)
+    assert (quiet["versioned"], quiet["kept"], quiet["replaced"]) == ([], [], [])
+    f.write_text(json.dumps({"format": "orreth-prompt/1", "name": "hello", "text": "Say hello, briefly."}), "utf-8")
+    own = crafts.seed(pg, spine=tmp_path)
+    assert own["versioned"] == ["hello.prompt"] and own["replaced"] == [] and services.get(pg, "hello.prompt")["version"] == 4

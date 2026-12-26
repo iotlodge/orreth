@@ -102,7 +102,7 @@ pub fn shipped(spine: &Path) -> Vec<Value> {
 /// `crafts.seed`: at light the kernel registers every craft the spine ships — the same self
 /// every boot; a changed declaration re-pins (a fact, never unhealthy). `{registered, versioned, refused}`.
 pub async fn seed(g: &mut Ground, w: &World, spine: &Path) -> Result<Value, RoadError> {
-    let (mut made, mut versioned, mut refused_, mut kept) = (Vec::new(), Vec::new(), Vec::new(), Vec::<String>::new());
+    let (mut made, mut versioned, mut refused_, mut kept, mut replaced) = (Vec::new(), Vec::new(), Vec::new(), Vec::<String>::new(), Vec::<String>::new());
     for c in shipped(spine) {
         let (kind, sn, m) = (python_str(&c["kind"]), python_str(&c["shelf_name"]), c["manifest"].clone());
         let v = validate(&kind, &m);
@@ -111,16 +111,22 @@ pub async fn seed(g: &mut Ground, w: &World, spine: &Path) -> Result<Value, Road
             continue;
         }
         let before = services_live::get(g.client(), &w.scope, &sn).await?;
-        if let Some(b) = &before {
-            // 0.3.0 B2: a policy version a person minted stands; the shipped file never overwrites it
-            if kind == "policy" && crafts::is_agent_policy(&b["manifest"]) && b["manifest_hash"] != json!(crafts::pin(&m)) && minted_by_a_person(g.client(), &w.scope, &sn).await? {
-                kept.push(sn.clone());
-                continue;
-            }
-        }
         let out = match &before {
             Some(b) if b["kind"] == json!(kind) && b["state"] != json!("retired") && b["manifest_hash"] != json!(crafts::pin(&m)) => {
-                services_live::version(g, w, &sn, &m, KERNEL).await.map(|_| versioned.push(sn.clone()))
+                // W204 (JB's word 2026-12-26): a version a person published stands until the shipped file itself
+                // changes in a new release; then the release's text is applied, and said
+                let (latest_by, last_shipped) = seed_history(g.client(), &w.scope, &sn).await?;
+                let verdict = crafts::seed_verdict(latest_by.as_deref().is_none_or(|b| b == KERNEL), last_shipped.as_deref(), &crafts::pin(&m));
+                if verdict == "keep" {
+                    kept.push(sn.clone());
+                    continue;
+                }
+                services_live::version(g, w, &sn, &m, KERNEL).await.map(|row| {
+                    versioned.push(sn.clone());
+                    if verdict == "replace" {
+                        replaced.push(crafts::seed_replaced_words(&sn, &kind, row["version"].as_i64().unwrap_or(0), &crate::proof::short(latest_by.as_deref().unwrap_or_default())));
+                    }
+                })
             }
             _ => services_live::register(g, w, &sn, &kind, &m, KERNEL, None, &[]).await.map(|_| {
                 if before.is_none() {
@@ -132,16 +138,20 @@ pub async fn seed(g: &mut Ground, w: &World, spine: &Path) -> Result<Value, Road
             refused_.push(format!("{sn}: {e}"));
         }
     }
-    Ok(json!({"registered": made, "versioned": versioned, "refused": refused_, "kept": kept}))
+    Ok(json!({"registered": made, "versioned": versioned, "refused": refused_, "kept": kept, "replaced": replaced}))
 }
 
-/// Was the version that stands on the shelf put there by someone other than the kernel's own seed?
-pub async fn minted_by_a_person<C: GenericClient>(c: &C, scope: &str, shelf_name: &str) -> Result<bool, RoadError> {
+/// Who made the version in use, and the hash of the shipped text the kernel last applied (or none).
+pub async fn seed_history<C: GenericClient>(c: &C, scope: &str, shelf_name: &str) -> Result<(Option<String>, Option<String>), RoadError> {
     let by: Option<String> = c
         .query_opt("SELECT by_did FROM spine_service_versions WHERE name = $1 AND scope = $2 ORDER BY version DESC LIMIT 1", &[&shelf_name, &scope])
         .await?
         .map(|r| r.get(0));
-    Ok(by.is_some_and(|b| b != KERNEL))
+    let last: Option<String> = c
+        .query_opt("SELECT manifest_hash FROM spine_service_versions WHERE name = $1 AND scope = $2 AND by_did = $3 ORDER BY version DESC LIMIT 1", &[&shelf_name, &scope, &KERNEL])
+        .await?
+        .map(|r| r.get(0));
+    Ok((by, last))
 }
 
 /// A craft by its bare name and kind — the shelf's row, or none.
