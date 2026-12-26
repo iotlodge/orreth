@@ -203,6 +203,13 @@ pub fn agent_policy(m: &Value) -> Value {
     ok()
 }
 
+/// A list of names: every one a non-empty word, none twice (an empty list is a list).
+fn names(v: &Value) -> bool {
+    let Some(a) = v.as_array() else { return false };
+    let all: Vec<&str> = a.iter().filter_map(Value::as_str).filter(|x| !x.trim().is_empty()).collect();
+    all.len() == a.len() && all.iter().collect::<std::collections::HashSet<_>>().len() == all.len()
+}
+
 /// `crafts.validate`: the declaration reads whole, or the reason why not — one law per kind.
 pub fn validate(kind: &str, manifest: &Value) -> Value {
     if !is_craft(kind) {
@@ -237,6 +244,10 @@ pub fn validate(kind: &str, manifest: &Value) -> Value {
                     TEMPLATE_KINDS.join(", "),
                     repr_of(Some(&tk))
                 ));
+            }
+            if m.get("skills").is_some_and(|v| !v.is_null() && !names(v)) {
+                // 0.3.0 B2: the skills an agent holds
+                return no("a template's `skills` is a list of skill names, each once".into());
             }
             ok()
         }
@@ -295,6 +306,16 @@ pub fn validate(kind: &str, manifest: &Value) -> Value {
             }
             if s(manifest, "text").is_empty() {
                 return no("a skill is its text (`text`) — the words a body follows".into());
+            }
+            // 0.3.0 B2 (canon 0012 §6): a skill may bring tools, wear a category, and be for built-in agents only
+            if m.get("tools").is_some_and(|v| !v.is_null() && !names(v)) {
+                return no("a skill's `tools` is a list of tool names, each once".into());
+            }
+            if m.get("category").is_some_and(|v| !v.is_null() && !v.as_str().is_some_and(|c| !c.trim().is_empty())) {
+                return no("a skill's `category` is a word".into());
+            }
+            if m.get("firmware").is_some_and(|v| !v.is_null() && !v.is_boolean()) {
+                return no("a skill's `firmware` is true or false — true keeps it to built-in agents".into());
             }
             ok()
         }

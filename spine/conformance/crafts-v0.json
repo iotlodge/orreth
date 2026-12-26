@@ -4696,6 +4696,340 @@
     "ok": true,
     "reason": null
    }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, a skill that brings tools reads whole",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "skill",
+    "manifest": {
+     "format": "orreth-skill/1",
+     "name": "records",
+     "words": "how to read the record",
+     "text": "Look it up before you answer.",
+     "tools": [
+      "lookup",
+      "weather"
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, a skill that brings no tools still reads whole (an empty list)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "skill",
+    "manifest": {
+     "format": "orreth-skill/1",
+     "name": "records",
+     "words": "how to read the record",
+     "text": "Look it up before you answer.",
+     "tools": []
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, a skill with a category and kept to built-in agents reads whole",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "skill",
+    "manifest": {
+     "format": "orreth-skill/1",
+     "name": "records",
+     "words": "how to read the record",
+     "text": "Look it up before you answer.",
+     "tools": [
+      "services"
+     ],
+     "category": "security",
+     "firmware": true
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, a skill whose new fields are null reads whole",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "skill",
+    "manifest": {
+     "format": "orreth-skill/1",
+     "name": "records",
+     "words": "how to read the record",
+     "text": "Look it up before you answer.",
+     "tools": null,
+     "category": null,
+     "firmware": null
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, refuses: a skill's tools that are not a list",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "skill",
+    "manifest": {
+     "format": "orreth-skill/1",
+     "name": "records",
+     "words": "how to read the record",
+     "text": "Look it up before you answer.",
+     "tools": "lookup"
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a skill's `tools` is a list of tool names, each once"
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, refuses: a skill's tools with a blank name",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "skill",
+    "manifest": {
+     "format": "orreth-skill/1",
+     "name": "records",
+     "words": "how to read the record",
+     "text": "Look it up before you answer.",
+     "tools": [
+      "lookup",
+      " "
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a skill's `tools` is a list of tool names, each once"
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, refuses: a skill's tools with a name twice",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "skill",
+    "manifest": {
+     "format": "orreth-skill/1",
+     "name": "records",
+     "words": "how to read the record",
+     "text": "Look it up before you answer.",
+     "tools": [
+      "lookup",
+      "lookup"
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a skill's `tools` is a list of tool names, each once"
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, refuses: a skill's tools with a number in it",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "skill",
+    "manifest": {
+     "format": "orreth-skill/1",
+     "name": "records",
+     "words": "how to read the record",
+     "text": "Look it up before you answer.",
+     "tools": [
+      "lookup",
+      3
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a skill's `tools` is a list of tool names, each once"
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, refuses: a skill's blank category",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "skill",
+    "manifest": {
+     "format": "orreth-skill/1",
+     "name": "records",
+     "words": "how to read the record",
+     "text": "Look it up before you answer.",
+     "category": "  "
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a skill's `category` is a word"
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, refuses: a skill's category that is not a word",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "skill",
+    "manifest": {
+     "format": "orreth-skill/1",
+     "name": "records",
+     "words": "how to read the record",
+     "text": "Look it up before you answer.",
+     "category": [
+      "security"
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a skill's `category` is a word"
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, refuses: a skill's firmware that is not true or false",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "skill",
+    "manifest": {
+     "format": "orreth-skill/1",
+     "name": "records",
+     "words": "how to read the record",
+     "text": "Look it up before you answer.",
+     "firmware": "yes"
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a skill's `firmware` is true or false \u2014 true keeps it to built-in agents"
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, a template that holds skills reads whole",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "template",
+    "manifest": {
+     "format": "orreth-resident-template/1",
+     "name": "bob",
+     "graph": "mind.v0",
+     "kind": "agent",
+     "skills": [
+      "records",
+      "shelf"
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, a template that holds no skills reads whole (an empty list, or null)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "template",
+    "manifest": {
+     "format": "orreth-resident-template/1",
+     "name": "bob",
+     "graph": "mind.v0",
+     "kind": "agent",
+     "skills": []
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, a template whose skills are null reads whole",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "template",
+    "manifest": {
+     "format": "orreth-resident-template/1",
+     "name": "bob",
+     "graph": "mind.v0",
+     "kind": "agent",
+     "skills": null
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, refuses: a template's skills that are not a list",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "template",
+    "manifest": {
+     "format": "orreth-resident-template/1",
+     "name": "bob",
+     "graph": "mind.v0",
+     "kind": "agent",
+     "skills": "records"
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a template's `skills` is a list of skill names, each once"
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, refuses: a template's skills with a name twice",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "template",
+    "manifest": {
+     "format": "orreth-resident-template/1",
+     "name": "bob",
+     "graph": "mind.v0",
+     "kind": "agent",
+     "skills": [
+      "records",
+      "records"
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a template's `skills` is a list of skill names, each once"
+   }
+  },
+  {
+   "name": "craft_manifest: 0.3.0 B2, refuses: a template's skills with a blank name",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "template",
+    "manifest": {
+     "format": "orreth-resident-template/1",
+     "name": "bob",
+     "graph": "mind.v0",
+     "kind": "agent",
+     "skills": [
+      ""
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a template's `skills` is a list of skill names, each once"
+   }
   }
  ]
 }

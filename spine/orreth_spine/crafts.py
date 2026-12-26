@@ -234,6 +234,8 @@ def validate(kind: str, manifest) -> dict:
         tk = manifest.get("kind", "resident")
         if tk not in TEMPLATE_KINDS:
             return {"ok": False, "reason": f"a template's kind is one of {', '.join(TEMPLATE_KINDS)} — got {tk!r}"}
+        if manifest.get("skills") is not None and not _names(manifest["skills"]):   # 0.3.0 B2: the skills an agent holds
+            return {"ok": False, "reason": "a template's `skills` is a list of skill names, each once"}
         return {"ok": True, "reason": None}
     if kind == "binding":
         for k in ("pull", "name"):
@@ -270,8 +272,21 @@ def validate(kind: str, manifest) -> dict:
                 return {"ok": False, "reason": f"a skill has a {k}" + (" — what it is, in one line" if k == "words" else "")}
         if not str(manifest.get("text") or "").strip():
             return {"ok": False, "reason": "a skill is its text (`text`) — the words a body follows"}
+        # 0.3.0 B2 (canon 0012 §6): a skill may bring tools, wear a category, and be for built-in agents only
+        if manifest.get("tools") is not None and not _names(manifest["tools"]):
+            return {"ok": False, "reason": "a skill's `tools` is a list of tool names, each once"}
+        if manifest.get("category") is not None and (not isinstance(manifest["category"], str) or not manifest["category"].strip()):
+            return {"ok": False, "reason": "a skill's `category` is a word"}
+        if manifest.get("firmware") is not None and not isinstance(manifest["firmware"], bool):
+            return {"ok": False, "reason": "a skill's `firmware` is true or false — true keeps it to built-in agents"}
         return {"ok": True, "reason": None}
     return validate_graph(manifest)                  # graph
+
+
+def _names(v) -> bool:
+    """A list of names: every one a non-empty word, none twice (an empty list is a list)."""
+    return (isinstance(v, list) and all(isinstance(x, str) and x.strip() for x in v)
+            and len(set(v)) == len(v))
 
 
 def validate_graph(g) -> dict:

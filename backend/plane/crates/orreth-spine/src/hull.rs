@@ -141,6 +141,66 @@ pub fn skill_words(words: &str, text: &str) -> String {
     format!("\n\nTHE SKILL you follow here \u{2014} {words}:\n{text}")
 }
 
+/// A skill the agent HOLDS (its template names it), as it is added to the system words of every thought.
+pub fn held_skill_words(words: &str, text: &str) -> String {
+    format!("\n\nA SKILL you hold \u{2014} {words}:\n{text}")
+}
+
+// ---- the tools an agent holds (0.3.0 B2: a skill brings its tools; firmware-only is a rule) ----
+
+/// The template kind of a built-in agent.
+pub const BUILT_IN: &str = "firmware";
+
+/// `hull.held`: what an agent may use, worked out once at its birth (canon 0012 §6; JB's locks
+/// 2026-12-26: skills ADD to the template's list · the keepers' tools are for built-in agents only).
+/// `skills` is each skill the template names, in its order, as `{name, manifest, state}` read from
+/// the shelf. Returns `{capabilities, skills, said}`: the list the door goes by, the names of the
+/// skills that count, and one plain line for each thing left out.
+pub fn held(kind: &str, capabilities: &[String], skills: &[Value], firmware_tools: &[String]) -> Value {
+    let built_in = kind == BUILT_IN;
+    let mut caps: Vec<String> = Vec::new();
+    for c in capabilities {
+        if !caps.contains(c) {
+            caps.push(c.clone());
+        }
+    }
+    let (mut counted, mut said): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
+    for sk in skills {
+        let name = sk["name"].as_str().unwrap_or_default().to_string();
+        if counted.contains(&name) {
+            continue;
+        }
+        let m = &sk["manifest"];
+        if !m.is_object() {
+            said.push(format!("the {name} skill is not on the shelf, so it brings no tools"));
+            continue;
+        }
+        if sk["state"].as_str() == Some("retired") {
+            said.push(format!("the {name} skill is retired, so it brings no tools"));
+            continue;
+        }
+        if m["firmware"] == json!(true) && !built_in {
+            said.push(format!("the {name} skill is for built-in agents only, so it brings no tools here"));
+            continue;
+        }
+        counted.push(name);
+        for t in m["tools"].as_array().into_iter().flatten() {
+            let cap = format!("tools:{}", crate::py::python_str(t));
+            if !caps.contains(&cap) {
+                caps.push(cap);
+            }
+        }
+    }
+    if !built_in {
+        let marked: Vec<String> = caps.iter().filter(|c| c.strip_prefix("tools:").is_some_and(|t| firmware_tools.iter().any(|f| f == t))).cloned().collect();
+        for cap in marked {
+            caps.retain(|c| c != &cap);
+            said.push(format!("the {} tool is for built-in agents only, so this agent's door to it stays shut", &cap[6..]));
+        }
+    }
+    json!({"capabilities": caps, "skills": counted, "said": said})
+}
+
 /// The seat's second line: the world the agent serves in, and what it is.
 pub fn world_words(scope: &str, level: &str, name: &str, kind: &str, function: Option<&str>) -> String {
     let f = function.filter(|f| !f.is_empty()).map(|f| format!(" whose function is {f}")).unwrap_or_default();

@@ -530,6 +530,148 @@
    "expect": {
     "consequence": "grave"
    }
+  },
+  {
+   "name": "tool_firmware: the weather tool is open to any agent that is given it",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "weather"
+   },
+   "expect": {
+    "firmware": false
+   }
+  },
+  {
+   "name": "tool_firmware: the acquire tool is open to any agent that is given it",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "acquire"
+   },
+   "expect": {
+    "firmware": false
+   }
+  },
+  {
+   "name": "tool_firmware: the mark tool is open to any agent that is given it",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "mark"
+   },
+   "expect": {
+    "firmware": false
+   }
+  },
+  {
+   "name": "tool_firmware: the purge-memory tool is open to any agent that is given it",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "purge-memory"
+   },
+   "expect": {
+    "firmware": false
+   }
+  },
+  {
+   "name": "tool_firmware: the add-watch tool is for built-in agents only",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "add-watch"
+   },
+   "expect": {
+    "firmware": true
+   }
+  },
+  {
+   "name": "tool_firmware: the draft tool is open to any agent that is given it",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "draft"
+   },
+   "expect": {
+    "firmware": false
+   }
+  },
+  {
+   "name": "tool_firmware: the bench tool is open to any agent that is given it",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "bench"
+   },
+   "expect": {
+    "firmware": false
+   }
+  },
+  {
+   "name": "tool_firmware: the propose tool is open to any agent that is given it",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "propose"
+   },
+   "expect": {
+    "firmware": false
+   }
+  },
+  {
+   "name": "tool_firmware: the services tool is for built-in agents only",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "services"
+   },
+   "expect": {
+    "firmware": true
+   }
+  },
+  {
+   "name": "tool_firmware: the minds tool is for built-in agents only",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "minds"
+   },
+   "expect": {
+    "firmware": true
+   }
+  },
+  {
+   "name": "tool_firmware: the lookup tool is open to any agent that is given it",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "lookup"
+   },
+   "expect": {
+    "firmware": false
+   }
+  },
+  {
+   "name": "tool_firmware: the seal-record tool is open to any agent that is given it",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "seal-record"
+   },
+   "expect": {
+    "firmware": false
+   }
+  },
+  {
+   "name": "tool_firmware: the erase-record tool is open to any agent that is given it",
+   "kind": "tool_firmware",
+   "input": {
+    "name": "erase-record"
+   },
+   "expect": {
+    "firmware": false
+   }
+  },
+  {
+   "name": "tool_firmware_list: the tools kept to built-in agents, in the file's order",
+   "kind": "tool_firmware_list",
+   "input": {},
+   "expect": {
+    "names": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   }
   }
  ]
 }

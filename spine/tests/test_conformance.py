@@ -88,6 +88,10 @@ def _hull_case(kind, inp, exp):
         assert hull.system_words(**inp) == exp["words"]
     elif kind == "hull_skill":
         assert hull.skill_words(inp["words"], inp["text"]) == exp["words"]
+    elif kind == "hull_held":                    # 0.3.0 B2: what an agent holds: its template's tools and its skills', less what is kept to built-in agents
+        assert hull.held(**inp) == exp
+    elif kind == "hull_held_skill":
+        assert hull.held_skill_words(inp["words"], inp["text"]) == exp["words"]
     elif kind == "hull_seat":
         world = hull.world_words(**inp["world"])
         assert (world, hull.seat_words(clock=inp["clock"], world=world, person=inp["person"], canon=inp["canon"])) == (exp["world"], exp["words"])
@@ -643,6 +647,10 @@ def test_fixture(contract, case):
         assert ev.canonical(inp["manifest"]).decode("ascii") == exp["bytes"]
         assert services.pin(inp["manifest"]) == exp["hash"]
     # ---- orreth.tools/1 (P7 sp8 row 2): the declarations as data — both kernels read tools.v0.json by name ----
+    elif kind == "tool_firmware":               # 0.3.0 B2: the mark that keeps a tool to built-in agents, read from the one file
+        assert {"firmware": tools.firmware_only(tools.TOOLS[inp["name"]])} == exp
+    elif kind == "tool_firmware_list":
+        assert {"names": tools.firmware_tools()} == exp
     elif kind == "tool_manifest":               # the declaration → the registry's pin, byte-identical on both kernels
         t = tools.TOOLS[inp["name"]]
         m = tools.tool_manifest(inp["name"], t)

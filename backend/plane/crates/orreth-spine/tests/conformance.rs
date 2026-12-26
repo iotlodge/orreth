@@ -38,14 +38,14 @@ use std::path::PathBuf;
 /// 0.3.0 Phase B, B1: the hull's pure laws (`hull-v0.json`), the reply tool (`reply-v0.json`) and the graph's
 /// run-time pick (`crafts-v0.json`) — checked by `check_hull`.
 const HULL_KINDS: &[&str] = &[
-    "hull_names", "hull_system", "hull_skill", "hull_seat", "hull_prompt", "hull_note", "hull_judging", "hull_settle",
+    "hull_names", "hull_system", "hull_skill", "hull_held", "hull_held_skill", "hull_seat", "hull_prompt", "hull_note", "hull_judging", "hull_settle",
     "hull_silent", "hull_hold", "hull_chain", "hull_may_ask", "hull_fill", "hull_run",
     "reply_tool_names", "reply_tool_verdict_spec", "reply_verdict", "reply_offered", "reply_sayable", "reply_with_words",
     "reply_from_tool", "reply_did_line", "graph_next", "graph_when_words", "graph_rounds",
 ];
 
 const PORTED_KINDS: &[&str] = &[
-    "hull_names", "hull_system", "hull_skill", "hull_seat", "hull_prompt", "hull_note", "hull_judging", "hull_settle",
+    "hull_names", "hull_system", "hull_skill", "hull_held", "hull_held_skill", "hull_seat", "hull_prompt", "hull_note", "hull_judging", "hull_settle",
     "hull_silent", "hull_hold", "hull_chain", "hull_may_ask", "hull_fill", "hull_run",
     "reply_tool_names", "reply_tool_verdict_spec", "reply_verdict", "reply_offered", "reply_sayable", "reply_with_words",
     "reply_from_tool", "reply_did_line", "graph_next", "graph_when_words", "graph_rounds",
@@ -305,6 +305,8 @@ const PORTED_KINDS: &[&str] = &[
     "ladder_step",
     "manifest_pin",
     "tool_manifest",
+    "tool_firmware",
+    "tool_firmware_list",
     "tool_consequence",
     "ask_fact",
     "refused_fact",
@@ -1343,6 +1345,16 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             );
         }
         // ---- orreth.tools/1 (P7 sp8 row 2): the declarations as data — both kernels read tools.v0.json by name ----
+        "tool_firmware" | "tool_firmware_list" => {
+            // 0.3.0 B2: the mark that keeps a tool to built-in agents, read from the one file
+            let decls = tools::declarations(&tools::spine_dir()).map_err(|e| format!("the declarations: {e}"))?;
+            if kind == "tool_firmware_list" {
+                same!(json!({"names": tools::firmware_tools(&decls)}), exp.clone(), "the tools kept to built-in agents");
+            } else {
+                let d = tools::declared(&decls, s(&inp["name"])).ok_or_else(|| format!("no built-in named {} is declared", inp["name"]))?;
+                same!(json!({"firmware": tools::firmware_only(d)}), exp.clone(), "the mark");
+            }
+        }
         "tool_manifest" | "tool_consequence" => {
             let decls = tools::declarations(&tools::spine_dir())
                 .map_err(|e| format!("the declarations: {e}"))?;
@@ -3285,6 +3297,12 @@ fn check_hull(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "the system words"
         ),
         "hull_skill" => same!(json!(hull::skill_words(&st(&inp["words"]), &st(&inp["text"]))), exp["words"], "the skill's words"),
+        "hull_held" => same!(
+            hull::held(&st(&inp["kind"]), &list(&inp["capabilities"]), inp["skills"].as_array().map(Vec::as_slice).unwrap_or_default(), &list(&inp["firmware_tools"])),
+            exp.clone(),
+            "what the agent holds"
+        ),
+        "hull_held_skill" => same!(json!(hull::held_skill_words(&st(&inp["words"]), &st(&inp["text"]))), exp["words"], "the held skill's words"),
         "hull_seat" => {
             let w = &inp["world"];
             let world = hull::world_words(&st(&w["scope"]), &st(&w["level"]), &st(&w["name"]), &st(&w["kind"]), w["function"].as_str());

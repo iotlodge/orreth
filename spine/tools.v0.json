@@ -1,6 +1,6 @@
 {
   "format": "orreth-tools/1",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "words": "the built-in tools a kernel seeds on the shelf at light and probes by describe — their DECLARATIONS only (name · words · input schema · consequence class · the ground and master flags · which arguments hold at the interlock), read by both kernels (P7 sp8 row 2). A tool's EXECUTION stays body-side: the Python body binds each name to its executor and refuses to start when a declaration has none; the kernel authorizes, journals and meters, it never runs the call. MCP-born tools never live here — their server lists them onto the shelf.",
   "tools": [
     {
@@ -82,6 +82,7 @@
     },
     {
       "name": "add-watch",
+      "firmware": true,
       "description": "Propose a new monitoring watch: a named ALERT on one metric (outbox_pending · oldest_outbox_age_s · asks_received · bodies_alive · bodies_dormant · door_p95_ms — the slowest door's p95 in milliseconds · pool_busy · pool_waiting — the ground pool's strain) — the watch turns RED when `metric op threshold` holds and is green otherwise (ops: <= >= < > ==). To catch dormant bodies: bodies_dormant > 0. To catch asks left waiting: asks_received > 0. To catch a slow door: door_p95_ms > 1000. It holds for the human's yes before it lands. When the human asks you to propose a watch, call this tool — never describe the watch in words instead.",
       "input_schema": {
         "type": "object",
@@ -222,6 +223,7 @@
     },
     {
       "name": "services",
+      "firmware": true,
       "description": "Keep the shelf of services. action=register adds an MCP server (name: a short lowercase name; locator: its command line or URL, or env:NAME; secrets_with: the env NAMES it needs) and lists its tools onto the shelf. action=check probes one service by name, or every MCP server when no name is given. action=retire / restore move a service by name. action=changes reads what changed on the shelf since the last ask. action=list names what stands. Register, retire and restore hold for the human's yes at the interlock; check, changes and list run at once. When the human asks you to add, check, retire or restore, CALL this tool — never describe the act instead.",
       "input_schema": {
         "type": "object",
@@ -272,6 +274,7 @@
     },
     {
       "name": "minds",
+      "firmware": true,
       "description": "Keep the Stable of minds. action=register adds a mind (name: a short lowercase name; provider: anthropic | openrouter | ollama | openai | compatible; model: the model id). Everything else has a default — NEVER ask the human for it: base is only for compatible (ollama reaches the laptop's own Ollama by default); klass defaults to standard (fast | standard | deep); the key is the provider's env NAME by default — never a value; prices are read from the gateway. With a name, a provider and a model in hand, CALL register at once — the hold at the interlock is the human's yes. action=check probes one mind by name or every mind. action=search finds minds (q, klass, max_in_per_m, modality); action=list names what stands. action=assign points a body (subject: its name, or * for every body) at a mind (stall) for a class of work (klass: fast | standard | deep, or any for all its work — the default); action=unassign lifts it. action=fuel reads a body's allowance and spend (subject); action=refill adds dollars (subject, usd). action=spend rolls the meter up. action=retire / restore move a mind by name; action=repin re-pins a mind whose deal moved. action=changes reads what changed. Register, assign, unassign, refill, retire, restore and repin hold for the human's yes at the interlock; the rest run at once. When the human asks you to add, check, assign, refill, retire or restore, CALL this tool — never describe the act instead.",
       "input_schema": {
         "type": "object",

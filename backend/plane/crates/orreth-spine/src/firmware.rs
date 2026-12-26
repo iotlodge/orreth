@@ -183,10 +183,21 @@ struct Agent {
     rounds: usize,
     /// The shipped tool declarations (`tools.v0.json`): what the door may offer.
     tools: Vec<Value>,
+    /// 0.3.0 B2: what this life holds, worked out at its birth (`hull::held`): the tools the door goes by,
+    /// the skills that count (`{name, manifest, hash}`), and what was left out, in plain lines.
+    held: Mutex<Option<Held>>,
     /// Does this agent hold a run that waits? Looked at on a cadence only while it does (and once at the start of a life).
     has_waits: AtomicBool,
     /// How often each waiting run has stumbled on its way back, in this life.
     stumbles: Mutex<HashMap<String, u32>>,
+}
+
+/// What a life holds (0.3.0 B2): its tools, its skills, and what was left out.
+#[derive(Clone, Default)]
+struct Held {
+    caps: Vec<String>,
+    skills: Vec<Value>,
+    said: Vec<String>,
 }
 
 /// The agents this hull carries, by their template's function: the grader and the identity agent.
@@ -299,8 +310,51 @@ impl Agent {
         Who { universe: &self.universe, scope: &self.scope, did: &self.did, name: &self.name, ask }
     }
 
+    /// The tools and other capabilities this life goes by: what `hold` worked out at its birth,
+    /// and before that the template's own list.
     fn caps(&self) -> Vec<String> {
-        strings(&self.template["capabilities"])
+        match self.held.lock().ok().and_then(|h| h.clone()) {
+            Some(h) => h.caps,
+            None => strings(&self.template["capabilities"]),
+        }
+    }
+
+    fn held(&self) -> Held {
+        self.held.lock().ok().and_then(|h| h.clone()).unwrap_or_default()
+    }
+
+    /// 0.3.0 B2 (canon 0012 §6): what this life may use, worked out once at its birth by `hull::held`:
+    /// the template's own tools, plus the tools of every skill it holds that stands on the shelf, less
+    /// any tool or skill kept to built-in agents when this is not one. A tool this hull's door does not
+    /// carry yet is left out and said, never offered.
+    async fn hold(&self, g: &Ground) -> Result<(), RoadError> {
+        let mut rows: Vec<Value> = Vec::new();
+        for n in strings(&self.template["skills"]) {
+            let r = crafts_live::get(g.client(), &self.universe.scope, &n, "skill").await.ok().flatten();
+            rows.push(match r {
+                Some(r) => json!({"name": n, "manifest": r["manifest"], "state": r["state"], "hash": r["manifest_hash"]}),
+                None => json!({"name": n, "manifest": null, "state": null, "hash": null}),
+            });
+        }
+        let h = hull::held(&self.kind, &strings(&self.template["capabilities"]), &rows, &crate::tools::firmware_tools(&self.tools));
+        let mut caps = strings(&h["capabilities"]);
+        let mut said = strings(&h["said"]);
+        let uncarried: Vec<String> = caps
+            .iter()
+            .filter_map(|c| c.strip_prefix("tools:"))
+            .filter(|t| *t != reply::TOOL && !mind::CARRIED_TOOLS.contains(t))
+            .map(str::to_string)
+            .collect();
+        for t in uncarried {
+            caps.retain(|c| c != &format!("tools:{t}"));
+            said.push(format!("the {t} tool is not carried by the Rust hull yet, so this agent's door to it stays shut"));
+        }
+        let counted = strings(&h["skills"]);
+        let skills = rows.into_iter().filter(|r| r["name"].as_str().is_some_and(|n| counted.iter().any(|c| c == n))).collect();
+        if let Ok(mut slot) = self.held.lock() {
+            *slot = Some(Held { caps, skills, said });
+        }
+        Ok(())
     }
 
     // ---- birth -----------------------------------------------------------------------------------
@@ -338,6 +392,11 @@ impl Agent {
             let component = crafts::craft_name(p["name"].as_str().unwrap_or(&self.name), "policy").map_err(RoadError::Refused)?;
             worn.push(json!({"component": component, "kind": "policy", "hash": content_hash(p)}));
         }
+        for sk in self.held().skills {
+            // 0.3.0 B2: a held skill is worn too, by the shelf's pin: "who uses this skill" is on the record, and a changed one waits for the owner's yes
+            let component = crafts::craft_name(sk["name"].as_str().unwrap_or_default(), "skill").map_err(RoadError::Refused)?;
+            worn.push(json!({"component": component, "kind": "skill", "hash": sk["hash"]}));
+        }
         Ok(worn)
     }
 
@@ -371,6 +430,7 @@ impl Agent {
             self.refuse(g, &prof.to_value(), &json!({"cell": here.cell, "metal": here.metal, "seats": budget.seats}), &reasons).await?;
             return Ok(Err(reasons));
         }
+        self.hold(g).await?; // 0.3.0 B2: the tools this life holds, its template's and its skills'
         let worn = self.worn(g).await?;
         let (u, sc) = (self.universe.scope.clone(), self.scope.clone());
         let tx = g.client_mut().transaction().await?;
@@ -820,6 +880,17 @@ impl Agent {
                 }
                 _ => worn.push(format!("skill {s} (not on the shelf \u{2014} not read)")),
             }
+        }
+        let held = self.held();
+        for sk in &held.skills {
+            // 0.3.0 B2: a skill the agent HOLDS is read at every thought
+            if sk["name"].as_str() != node["skill"].as_str() {
+                system.push_str(&hull::held_skill_words(sk["manifest"]["words"].as_str().unwrap_or_default(), sk["manifest"]["text"].as_str().unwrap_or_default()));
+            }
+        }
+        if !held.said.is_empty() {
+            // … and what was left out at birth is said, never silent
+            worn.push(format!("not held: {}", held.said.join("; ")));
         }
         system.push_str(&format!("\n\n{}", self.seat_words(g, sv).await?));
         let prompt = hull::prompt_words(&strings(&state["notes"]), state["text"].as_str().unwrap_or_default());
@@ -2137,6 +2208,7 @@ pub async fn run(args: Args) -> i32 {
         scope: scope.clone(),
         tools: crate::tools::declarations(&spine).unwrap_or_default(),
         duties: crate::policy::load(&spine, &name),
+        held: Mutex::new(None),
         has_waits: AtomicBool::new(true),
         stumbles: Mutex::new(HashMap::new()),
         spine,

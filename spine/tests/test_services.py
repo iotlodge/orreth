@@ -382,7 +382,8 @@ def test_the_tool_door_moves_the_declarations_are_data_and_the_body_binds_them(t
     for d in decls:                                    # the file's pin IS the door's pin, every built-in
         assert services.pin(tools.tool_manifest(d["name"], d)) == \
             services.pin(tools.tool_manifest(d["name"], tools.TOOLS[d["name"]]))
-        assert set(d) <= {"name", "description", "input_schema", "consequence", "ground", "master", "held_by"}
+        assert set(d) <= {"name", "description", "input_schema", "consequence", "ground", "master", "held_by",
+                          "firmware"}   # 0.3.0 B2: the mark that keeps a tool to built-in agents (a door's flag, never the pin's)
     assert services.pin(tools.tool_manifest("weather", tools.TOOLS["weather"])) == \
         "sha256:845484c281d4eaa8fa9a303fb2c2861529938fb6e814f05bc825cf13d40d7503"   # services-v0's pin, unmoved
     with pytest.raises(RuntimeError, match="no executor"):

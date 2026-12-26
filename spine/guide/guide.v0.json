@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.36.4",
+  "version": "0.37.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -680,7 +680,7 @@
       "when": "crew",
       "group": "agents",
       "title": "Tools and services",
-      "lead": "The shelf lists every tool, service and AI model the kernel manages. Each one is registered, then checked as healthy or unhealthy, and can be retired. Retired means resting: it can be restored, and it is never deleted.",
+      "lead": "The shelf lists every tool, service and AI model the kernel manages. Each one is registered, then checked as healthy or unhealthy, and can be retired. Retired means resting: it can be restored, and it is never deleted. Three tools are kept to built-in agents only: the one that tends this shelf, the one that tends the AI models, and the one that adds a kernel alarm. An agent you build is never given them, even if its template or one of its skills asks for them.",
       "entries": [
         {
           "say": "what services are here? \u00b7 show the tools \u00b7 show the LLMs \u00b7 show the crafts",
@@ -738,7 +738,7 @@
       "when": "crew",
       "group": "agents",
       "title": "The parts an agent is made of",
-      "lead": "An agent is made of parts, called crafts: a template, prompts, skills, a policy, a graph (its steps) and golden cases (its tests). Parts live on the shelf with a version number, and the shelf shows which agents use each one.",
+      "lead": "An agent is made of parts, called crafts: a template, prompts, skills, a policy, a graph (its steps) and golden cases (its tests). Parts live on the shelf with a version number, and the shelf shows which agents use each one. A skill can bring tools: an agent that holds a skill may use the tools that skill names, as well as the tools its own template names. The skills an agent holds are listed in its template under \"skills\", and each is shown among the parts the agent uses.",
       "entries": [
         {
           "say": "show the crafts \u00b7 show the templates \u00b7 show the prompts \u00b7 show the graphs",
@@ -1120,7 +1120,7 @@
       "when": "chat",
       "group": "health",
       "title": "Identity checks",
-      "lead": "Every five minutes the kernel asks each running agent to prove it is who it says, by signing a fresh challenge with its own key. An agent that does not answer in two minutes, or answers wrongly, fails the check, and an alarm turns red. Two built-in agents help here: the identity agent and the security agent. Neither decides anything; each reports and signs what it found.",
+      "lead": "Every five minutes the kernel asks each running agent to prove it is who it says, by signing a fresh challenge with its own key. An agent that does not answer in two minutes, or answers wrongly, fails the check, and an alarm turns red. Two built-in agents help here: the identity agent and the security agent. Neither decides anything; each reports and signs what it found. The identity agent also holds a skill for reading the kernel's record: ask it who approved an agent or a tool, or what one has done, and it looks that up before it answers. Its reply says that it used the lookup tool, and each lookup is kept so you can run it again (\"what was looked up\").",
       "entries": [
         {
           "say": "show the key checks",

@@ -2676,6 +2676,617 @@
     "ok": true,
     "opening": "the work node runs graph loop.v0: try \u00b7 may come back to a step, 2 times at most"
    }
+  },
+  {
+   "name": "hull_held: no skills: the template's own list stands",
+   "kind": "hull_held",
+   "input": {
+    "kind": "firmware",
+    "capabilities": [
+     "ask",
+     "tools:lookup"
+    ],
+    "skills": [],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask",
+     "tools:lookup"
+    ],
+    "skills": [],
+    "said": []
+   }
+  },
+  {
+   "name": "hull_held: a skill adds its tools after the template's own",
+   "kind": "hull_held",
+   "input": {
+    "kind": "firmware",
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [
+     {
+      "name": "records",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "records",
+       "words": "w",
+       "text": "t",
+       "tools": [
+        "lookup"
+       ]
+      },
+      "state": "healthy"
+     }
+    ],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask",
+     "tools:lookup"
+    ],
+    "skills": [
+     "records"
+    ],
+    "said": []
+   }
+  },
+  {
+   "name": "hull_held: a tool the template already names is not added twice",
+   "kind": "hull_held",
+   "input": {
+    "kind": "resident",
+    "capabilities": [
+     "ask",
+     "tools:lookup"
+    ],
+    "skills": [
+     {
+      "name": "records",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "records",
+       "words": "w",
+       "text": "t",
+       "tools": [
+        "lookup",
+        "weather"
+       ]
+      },
+      "state": "healthy"
+     }
+    ],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask",
+     "tools:lookup",
+     "tools:weather"
+    ],
+    "skills": [
+     "records"
+    ],
+    "said": []
+   }
+  },
+  {
+   "name": "hull_held: two skills: the union, in the order held",
+   "kind": "hull_held",
+   "input": {
+    "kind": "agent",
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [
+     {
+      "name": "records",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "records",
+       "words": "w",
+       "text": "t",
+       "tools": [
+        "lookup"
+       ]
+      },
+      "state": "healthy"
+     },
+     {
+      "name": "sky",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "sky",
+       "words": "w",
+       "text": "t",
+       "tools": [
+        "weather",
+        "lookup"
+       ]
+      },
+      "state": "healthy"
+     }
+    ],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask",
+     "tools:lookup",
+     "tools:weather"
+    ],
+    "skills": [
+     "records",
+     "sky"
+    ],
+    "said": []
+   }
+  },
+  {
+   "name": "hull_held: a skill with no tools counts and brings nothing",
+   "kind": "hull_held",
+   "input": {
+    "kind": "agent",
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [
+     {
+      "name": "shelf",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "shelf",
+       "words": "w",
+       "text": "t"
+      },
+      "state": "healthy"
+     }
+    ],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [
+     "shelf"
+    ],
+    "said": []
+   }
+  },
+  {
+   "name": "hull_held: a skill named twice counts once",
+   "kind": "hull_held",
+   "input": {
+    "kind": "agent",
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [
+     {
+      "name": "records",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "records",
+       "words": "w",
+       "text": "t",
+       "tools": [
+        "lookup"
+       ]
+      },
+      "state": "healthy"
+     },
+     {
+      "name": "records",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "records",
+       "words": "w",
+       "text": "t",
+       "tools": [
+        "weather"
+       ]
+      },
+      "state": "healthy"
+     }
+    ],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask",
+     "tools:lookup"
+    ],
+    "skills": [
+     "records"
+    ],
+    "said": []
+   }
+  },
+  {
+   "name": "hull_held: a skill not on the shelf brings nothing, and it is said",
+   "kind": "hull_held",
+   "input": {
+    "kind": "firmware",
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [
+     {
+      "name": "ghost",
+      "manifest": null,
+      "state": null
+     }
+    ],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [],
+    "said": [
+     "the ghost skill is not on the shelf, so it brings no tools"
+    ]
+   }
+  },
+  {
+   "name": "hull_held: a retired skill brings nothing, and it is said",
+   "kind": "hull_held",
+   "input": {
+    "kind": "firmware",
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [
+     {
+      "name": "records",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "records",
+       "words": "w",
+       "text": "t",
+       "tools": [
+        "lookup"
+       ]
+      },
+      "state": "retired"
+     }
+    ],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [],
+    "said": [
+     "the records skill is retired, so it brings no tools"
+    ]
+   }
+  },
+  {
+   "name": "hull_held: a skill kept to built-in agents is refused to an agent a person built",
+   "kind": "hull_held",
+   "input": {
+    "kind": "agent",
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [
+     {
+      "name": "tending",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "tending",
+       "words": "w",
+       "text": "t",
+       "tools": [
+        "lookup"
+       ],
+       "firmware": true
+      },
+      "state": "healthy"
+     }
+    ],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [],
+    "said": [
+     "the tending skill is for built-in agents only, so it brings no tools here"
+    ]
+   }
+  },
+  {
+   "name": "hull_held: a skill kept to built-in agents is refused to a resident",
+   "kind": "hull_held",
+   "input": {
+    "kind": "resident",
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [
+     {
+      "name": "tending",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "tending",
+       "words": "w",
+       "text": "t",
+       "tools": [
+        "lookup"
+       ],
+       "firmware": true
+      },
+      "state": "healthy"
+     }
+    ],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [],
+    "said": [
+     "the tending skill is for built-in agents only, so it brings no tools here"
+    ]
+   }
+  },
+  {
+   "name": "hull_held: a skill kept to built-in agents is held by a built-in agent",
+   "kind": "hull_held",
+   "input": {
+    "kind": "firmware",
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [
+     {
+      "name": "tending",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "tending",
+       "words": "w",
+       "text": "t",
+       "tools": [
+        "services"
+       ],
+       "firmware": true
+      },
+      "state": "healthy"
+     }
+    ],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask",
+     "tools:services"
+    ],
+    "skills": [
+     "tending"
+    ],
+    "said": []
+   }
+  },
+  {
+   "name": "hull_held: a tool kept to built-in agents, named by the template, is shut to an agent a person built",
+   "kind": "hull_held",
+   "input": {
+    "kind": "agent",
+    "capabilities": [
+     "ask",
+     "tools:services",
+     "tools:lookup"
+    ],
+    "skills": [],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask",
+     "tools:lookup"
+    ],
+    "skills": [],
+    "said": [
+     "the services tool is for built-in agents only, so this agent's door to it stays shut"
+    ]
+   }
+  },
+  {
+   "name": "hull_held: a tool kept to built-in agents, brought by an open skill, is shut to a resident",
+   "kind": "hull_held",
+   "input": {
+    "kind": "resident",
+    "capabilities": [
+     "ask"
+    ],
+    "skills": [
+     {
+      "name": "keeper",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "keeper",
+       "words": "w",
+       "text": "t",
+       "tools": [
+        "minds",
+        "weather"
+       ]
+      },
+      "state": "healthy"
+     }
+    ],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask",
+     "tools:weather"
+    ],
+    "skills": [
+     "keeper"
+    ],
+    "said": [
+     "the minds tool is for built-in agents only, so this agent's door to it stays shut"
+    ]
+   }
+  },
+  {
+   "name": "hull_held: a built-in agent holds the tools kept to built-in agents",
+   "kind": "hull_held",
+   "input": {
+    "kind": "firmware",
+    "capabilities": [
+     "ask",
+     "tools:services"
+    ],
+    "skills": [
+     {
+      "name": "keeper",
+      "manifest": {
+       "format": "orreth-skill/1",
+       "name": "keeper",
+       "words": "w",
+       "text": "t",
+       "tools": [
+        "minds",
+        "add-watch"
+       ]
+      },
+      "state": "healthy"
+     }
+    ],
+    "firmware_tools": [
+     "add-watch",
+     "services",
+     "minds"
+    ]
+   },
+   "expect": {
+    "capabilities": [
+     "ask",
+     "tools:services",
+     "tools:minds",
+     "tools:add-watch"
+    ],
+    "skills": [
+     "keeper"
+    ],
+    "said": []
+   }
+  },
+  {
+   "name": "hull_held: the template's own list named twice is read once",
+   "kind": "hull_held",
+   "input": {
+    "kind": "firmware",
+    "capabilities": [
+     "ask",
+     "ask",
+     "tools:lookup"
+    ],
+    "skills": [],
+    "firmware_tools": []
+   },
+   "expect": {
+    "capabilities": [
+     "ask",
+     "tools:lookup"
+    ],
+    "skills": [],
+    "said": []
+   }
+  },
+  {
+   "name": "hull_held: with no tool marked, nothing is shut",
+   "kind": "hull_held",
+   "input": {
+    "kind": "agent",
+    "capabilities": [
+     "tools:services"
+    ],
+    "skills": [],
+    "firmware_tools": []
+   },
+   "expect": {
+    "capabilities": [
+     "tools:services"
+    ],
+    "skills": [],
+    "said": []
+   }
+  },
+  {
+   "name": "hull_held_skill: a held skill's words",
+   "kind": "hull_held_skill",
+   "input": {
+    "words": "how to read the record",
+    "text": "Look it up before you answer."
+   },
+   "expect": {
+    "words": "\n\nA SKILL you hold \u2014 how to read the record:\nLook it up before you answer."
+   }
   }
  ]
 }

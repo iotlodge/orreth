@@ -151,6 +151,56 @@ def skill_words(words: str, text: str) -> str:
     return "\n\nTHE SKILL you follow here — " + str(words or "") + ":\n" + str(text or "")
 
 
+def held_skill_words(words: str, text: str) -> str:
+    """A skill the agent HOLDS (its template names it), as it is added to the system words of every thought."""
+    return "\n\nA SKILL you hold — " + str(words or "") + ":\n" + str(text or "")
+
+
+# ---- the tools an agent holds (0.3.0 B2: a skill brings its tools; firmware-only is a rule) ----
+
+BUILT_IN = "firmware"            # the template kind of a built-in agent
+
+
+def held(*, kind: str, capabilities=(), skills=(), firmware_tools=()) -> dict:
+    """What an agent may use, worked out once at its birth (canon 0012 §6; JB's locks 2026-12-26:
+    skills ADD to the template's list · the keepers' tools are for built-in agents only).
+
+    `capabilities` is the template's own list (a seat's already joined to it). `skills` is each
+    skill the template names, in its order, as `{name, manifest, state}` read from the shelf
+    (`manifest` None when the shelf has none). `firmware_tools` names the tools marked for
+    built-in agents only.
+
+    Returns `{capabilities, skills, said}`: the list the door goes by, the names of the skills
+    that count (worn, and read at every thought), and one plain line for each thing left out."""
+    built_in = kind == BUILT_IN
+    caps = list(dict.fromkeys(str(c) for c in (capabilities or ())))
+    counted, said = [], []
+    for sk in skills or ():
+        name, m = str(sk.get("name") or ""), sk.get("manifest")
+        if name in counted:
+            continue
+        if not isinstance(m, dict):
+            said.append(f"the {name} skill is not on the shelf, so it brings no tools")
+            continue
+        if sk.get("state") == "retired":
+            said.append(f"the {name} skill is retired, so it brings no tools")
+            continue
+        if m.get("firmware") is True and not built_in:
+            said.append(f"the {name} skill is for built-in agents only, so it brings no tools here")
+            continue
+        counted.append(name)
+        for t in m.get("tools") or ():
+            cap = f"tools:{t}"
+            if cap not in caps:
+                caps.append(cap)
+    if not built_in:
+        marked = {str(t) for t in (firmware_tools or ())}
+        for cap in [c for c in caps if c.startswith("tools:") and c[6:] in marked]:
+            caps.remove(cap)
+            said.append(f"the {cap[6:]} tool is for built-in agents only, so this agent's door to it stays shut")
+    return {"capabilities": caps, "skills": counted, "said": said}
+
+
 def world_words(*, scope: str, level: str, name: str, kind: str, function: str | None) -> str:
     """The seat's second line: the world the agent serves in, and what it is."""
     return (f"THE WORLD you serve in is {scope} ({level}); you are {name}, "

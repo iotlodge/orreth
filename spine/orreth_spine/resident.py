@@ -330,6 +330,9 @@ class Resident:
             self.template["capabilities"] = list(dict.fromkeys(
                 self.template.get("capabilities", [])
                 + self.binding.get("capabilities", [])))   # the seat's tools
+            if self.binding.get("skills"):                 # 0.3.0 B2: … and the skills the seat holds
+                self.template["skills"] = list(dict.fromkeys(
+                    list(self.template.get("skills") or []) + list(self.binding["skills"])))
             if self.binding.get("mind"):                   # THE STUDIO sp11: a binding may name the seat's mind by stock
                 self.template["mind"] = dict(self.binding["mind"])   # (the Workshop's agent on Opus, canon 0011 §6); the
         # THE STUDIO sp11, THE AGENT MAKES IT ALL: the rounds a mind may act through in one serve — the  # Stable's assignment still wins
@@ -411,6 +414,7 @@ class Resident:
         from . import body as _body, crafts
         outbox.ensure_schema(conn)
         crafts.ensure_schema(conn)
+        self.hold(conn)                             # 0.3.0 B2: the tools this life holds — its template's and its skills'
         worn = self.worn(conn)                      # Phase 8 sp2: what this life is made of, by the shelf's pins
         with conn.transaction():
             cur = conn.cursor()
@@ -449,6 +453,28 @@ class Resident:
                 "policy_version": self.policy["version"],
                 "placement": dict(self.placement)}
 
+    def hold(self, conn) -> dict:
+        """0.3.0 B2 (canon 0012 §6): what this life may use, worked out once at its birth by `hull.held` —
+        the template's own tools, plus the tools of every skill it holds that stands on the shelf, less
+        any tool or skill kept to built-in agents when this is not one. The door goes by the result."""
+        from . import crafts, tools as _tools
+        if getattr(self, "_declared", None) is None:
+            self._declared = list(self.template.get("capabilities", []))   # what the template itself names
+        rows = []
+        for n in self.template.get("skills") or []:
+            try:
+                r = crafts.get(conn, str(n), "skill")
+            except Exception:                       # noqa: BLE001 — a ground without the shelf yet
+                r = None
+            rows.append({"name": str(n), "manifest": r["manifest"] if r else None,
+                         "state": r["state"] if r else None, "hash": r["manifest_hash"] if r else None})
+        h = _hull.held(kind=self.kind, capabilities=self._declared, skills=rows,
+                       firmware_tools=_tools.firmware_tools())
+        self.template["capabilities"] = h["capabilities"]
+        self.held_skills = [r for r in rows if r["name"] in h["skills"]]
+        self.held_said = h["said"]
+        return h
+
     def worn(self, conn) -> list[dict]:
         """The components this body is made of (Phase 8 sp2): its template, its binding, its
         policy, its graph and its golden set — each named with the content hash the shelf pins,
@@ -467,7 +493,11 @@ class Resident:
             gold = None
         if gold and gold["state"] != "retired":
             parts["golden"] = {"name": self.template["name"], "hash": gold["manifest_hash"]}
-        return crafts.wear_of(parts)
+        worn = crafts.wear_of(parts)
+        for sk in getattr(self, "held_skills", None) or []:     # 0.3.0 B2: a held skill is worn too, by the shelf's pin,
+            worn.append({"component": crafts.craft_name(sk["name"], "skill"),   # so "who uses this skill" is on the record
+                         "kind": "skill", "hash": sk["hash"]})                  # and a changed one waits for the owner's yes
+        return worn
 
     def graph_declaration(self, conn=None) -> dict | None:
         """The template's `graph` component — the shelf first, the spine's folder as the fallback
@@ -938,6 +968,11 @@ class Resident:
                         worn.append(f"skill {node['skill']}")
                     else:
                         worn.append(f"skill {node['skill']} (not on the shelf — not read)")
+                for sk in getattr(self, "held_skills", None) or []:   # 0.3.0 B2: a skill the agent HOLDS is read at every thought
+                    if sk["name"] != node.get("skill"):
+                        system += _hull.held_skill_words(sk["manifest"].get("words") or "", sk["manifest"].get("text") or "")
+                if getattr(self, "held_said", None):   # … and what was left out at birth is said, never silent
+                    worn.append("not held: " + "; ".join(self.held_said))
                 system += "\n\n" + self.seat_words(self._serve_conn, self._current_ask)
                 prompt = _hull.prompt_words(s["notes"], s["text"])
                 caps = list(self.template.get("capabilities", []))
@@ -999,12 +1034,16 @@ class Resident:
                         settled = _hull.settle(reply, door.final, door.acts, judging=judging, shaped=bool(shaped))
                         reply, shape, acts = settled["reply"], settled["shape"], acts + settled["acts"]
                         verdict = _reply.verdict_word(judging, door.final) if (judging and door.final is not None) else None
+                        looked = ""
                         if "tools:lookup" in caps:             # 0.3.0 A4f (JB's lock 2026-12-22: "answer plus the lookups"):
                             from . import query                # the kernel, not the mind, says which lookups were run
-                            reply = (reply or "") + query.shown(
+                            looked = query.shown(
                                 self._serve_conn, ask=self._current_ask, by=self.identity.did,
                                 owed=self.function == "workspace:analyzer")
-                        return {"reply": reply, "shape": None if "tools:lookup" in caps else shape,   # a lookup's kernel lines are text for now
+                            reply = (reply or "") + looked
+                        # a lookup's kernel lines are text for now; a reply that carries none keeps its shape (0.3.0 B2: an
+                        # agent may hold the lookup tool through a skill and still answer most asks without it)
+                        return {"reply": reply, "shape": None if looked else shape,
                                 "verdict": verdict,           # 0.3.0 B1: the judgement's own word, for a graph's way out
                                 "steps": s["steps"] + node_step + acts + retried
                                 + ["thought it through the metered gateway"]}

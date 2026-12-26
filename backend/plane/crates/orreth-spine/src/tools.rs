@@ -138,6 +138,17 @@ pub fn consequence_of(decl: &Value, args: Option<&Value>) -> String {
     }
 }
 
+/// 0.3.0 B2 (canon 0012 §6): is this tool for built-in agents only? The door's flag (`firmware`),
+/// never the pin's. An agent that is not built in is never handed it (`hull::held`).
+pub fn firmware_only(decl: &Value) -> bool {
+    decl["firmware"] == json!(true)
+}
+
+/// The names of the tools marked for built-in agents only, in the file's order.
+pub fn firmware_tools(decls: &[Value]) -> Vec<String> {
+    decls.iter().filter(|d| firmware_only(d)).filter_map(|d| d["name"].as_str().map(str::to_string)).collect()
+}
+
 /// Does the tool's executor take the ground (a `conn`)? The door's flag.
 pub fn on_ground(decl: &Value) -> bool {
     decl["ground"] == json!(true)

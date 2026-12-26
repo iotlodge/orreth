@@ -86,6 +86,17 @@ def declarations(path: str | Path | None = None) -> list[dict]:
     return out
 
 
+def firmware_only(decl: dict) -> bool:
+    """0.3.0 B2 (canon 0012 §6): is this tool for built-in agents only? The door's flag (`firmware`),
+    never the pin's. An agent that is not built in is never handed it (`hull.held`)."""
+    return decl.get("firmware") is True
+
+
+def firmware_tools(decls: list[dict] | None = None) -> list[str]:
+    """The names of the tools marked for built-in agents only, in the file's order."""
+    return [d["name"] for d in (decls if decls is not None else _DECLARED.values()) if firmware_only(d)]
+
+
 def held_by_of(decl: dict):
     """The class-by-the-arguments rule a declaration carries (`held_by`: the
     argument field and the values that HOLD at the interlock), as the

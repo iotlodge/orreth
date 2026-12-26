@@ -424,3 +424,10 @@ the same files, unchanged — before any module earns the word "ported".
     `reply_with_words` · `reply_from_tool` · `reply_did_line`; 31 → 83). `crafts-v0.json` gains the widened graph law
     (22 `craft_manifest` cases for tool · ask · wait · `judge` · `rounds`; `graph_next` · `graph_when_words` ·
     `graph_rounds`; seven refusal sentences turned; 104 → 147).
+  - A SKILL BRINGS ITS TOOLS (0.3.0 Phase B, B2; 2026-12-26) — `hull-v0.json` gains `hull_held` (`input.kind` (the
+    template's kind) · `capabilities` (the template's own list) · `skills` (each held skill as `{name, manifest, state}`,
+    `manifest` null when the shelf has none) · `firmware_tools` → `expect.capabilities` (what the door goes by) ·
+    `skills` (the ones that count) · `said` (one plain line for each thing left out)) and `hull_held_skill` (a held
+    skill's words); 96 → 113. `crafts-v0.json` gains 17 `craft_manifest` cases (a skill's `tools` · `category` ·
+    `firmware`; a template's `skills`; 168 → 185). `tools-v0.json` gains `tool_firmware` (`input.name` →
+    `expect.firmware`, read from `spine/tools.v0.json`) and `tool_firmware_list` (`expect.names`); 38 → 52.

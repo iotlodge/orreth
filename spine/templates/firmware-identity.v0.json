@@ -1,7 +1,7 @@
 {
   "format": "orreth-resident-template/1",
   "name": "identity",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "nature": "holds the ceremony and the seats; judges whether a body is who and what it says",
   "kind": "firmware",
   "function": "identify",
@@ -13,6 +13,9 @@
   },
   "capabilities": [
     "ask"
+  ],
+  "skills": [
+    "records"
   ],
   "summonable": true
 }

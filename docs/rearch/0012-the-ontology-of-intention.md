@@ -738,7 +738,7 @@ An operating system leaves nothing hanging. Every open end found, and where it c
 | 10 | No budget per intention | §10 · E2 |
 | 11 | Quorum, expiry, cooling-off | §6 · A5 |
 | 12 | Policy is words nothing mints | §9.1 · B2 |
-| 13 | Skills bring no tools; firmware-only unenforced | §6 · B2 |
+| 13 | Skills bring no tools; firmware-only unenforced | §6 · B2 · **built 2026-12-26** (“B2, fifth piece”) |
 | 14 | No pause or quiesce; crew seats cannot rest | §9.1 · B4 |
 | 15 | No failover inside a model call | stablekeeper's policy · B3 |
 | 16 | Facts pruned hourly from the outbox | Kafka retention plus the new tables are the permanent record · A3 |
@@ -2345,8 +2345,8 @@ as every fixed-code check now is.
 - **For JB's kernel:** the policy file changed, so the built-in list waits for
   `approve the built-in list` after the restart, and Identity's duties wait for it.
 
-*Next in B2:* the cloud check (held until JB says) · the policy mint · skills that bring tools.
-The Architect follows as a new agent.
+*Next in B2:* the cloud check (held until JB says) · the policy mint · ~~skills that bring tools~~
+(built 2026-12-26, see “B2, fifth piece”). The Architect follows as a new agent.
 
 ---
 
@@ -2359,6 +2359,85 @@ Two faults in the rig, both older than Phase B, found while the daily review's s
 2. **Every Python body ran the whole table-change list at its first serve.** A body's serving connection wears a name (the ground connections cure, 2026-10-08), and the name was part of the key that says "this ground is already prepared", so the named connection never matched its birth's memo. Beside a lit kernel this took exclusive table locks, and on JB's start the kernel's intent rail lost a deadlock to it once (“the intent rail's turn stumbled: the ground refused: deadlock detected”); the rail took its next turn and nothing was lost. The cure: a connection's name is no part of its ground key (`outbox.ground_key`). The Rust kernel never had this fault: its key is built from the address alone.
 
 **Said plainly, what is not proven:** that the deadlock cannot happen another way (only this cause was found and removed); and which older suites left the first topics, beyond the Rust proofs measured here (1,745 topics after one full run before the cure).
+
+### B2, fifth piece: a skill brings its tools, and the keepers' tools stay with built-in agents (2026-12-26, JB's word: “skills that bring tools first, then the mint”)
+
+§6 asked for two changes: a skill names the tools it brings, and “firmware-only” becomes a rule the
+kernel enforces. Until now a skill was only words, tools came only from a template's own list, and
+nothing stopped an agent a person builds from naming a keeper's tool.
+
+**JB's three locks that morning, through the question door:**
+
+| The question | His answer |
+|---|---|
+| Do a skill's tools add to the template's list, or replace it? | **Add.** The shipped agents keep working untouched; each is moved onto skills when it goes under its own policy (B3). |
+| Which shipped tools are kept to built-in agents from the start? | **The keepers' tools:** `services` (tends the tool shelf), `minds` (tends the AI models), `add-watch` (adds a kernel alarm). |
+| Which real agent holds the first such skill? | **Identity reads the record:** a new skill, `records`, brings the `lookup` tool to the identity agent on the Rust hull. |
+
+**What is built, on both kernels.**
+
+- **A skill may bring tools.** A skill's declaration may carry `tools` (a list of tool names),
+  `category` (a word) and `firmware` (true keeps the whole skill to built-in agents). A template may
+  carry `skills`, the skills its agent holds. Both are checked alike on both kernels (17 new cases).
+- **One rule works out what an agent holds, once, at its birth** (`hull.held` · `hull::held`, 16 new
+  cases): the template's own tools, then the tools of each held skill that stands on the shelf, in
+  the order held. A skill that is not on the shelf, or is retired, brings nothing. For an agent that
+  is not built in, a skill marked for built-in agents brings nothing, and any tool marked for
+  built-in agents is taken out, whether the template or a skill named it. Each thing left out is one
+  plain line.
+- **The mark on a tool** is `"firmware": true` on its declaration in `spine/tools.v0.json`
+  (`tools.firmware_only`). It is the door's flag, like `ground` and `master`, and no tool's pin on the
+  shelf changed.
+- **The agent's door goes by the result.** The join row records it, the mind is offered exactly those
+  tools, and a call to any other is refused as before (“never declared”).
+- **A held skill is worn.** It is one row in the wear table by the shelf's pin, so “who uses this
+  skill” is on the record, and a changed skill waits for the owner's yes like any part.
+- **A held skill is read at every thought.** Its words are added to what the agent is handed, so it
+  knows how to use what the skill brought.
+- **Shipped:** `spine/skills/records.v0.json` (brings `lookup`; category `identity`), the identity
+  template 0.2.0 (holds `records`; still names no tool itself), and the three marks (tools file 0.2.2).
+  Guide 0.37.0.
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 37 | **“Built in” means the template's kind is `firmware`.** | It is the one word both kernels already hold for it. It means the librarian, whose template is a resident's, counts as NOT built in for this rule; it holds none of the three marked tools today. |
+| 38 | **What an agent holds is worked out at birth, not at each call.** | One read of the shelf per life. A skill changed, retired or newly marked takes effect at the agent's next life, the same moment its other parts change. |
+| 39 | **Something left out is said, not refused.** | The agent still lives and serves with what it may hold. The line appears in the steps of each reply (“not held: …”). It is not a line in the detections book. |
+| 40 | **A held skill's whole text is read at every thought.** | A tool with no instructions is used badly. The cost is the skill's words in every model call; `records` is about 180 words. |
+| 41 | **A seat file may name skills too**, joined to its template's. | A seat already adds tools the same way. Python only: the Rust hull carries no seats yet. |
+| 42 | **On the Rust hull, a tool its door does not carry yet is left out and said**, not offered. | The Rust door carries `lookup` only. A skill that brings anything else to a Rust agent brings nothing there until the door carries it. |
+
+**Proven.** Fixtures on both kernels (hull 96 → 113 · crafts 168 → 185 · tools 38 → 52). Live, with a
+scripted model, one Rust kernel and two agents (`tests/firmware.rs`,
+`a_skill_brings_its_tools_and_the_keepers_tools_stay_with_built_in_agents`): the shipped identity
+agent, naming no tool, joined holding `lookup`; it wears `records.skill` at the shelf's pin; asked, it
+used the tool through the Rust door, one recorded call. Beside it an agent that is not built in, on
+the Python frame, named `services` and held `records` and a skill that is nowhere: it joined holding
+`lookup` and not `services`, wears `records.skill`, and wears nothing for the missing skill.
+
+**Said plainly, what is not built or not proven:**
+
+- **No real model has used it.** The identity agent has not yet read the record through a paid
+  model call. Whether it reaches for the tool when it should is JB's walk.
+- **Not shown by a proof:** that a held skill's words reach the model (the scripted model does not
+  show what it was handed) · the “not held” line in a reply's steps · a skill marked for built-in
+  agents refused live (held by the fixture only).
+- **`category` is stored and nothing reads it.** §6's “security is its own category” is not built.
+- **The Studio has no field for a skill's tools or a template's skills.** They are written in the
+  draft's JSON.
+- **A tool that came from an MCP server cannot be marked** for built-in agents; the mark lives in
+  the built-in tools file.
+- **The thirteen shipped agents still name their tools in their templates.** Moving each onto skills
+  is B3's work, one agent at a time.
+- **For JB's kernel:** three built-in items are new or changed (the tools file, the identity
+  template, the `records` skill), so after the restart the built-in list waits for
+  `approve the built-in list`, and the identity agent waits with it.
+
+*Next in B2:* the policy mint. The cloud check stays held until JB says.
+
+---
 
 ## 18. Questions for JB — each with why it is asked
 

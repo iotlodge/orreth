@@ -535,6 +535,130 @@ async fn a_tool_waits_for_a_persons_yes_on_the_rust_hull() {
     let _ = std::fs::remove_dir_all(&home);
 }
 
+/// B2: A SKILL BRINGS ITS TOOLS, AND THE KEEPERS' TOOLS STAY WITH BUILT-IN AGENTS (canon 0012 §6; JB's locks
+/// 2026-12-26). The shipped identity agent names no tool itself: it holds the `records` skill, and the skill brings
+/// the `lookup` tool to its door on the Rust hull. The skill is worn, so the record says who uses it. Beside it an
+/// agent that is NOT built in (on the Python frame) names a keeper's tool and holds the same skill: it gets the
+/// skill's tool and never the keeper's.
+#[tokio::test]
+async fn a_skill_brings_its_tools_and_the_keepers_tools_stay_with_built_in_agents() {
+    if !rig_up("a_skill_brings_its_tools_and_the_keepers_tools_stay_with_built_in_agents") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "3600");
+    std::env::set_var("SPINE_GRADE_LIVE", "off");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    std::env::remove_var("SPINE_REPLY_TOOL");
+    // the scripted model: it calls the lookup tool, then speaks
+    std::env::set_var("SPINE_FAKE_SCRIPT", json!([{"tool": "lookup", "args": {"query": "from identities limit 3"}}, {"text": "I looked: {result}"}]).to_string());
+    std::env::set_var("SPINE_FIRMWARE_HULL", "identity");
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    // the shipped identity template, untouched: no tool of its own, one skill. And a proof-only agent that is not
+    // built in: the shipped echo, renamed, naming a keeper's tool and holding the same skill and one that is nowhere.
+    let shipped: Value = serde_json::from_str(&std::fs::read_to_string(spine_dir().join("templates/firmware-identity.v0.json")).unwrap()).unwrap();
+    assert_eq!((shipped["capabilities"].clone(), shipped["skills"].clone()), (json!(["ask"]), json!(["records"])), "the shipped identity agent names no tool; it holds the records skill");
+    let mut t: Value = serde_json::from_str(&std::fs::read_to_string(spine_dir().join("templates/echo-resident.v0.json")).unwrap()).unwrap();
+    t["name"] = json!("outsider");
+    t["kind"] = json!("agent");
+    t["capabilities"] = json!(["ask", "tools:services"]);
+    t["skills"] = json!(["records", "ghost"]);
+    let template = home.join("outsider.json");
+    std::fs::write(&template, t.to_string()).unwrap();
+    let crew = home.join("crew.v0.json");
+    std::fs::write(&crew, json!({"format": "orreth-crew/1", "seats": [{"template": "templates/firmware-identity.v0.json"}, {"template": template.display().to_string()}]}).to_string()).unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch");
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let jb = sit(port, "jb").await;
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "identity")["state"] == json!("alive") && body_of(v, "outsider")["state"] == json!("alive")).await;
+    let did = body_of(&v, "identity")["did"].as_str().unwrap().to_string();
+    let other = body_of(&v, "outsider")["did"].as_str().unwrap().to_string();
+    assert_eq!((body_of(&v, "identity")["hull"].clone(), body_of(&v, "outsider")["hull"].clone()), (json!("rust"), json!("python")), "{v}");
+
+    // ---- 1. at its birth the identity agent holds the skill's tool, and wears the skill by the shelf's pin
+    let caps = |d: String| {
+        let g = &g;
+        async move { serde_json::from_str::<Value>(&g.client().query_one("SELECT capabilities FROM spine_joins WHERE did = $1 ORDER BY join_id DESC LIMIT 1", &[&d]).await.unwrap().get::<_, String>(0)).unwrap() }
+    };
+    assert_eq!(caps(did.clone()).await, json!(["ask", "tools:lookup"]), "the skill brought the lookup tool");
+    let pin: String = g.client().query_one("SELECT manifest_hash FROM spine_services WHERE name = 'records.skill' AND scope = $1", &[&u]).await.expect("the records skill stands on the shelf").get(0);
+    let worn = |d: String| {
+        let g = &g;
+        async move { g.client().query_opt("SELECT hash FROM spine_wear WHERE did = $1 AND until IS NULL AND kind = 'skill' AND component = 'records.skill'", &[&d]).await.unwrap().map(|r| r.get::<_, Option<String>>(0)) }
+    };
+    assert_eq!(worn(did.clone()).await, Some(Some(pin.clone())), "the identity agent wears the skill it holds");
+    println!("held · the identity agent names no tool; its records skill brought the lookup tool, and it wears the skill at {}", &pin[..14.min(pin.len())]);
+
+    // ---- 2. asked, it uses the tool through the Rust door: checked, recorded, said
+    let (s, asked) = knock(port, "POST", "/ask", Some(&json!({"text": "identity, who approved the outsider?", "to": ["identity"]})), &jb).await;
+    assert_eq!(s, 201, "{asked}");
+    let aid = asked["ids"][0].as_str().unwrap().to_string();
+    let done = wait_for(port, &format!("/ask/{aid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("replied")).await;
+    assert_eq!(done["served_by"], json!(did), "{done}");
+    let journey = done["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    assert!(journey.contains("used the lookup tool through the door"), "{journey}");
+    assert!(!journey.contains("not held:"), "nothing was left out of the identity agent's hands: {journey}");
+    let looked: i64 = g.client().query_one("SELECT count(*) FROM spine_tool_calls WHERE did = $1 AND tool = 'lookup' AND ask = $2 AND ok", &[&did, &aid]).await.unwrap().get(0);
+    assert_eq!(looked, 1, "one recorded use of the tool the skill brought");
+    println!("used · the identity agent read the record with the tool its skill brought: {}", &done["reply"].as_str().unwrap()[..60.min(done["reply"].as_str().unwrap().len())]);
+
+    // ---- 3. the agent that is not built in: the skill's tool is its to hold, the keeper's tool is not; the skill that is nowhere brings nothing
+    assert_eq!(caps(other.clone()).await, json!(["ask", "tools:lookup"]), "the keeper's tool is never handed to an agent that is not built in");
+    assert_eq!(worn(other.clone()).await, Some(Some(pin)), "it wears the skill it holds");
+    let ghost: i64 = g.client().query_one("SELECT count(*) FROM spine_wear WHERE did = $1 AND component = 'ghost.skill'", &[&other]).await.unwrap().get(0);
+    assert_eq!(ghost, 0, "a skill that is not on the shelf is not worn");
+    println!("kept · the outsider (not a built-in agent) was given the lookup tool by its skill and never the services tool");
+
+    let pids: Vec<u32> = ["identity", "outsider"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+}
+
 /// B2: THE IDENTITY AGENT ON DUTY UNDER ITS OWN POLICY, on the Rust hull. Its policy's objective is a standing duty
 /// on the kernel's scheduler. When it comes due the check is run by fixed code and no model is asked. When the check
 /// finds a concern the model is asked to judge it. A person rests the duty like any schedule.
