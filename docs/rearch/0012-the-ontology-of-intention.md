@@ -2921,8 +2921,49 @@ because the setting `SPINE_FIRMWARE_HULL` on his machine did not name it, so its
   0.7.0 and the architect policy 0.2.0, which gained their cases), so after the next restart the
   built-in list waits for `approve the built-in list`.
 
-*Next in B3:* the two keepers (stablekeeper, toolkeeper), whose checks already run as kernel code.
-The Rust door must first carry their tools (`minds`, `services`).
+*Next in B3:* ~~the two keepers~~ the grader first (see “B3, second piece”), then the keepers.
+
+### B3, second piece: the grader under its own policy (2026-12-26, on JB's standing word for B3 pieces)
+
+The grader went before the keepers because it already runs on the Rust hull and holds no tool, so
+it needed no new part of the Rust door. The keepers need the door to carry `minds` and `services`
+first (about seven acts each, with their words held equal on both kernels); that is its own piece.
+
+**What is built.**
+
+- **The grader's own policy** (`policy/grader-policy.v0.json`): one duty every five minutes,
+  `graded`, and no act. Fixed code reads the replies the kernel handed to the grader in the last
+  24 hours and whether each has a verdict. A reply that has waited more than ten minutes with none
+  is a concern, said in the chat. The model is never asked for this.
+- **Three known cases** in the policy, shown to the check before every run.
+- Because it ships a policy, the grader now runs as a Rust process on every kernel with no setting.
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 82 | **The grader before the keepers.** | Above. The order of B3's agents after security was not locked. |
+| 83 | **The grading itself stays the kernel's own beat** (every minute, five replies at most). The policy's duty watches that the beat's work is answered. | §9.1: fast fixed work stays kernel code, run as an observation under the agent's policy. Moving the beat into the policy would change who hands replies over, which no proof asked for. |
+| 84 | **The model is never asked** about a late verdict. | The likeliest cause is that the grader's model is not answering; asking it would fail the same way and spend the budget. |
+| 85 | **A late verdict is said in the chat and is not a line in the detections book.** | The book is for things the approval rules or a check found wrong about who may act. This is a health matter; the Monitor's Trust measurement already shows its effect. |
+
+**Proven.** Live on the Rust kernel, in the grader's own proof (`tests/firmware.rs`, `proof`): the
+duty is declared at five minutes; with the one live reply graded it answers quietly (“1 of the 1
+reply … has a verdict”), after its three known cases, with no model; a reply planted twenty minutes
+old with no verdict is said in the chat. Unit tests hold the words and the shipped set. One more
+shared case (the policy reads whole on both kernels).
+
+**Said plainly, what is not built or not proven:**
+
+- **The duty does not re-hand a late reply to the grader,** and proposes nothing. It only says.
+- **A failing grade is not this duty's concern.** That is the Trust measurement and its watch.
+- **Before this piece the grader ran on the Rust program only where the setting named it.** Now it
+  does everywhere, so a kernel that had it on the Python frame changes at its next restart.
+- **For JB's kernel:** one new built-in item (the grader's policy), so the built-in list waits for
+  `approve the built-in list` after the next restart.
+
+*Next in B3:* the two keepers (stablekeeper, toolkeeper): the Rust door carries `minds` and
+`services`, then each keeper's checks move under its policy.
 
 ---
 

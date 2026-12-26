@@ -134,7 +134,7 @@ pub const AGENT_POLICY: &str = "orreth-agent-policy/1";
 /// When the agent's model is asked about what a check found.
 pub const POLICY_THINKS: [&str; 3] = ["never", "on-concern", "always"];
 /// The checks the kernel knows how to run, by name.
-pub const POLICY_OBSERVES: [&str; 6] = ["key-proofs", "identity-records", "cloud-identities", "cloud-estate", "detections-unread", "detections-repeated"];
+pub const POLICY_OBSERVES: [&str; 7] = ["key-proofs", "identity-records", "cloud-identities", "cloud-estate", "detections-unread", "detections-repeated", "grading-answered"];
 pub const POLICY_MIN_EVERY_S: i64 = 60;
 pub const POLICY_LEVELS: [&str; 5] = ["L1", "L2", "L3-code", "L3-master", "L3-group"];
 

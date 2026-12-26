@@ -1,0 +1,68 @@
+{
+ "format": "orreth-agent-policy/1",
+ "name": "grader",
+ "version": "0.1.0",
+ "agent": "grader",
+ "words": "The grader agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+ "intention": "Replies are judged by someone other than their author.",
+ "objectives": [
+  {
+   "name": "graded",
+   "words": "Check that every reply handed to me for grading has a verdict.",
+   "every_s": 300,
+   "observe": "grading-answered",
+   "accept": "No reply handed over for grading has waited more than ten minutes for its verdict.",
+   "think": "never"
+  }
+ ],
+ "acts": [],
+ "budget": {
+  "usd_per_day": 0.25
+ },
+ "stop": "A person rests this duty from the schedules list; a rested duty stays in the record and can be started again. Resting it does not stop the grading itself.",
+ "golden": [
+  {
+   "name": "nothing was handed over",
+   "objective": "graded",
+   "given": {
+    "handed": 0,
+    "graded": 0,
+    "late": 0
+   },
+   "expect": {
+    "concern": false
+   }
+  },
+  {
+   "name": "every reply has its verdict, one is still being graded",
+   "objective": "graded",
+   "given": {
+    "handed": 7,
+    "graded": 6,
+    "late": 0
+   },
+   "expect": {
+    "concern": false,
+    "says": [
+     "6 of the 7"
+    ]
+   }
+  },
+  {
+   "name": "three replies have waited too long for a verdict",
+   "objective": "graded",
+   "given": {
+    "handed": 7,
+    "graded": 4,
+    "late": 3
+   },
+   "expect": {
+    "concern": true,
+    "says": [
+     "3 of the 7",
+     "no verdict"
+    ]
+   }
+  }
+ ]
+}

@@ -451,3 +451,4 @@ the same files, unchanged — before any module earns the word "ported".
     `words` · `question` · `done`) and `estate_names`; 253 → 274.
     B3's first piece adds ten `craft_manifest` cases for a policy's `golden` set and the two security checks,
     and two `policy_widens` cases (the rest proposal widens; a change to the golden set alone does not); 274 → 286.
+    B3's second piece adds the shipped grader policy; 286 → 287.

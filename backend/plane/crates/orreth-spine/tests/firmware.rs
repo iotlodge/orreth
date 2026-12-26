@@ -1978,6 +1978,55 @@ async fn proof(tooled: bool) {
     let m = wait_for(port, "/measurements", &jb, Duration::from_secs(60), |v| !v["measurements"]["trust"]["value"].is_null()).await;
     println!("graded · {gid}: {reply:?} · signed verdict on {aid} · trust now {}", m["measurements"]["trust"]["value"]);
 
+    // ---- B3: the grader's own duty under its own policy: every reply handed to it has a verdict
+    const GRADED: &str = "Check that every reply handed to me for grading has a verdict.";
+    let sch = g.client().query_one("SELECT schedule_id, every_s, active FROM spine_schedules WHERE scope = $1 AND runner = 'grader' AND text = $2", &[&u, &GRADED]).await.expect("the grader's duty is declared");
+    let sid: String = sch.get(0);
+    assert_eq!((sch.get::<_, i32>(1), sch.get::<_, bool>(2)), (300, true));
+    let duty = |n: i64| {
+        let (g, sid, jb) = (&g, sid.clone(), jb.clone());
+        async move {
+            g.client().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = $1", &[&sid]).await.unwrap();
+            let end = Instant::now() + Duration::from_secs(120);
+            let ask = loop {
+                let rows = g.client().query("SELECT o.ref FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref WHERE o.schedule_id = $1 AND a.status IN ('replied', 'failed') ORDER BY o.at", &[&sid]).await.unwrap();
+                if rows.len() as i64 >= n {
+                    break rows[(n - 1) as usize].get::<_, String>(0);
+                }
+                assert!(Instant::now() < end, "the grader's check {n} never landed");
+                tokio::time::sleep(Duration::from_millis(300)).await;
+            };
+            let (_, v) = knock(port, "GET", &format!("/ask/{ask}"), None, &jb).await;
+            let journey = v["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+            let metered: i64 = g.client().query_one("SELECT count(*) FROM spine_meter WHERE ask = $1", &[&ask]).await.unwrap().get(0);
+            (v, journey, metered)
+        }
+    };
+    let (d1, duty_steps, metered) = duty(1).await;
+    assert_eq!(
+        (d1["reply"].clone(), d1["quiet"].clone(), metered),
+        (json!("1 of the 1 reply handed to me for grading in the last 24 hours has a verdict, and none has waited more than 10 minutes. Nothing needs a person."), json!(true), 0),
+        "{d1}"
+    );
+    assert!(duty_steps.contains("on duty under my own policy (graded)") && duty_steps.contains("tested my check on the 3 known cases in my policy \u{2014} every answer was right") && duty_steps.contains("no model was asked"), "{duty_steps}");
+    // a reply handed over twenty minutes ago that never got its verdict
+    g.client()
+        .execute("INSERT INTO spine_grading (ask_id, scope, grade_ask, at) VALUES ($1, $2, $3, now() - interval '20 minutes')", &[&format!("ask_lost{tok}"), &u, &format!("ask_lostg{tok}")])
+        .await
+        .unwrap();
+    let (d2, _, metered) = duty(2).await;
+    assert_eq!(
+        (d2["reply"].clone(), d2["quiet"].clone(), metered),
+        (
+            json!("1 of the 2 replies handed to me for grading in the last 24 hours has no verdict after more than 10 minutes. The Trust measurement counts graded replies only, so it is missing from it. A person should check that my AI model is answering."),
+            json!(false),
+            0
+        ),
+        "{d2}"
+    );
+    g.client().execute("DELETE FROM spine_grading WHERE ask_id = $1", &[&format!("ask_lost{tok}")]).await.unwrap();
+    println!("on duty · the grader checked its own grading under its policy: {}", d2["reply"].as_str().unwrap());
+
     if tooled {
         // the tool call: checked, run, and recorded under the ask it served
         assert!(journey.contains("used the lookup tool through the door"), "{journey}");

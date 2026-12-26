@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.42.0",
+  "version": "0.43.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -707,8 +707,12 @@
           "does": "Every 15 minutes the security agent looks at the detections book and says what a person has not read yet, by kind and by who it is about. It says it once, with its model's view, and then stays out of the chat until something changes or a day has passed. \u201cread detections\u201d then \u201cdetections seen\u201d clears it. Once an hour it also looks for an agent the approval rules have stopped five times or more with nobody reading it; it names that agent and, if the agent is one that can be rested here, asks you whether to rest it. Yes rests it (\u201crestore <name>\u201d starts it again). No leaves it running, and it does not ask about that agent again for seven days. The security agent reads only; it stops nothing by itself."
         },
         {
+          "say": "(the grader's check)",
+          "does": "Every five minutes the grader checks that every reply handed to it for grading in the last day has a verdict. It stays quiet while that is so. If a reply has waited more than ten minutes with no verdict it says so in the chat, because the Trust measurement only counts graded replies. It asks no model for this. Resting this check does not stop the grading."
+        },
+        {
           "say": "(each check tests itself first)",
-          "does": "The identity, architect and security agents each keep a short list of known situations in their policy, with the answer their check must give for each (for example: a cloud role with one extra permission must be found; a matching list must stay quiet). Before every run the check is shown those situations. If it gets one wrong, the agent says which one, says its report cannot be relied on until that is put right, and writes it in \u201cread detections\u201d. This costs no model money. An agent with its own policy always runs as a Rust process; nothing needs to be set for that."
+          "does": "The identity, architect, security and grader agents each keep a short list of known situations in their policy, with the answer their check must give for each (for example: a cloud role with one extra permission must be found; a matching list must stay quiet). Before every run the check is shown those situations. If it gets one wrong, the agent says which one, says its report cannot be relied on until that is put right, and writes it in \u201cread detections\u201d. This costs no model money. An agent with its own policy always runs as a Rust process; nothing needs to be set for that."
         },
         {
           "say": "toolkeeper, add the MCP server <name> at <command or URL>",

@@ -298,6 +298,40 @@ pub fn judge_repeated(stopped: &[(String, i64)]) -> (bool, String) {
     )
 }
 
+/// The grader's check looks at the replies handed to it in this many hours.
+pub const GRADING_WINDOW_H: i64 = 24;
+/// A reply handed over this many minutes ago with no verdict is late.
+pub const GRADING_LATE_MIN: i64 = 10;
+
+/// THE GRADING CHECK, judged (the grader, 0.3.0 B3). Of the replies the kernel handed to the grader in the
+/// last `GRADING_WINDOW_H` hours: how many, how many have a verdict, and how many have none after
+/// `GRADING_LATE_MIN` minutes. A concern is any reply left without a verdict that long.
+pub fn judge_grading(handed: i64, graded: i64, late: i64) -> (bool, String) {
+    if handed == 0 {
+        return (false, format!("No reply has been handed to me for grading in the last {GRADING_WINDOW_H} hours, so there is nothing to report."));
+    }
+    if late == 0 {
+        return (
+            false,
+            format!(
+                "{graded} of the {handed} {} handed to me for grading in the last {GRADING_WINDOW_H} hours {} a verdict, and none has waited more than {GRADING_LATE_MIN} minutes. Nothing needs a person.",
+                if handed == 1 { "reply" } else { "replies" },
+                if graded == 1 { "has" } else { "have" }
+            ),
+        );
+    }
+    (
+        true,
+        format!(
+            "{late} of the {handed} {} handed to me for grading in the last {GRADING_WINDOW_H} hours {} no verdict after more than {GRADING_LATE_MIN} minutes. \
+             The Trust measurement counts graded replies only, so {} missing from it. A person should check that my AI model is answering.",
+            if handed == 1 { "reply" } else { "replies" },
+            if late == 1 { "has" } else { "have" },
+            if late == 1 { "it is" } else { "they are" }
+        ),
+    )
+}
+
 // ---- the golden set: planted situations each check must judge rightly (0.3.0 B3; JB's lock 2026-12-26) ----
 
 /// What a check made of a planted situation.
@@ -367,6 +401,10 @@ pub fn judge(observe: &str, given: &Value) -> Option<Judged> {
                 .map(|r| Some((text(&r["name"])?, text(&r["reason"])?, r["times"].as_i64()?)))
                 .collect::<Option<Vec<_>>>()?;
             let (concern, words) = judge_unread(&unread);
+            done(concern, words, vec![])
+        }
+        "grading-answered" => {
+            let (concern, words) = judge_grading(given["handed"].as_i64()?, given["graded"].as_i64()?, given["late"].as_i64()?);
             done(concern, words, vec![])
         }
         "detections-repeated" => {
@@ -531,6 +569,20 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
             let (concern, words) = judge_repeated(&named);
             let stopped = all.into_iter().filter(|(_, _, t)| *t >= REPEAT_MANY).collect();
             Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped })
+        }
+        Some("grading-answered") => {
+            // the replies the kernel handed to the grader, and whether each has a verdict
+            let r = g
+                .client()
+                .query_one(
+                    "SELECT count(*), count(*) FILTER (WHERE v.on_ask IS NOT NULL), count(*) FILTER (WHERE v.on_ask IS NULL AND gr.at < now() - make_interval(mins => $3::int)) \
+                     FROM spine_grading gr LEFT JOIN LATERAL (SELECT on_ask FROM spine_verdicts WHERE on_ask = gr.ask_id LIMIT 1) v ON true \
+                     WHERE gr.scope = $1 AND gr.at > now() - make_interval(hours => $2::int)",
+                    &[&scope, &(GRADING_WINDOW_H as i32), &(GRADING_LATE_MIN as i32)],
+                )
+                .await?;
+            let (concern, words) = judge_grading(r.get(0), r.get(1), r.get(2));
+            Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
         }
         other => Ok(Seen { concern: true, words: format!("My policy names a check I do not know how to run ({}), so nothing was checked.", other.unwrap_or("none")), raise: vec![], long: vec![], estate: None, stopped: vec![] }),
     }
@@ -980,7 +1032,7 @@ mod tests {
 
     #[test]
     fn every_shipped_policy_passes_its_own_golden_set_and_every_check_has_a_case_each_way() {
-        for agent in ["identity", "architect", "security"] {
+        for agent in ["identity", "architect", "security", "grader"] {
             let p = load(&spine(), agent).unwrap_or_else(|| panic!("the shipped {agent} policy reads whole"));
             for o in p["objectives"].as_array().unwrap() {
                 let (cases, missed) = golden_run(&p, o);
@@ -1059,6 +1111,21 @@ mod tests {
     }
 
     #[test]
+    fn the_graders_check_says_what_it_found_in_plain_words() {
+        assert_eq!(judge_grading(0, 0, 0), (false, "No reply has been handed to me for grading in the last 24 hours, so there is nothing to report.".to_string()));
+        assert_eq!(
+            judge_grading(7, 6, 0),
+            (false, "6 of the 7 replies handed to me for grading in the last 24 hours have a verdict, and none has waited more than 10 minutes. Nothing needs a person.".to_string())
+        );
+        assert_eq!(judge_grading(1, 1, 0).1, "1 of the 1 reply handed to me for grading in the last 24 hours has a verdict, and none has waited more than 10 minutes. Nothing needs a person.");
+        assert_eq!(
+            judge_grading(7, 4, 3),
+            (true, "3 of the 7 replies handed to me for grading in the last 24 hours have no verdict after more than 10 minutes. The Trust measurement counts graded replies only, so they are missing from it. A person should check that my AI model is answering.".to_string())
+        );
+        assert!(judge_grading(2, 1, 1).1.starts_with("1 of the 2 replies handed to me for grading in the last 24 hours has no verdict") && judge_grading(2, 1, 1).1.contains("so it is missing from it"));
+    }
+
+    #[test]
     fn a_retire_proposal_needs_at_least_a_persons_click_and_says_what_yes_does() {
         let p = identity();
         assert_eq!(retire_level(&p), Some("L2"), "the shipped policy lists the act");
@@ -1079,7 +1146,7 @@ mod tests {
         let o = objective_for(&p, "Check that every agent alive here has proved who it is.").expect("the duty is found by its words");
         assert_eq!((o["name"].as_str(), o["every_s"].as_i64(), o["think"].as_str()), (Some("key-proofs"), Some(300), Some("on-concern")));
         assert!(objective_for(&p, "something else").is_none());
-        assert!(load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../spine"), "grader").is_none(), "an agent with no policy file has none");
+        assert!(load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../spine"), "planner").is_none(), "an agent with no policy file has none");
     }
 
     #[test]
