@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A2 (canon 0012 §5 · §17): THE ORIGIN LAW, the Rust kernel's proof on the rig · 2026-12-21
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4: step 2d, the second person through the doors · 2026-12-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 //! THE ORIGIN LAW — the Rust kernel's proof (canon 0012 §5 · §17 A2), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test origin -- --nocapture
@@ -89,6 +90,7 @@ async fn a_self_with_no_yes_is_refused_until_the_owner_approves_and_watch_only_r
     // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
     // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let u = format!("u:origin-{tok}");
     let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
     let home = std::env::temp_dir().join(format!("orreth-origin-{tok}"));

@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (JB's word 2026-10-08) · 2026-10-08
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W202 (2026-12-24): the relay whose line the ground cut falls, so it can stand again · 2026-12-24
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 //! THE GROUND CONNECTIONS PROOF, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test connections -- --nocapture
@@ -139,6 +140,7 @@ async fn the_crew_idle_leaves_the_ground_holding_the_kernels_lines_alone_and_a_s
     // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
     // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let u = format!("u:lines-{tok}");
     let world = World {
         scope: u.clone(),
@@ -265,6 +267,7 @@ async fn the_relay_falls_when_the_ground_cuts_its_line_so_it_can_stand_again() {
         return;
     }
     let tok = token_hex(4);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let world = World {
         scope: format!("u:relay-{tok}"),
         ns: format!("t{tok}"),

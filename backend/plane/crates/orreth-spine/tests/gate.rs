@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4: the proof's client is patient at the ceiling (a 429 outside the flood step is retried after retry_after_s) · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: the pool made the proof's steps quick — jb's bucket is let refill before the raw feed knock and the flood · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2: the proof's world pruned from the ground at its end (`ground::prune_scope`) · 2026-09-29
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 //! THE GATE'S PROOF (canon 0005 sp8 row 3 · 0006 §3 · covenant rules 3 and 4),
 //! on the dev rig, by name:
 //!
@@ -131,6 +132,7 @@ async fn the_gate_seats_the_owner_first_and_every_door_reads_the_seat() {
     // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
     // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let world = World {
         scope: format!("u:gate-{tok}"),
         ns: format!("t{tok}"),

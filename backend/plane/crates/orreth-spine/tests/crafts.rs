@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp2, THE SHELF WIDENED: the shelf's proof on the rig · 2026-10-05
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 //! THE SHELF WIDENED'S PROOF (canon 0010 lock 3 · lock 6 · 0005 Phase 8 sp2), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test crafts -- --nocapture
@@ -107,6 +108,7 @@ async fn the_shelf_widened_crafts_addressed_the_wear_rows_written_and_a_draft_cu
     // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
     // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let u = format!("u:shelf-{tok}");
     let world = World {
         scope: u.clone(),

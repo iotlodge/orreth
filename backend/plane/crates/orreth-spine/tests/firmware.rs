@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b THE FIRMWARE AGENT ON THE GROUND: the proof on the rig, with a scripted model · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 //! THE FIRMWARE AGENT'S PROOF (canon 0012 §17, B1b), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test firmware -- --nocapture
@@ -138,6 +139,7 @@ async fn a_graph_with_tool_wait_and_ask_steps_survives_a_kill() {
     }
     let _one = ONE_AT_A_TIME.lock().await;
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let u = format!("u:fw-{tok}");
     let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
     let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
@@ -291,6 +293,7 @@ async fn the_identity_agent_judges_a_trial_life_from_the_rust_hull() {
     }
     let _one = ONE_AT_A_TIME.lock().await;
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let u = format!("u:fw-{tok}");
     let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
     let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
@@ -415,6 +418,7 @@ async fn a_tool_waits_for_a_persons_yes_on_the_rust_hull() {
     }
     let _one = ONE_AT_A_TIME.lock().await;
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let u = format!("u:fw-{tok}");
     let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
     let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
@@ -541,6 +545,7 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
     }
     let _one = ONE_AT_A_TIME.lock().await;
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let u = format!("u:fw-{tok}");
     let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
     let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
@@ -783,6 +788,7 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
 
 async fn proof(tooled: bool) {
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let u = format!("u:fw-{tok}");
     let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
     // one home for this proof: the agents' seeds persist across the kill (the same self), nothing under ~/.orreth

@@ -2350,6 +2350,16 @@ The Architect follows as a new agent.
 
 ---
 
+
+### B2, found on the rig the same night: two faults that were not the new work (2026-12-25, JB's word: “yes delete the leftover test topics” · “yes commit and push when the Rust suite passes”)
+
+Two faults in the rig, both older than Phase B, found while the daily review's suites would not pass and on JB's first start after it.
+
+1. **The proofs left their event topics behind.** Most Rust proofs never deleted their own topics, and the rest skipped it when they failed. The dev event log held 40,597 topics, ran out of memory and restarted under the suites; that was the cause of the day's "timing" failures. On JB's word the 40,417 topics of test worlds were deleted. The cure: `events::leaves`, a guard each proof holds from its first lines, which deletes the proof's topics when it ends, pass or fail.
+2. **Every Python body ran the whole table-change list at its first serve.** A body's serving connection wears a name (the ground connections cure, 2026-10-08), and the name was part of the key that says "this ground is already prepared", so the named connection never matched its birth's memo. Beside a lit kernel this took exclusive table locks, and on JB's start the kernel's intent rail lost a deadlock to it once (“the intent rail's turn stumbled: the ground refused: deadlock detected”); the rail took its next turn and nothing was lost. The cure: a connection's name is no part of its ground key (`outbox.ground_key`). The Rust kernel never had this fault: its key is built from the address alone.
+
+**Said plainly, what is not proven:** that the deadlock cannot happen another way (only this cause was found and removed); and which older suites left the first topics, beyond the Rust proofs measured here (1,745 topics after one full run before the cure).
+
 ## 18. Questions for JB — each with why it is asked
 
 | # | The question | Why it is needed and what it settles |

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE STUDIO sp8, THE BENCH: the bench's proof on the rig · 2026-10-13
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 //! THE BENCH'S PROOF (canon 0011 §2 · 0005 Phase 8 sp8), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test benches -- --nocapture
@@ -75,6 +76,7 @@ async fn a_bench_is_one_effort_one_place_under_the_seat() {
     // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
     // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let world = World { scope: format!("u:bench-{tok}"), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
     let home = std::env::temp_dir().join(format!("orreth-benches-{tok}"));
     std::fs::create_dir_all(home.join("agents")).unwrap();

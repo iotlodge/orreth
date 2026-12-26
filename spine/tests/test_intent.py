@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch intent sp1, the fifth firmware-rail · 2026-09-19
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): a named connection is born flagged too (the ground key ignores a line's name) · 2026-12-25
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c: the eleventh check · the planner reads the dossier · 2026-09-27
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6 cure sp1 (kernel): IH-1 under the watch's sense (W14), the runner joined (W19), the human's stop held (W5) · 2026-09-21
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #11 cures: W35 a stop asked is a stop held · W37 a duplicate purpose named at the door · W38 the honest word in more shapes · W40 standing intentions never off the board · 2026-09-23
@@ -237,6 +238,12 @@ def test_every_ground_is_ensured_at_birth_never_inside_a_serve(pg, monkeypatch):
         assert outbox.ground_key(born) == outbox.ground_key(pg)
         assert not outbox.once(born, "resident"), "born flagged, no DDL"
         assert not outbox.once(born, "markers")
+    # found live 2026-12-25: a body's serving line wears a NAME; the name is no part of the ground, so the named
+    # line is born flagged too (it was not: every body's first serve ran the whole DDL beside a lit kernel)
+    with psycopg.connect(DSN, autocommit=True, application_name="orreth body probe") as named:
+        named.execute("SET search_path TO spine_test")
+        assert outbox.ground_key(named) == outbox.ground_key(pg)
+        assert not outbox.once(named, "resident"), "a named line is born flagged, no DDL"
     with psycopg.connect(DSN, autocommit=True) as other:   # another ground
         other.execute("SET search_path TO public")
         assert outbox.ground_key(other) != outbox.ground_key(pg)

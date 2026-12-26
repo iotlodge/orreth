@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp2, the ground and the rails · 2026-09-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: the shadow rides the cell's topic · 2026-09-25
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W91 THE LOST SERVE: a returned command is undelivered, proven on the rig · W91 THE BENCH SWEEP proven · 2026-10-02
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 //! The rails, proven on the dev rig (`spine/compose.yaml`) — Phase 0's and
 //! Phase 1 sp1/sp2's laws, in Rust, on the same ground the Python spine
 //! stands on. Runs only by name with the feature on:
@@ -132,6 +133,7 @@ async fn commit_with_outbox_is_atomic_and_the_budget_refuses_by_name() {
         return;
     }
     let tok = token();
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let mut g = own_ground(&tok).await;
     let aid = format!("atomic-{tok}");
 
@@ -209,6 +211,7 @@ async fn relay_publishes_at_least_once_and_marks() {
         return;
     }
     let tok = token();
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let mut g = own_ground(&tok).await;
     let e = fact(
         "orreth.counter.incremented.v1",
@@ -287,6 +290,7 @@ async fn inbox_absorbs_a_duplicate_and_a_gap_refuses_to_guess() {
         return;
     }
     let tok = token();
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let mut g = own_ground(&tok).await;
     let consumer = format!("c-{tok}");
     let aid = format!("inbox-{tok}");
@@ -403,6 +407,7 @@ async fn the_heartbeat_rides_all_three_rails() {
         return;
     }
     let tok = token();
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let mut g = own_ground(&tok).await;
     let ns = format!("t{tok}");
     let scope = format!("u:test-{tok}");
@@ -583,6 +588,7 @@ async fn shadow_the_two_spines_share_one_ground_and_one_truth() {
     // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
     // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token();
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let kafka = rails::kafka_bootstrap();
     let typ = format!("orreth.shadow-{tok}.v1");
     let aid = format!("shadow-{tok}");
@@ -792,6 +798,7 @@ async fn schema_the_first_birth_migrates_and_the_next_verifies() {
         return;
     }
     let tok = token();
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let g = own_ground(&tok).await; // its birth: the first writer
     let schema = format!("spine_rs_{tok}");
     let row = g
@@ -861,6 +868,7 @@ async fn schema_two_kernels_birthing_together_have_one_writer() {
         return;
     }
     let tok = token();
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let schema = format!("spine_rs_{tok}");
     let g = Ground::connect(&rails::pg_dsn()).await.unwrap();
     g.client()
@@ -897,6 +905,7 @@ async fn schema_the_two_kernels_migrate_one_ground_the_same() {
         return;
     }
     let tok = token();
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let g = own_ground(&tok).await; // the Rust birth on schema spine_rs_<tok>
     let py_schema = format!("spine_py_{tok}");
     // the Python reference's birth on ITS OWN fresh schema, through its own migrator
@@ -961,6 +970,7 @@ async fn the_bench_sweep_dispatches_a_waiting_ask_again_once_then_rests_it() {
     }
     use orreth_spine::world::World;
     let tok = token();
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let mut g = own_ground(&tok).await;
     let mut w = World::from_env();
     w.scope = format!("u:bench-{tok}");
@@ -1098,6 +1108,7 @@ async fn poison_parks_visibly_and_the_dispatcher_holds_until_a_person_advances()
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
     let tok = token();
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let schema = format!("spine_rs_{tok}");
     let mut g = own_ground(&tok).await;
     let mut w = World::from_env();
@@ -1247,6 +1258,7 @@ async fn retention_prunes_old_published_rows_and_never_an_unpublished_one() {
         return;
     }
     let tok = token();
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let g = own_ground(&tok).await;
     for (mid, published, age_days) in [
         ("msg_old_published", true, 10),

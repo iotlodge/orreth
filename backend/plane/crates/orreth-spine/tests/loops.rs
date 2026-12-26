@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: nine world checks compared; the harness run rides the rail · 2026-09-24
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 //! THE SHADOW PROOF OF THE LOOPS (canon 0008: fixture unchanged → SHADOW → the
 //! door), on the dev rig, by name:
 //!
@@ -238,6 +239,7 @@ async fn shadow_two_kernels_beat_on_one_ground_one_beat_at_a_time() {
     // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
     // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let world = World {
         scope: format!("u:loops-{tok}"),
         ns: format!("t{tok}"),

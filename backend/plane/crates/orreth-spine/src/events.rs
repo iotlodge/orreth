@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp2, the ground and the rails · 2026-09-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road: `assigned` · `next` / `commit` for the standing consumers · 2026-09-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp1: POISON-PARKING — the dispatcher parks a poison with its evidence and HOLDS at it until a person advances it · 2026-09-28
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): `leaves`, a guard that prunes a proof's namespace when it drops, pass or fail · 2026-12-25
 //! The events rail read side (Kafka) — the consumer half of
 //! `orreth_spine.rails.events_breath` and the read loop of
 //! `orreth_spine.projector` in miniature: a fresh group reads a topic from its
@@ -70,6 +71,39 @@ pub async fn prune_namespace(bootstrap: &str, ns: &str) -> Result<usize, RailErr
         .collect();
     let refs: Vec<&str> = mine.iter().map(String::as_str).collect();
     delete_topics(bootstrap, &refs).await
+}
+
+/// A proof's namespace, pruned when this guard is dropped: at the proof's end, pass or FAIL
+/// (found live 2026-12-25: most proofs never pruned and the rest skipped it on a failure;
+/// about 40,000 leftover topics ran the dev event log out of memory). Hold it from the
+/// proof's first lines (`let _leaves = events::leaves(..)`), so it drops after the kernels.
+pub struct Leaves {
+    bootstrap: String,
+    ns: String,
+}
+
+/// The guard for one namespace on one event log.
+pub fn leaves(bootstrap: &str, ns: &str) -> Leaves {
+    Leaves {
+        bootstrap: bootstrap.to_string(),
+        ns: ns.to_string(),
+    }
+}
+
+impl Drop for Leaves {
+    fn drop(&mut self) {
+        let (bootstrap, ns) = (self.bootstrap.clone(), self.ns.clone());
+        // a thread of its own with its own runtime: a drop may run inside a runtime, or while a proof unwinds
+        let gone = std::thread::spawn(move || {
+            if let Ok(rt) = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+            {
+                let _ = rt.block_on(prune_namespace(&bootstrap, &ns)); // a dark event log prunes nothing
+            }
+        });
+        let _ = gone.join();
+    }
 }
 
 /// Consumer groups deleted (a kernel's own at stop — the group-per-life law leaves no ghost).

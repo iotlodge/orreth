@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W186, the Rust governor's own proof (owed since the cure) · 2026-12-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 //! A DOOR THAT COULD NOT ANSWER IS NOT A REFUSAL — the Rust kernel's proof of W186, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test doordark -- --nocapture
@@ -32,6 +33,7 @@ async fn a_body_the_door_could_not_answer_is_started_again_and_never_parked() {
         return;
     }
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let world = World {
         scope: format!("u:dd-{tok}"),
         ns: format!("t{tok}"),

@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells · partition · isolation · hardening · 2026-09-25
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8, the profile rides the routed ask (W58) · 2026-09-26
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c: eleven world checks · 2026-09-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 //! THE CELLS' PROOF (canon 0002 rule 8 · 0005 P7 sp7 · M7 + M8): two Rust
 //! kernels stand as two CELLS on one Postgres box — each its own database
 //! and role, its own benches and topics, its own kernel self — and name
@@ -278,6 +279,8 @@ async fn two_cells_on_one_box_route_home_park_resume_and_fence() {
         return;
     }
     let tok = token_hex(3);
+    let _leaves_a = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("a{tok}")); // each cell's topics leave with the proof, pass or fail
+    let _leaves_b = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("b{tok}"));
     let admin = rails::pg_dsn();
     let g0 = Ground::connect(&admin).await.expect("the admin ground");
     // leftovers of a run that panicked before its cleanup: dropped at the start, by name

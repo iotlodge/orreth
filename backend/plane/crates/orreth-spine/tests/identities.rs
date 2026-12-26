@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.3 · §17): IDENTITIES BORN OF AN APPROVAL, the Rust kernel's proof on the rig · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 //! IDENTITIES BORN OF AN APPROVAL — the Rust kernel's proof (canon 0012 §4.1 · §17 A1), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test identities -- --nocapture
@@ -89,6 +90,7 @@ async fn every_self_has_a_row_and_the_owner_approves_the_awaiting_with_one_yes()
     // W188 (2026-12-22): this proof no longer returns as passed when a kernel is lit. The suites have a ground of their own and
     // each publisher sends only its own world's rows, so it runs beside a lit kernel; if it cannot, it fails and says so.
     let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
     let u = format!("u:ident-{tok}");
     let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
     let home = std::env::temp_dir().join(format!("orreth-identities-{tok}"));

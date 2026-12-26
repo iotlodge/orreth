@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P1 sp1, the durability boundary (M1) · 2026-09-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): a connection's name is no part of its ground key (`ground_key`): a body's named serving line is born flagged like any other · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): each event's row says its type, what it is about and the asks it mentions (`facts_of`, schema 32) · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (2026-12-24): schema 30, an index the hot read was missing · 2026-12-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the perf cure before sp2 (JB's word 2026-09-29): the pending index · RETENTION (`keep_days` · `prune`) · 2026-09-29
@@ -68,6 +69,13 @@ def ground_key(conn) -> str:
         except Exception:
             path = None
         dsn = getattr(getattr(conn, "info", None), "dsn", "?")
+        try:                                   # the line's NAME is no part of the ground (found live 2026-12-25: a
+            from psycopg.conninfo import conninfo_to_dict, make_conninfo   # body's named serving line missed its
+            parts = conninfo_to_dict(dsn)      # birth's memo, so every body's first serve ran the whole DDL and a
+            parts.pop("application_name", None)                            # kernel's read deadlocked against it)
+            dsn = make_conninfo(**dict(sorted(parts.items())))
+        except Exception:                      # noqa: BLE001 — an unreadable DSN keys as it is written
+            pass
         key = f"{dsn}|{path}" if path is not None else f"{dsn}|conn:{id(conn)}"
         conn._spine_ground = key
     return key
