@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: Identity's daily review of the identity records (`identity-records`, `identity-unapproved`) · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the detection `cloud-identity-differs` and its words · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the detection `estate-differs` and its words · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — the detection `check-missed` and its words · 2026-12-26
 //! THE ORIGIN LAW — the pure half (canon 0012 §5 · `orreth_spine.origin`, law
 //! for law; fixture `origin-v0.json`).
 //!
@@ -137,6 +138,8 @@ pub const IDENTITY_UNAPPROVED: &str = "identity-unapproved";
 pub const CLOUD_DIFFERS: &str = "cloud-identity-differs";
 /// Found on the architect agent's hourly check: the stacks deployed are not the list a person approved.
 pub const ESTATE_DIFFERS: &str = "estate-differs";
+/// 0.3.0 B3: an agent's check gave the wrong answer on a known case in its policy's golden set.
+pub const CHECK_MISSED: &str = "check-missed";
 /// The row's setting: found on a duty, nothing was stopped.
 pub const DUTY: &str = "duty";
 pub const GOVERN_ONLY: &str = "Only a person who may govern this world can read what the approval rules stopped.";
@@ -155,6 +158,8 @@ pub fn detection_of(reason: &str) -> &'static str {
         CLOUD_DIFFERS
     } else if reason == ESTATE_DIFFERS {
         ESTATE_DIFFERS
+    } else if reason == CHECK_MISSED {
+        CHECK_MISSED
     } else {
         OTHER
     }
@@ -184,6 +189,13 @@ fn why_words(reason: &str) -> Option<&'static str> {
 pub fn detection_words(name: &str, role: &str, act: &str, reason: &str, mode: &str) -> String {
     if reason == IDENTITY_UNAPPROVED {
         return format!("{name} is in use here and no person has approved it. The identity agent found this on its daily review. Nothing was stopped: the owner approves it by saying \u{201c}approve the births\u{201d}, or it is retired.");
+    }
+    if reason == CHECK_MISSED {
+        return format!(
+            "The {name} agent's own check gave the wrong answer on a known case kept in its policy. Until that is put right, \
+             what that check reports cannot be relied on. Nothing was stopped: a person who may govern looks at the {name} agent's \
+             policy and its last report, which names the case."
+        );
     }
     if reason == ESTATE_DIFFERS {
         return format!("What is deployed in the cloud does not match the list of stacks a person approved. The {name} agent found this on its hourly check. Nothing was stopped and nothing in the cloud was changed: a person who may govern answers the {name} agent's question to approve the new list, or corrects the cloud.");

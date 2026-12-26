@@ -1497,6 +1497,30 @@
    "expect": {
     "words": "What is deployed in the cloud does not match the list of stacks a person approved. The architect agent found this on its hourly check. Nothing was stopped and nothing in the cloud was changed: a person who may govern answers the architect agent's question to approve the new list, or corrects the cloud."
    }
+  },
+  {
+   "name": "origin_detection_of: check-missed",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "check-missed"
+   },
+   "expect": {
+    "kind": "check-missed"
+   }
+  },
+  {
+   "name": "origin_detection_words: check-missed, an agent's check failed a known case of its own policy",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "security",
+    "role": "actor",
+    "act": "stand",
+    "reason": "check-missed",
+    "mode": "duty"
+   },
+   "expect": {
+    "words": "The security agent's own check gave the wrong answer on a known case kept in its policy. Until that is put right, what that check reports cannot be relied on. Nothing was stopped: a person who may govern looks at the security agent's policy and its last report, which names the case."
+   }
   }
  ]
 }

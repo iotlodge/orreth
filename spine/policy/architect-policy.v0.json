@@ -1,7 +1,7 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "architect",
- "version": "0.1.0",
+ "version": "0.2.0",
  "agent": "architect",
  "words": "The architect agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, the role it uses in the cloud, and how a person stops it.",
  "intention": "The running estate matches its declared design.",
@@ -30,5 +30,185 @@
   "permissions": [
    "architect.orreth-read"
   ]
- }
+ },
+ "golden": [
+  {
+   "name": "what is deployed is the approved list",
+   "objective": "estate",
+   "given": {
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:a"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:n"
+     }
+    ],
+    "read": [
+     {
+      "name": "app",
+      "status": "UPDATE_COMPLETE",
+      "template": "sha256:a"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:n"
+     }
+    ]
+   },
+   "expect": {
+    "concern": false,
+    "raises": []
+   }
+  },
+  {
+   "name": "a stack nobody approved is deployed",
+   "objective": "estate",
+   "given": {
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:a"
+     }
+    ],
+    "read": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:a"
+     },
+     {
+      "name": "miner",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:m"
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "raises": [
+     "estate-differs"
+    ],
+    "says": [
+     "miner"
+    ]
+   }
+  },
+  {
+   "name": "an approved stack is gone",
+   "objective": "estate",
+   "given": {
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:a"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:n"
+     }
+    ],
+    "read": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:a"
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "raises": [
+     "estate-differs"
+    ],
+    "says": [
+     "net"
+    ]
+   }
+  },
+  {
+   "name": "an approved stack's template was changed",
+   "objective": "estate",
+   "given": {
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:a"
+     }
+    ],
+    "read": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:changed"
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "raises": [
+     "estate-differs"
+    ],
+    "says": [
+     "app"
+    ]
+   }
+  },
+  {
+   "name": "an approved stack is in a failed state",
+   "objective": "estate",
+   "given": {
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:a"
+     }
+    ],
+    "read": [
+     {
+      "name": "app",
+      "status": "UPDATE_ROLLBACK_FAILED",
+      "template": "sha256:a"
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "raises": [
+     "estate-differs"
+    ],
+    "says": [
+     "failed"
+    ]
+   }
+  },
+  {
+   "name": "a first reading is put to a person and is not written in the book",
+   "objective": "estate",
+   "given": {
+    "approved": null,
+    "read": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "sha256:a"
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "raises": []
+   }
+  }
+ ]
 }

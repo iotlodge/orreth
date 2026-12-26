@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A2b (canon 0012 §4.5 · §5 · §17): FIRST LIGHT AND THE INTENTION'S APPROVAL, the Rust kernel's proof on the rig · 2026-12-21
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — four shipped policies · 2026-12-26
 //! FIRST LIGHT AND THE INTENTION'S APPROVAL — the Rust kernel's proof (canon 0012 §4.5 · §17 A2b), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test firstlight -- --nocapture
@@ -147,7 +148,7 @@ async fn what_the_kernel_ships_waits_for_the_owner_and_every_intention_stands_on
     let awaiting = seen["awaiting"].as_array().unwrap().clone();
     let count = |k: &str| awaiting.iter().filter(|r| r["kind"] == json!(k)).count();
     assert_eq!((count("intention"), count("watch"), count("schedule"), count("file")), (2, 7, 1, 3), "{seen}");
-    assert!(count("template") >= 5 && count("policy") == 3 && seen["approved"].as_array().unwrap().is_empty(), "{seen}");
+    assert!(count("template") >= 5 && count("policy") == 4 && seen["approved"].as_array().unwrap().is_empty(), "{seen}");
     assert_eq!(seen["list_hash"], json!(firstlight::list_hash(&awaiting)));
     assert_eq!(seen["words"], json!(firstlight::awaiting_words(awaiting.len() as i64, "enforce")));
     let key = |r: &Value| (r["kind"].to_string(), r["name"].to_string(), r["hash"].to_string());

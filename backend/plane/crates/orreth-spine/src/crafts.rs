@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a second check a policy may name, `identity-records` · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — a policy may declare a cloud role (`cloud`); the check `cloud-identities`; `cloud_declared` · `cloud_read` · `cloud_differs` · `cloud_words` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the check `cloud-estate`, the act `propose-estate`; `estate_read` · `estate_pin` · `estate_differs` · `estate_words` · `estate_question` · `estate_done` · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — the checks `detections-unread` · `detections-repeated`, the act `propose-rest`, the rule for a policy's `golden` set · 2026-12-26
 //! THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9), PURE — the laws
 //! `orreth_spine.crafts` keeps, word for word (fixture `crafts-v0.json`): the craft
 //! kinds a body is made of (`template · prompt · skill · policy · graph · binding ·
@@ -133,7 +134,7 @@ pub const AGENT_POLICY: &str = "orreth-agent-policy/1";
 /// When the agent's model is asked about what a check found.
 pub const POLICY_THINKS: [&str; 3] = ["never", "on-concern", "always"];
 /// The checks the kernel knows how to run, by name.
-pub const POLICY_OBSERVES: [&str; 4] = ["key-proofs", "identity-records", "cloud-identities", "cloud-estate"];
+pub const POLICY_OBSERVES: [&str; 6] = ["key-proofs", "identity-records", "cloud-identities", "cloud-estate", "detections-unread", "detections-repeated"];
 pub const POLICY_MIN_EVERY_S: i64 = 60;
 pub const POLICY_LEVELS: [&str; 5] = ["L1", "L2", "L3-code", "L3-master", "L3-group"];
 
@@ -213,6 +214,35 @@ pub fn agent_policy(m: &Value) -> Value {
         let once: std::collections::BTreeSet<&str> = perms.iter().filter_map(Value::as_str).collect();
         if once.len() != perms.len() {
             return no("a policy lists each cloud permission once (`cloud.permissions`)".into());
+        }
+    }
+    if let Some(gold) = m.get("golden") {
+        // 0.3.0 B3, the golden set: planted situations each check must judge rightly
+        let Some(gold) = gold.as_array() else {
+            return no("a policy's golden set (`golden`) is a list of cases".into());
+        };
+        for (i, case) in gold.iter().enumerate() {
+            let n = i + 1;
+            if !case.is_object() || !words(&case["name"]) {
+                return no(format!("golden case {n} wears a name (`name`)"));
+            }
+            if !case["objective"].as_str().is_some_and(|o| seen.contains(&o)) {
+                return no(format!("golden case {n} names one of this policy's objectives (`objective`)"));
+            }
+            if !case["given"].is_object() {
+                return no(format!("golden case {n} gives the situation the check is shown (`given`)"));
+            }
+            let exp = &case["expect"];
+            if !exp.is_object() || !exp["concern"].is_boolean() {
+                return no(format!("golden case {n} says whether the check must find a concern (`expect.concern`: true or false)"));
+            }
+            for key in ["raises", "says"] {
+                if let Some(v) = exp.get(key) {
+                    if !v.as_array().is_some_and(|a| a.iter().all(&words)) {
+                        return no(format!("golden case {n}: `expect.{key}` is a list of words"));
+                    }
+                }
+            }
         }
     }
     ok()
@@ -436,7 +466,7 @@ pub fn estate_done(read: &[Value]) -> String {
 // when the version WIDENS what the agent may do: then only the owner may mint it, with their code.
 
 /// The acts the kernel knows how to take for an agent under its policy.
-pub const POLICY_ACTS: [&str; 3] = ["propose-probation", "propose-retire", "propose-estate"];
+pub const POLICY_ACTS: [&str; 4] = ["propose-probation", "propose-retire", "propose-estate", "propose-rest"];
 pub const MINT_NARROW_LEVEL: &str = "L2";
 pub const MINT_WIDEN_LEVEL: &str = "L3-code";
 

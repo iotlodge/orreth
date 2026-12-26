@@ -449,3 +449,5 @@ the same files, unchanged — before any module earns the word "ported".
     answer read as the list of stacks by name, or null · `pin`, the fingerprint of the set), `estate_differs`
     (`input.agent` · `approved` (a list, or null when none was ever approved) · `read` → `expect.lines` · `concern` ·
     `words` · `question` · `done`) and `estate_names`; 253 → 274.
+    B3's first piece adds ten `craft_manifest` cases for a policy's `golden` set and the two security checks,
+    and two `policy_widens` cases (the rest proposal widens; a change to the golden set alone does not); 274 → 286.

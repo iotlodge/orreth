@@ -2790,8 +2790,10 @@ the certificate's subject, as the Roles Anywhere guide advises.
 
 - **Nothing here has read JB's AWS account.** The roles are not deployed, the AWS server has never
   run against AWS, and no credential of his was used. The first real read is his to start.
-- **The Architect only runs its duty on the Rust hull.** Its name must be in `SPINE_FIRMWARE_HULL`
-  on JB's kernel, beside `identity`; otherwise it is seated on the Python frame, where no duty runs.
+- **The Architect only runs its duty on the Rust hull.** ~~Its name must be in `SPINE_FIRMWARE_HULL`
+  on JB's kernel, beside `identity`; otherwise it is seated on the Python frame, where no duty runs.~~
+  JB found exactly this on his next restart (the architect's card read “a Python process”). Cured in
+  B3's first piece: an agent that ships its own policy runs on the Rust hull with no setting.
 - **After a no there is no way to approve the same set later** except by a change in the set.
   A chat word for “approve the estate as it stands” is not built.
 - **Only CloudFormation stacks, in one region.** A resource made by hand outside any stack is not
@@ -2812,13 +2814,115 @@ the certificate's subject, as the Roles Anywhere guide advises.
 
 1. Find who the profile signs in as: `aws sts get-caller-identity --profile <profile>`.
 2. Deploy the roles: the command at the top of `infrastructure/cloudformation/orreth-agent-roles.yaml`.
-3. Add `architect` to `SPINE_FIRMWARE_HULL`, restart the kernel, and say `approve the built-in list`.
+3. Restart the kernel and say `approve the built-in list`. (Naming `architect` in
+   `SPINE_FIRMWARE_HULL` is no longer needed; see B3's first piece.)
 4. Say: “toolkeeper, add the MCP server cloud at python3 <repo>/spine/mcp_cloud/aws_server.py
    secrets ORRETH_AWS_PROFILE and AWS_REGION” (with both set in the kernel's environment).
 5. Within the hour the architect asks whether to record the stacks it found as the approved list.
 
 *Next:* B3 (the thirteen moved under their policies, golden sets). For the Architect: daily cost,
 its reference documents, and certificates in place of the profile.
+
+### B3, first piece: security under its own policy, the golden set, and “policy decides” (2026-12-26, JB's word: “continue with B3”)
+
+JB, after his restart: “both identity and architect crew cards do not show as a rust process while
+grader does. Did we miss this setup of converting to rust?” What the machine showed: identity WAS a
+Rust process (the process list and the kernel's log both say so; why his card read otherwise was not
+found, and a page loaded before the restart is only a guess). The architect was a Python process,
+because the setting `SPINE_FIRMWARE_HULL` on his machine did not name it, so its duty did not run.
+
+**JB's four locks, through the question door:**
+
+| The question | His answer |
+|---|---|
+| How does the kernel choose which program runs an agent? | **Policy decides.** An agent that ships its own policy, and that the Rust program can carry, always runs as a Rust process. The setting stays only to add others. |
+| Which agent first in B3? | **Security.** |
+| What is a golden set for an agent whose duties are fixed checks (gap 21)? | **Planted situations.** Known situations with the finding the check must give, run against the real check on a cadence and at every policy change; a miss is written in the detections book; no model money. |
+| May each B3 piece be committed and pushed when both suites pass? | **Yes, for B3 pieces.** |
+
+**What is built.**
+
+- **Policy decides.** `bodies::hull_of`: a seat whose agent ships `policy/<name>-policy.v0.json` runs
+  on the Rust hull without being named. If the hull cannot carry it, the kernel says why on its own
+  line, as it did for a named seat. One guard was added: the kernel starts an agent with its own
+  program only when that program really is `orrethd` (or the setting names one); a test program
+  that merely holds the kernel's code is never started as an agent.
+- **The security agent under its own policy** (`policy/security-policy.v0.json`, carried by the Rust
+  hull). Two duties, both fixed code over the detections book, both reading only:
+  - *every 15 minutes*, what a person has not read yet, counted by kind and named by who it is about;
+  - *hourly*, any agent the approval rules have stopped five times or more, unread, and still being
+    stopped within the last day.
+- **One act, `propose-rest`,** at a person's click: for an agent named by the hourly check that can be
+  rested here, the kernel holds “rest it” as its own act in the security agent's name, as the
+  retire proposal does. Not asked again about the same agent for seven days, whatever the answer.
+- **Said once, then quiet.** A standing finding (both security checks, both cloud checks) is said in
+  the chat once with the model's view, and after that only when what is said changes or a day has
+  passed. Before this piece the cloud checks said it twice (once with the view, once without).
+- **The golden set.** A policy may carry `golden`: cases of `{name, objective, given, expect}`.
+  `given` is the situation in the form the check's judging takes; `expect` is whether a concern must
+  be found, and optionally which kind of finding goes in the book and words the answer must hold.
+  Each check was split into gathering (the kernel's record, or a tool) and judging (fixed code over
+  what was gathered), so **the same code judges a real reading and a planted case**
+  (`policy::judge`). Before every run of a duty the agent shows its check that duty's cases
+  (`policy::golden_run`). A miss makes the finding a concern, names the case in plain words, and is a
+  line in the detections book (`check-missed`, a standing fault).
+- **The three shipped policies carry cases:** identity 11 (four for key proofs, three for the
+  records review, four for the cloud check), architect 6, security 6. A unit test holds every
+  shipped policy to its own set and requires, for every duty, a case that must find a concern and
+  one that must not.
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 74 | **The golden set lives inside the policy,** not in a file beside it. | It is then versioned, minted and approved with the policy, and a person who changes a duty changes its cases in the same document. Changing only the cases widens nothing. |
+| 75 | **The cases run before every duty,** not on a schedule of their own. | It costs microseconds and no model; a schedule would be one more thing to rest and one more line in the chat. “At every policy change” follows, because a mint starts a new life. |
+| 76 | **A miss does not stop the duty.** The check still runs and reports, with the warning attached. | A person should see both the finding and that it is not trusted. Stopping would hide the finding. |
+| 77 | **“Reaching past its grants” is not counted, because nothing records it.** The canon's detection kind `over-reach` has a name and no writer. The hourly check counts what IS recorded: how often the approval rules stopped an agent. | I offered “an hourly count of agents reaching past their grants” in the question and then found no such record exists. Building the recorder is the tool door's work, on both kernels. |
+| 78 | **Five unread stops, within a day, names an agent.** Stops a person has read do not count. | Reading the book is the person's acknowledgement; counting read stops would nag about what they already know. |
+| 79 | **Security never proposes resting itself.** | In a world with nothing approved yet, its own use of a model is written in the book too. |
+| 80 | **The model is asked when what is said is new,** for the security checks. | Every 15 minutes with a standing finding would spend the budget on the same view. |
+| 81 | **The policy mint does not run the cases.** A policy with a wrong case is accepted and is flagged at the agent's first duty. | The checks' judging lives in the Rust kernel only; the Python kernel holds the rule for the shape of a case. |
+
+**Proven.**
+
+- Live on the Rust kernel (`tests/firmware.rs`,
+  `the_security_agent_reads_the_detections_book_under_its_own_policy`): seated as a Rust process
+  with the setting naming nobody; both duties declared; nothing unread (quiet, no model, “tested my
+  check on the 3 known cases”); two unread findings (said once with the model's view, then kept out
+  of the chat with no model asked); the agent stopped six times named, and resting it proposed in
+  the security agent's name at L2; not proposed twice; a person's yes rests it; a person reads the
+  book and both checks go quiet; a policy whose case the check judges wrongly (said, named, and in
+  the book as `check-missed`).
+- Unit tests: every shipped policy passes its own golden set; a wrong case is named in plain words
+  for each way it can be wrong; the security checks' words.
+- Both kernels hold the rule for a golden set's shape and the two new checks' names (12 more shared
+  cases), and the new detection's kind and sentence (2 more).
+
+**Said plainly, what is not built or not proven:**
+
+- **Why JB's identity card did not read “a Rust process” is not found.** The kernel had it on the
+  Rust hull. I could not read his Console.
+- **`over-reach` is still never written** (decision 77). `reuse-refused` neither.
+- **Security triages nothing by itself.** It counts and names; “detections triaged (on event)” in
+  §9.3 is a 15-minute read, not an event. The daily offensive checks of the kernel's own doors are
+  not built.
+- **Only an agent promoted here can be rested,** so the proposal is never made about a shipped agent
+  (gap 14, B4).
+- **In a world where the built-in list is not approved,** the security agent's own use of a model is
+  itself written in the book, so its count rises once after it first gives a view. It settles on the
+  next round. The proof takes those lines out to hold its counts still, and says so.
+- **A golden case tests the judging, not the gathering.** A wrong SQL read, or a tool server that
+  lies, is not caught by it.
+- **The grader, the keepers and the rest have no policy yet;** they are B3's next pieces. The
+  librarian's golden set is still questions to its model.
+- **Scripted model.** No real model gave a view.
+- **For JB's kernel:** built-in files changed again (the new security policy; the identity policy
+  0.7.0 and the architect policy 0.2.0, which gained their cases), so after the next restart the
+  built-in list waits for `approve the built-in list`.
+
+*Next in B3:* the two keepers (stablekeeper, toolkeeper), whose checks already run as kernel code.
+The Rust door must first carry their tools (`minds`, `services`).
 
 ---
 

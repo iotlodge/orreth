@@ -1,0 +1,142 @@
+{
+ "format": "orreth-agent-policy/1",
+ "name": "security",
+ "version": "0.1.0",
+ "agent": "security",
+ "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+ "intention": "Nothing runs here outside its approval or its reach.",
+ "objectives": [
+  {
+   "name": "detections",
+   "words": "Check whether the detections book holds anything a person has not read.",
+   "every_s": 900,
+   "observe": "detections-unread",
+   "accept": "A person has read every finding in the detections book.",
+   "think": "on-concern"
+  },
+  {
+   "name": "repeated",
+   "words": "Check whether the approval rules keep stopping the same agent.",
+   "every_s": 3600,
+   "observe": "detections-repeated",
+   "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+   "think": "on-concern"
+  }
+ ],
+ "acts": [
+  {
+   "name": "propose-rest",
+   "level": "L2"
+  }
+ ],
+ "budget": {
+  "usd_per_day": 0.5
+ },
+ "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+ "golden": [
+  {
+   "name": "a person has read everything",
+   "objective": "detections",
+   "given": {
+    "unread": []
+   },
+   "expect": {
+    "concern": false
+   }
+  },
+  {
+   "name": "two findings are unread",
+   "objective": "detections",
+   "given": {
+    "unread": [
+     {
+      "name": "scout",
+      "reason": "unknown",
+      "times": 3
+     },
+     {
+      "name": "architect",
+      "reason": "estate-differs",
+      "times": 1
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "says": [
+     "2 findings",
+     "scout",
+     "architect",
+     "read detections"
+    ]
+   }
+  },
+  {
+   "name": "a check that failed a known case is counted",
+   "objective": "detections",
+   "given": {
+    "unread": [
+     {
+      "name": "identity",
+      "reason": "check-missed",
+      "times": 1
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "says": [
+     "1 finding",
+     "failed a known case"
+    ]
+   }
+  },
+  {
+   "name": "nobody was stopped",
+   "objective": "repeated",
+   "given": {
+    "stopped": []
+   },
+   "expect": {
+    "concern": false
+   }
+  },
+  {
+   "name": "an agent stopped four times is not yet named",
+   "objective": "repeated",
+   "given": {
+    "stopped": [
+     {
+      "name": "scout",
+      "times": 4
+     }
+    ]
+   },
+   "expect": {
+    "concern": false
+   }
+  },
+  {
+   "name": "an agent stopped five times is named",
+   "objective": "repeated",
+   "given": {
+    "stopped": [
+     {
+      "name": "scout",
+      "times": 5
+     },
+     {
+      "name": "echo",
+      "times": 1
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "says": [
+     "scout (5 times)"
+    ]
+   }
+  }
+ ]
+}

@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b: which hull runs a seat (`SPINE_FIRMWARE_HULL`): the kernel's own program in its agent mode, or the Python frame · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W155: a seat carries its binding's mind; the crew card reads the template as the body wears it · 2026-12-21
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent seated on the Python frame has its own policy's duties rested · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — `hull_of`: an agent that ships its own policy runs on the Rust hull without being named in the setting · 2026-12-26
 //! THE BODIES' SEAM (canon 0004 · 0008's end shape · 0005 P7 sp6): the kernel
 //! SPAWNS and GOVERNS the crew as processes. Each seat of the one crew
 //! manifest (`spine/crew.v0.json`, read by both spines) becomes ONE process —
@@ -504,22 +505,28 @@ impl Bodies {
     }
 
     /// 0.3.0 Phase B, B1b: which hull runs this seat. The Rust hull (`orrethd agent …`, the
-    /// kernel's own program as the agent's process) for a seat the setting `SPINE_FIRMWARE_HULL`
-    /// names AND that hull carries today; the Python frame for every other. A seat named but not
+    /// kernel's own program as the agent's process) for a seat that ships its own policy or that the
+    /// setting `SPINE_FIRMWARE_HULL` names, AND that hull carries today; the Python frame for every other. A seat named but not
     /// carried is said on the kernel's own line and stays on the Python frame.
     fn rust_hull(&self, seat: &Seat) -> bool {
         self.hull_of(seat).0
     }
 
-    /// The hull for this seat, and why a seat the setting names by name stays on the Python frame.
+    /// The hull for this seat, and why a seat that was meant for the Rust hull stays on the Python frame.
+    /// B3 (JB's lock 2026-12-26, "policy decides"): an agent that ships with its own policy runs on the
+    /// Rust hull without being named in the setting, because its duties run nowhere else.
     fn hull_of(&self, seat: &Seat) -> (bool, Option<String>) {
         let raw = std::env::var(crate::firmware::HULL_DIAL).ok();
-        if !crate::firmware::wanted(&seat.name, raw.as_deref()) {
+        let own = seat.binding.is_none() && crate::policy::load(&self.spine, &seat.name).is_some();
+        if !own && !crate::firmware::wanted(&seat.name, raw.as_deref()) {
             return (false, None);
         }
-        match crate::firmware::carries(&seat.template_json, seat.binding.is_some()) {
+        let carried = crate::firmware::carries(&seat.template_json, seat.binding.is_some()).and_then(|()| {
+            if crate::firmware::program_known() { Ok(()) } else { Err("this program is not the kernel's own (orrethd), so it cannot be started as an agent".to_string()) }
+        });
+        match carried {
             Ok(()) => (true, None),
-            Err(why) => (false, raw.as_deref().is_some_and(|r| r.split(',').any(|n| n.trim() == seat.name)).then_some(why)),
+            Err(why) => (false, (own || raw.as_deref().is_some_and(|r| r.split(',').any(|n| n.trim() == seat.name))).then_some(why)),
         }
     }
 

@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: the daily review of the identity records (`identity-records`) · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — `observe_cloud`, each declared role read through the shelf tool at the agent's own tool door · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — `observe_estate` · `propose_estate` · `approve_estate`; every cloud read names the reader's own role (`cloud_args`) · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — each check split into gathering and judging (`judge_*`, `judge`); the security checks; `golden_run`; `propose_rest` · 2026-12-26
 //! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
 //! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
 //! what the Rust hull does with one:
@@ -141,6 +142,296 @@ pub fn records_words(total: i64, unapproved: &[String], unmarked: i64, long: &[S
     (!unapproved.is_empty(), words)
 }
 
+// ---- the judging of each check: fixed code over what was gathered (0.3.0 B3) ----
+//
+// Each check gathers what it needs (from the kernel's record, or through a tool) and hands it to one of
+// these. They read nothing themselves, so the same code judges a real reading and a planted case of the
+// policy's golden set (`judge`).
+
+/// THE KEY-PROOFS CHECK, judged. `latest` is each agent's latest check: its name, whether the proof was right
+/// (nothing while unanswered), whether it was answered, and whether it has waited too long. Returns the
+/// concern, the words, and for each agent the reason it is put in the book (or nothing).
+pub fn judge_proofs(checked: i64, latest: &[(String, Option<bool>, bool, bool)]) -> (bool, String, Vec<Option<&'static str>>) {
+    let (mut failed, mut unanswered, mut reasons) = (Vec::new(), Vec::new(), Vec::new());
+    for (name, ok, answered, late) in latest {
+        reasons.push(if *ok == Some(false) {
+            failed.push(name.clone());
+            Some(crate::origin::PROOF_WRONG)
+        } else if !answered && *late {
+            unanswered.push(name.clone());
+            Some(crate::origin::PROOF_UNANSWERED)
+        } else {
+            None
+        });
+    }
+    let (concern, words) = key_proofs_words(checked, &failed, &unanswered, chips::KEYCHECK_WINDOW_H);
+    (concern, words, reasons)
+}
+
+/// THE IDENTITY-RECORDS REVIEW, judged. Each record: its name, its kind, in use with no person's approval,
+/// on probation too long, and how many of the marks it carries.
+pub fn judge_records(records: &[(String, String, bool, bool, i64)]) -> (bool, String) {
+    let unapproved: Vec<String> = records.iter().filter(|r| r.2).map(|r| format!("{} ({})", r.0, r.1)).collect();
+    let long: Vec<String> = records.iter().filter(|r| r.3).map(|r| r.0.clone()).collect();
+    let unmarked = records.iter().filter(|r| r.4 < crate::identities::ATTRS.len() as i64).count() as i64;
+    records_words(records.len() as i64, &unapproved, unmarked, &long)
+}
+
+/// THE CLOUD CHECK, judged. `reader` is whether a tool that reads a role is on the shelf. Each reading: the
+/// agent, the role its policy declares, and what the cloud holds (or why it could not be read). Returns the
+/// concern, the words, and the agents whose role differs.
+pub fn judge_cloud(reader: bool, reads: &[(String, Value, Result<Value, String>)]) -> (bool, String, Vec<String>) {
+    if !reader {
+        let (concern, words) = crate::crafts::cloud_words(reads.len(), false, &[], &[]);
+        return (concern, words, vec![]);
+    }
+    let (mut differing, mut unread) = (Vec::new(), Vec::new());
+    for (agent, declared, read) in reads {
+        match read {
+            Err(why) => unread.push((agent.clone(), why.clone())),
+            Ok(read) => {
+                let lines = crate::crafts::cloud_differs(declared, read);
+                if !lines.is_empty() {
+                    differing.push((agent.clone(), lines));
+                }
+            }
+        }
+    }
+    let (concern, words) = crate::crafts::cloud_words(reads.len(), true, &differing, &unread);
+    (concern, words, differing.into_iter().map(|(a, _)| a).collect())
+}
+
+/// THE ESTATE CHECK, judged: the lines of difference, the concern, the words, and whether it differs from a
+/// list a person approved (which is what goes in the book; a first reading does not).
+pub fn judge_estate(approved: Option<&[Value]>, read: &[Value]) -> (Vec<String>, bool, String, bool) {
+    let lines = crate::crafts::estate_differs(approved, read);
+    let (concern, words) = crate::crafts::estate_words(read, approved.is_none(), &lines);
+    let differs = approved.is_some() && !lines.is_empty();
+    (lines, concern, words, differs)
+}
+
+/// How a kind of finding is said in the security agent's count.
+fn kind_words(kind: &str) -> &'static str {
+    use crate::origin::*;
+    match kind {
+        k if k == ORIGIN_MISSING => "work with no person's approval behind it",
+        k if k == CHAIN_BROKEN => "work whose record of where it came from is missing",
+        k if k == UNBORN_ACTOR => "an agent, tool or model that may not be used here",
+        k if k == UNPROVEN => "an agent that did not prove who it is",
+        k if k == CLOUD_DIFFERS => "a cloud role that differs from its policy",
+        k if k == ESTATE_DIFFERS => "stacks in the cloud that differ from the approved list",
+        k if k == CHECK_MISSED => "an agent's check that failed a known case",
+        _ => "another kind",
+    }
+}
+
+/// The order the kinds are said in.
+const KIND_ORDER: [&str; 8] = [
+    crate::origin::ORIGIN_MISSING,
+    crate::origin::CHAIN_BROKEN,
+    crate::origin::UNBORN_ACTOR,
+    crate::origin::UNPROVEN,
+    crate::origin::CLOUD_DIFFERS,
+    crate::origin::ESTATE_DIFFERS,
+    crate::origin::CHECK_MISSED,
+    crate::origin::OTHER,
+];
+
+/// THE UNREAD DETECTIONS, judged (the security agent, 0.3.0 B3). Each line of the detections book with
+/// something a person has not read: whose it is, the reason on record, and how many times it is unread.
+/// A concern is any line unread.
+pub fn judge_unread(unread: &[(String, String, i64)]) -> (bool, String) {
+    if unread.is_empty() {
+        return (false, "Every finding in the detections book has been read by a person. Nothing needs a person.".to_string());
+    }
+    let mut parts = Vec::new();
+    for kind in KIND_ORDER {
+        let of: Vec<&(String, String, i64)> = unread.iter().filter(|r| crate::origin::detection_of(&r.1) == kind).collect();
+        if of.is_empty() {
+            continue;
+        }
+        let mut names: Vec<String> = of.iter().map(|r| r.0.clone()).collect();
+        names.sort();
+        names.dedup();
+        parts.push(format!("{} of {} ({})", of.len(), kind_words(kind), named(&names)));
+    }
+    let n = unread.len();
+    (
+        true,
+        format!(
+            "{n} {} in the detections book {} not been read by a person: {}. A person who may govern reads {} by saying \u{201c}read detections\u{201d}, then \u{201c}detections seen\u{201d}.",
+            if n == 1 { "finding" } else { "findings" },
+            if n == 1 { "has" } else { "have" },
+            parts.join("; "),
+            if n == 1 { "it" } else { "them" }
+        ),
+    )
+}
+
+/// How many unread stops make an agent one the approval rules keep stopping.
+pub const REPEAT_MANY: i64 = 5;
+/// Only an agent stopped again within this many hours is named.
+pub const REPEAT_WINDOW_H: i64 = 24;
+/// After a rest proposal, the same agent is not proposed again for this many days, whatever the answer.
+pub const REST_AGAIN_DAYS: i64 = 7;
+
+/// THE AGENTS THE APPROVAL RULES KEEP STOPPING, judged (the security agent, 0.3.0 B3). Each agent stopped in
+/// the last `REPEAT_WINDOW_H` hours, with how many of its stops no person has read. A concern is any agent
+/// with `REPEAT_MANY` or more.
+pub fn judge_repeated(stopped: &[(String, i64)]) -> (bool, String) {
+    let many: Vec<String> = stopped.iter().filter(|(_, t)| *t >= REPEAT_MANY).map(|(n, t)| format!("{n} ({t} times)")).collect();
+    if many.is_empty() {
+        return (
+            false,
+            format!("No agent has been stopped by the approval rules {REPEAT_MANY} times or more, unread by a person, in the last {REPEAT_WINDOW_H} hours. Nothing needs a person."),
+        );
+    }
+    (
+        true,
+        format!(
+            "The approval rules have stopped {} {REPEAT_MANY} times or more, most recently in the last {REPEAT_WINDOW_H} hours, and no person has read it yet: {}. \
+             A person who may govern reads the detections book (\u{201c}read detections\u{201d}) and decides whether {} should keep running.",
+            if many.len() == 1 { "this agent" } else { "these agents" },
+            named(&many),
+            if many.len() == 1 { "it" } else { "they" }
+        ),
+    )
+}
+
+// ---- the golden set: planted situations each check must judge rightly (0.3.0 B3; JB's lock 2026-12-26) ----
+
+/// What a check made of a planted situation.
+pub struct Judged {
+    pub concern: bool,
+    pub words: String,
+    /// The reasons it would put in the detections book, each once, sorted.
+    pub raises: Vec<&'static str>,
+}
+
+/// One check, shown a planted situation (`given`) in place of what it would gather. Nothing is read and
+/// nothing is written. Nothing when the check is not known or the situation is not in its form.
+pub fn judge(observe: &str, given: &Value) -> Option<Judged> {
+    let text = |v: &Value| v.as_str().map(str::to_string);
+    let done = |concern: bool, words: String, mut raises: Vec<&'static str>| {
+        raises.sort();
+        raises.dedup();
+        Some(Judged { concern, words, raises })
+    };
+    match observe {
+        "key-proofs" => {
+            let latest = given["latest"]
+                .as_array()?
+                .iter()
+                .map(|r| Some((text(&r["name"])?, r["ok"].as_bool(), r["answered"].as_bool()?, r["late"].as_bool()?)))
+                .collect::<Option<Vec<_>>>()?;
+            let (concern, words, reasons) = judge_proofs(given["checked"].as_i64()?, &latest);
+            done(concern, words, reasons.into_iter().flatten().collect())
+        }
+        "identity-records" => {
+            let records = given["records"]
+                .as_array()?
+                .iter()
+                .map(|r| Some((text(&r["name"])?, text(&r["kind"])?, !r["approved"].as_bool()?, r["long_probation"].as_bool()?, r["marks"].as_i64()?)))
+                .collect::<Option<Vec<_>>>()?;
+            let (concern, words) = judge_records(&records);
+            done(concern, words, if records.iter().any(|r| r.2) { vec![crate::origin::IDENTITY_UNAPPROVED] } else { vec![] })
+        }
+        "cloud-identities" => {
+            let reads = given["agents"]
+                .as_array()?
+                .iter()
+                .map(|a| {
+                    let read = match a.get("unread") {
+                        Some(why) => Err(text(why)?),
+                        None => Ok(crate::crafts::cloud_read(&json!(a["read"].to_string()))?),
+                    };
+                    Some((text(&a["agent"])?, crate::crafts::cloud_declared(&json!({"format": crate::crafts::AGENT_POLICY, "cloud": a["declared"]}))?, read))
+                })
+                .collect::<Option<Vec<_>>>()?;
+            let (concern, words, differing) = judge_cloud(given["reader"].as_bool().unwrap_or(true), &reads);
+            done(concern, words, if differing.is_empty() { vec![] } else { vec![crate::origin::CLOUD_DIFFERS] })
+        }
+        "cloud-estate" => {
+            let read = crate::crafts::estate_read(&json!(json!({"stacks": given["read"]}).to_string()))?;
+            let approved = match &given["approved"] {
+                Value::Null => None,
+                a => Some(crate::crafts::estate_read(&json!(json!({"stacks": a}).to_string()))?),
+            };
+            let (_, concern, words, differs) = judge_estate(approved.as_deref(), &read);
+            done(concern, words, if differs { vec![crate::origin::ESTATE_DIFFERS] } else { vec![] })
+        }
+        "detections-unread" => {
+            let unread = given["unread"]
+                .as_array()?
+                .iter()
+                .map(|r| Some((text(&r["name"])?, text(&r["reason"])?, r["times"].as_i64()?)))
+                .collect::<Option<Vec<_>>>()?;
+            let (concern, words) = judge_unread(&unread);
+            done(concern, words, vec![])
+        }
+        "detections-repeated" => {
+            let stopped = given["stopped"].as_array()?.iter().map(|r| Some((text(&r["name"])?, r["times"].as_i64()?))).collect::<Option<Vec<_>>>()?;
+            let (concern, words) = judge_repeated(&stopped);
+            done(concern, words, vec![])
+        }
+        _ => None,
+    }
+}
+
+/// The policy's golden cases for one objective, run against that objective's check: how many there are,
+/// and for each the check judged wrongly, its name and what was wrong, in plain words.
+pub fn golden_run(policy: &Value, objective: &Value) -> (usize, Vec<String>) {
+    let (name, observe) = (objective["name"].as_str().unwrap_or_default(), objective["observe"].as_str().unwrap_or_default());
+    let cases: Vec<&Value> = policy["golden"].as_array().into_iter().flatten().filter(|c| c["objective"].as_str() == Some(name)).collect();
+    let mut missed = Vec::new();
+    for case in &cases {
+        let (label, exp) = (case["name"].as_str().unwrap_or_default(), &case["expect"]);
+        let Some(got) = judge(observe, &case["given"]) else {
+            missed.push(format!("\u{201c}{label}\u{201d} (the case is not in a form this check can be shown)"));
+            continue;
+        };
+        let want = exp["concern"].as_bool().unwrap_or(false);
+        if got.concern != want {
+            missed.push(format!("\u{201c}{label}\u{201d} ({})", if want { "it should have found a concern and found none" } else { "it should have found nothing and found a concern" }));
+            continue;
+        }
+        if let Some(raises) = exp["raises"].as_array() {
+            let mut want: Vec<&str> = raises.iter().filter_map(Value::as_str).collect();
+            want.sort();
+            want.dedup();
+            if want != got.raises {
+                missed.push(format!("\u{201c}{label}\u{201d} (it did not put the expected kind of finding in the detections book)"));
+                continue;
+            }
+        }
+        if let Some(says) = exp["says"].as_array() {
+            if let Some(lost) = says.iter().filter_map(Value::as_str).find(|w| !got.words.contains(w)) {
+                missed.push(format!("\u{201c}{label}\u{201d} (its words did not say \u{201c}{lost}\u{201d})"));
+            }
+        }
+    }
+    (cases.len(), missed)
+}
+
+/// What a duty's answer adds when its check failed known cases of its own policy.
+pub fn golden_words(missed: &[String]) -> String {
+    format!(
+        "My check gave the wrong answer on {} known {} kept in my policy: {}. Until that is put right, what this check reports cannot be relied on.",
+        missed.len(),
+        if missed.len() == 1 { "case" } else { "cases" },
+        missed.join("; ")
+    )
+}
+
+/// The step a duty's record shows for its golden set.
+pub fn golden_step(cases: usize, missed: usize) -> String {
+    match (cases, missed) {
+        (0, _) => "my policy keeps no known case for this check \u{2014} it was not tested before it ran".to_string(),
+        (n, 0) => format!("tested my check on the {n} known {} in my policy \u{2014} every answer was right", if n == 1 { "case" } else { "cases" }),
+        (n, m) => format!("tested my check on the {n} known {} in my policy \u{2014} {m} gave the wrong answer", if n == 1 { "case" } else { "cases" }),
+    }
+}
+
 /// What a duty's check found.
 pub struct Seen {
     pub concern: bool,
@@ -151,6 +442,8 @@ pub struct Seen {
     pub long: Vec<(String, String)>,
     /// What the estate check read: `{read, first, lines, pin, approved_pin}`. Nothing for every other check.
     pub estate: Option<Value>,
+    /// Agents the approval rules keep stopping, unread by a person: the agent's self, its name, how many times.
+    pub stopped: Vec<(String, String, i64)>,
 }
 
 /// The line a duty's answer ends with when it put something in the book.
@@ -178,20 +471,14 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                     &[&scope, &(hours as i32), &(2.0 * chips::cadence_s() as f64)],
                 )
                 .await?;
-            let (mut failed, mut unanswered, mut raise) = (Vec::new(), Vec::new(), Vec::new());
-            for r in &rows {
-                let (name, ok, verified, late): (String, Option<bool>, bool, bool) = (r.get(0), r.get(1), r.get(2), r.get(3));
-                let (did, check): (String, String) = (r.get(4), r.get(5));
-                if ok == Some(false) {
-                    raise.push((did, name.clone(), crate::origin::PROOF_WRONG, check));
-                    failed.push(name);
-                } else if !verified && late {
-                    raise.push((did, name.clone(), crate::origin::PROOF_UNANSWERED, check));
-                    unanswered.push(name);
-                }
-            }
-            let (concern, words) = key_proofs_words(checked, &failed, &unanswered, hours);
-            Ok(Seen { concern, words, raise, long: vec![], estate: None })
+            let latest: Vec<(String, Option<bool>, bool, bool)> = rows.iter().map(|r| (r.get(0), r.get(1), r.get(2), r.get(3))).collect();
+            let (concern, words, reasons) = judge_proofs(checked, &latest);
+            let raise = rows
+                .iter()
+                .zip(&reasons)
+                .filter_map(|(r, why)| why.map(|why| (r.get::<_, String>(4), r.get::<_, String>(0), why, r.get::<_, String>(5))))
+                .collect();
+            Ok(Seen { concern, words, raise, long: vec![], estate: None, stopped: vec![] })
         }
         Some("identity-records") => {
             // the kernel's own record of every self here, as it stands; a self no longer in use (retired) is not reviewed
@@ -205,26 +492,47 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                     &[&scope, &(PROBATION_LONG_DAYS as i32)],
                 )
                 .await?;
-            let (mut unapproved, mut long, mut unmarked, mut raise) = (Vec::new(), Vec::new(), 0i64, Vec::new());
-            let mut slow_ones: Vec<(String, String)> = Vec::new();
-            for r in &rows {
-                let (name, kind, did, bare, slow, marks): (String, String, String, bool, bool, i64) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5));
-                if bare {
-                    unapproved.push(format!("{name} ({kind})"));
+            let records: Vec<(String, String, bool, bool, i64)> = rows.iter().map(|r| (r.get(0), r.get(1), r.get(3), r.get(4), r.get(5))).collect();
+            let (concern, words) = judge_records(&records);
+            let (mut raise, mut slow_ones) = (Vec::new(), Vec::new());
+            for (r, (name, _, bare, slow, _)) in rows.iter().zip(&records) {
+                let did: String = r.get(2);
+                if *bare {
                     raise.push((did.clone(), name.clone(), crate::origin::IDENTITY_UNAPPROVED, String::new()));
                 }
-                if slow {
-                    slow_ones.push((did.clone(), name.clone()));
-                    long.push(name);
-                }
-                if marks < crate::identities::ATTRS.len() as i64 {
-                    unmarked += 1;
+                if *slow {
+                    slow_ones.push((did, name.clone()));
                 }
             }
-            let (concern, words) = records_words(rows.len() as i64, &unapproved, unmarked, &long);
-            Ok(Seen { concern, words, raise, long: slow_ones, estate: None })
+            Ok(Seen { concern, words, raise, long: slow_ones, estate: None, stopped: vec![] })
         }
-        other => Ok(Seen { concern: true, words: format!("My policy names a check I do not know how to run ({}), so nothing was checked.", other.unwrap_or("none")), raise: vec![], long: vec![], estate: None }),
+        Some("detections-unread") => {
+            // the detections book as it stands: every line with something a person has not read
+            let rows = g
+                .client()
+                .query("SELECT name, reason, n - seen_n FROM spine_origin_refusals WHERE scope = $1 AND n > seen_n ORDER BY name, reason, did, role, act, mode", &[&scope])
+                .await?;
+            let unread: Vec<(String, String, i64)> = rows.iter().map(|r| (r.get(0), r.get(1), r.get(2))).collect();
+            let (concern, words) = judge_unread(&unread);
+            Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
+        }
+        Some("detections-repeated") => {
+            // agents the approval rules stopped (or, on watch, would have): unread by a person, and still happening
+            let rows = g
+                .client()
+                .query(
+                    "SELECT did, max(name), sum(n - seen_n)::bigint FROM spine_origin_refusals WHERE scope = $1 AND role = 'actor' AND mode <> $2 AND n > seen_n \
+                     GROUP BY did HAVING max(last_at) > now() - make_interval(hours => $3::int) ORDER BY max(name), did",
+                    &[&scope, &crate::origin::DUTY, &(REPEAT_WINDOW_H as i32)],
+                )
+                .await?;
+            let all: Vec<(String, String, i64)> = rows.iter().map(|r| (r.get(0), r.get(1), r.get(2))).collect();
+            let named: Vec<(String, i64)> = all.iter().map(|(_, n, t)| (n.clone(), *t)).collect();
+            let (concern, words) = judge_repeated(&named);
+            let stopped = all.into_iter().filter(|(_, _, t)| *t >= REPEAT_MANY).collect();
+            Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped })
+        }
+        other => Ok(Seen { concern: true, words: format!("My policy names a check I do not know how to run ({}), so nothing was checked.", other.unwrap_or("none")), raise: vec![], long: vec![], estate: None, stopped: vec![] }),
     }
 }
 
@@ -234,7 +542,7 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
 /// at the agent's own tool door (the same checks and the same record as any tool it uses), and compared
 /// with the declaration by fixed code. It reads only: nothing in a cloud is changed.
 pub async fn observe_cloud(g: &mut Ground, who: &crate::mind::Who<'_>, own: Option<&Value>, marker: Option<String>, chain: Vec<String>) -> Result<Seen, RoadError> {
-    use crate::crafts::{cloud_declared, cloud_differs, cloud_read, cloud_words, CLOUD_ROLE_TOOL};
+    use crate::crafts::{cloud_declared, cloud_read, cloud_words, CLOUD_ROLE_TOOL};
     let scope = who.universe.scope.clone();
     let rows = g.client().query("SELECT manifest FROM spine_services WHERE scope = $1 AND kind = 'policy' AND state <> 'retired' ORDER BY name", &[&scope]).await?;
     let mut declared: Vec<(String, Value)> = Vec::new();
@@ -249,7 +557,7 @@ pub async fn observe_cloud(g: &mut Ground, who: &crate::mind::Who<'_>, own: Opti
     }
     if declared.is_empty() {
         let (concern, words) = cloud_words(0, true, &[], &[]);
-        return Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None });
+        return Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] });
     }
     let tool = g
         .client()
@@ -258,10 +566,11 @@ pub async fn observe_cloud(g: &mut Ground, who: &crate::mind::Who<'_>, own: Opti
         .and_then(|r| serde_json::from_str::<Value>(&r.get::<_, String>(0)).ok())
         .filter(|m| m["server"].as_str().is_some_and(|s| !s.is_empty()));
     let Some(decl) = tool else {
-        let (concern, words) = cloud_words(declared.len(), false, &[], &[]);
-        return Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None });
+        let none: Vec<(String, Value, Result<Value, String>)> = declared.iter().map(|(a, c)| (a.clone(), c.clone(), Err(String::new()))).collect();
+        let (concern, words, _) = judge_cloud(false, &none);
+        return Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] });
     };
-    let (mut differing, mut unread, mut raise) = (Vec::new(), Vec::new(), Vec::new());
+    let mut reads: Vec<(String, Value, Result<Value, String>)> = Vec::new();
     for (agent, c) in &declared {
         let mut door = crate::mind::Door::shut().with_tools(vec![], marker.clone(), chain.clone()).with_served(decl.clone());
         let told = door.run(g, who, CLOUD_ROLE_TOOL, &cloud_args(json!({"role": c["role"]}), own)).await?;
@@ -270,24 +579,19 @@ pub async fn observe_cloud(g: &mut Ground, who: &crate::mind::Who<'_>, own: Opti
             crate::mind::Told::Said(text) | crate::mind::Told::Refused(text) => Err(text),
             crate::mind::Told::Hold(_) => Err("the tool waits for a person's yes, so it was not run.".to_string()),
         };
-        match read {
-            Err(why) => unread.push((agent.clone(), why)),
-            Ok(read) => {
-                let lines = cloud_differs(c, &read);
-                if !lines.is_empty() {
-                    let did: Option<String> = g
-                        .client()
-                        .query_opt("SELECT did FROM spine_identities WHERE scope = $1 AND name = $2 AND state <> 'retired' ORDER BY (kind = 'agent') DESC, recorded_at DESC LIMIT 1", &[&scope, agent])
-                        .await?
-                        .map(|r| r.get(0));
-                    raise.push((did.unwrap_or_else(|| format!("policy:{agent}")), agent.clone(), crate::origin::CLOUD_DIFFERS, String::new()));
-                    differing.push((agent.clone(), lines));
-                }
-            }
-        }
+        reads.push((agent.clone(), c.clone(), read));
     }
-    let (concern, words) = cloud_words(declared.len(), true, &differing, &unread);
-    Ok(Seen { concern, words, raise, long: vec![], estate: None })
+    let (concern, words, differing) = judge_cloud(true, &reads);
+    let mut raise = Vec::new();
+    for agent in &differing {
+        let did: Option<String> = g
+            .client()
+            .query_opt("SELECT did FROM spine_identities WHERE scope = $1 AND name = $2 AND state <> 'retired' ORDER BY (kind = 'agent') DESC, recorded_at DESC LIMIT 1", &[&scope, agent])
+            .await?
+            .map(|r| r.get(0));
+        raise.push((did.unwrap_or_else(|| format!("policy:{agent}")), agent.clone(), crate::origin::CLOUD_DIFFERS, String::new()));
+    }
+    Ok(Seen { concern, words, raise, long: vec![], estate: None, stopped: vec![] })
 }
 
 /// The arguments of a cloud read, with the reader's own cloud role added as `as` when its policy declares
@@ -307,9 +611,9 @@ pub const NO_STACKS_TOOL: &str = "The tool shelf holds no tool named cloud-stack
 /// `crafts::CLOUD_STACKS_TOOL` at the agent's own tool door and compared with the approved list by fixed
 /// code. It reads only: nothing in a cloud is changed.
 pub async fn observe_estate(g: &mut Ground, who: &crate::mind::Who<'_>, own: Option<&Value>, marker: Option<String>, chain: Vec<String>) -> Result<Seen, RoadError> {
-    use crate::crafts::{estate_differs, estate_pin, estate_read, estate_words, CLOUD_STACKS_TOOL};
+    use crate::crafts::{estate_pin, estate_read, CLOUD_STACKS_TOOL};
     let scope = who.universe.scope.clone();
-    let said = |words: String| Seen { concern: true, words, raise: vec![], long: vec![], estate: None };
+    let said = |words: String| Seen { concern: true, words, raise: vec![], long: vec![], estate: None, stopped: vec![] };
     let tool = g
         .client()
         .query_opt("SELECT manifest FROM spine_services WHERE scope = $1 AND kind = 'tool' AND name = $2 AND state <> 'retired'", &[&scope, &CLOUD_STACKS_TOOL])
@@ -335,12 +639,11 @@ pub async fn observe_estate(g: &mut Ground, who: &crate::mind::Who<'_>, own: Opt
         .await?
         .and_then(|r| serde_json::from_str::<Value>(&r.get::<_, String>(0)).ok())
         .and_then(|v| v.as_array().cloned());
-    let lines = estate_differs(approved.as_deref(), &read);
+    let (lines, concern, words, differs) = judge_estate(approved.as_deref(), &read);
     let first = approved.is_none();
-    let (concern, words) = estate_words(&read, first, &lines);
-    let raise = if !first && !lines.is_empty() { vec![(who.did.to_string(), who.name.to_string(), crate::origin::ESTATE_DIFFERS, String::new())] } else { vec![] };
+    let raise = if differs { vec![(who.did.to_string(), who.name.to_string(), crate::origin::ESTATE_DIFFERS, String::new())] } else { vec![] };
     let estate = json!({"read": read, "first": first, "lines": lines, "pin": estate_pin(&read), "approved_pin": approved.as_deref().map(estate_pin)});
-    Ok(Seen { concern, words, raise, long: vec![], estate: Some(estate) })
+    Ok(Seen { concern, words, raise, long: vec![], estate: Some(estate), stopped: vec![] })
 }
 
 /// THE ESTATE PROPOSAL: when the set of stacks deployed is not the approved one (or no list was ever
@@ -392,7 +695,7 @@ pub async fn approve_estate(g: &Ground, scope: &str, agent: &str, args: &Value, 
 pub async fn raise(g: &Ground, scope: &str, seen: &Seen) -> Result<u64, RoadError> {
     let mut n = 0;
     for (did, name, reason, check) in &seen.raise {
-        if *reason == crate::origin::IDENTITY_UNAPPROVED || *reason == crate::origin::CLOUD_DIFFERS || *reason == crate::origin::ESTATE_DIFFERS {
+        if *reason == crate::origin::IDENTITY_UNAPPROVED || *reason == crate::origin::CLOUD_DIFFERS || *reason == crate::origin::ESTATE_DIFFERS || *reason == crate::origin::CHECK_MISSED {
             // a standing fault, not an event: one line per self, counted up at most once a day while it stands
             n += g
                 .client()
@@ -541,6 +844,67 @@ pub async fn propose_retire(g: &mut Ground, w: &crate::world::World, policy: &Va
     Ok(None)
 }
 
+/// The act in a policy's `acts` that lets the agent propose resting another agent.
+pub const REST_ACT: &str = "propose-rest";
+
+/// The question a person is asked when the security agent proposes resting an agent.
+pub fn rest_words(by: &str, name: &str, times: i64) -> String {
+    format!(
+        "The {by} agent proposes resting {name}. The approval rules have stopped {name} {times} times, most recently in the last {REPEAT_WINDOW_H} hours, and no person has read it yet. \
+         Yes rests {name}: it stops at a safe point, and its identity and its record are kept, so \u{201c}restore {name}\u{201d} starts it again. \
+         No leaves {name} running, and this is not asked again about {name} for {REST_AGAIN_DAYS} days."
+    )
+}
+
+/// The step the agent's reply shows when it proposed a rest.
+pub fn rest_step(name: &str) -> String {
+    format!("proposed resting {name} \u{2014} held for a person's yes; nothing is changed until then")
+}
+
+/// THE REST PROPOSAL (the security agent, 0.3.0 B3): for one agent the approval rules keep stopping, the
+/// KERNEL's own held act (resting the agent), put to a person who may govern in this agent's name. One at a
+/// time; passed over when the agent cannot be rested here (only an agent promoted here can be), when it is
+/// the proposing agent itself, or when it was proposed in the last `REST_AGAIN_DAYS` days, whatever the
+/// answer. Nothing when the policy does not list the act. Returns the name proposed.
+pub async fn propose_rest(g: &mut Ground, w: &crate::world::World, policy: &Value, seen: &Seen, by_name: &str, by_did: &str) -> Result<Option<String>, RoadError> {
+    let Some(level) = act_level(policy, REST_ACT).map(|l| if l == "L1" { crate::experiments::REST_LEVEL } else { l }.to_string()) else {
+        return Ok(None);
+    };
+    for (did, name, times) in &seen.stopped {
+        if did == by_did {
+            continue;
+        }
+        let c = g.client();
+        let restable = c.query_opt("SELECT 1 FROM spine_body_seats WHERE name = $1 AND scope = $2 AND state = 'active'", &[name, &w.scope]).await?.is_some();
+        let asked = c
+            .query_opt(
+                "SELECT 1 FROM spine_asks a WHERE a.held IS NOT NULL AND a.held::jsonb ->> 'tool' = $2 AND a.held::jsonb -> 'args' ->> 'did' = $1 \
+                 AND a.held::jsonb -> 'args' ->> 'proposed_by' IS NOT NULL AND a.asked_at > now() - make_interval(days => $4::int) AND (a.scope = $3 OR a.scope LIKE $3 || '/%') LIMIT 1",
+                &[did, &crate::experiments::REST_TOOL, &w.scope, &(REST_AGAIN_DAYS as i32)],
+            )
+            .await?
+            .is_some();
+        if !restable || asked {
+            continue;
+        }
+        crate::proof_live::hold_kernel_act(
+            g,
+            w,
+            &rest_words(by_name, name, *times),
+            by_did,
+            crate::experiments::REST_TOOL,
+            json!({"name": name, "did": did, "proposed_by": by_name}),
+            &level,
+            None,
+            crate::experiments::ACT_CLASS,
+            false,
+        )
+        .await?;
+        return Ok(Some(name.clone()));
+    }
+    Ok(None)
+}
+
 /// What this agent has spent on its own thinking today, in dollars. "Today" starts at midnight in the
 /// person's time zone (the kernel's `SPINE_HUMAN_ZONE`); a zone the ground does not know falls back to UTC.
 pub async fn spent_today(g: &Ground, did: &str, zone: &str) -> Result<f64, RoadError> {
@@ -608,6 +972,90 @@ mod tests {
 
     fn identity() -> Value {
         load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../spine"), "identity").expect("the shipped identity policy reads whole")
+    }
+
+    fn spine() -> std::path::PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../spine")
+    }
+
+    #[test]
+    fn every_shipped_policy_passes_its_own_golden_set_and_every_check_has_a_case_each_way() {
+        for agent in ["identity", "architect", "security"] {
+            let p = load(&spine(), agent).unwrap_or_else(|| panic!("the shipped {agent} policy reads whole"));
+            for o in p["objectives"].as_array().unwrap() {
+                let (cases, missed) = golden_run(&p, o);
+                assert!(missed.is_empty(), "{agent} / {}: {missed:?}", o["name"]);
+                let of = |want: bool| p["golden"].as_array().unwrap().iter().filter(|c| c["objective"] == o["name"] && c["expect"]["concern"] == json!(want)).count();
+                assert!(cases >= 2 && of(true) >= 1 && of(false) >= 1, "{agent} / {}: a case that must find a concern and one that must not", o["name"]);
+            }
+        }
+    }
+
+    #[test]
+    fn a_check_that_judges_a_known_case_wrongly_is_named_in_plain_words() {
+        let mut p = load(&spine(), "security").unwrap();
+        let o = p["objectives"][0].clone();
+        // a person mints a policy whose case expects the opposite of what the check finds
+        p["golden"] = json!([
+            {"name": "unread is fine", "objective": "detections", "given": {"unread": [{"name": "scout", "reason": "unknown", "times": 1}]}, "expect": {"concern": false}},
+            {"name": "wrong words", "objective": "detections", "given": {"unread": []}, "expect": {"concern": false, "says": ["everything is on fire"]}},
+            {"name": "not a situation", "objective": "detections", "given": {"rows": 3}, "expect": {"concern": false}},
+            {"name": "right", "objective": "detections", "given": {"unread": []}, "expect": {"concern": false}},
+            {"name": "another check's case", "objective": "repeated", "given": {"stopped": []}, "expect": {"concern": true}}
+        ]);
+        let (cases, missed) = golden_run(&p, &o);
+        assert_eq!(cases, 4, "only this objective's cases are run");
+        assert_eq!(
+            missed,
+            vec![
+                "\u{201c}unread is fine\u{201d} (it should have found nothing and found a concern)".to_string(),
+                "\u{201c}wrong words\u{201d} (its words did not say \u{201c}everything is on fire\u{201d})".to_string(),
+                "\u{201c}not a situation\u{201d} (the case is not in a form this check can be shown)".to_string(),
+            ]
+        );
+        assert_eq!(
+            golden_words(&missed[..1]),
+            "My check gave the wrong answer on 1 known case kept in my policy: \u{201c}unread is fine\u{201d} (it should have found nothing and found a concern). Until that is put right, what this check reports cannot be relied on."
+        );
+        assert_eq!(golden_step(4, 3), "tested my check on the 4 known cases in my policy \u{2014} 3 gave the wrong answer");
+        assert_eq!(golden_step(1, 0), "tested my check on the 1 known case in my policy \u{2014} every answer was right");
+        assert_eq!(golden_step(0, 0), "my policy keeps no known case for this check \u{2014} it was not tested before it ran");
+        // a case that expects a kind of finding in the book
+        let id = load(&spine(), "identity").unwrap();
+        let mut wrong = id.clone();
+        wrong["golden"] = json!([{"name": "wrong kind", "objective": "key-proofs", "given": {"checked": 1, "latest": [{"name": "scout", "ok": false, "answered": true, "late": false}]}, "expect": {"concern": true, "raises": ["key-proof-unanswered"]}}]);
+        assert_eq!(golden_run(&wrong, &id["objectives"][0]).1, vec!["\u{201c}wrong kind\u{201d} (it did not put the expected kind of finding in the detections book)".to_string()]);
+    }
+
+    #[test]
+    fn the_security_agents_two_checks_say_what_they_found_in_plain_words() {
+        let row = |n: &str, r: &str, t: i64| (n.to_string(), r.to_string(), t);
+        assert_eq!(judge_unread(&[]), (false, "Every finding in the detections book has been read by a person. Nothing needs a person.".to_string()));
+        assert_eq!(
+            judge_unread(&[row("scout", "unknown", 3)]),
+            (true, "1 finding in the detections book has not been read by a person: 1 of an agent, tool or model that may not be used here (scout). A person who may govern reads it by saying \u{201c}read detections\u{201d}, then \u{201c}detections seen\u{201d}.".to_string())
+        );
+        assert_eq!(
+            judge_unread(&[row("scout", "unknown", 3), row("scout", "rested", 1), row("architect", "estate-differs", 1), row("planner", "origin-missing", 2), row("x", "a reason from the future", 1)]).1,
+            "5 findings in the detections book have not been read by a person: 1 of work with no person's approval behind it (planner); 2 of an agent, tool or model that may not be used here (scout); \
+             1 of stacks in the cloud that differ from the approved list (architect); 1 of another kind (x). A person who may govern reads them by saying \u{201c}read detections\u{201d}, then \u{201c}detections seen\u{201d}."
+        );
+        let s = |n: &str, t: i64| (n.to_string(), t);
+        assert_eq!(judge_repeated(&[s("scout", 4)]), (false, "No agent has been stopped by the approval rules 5 times or more, unread by a person, in the last 24 hours. Nothing needs a person.".to_string()));
+        assert_eq!(
+            judge_repeated(&[s("echo", 1), s("scout", 12)]),
+            (true, "The approval rules have stopped this agent 5 times or more, most recently in the last 24 hours, and no person has read it yet: scout (12 times). A person who may govern reads the detections book (\u{201c}read detections\u{201d}) and decides whether it should keep running.".to_string())
+        );
+        assert!(judge_repeated(&[s("echo", 5), s("scout", 12)]).1.starts_with("The approval rules have stopped these agents 5 times or more"));
+        assert_eq!(
+            rest_words("security", "scout", 12),
+            "The security agent proposes resting scout. The approval rules have stopped scout 12 times, most recently in the last 24 hours, and no person has read it yet. \
+             Yes rests scout: it stops at a safe point, and its identity and its record are kept, so \u{201c}restore scout\u{201d} starts it again. \
+             No leaves scout running, and this is not asked again about scout for 7 days."
+        );
+        let p = load(&spine(), "security").unwrap();
+        assert_eq!(act_level(&p, REST_ACT), Some("L2"));
+        assert_eq!(p["objectives"].as_array().unwrap().iter().map(|o| (o["observe"].as_str().unwrap(), o["every_s"].as_i64().unwrap())).collect::<Vec<_>>(), vec![("detections-unread", 900), ("detections-repeated", 3600)]);
     }
 
     #[test]

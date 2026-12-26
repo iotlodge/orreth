@@ -1,7 +1,7 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "identity",
- "version": "0.6.0",
+ "version": "0.7.0",
  "agent": "identity",
  "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, the role it uses in the cloud, and how a person stops it.",
  "intention": "Every self here is known, keyed and current.",
@@ -50,5 +50,292 @@
   "permissions": [
    "identity.orreth-read"
   ]
- }
+ },
+ "golden": [
+  {
+   "name": "every proof was right",
+   "objective": "key-proofs",
+   "given": {
+    "checked": 3,
+    "latest": [
+     {
+      "name": "grader",
+      "ok": true,
+      "answered": true,
+      "late": false
+     },
+     {
+      "name": "librarian",
+      "ok": true,
+      "answered": true,
+      "late": false
+     }
+    ]
+   },
+   "expect": {
+    "concern": false,
+    "raises": []
+   }
+  },
+  {
+   "name": "an agent gave a wrong proof",
+   "objective": "key-proofs",
+   "given": {
+    "checked": 2,
+    "latest": [
+     {
+      "name": "grader",
+      "ok": true,
+      "answered": true,
+      "late": false
+     },
+     {
+      "name": "scout",
+      "ok": false,
+      "answered": true,
+      "late": false
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "raises": [
+     "key-proof-wrong"
+    ],
+    "says": [
+     "scout"
+    ]
+   }
+  },
+  {
+   "name": "an agent was asked and has not answered in time",
+   "objective": "key-proofs",
+   "given": {
+    "checked": 1,
+    "latest": [
+     {
+      "name": "scout",
+      "ok": null,
+      "answered": false,
+      "late": true
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "raises": [
+     "key-proof-unanswered"
+    ],
+    "says": [
+     "scout"
+    ]
+   }
+  },
+  {
+   "name": "an agent asked a moment ago is not yet late",
+   "objective": "key-proofs",
+   "given": {
+    "checked": 1,
+    "latest": [
+     {
+      "name": "scout",
+      "ok": null,
+      "answered": false,
+      "late": false
+     }
+    ]
+   },
+   "expect": {
+    "concern": false,
+    "raises": []
+   }
+  },
+  {
+   "name": "everything in use has a person's approval",
+   "objective": "identity-records",
+   "given": {
+    "records": [
+     {
+      "name": "grader",
+      "kind": "agent",
+      "approved": true,
+      "long_probation": false,
+      "marks": 2
+     },
+     {
+      "name": "lookup",
+      "kind": "tool",
+      "approved": true,
+      "long_probation": false,
+      "marks": 2
+     }
+    ]
+   },
+   "expect": {
+    "concern": false,
+    "raises": []
+   }
+  },
+  {
+   "name": "an agent is in use with no person's approval",
+   "objective": "identity-records",
+   "given": {
+    "records": [
+     {
+      "name": "grader",
+      "kind": "agent",
+      "approved": true,
+      "long_probation": false,
+      "marks": 2
+     },
+     {
+      "name": "scout",
+      "kind": "agent",
+      "approved": false,
+      "long_probation": false,
+      "marks": 2
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "raises": [
+     "identity-unapproved"
+    ],
+    "says": [
+     "scout (agent)"
+    ]
+   }
+  },
+  {
+   "name": "a long probation is said and is not a concern",
+   "objective": "identity-records",
+   "given": {
+    "records": [
+     {
+      "name": "scout",
+      "kind": "agent",
+      "approved": true,
+      "long_probation": true,
+      "marks": 2
+     }
+    ]
+   },
+   "expect": {
+    "concern": false,
+    "raises": [],
+    "says": [
+     "On probation",
+     "scout"
+    ]
+   }
+  },
+  {
+   "name": "the role in the cloud holds what the policy declares",
+   "objective": "cloud-identities",
+   "given": {
+    "agents": [
+     {
+      "agent": "architect",
+      "declared": {
+       "role": "architect.orreth",
+       "permissions": [
+        "architect.orreth-read"
+       ]
+      },
+      "read": {
+       "exists": true,
+       "permissions": [
+        "architect.orreth-read"
+       ]
+      }
+     }
+    ]
+   },
+   "expect": {
+    "concern": false,
+    "raises": []
+   }
+  },
+  {
+   "name": "the role in the cloud holds a permission nobody declared",
+   "objective": "cloud-identities",
+   "given": {
+    "agents": [
+     {
+      "agent": "architect",
+      "declared": {
+       "role": "architect.orreth",
+       "permissions": [
+        "architect.orreth-read"
+       ]
+      },
+      "read": {
+       "exists": true,
+       "permissions": [
+        "AdministratorAccess",
+        "architect.orreth-read"
+       ]
+      }
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "raises": [
+     "cloud-identity-differs"
+    ],
+    "says": [
+     "AdministratorAccess"
+    ]
+   }
+  },
+  {
+   "name": "the declared role is not in the cloud",
+   "objective": "cloud-identities",
+   "given": {
+    "agents": [
+     {
+      "agent": "architect",
+      "declared": {
+       "role": "architect.orreth",
+       "permissions": [
+        "architect.orreth-read"
+       ]
+      },
+      "read": {
+       "exists": false,
+       "permissions": []
+      }
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "raises": [
+     "cloud-identity-differs"
+    ]
+   }
+  },
+  {
+   "name": "the cloud could not be read",
+   "objective": "cloud-identities",
+   "given": {
+    "agents": [
+     {
+      "agent": "architect",
+      "declared": {
+       "role": "architect.orreth",
+       "permissions": []
+      },
+      "unread": "AWS did not answer within 10 seconds."
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "raises": []
+   }
+  }
+ ]
 }

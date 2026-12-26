@@ -4303,7 +4303,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated"
    }
   },
   {
@@ -6788,7 +6788,7 @@
     "agent_known": true
    },
    "expect": {
-    "reason": "the act retire-anyone is not one the kernel knows how to take for an agent. The acts it knows: propose-probation, propose-retire, propose-estate"
+    "reason": "the act retire-anyone is not one the kernel knows how to take for an agent. The acts it knows: propose-probation, propose-retire, propose-estate, propose-rest"
    }
   },
   {
@@ -6828,7 +6828,8 @@
     "acts": [
      "propose-probation",
      "propose-retire",
-     "propose-estate"
+     "propose-estate",
+     "propose-rest"
     ],
     "narrow": "L2",
     "widen": "L3-code"
@@ -8329,7 +8330,9 @@
      "key-proofs",
      "identity-records",
      "cloud-identities",
-     "cloud-estate"
+     "cloud-estate",
+     "detections-unread",
+     "detections-repeated"
     ]
    }
   },
@@ -8927,6 +8930,1711 @@
      "FAILED",
      "ROLLBACK"
     ]
+   }
+  },
+  {
+   "name": "craft_manifest: policy, the shipped security policy, with its golden set",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": [
+      {
+       "name": "a person has read everything",
+       "objective": "detections",
+       "given": {
+        "unread": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two findings are unread",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "scout",
+          "reason": "unknown",
+          "times": 3
+         },
+         {
+          "name": "architect",
+          "reason": "estate-differs",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "2 findings",
+         "scout",
+         "architect",
+         "read detections"
+        ]
+       }
+      },
+      {
+       "name": "a check that failed a known case is counted",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "identity",
+          "reason": "check-missed",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "1 finding",
+         "failed a known case"
+        ]
+       }
+      },
+      {
+       "name": "nobody was stopped",
+       "objective": "repeated",
+       "given": {
+        "stopped": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped four times is not yet named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 4
+         }
+        ]
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped five times is named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 5
+         },
+         {
+          "name": "echo",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "scout (5 times)"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a golden set that is not a list",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": {
+      "a": 1
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a policy's golden set (`golden`) is a list of cases"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a golden case with no name",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": [
+      {
+       "objective": "detections",
+       "given": {
+        "unread": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two findings are unread",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "scout",
+          "reason": "unknown",
+          "times": 3
+         },
+         {
+          "name": "architect",
+          "reason": "estate-differs",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "2 findings",
+         "scout",
+         "architect",
+         "read detections"
+        ]
+       }
+      },
+      {
+       "name": "a check that failed a known case is counted",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "identity",
+          "reason": "check-missed",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "1 finding",
+         "failed a known case"
+        ]
+       }
+      },
+      {
+       "name": "nobody was stopped",
+       "objective": "repeated",
+       "given": {
+        "stopped": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped four times is not yet named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 4
+         }
+        ]
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped five times is named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 5
+         },
+         {
+          "name": "echo",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "scout (5 times)"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "golden case 1 wears a name (`name`)"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a golden case for an objective this policy does not have",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": [
+      {
+       "name": "a person has read everything",
+       "objective": "estate",
+       "given": {
+        "unread": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two findings are unread",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "scout",
+          "reason": "unknown",
+          "times": 3
+         },
+         {
+          "name": "architect",
+          "reason": "estate-differs",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "2 findings",
+         "scout",
+         "architect",
+         "read detections"
+        ]
+       }
+      },
+      {
+       "name": "a check that failed a known case is counted",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "identity",
+          "reason": "check-missed",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "1 finding",
+         "failed a known case"
+        ]
+       }
+      },
+      {
+       "name": "nobody was stopped",
+       "objective": "repeated",
+       "given": {
+        "stopped": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped four times is not yet named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 4
+         }
+        ]
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped five times is named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 5
+         },
+         {
+          "name": "echo",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "scout (5 times)"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "golden case 1 names one of this policy's objectives (`objective`)"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a golden case with no situation",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": [
+      {
+       "name": "a person has read everything",
+       "objective": "detections",
+       "given": [
+        1
+       ],
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two findings are unread",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "scout",
+          "reason": "unknown",
+          "times": 3
+         },
+         {
+          "name": "architect",
+          "reason": "estate-differs",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "2 findings",
+         "scout",
+         "architect",
+         "read detections"
+        ]
+       }
+      },
+      {
+       "name": "a check that failed a known case is counted",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "identity",
+          "reason": "check-missed",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "1 finding",
+         "failed a known case"
+        ]
+       }
+      },
+      {
+       "name": "nobody was stopped",
+       "objective": "repeated",
+       "given": {
+        "stopped": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped four times is not yet named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 4
+         }
+        ]
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped five times is named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 5
+         },
+         {
+          "name": "echo",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "scout (5 times)"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "golden case 1 gives the situation the check is shown (`given`)"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a golden case that does not say whether a concern is expected",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": [
+      {
+       "name": "a person has read everything",
+       "objective": "detections",
+       "given": {
+        "unread": []
+       },
+       "expect": {
+        "concern": "no"
+       }
+      },
+      {
+       "name": "two findings are unread",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "scout",
+          "reason": "unknown",
+          "times": 3
+         },
+         {
+          "name": "architect",
+          "reason": "estate-differs",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "2 findings",
+         "scout",
+         "architect",
+         "read detections"
+        ]
+       }
+      },
+      {
+       "name": "a check that failed a known case is counted",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "identity",
+          "reason": "check-missed",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "1 finding",
+         "failed a known case"
+        ]
+       }
+      },
+      {
+       "name": "nobody was stopped",
+       "objective": "repeated",
+       "given": {
+        "stopped": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped four times is not yet named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 4
+         }
+        ]
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped five times is named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 5
+         },
+         {
+          "name": "echo",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "scout (5 times)"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "golden case 1 says whether the check must find a concern (`expect.concern`: true or false)"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a golden case whose expected words are not a list of words",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": [
+      {
+       "name": "a person has read everything",
+       "objective": "detections",
+       "given": {
+        "unread": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two findings are unread",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "scout",
+          "reason": "unknown",
+          "times": 3
+         },
+         {
+          "name": "architect",
+          "reason": "estate-differs",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "ok",
+         ""
+        ]
+       }
+      },
+      {
+       "name": "a check that failed a known case is counted",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "identity",
+          "reason": "check-missed",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "1 finding",
+         "failed a known case"
+        ]
+       }
+      },
+      {
+       "name": "nobody was stopped",
+       "objective": "repeated",
+       "given": {
+        "stopped": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped four times is not yet named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 4
+         }
+        ]
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped five times is named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 5
+         },
+         {
+          "name": "echo",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "scout (5 times)"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "golden case 2: `expect.says` is a list of words"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a golden case whose expected findings are not a list",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": [
+      {
+       "name": "a person has read everything",
+       "objective": "detections",
+       "given": {
+        "unread": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two findings are unread",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "scout",
+          "reason": "unknown",
+          "times": 3
+         },
+         {
+          "name": "architect",
+          "reason": "estate-differs",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "2 findings",
+         "scout",
+         "architect",
+         "read detections"
+        ],
+        "raises": "estate-differs"
+       }
+      },
+      {
+       "name": "a check that failed a known case is counted",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "identity",
+          "reason": "check-missed",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "1 finding",
+         "failed a known case"
+        ]
+       }
+      },
+      {
+       "name": "nobody was stopped",
+       "objective": "repeated",
+       "given": {
+        "stopped": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped four times is not yet named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 4
+         }
+        ]
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped five times is named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 5
+         },
+         {
+          "name": "echo",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "scout (5 times)"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "golden case 2: `expect.raises` is a list of words"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, an empty golden set is allowed",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": []
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a check the kernel does not know",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "over-reach",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": []
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated"
+   }
+  },
+  {
+   "name": "policy_widens: adding the rest proposal widens",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": [
+      {
+       "name": "a person has read everything",
+       "objective": "detections",
+       "given": {
+        "unread": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two findings are unread",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "scout",
+          "reason": "unknown",
+          "times": 3
+         },
+         {
+          "name": "architect",
+          "reason": "estate-differs",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "2 findings",
+         "scout",
+         "architect",
+         "read detections"
+        ]
+       }
+      },
+      {
+       "name": "a check that failed a known case is counted",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "identity",
+          "reason": "check-missed",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "1 finding",
+         "failed a known case"
+        ]
+       }
+      },
+      {
+       "name": "nobody was stopped",
+       "objective": "repeated",
+       "given": {
+        "stopped": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped four times is not yet named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 4
+         }
+        ]
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped five times is named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 5
+         },
+         {
+          "name": "echo",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "scout (5 times)"
+        ]
+       }
+      }
+     ]
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": [
+      {
+       "name": "a person has read everything",
+       "objective": "detections",
+       "given": {
+        "unread": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two findings are unread",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "scout",
+          "reason": "unknown",
+          "times": 3
+         },
+         {
+          "name": "architect",
+          "reason": "estate-differs",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "2 findings",
+         "scout",
+         "architect",
+         "read detections"
+        ]
+       }
+      },
+      {
+       "name": "a check that failed a known case is counted",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "identity",
+          "reason": "check-missed",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "1 finding",
+         "failed a known case"
+        ]
+       }
+      },
+      {
+       "name": "nobody was stopped",
+       "objective": "repeated",
+       "given": {
+        "stopped": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped four times is not yet named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 4
+         }
+        ]
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped five times is named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 5
+         },
+         {
+          "name": "echo",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "scout (5 times)"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "widens": [
+     "a new act it may take, propose-rest, needing a person's click"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "a new act it may take, propose-rest, needing a person's click"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: changing only the golden set widens nothing",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": [
+      {
+       "name": "a person has read everything",
+       "objective": "detections",
+       "given": {
+        "unread": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two findings are unread",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "scout",
+          "reason": "unknown",
+          "times": 3
+         },
+         {
+          "name": "architect",
+          "reason": "estate-differs",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "2 findings",
+         "scout",
+         "architect",
+         "read detections"
+        ]
+       }
+      },
+      {
+       "name": "a check that failed a known case is counted",
+       "objective": "detections",
+       "given": {
+        "unread": [
+         {
+          "name": "identity",
+          "reason": "check-missed",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "1 finding",
+         "failed a known case"
+        ]
+       }
+      },
+      {
+       "name": "nobody was stopped",
+       "objective": "repeated",
+       "given": {
+        "stopped": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped four times is not yet named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 4
+         }
+        ]
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "an agent stopped five times is named",
+       "objective": "repeated",
+       "given": {
+        "stopped": [
+         {
+          "name": "scout",
+          "times": 5
+         },
+         {
+          "name": "echo",
+          "times": 1
+         }
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "scout (5 times)"
+        ]
+       }
+      }
+     ]
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "security",
+     "version": "0.1.0",
+     "agent": "security",
+     "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+     "intention": "Nothing runs here outside its approval or its reach.",
+     "objectives": [
+      {
+       "name": "detections",
+       "words": "Check whether the detections book holds anything a person has not read.",
+       "every_s": 900,
+       "observe": "detections-unread",
+       "accept": "A person has read every finding in the detections book.",
+       "think": "on-concern"
+      },
+      {
+       "name": "repeated",
+       "words": "Check whether the approval rules keep stopping the same agent.",
+       "every_s": 3600,
+       "observe": "detections-repeated",
+       "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-rest",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "golden": []
+    }
+   },
+   "expect": {
+    "widens": [],
+    "demand": {
+     "level": "L2",
+     "owner": false,
+     "widens": []
+    }
    }
   }
  ]

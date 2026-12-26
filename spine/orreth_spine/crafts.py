@@ -5,6 +5,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a second check a policy may name, `identity-records` · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — a policy may declare a cloud role (`cloud`); the check `cloud-identities`; `cloud_declared` · `cloud_read` · `cloud_differs` · `cloud_words` · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the check `cloud-estate`, the act `propose-estate`; `estate_read` · `estate_pin` · `estate_differs` · `estate_words` · `estate_question` · `estate_done` · 2026-12-26
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — the checks `detections-unread` · `detections-repeated`, the act `propose-rest`, the rule for a policy's `golden` set · 2026-12-26
 """THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9 · 0005 Phase 8 sp2).
 
 JB's laws: *every Agent is a sum of its versioned components; an Agent cannot
@@ -155,7 +156,7 @@ def plain(name: str, kind: str) -> str:
 # ---- 0.3.0 Phase B, B2: an agent's own policy, a structured craft (canon 0012 §9.1) -----------------------
 AGENT_POLICY = "orreth-agent-policy/1"
 POLICY_THINKS = ("never", "on-concern", "always")      # when the agent's model is asked about what a check found
-POLICY_OBSERVES = ("key-proofs", "identity-records", "cloud-identities", "cloud-estate")                      # the checks the kernel knows how to run, by name
+POLICY_OBSERVES = ("key-proofs", "identity-records", "cloud-identities", "cloud-estate", "detections-unread", "detections-repeated")                      # the checks the kernel knows how to run, by name
 POLICY_MIN_EVERY_S = 60
 POLICY_LEVELS = ("L1", "L2", "L3-code", "L3-master", "L3-group")
 
@@ -223,6 +224,24 @@ def agent_policy(m: dict) -> dict:
             return no("a policy that declares a cloud role lists the permissions that role holds (`cloud.permissions`), each by name; an empty list means none")
         if len(set(perms)) != len(perms):
             return no("a policy lists each cloud permission once (`cloud.permissions`)")
+    if "golden" in m:                                 # 0.3.0 B3, the golden set: planted situations each check must judge rightly
+        gold = m["golden"]
+        if not isinstance(gold, list):
+            return no("a policy's golden set (`golden`) is a list of cases")
+        for i, case in enumerate(gold):
+            n = i + 1
+            if not isinstance(case, dict) or not words(case.get("name")):
+                return no(f"golden case {n} wears a name (`name`)")
+            if case.get("objective") not in seen:
+                return no(f"golden case {n} names one of this policy's objectives (`objective`)")
+            if not isinstance(case.get("given"), dict):
+                return no(f"golden case {n} gives the situation the check is shown (`given`)")
+            exp = case.get("expect")
+            if not isinstance(exp, dict) or not isinstance(exp.get("concern"), bool):
+                return no(f"golden case {n} says whether the check must find a concern (`expect.concern`: true or false)")
+            for key in ("raises", "says"):
+                if key in exp and not (isinstance(exp[key], list) and all(words(x) for x in exp[key])):
+                    return no(f"golden case {n}: `expect.{key}` is a list of words")
     return {"ok": True, "reason": None}
 
 
@@ -397,7 +416,7 @@ def is_agent_policy(manifest) -> bool:
     return isinstance(manifest, dict) and manifest.get("format") == AGENT_POLICY
 
 
-POLICY_ACTS = ("propose-probation", "propose-retire", "propose-estate")     # the acts the kernel knows how to take for an agent under its policy
+POLICY_ACTS = ("propose-probation", "propose-retire", "propose-estate", "propose-rest")     # the acts the kernel knows how to take for an agent under its policy
 
 
 def _usd(v) -> str:

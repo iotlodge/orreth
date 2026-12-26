@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the live proof of the cloud check · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the live proof of the estate check; the cloud check's proof with the kernel's two named roles · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — the live proof of the security agent, the golden set and the seating rule · 2026-12-26
 //! THE FIRMWARE AGENT'S PROOF (canon 0012 §17, B1b), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test firmware -- --nocapture
@@ -785,6 +786,8 @@ async fn a_policy_is_minted_and_the_agent_starts_a_new_life_under_it() {
     narrow["version"] = json!("0.4.0");
     narrow["objectives"] = json!([narrow["objectives"][0].clone()]);
     narrow["objectives"][0]["every_s"] = json!(900);
+    // a dropped duty's known cases go with it: a case must name a duty the policy still has
+    narrow["golden"] = json!(narrow["golden"].as_array().unwrap().iter().filter(|c| c["objective"] == json!("key-proofs")).cloned().collect::<Vec<_>>());
     let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "policy", "name": "identity", "body": narrow})), &mia).await;
     assert_eq!(s, 201, "{d}");
     let (s, held) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": d["draft"]["draft_id"]})), &mia).await;
@@ -1582,6 +1585,240 @@ async fn the_architect_keeps_the_estate_matched_to_the_stacks_a_person_approved(
     println!("estate · a no left the approved list standing; a failed stack is said and nothing is proposed: {}", seven["reply"].as_str().unwrap());
 
     let pids: Vec<u32> = ["architect"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[tokio::test]
+async fn the_security_agent_reads_the_detections_book_under_its_own_policy() {
+    if !rig_up("the_security_agent_reads_the_detections_book_under_its_own_policy") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "3600");
+    std::env::set_var("SPINE_GRADE_LIVE", "off");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    std::env::remove_var("SPINE_REPLY_TOOL");
+    // the scripted model, asked only when the check finds a concern
+    std::env::set_var("SPINE_FAKE_SCRIPT", json!([{"text": "MODEL VIEW: read what stopped scout first."}]).to_string());
+    // B3, "policy decides": the setting names nobody; the agent runs on the Rust hull because it ships its own policy
+    std::env::remove_var("SPINE_FIRMWARE_HULL");
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    let crew = home.join("crew.v0.json");
+    std::fs::write(&crew, json!({"format": "orreth-crew/1", "seats": [{"template": spine_dir().join("templates/firmware-security.v0.json").display().to_string()}]}).to_string()).unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch");
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let jb = sit(port, "jb").await;
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "security")["state"] == json!("alive")).await;
+    let did = body_of(&v, "security")["did"].as_str().unwrap().to_string();
+    assert_eq!(body_of(&v, "security")["hull"], json!("rust"));
+    println!("seated · the security agent runs on the kernel's own program with no setting naming it, because it ships its own policy");
+    const READ: &str = "Check whether the detections book holds anything a person has not read.";
+    const KEEPS: &str = "Check whether the approval rules keep stopping the same agent.";
+    let sched = |words: &'static str| {
+        let (g, u) = (&g, u.clone());
+        async move {
+            let r = g.client().query_one("SELECT schedule_id, every_s, active FROM spine_schedules WHERE scope = $1 AND runner = 'security' AND text = $2", &[&u, &words]).await.expect("the duty is declared");
+            (r.get::<_, String>(0), r.get::<_, i32>(1), r.get::<_, bool>(2))
+        }
+    };
+    let (read_sid, every, active) = sched(READ).await;
+    assert_eq!((every, active), (900, true), "every 15 minutes");
+    let (keeps_sid, every, active) = sched(KEEPS).await;
+    assert_eq!((every, active), (3600, true), "hourly");
+    let round = |sid: String, n: i64| {
+        let (g, jb) = (&g, jb.clone());
+        async move {
+            g.client().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = $1", &[&sid]).await.unwrap();
+            let end = Instant::now() + Duration::from_secs(120);
+            let ask = loop {
+                let rows = g.client().query("SELECT o.ref FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref WHERE o.schedule_id = $1 AND a.status IN ('replied', 'failed', 'awaiting-confirm', 'cancelled') ORDER BY o.at", &[&sid]).await.unwrap();
+                if rows.len() as i64 >= n {
+                    break rows[(n - 1) as usize].get::<_, String>(0);
+                }
+                assert!(Instant::now() < end, "check {n} never landed");
+                tokio::time::sleep(Duration::from_millis(300)).await;
+            };
+            let (_, v) = knock(port, "GET", &format!("/ask/{ask}"), None, &jb).await;
+            let journey = v["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+            let metered: i64 = g.client().query_one("SELECT count(*) FROM spine_meter WHERE ask = $1", &[&ask]).await.unwrap().get(0);
+            (v, journey, metered)
+        }
+    };
+    const CLEAN: &str = "Every finding in the detections book has been read by a person. Nothing needs a person.";
+    const VIEW: &str = " The security agent's own view: MODEL VIEW: read what stopped scout first.";
+
+    // ---- nothing unread: quiet, no model asked; the check was first shown the known cases kept in its policy
+    let (one, journey, metered) = round(read_sid.clone(), 1).await;
+    assert_eq!((one["reply"].clone(), one["quiet"].clone(), metered), (json!(CLEAN), json!(true), 0), "{one}");
+    assert!(
+        journey.contains("on duty under my own policy (detections) \u{2014} checked from the kernel's record by fixed code")
+            && journey.contains("tested my check on the 3 known cases in my policy \u{2014} every answer was right")
+            && journey.contains("no model was asked"),
+        "{journey}"
+    );
+    println!("detections · nothing unread, said quietly after the check passed its own known cases: {}", one["reply"].as_str().unwrap());
+
+    // ---- the approval rules stop scout six times and the architect finds a difference; nobody has read either
+    let scout = format!("did:orreth:agent:scout{tok}");
+    let plant = |did: String, name: &'static str, act: &'static str, reason: &'static str, mode: &'static str, n: i64| {
+        let (g, u) = (&g, u.clone());
+        async move {
+            g.client()
+                .execute("INSERT INTO spine_origin_refusals (scope, did, role, act, reason, mode, name, n) VALUES ($1, $2, 'actor', $3, $4, $5, $6, $7)", &[&u, &did, &act, &reason, &mode, &name, &n])
+                .await
+                .unwrap();
+        }
+    };
+    plant(scout.clone(), "scout", "tool", "unknown", "enforce", 6).await;
+    plant(format!("did:orreth:agent:arch{tok}"), "architect", "stand", "estate-differs", "duty", 1).await;
+    let found = "2 findings in the detections book have not been read by a person: 1 of an agent, tool or model that may not be used here (scout); \
+                 1 of stacks in the cloud that differ from the approved list (architect). A person who may govern reads them by saying \u{201c}read detections\u{201d}, then \u{201c}detections seen\u{201d}.";
+    let (two, journey, metered) = round(read_sid.clone(), 2).await;
+    assert_eq!((two["reply"].clone(), two["quiet"].clone()), (json!(format!("{found}{VIEW}")), json!(false)), "{two}");
+    assert!(journey.contains("the model is asked to judge it") && metered >= 1, "the model gives a view when the finding is new: {journey}");
+    // this proof's world is on watch with nothing approved, so the agent's own use of a model was itself written in
+    // the book (truthfully). Those lines are taken out here, so the next check reads the same two findings.
+    g.client().execute("DELETE FROM spine_origin_refusals WHERE scope = $1 AND name NOT IN ('scout', 'architect')", &[&u]).await.unwrap();
+    // the next check finds the same: kept out of the chat, and the model is not asked again
+    let (three, journey, metered) = round(read_sid.clone(), 3).await;
+    assert_eq!((three["reply"].clone(), three["quiet"].clone(), metered), (json!(found), json!(true), 0), "{three}");
+    assert!(journey.contains("this was already said today and nothing is new") && journey.contains("no model was asked"), "{journey}");
+    println!("detections · two unread findings said once with the model's view, then kept out of the chat: {found}");
+
+    // ---- the hourly check names the agent the rules keep stopping, and proposes resting it (it can be rested here)
+    g.client()
+        .execute("INSERT INTO spine_body_seats (name, scope, template, at_path, state, version, by_did) VALUES ('scout', $1, 'scout.template', $1, 'active', 1, 'did:orreth:person:jb')", &[&u])
+        .await
+        .unwrap();
+    let proposals = || {
+        let (g, u) = (&g, u.clone());
+        async move {
+            g.client()
+                .query("SELECT ask_id, person, status, text, held::jsonb -> 'args' ->> 'name', held::jsonb ->> 'level' FROM spine_asks WHERE scope = $1 AND held IS NOT NULL AND held::jsonb ->> 'tool' = 'body.rest' ORDER BY asked_at", &[&u])
+                .await
+                .unwrap()
+                .iter()
+                .map(|r| (r.get::<_, String>(0), r.get::<_, String>(1), r.get::<_, String>(2), r.get::<_, String>(3), r.get::<_, Option<String>>(4), r.get::<_, Option<String>>(5)))
+                .collect::<Vec<_>>()
+        }
+    };
+    let keeps = "The approval rules have stopped this agent 5 times or more, most recently in the last 24 hours, and no person has read it yet: scout (6 times). \
+                 A person who may govern reads the detections book (\u{201c}read detections\u{201d}) and decides whether it should keep running.";
+    let (k1, journey, metered) = round(keeps_sid.clone(), 1).await;
+    assert_eq!(k1["reply"], json!(format!("{keeps} I have proposed resting scout; it waits for the yes of a person who may govern.{VIEW}")), "{k1}");
+    assert!(journey.contains("proposed resting scout \u{2014} held for a person's yes; nothing is changed until then") && journey.contains("tested my check on the 3 known cases") && metered >= 1, "{journey}");
+    let held = proposals().await;
+    assert_eq!(held.len(), 1, "{held:?}");
+    let (pid, asker, status, text, name, level) = held[0].clone();
+    assert_eq!((asker.as_str(), status.as_str(), name.as_deref(), level.as_deref()), (did.as_str(), "awaiting-confirm", Some("scout"), Some("L2")), "held in the security agent's name, as the kernel's own act");
+    assert_eq!(text, orreth_spine::policy::rest_words("security", "scout", 6));
+    let seat_state = || {
+        let (g, u) = (&g, u.clone());
+        async move { g.client().query_one("SELECT state FROM spine_body_seats WHERE name = 'scout' AND scope = $1", &[&u]).await.unwrap().get::<_, String>(0) }
+    };
+    assert_eq!(seat_state().await, "active", "nothing is changed until a person says yes");
+    // the next hour: still said in the record, not proposed twice
+    let (k2, _, _) = round(keeps_sid.clone(), 2).await;
+    assert!(k2["reply"].as_str().unwrap().starts_with(keeps) && !k2["reply"].as_str().unwrap().contains("I have proposed"), "{k2}");
+    assert_eq!(proposals().await.len(), 1, "one proposal for the same agent in seven days");
+    // a person who may govern says yes: the kernel rests the agent
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": pid, "approve": true})), &jb).await;
+    assert!(s < 300, "{s} {r}");
+    let done = wait_for(port, &format!("/ask/{pid}"), &jb, Duration::from_secs(30), |v| v["status"] == json!("replied")).await;
+    assert_eq!(seat_state().await, "rested", "{done}");
+    println!("proposed · the security agent proposed resting scout after six unread stops; on a person's yes the kernel rested it: {}", done["reply"].as_str().unwrap_or_default());
+
+    // ---- a person reads the book: both checks go quiet
+    let (s, seen) = knock(port, "POST", "/detections/seen", Some(&json!({})), &jb).await;
+    assert!(s < 300, "{s} {seen}");
+    let (four, _, metered) = round(read_sid.clone(), 4).await;
+    assert_eq!((four["reply"].clone(), four["quiet"].clone(), metered), (json!(CLEAN), json!(true), 0), "{four}");
+    let (k3, _, _) = round(keeps_sid.clone(), 3).await;
+    assert_eq!(
+        (k3["reply"].clone(), k3["quiet"].clone()),
+        (json!("No agent has been stopped by the approval rules 5 times or more, unread by a person, in the last 24 hours. Nothing needs a person."), json!(true)),
+        "{k3}"
+    );
+
+    // ---- the golden set: a policy on the shelf whose known case the check judges wrongly is said and written in the book
+    let row = g.client().query_one("SELECT name, manifest FROM spine_services WHERE scope = $1 AND kind = 'policy' AND name LIKE 'security%'", &[&u]).await.expect("the security policy stands on the shelf");
+    let mut doc: Value = serde_json::from_str(&row.get::<_, String>(1)).unwrap();
+    doc["golden"] = json!([{"name": "a planted wrong case", "objective": "detections", "given": {"unread": []}, "expect": {"concern": true}}]);
+    g.client().execute("UPDATE spine_services SET manifest = $1 WHERE scope = $2 AND name = $3", &[&doc.to_string(), &u, &row.get::<_, String>(0)]).await.unwrap();
+    // an agent wears the policy that stood when its life began, so it starts a new life under the changed one (as a mint does)
+    assert!(bodies.relight("security"), "the agent is alive to be restarted");
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(120), |v| body_of(v, "security")["state"] == json!("alive") && body_of(v, "security")["lives"].as_i64() >= Some(2)).await;
+    assert_eq!((body_of(&v, "security")["did"].as_str(), body_of(&v, "security")["hull"].as_str()), (Some(did.as_str()), Some("rust")), "the same self, a new life");
+    let (five, journey, _) = round(read_sid.clone(), 5).await;
+    let said = five["reply"].as_str().unwrap();
+    assert!(
+        said.starts_with(&format!(
+            "{CLEAN} My check gave the wrong answer on 1 known case kept in my policy: \u{201c}a planted wrong case\u{201d} (it should have found a concern and found none). \
+             Until that is put right, what this check reports cannot be relied on. I have put this in the detections book for a person who may govern."
+        )),
+        "{said}"
+    );
+    assert!(journey.contains("tested my check on the 1 known case in my policy \u{2014} 1 gave the wrong answer") && journey.contains("put 1 in the detections book"), "{journey}");
+    assert_eq!(five["quiet"], json!(false), "{five}");
+    let (_, book) = knock(port, "GET", "/detections", None, &jb).await;
+    let line = book["detections"].as_array().unwrap().iter().find(|d| d["reason"] == json!("check-missed")).expect("the failed case is in the book").clone();
+    assert_eq!((line["kind"].as_str(), line["name"].as_str(), line["n"].as_i64()), (Some("check-missed"), Some("security"), Some(1)), "{line}");
+    assert_eq!(
+        line["words"],
+        json!("The security agent's own check gave the wrong answer on a known case kept in its policy. Until that is put right, what that check reports cannot be relied on. \
+               Nothing was stopped: a person who may govern looks at the security agent's policy and its last report, which names the case."),
+        "{line}"
+    );
+    println!("golden · a known case the check judged wrongly was said and written in the detections book: {said}");
+
+    // ---- down, WHOLE
+    let pids: Vec<u32> = ["security"].iter().filter_map(|n| bodies.pid_of(n)).collect();
     lit.stop().await;
     let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
     drop(g);
