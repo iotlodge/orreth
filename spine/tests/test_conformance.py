@@ -349,6 +349,18 @@ def test_fixture(contract, case):
     elif kind == "cloud_words":                  # what the hourly check says
         c, w = crafts.cloud_words(inp["declaring"], inp["reader"], inp["differing"], inp["unread"])
         assert {"concern": c, "words": w} == exp
+    elif kind == "estate_read":                  # 0.3.0 B2 THE ARCHITECT: the stacks the shelf tool answered, read
+        r = crafts.estate_read(inp["text"])
+        assert {"stacks": r, "pin": crafts.estate_pin(r) if r is not None else None} == exp
+    elif kind == "estate_differs":               # where the stacks deployed differ from the approved list, and what is said
+        lines = crafts.estate_differs(inp["approved"], inp["read"])
+        c, w = crafts.estate_words(inp["read"], inp["approved"] is None, lines)
+        assert {"lines": lines, "concern": c, "words": w,
+                "question": crafts.estate_question(inp["agent"], inp["read"], inp["approved"] is None, lines),
+                "done": crafts.estate_done(inp["read"])} == exp
+    elif kind == "estate_names":
+        assert {"tool": crafts.CLOUD_STACKS_TOOL, "act": crafts.ESTATE_ACT, "held": crafts.ESTATE_HELD,
+                "named_max": crafts.ESTATE_NAMED_MAX, "failed": list(crafts.ESTATE_FAILED)} == exp
     elif kind == "cloud_names":
         assert {"tool": crafts.CLOUD_ROLE_TOOL, "named_max": crafts.CLOUD_NAMED_MAX, "observes": list(crafts.POLICY_OBSERVES)} == exp
     elif kind == "seed_verdict":                 # W204: a person's version stands until the shipped file changes

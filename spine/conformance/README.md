@@ -445,3 +445,7 @@ the same files, unchanged — before any module earns the word "ported".
     `{exists, permissions}`, or null), `cloud_differs` (`input.declared` · `read` → `expect.lines`), `cloud_words`
     (`input.declaring` · `reader` · `differing` · `unread` → `expect.concern` · `words`) and `cloud_names`; policy
     cases for the `cloud` part and five `policy_widens` cases for it; 217 → 253.
+    The Architect (0.3.0 B2, ninth piece) adds `estate_read` (`input.text` → `expect.stacks`, the shelf tool's
+    answer read as the list of stacks by name, or null · `pin`, the fingerprint of the set), `estate_differs`
+    (`input.agent` · `approved` (a list, or null when none was ever approved) · `read` → `expect.lines` · `concern` ·
+    `words` · `question` · `done`) and `estate_names`; 253 → 274.

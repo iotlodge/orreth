@@ -3,6 +3,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: what an agent's duty found is a line in the detections book (a wrong or missing proof), and is not counted as a stop by the approval rules · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: Identity's daily review of the identity records (`identity-records`, `identity-unapproved`) · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the detection `cloud-identity-differs` and its words · 2026-12-26
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the detection `estate-differs` and its words · 2026-12-26
 """THE ORIGIN LAW (canon 0012 §4.1 kernel law 1 · §5 the enforcement · §17 A2).
 
 A1 recorded every self and the person's yes behind its birth, and refused
@@ -140,6 +141,7 @@ PROOF_UNANSWERED = "key-proof-unanswered"
 UNPROVEN = "unproven"
 IDENTITY_UNAPPROVED = "identity-unapproved"   # found on the identity agent's daily review: in use, no person's approval behind it
 CLOUD_DIFFERS = "cloud-identity-differs"      # found on the identity agent's hourly cloud check: a role differs from its declaration
+ESTATE_DIFFERS = "estate-differs"              # found on the architect agent's hourly check: the stacks deployed are not the approved list
 DUTY = "duty"                   # the row's setting: found on a duty, nothing was stopped
 GOVERN_ONLY = "Only a person who may govern this world can read what the approval rules stopped."
 _ACT_WORDS = {"tool": "use a tool", "think": "use an AI model", "ping": "run a health check", "intent.plan": "plan work"}
@@ -158,8 +160,8 @@ def detection_of(reason: str) -> str:
         return UNBORN_ACTOR
     if reason in (PROOF_WRONG, PROOF_UNANSWERED):
         return UNPROVEN
-    if reason == CLOUD_DIFFERS:
-        return CLOUD_DIFFERS
+    if reason in (CLOUD_DIFFERS, ESTATE_DIFFERS):
+        return reason
     return OTHER
 
 
@@ -169,6 +171,10 @@ def detection_words(name: str, role: str, act: str, reason: str, mode: str) -> s
     if reason == IDENTITY_UNAPPROVED:                 # 0.3.0 B2: found on the identity agent's daily review
         return (f"{name} is in use here and no person has approved it. The identity agent found this on its daily review. "
                 "Nothing was stopped: the owner approves it by saying \u201capprove the births\u201d, or it is retired.")
+    if reason == ESTATE_DIFFERS:                      # 0.3.0 B2: found on the architect agent's hourly check
+        return (f"What is deployed in the cloud does not match the list of stacks a person approved. The {name} agent found this "
+                "on its hourly check. Nothing was stopped and nothing in the cloud was changed: a person who may govern "
+                f"answers the {name} agent's question to approve the new list, or corrects the cloud.")
     if reason == CLOUD_DIFFERS:                       # 0.3.0 B2: found on the identity agent's hourly cloud check
         return (f"The role {name} uses in the cloud does not match what its policy declares. The identity agent found this on "
                 "its hourly cloud check. Nothing was stopped and nothing in the cloud was changed: a person who may govern "

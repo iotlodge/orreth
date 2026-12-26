@@ -9,7 +9,7 @@
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 34
+    "version": 35
    }
   },
   {
@@ -33,6 +33,7 @@
      "spine_devices",
      "spine_digests",
      "spine_drafts",
+     "spine_estates",
      "spine_evidence",
      "spine_experiments",
      "spine_feedback",
@@ -89,7 +90,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 70
+    "count": 71
    }
   }
  ]

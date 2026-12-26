@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b THE FIRMWARE AGENT ON THE GROUND: the proof on the rig, with a scripted model · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the live proof of the cloud check · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the live proof of the estate check; the cloud check's proof with the kernel's two named roles · 2026-12-26
 //! THE FIRMWARE AGENT'S PROOF (canon 0012 §17, B1b), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test firmware -- --nocapture
@@ -1250,8 +1251,15 @@ async fn the_identity_agent_checks_the_cloud_against_what_agents_declare() {
     std::env::set_var("SPINE_FAKE_SCRIPT", json!([{"text": "MODEL VIEW: the role holds more than was declared, so a person should look at it today."}]).to_string());
     // the stand-in cloud answers from this file; the agent's process is given the file's NAME when it starts
     let cloud_file = home.join("cloud.json");
-    let cloud = |roles: Value| std::fs::write(&cloud_file, json!({"roles": roles}).to_string()).unwrap();
-    cloud(json!({"orreth-scout": {"permissions": ["ReadOnlyAccess"]}}));
+    // the kernel's own two agents that declare a cloud role always match here; the proof moves scout's role only
+    let cloud = |scout: Value| {
+        let mut roles = json!({"identity.orreth": {"permissions": ["identity.orreth-read"]}, "architect.orreth": {"permissions": ["architect.orreth-read"]}});
+        if !scout.is_null() {
+            roles["orreth-scout"] = scout;
+        }
+        std::fs::write(&cloud_file, json!({"roles": roles}).to_string()).unwrap()
+    };
+    cloud(json!({"permissions": ["ReadOnlyAccess"]}));
     std::env::set_var("SPINE_CLOUD_REF_FILE", &cloud_file);
     std::env::set_var("SPINE_FIRMWARE_HULL", "identity");
     std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
@@ -1311,12 +1319,12 @@ async fn the_identity_agent_checks_the_cloud_against_what_agents_declare() {
         async move { g.client().query_one("SELECT count(*), count(*) FILTER (WHERE ok) FROM spine_tool_calls WHERE did = $1 AND tool = 'cloud-role'", &[&did]).await.map(|r| (r.get::<_, i64>(0), r.get::<_, i64>(1))).unwrap() }
     };
 
-    // ---- nobody declares a role in the cloud: nothing to compare, nothing read, no model asked
+    // ---- the kernel's own agents declare their roles (identity.orreth, architect.orreth) and no tool reads a cloud yet: said, nothing read, no model asked
     let (one, journey, metered) = round(1).await;
-    assert_eq!(one["reply"], json!("No agent here declares a role in the cloud, so there was nothing to compare."), "{one}");
+    assert_eq!(one["reply"], json!("2 agents here declare a role in the cloud, but the tool shelf holds no tool named cloud-role in use, so nothing was compared."), "{one}");
     assert!(journey.contains("on duty under my own policy (cloud-identities) \u{2014} the cloud read through the tool shelf, compared by fixed code") && journey.contains("no model was asked"), "{journey}");
-    assert_eq!((metered, one["quiet"].clone(), reads().await), (0, json!(true), (0, 0)), "{one}");
-    println!("cloud · nobody declares a role: {}", one["reply"].as_str().unwrap());
+    assert_eq!((metered, one["quiet"].clone(), reads().await), (0, json!(false), (0, 0)), "{one}");
+    println!("cloud · roles are declared and no tool reads a cloud: {}", one["reply"].as_str().unwrap());
 
     // ---- an agent's policy declares the role it uses in the cloud; the shelf has no tool that reads a cloud yet
     let scout = json!({"format": "orreth-agent-policy/1", "name": "scout", "version": "0.1.0", "agent": "scout", "words": "The scout agent's own policy.",
@@ -1327,9 +1335,9 @@ async fn the_identity_agent_checks_the_cloud_against_what_agents_declare() {
     let (s, r) = knock(port, "POST", "/services", Some(&json!({"name": "scout.policy", "kind": "policy", "manifest": scout})), &jb).await;
     assert_eq!(s, 201, "{r}");
     let (two, _, metered) = round(2).await;
-    assert_eq!(two["reply"], json!("1 agent here declares a role in the cloud, but the tool shelf holds no tool named cloud-role in use, so nothing was compared."), "{two}");
+    assert_eq!(two["reply"], json!("3 agents here declare a role in the cloud, but the tool shelf holds no tool named cloud-role in use, so nothing was compared."), "{two}");
     assert_eq!((metered, two["quiet"].clone(), reads().await), (0, json!(false), (0, 0)), "said to a person, and no model is asked about a missing tool: {two}");
-    println!("cloud · a role is declared and no tool reads a cloud: {}", two["reply"].as_str().unwrap());
+    println!("cloud · a third agent declares a role: {}", two["reply"].as_str().unwrap());
 
     // ---- a person puts a tool server on the shelf that reads the cloud; the role matches its declaration
     let locator = format!("python3 {}", spine_dir().join("mcp_ref/cloud_server.py").display());
@@ -1338,20 +1346,21 @@ async fn the_identity_agent_checks_the_cloud_against_what_agents_declare() {
     let on_shelf: String = g.client().query_one("SELECT manifest::jsonb ->> 'server' FROM spine_services WHERE scope = $1 AND kind = 'tool' AND name = 'cloud-role'", &[&u]).await.expect("its tool is on the shelf as cloud-role").get(0);
     assert_eq!(on_shelf, "cloud");
     let (three, _, metered) = round(3).await;
-    assert_eq!(three["reply"], json!("I read the cloud role of 1 agent. Each matches what its policy declares."), "{three}");
-    assert_eq!((metered, three["quiet"].clone(), reads().await), (0, json!(true), (1, 1)), "one read, recorded as the identity agent's own tool call: {three}");
-    let call = g.client().query_one("SELECT args, result, service IS NOT NULL, ask IS NOT NULL FROM spine_tool_calls WHERE did = $1 AND tool = 'cloud-role'", &[&did]).await.unwrap();
-    assert_eq!((call.get::<_, String>(0), call.get::<_, bool>(2), call.get::<_, bool>(3)), (json!({"role": "orreth-scout"}).to_string(), true, true));
+    assert_eq!(three["reply"], json!("I read the cloud role of 3 agents. Each matches what its policy declares."), "{three}");
+    assert_eq!((metered, three["quiet"].clone(), reads().await), (0, json!(true), (3, 3)), "three reads, recorded as the identity agent's own tool calls: {three}");
+    let call = g.client().query_one("SELECT args, result, service IS NOT NULL, ask IS NOT NULL FROM spine_tool_calls WHERE did = $1 AND tool = 'cloud-role' AND args LIKE '%orreth-scout%'", &[&did]).await.unwrap();
+    // each read is made as the reader's own cloud role, identity.orreth
+    assert_eq!((serde_json::from_str::<Value>(&call.get::<_, String>(0)).unwrap(), call.get::<_, bool>(2), call.get::<_, bool>(3)), (json!({"role": "orreth-scout", "as": "identity.orreth"}), true, true));
     assert!(call.get::<_, String>(1).contains("ReadOnlyAccess"), "the record keeps what the cloud answered");
     println!("cloud · read through the tool shelf and matched: {}", three["reply"].as_str().unwrap());
 
     // ---- the role in the cloud is given more than was declared: said in plain words, put in the book, and the model gives a view
-    cloud(json!({"orreth-scout": {"permissions": ["ReadOnlyAccess", "AdministratorAccess"]}}));
+    cloud(json!({"permissions": ["ReadOnlyAccess", "AdministratorAccess"]}));
     let (four, journey, metered) = round(4).await;
     let said = four["reply"].as_str().unwrap();
     assert_eq!(
         said,
-        "I read the cloud role of 1 agent. For scout: the cloud gives the role orreth-scout the permission AdministratorAccess, which the policy does not declare. Nothing in the cloud was changed. \
+        "I read the cloud role of 3 agents. For scout: the cloud gives the role orreth-scout the permission AdministratorAccess, which the policy does not declare. Nothing in the cloud was changed. \
          I have put this in the detections book for a person who may govern. The identity agent's own view: MODEL VIEW: the role holds more than was declared, so a person should look at it today.",
         "{four}"
     );
@@ -1374,16 +1383,205 @@ async fn the_identity_agent_checks_the_cloud_against_what_agents_declare() {
     assert_eq!(metered, 0, "a difference that still stands costs no second model call");
 
     // ---- the role is gone from the cloud, then the server's file is gone: each said for what it is
-    cloud(json!({}));
+    cloud(Value::Null);
     let (six, _, _) = round(6).await;
     assert!(six["reply"].as_str().unwrap().contains("For scout: the role orreth-scout does not exist in the cloud."), "{six}");
     std::fs::remove_file(&cloud_file).unwrap();
     let (seven, _, _) = round(7).await;
     assert!(seven["reply"].as_str().unwrap().contains("The role of scout could not be read: the cloud-role tool failed honestly: the stand-in cloud's file could not be read"), "{seven}");
-    assert_eq!(reads().await, (5, 4), "five reads on the record, the last one failed");
+    assert_eq!(reads().await, (15, 12), "fifteen reads on the record, the last three failed");
     println!("cloud · a missing role and an unreadable cloud are told apart: {}", seven["reply"].as_str().unwrap());
 
     let pids: Vec<u32> = ["identity"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[tokio::test]
+async fn the_architect_keeps_the_estate_matched_to_the_stacks_a_person_approved() {
+    if !rig_up("the_architect_keeps_the_estate_matched_to_the_stacks_a_person_approved") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "3600");
+    std::env::set_var("SPINE_GRADE_LIVE", "off");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    std::env::remove_var("SPINE_REPLY_TOOL");
+    // the scripted model, asked only when the check finds a concern
+    std::env::set_var("SPINE_FAKE_SCRIPT", json!([{"text": "MODEL VIEW: a stack nobody approved is the first thing to look at."}]).to_string());
+    // the stand-in cloud answers from this file; the agent's process is given the file's NAME when it starts
+    let cloud_file = home.join("cloud.json");
+    let cloud = |stacks: Value| std::fs::write(&cloud_file, json!({"roles": {}, "stacks": stacks}).to_string()).unwrap();
+    let stack = |n: &str, t: &str, st: &str| json!({"name": n, "status": st, "template": t});
+    cloud(json!([stack("net", "sha256:t2", "CREATE_COMPLETE"), stack("app", "sha256:t1", "UPDATE_COMPLETE")]));
+    std::env::set_var("SPINE_CLOUD_REF_FILE", &cloud_file);
+    std::env::set_var("SPINE_FIRMWARE_HULL", "architect");
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    let crew = home.join("crew.v0.json");
+    std::fs::write(&crew, json!({"format": "orreth-crew/1", "seats": [{"template": spine_dir().join("templates/firmware-architect.v0.json").display().to_string()}]}).to_string()).unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch");
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let jb = sit(port, "jb").await;
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "architect")["state"] == json!("alive")).await;
+    let did = body_of(&v, "architect")["did"].as_str().unwrap().to_string();
+    assert_eq!(body_of(&v, "architect")["hull"], json!("rust"));
+    const DUTY: &str = "Check that the stacks deployed in the cloud are the ones a person approved.";
+    let worn: i64 = g.client().query_one("SELECT count(*) FROM spine_wear WHERE did = $1 AND until IS NULL AND component = 'architect.policy' AND kind = 'policy'", &[&did]).await.unwrap().get(0);
+    assert_eq!(worn, 1, "the architect wears its own policy");
+    let sch = g.client().query_one("SELECT schedule_id, every_s, active FROM spine_schedules WHERE scope = $1 AND runner = 'architect' AND text = $2", &[&u, &DUTY]).await.expect("the estate duty is declared");
+    let sid: String = sch.get(0);
+    assert_eq!((sch.get::<_, i32>(1), sch.get::<_, bool>(2)), (3600, true), "hourly");
+    let round = |n: i64| {
+        let (g, sid, jb) = (&g, sid.clone(), jb.clone());
+        async move {
+            g.client().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = $1", &[&sid]).await.unwrap();
+            let end = Instant::now() + Duration::from_secs(120);
+            let ask = loop {
+                let rows = g.client().query("SELECT o.ref FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref WHERE o.schedule_id = $1 AND a.status IN ('replied', 'failed', 'awaiting-confirm', 'cancelled') ORDER BY o.at", &[&sid]).await.unwrap();
+                if rows.len() as i64 >= n {
+                    break rows[(n - 1) as usize].get::<_, String>(0);
+                }
+                assert!(Instant::now() < end, "estate check {n} never landed");
+                tokio::time::sleep(Duration::from_millis(300)).await;
+            };
+            let (_, v) = knock(port, "GET", &format!("/ask/{ask}"), None, &jb).await;
+            let journey = v["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+            let metered: i64 = g.client().query_one("SELECT count(*) FROM spine_meter WHERE ask = $1", &[&ask]).await.unwrap().get(0);
+            (ask, v, journey, metered)
+        }
+    };
+    let approved = || {
+        let (g, u) = (&g, u.clone());
+        async move { g.client().query("SELECT stacks, approved_by FROM spine_estates WHERE scope = $1 AND agent = 'architect' ORDER BY estate_id", &[&u]).await.unwrap() }
+    };
+
+    // ---- no tool on the shelf lists the stacks: said once, then kept out of the chat while nothing is new
+    let (_, one, journey, metered) = round(1).await;
+    assert_eq!(one["reply"], json!("The tool shelf holds no tool named cloud-stacks in use, so the cloud was not read and nothing was compared."), "{one}");
+    assert!(journey.contains("on duty under my own policy (estate) \u{2014} the cloud read through the tool shelf, compared by fixed code") && journey.contains("no model was asked"), "{journey}");
+    assert_eq!((metered, one["quiet"].clone()), (0, json!(false)), "{one}");
+    let (_, again, journey, _) = round(2).await;
+    assert_eq!((again["reply"].clone(), again["quiet"].clone()), (one["reply"].clone(), json!(true)), "{again}");
+    assert!(journey.contains("this was already said today and nothing is new"), "{journey}");
+    println!("estate · no tool to read the cloud, said once and then kept out of the chat: {}", one["reply"].as_str().unwrap());
+
+    // ---- a person adds the tool server; the first reading has no approved list, so the architect asks a person
+    let locator = format!("python3 {}", spine_dir().join("mcp_ref/cloud_server.py").display());
+    let (s, r) = knock(port, "POST", "/services/mcp", Some(&json!({"name": "cloud", "locator": locator, "secrets_with": ["SPINE_CLOUD_REF_FILE"]})), &jb).await;
+    assert!(s < 300, "the server is registered: {s} {r}");
+    let (a3, three, journey, metered) = round(3).await;
+    assert_eq!(three["status"], json!("awaiting-confirm"), "{three}");
+    assert_eq!(
+        three["reply"],
+        json!("The architect agent proposes recording the 2 stacks now deployed in the cloud as the approved list: app, net. No list has been approved before. \
+               Yes records this list as the declared design, and later changes are measured against it. \
+               No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed."),
+        "{three}"
+    );
+    assert!(journey.contains("proposed recording the stacks now deployed as the approved list \u{2014} held for a person's yes"), "{journey}");
+    assert_eq!((metered, approved().await.len()), (0, 0), "nothing is approved until a person says yes, and no model was asked");
+    let call = g.client().query_one("SELECT args, ok FROM spine_tool_calls WHERE did = $1 AND tool = 'cloud-stacks'", &[&did]).await.unwrap();
+    assert_eq!((serde_json::from_str::<Value>(&call.get::<_, String>(0)).unwrap(), call.get::<_, bool>(1)), (json!({"as": "architect.orreth"}), true), "read as the architect's own cloud role");
+    let (s, c) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": a3, "approve": true})), &jb).await;
+    assert!(s < 300, "the yes: {s} {c}");
+    let done = wait_for(port, &format!("/ask/{a3}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("replied")).await;
+    assert_eq!(done["reply"], json!("Done, on your word: The approved list is now the 2 stacks deployed in the cloud. Later changes are measured against it."), "{done}");
+    let rows = approved().await;
+    assert_eq!(rows.len(), 1);
+    assert!(rows[0].get::<_, String>(1).contains("jb") && rows[0].get::<_, String>(0).contains("sha256:t1"), "approved by the person, with each stack's template fingerprint");
+    println!("estate · the first reading was put to a person, and their yes made it the approved list: {}", done["reply"].as_str().unwrap());
+
+    // ---- the next hour: the estate matches, quietly; a status that moved is no difference
+    let (_, four, _, metered) = round(4).await;
+    assert_eq!((four["reply"].clone(), four["quiet"].clone(), metered), (json!("I read 2 stacks in the cloud. They match the approved list."), json!(true), 0), "{four}");
+
+    // ---- a stack nobody approved appears: said, written in the book, the model gives a view, and the person is asked
+    cloud(json!([stack("net", "sha256:t2", "CREATE_COMPLETE"), stack("app", "sha256:t1", "UPDATE_COMPLETE"), stack("rogue", "sha256:t9", "CREATE_COMPLETE")]));
+    let (a5, five, journey, metered) = round(5).await;
+    assert_eq!(five["status"], json!("awaiting-confirm"), "{five}");
+    let q = five["reply"].as_str().unwrap();
+    assert!(
+        q.starts_with("The architect agent proposes recording the 3 stacks now deployed in the cloud as the approved list: app, net, rogue. What differs from the approved list: a new stack, rogue, is deployed and is not in the approved list.")
+            && q.ends_with("The architect agent's own view: MODEL VIEW: a stack nobody approved is the first thing to look at."),
+        "{q}"
+    );
+    assert!(journey.contains("put 1 in the detections book for a person who may govern") && journey.contains("the model is asked to judge it") && metered >= 1, "{journey}");
+    let (_, book) = knock(port, "GET", "/detections", None, &jb).await;
+    let line = book["detections"].as_array().unwrap().iter().find(|d| d["reason"] == json!("estate-differs")).expect("the difference is in the book").clone();
+    assert_eq!((line["kind"].as_str(), line["name"].as_str(), line["n"].as_i64()), (Some("estate-differs"), Some("architect"), Some(1)), "{line}");
+    assert_eq!(
+        line["words"],
+        json!("What is deployed in the cloud does not match the list of stacks a person approved. The architect agent found this on its hourly check. Nothing was stopped and nothing in the cloud was changed: a person who may govern answers the architect agent's question to approve the new list, or corrects the cloud.")
+    );
+    println!("estate · a stack nobody approved, in the book and put to a person with the model's view: {q}");
+
+    // ---- the person says no: the approved list stands, the difference is still said, and the same set is not asked again
+    let (s, c) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": a5, "approve": false})), &jb).await;
+    assert!(s < 300, "the no: {s} {c}");
+    wait_for(port, &format!("/ask/{a5}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("cancelled")).await;
+    assert_eq!(approved().await.len(), 1, "a no changes nothing");
+    let (_, six, journey, metered) = round(6).await;
+    assert_eq!(six["status"], json!("replied"), "not asked again for the same set of stacks: {six}");
+    assert_eq!(
+        six["reply"],
+        json!("I read 3 stacks in the cloud: app, net, rogue. What differs: a new stack, rogue, is deployed and is not in the approved list. Nothing in the cloud was changed. I have put this in the detections book for a person who may govern."),
+        "{six}"
+    );
+    assert!(journey.contains("already in the detections book") && metered == 0, "{journey}");
+
+    // ---- the rogue stack is removed and an approved one fails: said for what it is, and nothing is proposed (the set is the approved one)
+    cloud(json!([stack("net", "sha256:t2", "UPDATE_ROLLBACK_FAILED"), stack("app", "sha256:t1", "UPDATE_COMPLETE")]));
+    let (_, seven, _, _) = round(7).await;
+    assert_eq!(seven["status"], json!("replied"), "{seven}");
+    assert!(seven["reply"].as_str().unwrap().starts_with("I read 2 stacks in the cloud: app, net. What differs: the stack net is in a failed state (UPDATE_ROLLBACK_FAILED). Nothing in the cloud was changed."), "{seven}");
+    println!("estate · a no left the approved list standing; a failed stack is said and nothing is proposed: {}", seven["reply"].as_str().unwrap());
+
+    let pids: Vec<u32> = ["architect"].iter().filter_map(|n| bodies.pid_of(n)).collect();
     lit.stop().await;
     let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
     drop(g);

@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A3b (canon 0012 §4.2 · §4.3 · §4.4 · §4.6 · §17): THE RECORDS · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 the Architect: `spine_estates`, the approved list of stacks · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b: `spine_runs`, a run that waits, saved (written by the kernel's Rust agents) · 2026-12-25
 """THE RECORDS (canon 0012 §4.2–§4.6; JB's three locks, 2026-12-21).
 
@@ -275,6 +276,9 @@ def ensure_schema(conn) -> None:
             " saved_at timestamptz NOT NULL DEFAULT clock_timestamp(), ended_at timestamptz, ended_why text)")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_runs_waiting ON spine_runs (did) WHERE status = 'waiting'")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_runs_ref ON spine_runs (waiting_ref)")
+        cur.execute(                               # B2, the Architect: the list of stacks a person approved as the declared design (written by the kernel's Rust agents); the latest row is in force
+            "CREATE TABLE IF NOT EXISTS spine_estates ( estate_id bigserial PRIMARY KEY, scope text NOT NULL, agent text NOT NULL, pin text NOT NULL, stacks text NOT NULL, approved_by text NOT NULL, ask text, approved_at timestamptz NOT NULL DEFAULT clock_timestamp())")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_estates_latest ON spine_estates (scope, agent, estate_id DESC)")
 
 
 # The one statement that makes an ask an objective. Set-based, so a whole old

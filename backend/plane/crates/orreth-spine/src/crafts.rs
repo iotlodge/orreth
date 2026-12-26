@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent's own structured policy (`orreth-agent-policy/1`) is a policy craft · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a second check a policy may name, `identity-records` · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — a policy may declare a cloud role (`cloud`); the check `cloud-identities`; `cloud_declared` · `cloud_read` · `cloud_differs` · `cloud_words` · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the check `cloud-estate`, the act `propose-estate`; `estate_read` · `estate_pin` · `estate_differs` · `estate_words` · `estate_question` · `estate_done` · 2026-12-26
 //! THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9), PURE — the laws
 //! `orreth_spine.crafts` keeps, word for word (fixture `crafts-v0.json`): the craft
 //! kinds a body is made of (`template · prompt · skill · policy · graph · binding ·
@@ -132,7 +133,7 @@ pub const AGENT_POLICY: &str = "orreth-agent-policy/1";
 /// When the agent's model is asked about what a check found.
 pub const POLICY_THINKS: [&str; 3] = ["never", "on-concern", "always"];
 /// The checks the kernel knows how to run, by name.
-pub const POLICY_OBSERVES: [&str; 3] = ["key-proofs", "identity-records", "cloud-identities"];
+pub const POLICY_OBSERVES: [&str; 4] = ["key-proofs", "identity-records", "cloud-identities", "cloud-estate"];
 pub const POLICY_MIN_EVERY_S: i64 = 60;
 pub const POLICY_LEVELS: [&str; 5] = ["L1", "L2", "L3-code", "L3-master", "L3-group"];
 
@@ -304,6 +305,130 @@ pub fn cloud_words(declaring: usize, reader: bool, differing: &[(String, Vec<Str
     (true, out.join(" "))
 }
 
+// ---- the estate check (0.3.0 B2, the Architect; JB's locks 2026-12-26) ----
+//
+// The declared design is the list of stacks a person approved. The Architect reads the stacks deployed in
+// the cloud through a second shelf tool, in one fixed form, and fixed code says where they differ from the
+// approved list. A changed set of stacks is put to a person once: yes records it as the new approved list.
+
+/// The shelf tool that lists the stacks: `{}` in, `{"stacks": [{"name", "status", "template"}]}` out.
+pub const CLOUD_STACKS_TOOL: &str = "cloud-stacks";
+/// The act in a policy's `acts` that lets the agent put a new list to a person.
+pub const ESTATE_ACT: &str = "propose-estate";
+/// What the held proposal is filed as.
+pub const ESTATE_HELD: &str = "estate";
+pub const ESTATE_NAMED_MAX: usize = 8;
+/// A stack whose status holds one of these words is in a failed state.
+pub const ESTATE_FAILED: [&str; 2] = ["FAILED", "ROLLBACK"];
+
+/// `crafts.estate_read`: the shelf tool's answer read as the list of stacks, by name; nothing when it is not in that form.
+pub fn estate_read(text: &Value) -> Option<Vec<Value>> {
+    let doc: Value = match text {
+        Value::String(t) => serde_json::from_str(t).ok()?,
+        other => other.clone(),
+    };
+    let rows = doc.as_object()?.get("stacks")?.as_array()?;
+    let mut out = Vec::new();
+    for r in rows {
+        let field = |k: &str| r.get(k).and_then(Value::as_str).filter(|t| !t.trim().is_empty());
+        out.push(json!({"name": field("name")?, "status": field("status")?, "template": field("template")?}));
+    }
+    let names: std::collections::BTreeSet<&str> = out.iter().filter_map(|r| r["name"].as_str()).collect();
+    if names.len() != out.len() {
+        return None;
+    }
+    out.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
+    Some(out)
+}
+
+fn by_name(stacks: &[Value]) -> std::collections::BTreeMap<String, &Value> {
+    stacks.iter().map(|r| (s(r, "name"), r)).collect()
+}
+
+/// `crafts.estate_pin`: the fingerprint of a set of stacks: their names and their templates.
+pub fn estate_pin(stacks: &[Value]) -> String {
+    let rows: Vec<Value> = by_name(stacks).values().map(|r| json!([r["name"], r["template"]])).collect();
+    crate::hash::content_hash(&json!(rows))
+}
+
+/// `crafts.estate_differs`: where the stacks deployed differ from the approved list, and any stack in a failed state.
+pub fn estate_differs(approved: Option<&[Value]>, read: &[Value]) -> Vec<String> {
+    let mut out = Vec::new();
+    let now = by_name(read);
+    if let Some(approved) = approved {
+        let was = by_name(approved);
+        out.extend(now.keys().filter(|n| !was.contains_key(*n)).map(|n| format!("a new stack, {n}, is deployed and is not in the approved list")));
+        out.extend(was.keys().filter(|n| !now.contains_key(*n)).map(|n| format!("the stack {n} is in the approved list and is no longer deployed")));
+        out.extend(now.iter().filter(|(n, r)| was.get(*n).is_some_and(|w| w["template"] != r["template"])).map(|(n, _)| format!("the template of the stack {n} has changed since it was approved")));
+    }
+    out.extend(
+        now.iter()
+            .filter(|(_, r)| ESTATE_FAILED.iter().any(|w| s(r, "status").to_uppercase().contains(w)))
+            .map(|(n, r)| format!("the stack {n} is in a failed state ({})", s(r, "status"))),
+    );
+    out
+}
+
+fn some_of(names: &[String], most: usize) -> String {
+    let shown = names.iter().take(most).cloned().collect::<Vec<_>>().join(", ");
+    if names.len() > most {
+        format!("{shown} and {} more", names.len() - most)
+    } else {
+        shown
+    }
+}
+
+fn shown_lines(lines: &[String]) -> String {
+    let shown = lines.iter().take(ESTATE_NAMED_MAX).cloned().collect::<Vec<_>>().join("; ");
+    if lines.len() > ESTATE_NAMED_MAX {
+        format!("{shown}; and {} more", lines.len() - ESTATE_NAMED_MAX)
+    } else {
+        shown
+    }
+}
+
+fn stacks_n(n: usize) -> String {
+    format!("{n} stack{}", if n != 1 { "s" } else { "" })
+}
+
+/// `crafts.estate_words`: what the hourly estate check found, in plain words, and whether it is a concern.
+pub fn estate_words(read: &[Value], first: bool, lines: &[String]) -> (bool, String) {
+    let names: Vec<String> = by_name(read).keys().cloned().collect();
+    let said = if !read.is_empty() && (first || !lines.is_empty()) {
+        format!("I read {} in the cloud: {}.", stacks_n(read.len()), some_of(&names, ESTATE_NAMED_MAX))
+    } else {
+        format!("I read {} in the cloud.", stacks_n(read.len()))
+    };
+    let tail = " Nothing in the cloud was changed.";
+    if first {
+        let more = if lines.is_empty() { String::new() } else { format!(" Also: {}.", lines.iter().take(ESTATE_NAMED_MAX).cloned().collect::<Vec<_>>().join("; ")) };
+        return (true, format!("{said} No list of stacks has been approved yet, so there is nothing to compare them with.{more}{tail}"));
+    }
+    if lines.is_empty() {
+        return (false, format!("{said} {} the approved list.", if read.len() == 1 { "It matches" } else { "They match" }));
+    }
+    (true, format!("{said} What differs: {}.{tail}", shown_lines(lines)))
+}
+
+/// `crafts.estate_question`: what a person who may govern is asked when the set of stacks is not the approved one.
+pub fn estate_question(agent: &str, read: &[Value], first: bool, lines: &[String]) -> String {
+    let all: Vec<String> = by_name(read).keys().cloned().collect();
+    let names = if read.is_empty() { String::new() } else { format!(": {}", some_of(&all, ESTATE_NAMED_MAX)) };
+    let why = if first { "No list has been approved before.".to_string() } else { format!("What differs from the approved list: {}.", shown_lines(lines)) };
+    format!(
+        "The {agent} agent proposes recording the {} now deployed in the cloud as the approved list{names}. {why} \
+         Yes records this list as the declared design, and later changes are measured against it. \
+         No leaves the approved list as it is, and this is not asked again for the same set of stacks. \
+         Either way nothing in the cloud is changed.",
+        stacks_n(read.len())
+    )
+}
+
+/// `crafts.estate_done`: what the person is told after their yes.
+pub fn estate_done(read: &[Value]) -> String {
+    format!("The approved list is now the {} deployed in the cloud. Later changes are measured against it.", stacks_n(read.len()))
+}
+
 // ---- the policy mint (0.3.0 B2, canon 0012 §9.1; JB's locks 2026-12-26) ----
 //
 // A new version of an agent's own policy is MINTED: a person drafts it, the kernel checks it, a person's
@@ -311,7 +436,7 @@ pub fn cloud_words(declaring: usize, reader: bool, differing: &[(String, Vec<Str
 // when the version WIDENS what the agent may do: then only the owner may mint it, with their code.
 
 /// The acts the kernel knows how to take for an agent under its policy.
-pub const POLICY_ACTS: [&str; 2] = ["propose-probation", "propose-retire"];
+pub const POLICY_ACTS: [&str; 3] = ["propose-probation", "propose-retire", "propose-estate"];
 pub const MINT_NARROW_LEVEL: &str = "L2";
 pub const MINT_WIDEN_LEVEL: &str = "L3-code";
 

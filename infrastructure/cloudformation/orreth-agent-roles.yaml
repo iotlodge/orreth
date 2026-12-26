@@ -1,0 +1,125 @@
+# PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: the Architect, the kernel's cloud roles · 2026-12-26
+#
+# The roles the kernel's agents use in AWS. One role per agent, named <agent>.orreth (JB's word,
+# 2026-12-26). Each role can only READ, and only what its agent's check needs.
+#
+# It follows AWS's own guidance:
+#   - a role per component, never a shared one (Well-Architected SEC03-BP01);
+#   - temporary credentials from a role, no stored access keys (IAM best practices; SEC02-BP02);
+#   - least privilege, in customer managed policies scoped to the use (IAM best practices);
+#   - a permissions boundary as the ceiling: even if someone attaches a wider policy to one of these
+#     roles later, the role still cannot do more than the boundary allows (IAM best practices).
+#
+# A person deploys this. The kernel never does:
+#   aws cloudformation deploy --stack-name orreth-agent-roles \
+#     --template-file infrastructure/cloudformation/orreth-agent-roles.yaml \
+#     --capabilities CAPABILITY_NAMED_IAM \
+#     --parameter-overrides TrustedPrincipalArn=<the role or user your own profile signs in as>
+#
+# Find that ARN with:  aws sts get-caller-identity --profile <your profile>
+# (for a signed-in role, use the role's ARN, arn:aws:iam::<account>:role/..., not the session's).
+AWSTemplateFormatVersion: "2010-09-09"
+Description: The read-only roles the Orreth kernel's agents use (identity.orreth, architect.orreth), with a ceiling that forbids any change.
+
+Parameters:
+  TrustedPrincipalArn:
+    Type: String
+    Description: The one IAM role or user allowed to take up these roles (the identity the kernel's tool server starts from).
+    AllowedPattern: "^arn:aws[a-z-]*:iam::[0-9]{12}:(role|user)/.+$"
+    ConstraintDescription: An IAM role or user ARN in full.
+
+Resources:
+  AgentsBoundary:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: orreth-agents-boundary
+      Description: The most any Orreth agent role may ever do. Reading only. It grants nothing by itself.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: ReadRolesAndStacksOnly
+            Effect: Allow
+            Action:
+              - iam:GetRole
+              - iam:ListAttachedRolePolicies
+              - iam:ListRolePolicies
+              - cloudformation:DescribeStacks
+              - cloudformation:GetTemplate
+            Resource: "*"
+
+  IdentityRead:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: identity.orreth-read
+      Description: What the identity agent reads - the Orreth agent roles themselves, and the names of what is attached to them.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: ReadTheAgentRoles
+            Effect: Allow
+            Action:
+              - iam:GetRole
+              - iam:ListAttachedRolePolicies
+              - iam:ListRolePolicies
+            Resource: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/*.orreth"
+
+  ArchitectRead:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: architect.orreth-read
+      Description: What the architect agent reads - the stacks deployed and each stack's template.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: ReadTheStacks
+            Effect: Allow
+            Action:
+              - cloudformation:DescribeStacks
+              - cloudformation:GetTemplate
+            Resource: "*"
+
+  IdentityRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: identity.orreth
+      Description: The Orreth identity agent. Reads the agent roles; changes nothing.
+      MaxSessionDuration: 3600
+      PermissionsBoundary: !Ref AgentsBoundary
+      ManagedPolicyArns:
+        - !Ref IdentityRead
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Ref TrustedPrincipalArn
+            Action: sts:AssumeRole
+      Tags:
+        - Key: orreth:agent
+          Value: identity
+
+  ArchitectRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: architect.orreth
+      Description: The Orreth architect agent. Reads the stacks deployed; changes nothing.
+      MaxSessionDuration: 3600
+      PermissionsBoundary: !Ref AgentsBoundary
+      ManagedPolicyArns:
+        - !Ref ArchitectRead
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Ref TrustedPrincipalArn
+            Action: sts:AssumeRole
+      Tags:
+        - Key: orreth:agent
+          Value: architect
+
+Outputs:
+  IdentityRoleArn:
+    Value: !GetAtt IdentityRole.Arn
+  ArchitectRoleArn:
+    Value: !GetAtt ArchitectRole.Arn

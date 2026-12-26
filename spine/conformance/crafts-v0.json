@@ -4303,7 +4303,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate"
    }
   },
   {
@@ -6788,7 +6788,7 @@
     "agent_known": true
    },
    "expect": {
-    "reason": "the act retire-anyone is not one the kernel knows how to take for an agent. The acts it knows: propose-probation, propose-retire"
+    "reason": "the act retire-anyone is not one the kernel knows how to take for an agent. The acts it knows: propose-probation, propose-retire, propose-estate"
    }
   },
   {
@@ -6827,7 +6827,8 @@
    "expect": {
     "acts": [
      "propose-probation",
-     "propose-retire"
+     "propose-retire",
+     "propose-estate"
     ],
     "narrow": "L2",
     "widen": "L3-code"
@@ -8327,7 +8328,604 @@
     "observes": [
      "key-proofs",
      "identity-records",
-     "cloud-identities"
+     "cloud-identities",
+     "cloud-estate"
+    ]
+   }
+  },
+  {
+   "name": "estate_read: two stacks, sorted by name",
+   "kind": "estate_read",
+   "input": {
+    "text": "{\"stacks\": [{\"name\": \"b\", \"status\": \"CREATE_COMPLETE\", \"template\": \"t2\"}, {\"name\": \"a\", \"status\": \"CREATE_COMPLETE\", \"template\": \"t1\"}]}"
+   },
+   "expect": {
+    "stacks": [
+     {
+      "name": "a",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     },
+     {
+      "name": "b",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ],
+    "pin": "sha256:1dec44ca551f3743c73ff69a34d5236c5c664ff43ebcae3f39b01d933418aa35"
+   }
+  },
+  {
+   "name": "estate_read: no stacks",
+   "kind": "estate_read",
+   "input": {
+    "text": "{\"stacks\": []}"
+   },
+   "expect": {
+    "stacks": [],
+    "pin": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   }
+  },
+  {
+   "name": "estate_read: already read",
+   "kind": "estate_read",
+   "input": {
+    "text": {
+     "stacks": [
+      {
+       "name": "a",
+       "status": "CREATE_COMPLETE",
+       "template": "t1"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stacks": [
+     {
+      "name": "a",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     }
+    ],
+    "pin": "sha256:17d4256987fa55122f183d951fac473bc70ff7b017b9f784b9d0d3b5ea833458"
+   }
+  },
+  {
+   "name": "estate_read: a stack named twice",
+   "kind": "estate_read",
+   "input": {
+    "text": "{\"stacks\": [{\"name\": \"a\", \"status\": \"CREATE_COMPLETE\", \"template\": \"t1\"}, {\"name\": \"a\", \"status\": \"CREATE_COMPLETE\", \"template\": \"t2\"}]}"
+   },
+   "expect": {
+    "stacks": null,
+    "pin": null
+   }
+  },
+  {
+   "name": "estate_read: a stack with no template",
+   "kind": "estate_read",
+   "input": {
+    "text": "{\"stacks\": [{\"name\": \"a\", \"status\": \"x\"}]}"
+   },
+   "expect": {
+    "stacks": null,
+    "pin": null
+   }
+  },
+  {
+   "name": "estate_read: not the form",
+   "kind": "estate_read",
+   "input": {
+    "text": "{\"exists\": true}"
+   },
+   "expect": {
+    "stacks": null,
+    "pin": null
+   }
+  },
+  {
+   "name": "estate_read: words that are not JSON",
+   "kind": "estate_read",
+   "input": {
+    "text": "denied"
+   },
+   "expect": {
+    "stacks": null,
+    "pin": null
+   }
+  },
+  {
+   "name": "estate_differs: the first reading, no list approved",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": null,
+    "read": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [],
+    "concern": true,
+    "words": "I read 2 stacks in the cloud: app, net. No list of stacks has been approved yet, so there is nothing to compare them with. Nothing in the cloud was changed.",
+    "question": "The architect agent proposes recording the 2 stacks now deployed in the cloud as the approved list: app, net. No list has been approved before. Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 2 stacks deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_differs: the first reading, with a failed stack",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": null,
+    "read": [
+     {
+      "name": "app",
+      "status": "UPDATE_ROLLBACK_FAILED",
+      "template": "t1"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [
+     "the stack app is in a failed state (UPDATE_ROLLBACK_FAILED)"
+    ],
+    "concern": true,
+    "words": "I read 2 stacks in the cloud: app, net. No list of stacks has been approved yet, so there is nothing to compare them with. Also: the stack app is in a failed state (UPDATE_ROLLBACK_FAILED). Nothing in the cloud was changed.",
+    "question": "The architect agent proposes recording the 2 stacks now deployed in the cloud as the approved list: app, net. No list has been approved before. Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 2 stacks deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_differs: a match",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ],
+    "read": [
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     },
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [],
+    "concern": false,
+    "words": "I read 2 stacks in the cloud. They match the approved list.",
+    "question": "The architect agent proposes recording the 2 stacks now deployed in the cloud as the approved list: app, net. What differs from the approved list: . Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 2 stacks deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_differs: one stack matches",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     }
+    ],
+    "read": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [],
+    "concern": false,
+    "words": "I read 1 stack in the cloud. It matches the approved list.",
+    "question": "The architect agent proposes recording the 1 stack now deployed in the cloud as the approved list: app. What differs from the approved list: . Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 1 stack deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_differs: a status change alone is no difference",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ],
+    "read": [
+     {
+      "name": "app",
+      "status": "UPDATE_COMPLETE",
+      "template": "t1"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [],
+    "concern": false,
+    "words": "I read 2 stacks in the cloud. They match the approved list.",
+    "question": "The architect agent proposes recording the 2 stacks now deployed in the cloud as the approved list: app, net. What differs from the approved list: . Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 2 stacks deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_differs: a new stack",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ],
+    "read": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     },
+     {
+      "name": "rogue",
+      "status": "CREATE_COMPLETE",
+      "template": "t9"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [
+     "a new stack, rogue, is deployed and is not in the approved list"
+    ],
+    "concern": true,
+    "words": "I read 3 stacks in the cloud: app, net, rogue. What differs: a new stack, rogue, is deployed and is not in the approved list. Nothing in the cloud was changed.",
+    "question": "The architect agent proposes recording the 3 stacks now deployed in the cloud as the approved list: app, net, rogue. What differs from the approved list: a new stack, rogue, is deployed and is not in the approved list. Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 3 stacks deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_differs: a stack removed",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ],
+    "read": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [
+     "the stack net is in the approved list and is no longer deployed"
+    ],
+    "concern": true,
+    "words": "I read 1 stack in the cloud: app. What differs: the stack net is in the approved list and is no longer deployed. Nothing in the cloud was changed.",
+    "question": "The architect agent proposes recording the 1 stack now deployed in the cloud as the approved list: app. What differs from the approved list: the stack net is in the approved list and is no longer deployed. Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 1 stack deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_differs: a template changed",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ],
+    "read": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "tX"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [
+     "the template of the stack app has changed since it was approved"
+    ],
+    "concern": true,
+    "words": "I read 2 stacks in the cloud: app, net. What differs: the template of the stack app has changed since it was approved. Nothing in the cloud was changed.",
+    "question": "The architect agent proposes recording the 2 stacks now deployed in the cloud as the approved list: app, net. What differs from the approved list: the template of the stack app has changed since it was approved. Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 2 stacks deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_differs: a failed state on an approved stack",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ],
+    "read": [
+     {
+      "name": "app",
+      "status": "ROLLBACK_COMPLETE",
+      "template": "t1"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [
+     "the stack app is in a failed state (ROLLBACK_COMPLETE)"
+    ],
+    "concern": true,
+    "words": "I read 2 stacks in the cloud: app, net. What differs: the stack app is in a failed state (ROLLBACK_COMPLETE). Nothing in the cloud was changed.",
+    "question": "The architect agent proposes recording the 2 stacks now deployed in the cloud as the approved list: app, net. What differs from the approved list: the stack app is in a failed state (ROLLBACK_COMPLETE). Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 2 stacks deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_differs: everything at once",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": [
+     {
+      "name": "app",
+      "status": "CREATE_COMPLETE",
+      "template": "t1"
+     },
+     {
+      "name": "net",
+      "status": "CREATE_COMPLETE",
+      "template": "t2"
+     }
+    ],
+    "read": [
+     {
+      "name": "app",
+      "status": "UPDATE_FAILED",
+      "template": "tX"
+     },
+     {
+      "name": "zed",
+      "status": "CREATE_COMPLETE",
+      "template": "t"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [
+     "a new stack, zed, is deployed and is not in the approved list",
+     "the stack net is in the approved list and is no longer deployed",
+     "the template of the stack app has changed since it was approved",
+     "the stack app is in a failed state (UPDATE_FAILED)"
+    ],
+    "concern": true,
+    "words": "I read 2 stacks in the cloud: app, zed. What differs: a new stack, zed, is deployed and is not in the approved list; the stack net is in the approved list and is no longer deployed; the template of the stack app has changed since it was approved; the stack app is in a failed state (UPDATE_FAILED). Nothing in the cloud was changed.",
+    "question": "The architect agent proposes recording the 2 stacks now deployed in the cloud as the approved list: app, zed. What differs from the approved list: a new stack, zed, is deployed and is not in the approved list; the stack net is in the approved list and is no longer deployed; the template of the stack app has changed since it was approved; the stack app is in a failed state (UPDATE_FAILED). Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 2 stacks deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_differs: more differences than are named",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": [],
+    "read": [
+     {
+      "name": "s00",
+      "status": "CREATE_COMPLETE",
+      "template": "t"
+     },
+     {
+      "name": "s01",
+      "status": "CREATE_COMPLETE",
+      "template": "t"
+     },
+     {
+      "name": "s02",
+      "status": "CREATE_COMPLETE",
+      "template": "t"
+     },
+     {
+      "name": "s03",
+      "status": "CREATE_COMPLETE",
+      "template": "t"
+     },
+     {
+      "name": "s04",
+      "status": "CREATE_COMPLETE",
+      "template": "t"
+     },
+     {
+      "name": "s05",
+      "status": "CREATE_COMPLETE",
+      "template": "t"
+     },
+     {
+      "name": "s06",
+      "status": "CREATE_COMPLETE",
+      "template": "t"
+     },
+     {
+      "name": "s07",
+      "status": "CREATE_COMPLETE",
+      "template": "t"
+     },
+     {
+      "name": "s08",
+      "status": "CREATE_COMPLETE",
+      "template": "t"
+     },
+     {
+      "name": "s09",
+      "status": "CREATE_COMPLETE",
+      "template": "t"
+     },
+     {
+      "name": "s10",
+      "status": "CREATE_COMPLETE",
+      "template": "t"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [
+     "a new stack, s00, is deployed and is not in the approved list",
+     "a new stack, s01, is deployed and is not in the approved list",
+     "a new stack, s02, is deployed and is not in the approved list",
+     "a new stack, s03, is deployed and is not in the approved list",
+     "a new stack, s04, is deployed and is not in the approved list",
+     "a new stack, s05, is deployed and is not in the approved list",
+     "a new stack, s06, is deployed and is not in the approved list",
+     "a new stack, s07, is deployed and is not in the approved list",
+     "a new stack, s08, is deployed and is not in the approved list",
+     "a new stack, s09, is deployed and is not in the approved list",
+     "a new stack, s10, is deployed and is not in the approved list"
+    ],
+    "concern": true,
+    "words": "I read 11 stacks in the cloud: s00, s01, s02, s03, s04, s05, s06, s07 and 3 more. What differs: a new stack, s00, is deployed and is not in the approved list; a new stack, s01, is deployed and is not in the approved list; a new stack, s02, is deployed and is not in the approved list; a new stack, s03, is deployed and is not in the approved list; a new stack, s04, is deployed and is not in the approved list; a new stack, s05, is deployed and is not in the approved list; a new stack, s06, is deployed and is not in the approved list; a new stack, s07, is deployed and is not in the approved list; and 3 more. Nothing in the cloud was changed.",
+    "question": "The architect agent proposes recording the 11 stacks now deployed in the cloud as the approved list: s00, s01, s02, s03, s04, s05, s06, s07 and 3 more. What differs from the approved list: a new stack, s00, is deployed and is not in the approved list; a new stack, s01, is deployed and is not in the approved list; a new stack, s02, is deployed and is not in the approved list; a new stack, s03, is deployed and is not in the approved list; a new stack, s04, is deployed and is not in the approved list; a new stack, s05, is deployed and is not in the approved list; a new stack, s06, is deployed and is not in the approved list; a new stack, s07, is deployed and is not in the approved list; and 3 more. Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 11 stacks deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_differs: nothing deployed and nothing approved",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": [],
+    "read": []
+   },
+   "expect": {
+    "lines": [],
+    "concern": false,
+    "words": "I read 0 stacks in the cloud. They match the approved list.",
+    "question": "The architect agent proposes recording the 0 stacks now deployed in the cloud as the approved list. What differs from the approved list: . Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 0 stacks deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_differs: the first reading of an empty account",
+   "kind": "estate_differs",
+   "input": {
+    "agent": "architect",
+    "approved": null,
+    "read": []
+   },
+   "expect": {
+    "lines": [],
+    "concern": true,
+    "words": "I read 0 stacks in the cloud. No list of stacks has been approved yet, so there is nothing to compare them with. Nothing in the cloud was changed.",
+    "question": "The architect agent proposes recording the 0 stacks now deployed in the cloud as the approved list. No list has been approved before. Yes records this list as the declared design, and later changes are measured against it. No leaves the approved list as it is, and this is not asked again for the same set of stacks. Either way nothing in the cloud is changed.",
+    "done": "The approved list is now the 0 stacks deployed in the cloud. Later changes are measured against it."
+   }
+  },
+  {
+   "name": "estate_names",
+   "kind": "estate_names",
+   "input": {},
+   "expect": {
+    "tool": "cloud-stacks",
+    "act": "propose-estate",
+    "held": "estate",
+    "named_max": 8,
+    "failed": [
+     "FAILED",
+     "ROLLBACK"
     ]
    }
   }

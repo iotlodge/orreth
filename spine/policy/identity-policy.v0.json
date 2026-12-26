@@ -1,9 +1,9 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "identity",
- "version": "0.5.0",
+ "version": "0.6.0",
  "agent": "identity",
- "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+ "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, the role it uses in the cloud, and how a person stops it.",
  "intention": "Every self here is known, keyed and current.",
  "objectives": [
   {
@@ -44,5 +44,11 @@
  "budget": {
   "usd_per_day": 0.5
  },
- "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+ "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+ "cloud": {
+  "role": "identity.orreth",
+  "permissions": [
+   "identity.orreth-read"
+  ]
+ }
 }

@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.40.0",
+  "version": "0.41.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -695,8 +695,12 @@
           "does": "Retire asks \u201cAre you sure?\u201d first. Restore brings it back."
         },
         {
-          "say": "toolkeeper, add the MCP server cloud at <command or URL>",
-          "does": "The kernel never reads a cloud by itself. It reads one through a tool server you add here. The server must offer a tool named cloud_role that takes a role's name and answers whether the role exists and which permissions it holds. Once it is on the shelf, the identity agent's hourly cloud check uses it for every agent whose policy declares a role in the cloud (a \u201ccloud\u201d part in the policy, with the role's name and its permissions). With no such agent the check has nothing to compare and stays quiet. With such an agent and no such tool, it says so in the chat. A stand-in server that answers from a file ships with the kernel for trying this out; a server that reads a real cloud account is not shipped yet."
+          "say": "toolkeeper, add the MCP server cloud at python3 <the kernel's folder>/spine/mcp_cloud/aws_server.py secrets ORRETH_AWS_PROFILE and AWS_REGION",
+          "does": "Connects the kernel to your AWS account for reading. The kernel never reads a cloud by itself; it reads through this tool server, which offers two tools: one reads a role, one lists the stacks deployed. It only reads. Before this works, a person deploys the agents' roles once (the file infrastructure/cloudformation/orreth-agent-roles.yaml says how): one role per agent, named after it (identity.orreth, architect.orreth), each able to read only what its agent checks and unable to change anything. ORRETH_AWS_PROFILE names the profile on this machine the server starts from; for each read it asks AWS for a 15-minute session as the reading agent's own role. No access key is stored and none enters the kernel's record. For trying this without an account, a stand-in that answers from a file is at spine/mcp_ref/cloud_server.py."
+        },
+        {
+          "say": "(the architect's hourly check)",
+          "does": "Once an hour the architect agent lists the stacks deployed in the cloud and compares them with the list you approved. The first time, and whenever the set of stacks changes, it asks you in the chat whether to record what is deployed as the approved list. Yes records it. No keeps the old list, and it does not ask again for the same set. While something differs it is said in the chat once a day and kept in \u201cread detections\u201d. A match stays quiet. The identity agent, also hourly, checks that each agent's role in the cloud holds exactly what that agent's policy declares. Neither changes anything in the cloud. Each is a regular job you can rest from the schedules list."
         },
         {
           "say": "toolkeeper, add the MCP server <name> at <command or URL>",
@@ -1016,7 +1020,7 @@
         },
         {
           "say": "read detections \u00b7 detections seen",
-          "does": "\u201cread detections\u201d lists what the approval rules stopped, new ones first: who it was, what it tried, and why. Each line counts how many times. The Monitor shows a red line while any is new. \u201cdetections seen\u201d marks them as seen; nothing is removed, and the same thing happening again shows as new. The list also holds what the identity agent finds on its standing check: an agent that gave a wrong proof of who it is, or was asked and did not answer. Nothing is stopped for those; you decide whether to put that agent on probation. Once a day it also lists anyone or anything in use here that no person has approved; \u201capprove the births\u201d clears those. Once an hour it also checks the cloud: for each agent whose policy declares a role in the cloud, it reads that role and lists any difference, such as a permission the cloud gives that the policy does not declare. It only reads; nothing in the cloud is changed. You correct the role in the cloud, or publish a policy that declares what is there."
+          "does": "\u201cread detections\u201d lists what the approval rules stopped, new ones first: who it was, what it tried, and why. Each line counts how many times. The Monitor shows a red line while any is new. \u201cdetections seen\u201d marks them as seen; nothing is removed, and the same thing happening again shows as new. The list also holds what the identity agent finds on its standing check: an agent that gave a wrong proof of who it is, or was asked and did not answer. Nothing is stopped for those; you decide whether to put that agent on probation. Once a day it also lists anyone or anything in use here that no person has approved; \u201capprove the births\u201d clears those. Once an hour it also checks the cloud: for each agent whose policy declares a role in the cloud, it reads that role and lists any difference, such as a permission the cloud gives that the policy does not declare. It only reads; nothing in the cloud is changed. You correct the role in the cloud, or publish a policy that declares what is there. The architect agent's hourly check writes here too: a stack deployed in the cloud that is not in the list you approved, an approved stack that is gone, a template that changed, or a stack in a failed state."
         }
       ]
     },

@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent on duty under its own policy · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: the daily review of the identity records (`identity-records`) · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — `observe_cloud`, each declared role read through the shelf tool at the agent's own tool door · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — `observe_estate` · `propose_estate` · `approve_estate`; every cloud read names the reader's own role (`cloud_args`) · 2026-12-26
 //! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
 //! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
 //! what the Rust hull does with one:
@@ -148,6 +149,8 @@ pub struct Seen {
     pub raise: Vec<(String, String, &'static str, String)>,
     /// Agents on probation for more than `PROBATION_LONG_DAYS`: the agent's self and its name.
     pub long: Vec<(String, String)>,
+    /// What the estate check read: `{read, first, lines, pin, approved_pin}`. Nothing for every other check.
+    pub estate: Option<Value>,
 }
 
 /// The line a duty's answer ends with when it put something in the book.
@@ -188,7 +191,7 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                 }
             }
             let (concern, words) = key_proofs_words(checked, &failed, &unanswered, hours);
-            Ok(Seen { concern, words, raise, long: vec![] })
+            Ok(Seen { concern, words, raise, long: vec![], estate: None })
         }
         Some("identity-records") => {
             // the kernel's own record of every self here, as it stands; a self no longer in use (retired) is not reviewed
@@ -219,9 +222,9 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                 }
             }
             let (concern, words) = records_words(rows.len() as i64, &unapproved, unmarked, &long);
-            Ok(Seen { concern, words, raise, long: slow_ones })
+            Ok(Seen { concern, words, raise, long: slow_ones, estate: None })
         }
-        other => Ok(Seen { concern: true, words: format!("My policy names a check I do not know how to run ({}), so nothing was checked.", other.unwrap_or("none")), raise: vec![], long: vec![] }),
+        other => Ok(Seen { concern: true, words: format!("My policy names a check I do not know how to run ({}), so nothing was checked.", other.unwrap_or("none")), raise: vec![], long: vec![], estate: None }),
     }
 }
 
@@ -230,7 +233,7 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
 /// standing policy declares a cloud role, the role is read through the shelf tool `crafts::CLOUD_ROLE_TOOL`
 /// at the agent's own tool door (the same checks and the same record as any tool it uses), and compared
 /// with the declaration by fixed code. It reads only: nothing in a cloud is changed.
-pub async fn observe_cloud(g: &mut Ground, who: &crate::mind::Who<'_>, marker: Option<String>, chain: Vec<String>) -> Result<Seen, RoadError> {
+pub async fn observe_cloud(g: &mut Ground, who: &crate::mind::Who<'_>, own: Option<&Value>, marker: Option<String>, chain: Vec<String>) -> Result<Seen, RoadError> {
     use crate::crafts::{cloud_declared, cloud_differs, cloud_read, cloud_words, CLOUD_ROLE_TOOL};
     let scope = who.universe.scope.clone();
     let rows = g.client().query("SELECT manifest FROM spine_services WHERE scope = $1 AND kind = 'policy' AND state <> 'retired' ORDER BY name", &[&scope]).await?;
@@ -246,7 +249,7 @@ pub async fn observe_cloud(g: &mut Ground, who: &crate::mind::Who<'_>, marker: O
     }
     if declared.is_empty() {
         let (concern, words) = cloud_words(0, true, &[], &[]);
-        return Ok(Seen { concern, words, raise: vec![], long: vec![] });
+        return Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None });
     }
     let tool = g
         .client()
@@ -256,12 +259,12 @@ pub async fn observe_cloud(g: &mut Ground, who: &crate::mind::Who<'_>, marker: O
         .filter(|m| m["server"].as_str().is_some_and(|s| !s.is_empty()));
     let Some(decl) = tool else {
         let (concern, words) = cloud_words(declared.len(), false, &[], &[]);
-        return Ok(Seen { concern, words, raise: vec![], long: vec![] });
+        return Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None });
     };
     let (mut differing, mut unread, mut raise) = (Vec::new(), Vec::new(), Vec::new());
     for (agent, c) in &declared {
         let mut door = crate::mind::Door::shut().with_tools(vec![], marker.clone(), chain.clone()).with_served(decl.clone());
-        let told = door.run(g, who, CLOUD_ROLE_TOOL, &json!({"role": c["role"]})).await?;
+        let told = door.run(g, who, CLOUD_ROLE_TOOL, &cloud_args(json!({"role": c["role"]}), own)).await?;
         let read = match told {
             crate::mind::Told::Said(text) if door.last_ok => cloud_read(&json!(text)).ok_or_else(|| "the tool's answer was not in the form the kernel reads.".to_string()),
             crate::mind::Told::Said(text) | crate::mind::Told::Refused(text) => Err(text),
@@ -284,7 +287,102 @@ pub async fn observe_cloud(g: &mut Ground, who: &crate::mind::Who<'_>, marker: O
         }
     }
     let (concern, words) = cloud_words(declared.len(), true, &differing, &unread);
-    Ok(Seen { concern, words, raise, long: vec![] })
+    Ok(Seen { concern, words, raise, long: vec![], estate: None })
+}
+
+/// The arguments of a cloud read, with the reader's own cloud role added as `as` when its policy declares
+/// one: the tool server acts as that role, so each agent's reads are its own in the cloud's record.
+pub fn cloud_args(mut args: Value, own: Option<&Value>) -> Value {
+    if let Some(c) = own.and_then(crate::crafts::cloud_declared) {
+        args["as"] = c["role"].clone();
+    }
+    args
+}
+
+/// What is said when the shelf has no tool that lists the stacks.
+pub const NO_STACKS_TOOL: &str = "The tool shelf holds no tool named cloud-stacks in use, so the cloud was not read and nothing was compared.";
+
+/// THE ESTATE CHECK (0.3.0 B2, the Architect; JB's locks 2026-12-26: the declared design is the list of
+/// stacks a person approved). The stacks deployed are read through the shelf tool
+/// `crafts::CLOUD_STACKS_TOOL` at the agent's own tool door and compared with the approved list by fixed
+/// code. It reads only: nothing in a cloud is changed.
+pub async fn observe_estate(g: &mut Ground, who: &crate::mind::Who<'_>, own: Option<&Value>, marker: Option<String>, chain: Vec<String>) -> Result<Seen, RoadError> {
+    use crate::crafts::{estate_differs, estate_pin, estate_read, estate_words, CLOUD_STACKS_TOOL};
+    let scope = who.universe.scope.clone();
+    let said = |words: String| Seen { concern: true, words, raise: vec![], long: vec![], estate: None };
+    let tool = g
+        .client()
+        .query_opt("SELECT manifest FROM spine_services WHERE scope = $1 AND kind = 'tool' AND name = $2 AND state <> 'retired'", &[&scope, &CLOUD_STACKS_TOOL])
+        .await?
+        .and_then(|r| serde_json::from_str::<Value>(&r.get::<_, String>(0)).ok())
+        .filter(|m| m["server"].as_str().is_some_and(|s| !s.is_empty()));
+    let Some(decl) = tool else {
+        return Ok(said(NO_STACKS_TOOL.to_string()));
+    };
+    let mut door = crate::mind::Door::shut().with_tools(vec![], marker, chain).with_served(decl);
+    let read = match door.run(g, who, CLOUD_STACKS_TOOL, &cloud_args(json!({}), own)).await? {
+        crate::mind::Told::Said(text) if door.last_ok => estate_read(&json!(text)).ok_or_else(|| "the tool's answer was not in the form the kernel reads.".to_string()),
+        crate::mind::Told::Said(text) | crate::mind::Told::Refused(text) => Err(text),
+        crate::mind::Told::Hold(_) => Err("the tool waits for a person's yes, so it was not run.".to_string()),
+    };
+    let read = match read {
+        Ok(r) => r,
+        Err(why) => return Ok(said(format!("The stacks in the cloud could not be read: {why} Nothing was compared."))),
+    };
+    let approved: Option<Vec<Value>> = g
+        .client()
+        .query_opt("SELECT stacks FROM spine_estates WHERE scope = $1 AND agent = $2 ORDER BY estate_id DESC LIMIT 1", &[&scope, &who.name])
+        .await?
+        .and_then(|r| serde_json::from_str::<Value>(&r.get::<_, String>(0)).ok())
+        .and_then(|v| v.as_array().cloned());
+    let lines = estate_differs(approved.as_deref(), &read);
+    let first = approved.is_none();
+    let (concern, words) = estate_words(&read, first, &lines);
+    let raise = if !first && !lines.is_empty() { vec![(who.did.to_string(), who.name.to_string(), crate::origin::ESTATE_DIFFERS, String::new())] } else { vec![] };
+    let estate = json!({"read": read, "first": first, "lines": lines, "pin": estate_pin(&read), "approved_pin": approved.as_deref().map(estate_pin)});
+    Ok(Seen { concern, words, raise, long: vec![], estate: Some(estate) })
+}
+
+/// THE ESTATE PROPOSAL: when the set of stacks deployed is not the approved one (or no list was ever
+/// approved), the agent puts it to a person once: yes records it as the approved list. A set already put
+/// to a person is not asked again, whatever the answer. Nothing when the policy does not list the act.
+pub async fn propose_estate(g: &Ground, scope: &str, policy: &Value, seen: &Seen, agent: &str) -> Result<Option<Value>, RoadError> {
+    let (Some(level), Some(e)) = (act_level(policy, crate::crafts::ESTATE_ACT), seen.estate.as_ref()) else {
+        return Ok(None);
+    };
+    if e["approved_pin"] == e["pin"] {
+        return Ok(None);
+    }
+    let pin = e["pin"].as_str().unwrap_or_default();
+    let asked = g
+        .client()
+        .query_opt(
+            "SELECT 1 FROM spine_asks WHERE held IS NOT NULL AND held::jsonb ->> 'tool' = $1 AND held::jsonb -> 'args' ->> 'pin' = $2 AND held::jsonb -> 'args' ->> 'agent' = $3 AND (scope = $4 OR scope LIKE $4 || '/%') LIMIT 1",
+            &[&crate::crafts::ESTATE_HELD, &pin, &agent, &scope],
+        )
+        .await?
+        .is_some();
+    if asked {
+        return Ok(None);
+    }
+    let read: Vec<Value> = e["read"].as_array().cloned().unwrap_or_default();
+    let lines: Vec<String> = e["lines"].as_array().into_iter().flatten().filter_map(|l| l.as_str().map(str::to_string)).collect();
+    // a person decides what the declared design is: never less than a person's click
+    let level = if level == "L1" { "L2" } else { level };
+    Ok(Some(json!({"tool": crate::crafts::ESTATE_HELD, "args": {"agent": agent, "pin": pin, "stacks": read},
+                   "class": "consequential", "level": level, "question": crate::crafts::estate_question(agent, &read, e["first"] == json!(true), &lines)})))
+}
+
+/// The person's yes to an estate proposal: the list becomes the approved one, on that person's word.
+pub async fn approve_estate(g: &Ground, scope: &str, agent: &str, args: &Value, by: &str, ask: &str) -> Result<String, RoadError> {
+    let read: Vec<Value> = args["stacks"].as_array().cloned().unwrap_or_default();
+    g.client()
+        .execute(
+            "INSERT INTO spine_estates (scope, agent, pin, stacks, approved_by, ask) VALUES ($1, $2, $3, $4, $5, $6)",
+            &[&scope, &agent, &crate::crafts::estate_pin(&read), &json!(read).to_string(), &by, &ask],
+        )
+        .await?;
+    Ok(crate::crafts::estate_done(&read))
 }
 
 /// A CONCERN REACHES A PERSON: each thing the check found is a line in the detections book, the book a
@@ -294,7 +392,7 @@ pub async fn observe_cloud(g: &mut Ground, who: &crate::mind::Who<'_>, marker: O
 pub async fn raise(g: &Ground, scope: &str, seen: &Seen) -> Result<u64, RoadError> {
     let mut n = 0;
     for (did, name, reason, check) in &seen.raise {
-        if *reason == crate::origin::IDENTITY_UNAPPROVED || *reason == crate::origin::CLOUD_DIFFERS {
+        if *reason == crate::origin::IDENTITY_UNAPPROVED || *reason == crate::origin::CLOUD_DIFFERS || *reason == crate::origin::ESTATE_DIFFERS {
             // a standing fault, not an event: one line per self, counted up at most once a day while it stands
             n += g
                 .client()

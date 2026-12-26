@@ -1473,6 +1473,30 @@
    "expect": {
     "words": "The role architect uses in the cloud does not match what its policy declares. The identity agent found this on its hourly cloud check. Nothing was stopped and nothing in the cloud was changed: a person who may govern corrects the role in the cloud, or publishes a policy that declares what is there."
    }
+  },
+  {
+   "name": "origin_detection_of: estate-differs",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "estate-differs"
+   },
+   "expect": {
+    "kind": "estate-differs"
+   }
+  },
+  {
+   "name": "origin_detection_words: estate-differs, found on the architect's hourly check",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "architect",
+    "role": "actor",
+    "act": "stand",
+    "reason": "estate-differs",
+    "mode": "duty"
+   },
+   "expect": {
+    "words": "What is deployed in the cloud does not match the list of stacks a person approved. The architect agent found this on its hourly check. Nothing was stopped and nothing in the cloud was changed: a person who may govern answers the architect agent's question to approve the new list, or corrects the cloud."
+   }
   }
  ]
 }

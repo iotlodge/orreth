@@ -304,6 +304,9 @@ const PORTED_KINDS: &[&str] = &[
     "cloud_differs",
     "cloud_words",
     "cloud_names",
+    "estate_read",
+    "estate_differs",
+    "estate_names",
     "graph_path",
     "hull_edge",
     "source_form",
@@ -1072,6 +1075,23 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             let (c, w) = crafts::cloud_words(inp["declaring"].as_u64().unwrap_or(0) as usize, inp["reader"] == json!(true), &differing, &unread);
             same!(json!({"concern": c, "words": w}), exp.clone(), "what the check says");
         }
+        "estate_read" => {
+            let r = crafts::estate_read(&inp["text"]);
+            same!(json!({"stacks": r, "pin": r.as_ref().map(|r| crafts::estate_pin(r))}), exp.clone(), "the stacks read");
+        }
+        "estate_differs" => {
+            let read: Vec<Value> = inp["read"].as_array().cloned().unwrap_or_default();
+            let approved: Option<Vec<Value>> = inp["approved"].as_array().cloned();
+            let lines = crafts::estate_differs(approved.as_deref(), &read);
+            let (c, w) = crafts::estate_words(&read, approved.is_none(), &lines);
+            let got = json!({"lines": lines, "concern": c, "words": w, "question": crafts::estate_question(s(&inp["agent"]), &read, approved.is_none(), &lines), "done": crafts::estate_done(&read)});
+            same!(got, exp.clone(), "the differences and the words");
+        }
+        "estate_names" => same!(
+            json!({"tool": crafts::CLOUD_STACKS_TOOL, "act": crafts::ESTATE_ACT, "held": crafts::ESTATE_HELD, "named_max": crafts::ESTATE_NAMED_MAX, "failed": crafts::ESTATE_FAILED}),
+            exp.clone(),
+            "the names"
+        ),
         "cloud_names" => same!(
             json!({"tool": crafts::CLOUD_ROLE_TOOL, "named_max": crafts::CLOUD_NAMED_MAX, "observes": crafts::POLICY_OBSERVES}),
             exp.clone(),

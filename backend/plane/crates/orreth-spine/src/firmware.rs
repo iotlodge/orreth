@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b THE FIRMWARE AGENT ON THE GROUND (JB 2026-12-25: "let's start Phase B1b"): a firmware agent as a process of the kernel's own program, the grader first · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: on duty under the agent's own policy (worn, declared on the scheduler, checked by fixed code) · a tool held for a person's yes · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the duty walk runs the cloud check and says the model's view after the facts · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the hull carries the `architect` function; the duty walk runs the estate check, holds its proposal and records the person's yes; a finding that still stands is said once a day · 2026-12-26
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -86,7 +87,7 @@ pub fn carries(template: &Value, binding: bool) -> Result<(), String> {
         return Err("a workspace seat (a binding) is not carried by the Rust hull yet".into());
     }
     if !CARRIED_FUNCTIONS.contains(&template["function"].as_str().unwrap_or_default()) {
-        return Err("the Rust hull carries the grader and the identity agent only, so far".into());
+        return Err("the Rust hull carries the grader, the identity agent and the architect only, so far".into());
     }
     if !template["mind"].is_object() {
         return Err("the Rust hull carries an agent with an AI model; this template names none".into());
@@ -202,7 +203,7 @@ struct Held {
 }
 
 /// The agents this hull carries, by their template's function: the grader and the identity agent.
-pub const CARRIED_FUNCTIONS: [&str; 2] = ["grade", "identify"];
+pub const CARRIED_FUNCTIONS: [&str; 3] = ["grade", "identify", "architect"];
 
 /// How long a run waits for another agent's answer before it says so and ends, in seconds.
 pub const ASK_WAIT_S: i64 = 300;
@@ -987,11 +988,17 @@ impl Agent {
         // what the cloud check found, kept so the model's view is said beside the facts and never in their place
         let mut facts: Option<String> = None;
         if let Some((objective, policy)) = self.duty_of(g, sv).await? {
-            let cloud = objective["observe"].as_str() == Some("cloud-identities");
+            let observe = objective["observe"].as_str().unwrap_or_default();
+            let cloud = observe == "cloud-identities" || observe == "cloud-estate";
             let seen = if cloud {
                 // the cloud is read through a tool on the tool shelf, at this agent's own tool door
                 let marker = sv.marker.as_ref().and_then(|m| m["id"].as_str().map(str::to_string));
-                crate::policy::observe_cloud(g, &self.who(Some(&sv.ask)), marker, hull::full_chain(&sv.chain, &[], &self.did)).await?
+                let (who, chain) = (self.who(Some(&sv.ask)), hull::full_chain(&sv.chain, &[], &self.did));
+                if observe == "cloud-estate" {
+                    crate::policy::observe_estate(g, &who, Some(&policy), marker, chain).await?
+                } else {
+                    crate::policy::observe_cloud(g, &who, Some(&policy), marker, chain).await?
+                }
             } else {
                 crate::policy::observe(g, &self.universe.scope, &objective).await?
             };
@@ -1010,7 +1017,13 @@ impl Agent {
             }
             // the agent proposes, a person decides: a wrong proof becomes a question to a person who may govern
             proposal = crate::policy::propose(g, &self.universe.scope, &policy, &seen).await?;
-            if let Some(p) = &proposal {
+            if proposal.is_none() {
+                // the architect proposes, a person decides: a set of stacks that is not the approved one is put to a person once
+                proposal = crate::policy::propose_estate(g, &self.universe.scope, &policy, &seen, &self.name).await?;
+                if proposal.is_some() {
+                    steps.push("proposed recording the stacks now deployed as the approved list \u{2014} held for a person's yes; nothing is changed until then".to_string());
+                }
+            } else if let Some(p) = &proposal {
                 steps.push(format!("proposed probation for {} \u{2014} held for a person's yes; nothing is changed until then", p["args"]["name"].as_str().unwrap_or_default()));
             }
             // a retire proposal: an agent left on probation too long is put to a person, as the kernel's own held act
@@ -1024,7 +1037,12 @@ impl Agent {
             };
             let held = proposal.clone().unwrap_or(Value::Null);
             let concern_now = seen.concern || retiring.is_some();
-            let done = |steps: Vec<String>, reply: String| Walk::Done(Walked { steps, reply, shape: Value::Null, read: vec![experiments::KERNEL.to_string()], hops: vec![], graph: None, quiet: !truthy(&held) && !concern_now, hold: held.clone() });
+            // a cloud finding that still stands and was already said today is kept out of the chat this hour (it stays on record)
+            let repeat = cloud && concern_now && raised == 0 && !truthy(&held) && self.said_today(g, sv, &found).await?;
+            if repeat {
+                steps.push("this was already said today and nothing is new \u{2014} kept out of the chat this hour".to_string());
+            }
+            let done = |steps: Vec<String>, reply: String| Walk::Done(Walked { steps, reply, shape: Value::Null, read: vec![experiments::KERNEL.to_string()], hops: vec![], graph: None, quiet: !truthy(&held) && (!concern_now || repeat), hold: held.clone() });
             // the cloud check asks the model only about a difference newly put in the book, not every hour it stands
             if !crate::policy::thinks(&objective, concern && (!cloud || raised > 0)) {
                 steps.push(crate::policy::NO_MODEL_STEP.to_string());
@@ -1083,17 +1101,36 @@ impl Agent {
         Ok(match (walk, proposal) {
             // the model was asked about the concern: its view rides with the question the person is asked
             (Walk::Done(mut w), Some(mut p)) if !truthy(&w.hold) => {
-                p["question"] = json!(crate::policy::proposal_words(p["args"]["name"].as_str().unwrap_or_default(), Some(&w.reply)));
+                p["question"] = if p["tool"] == json!(crate::policy::PROBATION_HELD) {
+                    json!(crate::policy::proposal_words(p["args"]["name"].as_str().unwrap_or_default(), Some(&w.reply)))
+                } else {
+                    json!(format!("{} The {} agent's own view: {}", p["question"].as_str().unwrap_or_default(), self.name, w.reply.trim()))
+                };
                 w.hold = p;
                 Walk::Done(w)
             }
             (Walk::Done(mut w), None) if facts.is_some() && !truthy(&w.hold) => {
-                w.reply = format!("{} The identity agent's own view: {}", facts.unwrap_or_default(), w.reply.trim());
+                w.reply = format!("{} The {} agent's own view: {}", facts.unwrap_or_default(), self.name, w.reply.trim());
                 w.quiet = false;
                 Walk::Done(w)
             }
             (walk, _) => walk,
         })
+    }
+
+    /// Did an earlier round of this same duty, in the last 20 hours, give exactly this answer?
+    async fn said_today(&self, g: &Ground, sv: &Serving, found: &str) -> Result<bool, RoadError> {
+        let Some(parent) = sv.marker.as_ref().and_then(|m| m["parent"].as_str()) else {
+            return Ok(false);
+        };
+        Ok(g.client()
+            .query_opt(
+                "SELECT 1 FROM spine_markers m JOIN spine_occurrences o ON o.schedule_id = m.ref JOIN spine_asks a ON a.ask_id = o.ref \
+                 WHERE m.marker_id = $1 AND a.ask_id <> $2 AND a.reply = $3 AND o.at > now() - interval '20 hours' LIMIT 1",
+                &[&parent, &sv.ask, &found],
+            )
+            .await?
+            .is_some())
     }
 
     /// Is this ask a duty of the agent's own policy? The ask hangs under a schedule's marker, and the
@@ -1822,6 +1859,11 @@ impl Agent {
                         Err(RoadError::Refused(why)) => (format!("{word} \u{2014} but nothing was changed"), format!("Nothing was changed: {why}"), "replied"),
                         Err(e) => return Err(e),
                     }
+                } else if tool == crate::crafts::ESTATE_HELD && self.duties.as_ref().is_some_and(|p| crate::policy::act_level(p, crate::crafts::ESTATE_ACT).is_some()) {
+                    // the agent's own proposal under its policy: the person's yes makes this list of stacks the approved one
+                    let by = pl["by"].as_str().unwrap_or_default();
+                    let said = crate::policy::approve_estate(g, &self.universe.scope, &self.name, &held["args"], by, &ask_id).await?;
+                    (format!("{word} \u{2014} the list of stacks is the approved one, on that person's word \u{00b7} proof {level}"), format!("Done, on your word: {said}"), "replied")
                 } else {
                 match door.run(g, &who, &tool, &held["args"]).await? {
                     Told::Said(result) => (
@@ -2478,7 +2520,7 @@ mod tests {
         assert!(carries(&grader, true).unwrap_err().contains("binding"));
         let mut critic = grader.clone();
         critic["function"] = json!("critique");
-        assert!(carries(&critic, false).unwrap_err().contains("the grader and the identity agent only"));
+        assert!(carries(&critic, false).unwrap_err().contains("the grader, the identity agent and the architect only"));
         let mut identity = grader.clone();
         identity["function"] = json!("identify");
         assert_eq!(carries(&identity, false), Ok(()), "the identity agent is carried");

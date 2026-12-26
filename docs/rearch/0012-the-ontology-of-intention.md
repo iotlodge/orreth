@@ -2694,8 +2694,131 @@ shared cases.
 - **For JB's kernel:** the identity policy file changed (0.5.0), so after the next restart the
   built-in list waits for `approve the built-in list`, and the identity agent waits with it.
 
-*Next in B2:* the Architect. Its first step that needs JB is a server that reads his real cloud
-account in the fixed form, and how that server is given read-only access. Then B3.
+*Next in B2:* ~~the Architect~~ (built 2026-12-26, see “B2, ninth piece”). Then B3.
+
+### B2, ninth piece: the Architect, and the kernel's roles in AWS (2026-12-26, JB's word: “Please continue with architect”)
+
+§9.3 gives the Architect the intention “the running estate matches its declared design”. JB also
+set how the kernel's agents are named in a cloud: “any agent in kernel that has access to clouds
+should have a first name of firmware role and last name of Orreth. Example identity.orreth and
+architect.orreth”, set up by “AWS best practice docs”.
+
+**JB's three locks, through the question door:**
+
+| The question | His answer |
+|---|---|
+| What is the declared design? | **The stacks you approve.** The Architect reads the stacks deployed; a person approves that list with one yes; after that a new stack, a removed one, a changed template or a failed state is said and written in the detections book until the new list is approved. |
+| How does the server that reads AWS get its access? | **Start with the profile, plan certificates.** It takes up the reading agent's own role from a profile on the machine, for a short session. Certificates (IAM Roles Anywhere) are the step before the kernel runs anywhere but JB's laptop; written down, not built. |
+| Which duty first? | **Deployed against declared only.** Cost and reference documents follow as their own pieces. |
+
+**What is built.**
+
+- **A new agent, the architect** (`templates/firmware-architect.v0.json`, seated in the crew, carried
+  by the Rust hull) with its own policy (`policy/architect-policy.v0.json`): one hourly duty,
+  `estate`; one act it may take, `propose-estate`, at a person's click; its cloud role,
+  `architect.orreth`.
+- **A second cloud read in the fixed form,** the shelf tool `cloud-stacks`: it answers
+  `{"stacks": [{name, status, template}]}`, where `template` is a fingerprint of the stack's template.
+- **The estate check** (Rust hull, hourly). Fixed code compares what is deployed with the approved
+  list and says each difference in plain words. A status that only moved (created → updated) is not
+  a difference. A failed state is always said.
+- **The approved list is a person's.** The first reading, and any later change in the set of stacks
+  or their templates, is put to a person once: “The architect agent proposes recording the 3 stacks
+  now deployed in the cloud as the approved list: … Yes records this list as the declared design …”.
+  Yes records it, with who said so, and earlier lists are kept as history (a new table,
+  `spine_estates`; schema 35). No keeps the old list, and the same set is not asked again.
+- **A difference from an approved list is one line in the detections book** (`estate-differs`), and
+  the model gives a view after the facts, once when it is new.
+- **Every cloud read now names the reader's own role** (`as`), so a server for a real cloud acts as
+  that agent and no other. The identity policy declares `identity.orreth` (policy 0.6.0), so the
+  identity agent's hourly check now covers the kernel's own two roles.
+- **A finding that still stands is said in the chat once a day,** not every hour. It stays in the
+  record every hour.
+- **The roles, for a person to deploy** (`infrastructure/cloudformation/orreth-agent-roles.yaml`):
+  `identity.orreth` and `architect.orreth`, each with one small read-only policy
+  (`identity.orreth-read`: read the `*.orreth` roles and the names of what is attached;
+  `architect.orreth-read`: list stacks and read their templates), a shared ceiling
+  (`orreth-agents-boundary`) that allows only those reads whatever is attached later, sessions of at
+  most an hour, and one named identity allowed to take the roles up.
+- **The tool server that reads AWS** (`spine/mcp_cloud/aws_server.py`). For each read it takes a
+  15-minute session as the reader's role through the `aws` program, reads, and answers in the fixed
+  form. It refuses a reader not named `<agent>.orreth`. No access key is stored; a session is never
+  written, printed or returned.
+
+**How this follows AWS's own guidance.** A role per component and never a shared one, so the record
+shows which agent read what and no role is the sum of everyone's needs (Well-Architected SEC03-BP01).
+Temporary credentials from a role in place of stored keys (IAM security best practices; SEC02-BP02).
+Least privilege in customer managed policies scoped to the use (IAM security best practices). A
+permissions boundary as the most a role may ever be given (IAM security best practices). For a
+program running outside AWS, the recommended way to get those temporary credentials is IAM Roles
+Anywhere, with certificates; that is the planned step, and the role's trust should then be tied to
+the certificate's subject, as the Roles Anywhere guide advises.
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 64 | **An agent's cloud role is `<agent>.orreth`, all lower case, and the AWS server refuses any other reader.** | JB's naming. IAM allows a dot in a role's name. Refusing other names means the server can never be asked to act as a person's role. |
+| 65 | **A stack is its name and a fingerprint of its template. Its status is not part of the approved list.** | A stack that was updated with the same template is the same design. A failed state is said separately, every time. |
+| 66 | **The approval is a person's click (L2),** as the policy ships. | JB said “one yes”. Raising it to the owner's code is a narrowing of the policy, so any governing person can publish that with a click. |
+| 67 | **One question per set of stacks.** After a no, the difference is still said and stays in the book, and the question is not repeated until the set changes again. | The same rule as the retire proposal. Today there is no way to approve that same set later; see “not built” below. |
+| 68 | **The first reading is asked, not written in the book.** | Nothing was approved yet, so nothing differs. |
+| 69 | **Said once a day while it stands** (for both cloud checks): a concern with nothing new, already said in the last 20 hours, is kept out of the chat. | With the kernel's own roles now declared, an unconnected cloud would otherwise be said in chat every hour. |
+| 70 | **Permissions compared for a role are the names of its attached policies and its inline policies.** | An inline policy added by hand is exactly the kind of change the check exists to find. |
+| 71 | **One region.** The server lists the stacks of the region it is given (`AWS_REGION`, or the profile's). | JB's stacks are in one region. More regions is a list in the server, not a kernel change. |
+| 72 | **The roles are plain CloudFormation, not CDK,** and the kernel never deploys them. | One reviewable file, one command, a person's hand on it. |
+| 73 | **The AWS server uses the `aws` program, not a library.** | The standard library only, like the other servers here; and the program is already on JB's machine. |
+
+**Proven.**
+
+- Live on the Rust kernel against the stand-in cloud (`tests/firmware.rs`,
+  `the_architect_keeps_the_estate_matched_to_the_stacks_a_person_approved`): no tool (said once,
+  then kept out of the chat); the first reading put to a person; their yes recorded as the approved
+  list with their name; a match, quietly; a stack nobody approved (in the book, the model's view,
+  the person asked); a no (the list unchanged, not asked again, still said); a failed stack (said,
+  nothing proposed). The read is recorded as made in the role `architect.orreth`.
+- The cloud check's proof, re-run with the kernel's two named roles and a third agent's.
+- Both kernels hold the rules and words (21 more shared cases).
+- The AWS server, against a **pretend `aws` program** (`spine/tests/test_cloud_server.py`): it starts
+  from the named profile only; takes up the reader's role for 900 seconds; makes every read with that
+  session; asks AWS only for reads; sees an inline policy; tells a missing role from a failure; a
+  changed template changes the fingerprint; it refuses a reader not named `<agent>.orreth`; and no
+  credential appears in anything it writes, even when AWS's error repeats one.
+- The roles file passes `cfn-lint`.
+
+**Said plainly, what is not built or not proven:**
+
+- **Nothing here has read JB's AWS account.** The roles are not deployed, the AWS server has never
+  run against AWS, and no credential of his was used. The first real read is his to start.
+- **The Architect only runs its duty on the Rust hull.** Its name must be in `SPINE_FIRMWARE_HULL`
+  on JB's kernel, beside `identity`; otherwise it is seated on the Python frame, where no duty runs.
+- **After a no there is no way to approve the same set later** except by a change in the set.
+  A chat word for “approve the estate as it stands” is not built.
+- **Only CloudFormation stacks, in one region.** A resource made by hand outside any stack is not
+  seen. A resource changed by hand inside a stack is not seen (that is AWS's drift detection, which
+  JB did not choose).
+- **A large estate may be slow.** The kernel waits 15 seconds for a tool server; the AWS server reads
+  templates eight at a time, which should cover tens of stacks, and is unmeasured.
+- **Cost and reference documents are not built** (JB's lock: estate first).
+- **Certificates (IAM Roles Anywhere) are not built.** Until then the kernel's access to AWS works
+  only while the starting profile on that machine is signed in.
+- **The Architect proposes nothing but the list.** It cannot deploy, change or delete anything.
+- **Scripted model.** No real model gave a view.
+- **For JB's kernel:** built-in files changed again (the crew list, the architect's template and
+  policy, the identity policy 0.6.0), so after the next restart the built-in list waits for
+  `approve the built-in list`.
+
+**For JB, to make the first real read (each step is his):**
+
+1. Find who the profile signs in as: `aws sts get-caller-identity --profile <profile>`.
+2. Deploy the roles: the command at the top of `infrastructure/cloudformation/orreth-agent-roles.yaml`.
+3. Add `architect` to `SPINE_FIRMWARE_HULL`, restart the kernel, and say `approve the built-in list`.
+4. Say: “toolkeeper, add the MCP server cloud at python3 <repo>/spine/mcp_cloud/aws_server.py
+   secrets ORRETH_AWS_PROFILE and AWS_REGION” (with both set in the kernel's environment).
+5. Within the hour the architect asks whether to record the stacks it found as the approved list.
+
+*Next:* B3 (the thirteen moved under their policies, golden sets). For the Architect: daily cost,
+its reference documents, and certificates in place of the profile.
 
 ---
 

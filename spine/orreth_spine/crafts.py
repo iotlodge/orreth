@@ -4,6 +4,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent's own structured policy (`orreth-agent-policy/1`) is a policy craft, and every policy file ships · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a second check a policy may name, `identity-records` · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — a policy may declare a cloud role (`cloud`); the check `cloud-identities`; `cloud_declared` · `cloud_read` · `cloud_differs` · `cloud_words` · 2026-12-26
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the check `cloud-estate`, the act `propose-estate`; `estate_read` · `estate_pin` · `estate_differs` · `estate_words` · `estate_question` · `estate_done` · 2026-12-26
 """THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9 · 0005 Phase 8 sp2).
 
 JB's laws: *every Agent is a sum of its versioned components; an Agent cannot
@@ -154,7 +155,7 @@ def plain(name: str, kind: str) -> str:
 # ---- 0.3.0 Phase B, B2: an agent's own policy, a structured craft (canon 0012 §9.1) -----------------------
 AGENT_POLICY = "orreth-agent-policy/1"
 POLICY_THINKS = ("never", "on-concern", "always")      # when the agent's model is asked about what a check found
-POLICY_OBSERVES = ("key-proofs", "identity-records", "cloud-identities")                      # the checks the kernel knows how to run, by name
+POLICY_OBSERVES = ("key-proofs", "identity-records", "cloud-identities", "cloud-estate")                      # the checks the kernel knows how to run, by name
 POLICY_MIN_EVERY_S = 60
 POLICY_LEVELS = ("L1", "L2", "L3-code", "L3-master", "L3-group")
 
@@ -291,6 +292,95 @@ def cloud_words(declaring: int, reader: bool, differing: list, unread: list) -> 
     return True, " ".join(out)
 
 
+# ---- the estate check (0.3.0 B2, the Architect; JB's locks 2026-12-26) ----------------------------------------------
+#
+# The declared design is the list of stacks a person approved. The Architect reads the stacks deployed in
+# the cloud through a second shelf tool, in one fixed form, and fixed code says where they differ from the
+# approved list. A changed set of stacks is put to a person once: yes records it as the new approved list.
+
+CLOUD_STACKS_TOOL = "cloud-stacks"        # the shelf tool that lists the stacks: {} -> {"stacks": [{"name", "status", "template"}]}
+ESTATE_ACT = "propose-estate"             # the act in a policy's `acts` that lets the agent put a new list to a person
+ESTATE_HELD = "estate"                    # what the held proposal is filed as
+ESTATE_NAMED_MAX = 8                      # how many stacks or differences are named before the words say how many more
+ESTATE_FAILED = ("FAILED", "ROLLBACK")    # a stack whose status holds one of these words is in a failed state
+
+
+def estate_read(text) -> list | None:
+    """What the shelf tool answered, read as the list of stacks `[{name, status, template}]`, by name; None
+    when the answer is not in that form (or names a stack twice)."""
+    try:
+        doc = json.loads(text) if isinstance(text, str) else text
+    except ValueError:
+        return None
+    rows = doc.get("stacks") if isinstance(doc, dict) else None
+    if not isinstance(rows, list):
+        return None
+    out = []
+    for r in rows:
+        if not isinstance(r, dict) or not all(isinstance(r.get(k), str) and r[k].strip() for k in ("name", "status", "template")):
+            return None
+        out.append({"name": r["name"], "status": r["status"], "template": r["template"]})
+    if len({r["name"] for r in out}) != len(out):
+        return None
+    return sorted(out, key=lambda r: r["name"])
+
+
+def estate_pin(stacks: list) -> str:
+    """The fingerprint of a set of stacks: their names and their templates. A status is not part of it."""
+    return ev.content_hash([[r["name"], r["template"]] for r in sorted(stacks, key=lambda r: r["name"])])
+
+
+def estate_differs(approved, read: list) -> list[str]:
+    """Where the stacks deployed differ from the approved list, one plain line each, and any stack in a
+    failed state. `approved` is the approved list, or None when no list was ever approved (then only
+    failed states are said)."""
+    out = []
+    if approved is not None:
+        was, now = {r["name"]: r for r in approved}, {r["name"]: r for r in read}
+        out += [f"a new stack, {n}, is deployed and is not in the approved list" for n in sorted(now) if n not in was]
+        out += [f"the stack {n} is in the approved list and is no longer deployed" for n in sorted(was) if n not in now]
+        out += [f"the template of the stack {n} has changed since it was approved" for n in sorted(now) if n in was and now[n]["template"] != was[n]["template"]]
+    out += [f"the stack {r['name']} is in a failed state ({r['status']})" for r in sorted(read, key=lambda r: r["name"])
+            if any(w in r["status"].upper() for w in ESTATE_FAILED)]
+    return out
+
+
+def _some(names: list, most: int) -> str:
+    return ", ".join(names[:most]) + (f" and {len(names) - most} more" if len(names) > most else "")
+
+
+def estate_words(read: list, first: bool, lines: list) -> tuple[bool, str]:
+    """What the hourly estate check found, in plain words, and whether it is a concern."""
+    n = f"{len(read)} stack{'s' if len(read) != 1 else ''}"
+    said = f"I read {n} in the cloud" + (f": {_some(sorted(r['name'] for r in read), ESTATE_NAMED_MAX)}." if read and (first or lines) else ".")
+    tail = " Nothing in the cloud was changed."
+    if first:
+        more = (" Also: " + "; ".join(lines[:ESTATE_NAMED_MAX]) + ".") if lines else ""
+        return True, f"{said} No list of stacks has been approved yet, so there is nothing to compare them with.{more}{tail}"
+    if not lines:
+        return False, f"{said} {'It matches' if len(read) == 1 else 'They match'} the approved list."
+    shown = "; ".join(lines[:ESTATE_NAMED_MAX]) + (f"; and {len(lines) - ESTATE_NAMED_MAX} more" if len(lines) > ESTATE_NAMED_MAX else "")
+    return True, f"{said} What differs: {shown}.{tail}"
+
+
+def estate_question(agent: str, read: list, first: bool, lines: list) -> str:
+    """What a person who may govern is asked when the set of stacks is not the approved one."""
+    n = f"{len(read)} stack{'s' if len(read) != 1 else ''}"
+    names = f": {_some(sorted(r['name'] for r in read), ESTATE_NAMED_MAX)}" if read else ""
+    why = ("No list has been approved before." if first
+           else "What differs from the approved list: " + "; ".join(lines[:ESTATE_NAMED_MAX])
+           + (f"; and {len(lines) - ESTATE_NAMED_MAX} more" if len(lines) > ESTATE_NAMED_MAX else "") + ".")
+    return (f"The {agent} agent proposes recording the {n} now deployed in the cloud as the approved list{names}. {why} "
+            "Yes records this list as the declared design, and later changes are measured against it. "
+            "No leaves the approved list as it is, and this is not asked again for the same set of stacks. "
+            "Either way nothing in the cloud is changed.")
+
+
+def estate_done(read: list) -> str:
+    """What the person is told after their yes."""
+    return f"The approved list is now the {len(read)} stack{'s' if len(read) != 1 else ''} deployed in the cloud. Later changes are measured against it."
+
+
 # ---- the policy mint (0.3.0 B2, canon 0012 §9.1; JB's locks 2026-12-26) -------------------------------------------
 #
 # A new version of an agent's own policy is MINTED: a person drafts it, the kernel checks it, a person's
@@ -307,7 +397,7 @@ def is_agent_policy(manifest) -> bool:
     return isinstance(manifest, dict) and manifest.get("format") == AGENT_POLICY
 
 
-POLICY_ACTS = ("propose-probation", "propose-retire")     # the acts the kernel knows how to take for an agent under its policy
+POLICY_ACTS = ("propose-probation", "propose-retire", "propose-estate")     # the acts the kernel knows how to take for an agent under its policy
 
 
 def _usd(v) -> str:
