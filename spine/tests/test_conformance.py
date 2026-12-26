@@ -27,6 +27,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the `origin_*` kinds (origin-v0) · 2026-12-21
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A3 THE STAMP (canon 0012 §4.3): the `chain_*` kinds (chain-v0) · 2026-12-21
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2b FIRST LIGHT (canon 0012 §4.5): the `firstlight_*` and `identity_attr_*` kinds (firstlight-v0) · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the `tool_question` kind (tools-v0) · 2026-12-26
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -689,6 +690,8 @@ def test_fixture(contract, case):
     # ---- orreth.tools/1 (P7 sp8 row 2): the declarations as data — both kernels read tools.v0.json by name ----
     elif kind == "tool_firmware":               # 0.3.0 B2: the mark that keeps a tool to built-in agents, read from the one file
         assert {"firmware": tools.firmware_only(tools.TOOLS[inp["name"]])} == exp
+    elif kind == "tool_question":               # 0.3.0 B3: the question a person is asked when a tool's act waits for their yes
+        assert {"words": tools.interlock_words_for(inp["tool"], inp["args"])} == exp
     elif kind == "tool_firmware_list":
         assert {"names": tools.firmware_tools()} == exp
     elif kind == "tool_manifest":               # the declaration → the registry's pin, byte-identical on both kernels

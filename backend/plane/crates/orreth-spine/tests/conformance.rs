@@ -17,6 +17,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W92: not_a_plan pinned · 2026-10-02
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: the levels' eleven kinds (levels-v0) · 2026-10-05
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the `origin_*` kinds (origin-v0) · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the `tool_question` kind (tools-v0) · 2026-12-26
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -323,6 +324,7 @@ const PORTED_KINDS: &[&str] = &[
     "tool_firmware",
     "tool_firmware_list",
     "tool_consequence",
+    "tool_question",
     "ask_fact",
     "refused_fact",
     "ask_kind",
@@ -1434,6 +1436,8 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             );
         }
         // ---- orreth.tools/1 (P7 sp8 row 2): the declarations as data — both kernels read tools.v0.json by name ----
+        // 0.3.0 B3: the question a person is asked when a tool's act waits for their yes
+        "tool_question" => same!(json!({"words": tools::interlock_words_for(s(&inp["tool"]), &inp["args"])}), exp.clone(), "the question"),
         "tool_firmware" | "tool_firmware_list" => {
             // 0.3.0 B2: the mark that keeps a tool to built-in agents, read from the one file
             let decls = tools::declarations(&tools::spine_dir()).map_err(|e| format!("the declarations: {e}"))?;

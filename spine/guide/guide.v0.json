@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.43.0",
+  "version": "0.44.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -711,8 +711,12 @@
           "does": "Every five minutes the grader checks that every reply handed to it for grading in the last day has a verdict. It stays quiet while that is so. If a reply has waited more than ten minutes with no verdict it says so in the chat, because the Trust measurement only counts graded replies. It asks no model for this. Resting this check does not stop the grading."
         },
         {
+          "say": "(the two keepers' checks)",
+          "does": "Every five minutes the stablekeeper checks that the AI models here answered their last test and that no agent has spent its whole allowance. Every five minutes the toolkeeper checks that every tool and tool server on the shelf passed its last test, and once an hour that every tool an agent holds is on the shelf and in use. Each stays quiet while all is well. When something is wrong it is said in the chat once, with the name and the reason in plain words and what you can say to put it right, and then kept out of the chat until something changes or a day has passed. They ask no model for this. The testing itself is done by the kernel on its own timer; these checks read what it found."
+        },
+        {
           "say": "(each check tests itself first)",
-          "does": "The identity, architect, security and grader agents each keep a short list of known situations in their policy, with the answer their check must give for each (for example: a cloud role with one extra permission must be found; a matching list must stay quiet). Before every run the check is shown those situations. If it gets one wrong, the agent says which one, says its report cannot be relied on until that is put right, and writes it in \u201cread detections\u201d. This costs no model money. An agent with its own policy always runs as a Rust process; nothing needs to be set for that."
+          "does": "The identity, architect, security and grader agents and the two keepers (stablekeeper for the AI models, toolkeeper for the tool shelf) each keep a short list of known situations in their policy, with the answer their check must give for each (for example: a cloud role with one extra permission must be found; a matching list must stay quiet). Before every run the check is shown those situations. If it gets one wrong, the agent says which one, says its report cannot be relied on until that is put right, and writes it in \u201cread detections\u201d. This costs no model money. An agent with its own policy always runs as a Rust process; nothing needs to be set for that."
         },
         {
           "say": "toolkeeper, add the MCP server <name> at <command or URL>",

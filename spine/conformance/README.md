@@ -452,3 +452,6 @@ the same files, unchanged — before any module earns the word "ported".
     B3's first piece adds ten `craft_manifest` cases for a policy's `golden` set and the two security checks,
     and two `policy_widens` cases (the rest proposal widens; a change to the golden set alone does not); 274 → 286.
     B3's second piece adds the shipped grader policy; 286 → 287.
+    B3's third piece adds the two shipped keeper policies and a keeper's check named wrongly; 287 → 290. `tools-v0.json`
+    gains `tool_question` (`input.tool` · `input.args` → `expect.words`: the question a person is asked before a held
+    tool act, naming the act for the keepers' tools); 52 → 75.

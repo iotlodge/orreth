@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b THE FIRMWARE AGENT ON THE GROUND (JB 2026-12-25: "let's start Phase B1b"): the metered model call from Rust, with tools and rounds, streamed · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the tool door runs a tool that came from a tool server (`with_served`, `last_ok`) · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the door carries the keepers' tools `minds` and `services` (`keeper_live`) · 2026-12-26
 //! THE MIND, FROM RUST (canon 0012 §17, B1b). A firmware agent is the kernel's own program
 //! started in another mode (`orrethd agent …`), a process of its own. This module is that
 //! process's lane to its AI model: the Stable decides which model, the agent's own key pays,
@@ -9,7 +10,7 @@
 //! process does, so the kernel still never sees a prompt.
 //!
 //! The door (`Door`) is here too: the kernel's reply tool, and the declared tools this hull carries
-//! (`CARRIED_TOOLS`: `lookup`), each real call checked and recorded as the Python `ToolDoor` does.
+//! (`CARRIED_TOOLS`: `lookup`, and the keepers' `minds` and `services`), each real call checked and recorded as the Python `ToolDoor` does.
 //! A use that must wait for a person's yes is returned as a hold (`Told::Hold`) and never run.
 //!
 //! The twin of `spine/orreth_spine/gateway.py` (`LiteLLMGateway.think_acting`), with one lane
@@ -136,7 +137,7 @@ pub enum Told {
 }
 
 /// The tools this door can run for an agent today, beside the kernel's reply tool.
-pub const CARRIED_TOOLS: [&str; 1] = ["lookup"];
+pub const CARRIED_TOOLS: [&str; 3] = ["lookup", "minds", "services"];
 
 /// The tool door of one thought: the kernel's own reply tool, and the tools the agent's template
 /// declares that this door carries (`CARRIED_TOOLS`). A mind never sees a tool it could not use.
@@ -293,6 +294,17 @@ impl Door {
                         let said = format!("That lookup was not read, and nothing was looked up: {e}");
                         (said.clone(), said, true)
                     }
+                    Err(e) => (cut(&e.to_string()), cut(&e.to_string()), false),
+                }
+            }
+            // the two keepers' tools (0.3.0 B3): the Stable of AI models, the tool shelf
+            "minds" | "services" => {
+                let acts = crate::tools::acts_of(&decl);
+                let at = crate::keeper_live::At { by: who.did, ask: who.ask, parent: self.marker.as_deref() };
+                let done = if name == "minds" { crate::keeper_live::minds(g, who.universe, &acts, &args, at).await } else { crate::keeper_live::services(g, who.universe, &acts, &args, at).await };
+                match done {
+                    Ok(words) => (words.clone(), cut(&words), true),
+                    Err(RoadError::Refused(why)) => (cut(&why), cut(&why), false),
                     Err(e) => (cut(&e.to_string()), cut(&e.to_string()), false),
                 }
             }

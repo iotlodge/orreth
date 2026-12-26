@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — `observe_cloud`, each declared role read through the shelf tool at the agent's own tool door · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — `observe_estate` · `propose_estate` · `approve_estate`; every cloud read names the reader's own role (`cloud_args`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — each check split into gathering and judging (`judge_*`, `judge`); the security checks; `golden_run`; `propose_rest` · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the checks `minds-available` · `shelf-healthy` · `grants-match` (`judge_minds` · `judge_shelf` · `judge_grants`) · 2026-12-26
 //! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
 //! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
 //! what the Rust hull does with one:
@@ -332,6 +333,155 @@ pub fn judge_grading(handed: i64, graded: i64, late: i64) -> (bool, String) {
     )
 }
 
+/// A thing that failed its last check, named with why in plain words (`services::plain_health`).
+fn failed(name: &str, kind: Option<&str>, detail: Option<&str>) -> String {
+    match kind {
+        Some(k) => format!("{name} ({k}: {})", crate::services::plain_health(detail)),
+        None => format!("{name} ({})", crate::services::plain_health(detail)),
+    }
+}
+
+/// THE AI MODELS, judged (the stablekeeper, 0.3.0 B3). Each AI model on the record with the state its last
+/// check left it in and what that check said, and the agents whose allowance is spent. A concern is a
+/// model that did not answer its last check, no model at all, or an agent with nothing left to spend.
+/// A model taken out of service is not counted.
+pub fn judge_minds(minds: &[(String, String, Option<String>)], drained: &[String]) -> (bool, String) {
+    let live: Vec<&(String, String, Option<String>)> = minds.iter().filter(|m| m.1 != "retired").collect();
+    let n = live.len();
+    let down: Vec<String> = live.iter().filter(|m| m.1 == "unhealthy").map(|m| failed(&m.0, None, m.2.as_deref())).collect();
+    let up = live.iter().filter(|m| m.1 == "healthy").count();
+    let unchecked = n - down.len() - up;
+    let mut parts: Vec<String> = Vec::new();
+    let mut concern = false;
+    if n == 0 {
+        concern = true;
+        parts.push("No AI model is in use here, so no agent can think. A person adds one by saying \u{201c}stablekeeper, add the LLM <provider> <model id> as <name>\u{201d}.".to_string());
+    } else if down.len() == n {
+        concern = true;
+        parts.push(if n == 1 {
+            format!("The one AI model here did not answer its last check: {}. No agent can think until it answers.", named(&down))
+        } else {
+            format!("None of the {n} AI models here answered their last check: {}. No agent can think until one answers.", named(&down))
+        });
+    } else if !down.is_empty() {
+        concern = true;
+        let k = down.len();
+        parts.push(format!(
+            "{k} of the {n} AI models here did not answer {} last check: {}. An agent set to use {} cannot think until it answers, or until a person points that agent at another model (\u{201c}stablekeeper, assign <agent> to <model>\u{201d}).",
+            if k == 1 { "its" } else { "their" },
+            named(&down),
+            if k == 1 { "it" } else { "one of them" }
+        ));
+    } else if up == 0 {
+        parts.push(format!("{} here {} not been checked yet.", if n == 1 { "The one AI model".to_string() } else { format!("The {n} AI models") }, if n == 1 { "has" } else { "have" }));
+    } else if unchecked > 0 {
+        parts.push(format!("{up} of the {n} AI models here answered {} last check, and {unchecked} {} not been checked yet.", if up == 1 { "its" } else { "their" }, if unchecked == 1 { "has" } else { "have" }));
+    } else {
+        parts.push(format!("{} here answered {} last check.", if n == 1 { "The one AI model".to_string() } else { format!("All {n} AI models") }, if n == 1 { "its" } else { "their" }));
+    }
+    if !drained.is_empty() {
+        concern = true;
+        let k = drained.len();
+        parts.push(format!(
+            "{k} {} spent {} whole allowance and cannot think until it renews or a person refills it: {}. A person refills one by saying \u{201c}refill <name> by $1\u{201d}.",
+            if k == 1 { "agent has" } else { "agents have" },
+            if k == 1 { "its" } else { "their" },
+            named(drained)
+        ));
+    } else if n > 0 {
+        parts.push("No agent has spent its whole allowance.".to_string());
+    }
+    if !concern {
+        parts.push("Nothing needs a person.".to_string());
+    }
+    (concern, parts.join(" "))
+}
+
+/// THE TOOL SHELF, judged (the toolkeeper, 0.3.0 B3). Each tool and tool server on the shelf with its kind,
+/// the state its last check left it in and what that check said. A concern is one that did not pass its
+/// last check. One taken out of service is not counted.
+pub fn judge_shelf(services: &[(String, String, String, Option<String>)]) -> (bool, String) {
+    let live: Vec<&(String, String, String, Option<String>)> = services.iter().filter(|s| s.2 != "retired").collect();
+    let n = live.len();
+    if n == 0 {
+        return (false, "Nothing is in use on the tool shelf, so there is nothing to check. Nothing needs a person.".to_string());
+    }
+    let kind = |k: &str| if k == "mcp" { "a tool server" } else { "a tool" };
+    let down: Vec<String> = live.iter().filter(|s| s.2 == "unhealthy").map(|s| failed(&s.0, Some(kind(&s.1)), s.3.as_deref())).collect();
+    let up = live.iter().filter(|s| s.2 == "healthy").count();
+    let unchecked = n - down.len() - up;
+    let things = if n == 1 { "tool or tool server" } else { "tools and tool servers" };
+    if down.is_empty() {
+        return (
+            false,
+            if up == 0 {
+                format!("{} on the shelf {} not been checked yet. Nothing needs a person.", if n == 1 { "The one tool or tool server".to_string() } else { format!("The {n} tools and tool servers") }, if n == 1 { "has" } else { "have" })
+            } else if unchecked > 0 {
+                format!("{up} of the {n} {things} on the shelf passed {} last check, and {unchecked} {} not been checked yet. Nothing needs a person.", if up == 1 { "its" } else { "their" }, if unchecked == 1 { "has" } else { "have" })
+            } else {
+                format!("{} on the shelf passed {} last check. Nothing needs a person.", if n == 1 { "The one tool or tool server".to_string() } else { format!("All {n} tools and tool servers") }, if n == 1 { "its" } else { "their" })
+            },
+        );
+    }
+    let k = down.len();
+    (
+        true,
+        format!(
+            "{k} of the {n} {things} on the shelf did not pass {} last check: {}. An agent that uses {} is told that the tool failed. \
+             After several failed checks in a row I propose taking it out of service; a person can do that now by saying \u{201c}retire the <name> tool\u{201d}.",
+            if k == 1 { "its" } else { "their" },
+            named(&down),
+            if k == 1 { "it" } else { "one of them" }
+        ),
+    )
+}
+
+/// THE TOOLS AGENTS HOLD, judged (the toolkeeper, 0.3.0 B3). Each tool an agent holds: the agent, the tool,
+/// where the tool stands on the shelf (`missing` when it is not there), whether the tool is kept for
+/// built-in agents, and whether the agent is built in. A concern is a held tool that is not on the shelf
+/// or is out of service, or a tool kept for built-in agents in any other agent's hands.
+pub fn judge_grants(held: &[(String, String, String, bool, bool)]) -> (bool, String) {
+    if held.is_empty() {
+        return (false, "No agent here holds a tool, so there is nothing to compare. Nothing needs a person.".to_string());
+    }
+    let count = |pick: fn(&(String, String, String, bool, bool)) -> &String| {
+        let mut v: Vec<&String> = held.iter().map(pick).collect();
+        v.sort();
+        v.dedup();
+        v.len()
+    };
+    let (agents, tools) = (count(|h| &h.0), count(|h| &h.1));
+    let unusable: Vec<String> = held
+        .iter()
+        .filter(|h| h.2 == "missing" || h.2 == "retired")
+        .map(|h| format!("{} holds {} ({})", h.0, h.1, if h.2 == "missing" { "not on the tool shelf" } else { "taken out of service" }))
+        .collect();
+    let wrong: Vec<String> = held.iter().filter(|h| h.3 && !h.4).map(|h| format!("{} holds {}", h.0, h.1)).collect();
+    let opening = format!("{agents} {} {tools} {} between them.", if agents == 1 { "agent holds" } else { "agents hold" }, if tools == 1 { "tool" } else { "different tools" });
+    if unusable.is_empty() && wrong.is_empty() {
+        return (false, format!("{opening} Every one is on the tool shelf and in use, and no tool kept for built-in agents is held by any other agent. Nothing needs a person."));
+    }
+    let mut parts = vec![opening];
+    if !unusable.is_empty() {
+        let k = unusable.len();
+        parts.push(format!(
+            "{k} held {} cannot be used: {}. A person brings a tool back by saying \u{201c}restore the <name> tool\u{201d}, or changes the agent so it no longer holds it.",
+            if k == 1 { "tool" } else { "tools" },
+            named(&unusable)
+        ));
+    }
+    if !wrong.is_empty() {
+        let k = wrong.len();
+        parts.push(format!(
+            "{k} {} kept for built-in agents {} held by an agent that is not built in: {}. That should never happen; a person who may govern should rest that agent and look at how it was made.",
+            if k == 1 { "tool" } else { "tools" },
+            if k == 1 { "is" } else { "are" },
+            named(&wrong)
+        ));
+    }
+    (true, parts.join(" "))
+}
+
 // ---- the golden set: planted situations each check must judge rightly (0.3.0 B3; JB's lock 2026-12-26) ----
 
 /// What a check made of a planted situation.
@@ -410,6 +560,26 @@ pub fn judge(observe: &str, given: &Value) -> Option<Judged> {
         "detections-repeated" => {
             let stopped = given["stopped"].as_array()?.iter().map(|r| Some((text(&r["name"])?, r["times"].as_i64()?))).collect::<Option<Vec<_>>>()?;
             let (concern, words) = judge_repeated(&stopped);
+            done(concern, words, vec![])
+        }
+        "minds-available" => {
+            let minds = given["minds"].as_array()?.iter().map(|m| Some((text(&m["name"])?, text(&m["state"])?, text(&m["why"])))).collect::<Option<Vec<_>>>()?;
+            let drained = given["drained"].as_array()?.iter().map(&text).collect::<Option<Vec<_>>>()?;
+            let (concern, words) = judge_minds(&minds, &drained);
+            done(concern, words, vec![])
+        }
+        "shelf-healthy" => {
+            let services = given["services"].as_array()?.iter().map(|m| Some((text(&m["name"])?, text(&m["kind"])?, text(&m["state"])?, text(&m["why"])))).collect::<Option<Vec<_>>>()?;
+            let (concern, words) = judge_shelf(&services);
+            done(concern, words, vec![])
+        }
+        "grants-match" => {
+            let held = given["held"]
+                .as_array()?
+                .iter()
+                .map(|h| Some((text(&h["agent"])?, text(&h["tool"])?, text(&h["shelf"])?, h["kept_for_built_in"].as_bool().unwrap_or(false), h["built_in"].as_bool().unwrap_or(false))))
+                .collect::<Option<Vec<_>>>()?;
+            let (concern, words) = judge_grants(&held);
             done(concern, words, vec![])
         }
         _ => None,
@@ -582,6 +752,63 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                 )
                 .await?;
             let (concern, words) = judge_grading(r.get(0), r.get(1), r.get(2));
+            Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
+        }
+        Some("minds-available") => {
+            // the AI models on the record with what their last check left, and the agents with nothing left to spend
+            let c = g.client();
+            let minds: Vec<(String, String, Option<String>)> =
+                c.query("SELECT name, state, last_detail FROM spine_services WHERE scope = $1 AND kind = 'mind' ORDER BY name", &[&scope]).await?.iter().map(|r| (r.get(0), r.get(1), r.get(2))).collect();
+            let drained: Vec<String> = c
+                .query(
+                    "SELECT coalesce((SELECT j.name FROM spine_joins j WHERE j.did = k.did ORDER BY j.join_id DESC LIMIT 1), k.alias) FROM spine_mind_keys k \
+                     WHERE k.scope = $1 AND k.drained_at IS NOT NULL ORDER BY 1",
+                    &[&scope],
+                )
+                .await?
+                .iter()
+                .map(|r| r.get(0))
+                .collect();
+            let (concern, words) = judge_minds(&minds, &drained);
+            Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
+        }
+        Some("shelf-healthy") => {
+            // every tool and tool server on the shelf with what its last check left
+            let services: Vec<(String, String, String, Option<String>)> = g
+                .client()
+                .query("SELECT name, kind, state, last_detail FROM spine_services WHERE scope = $1 AND kind IN ('tool', 'mcp') ORDER BY name", &[&scope])
+                .await?
+                .iter()
+                .map(|r| (r.get(0), r.get(1), r.get(2), r.get(3)))
+                .collect();
+            let (concern, words) = judge_shelf(&services);
+            Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
+        }
+        Some("grants-match") => {
+            // the tools each agent's newest life holds (an agent taken out of service is left out), against the shelf
+            let c = g.client();
+            let shelf: std::collections::HashMap<String, String> = c.query("SELECT name, state FROM spine_services WHERE scope = $1 AND kind = 'tool'", &[&scope]).await?.iter().map(|r| (r.get(0), r.get(1))).collect();
+            let kept = crate::tools::declarations(&crate::tools::spine_dir()).map(|d| crate::tools::firmware_tools(&d)).unwrap_or_default();
+            let rows = c
+                .query(
+                    "SELECT j.name, j.kind, coalesce(j.capabilities, '[]') FROM (SELECT DISTINCT ON (name) name, kind, capabilities, did FROM spine_joins \
+                     WHERE scope = $1 OR scope LIKE $1 || '/%' ORDER BY name, join_id DESC) j LEFT JOIN spine_identities i ON i.did = j.did AND i.scope = $1 \
+                     WHERE coalesce(i.state, 'active') <> 'retired' ORDER BY j.name",
+                    &[&scope],
+                )
+                .await?;
+            let mut held = Vec::new();
+            for r in &rows {
+                let (agent, kind): (String, String) = (r.get(0), r.get(1));
+                let caps: Vec<String> = serde_json::from_str(&r.get::<_, String>(2)).unwrap_or_default();
+                let mut tools: Vec<&str> = caps.iter().filter_map(|c| c.strip_prefix("tools:")).filter(|t| *t != crate::reply::TOOL).collect();
+                tools.sort();
+                tools.dedup();
+                for t in tools {
+                    held.push((agent.clone(), t.to_string(), shelf.get(t).cloned().unwrap_or_else(|| "missing".to_string()), kept.iter().any(|k| k == t), kind == "firmware"));
+                }
+            }
+            let (concern, words) = judge_grants(&held);
             Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
         }
         other => Ok(Seen { concern: true, words: format!("My policy names a check I do not know how to run ({}), so nothing was checked.", other.unwrap_or("none")), raise: vec![], long: vec![], estate: None, stopped: vec![] }),
@@ -1032,7 +1259,7 @@ mod tests {
 
     #[test]
     fn every_shipped_policy_passes_its_own_golden_set_and_every_check_has_a_case_each_way() {
-        for agent in ["identity", "architect", "security", "grader"] {
+        for agent in ["identity", "architect", "security", "grader", "stablekeeper", "toolkeeper"] {
             let p = load(&spine(), agent).unwrap_or_else(|| panic!("the shipped {agent} policy reads whole"));
             for o in p["objectives"].as_array().unwrap() {
                 let (cases, missed) = golden_run(&p, o);
@@ -1108,6 +1335,48 @@ mod tests {
         let p = load(&spine(), "security").unwrap();
         assert_eq!(act_level(&p, REST_ACT), Some("L2"));
         assert_eq!(p["objectives"].as_array().unwrap().iter().map(|o| (o["observe"].as_str().unwrap(), o["every_s"].as_i64().unwrap())).collect::<Vec<_>>(), vec![("detections-unread", 900), ("detections-repeated", 3600)]);
+    }
+
+    #[test]
+    fn the_two_keepers_checks_say_what_they_found_in_plain_words() {
+        let m = |n: &str, st: &str, why: Option<&str>| (n.to_string(), st.to_string(), why.map(str::to_string));
+        assert_eq!(judge_minds(&[m("haiku", "healthy", None)], &[]), (false, "The one AI model here answered its last check. No agent has spent its whole allowance. Nothing needs a person.".to_string()));
+        assert_eq!(judge_minds(&[m("haiku", "registered", None)], &[]).1, "The one AI model here has not been checked yet. No agent has spent its whole allowance. Nothing needs a person.");
+        assert_eq!(judge_minds(&[m("a", "registered", None), m("b", "versioned", None)], &[]).1, "The 2 AI models here have not been checked yet. No agent has spent its whole allowance. Nothing needs a person.");
+        assert_eq!(
+            judge_minds(&[m("gemma", "unhealthy", Some("litellm.APIConnectionError: Connection refused")), m("haiku", "healthy", None), m("old", "retired", None)], &["scout".to_string()]),
+            (
+                true,
+                "1 of the 2 AI models here did not answer its last check: gemma (its server could not be reached \u{2014} it may not be running). An agent set to use it cannot think until it answers, or until a person points that agent at another model (\u{201c}stablekeeper, assign <agent> to <model>\u{201d}). \
+                 1 agent has spent its whole allowance and cannot think until it renews or a person refills it: scout. A person refills one by saying \u{201c}refill <name> by $1\u{201d}."
+                    .to_string()
+            )
+        );
+        assert!(judge_minds(&[m("a", "unhealthy", None), m("b", "unhealthy", Some("timed out"))], &[]).1.starts_with("None of the 2 AI models here answered their last check: a (it gave no answer), b (it took too long to answer). No agent can think until one answers."));
+        let s = |n: &str, k: &str, st: &str, why: Option<&str>| (n.to_string(), k.to_string(), st.to_string(), why.map(str::to_string));
+        assert_eq!(judge_shelf(&[]).0, false);
+        assert_eq!(judge_shelf(&[s("weather", "tool", "healthy", None), s("files", "mcp", "healthy", None)]), (false, "All 2 tools and tool servers on the shelf passed their last check. Nothing needs a person.".to_string()));
+        assert_eq!(
+            judge_shelf(&[s("weather", "tool", "unhealthy", Some("timed out")), s("files", "mcp", "healthy", None), s("maps", "tool", "registered", None)]),
+            (
+                true,
+                "1 of the 3 tools and tool servers on the shelf did not pass its last check: weather (a tool: it took too long to answer). An agent that uses it is told that the tool failed. \
+                 After several failed checks in a row I propose taking it out of service; a person can do that now by saying \u{201c}retire the <name> tool\u{201d}."
+                    .to_string()
+            )
+        );
+        let h = |a: &str, t: &str, sh: &str, kept: bool, built: bool| (a.to_string(), t.to_string(), sh.to_string(), kept, built);
+        assert_eq!(
+            judge_grants(&[h("librarian", "weather", "healthy", false, false), h("scout", "weather", "healthy", false, false), h("toolkeeper", "services", "registered", true, true)]),
+            (false, "3 agents hold 2 different tools between them. Every one is on the tool shelf and in use, and no tool kept for built-in agents is held by any other agent. Nothing needs a person.".to_string())
+        );
+        let (concern, words) = judge_grants(&[h("librarian", "weather", "retired", false, false), h("scout", "maps", "missing", false, false), h("scout", "minds", "healthy", true, false)]);
+        assert!(concern);
+        assert_eq!(
+            words,
+            "2 agents hold 3 different tools between them. 2 held tools cannot be used: librarian holds weather (taken out of service), scout holds maps (not on the tool shelf). A person brings a tool back by saying \u{201c}restore the <name> tool\u{201d}, or changes the agent so it no longer holds it. \
+             1 tool kept for built-in agents is held by an agent that is not built in: scout holds minds. That should never happen; a person who may govern should rest that agent and look at how it was made."
+        );
     }
 
     #[test]

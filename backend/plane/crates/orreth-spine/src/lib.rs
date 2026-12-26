@@ -196,6 +196,8 @@ pub mod levers_live;
 #[cfg(feature = "rails")]
 pub mod markers_live;
 #[cfg(feature = "rails")]
+pub mod keeper_live; // 0.3.0 Phase B, B3: the two keepers' tools (`minds` · `services`) at the Rust tool door
+#[cfg(feature = "rails")]
 pub mod mcp_live;
 #[cfg(feature = "rails")]
 pub mod mitl_live; // re-base sp1: MITL's ground half — the ontology, the toggle, the impact read

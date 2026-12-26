@@ -3,6 +3,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 walk #19, W71: restore_mind writes back a MIND's entry only · 2026-09-27
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W93 THE EMPTY GATEWAY: an empty store's refusal is the empty list · 2026-10-02
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — `act_words`: a model added with its provider or model left empty reads “?”, never “None” · 2026-12-26
 """The Stable v0 (canon 0005 P6.5 sp3 · 0009 §2 "the STABLE firmware" · 0019
 the Stable · 0058 the market · JB's lock 2026-09-24: "LiteLLM executes; the
 registry knows and decides").
@@ -733,7 +734,7 @@ def act_words(tool: str, args: dict) -> str:
     n = args.get("name") or args.get("stall") or "?"
     if tool == REGISTER_TOOL:
         d = args.get("deal") or {}
-        return f"Adding the {n} LLM ({d.get('provider', '?')} {d.get('model', '?')}) to the Stable and the gateway"
+        return f"Adding the {n} LLM ({d.get('provider') or '?'} {d.get('model') or '?'}) to the Stable and the gateway"   # a field named but empty reads "?", never "None"
     if tool == ASSIGN_TOOL:
         who = "every body" if args.get("subject") == "*" else args.get("subject")
         work = "all its work" if args.get("klass") in (ANY, None) else f"{args.get('klass')} work"

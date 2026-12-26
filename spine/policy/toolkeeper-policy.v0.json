@@ -1,0 +1,248 @@
+{
+ "format": "orreth-agent-policy/1",
+ "name": "toolkeeper",
+ "version": "0.1.0",
+ "agent": "toolkeeper",
+ "words": "The toolkeeper's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+ "intention": "Every tool is working and is held by the right agents.",
+ "objectives": [
+  {
+   "name": "healthy",
+   "words": "Check that every tool and tool server on the shelf passed its last check.",
+   "every_s": 300,
+   "observe": "shelf-healthy",
+   "accept": "Every tool and tool server in use on the shelf passed its last check.",
+   "think": "never"
+  },
+  {
+   "name": "held",
+   "words": "Check that every tool an agent holds is on the shelf and in use, and that tools kept for built-in agents are held by no other agent.",
+   "every_s": 3600,
+   "observe": "grants-match",
+   "accept": "Every tool an agent holds is on the tool shelf and in use, and no tool kept for built-in agents is held by any other agent.",
+   "think": "never"
+  }
+ ],
+ "acts": [],
+ "budget": {
+  "usd_per_day": 0.5
+ },
+ "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again. Resting them does not stop the kernel's own checks of the tool shelf.",
+ "golden": [
+  {
+   "name": "everything on the shelf passed",
+   "objective": "healthy",
+   "given": {
+    "services": [
+     {
+      "name": "files",
+      "kind": "mcp",
+      "state": "healthy"
+     },
+     {
+      "name": "weather",
+      "kind": "tool",
+      "state": "healthy"
+     }
+    ]
+   },
+   "expect": {
+    "concern": false,
+    "says": [
+     "All 2 tools and tool servers on the shelf passed their last check"
+    ]
+   }
+  },
+  {
+   "name": "one tool did not pass",
+   "objective": "healthy",
+   "given": {
+    "services": [
+     {
+      "name": "lookup",
+      "kind": "tool",
+      "state": "healthy"
+     },
+     {
+      "name": "weather",
+      "kind": "tool",
+      "state": "unhealthy",
+      "why": "the request timed out"
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "says": [
+     "1 of the 2 tools and tool servers",
+     "weather (a tool: it took too long to answer)"
+    ]
+   }
+  },
+  {
+   "name": "a tool server stopped and took its tool with it",
+   "objective": "healthy",
+   "given": {
+    "services": [
+     {
+      "name": "files",
+      "kind": "mcp",
+      "state": "unhealthy",
+      "why": "cannot connect to the server"
+     },
+     {
+      "name": "read-file",
+      "kind": "tool",
+      "state": "unhealthy",
+      "why": "gone from the server's list"
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "says": [
+     "2 of the 2",
+     "files (a tool server: its server could not be reached",
+     "read-file (a tool: its server no longer offers it)"
+    ]
+   }
+  },
+  {
+   "name": "a tool taken out of service is not counted",
+   "objective": "healthy",
+   "given": {
+    "services": [
+     {
+      "name": "lookup",
+      "kind": "tool",
+      "state": "healthy"
+     },
+     {
+      "name": "weather",
+      "kind": "tool",
+      "state": "retired",
+      "why": "the request timed out"
+     }
+    ]
+   },
+   "expect": {
+    "concern": false,
+    "says": [
+     "The one tool or tool server on the shelf passed its last check"
+    ]
+   }
+  },
+  {
+   "name": "every held tool is on the shelf and in use",
+   "objective": "held",
+   "given": {
+    "held": [
+     {
+      "agent": "librarian",
+      "tool": "weather",
+      "shelf": "healthy"
+     },
+     {
+      "agent": "toolkeeper",
+      "tool": "services",
+      "shelf": "registered",
+      "kept_for_built_in": true,
+      "built_in": true
+     }
+    ]
+   },
+   "expect": {
+    "concern": false,
+    "says": [
+     "2 agents hold 2 different tools between them"
+    ]
+   }
+  },
+  {
+   "name": "an agent holds a tool that was taken out of service",
+   "objective": "held",
+   "given": {
+    "held": [
+     {
+      "agent": "librarian",
+      "tool": "weather",
+      "shelf": "retired"
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "says": [
+     "librarian holds weather (taken out of service)"
+    ]
+   }
+  },
+  {
+   "name": "an agent holds a tool that is not on the shelf",
+   "objective": "held",
+   "given": {
+    "held": [
+     {
+      "agent": "scout",
+      "tool": "maps",
+      "shelf": "missing"
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "says": [
+     "scout holds maps (not on the tool shelf)"
+    ]
+   }
+  },
+  {
+   "name": "a tool kept for built-in agents is in another agent's hands",
+   "objective": "held",
+   "given": {
+    "held": [
+     {
+      "agent": "scout",
+      "tool": "minds",
+      "shelf": "healthy",
+      "kept_for_built_in": true,
+      "built_in": false
+     }
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "says": [
+     "scout holds minds",
+     "not built in"
+    ]
+   }
+  },
+  {
+   "name": "a held tool that failed its check is the other duty's matter",
+   "objective": "held",
+   "given": {
+    "held": [
+     {
+      "agent": "librarian",
+      "tool": "weather",
+      "shelf": "unhealthy"
+     }
+    ]
+   },
+   "expect": {
+    "concern": false
+   }
+  },
+  {
+   "name": "no agent holds a tool",
+   "objective": "held",
+   "given": {
+    "held": []
+   },
+   "expect": {
+    "concern": false
+   }
+  }
+ ]
+}

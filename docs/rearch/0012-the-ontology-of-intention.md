@@ -2965,6 +2965,83 @@ shared case (the policy reads whole on both kernels).
 *Next in B3:* the two keepers (stablekeeper, toolkeeper): the Rust door carries `minds` and
 `services`, then each keeper's checks move under its policy.
 
+### B3, third piece: the two keepers under their own policies, and their two tools at the Rust door (2026-12-26, JB's word: “Let's start B3 is the two keepers”)
+
+**What is built.**
+
+- **The Rust agent program's tool door carries the keepers' two tools.** `minds` (the
+  stablekeeper's: add a model, test, find, list, point an agent at a model, lift that, read an
+  agent's allowance, refill it, read spending, retire, restore, update a price, say what changed)
+  and `services` (the toolkeeper's: add a tool server, test, retire, restore, list, say what
+  changed). Each act runs through the same kernel code the Console's own doors already use
+  (`keeper_live.rs` calls `stable_live` · `services_live` · `mcp_live`); nothing about what an act
+  does is new. An act that changes something waits for a person's yes exactly as on the Python
+  program, and the question now names the act (“Are you sure? Retiring the weather service is
+  consequential …”) on both kernels, held equal by 23 shared cases.
+- **The stablekeeper's own policy** (`policy/stablekeeper-policy.v0.json`): one duty every five
+  minutes, `available`, no act. Fixed code reads the kernel's record of each AI model's last test
+  and of every agent whose allowance is spent. A model that did not answer, or a spent allowance,
+  is said in the chat with the name, the reason in plain words and what a person can say to put it
+  right. Seven known cases.
+- **The toolkeeper's own policy** (`policy/toolkeeper-policy.v0.json`): two duties, no act.
+  `healthy` every five minutes: every tool and tool server on the shelf passed its last test.
+  `held` every hour: every tool an agent holds is on the shelf and in use, and no tool kept for
+  built-in agents is held by any other agent. Ten known cases.
+- Because each ships a policy, both keepers now run as Rust processes on every kernel with no
+  setting. Six of the kernel's built-in agents now do.
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 93 | **Both keepers in one piece.** | They need the same new part of the Rust door, and the door's work is most of the piece. |
+| 94 | **The testing itself stays the kernel's own timer.** The kernel still tests each model and tool, notices a changed tool server and proposes retiring one that keeps failing, in the keeper's name. The policy's duties read what the timer recorded. | The same line as decision 83 for the grader, and §9.1: fast fixed work stays kernel code. Moving the timer into the policy would change who tests and when, which no proof asked for. |
+| 95 | **The model is never asked** in any of the three checks. | For the stablekeeper the likeliest finding is that the model is not answering; asking it would fail the same way. For the toolkeeper the facts need no opinion. |
+| 96 | **A finding that stands is said once,** then kept out of the chat until its words change or 20 hours pass. | A model that is down stays down for a while; saying it every five minutes buries everything else. The same rule the security agent and the architect already follow. |
+| 97 | **A health finding is said in the chat and is not a line in the detections book.** | The same line as decision 85: the book is for who may act. A tool that failed its test is a health matter. |
+| 98 | **A tool kept for built-in agents found in other hands is said, with a plain instruction to a person who may govern, and is not yet a line in the detections book.** | This one IS about who may act, so it belongs in the book. But the keepers' policies declare no act and writing in the book from a new check is new machinery; it is listed below as not built so JB can rule on it. The rule that prevents it at an agent's birth (B2, fifth piece) is unchanged. |
+| 99 | **Both policies declare no act,** although the kernel's timer proposes retiring a failing tool in the toolkeeper's name. | That proposal is the timer's, as before this piece. Declaring it under the policy belongs with moving the timer (decision 94). |
+| 100 | **The words of the held-act question are held equal on both kernels by shared cases; the words each tool answers with are ported by hand and proven live on the Rust kernel only.** | The question is what a person approves, so it must not differ. The answers are long and many; a shared case for each is real work and no proof asked for it. Listed below. |
+| 101 | **A tool server a keeper adds through the Rust door still waits for the owner's approval as a new identity,** as on the Python program. | The keeper is not a person; a person's approval of a new identity is not the keeper's to give. |
+| 102 | **Found on the way and cured: a model added with its provider left empty was named “None None” in the question on the Python kernel.** It now reads “? ?” on both. | Rule 13. Found because the shared cases compared the two. |
+
+**Proven.** Live on the Rust kernel (`tests/firmware.rs`,
+`the_two_keepers_keep_the_models_and_the_shelf_under_their_own_policies`): both keepers seated as
+Rust processes with no setting naming them; the three duties declared at 300 · 300 · 3600 seconds;
+each quiet when all is well, after its known cases (7 · 4 · 6), with no model; a model that did not
+answer and a spent allowance said once and then kept out of the chat; a tool that failed its test
+named with why; a tool held that is not on the shelf, and a kept tool in other hands, both named.
+Asked by a person, the stablekeeper listed the models through its own tool at once, and a tool it
+does not hold never ran. The toolkeeper's retiring of a tool waited for the person's yes, was asked
+about in words naming the act, and ran once on the yes. Every other act of both tools was run
+against the same ground as the door runs it, each answered in words (the gateway dark, so a refill
+is refused plainly). Unit tests hold the checks' words and both shipped sets. Shared cases: crafts
+287 → 290, tools 52 → 75.
+
+**Said plainly, what is not built or not proven:**
+
+- **The stablekeeper does not move an agent to another model when its model stops answering,** and
+  there is still no second try inside one model call (gap 15 in this document's list). It says what
+  is wrong and what a person can say. Its duty named “failover order” in §9's table is not built.
+- **The stablekeeper's check does not look at a model's price being out of date or a model
+  reaching its end of life.** The kernel's timer notices a changed model as before; no duty says it.
+- **“Held by the right agents” is checked against the shelf only** (on it, in use, not a kept tool
+  in other hands). It does not check that each tool an agent holds is one its template or its
+  skills name. That comparison is not built.
+- **A kept tool in other hands is not written in the detections book** (decision 98).
+- **The answers of the two tools are not held equal with the Python kernel by shared cases**
+  (decision 100). They were ported by hand and read side by side.
+- **Refilling an allowance, and the gateway half of adding or retiring a model, were not proven
+  with a live gateway here.** The proof runs with the gateway dark; those paths call the same
+  kernel code the Console's doors use, which has its own proofs.
+- **Neither duty can be slowed yet,** and the policies' stop words still say a person rests a duty
+  from the schedules list. Both change in B4 with rule 11's firmware exception.
+- **For JB's kernel:** two new built-in items (the two keepers' policies), so the built-in list
+  waits for `approve the built-in list` after the next restart, and both keepers start as Rust
+  processes at that restart.
+
+*Next in B3:* the built-in agents still on the Python program: planner, critic, mitl, librarian.
+
 ### Design note: firmware is never rested; its duties are slowed to a limit, never stopped (2026-12-26, JB's lock, NOT built)
 
 JB's words, in order: “I do like the approach that firmware can not be rested. Similar to why I want

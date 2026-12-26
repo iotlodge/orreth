@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the live proof of the cloud check · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the live proof of the estate check; the cloud check's proof with the kernel's two named roles · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — the live proof of the security agent, the golden set and the seating rule · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the live proof of the stablekeeper and the toolkeeper under their own policies, and of their two tools at the Rust door · 2026-12-26
 //! THE FIRMWARE AGENT'S PROOF (canon 0012 §17, B1b), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test firmware -- --nocapture
@@ -2093,4 +2094,303 @@ async fn proof(tooled: bool) {
     }
     let _ = std::fs::remove_dir_all(&home);
     println!("firmware proof: the grader ran as a process of the kernel's own program on {u}, graded a live reply with a scripted model, signed its verdict, answered the key check, returned as the same self after a kill, and stopped whole");
+}
+
+/// B3: THE TWO KEEPERS UNDER THEIR OWN POLICIES, AND THEIR TWO TOOLS AT THE RUST DOOR (canon 0012 §9.3; JB's
+/// word 2026-12-26). The stablekeeper and the toolkeeper run on the kernel's own program with no setting naming
+/// them, because each ships its own policy. Each one's duty is fixed code over the kernel's record, shown the
+/// known cases in its policy first, and the model is never asked. A finding that stands is said once. Asked by a
+/// person, each uses its own tool through the Rust door: the stablekeeper lists the AI models at once; the
+/// toolkeeper's retiring of a tool waits for the person's yes, asked about in words that name the act. The rest of
+/// both tools' acts are run here against the same ground, as the door runs them.
+#[tokio::test]
+async fn the_two_keepers_keep_the_models_and_the_shelf_under_their_own_policies() {
+    if !rig_up("the_two_keepers_keep_the_models_and_the_shelf_under_their_own_policies") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "3600");
+    std::env::set_var("SPINE_GRADE_LIVE", "off");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    std::env::remove_var("SPINE_REPLY_TOOL");
+    // the scripted model, used only when a person asks: it reaches for the shelf tool (the toolkeeper's; the
+    // stablekeeper does not hold it and is told so), then for the models tool (the stablekeeper's), then speaks
+    std::env::set_var(
+        "SPINE_FAKE_SCRIPT",
+        json!([{"tool": "services", "args": {"action": "retire", "name": "weather"}}, {"tool": "minds", "args": {"action": "list"}}, {"text": "I looked: {result}"}]).to_string(),
+    );
+    // "policy decides": the setting names nobody
+    std::env::remove_var("SPINE_FIRMWARE_HULL");
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    let crew = home.join("crew.v0.json");
+    let seat = |f: &str| json!({"template": spine_dir().join(format!("templates/{f}")).display().to_string()});
+    std::fs::write(&crew, json!({"format": "orreth-crew/1", "seats": [seat("firmware-stablekeeper.v0.json"), seat("firmware-toolkeeper.v0.json")]}).to_string()).unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch");
+    let cloud_file = home.join("cloud.json");
+    std::fs::write(&cloud_file, json!({"roles": {}}).to_string()).unwrap();
+    std::env::set_var("SPINE_CLOUD_REF_FILE", &cloud_file);
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let jb = sit(port, "jb").await;
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "stablekeeper")["state"] == json!("alive") && body_of(v, "toolkeeper")["state"] == json!("alive")).await;
+    let stable_did = body_of(&v, "stablekeeper")["did"].as_str().unwrap().to_string();
+    let tool_did = body_of(&v, "toolkeeper")["did"].as_str().unwrap().to_string();
+    assert_eq!((body_of(&v, "stablekeeper")["hull"].clone(), body_of(&v, "toolkeeper")["hull"].clone()), (json!("rust"), json!("rust")), "{v}");
+    println!("seated · both keepers run on the kernel's own program with no setting naming them, because each ships its own policy");
+
+    const MODELS: &str = "Check that the AI models here are answering and that no agent has spent its whole allowance.";
+    const SHELF: &str = "Check that every tool and tool server on the shelf passed its last check.";
+    const HELD: &str = "Check that every tool an agent holds is on the shelf and in use, and that tools kept for built-in agents are held by no other agent.";
+    let sched = |runner: &'static str, words: &'static str| {
+        let (g, u) = (&g, u.clone());
+        async move {
+            let r = g.client().query_one("SELECT schedule_id, every_s, active FROM spine_schedules WHERE scope = $1 AND runner = $2 AND text = $3", &[&u, &runner, &words]).await.expect("the duty is declared");
+            (r.get::<_, String>(0), r.get::<_, i32>(1), r.get::<_, bool>(2))
+        }
+    };
+    let (models_sid, every, active) = sched("stablekeeper", MODELS).await;
+    assert_eq!((every, active), (300, true), "every five minutes");
+    let (shelf_sid, every, active) = sched("toolkeeper", SHELF).await;
+    assert_eq!((every, active), (300, true), "every five minutes");
+    let (held_sid, every, active) = sched("toolkeeper", HELD).await;
+    assert_eq!((every, active), (3600, true), "hourly");
+    let round = |sid: String, n: i64| {
+        let (g, jb) = (&g, jb.clone());
+        async move {
+            g.client().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = $1", &[&sid]).await.unwrap();
+            let end = Instant::now() + Duration::from_secs(120);
+            let ask = loop {
+                let rows = g.client().query("SELECT o.ref FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref WHERE o.schedule_id = $1 AND a.status IN ('replied', 'failed', 'awaiting-confirm', 'cancelled') ORDER BY o.at", &[&sid]).await.unwrap();
+                if rows.len() as i64 >= n {
+                    break rows[(n - 1) as usize].get::<_, String>(0);
+                }
+                assert!(Instant::now() < end, "check {n} never landed");
+                tokio::time::sleep(Duration::from_millis(300)).await;
+            };
+            let (_, v) = knock(port, "GET", &format!("/ask/{ask}"), None, &jb).await;
+            let journey = v["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+            let metered: i64 = g.client().query_one("SELECT count(*) FROM spine_meter WHERE ask = $1", &[&ask]).await.unwrap().get(0);
+            (v, journey, metered)
+        }
+    };
+    let set = |name: &'static str, state: &'static str, why: Option<&'static str>| {
+        let (g, u) = (&g, u.clone());
+        async move { g.client().execute("UPDATE spine_services SET state = $3, last_detail = $4 WHERE scope = $1 AND name = $2", &[&u, &name, &state, &why]).await.unwrap() }
+    };
+
+    // ---- the stablekeeper's duty: the one model answered; quiet, no model asked, the known cases shown first
+    assert_eq!(set("haiku", "healthy", None).await, 1, "the kernel was born with the haiku model on its record");
+    let (one, journey, metered) = round(models_sid.clone(), 1).await;
+    assert_eq!(
+        (one["reply"].clone(), one["quiet"].clone(), metered),
+        (json!("The one AI model here answered its last check. No agent has spent its whole allowance. Nothing needs a person."), json!(true), 0),
+        "{one}"
+    );
+    assert!(
+        journey.contains("on duty under my own policy (available) \u{2014} checked from the kernel's record by fixed code")
+            && journey.contains("tested my check on the 7 known cases in my policy \u{2014} every answer was right")
+            && journey.contains("no model was asked"),
+        "{journey}"
+    );
+    println!("models · all answering, said quietly after the check passed its own known cases: {}", one["reply"].as_str().unwrap());
+
+    // ---- the model stops answering and an agent's allowance is spent: said in the chat in plain words, once
+    set("haiku", "unhealthy", Some("litellm.APIConnectionError: Connection refused")).await;
+    g.client().execute("INSERT INTO spine_mind_keys (did, scope, alias, key, max_usd, renew_days, drained_at) VALUES ($1, $2, 'scout', 'sk-proof', 1.0, 1, now())", &[&format!("did:orreth:agent:scout{tok}"), &u]).await.unwrap();
+    let (two, journey, metered) = round(models_sid.clone(), 2).await;
+    assert_eq!(
+        two["reply"],
+        json!("The one AI model here did not answer its last check: haiku (its server could not be reached \u{2014} it may not be running). No agent can think until it answers. \
+               1 agent has spent its whole allowance and cannot think until it renews or a person refills it: scout. A person refills one by saying \u{201c}refill <name> by $1\u{201d}."),
+        "{two}"
+    );
+    assert_eq!((two["quiet"].clone(), metered), (json!(false), 0), "said in the chat, and the model (which is the thing not answering) is never asked: {journey}");
+    let (three, journey, _) = round(models_sid.clone(), 3).await;
+    assert_eq!((three["reply"].clone(), three["quiet"].clone()), (two["reply"].clone(), json!(true)), "the same finding five minutes later is kept out of the chat: {three}");
+    assert!(journey.contains("this was already said today and nothing is new"), "{journey}");
+    set("haiku", "healthy", None).await;
+    g.client().execute("DELETE FROM spine_mind_keys WHERE scope = $1 AND alias = 'scout'", &[&u]).await.unwrap();
+    println!("models · one not answering and an allowance spent, said once: {}", two["reply"].as_str().unwrap());
+
+    // ---- the toolkeeper's first duty: the shelf as it stands
+    g.client().execute("UPDATE spine_services SET state = 'healthy', last_detail = NULL WHERE scope = $1 AND kind IN ('tool', 'mcp') AND state <> 'retired'", &[&u]).await.unwrap();
+    let n: i64 = g.client().query_one("SELECT count(*) FROM spine_services WHERE scope = $1 AND kind IN ('tool', 'mcp') AND state <> 'retired'", &[&u]).await.unwrap().get(0);
+    assert!(n >= 3, "the kernel was born with its built-in tools on the shelf: {n}");
+    let (one, journey, metered) = round(shelf_sid.clone(), 1).await;
+    assert_eq!((one["reply"].clone(), one["quiet"].clone(), metered), (json!(format!("All {n} tools and tool servers on the shelf passed their last check. Nothing needs a person.")), json!(true), 0), "{one}");
+    assert!(journey.contains("on duty under my own policy (healthy)") && journey.contains("tested my check on the 4 known cases in my policy \u{2014} every answer was right"), "{journey}");
+    set("weather", "unhealthy", Some("the request timed out")).await;
+    let (two, _, metered) = round(shelf_sid.clone(), 2).await;
+    let said = two["reply"].as_str().unwrap();
+    assert!(said.starts_with(&format!("1 of the {n} tools and tool servers on the shelf did not pass its last check: weather (a tool: it took too long to answer). An agent that uses it is told that the tool failed.")), "{said}");
+    assert_eq!((two["quiet"].clone(), metered), (json!(false), 0), "{two}");
+    set("weather", "healthy", None).await;
+    println!("shelf · a tool that failed its check is named with why, in plain words: {said}");
+
+    // ---- the toolkeeper's second duty: the tools agents hold, against the shelf
+    let (one, journey, _) = round(held_sid.clone(), 1).await;
+    assert_eq!(
+        (one["reply"].clone(), one["quiet"].clone()),
+        (json!("2 agents hold 2 different tools between them. Every one is on the tool shelf and in use, and no tool kept for built-in agents is held by any other agent. Nothing needs a person."), json!(true)),
+        "{one}"
+    );
+    assert!(journey.contains("on duty under my own policy (held)") && journey.contains("tested my check on the 6 known cases in my policy \u{2014} every answer was right"), "{journey}");
+    // an agent that is not built in turns up holding a tool that is not on the shelf, and one kept for built-in agents
+    g.client()
+        .execute(
+            "INSERT INTO spine_joins (did, name, life, template_hash, policy_version, policy_hash, sig, scope, kind, capabilities) VALUES ($1, 'scout', 1, 'h', '1', 'h', 's', $2, 'agent', $3)",
+            &[&format!("did:orreth:agent:scout{tok}"), &u, &json!(["ask", "tools:maps", "tools:minds"]).to_string()],
+        )
+        .await
+        .unwrap();
+    let (two, _, _) = round(held_sid.clone(), 2).await;
+    assert_eq!(
+        two["reply"],
+        json!("3 agents hold 3 different tools between them. 1 held tool cannot be used: scout holds maps (not on the tool shelf). A person brings a tool back by saying \u{201c}restore the <name> tool\u{201d}, or changes the agent so it no longer holds it. \
+               1 tool kept for built-in agents is held by an agent that is not built in: scout holds minds. That should never happen; a person who may govern should rest that agent and look at how it was made."),
+        "{two}"
+    );
+    assert_eq!(two["quiet"], json!(false));
+    g.client().execute("DELETE FROM spine_joins WHERE scope = $1 AND name = 'scout'", &[&u]).await.unwrap();
+    println!("held · a tool held by the wrong agent, and one that is not on the shelf, are both named: {}", two["reply"].as_str().unwrap());
+
+    // ---- a person asks the stablekeeper: it lists the AI models through its own tool at the Rust door, at once
+    let calls = |did: String, ask: String| {
+        let g = &g;
+        async move { g.client().query("SELECT tool, ok, result FROM spine_tool_calls WHERE did = $1 AND ask = $2 ORDER BY call_id", &[&did, &ask]).await.unwrap().iter().map(|r| (r.get::<_, String>(0), r.get::<_, bool>(1), r.get::<_, String>(2))).collect::<Vec<_>>() }
+    };
+    let (s, asked) = knock(port, "POST", "/ask", Some(&json!({"text": "stablekeeper, which models do we have?", "to": ["stablekeeper"]})), &jb).await;
+    assert_eq!(s, 201, "{asked}");
+    let aid = asked["ids"][0].as_str().unwrap().to_string();
+    let done = wait_for(port, &format!("/ask/{aid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("replied")).await;
+    let said = done["reply"].as_str().unwrap();
+    assert!(said.starts_with("I looked: 1 mind: haiku \u{2014} anthropic claude-haiku-4-5-20251001") && said.ends_with("; no assignments \u{2014} every body uses its template's LLM"), "{said}");
+    let ran = calls(stable_did.clone(), aid.clone()).await;
+    assert_eq!(ran.iter().map(|c| (c.0.as_str(), c.1)).collect::<Vec<_>>(), vec![("minds", true)], "one recorded use of its own tool; the shelf tool it does not hold never ran: {ran:?}");
+    println!("asked · the stablekeeper listed the AI models through its own tool: {said}");
+
+    // ---- a person asks the toolkeeper: retiring a tool waits for their yes, asked about in words that name the act
+    let (s, asked) = knock(port, "POST", "/ask", Some(&json!({"text": "toolkeeper, retire the weather tool", "to": ["toolkeeper"]})), &jb).await;
+    assert_eq!(s, 201, "{asked}");
+    let bid = asked["ids"][0].as_str().unwrap().to_string();
+    let held = wait_for(port, &format!("/ask/{bid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("awaiting-confirm")).await;
+    assert_eq!(
+        held["reply"],
+        json!("Are you sure? Retiring the weather service is consequential \u{2014} it rests, recorded, never deleted; you can restore it later. Cancel is the default; a deliberate click confirms."),
+        "{held}"
+    );
+    assert!(calls(tool_did.clone(), bid.clone()).await.is_empty(), "a held act has not run");
+    let state = |name: &'static str| {
+        let (g, u) = (&g, u.clone());
+        async move { g.client().query_one("SELECT state FROM spine_services WHERE scope = $1 AND name = $2", &[&u, &name]).await.unwrap().get::<_, String>(0) }
+    };
+    assert_eq!(state("weather").await, "healthy");
+    let (s, c) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": bid, "approve": true})), &jb).await;
+    assert!(s < 300, "the yes: {s} {c}");
+    let done = wait_for(port, &format!("/ask/{bid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("replied")).await;
+    assert_eq!(done["reply"], json!("Done, on your word: the weather tool is retired \u{2014} at rest on the shelf, recorded, never deleted; restore brings it back"), "{done}");
+    assert_eq!(state("weather").await, "retired");
+    let ran = calls(tool_did.clone(), bid.clone()).await;
+    assert_eq!(ran.iter().map(|c| (c.0.as_str(), c.1)).collect::<Vec<_>>(), vec![("services", true)], "{ran:?}");
+    println!("held · the toolkeeper's retiring of a tool waited for the person's yes, then ran once: {}", done["reply"].as_str().unwrap());
+
+    // ---- the rest of both tools' acts, run against the same ground as the door runs them (the gateway is dark)
+    use orreth_spine::keeper_live::{minds, services, At};
+    let decls = orreth_spine::tools::declarations(&spine_dir()).unwrap();
+    let acts = |name: &str| orreth_spine::tools::acts_of(orreth_spine::tools::declared(&decls, name).unwrap());
+    let (m_acts, s_acts) = (acts("minds"), acts("services"));
+    assert_eq!((m_acts.len(), s_acts.len()), (13, 7), "the acts each tool declares");
+    let mut kg = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    let at_s = At { by: &stable_did, ask: None, parent: None };
+    let at_t = At { by: &tool_did, ask: None, parent: None };
+    let refused = |r: Result<String, orreth_spine::world::RoadError>| match r {
+        Err(orreth_spine::world::RoadError::Refused(why)) => why,
+        other => panic!("expected a refusal in words, got {other:?}"),
+    };
+    let said = minds(&mut kg, &world, &m_acts, &json!({"action": "register", "name": "gemma", "provider": "ollama", "model": "gemma3"}), at_s).await.unwrap();
+    assert!(said.starts_with("the gemma LLM stands in the Stable \u{2014} gemma \u{2014} ollama gemma3 \u{00b7} standard \u{00b7} local \u{00b7} no charge") && said.ends_with("(the gateway is dark: written to the ladder, not yet into the gateway \u{2014} the keeper's beat syncs it)"), "{said}");
+    let by: String = kg.client().query_one("SELECT by_did FROM spine_services WHERE scope = $1 AND name = 'gemma'", &[&u]).await.unwrap().get(0);
+    assert_eq!(by, stable_did, "the model was added under the stablekeeper's own name");
+    assert!(minds(&mut kg, &world, &m_acts, &json!({"action": "search", "q": "gemma"}), at_s).await.unwrap().starts_with("1 mind: gemma"));
+    assert_eq!(minds(&mut kg, &world, &m_acts, &json!({"action": "search", "q": "no-such-model"}), at_s).await.unwrap(), "no LLM matches");
+    assert_eq!(minds(&mut kg, &world, &m_acts, &json!({"action": "assign", "subject": "toolkeeper", "stall": "gemma"}), at_s).await.unwrap(), "toolkeeper now uses the gemma LLM for all its work \u{2014} recorded");
+    assert!(minds(&mut kg, &world, &m_acts, &json!({"action": "list"}), at_s).await.unwrap().ends_with("; assignments: toolkeeper uses gemma for all work"));
+    assert_eq!(minds(&mut kg, &world, &m_acts, &json!({"action": "unassign", "subject": "toolkeeper"}), at_s).await.unwrap(), "toolkeeper's any assignment to gemma is lifted \u{2014} recorded");
+    assert!(minds(&mut kg, &world, &m_acts, &json!({"action": "fuel", "subject": "toolkeeper"}), at_s).await.unwrap().starts_with("toolkeeper has no lease yet \u{2014} it is fueled on its first thought"));
+    assert_eq!(refused(minds(&mut kg, &world, &m_acts, &json!({"action": "fuel", "subject": "nobody"}), at_s).await), "no body named 'nobody' is joined here");
+    assert!(refused(minds(&mut kg, &world, &m_acts, &json!({"action": "refill", "subject": "toolkeeper", "usd": 2}), at_s).await).starts_with("the gateway is dark"));
+    assert!(minds(&mut kg, &world, &m_acts, &json!({"action": "check", "name": "gemma"}), at_s).await.unwrap().starts_with("checked 1: gemma \u{2192} "));
+    assert!(minds(&mut kg, &world, &m_acts, &json!({"action": "spend"}), at_s).await.is_ok());
+    assert!(minds(&mut kg, &world, &m_acts, &json!({"action": "changes"}), at_s).await.is_ok());
+    assert_eq!(refused(minds(&mut kg, &world, &m_acts, &json!({"action": "repin", "name": "gemma"}), at_s).await), "the market has no word on gemma to re-pin from");
+    assert_eq!(minds(&mut kg, &world, &m_acts, &json!({"action": "retire", "name": "gemma"}), at_s).await.unwrap(), "the gemma LLM is retired \u{2014} at rest in the Stable, dropped from the gateway, recorded, never deleted");
+    assert_eq!(minds(&mut kg, &world, &m_acts, &json!({"action": "restore", "name": "gemma"}), at_s).await.unwrap(), "the gemma LLM stands again (registered) \u{2014} a new fact; its rest stays in the record");
+    assert!(refused(minds(&mut kg, &world, &m_acts, &json!({"action": "register", "name": "x"}), at_s).await).starts_with("register needs a short name, the provider"));
+    let no = refused(minds(&mut kg, &world, &m_acts, &json!({"action": "dance"}), at_s).await);
+    assert!(no.starts_with("the minds tool's acts: register, check, search, list, assign") && no.ends_with("\u{2014} not 'dance'"), "{no}");
+    println!("models · the stablekeeper's tool adds, finds, points, lifts, reads fuel and spend, retires and restores, each answered in words");
+
+    assert_eq!(services(&mut kg, &world, &s_acts, &json!({"action": "restore", "name": "weather"}), at_t).await.unwrap(), "the weather tool stands registered again \u{2014} a new fact; its stop stays in the record");
+    assert_eq!(state("weather").await, "registered");
+    let locator = format!("python3 {}", spine_dir().join("mcp_ref/cloud_server.py").display());
+    let said = services(&mut kg, &world, &s_acts, &json!({"action": "register", "name": "cloud", "locator": locator, "secrets_with": ["SPINE_CLOUD_REF_FILE"]}), at_t).await.unwrap();
+    assert!(said.starts_with("registered the cloud MCP server (") && said.contains("tools on the shelf under it: ") && said.contains("cloud-role"), "{said}");
+    let listed = services(&mut kg, &world, &s_acts, &json!({"action": "list"}), at_t).await.unwrap();
+    assert!(listed.starts_with("on the shelf: ") && listed.contains("cloud (mcp) ") && listed.contains("cloud-role (tool, under cloud) "), "{listed}");
+    let checked = services(&mut kg, &world, &s_acts, &json!({"action": "check"}), at_t).await.unwrap();
+    assert!(checked.starts_with("checked 1: cloud (mcp) \u{2192} healthy: "), "{checked}");
+    let changed = services(&mut kg, &world, &s_acts, &json!({"action": "changes"}), at_t).await.unwrap();
+    assert!(changed.contains(" on the shelf: ") && changed.contains("change"), "{changed}");
+    assert_eq!(refused(services(&mut kg, &world, &s_acts, &json!({"action": "register", "name": "x"}), at_t).await), "register needs a short name and the server's locator (its command or URL)");
+    assert!(refused(services(&mut kg, &world, &s_acts, &json!({"action": "retire", "name": "no-such-tool"}), at_t).await).starts_with("the no-such-tool service is "));
+    println!("shelf · the toolkeeper's tool adds a tool server, lists, checks, reads what changed and restores, each answered in words: {said}");
+
+    drop(kg);
+    let pids: Vec<u32> = ["stablekeeper", "toolkeeper"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
 }

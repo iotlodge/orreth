@@ -3,7 +3,7 @@
  "version": 0,
  "generated_by": "orreth_spine.tools + orreth_spine.services + orreth_spine.envelope (Python reference), canon 0008 \u00b7 P7 sp8 row 2",
  "generated_at": "2026-09-26",
- "words": "the tool door's declarations as DATA (spine/tools.v0.json, beside the crew manifest): both runners read the SAME file by name and must pin the same bytes (tool_manifest \u2014 the registry's pin, byte-identical to services-v0's manifest_pin for the weather tool) and class the same call the same way (tool_consequence \u2014 the held_by rule: a held argument wears the declared class, any other runs at once). Execution is not measured here: it is the body's, never the kernel's.",
+ "words": "the tool door's declarations as DATA (spine/tools.v0.json, beside the crew manifest): both runners read the SAME file by name and must pin the same bytes (tool_manifest \u2014 the registry's pin, byte-identical to services-v0's manifest_pin for the weather tool) and class the same call the same way (tool_consequence \u2014 the held_by rule: a held argument wears the declared class, any other runs at once). Execution is not measured here: it is the body's, never the kernel's. 0.3.0 B3: tool_question is the question a person is asked when a tool's act waits for their yes (the keepers' two tools name the act; any other tool is asked about by its name).",
  "cases": [
   {
    "name": "tool_manifest: the weather tool \u2014 its declaration, read from tools.v0.json, pinned",
@@ -671,6 +671,319 @@
      "services",
      "minds"
     ]
+   }
+  },
+  {
+   "name": "tool_question: services register with name, locator",
+   "kind": "tool_question",
+   "input": {
+    "tool": "services",
+    "args": {
+     "action": "register",
+     "name": "files",
+     "locator": "npx files-server"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Registering the files MCP server at npx files-server is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: services register",
+   "kind": "tool_question",
+   "input": {
+    "tool": "services",
+    "args": {
+     "action": "register"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Registering the the MCP server at ? is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: services retire with name",
+   "kind": "tool_question",
+   "input": {
+    "tool": "services",
+    "args": {
+     "action": "retire",
+     "name": "weather"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Retiring the weather service is consequential \u2014 it rests, recorded, never deleted; you can restore it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: services restore with name",
+   "kind": "tool_question",
+   "input": {
+    "tool": "services",
+    "args": {
+     "action": "restore",
+     "name": "weather"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Restoring the weather service is consequential \u2014 it stands again, recorded. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: services version with name",
+   "kind": "tool_question",
+   "input": {
+    "tool": "services",
+    "args": {
+     "action": "version",
+     "name": "files"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Re-pinning the files service to its changed manifest is consequential \u2014 recorded; the old pin stays in its history. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: services list",
+   "kind": "tool_question",
+   "input": {
+    "tool": "services",
+    "args": {
+     "action": "list"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? The list act is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: services (no act)",
+   "kind": "tool_question",
+   "input": {
+    "tool": "services",
+    "args": {}
+   },
+   "expect": {
+    "words": "Are you sure? The services act is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds register with name, provider, model",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "register",
+     "name": "sonnet",
+     "provider": "anthropic",
+     "model": "claude-sonnet-4-5"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Adding the sonnet LLM (anthropic claude-sonnet-4-5) to the Stable and the gateway is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds register with name",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "register",
+     "name": "sonnet"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Adding the sonnet LLM (? ?) to the Stable and the gateway is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds assign with subject, stall, klass",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "assign",
+     "subject": "librarian",
+     "stall": "sonnet",
+     "klass": "deep"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Pointing librarian at the sonnet LLM for deep work is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds assign with name",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "assign",
+     "name": "sonnet"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Pointing every body at the sonnet LLM for all its work is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds unassign with subject",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "unassign",
+     "subject": "librarian"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Lifting librarian's all-work assignment is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds unassign",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "unassign"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Lifting every body's all-work assignment is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds refill with subject, usd",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "refill",
+     "subject": "scout",
+     "usd": 2.5
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Refilling scout by $2.5 of real spending is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds refill with name",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "refill",
+     "name": "scout"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Refilling scout by $1 of real spending is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds retire with name",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "retire",
+     "name": "gemma"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Retiring the gemma LLM (it rests, never deleted) is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds restore with name",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "restore",
+     "name": "gemma"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Restoring the gemma LLM (it stands again in the Stable and the gateway) is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds restore",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "restore"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Restoring the None LLM (it stands again in the Stable and the gateway) is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds repin with name",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "repin",
+     "name": "haiku"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? Re-pinning the haiku LLM to its new deal (the old pin stays in its history) is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds spend",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {
+     "action": "spend"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? The spend act is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: minds (no act)",
+   "kind": "tool_question",
+   "input": {
+    "tool": "minds",
+    "args": {}
+   },
+   "expect": {
+    "words": "Are you sure? The minds act is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: lookup (no act) with query",
+   "kind": "tool_question",
+   "input": {
+    "tool": "lookup",
+    "args": {
+     "query": "FIND asks"
+    }
+   },
+   "expect": {
+    "words": "Are you sure? The lookup act is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
+   }
+  },
+  {
+   "name": "tool_question: purge-memory (no act)",
+   "kind": "tool_question",
+   "input": {
+    "tool": "purge-memory",
+    "args": {}
+   },
+   "expect": {
+    "words": "Are you sure? The purge-memory act is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
    }
   }
  ]

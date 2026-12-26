@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 2, the tool door moves · 2026-09-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the question asked before a held tool act, in words that name the act (`interlock_words_for`, `services_words`, `minds_phrase`), and `acts_of` · 2026-12-26
 //! `orreth.tools/1` — the pure half of `orreth_spine.tools` (P7 sp8 row 2, THE
 //! TOOL DOOR MOVES): the built-in tools' DECLARATIONS are data in
 //! `spine/tools.v0.json`, beside the crew manifest, read by BOTH kernels — this
@@ -147,6 +148,81 @@ pub fn firmware_only(decl: &Value) -> bool {
 /// The names of the tools marked for built-in agents only, in the file's order.
 pub fn firmware_tools(decls: &[Value]) -> Vec<String> {
     decls.iter().filter(|d| firmware_only(d)).filter_map(|d| d["name"].as_str().map(str::to_string)).collect()
+}
+
+// ---- 0.3.0 B3: the question a person is asked when a keeper's tool waits for their yes -----------------
+
+/// A value as Python's `str(v or "")` reads it.
+fn or_empty(v: &Value) -> String {
+    if crate::py::truthy(v) {
+        crate::py::python_str(v)
+    } else {
+        String::new()
+    }
+}
+
+/// The first of these that is set (Python's `a or b`), else nothing.
+fn first<'a>(vs: &[&'a Value]) -> &'a Value {
+    vs.iter().copied().find(|v| crate::py::truthy(v)).unwrap_or(&Value::Null)
+}
+
+/// `tools._services_words`: the shelf act a person is asked about, named in words.
+pub fn services_words(args: &Value) -> String {
+    let act = or_empty(&args["action"]);
+    let name = if crate::py::truthy(&args["name"]) { crate::py::python_str(&args["name"]) } else { "the".to_string() };
+    match act.as_str() {
+        "register" => format!(
+            "Are you sure? Registering the {name} MCP server at {} is consequential \u{2014} it is recorded, and you can rest it later",
+            if crate::py::truthy(&args["locator"]) { crate::py::python_str(&args["locator"]) } else { "?".to_string() }
+        ),
+        "retire" => format!("Are you sure? Retiring the {name} service is consequential \u{2014} it rests, recorded, never deleted; you can restore it later"),
+        "restore" => format!("Are you sure? Restoring the {name} service is consequential \u{2014} it stands again, recorded"),
+        "version" => format!("Are you sure? Re-pinning the {name} service to its changed manifest is consequential \u{2014} recorded; the old pin stays in its history"),
+        _ => format!("Are you sure? The {} act is consequential \u{2014} it is recorded, and you can rest it later", if act.is_empty() { "services" } else { &act }),
+    }
+}
+
+/// `tools._minds_phrase`: the Stable act a person is asked about, as a bare phrase.
+pub fn minds_phrase(args: &Value) -> String {
+    use crate::stable::{act_words, ANY, ASSIGN_TOOL, REFILL_TOOL, REGISTER_TOOL, REPIN_TOOL, RETIRE_TOOL, UNASSIGN_TOOL};
+    let act = or_empty(&args["action"]);
+    let star = json!("*");
+    let any = json!(ANY);
+    let one = json!(1);
+    match act.as_str() {
+        "register" => {
+            let mut a = if args.is_object() { args.clone() } else { json!({}) };
+            a["deal"] = json!({"provider": args["provider"], "model": args["model"]});
+            act_words(REGISTER_TOOL, &a)
+        }
+        "assign" => act_words(
+            ASSIGN_TOOL,
+            &json!({"subject": first(&[&args["subject"], &star]), "klass": first(&[&args["klass"], &any]), "stall": first(&[&args["stall"], &args["name"]])}),
+        ),
+        "unassign" => act_words(UNASSIGN_TOOL, &json!({"subject": first(&[&args["subject"], &star]), "klass": first(&[&args["klass"], &any])})),
+        "refill" => act_words(REFILL_TOOL, &json!({"name": first(&[&args["subject"], &args["name"]]), "usd": first(&[&args["usd"], &one])})),
+        "retire" => act_words(RETIRE_TOOL, &json!({"name": args["name"]})),
+        "restore" => format!("Restoring the {} LLM (it stands again in the Stable and the gateway)", crate::py::python_str(&args["name"])),
+        "repin" => act_words(REPIN_TOOL, &json!({"name": args["name"]})),
+        _ => format!("The {} act", if act.is_empty() { "minds" } else { &act }),
+    }
+}
+
+/// `tools.interlock_words_for`: the question a person is asked when a tool's act waits for their yes.
+/// The keepers' two tools name the act (what happens, that it is recorded); any other tool is asked
+/// about by its name.
+pub fn interlock_words_for(tool: &str, args: &Value) -> String {
+    const TAIL: &str = ". Cancel is the default; a deliberate click confirms.";
+    match tool {
+        "services" => format!("{}{TAIL}", services_words(args)),
+        "minds" => format!("Are you sure? {} is consequential \u{2014} it is recorded, and you can rest it later{TAIL}", minds_phrase(args)),
+        _ => format!("Are you sure? The {tool} act is consequential \u{2014} it is recorded, and you can rest it later{TAIL}"),
+    }
+}
+
+/// The acts a tool's declaration lists (`input_schema.properties.action.enum`), in the file's order.
+pub fn acts_of(decl: &Value) -> Vec<String> {
+    decl["input_schema"]["properties"]["action"]["enum"].as_array().map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default()
 }
 
 /// Does the tool's executor take the ground (a `conn`)? The door's flag.

@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the duty walk runs the cloud check and says the model's view after the facts · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the hull carries the `architect` function; the duty walk runs the estate check, holds its proposal and records the person's yes; a finding that still stands is said once a day · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — the hull carries the `secure` function; a duty shows its check the policy's known cases first; the rest proposal; a standing finding is said once; `program_known` · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the hull carries the `minds` and `tools` functions; the question for a held tool names the act (`tools::interlock_words_for`); the keepers' three checks are said once while they stand · 2026-12-26
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -19,7 +20,8 @@
 //! ground line, not two. The landing re-reads the ask under a lock: an ask already settled by
 //! another is left alone and the work is dropped, said on the agent's own line.
 //!
-//! What this hull carries: the grader and the identity agent (`CARRIED_FUNCTIONS`), with a mind, and of tools only those
+//! What this hull carries: the grader, the identity agent, the architect, the security agent and the two keepers
+//! (`CARRIED_FUNCTIONS`), with a mind, and of tools only those
 //! the door runs (`mind::CARRIED_TOOLS`) (`carries`). The kernel seats on this hull only the agents
 //! that ship their own policy (B3, "policy decides") or that the setting `SPINE_FIRMWARE_HULL` names, AND
 //! that this hull carries; every other seat stays on the Python frame.
@@ -88,7 +90,7 @@ pub fn carries(template: &Value, binding: bool) -> Result<(), String> {
         return Err("a workspace seat (a binding) is not carried by the Rust hull yet".into());
     }
     if !CARRIED_FUNCTIONS.contains(&template["function"].as_str().unwrap_or_default()) {
-        return Err("the Rust hull carries the grader, the identity agent, the architect and the security agent only, so far".into());
+        return Err("the Rust hull carries the grader, the identity agent, the architect, the security agent and the two keepers only, so far".into());
     }
     if !template["mind"].is_object() {
         return Err("the Rust hull carries an agent with an AI model; this template names none".into());
@@ -211,8 +213,8 @@ struct Held {
     said: Vec<String>,
 }
 
-/// The agents this hull carries, by their template's function: the grader, identity, the architect and security.
-pub const CARRIED_FUNCTIONS: [&str; 4] = ["grade", "identify", "architect", "secure"];
+/// The agents this hull carries, by their template's function: the grader, identity, the architect, security and the two keepers (the stablekeeper `minds`, the toolkeeper `tools`).
+pub const CARRIED_FUNCTIONS: [&str; 6] = ["grade", "identify", "architect", "secure", "minds", "tools"];
 
 /// How long a run waits for another agent's answer before it says so and ends, in seconds.
 pub const ASK_WAIT_S: i64 = 300;
@@ -222,11 +224,6 @@ const RESUME_EVERY: Duration = Duration::from_millis(300);
 const RESUME_BACKOFF_S: u64 = 30;
 /// A waiting run that stumbles this many times on its way back is ended, never tried for ever.
 const RESUME_TRIES: u32 = 3;
-
-/// The words a person is asked when a tool waits for their yes (`resident.interlock_words`; rule 11: recorded, and it can be rested).
-fn interlock_words(tool: &str) -> String {
-    format!("Are you sure? The {tool} act is consequential \u{2014} it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms.")
-}
 
 /// The last part of a self's name, for a journey line.
 fn short_of(did: Option<&str>) -> String {
@@ -1022,7 +1019,7 @@ impl Agent {
             }
             let tested = crate::policy::golden_step(cases, missed.len());
             // a finding that stands (a cloud difference, the unread detections) is said once a day, not at every check
-            let standing = cloud || observe.starts_with("detections-");
+            let standing = cloud || observe.starts_with("detections-") || ["minds-available", "shelf-healthy", "grants-match"].contains(&observe);
             steps.push(if cloud {
                 format!("on duty under my own policy ({duty}) \u{2014} the cloud read through the tool shelf, compared by fixed code")
             } else {
@@ -1569,7 +1566,8 @@ impl Agent {
             let level = last.hold["level"].as_str().unwrap_or("L2");
             let mut question = match last.hold["question"].as_str() {
                 Some(q) => q.to_string(), // the agent's own proposal under its policy, in its own plain words
-                None if level == "L2" => interlock_words(tool),
+                // the words a person is asked (`tools.interlock_words_for`): a keeper's tool names the act itself
+                None if level == "L2" => crate::tools::interlock_words_for(tool, &last.hold["args"]),
                 None => crate::proof::question_for(level, &format!("The {tool} act"), false),
             };
             if truthy(&last.hold["probation"]) {
@@ -2552,7 +2550,13 @@ mod tests {
         assert!(carries(&grader, true).unwrap_err().contains("binding"));
         let mut critic = grader.clone();
         critic["function"] = json!("critique");
-        assert!(carries(&critic, false).unwrap_err().contains("the grader, the identity agent, the architect and the security agent only"));
+        assert!(carries(&critic, false).unwrap_err().contains("the grader, the identity agent, the architect, the security agent and the two keepers only"));
+        for (function, tool) in [("minds", "tools:minds"), ("tools", "tools:services")] {
+            let mut keeper = grader.clone();
+            keeper["function"] = json!(function);
+            keeper["capabilities"] = json!(["ask", tool]);
+            assert_eq!(carries(&keeper, false), Ok(()), "a keeper and its own tool are carried");
+        }
         let mut identity = grader.clone();
         identity["function"] = json!("identify");
         assert_eq!(carries(&identity, false), Ok(()), "the identity agent is carried");
