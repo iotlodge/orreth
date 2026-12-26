@@ -145,6 +145,8 @@ pub struct Seen {
     pub words: String,
     /// Each thing a person should know of: the agent's self, its name, the reason (`origin::PROOF_*`), the check's id.
     pub raise: Vec<(String, String, &'static str, String)>,
+    /// Agents on probation for more than `PROBATION_LONG_DAYS`: the agent's self and its name.
+    pub long: Vec<(String, String)>,
 }
 
 /// The line a duty's answer ends with when it put something in the book.
@@ -185,7 +187,7 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                 }
             }
             let (concern, words) = key_proofs_words(checked, &failed, &unanswered, hours);
-            Ok(Seen { concern, words, raise })
+            Ok(Seen { concern, words, raise, long: vec![] })
         }
         Some("identity-records") => {
             // the kernel's own record of every self here, as it stands; a self no longer in use (retired) is not reviewed
@@ -200,13 +202,15 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                 )
                 .await?;
             let (mut unapproved, mut long, mut unmarked, mut raise) = (Vec::new(), Vec::new(), 0i64, Vec::new());
+            let mut slow_ones: Vec<(String, String)> = Vec::new();
             for r in &rows {
                 let (name, kind, did, bare, slow, marks): (String, String, String, bool, bool, i64) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5));
                 if bare {
                     unapproved.push(format!("{name} ({kind})"));
-                    raise.push((did, name.clone(), crate::origin::IDENTITY_UNAPPROVED, String::new()));
+                    raise.push((did.clone(), name.clone(), crate::origin::IDENTITY_UNAPPROVED, String::new()));
                 }
                 if slow {
+                    slow_ones.push((did.clone(), name.clone()));
                     long.push(name);
                 }
                 if marks < crate::identities::ATTRS.len() as i64 {
@@ -214,9 +218,9 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                 }
             }
             let (concern, words) = records_words(rows.len() as i64, &unapproved, unmarked, &long);
-            Ok(Seen { concern, words, raise })
+            Ok(Seen { concern, words, raise, long: slow_ones })
         }
-        other => Ok(Seen { concern: true, words: format!("My policy names a check I do not know how to run ({}), so nothing was checked.", other.unwrap_or("none")), raise: vec![] }),
+        other => Ok(Seen { concern: true, words: format!("My policy names a check I do not know how to run ({}), so nothing was checked.", other.unwrap_or("none")), raise: vec![], long: vec![] }),
     }
 }
 
@@ -311,6 +315,71 @@ pub async fn propose(g: &Ground, scope: &str, policy: &Value, seen: &Seen) -> Re
     Ok(None)
 }
 
+// ---- the retire proposal (0.3.0 B2, seventh piece; JB's locks 2026-12-26: long probation only · yes rests it) ----
+
+/// The act in a policy's `acts` that lets the agent propose taking another agent out of service.
+pub const RETIRE_ACT: &str = "propose-retire";
+
+/// What a person who may govern is asked. `days` is how long counts as too long on probation.
+pub fn retire_words(by: &str, name: &str, days: i64) -> String {
+    format!(
+        "The {by} agent proposes taking {name} out of service. {name} has been on probation for more than {days} days and nobody has lifted it. \
+         Yes rests {name}: it stops at a safe point, and its identity and its record are kept, so \u{201c}restore {name}\u{201d} starts it again. \
+         Retiring {name} for good stays the owner's own step. No leaves {name} on probation, and this is not asked again for the same probation."
+    )
+}
+
+/// The step the agent's reply shows when it proposed.
+pub fn retire_step(name: &str) -> String {
+    format!("proposed taking {name} out of service \u{2014} held for a person's yes; nothing is changed until then")
+}
+
+/// The yes a retire proposal needs: what the policy says, and never less than a person's click.
+pub fn retire_level(policy: &Value) -> Option<&str> {
+    act_level(policy, RETIRE_ACT).map(|l| if l == "L1" { crate::experiments::REST_LEVEL } else { l })
+}
+
+/// THE RETIRE PROPOSAL: for one agent left on probation too long, the KERNEL's own held act (resting the
+/// agent), put to a person who may govern in this agent's name. The kernel holds and carries it out, because
+/// only the kernel can stop another agent. One at a time; passed over when the agent cannot be rested here
+/// (only an agent promoted here can be), or was already proposed during this probation, whatever the answer.
+/// Nothing when the policy does not list the act. Returns the name proposed.
+pub async fn propose_retire(g: &mut Ground, w: &crate::world::World, policy: &Value, seen: &Seen, by_name: &str, by_did: &str) -> Result<Option<String>, RoadError> {
+    let Some(level) = retire_level(policy).map(str::to_string) else {
+        return Ok(None);
+    };
+    for (did, name) in &seen.long {
+        let c = g.client();
+        let restable = c.query_opt("SELECT 1 FROM spine_body_seats WHERE name = $1 AND scope = $2 AND state = 'active'", &[name, &w.scope]).await?.is_some();
+        let asked = c
+            .query_opt(
+                "SELECT 1 FROM spine_asks a JOIN spine_identities i ON i.did = $1 WHERE a.held IS NOT NULL AND a.held::jsonb ->> 'tool' = $2 AND a.held::jsonb -> 'args' ->> 'did' = $1 \
+                 AND a.held::jsonb -> 'args' ->> 'proposed_by' IS NOT NULL AND a.asked_at >= i.probation_at AND (a.scope = $3 OR a.scope LIKE $3 || '/%') LIMIT 1",
+                &[did, &crate::experiments::REST_TOOL, &w.scope],
+            )
+            .await?
+            .is_some();
+        if !restable || asked {
+            continue;
+        }
+        crate::proof_live::hold_kernel_act(
+            g,
+            w,
+            &retire_words(by_name, name, PROBATION_LONG_DAYS),
+            by_did,
+            crate::experiments::REST_TOOL,
+            json!({"name": name, "did": did, "proposed_by": by_name}),
+            &level,
+            None,
+            crate::experiments::ACT_CLASS,
+            false,
+        )
+        .await?;
+        return Ok(Some(name.clone()));
+    }
+    Ok(None)
+}
+
 /// What this agent has spent on its own thinking today, in dollars. "Today" starts at midnight in the
 /// person's time zone (the kernel's `SPINE_HUMAN_ZONE`); a zone the ground does not know falls back to UTC.
 pub async fn spent_today(g: &Ground, did: &str, zone: &str) -> Result<f64, RoadError> {
@@ -378,6 +447,21 @@ mod tests {
 
     fn identity() -> Value {
         load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../spine"), "identity").expect("the shipped identity policy reads whole")
+    }
+
+    #[test]
+    fn a_retire_proposal_needs_at_least_a_persons_click_and_says_what_yes_does() {
+        let p = identity();
+        assert_eq!(retire_level(&p), Some("L2"), "the shipped policy lists the act");
+        assert_eq!(retire_level(&json!({"acts": [{"name": "propose-retire", "level": "L1"}]})), Some("L2"), "never less than a click");
+        assert_eq!(retire_level(&json!({"acts": [{"name": "propose-retire", "level": "L3-code"}]})), Some("L3-code"));
+        assert_eq!(retire_level(&json!({"acts": []})), None);
+        assert_eq!(
+            retire_words("identity", "scout", 7),
+            "The identity agent proposes taking scout out of service. scout has been on probation for more than 7 days and nobody has lifted it. \
+             Yes rests scout: it stops at a safe point, and its identity and its record are kept, so \u{201c}restore scout\u{201d} starts it again. \
+             Retiring scout for good stays the owner's own step. No leaves scout on probation, and this is not asked again for the same probation."
+        );
     }
 
     #[test]

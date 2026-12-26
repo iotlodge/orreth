@@ -999,8 +999,17 @@ impl Agent {
             if let Some(p) = &proposal {
                 steps.push(format!("proposed probation for {} \u{2014} held for a person's yes; nothing is changed until then", p["args"]["name"].as_str().unwrap_or_default()));
             }
+            // a retire proposal: an agent left on probation too long is put to a person, as the kernel's own held act
+            let retiring = crate::policy::propose_retire(g, &self.universe, &policy, &seen, &self.name, &self.did).await?;
+            if let Some(n) = &retiring {
+                steps.push(crate::policy::retire_step(n));
+            }
+            let found = match &retiring {
+                Some(n) => format!("{found} I have proposed taking {n} out of service; it waits for the yes of a person who may govern."),
+                None => found,
+            };
             let held = proposal.clone().unwrap_or(Value::Null);
-            let concern_now = seen.concern;
+            let concern_now = seen.concern || retiring.is_some();
             let done = |steps: Vec<String>, reply: String| Walk::Done(Walked { steps, reply, shape: Value::Null, read: vec![experiments::KERNEL.to_string()], hops: vec![], graph: None, quiet: !truthy(&held) && !concern_now, hold: held.clone() });
             if !crate::policy::thinks(&objective, concern) {
                 steps.push(crate::policy::NO_MODEL_STEP.to_string());

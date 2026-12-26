@@ -437,4 +437,5 @@ the same files, unchanged — before any module earns the word "ported".
     `L3-code` and the owner alone when something does)), `mint_refusal` (`input.candidate` · `draft_name` ·
     `agent_known` → `expect.reason`, or null), `mint_words` (`input.agent` · `version` · `widens` → `expect.words`,
     the held act's words · `owner_only`, the refusal to anyone but the owner) and `mint_names` (the acts the kernel
-    knows · the two levels); 185 → 211.
+    knows · the two levels) and `mint_proposed` (the words when a governing person puts a widening version to
+    the owner); 185 → 212.

@@ -1252,7 +1252,7 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
             elif held["tool"] == "craft.cut":            # Phase 8 sp2: THE CUT — a draft lands on the shelf on the person's word
                 from . import crafts
                 made = crafts.cut(conn, held["args"]["person"], held["args"]["draft_id"], by=asker, ask=ask_id,
-                                  parent_marker=row[3], confirmed_by=by)
+                                  parent_marker=row[3], confirmed_by=by, pin=held["args"].get("pin"))
                 result = (f"the {made['name']} is on the shelf as version {made['version']} ({made['state']}) — "
                           f"pin {made['manifest_hash'][7:19]}…; the draft is spent")
                 if made["kind"] == "policy" and crafts.is_agent_policy(made["manifest"]):   # 0.3.0 B2 THE POLICY MINT

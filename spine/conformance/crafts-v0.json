@@ -6788,7 +6788,7 @@
     "agent_known": true
    },
    "expect": {
-    "reason": "the act retire-anyone is not one the kernel knows how to take for an agent. The acts it knows: propose-probation"
+    "reason": "the act retire-anyone is not one the kernel knows how to take for an agent. The acts it knows: propose-probation, propose-retire"
    }
   },
   {
@@ -6826,10 +6826,30 @@
    "input": {},
    "expect": {
     "acts": [
-     "propose-probation"
+     "propose-probation",
+     "propose-retire"
     ],
     "narrow": "L2",
     "widen": "L3-code"
+   }
+  },
+  {
+   "name": "mint_proposed: a governing person puts a widening version to the owner",
+   "kind": "mint_proposed",
+   "input": {
+    "proposer": "mia",
+    "agent": "identity",
+    "version": 3,
+    "widens": [
+     "a new act it may take, propose-probation, needing a person's click",
+     "its budget for thinking rises to $1.00 a day (was $0.50)"
+    ]
+   },
+   "expect": {
+    "words": "mia proposes minting version 3 of the identity agent's own policy onto the shelf. It widens what the agent may do: a new act it may take, propose-probation, needing a person's click; its budget for thinking rises to $1.00 a day (was $0.50). It is the owner's to decide, with their code or passkey",
+    "reply": "This version widens what the identity agent may do, so it is the owner's to decide. It is now waiting for the owner's yes, with their code or passkey. Nothing changes until then, and you or the owner can cancel it.",
+    "no_owner": "This version widens what the agent may do, and that takes the owner's yes. This world has no owner yet, so it cannot be published.",
+    "changed": "Nothing was published: the draft was changed after it was put to the owner. Cut the draft again to put the new text to them."
    }
   }
  ]

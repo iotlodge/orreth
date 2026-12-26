@@ -296,6 +296,7 @@ const PORTED_KINDS: &[&str] = &[
     "mint_refusal",
     "mint_words",
     "mint_names",
+    "mint_proposed",
     "graph_path",
     "hull_edge",
     "source_form",
@@ -1042,6 +1043,15 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             let w: Vec<String> = inp["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
             let owner_only = if w.is_empty() { Value::Null } else { json!(crafts::mint_owner_only(s(&inp["agent"]), &w)) };
             same!(json!({"words": crafts::mint_words(s(&inp["agent"]), inp["version"].as_i64().unwrap_or(0), &w), "owner_only": owner_only}), exp.clone(), "the mint's words");
+        }
+        "mint_proposed" => {
+            let w: Vec<String> = inp["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
+            same!(
+                json!({"words": crafts::mint_proposed_words(s(&inp["proposer"]), s(&inp["agent"]), inp["version"].as_i64().unwrap_or(0), &w),
+                       "reply": crafts::mint_proposed_reply(s(&inp["agent"])), "no_owner": crafts::MINT_NO_OWNER, "changed": crafts::MINT_CHANGED}),
+                exp.clone(),
+                "the words when a version is put to the owner"
+            );
         }
         "mint_names" => same!(
             json!({"acts": crafts::POLICY_ACTS, "narrow": crafts::MINT_NARROW_LEVEL, "widen": crafts::MINT_WIDEN_LEVEL}),

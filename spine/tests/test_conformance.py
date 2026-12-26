@@ -337,6 +337,9 @@ def test_fixture(contract, case):
     elif kind == "mint_words":
         assert {"words": crafts.mint_words(inp["agent"], inp["version"], inp["widens"]),
                 "owner_only": crafts.mint_owner_only(inp["agent"], inp["widens"]) if inp["widens"] else None} == exp
+    elif kind == "mint_proposed":
+        assert {"words": crafts.mint_proposed_words(inp["proposer"], inp["agent"], inp["version"], inp["widens"]),
+                "reply": crafts.mint_proposed_reply(inp["agent"]), "no_owner": crafts.MINT_NO_OWNER, "changed": crafts.MINT_CHANGED} == exp
     elif kind == "mint_names":
         assert {"acts": list(crafts.POLICY_ACTS), "narrow": crafts.MINT_NARROW_LEVEL, "widen": crafts.MINT_WIDEN_LEVEL} == exp
     elif kind == "craft_manifest":               # the declaration reads whole, or why not — one law per kind

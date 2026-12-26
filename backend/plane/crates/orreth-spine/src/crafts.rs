@@ -210,7 +210,7 @@ pub fn agent_policy(m: &Value) -> Value {
 // when the version WIDENS what the agent may do: then only the owner may mint it, with their code.
 
 /// The acts the kernel knows how to take for an agent under its policy.
-pub const POLICY_ACTS: [&str; 1] = ["propose-probation"];
+pub const POLICY_ACTS: [&str; 2] = ["propose-probation", "propose-retire"];
 pub const MINT_NARROW_LEVEL: &str = "L2";
 pub const MINT_WIDEN_LEVEL: &str = "L3-code";
 
@@ -315,6 +315,22 @@ pub fn mint_demand(current: &Value, candidate: &Value) -> Value {
 
 pub fn mint_owner_only(agent: &str, widens: &[String]) -> String {
     format!("This version widens what the {agent} agent may do, so only the owner of this world can put it on the shelf. What widens: {}.", widens.join("; "))
+}
+
+pub const MINT_NO_OWNER: &str = "This version widens what the agent may do, and that takes the owner's yes. This world has no owner yet, so it cannot be published.";
+pub const MINT_CHANGED: &str = "Nothing was published: the draft was changed after it was put to the owner. Cut the draft again to put the new text to them.";
+
+/// `crafts.mint_proposed_words`: the held act's words when a governing person who is not the owner puts a widening version to the owner.
+pub fn mint_proposed_words(proposer: &str, agent: &str, version: i64, widens: &[String]) -> String {
+    format!(
+        "{proposer} proposes minting version {version} of the {agent} agent's own policy onto the shelf. It widens what the agent may do: {}. It is the owner's to decide, with their code or passkey",
+        widens.join("; ")
+    )
+}
+
+/// `crafts.mint_proposed_reply`: what the person who proposed is told.
+pub fn mint_proposed_reply(agent: &str) -> String {
+    format!("This version widens what the {agent} agent may do, so it is the owner's to decide. It is now waiting for the owner's yes, with their code or passkey. Nothing changes until then, and you or the owner can cancel it.")
 }
 
 /// `crafts.mint_words`: the held act's words: what the mint lands, and what it widens.

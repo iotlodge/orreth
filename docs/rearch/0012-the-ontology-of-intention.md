@@ -2462,11 +2462,13 @@ file and restart, and nothing said who changed it.
   lesser yes · a bigger daily budget · the agent's first policy of its own. Anything else widens
   nothing: a slower duty, a dropped duty or act, a stricter yes, a smaller budget, changed words.
 - **The yes it needs** (`crafts.mint_demand`): nothing widens, a click (L2); something widens, the
-  owner's code or passkey (L3-code), and the kernel refuses anyone else before anything is held,
-  naming what widens.
+  owner's code or passkey (L3-code). When a governing person who is not the owner cuts a version
+  that widens, it is put to the owner: the question names who proposes it and what widens, and
+  only the owner's own code or passkey answers it (decision 48, as JB overturned it).
 - **What the kernel refuses outright** (`crafts.mint_refusal`, 5 cases): a policy not named for its
   agent · a draft whose name differs from the policy's · an agent that is not on the shelf · an act
-  the kernel does not know how to take (it knows one today: `propose-probation`).
+  the kernel does not know how to take (it knew one that morning, `propose-probation`; `propose-retire`
+  joined it the same day).
 - **The held act says what it is:** “minting version 3 of the identity agent's own policy onto the
   shelf. It widens what the agent may do: …”, or “It widens nothing: the agent may do no more than
   before.”
@@ -2496,18 +2498,21 @@ file and restart, and nothing said who changed it.
 | 45 | **An agent's first policy of its own counts as widening.** | It puts an agent on duty that was not on duty before. |
 | 46 | **Version text (`version`), intention and wording changes widen nothing.** | They change what is said, not what the agent may do. |
 | 47 | **An act the kernel does not know is refused, not stored.** | A policy that names an act nothing can take would read as a permission that does nothing. Today the list is one act; it grows as acts are built. |
-| 48 | **A non-owner who drafts a widening version is refused at the cut, not held for the owner.** | It follows the existing owner-only pattern. The other choice, holding it for the owner to approve, is a real alternative: it would let a governing person propose and the owner decide in one step. |
+| 48 | ~~A non-owner who drafts a widening version is refused at the cut.~~ **Overturned by JB the same day** (“hold it for you to approve, so a governing person proposes and you decide in one step”). | Built as he asked: the version is put to the owner and held **in the owner's name**, so only the owner's own code or passkey releases it. The hold carries the hash of the draft's text; if the draft is changed afterwards, the owner's yes publishes nothing and says why. The proposer or the owner can cancel. A world with no owner refuses. |
 | 49 | **The seed's keep rule covers agent policies only.** | That is what the mint needs. The same overwrite exists for every other part a person cuts over a shipped one; logged as W204, not cured here. |
 | 50 | **Under the Python kernel a minted version lands and nothing restarts.** | An agent's own policy runs on the Rust hull only, and the Python kernel has no lever to restart a body. The reply says so. |
 
-**Proven.** Fixtures on both kernels (crafts 185 → 211). Live on the Rust kernel with a scripted
+**Proven.** Fixtures on both kernels (crafts 185 → 212). Live on the Rust kernel with a scripted
 model (`tests/firmware.rs`, `a_policy_is_minted_and_the_agent_starts_a_new_life_under_it`): the
 identity agent, life 1, wore version 1. A governing person who is not the owner minted a version
 with a slower key check and no daily review, on a click: version 2 stood, the agent was on life 2
 wearing it, the key check ran every 15 minutes and the daily review was rested in the kernel's name.
-The same person was refused a version with a bigger budget, with the three things that widen named.
-The owner minted it: a click alone was refused, the code was accepted, version 3 stood, the agent
-was on life 3 wearing it and both duties stood. The start-up seed then left version 3 standing. On
+The same person then cut a version with a bigger budget: it was held in the owner's name, with
+the three things that widen named. The proposer's own yes was refused, and so was the owner's click
+without the code. The proposer changed the draft; the owner's code then published nothing and said
+why. Put to the owner again unchanged, the owner's code landed it: version 3 stood on the owner's
+name, the agent was on life 3 wearing it and both duties stood. (The owner minting a widening
+version of their own is held by the Python proof.) The start-up seed then left version 3 standing. On
 the Python kernel (`tests/test_crafts.py`): the same refusals, the two levels of yes, the version
 landing, and the seed keeping it.
 
@@ -2532,7 +2537,72 @@ landing, and the seed keeping it.
 - **For JB's kernel:** no built-in file changed in this piece, so nothing new waits for approval
   beyond what the fifth piece left.
 
-*Next in B2:* retire proposals · the cloud check (held until JB says). Then the Architect.
+*Next in B2:* ~~retire proposals~~ (built 2026-12-26, see “B2, seventh piece”) · the cloud check (held until JB says). Then the Architect.
+
+### B2, seventh piece: the retire proposal (2026-12-26, JB's word: “continue with retire proposals”)
+
+§9.3 lists “probation and retire proposals” among Identity's work. Probation proposals were the
+third piece. Until now an agent left on probation was only named in the daily review.
+
+**JB's two locks, through the question door:**
+
+| The question | His answer |
+|---|---|
+| When does Identity propose retiring something? | **Long probation only.** An agent on probation for more than 7 days gets one proposal. Things in use with no approval are still named daily and never proposed. |
+| What does the yes do? | **It rests the agent.** A governing person's click stops it at a safe point; its identity and record are kept and “restore” starts it again. Retiring it for good stays the owner's own step, with the code. |
+
+**What is built.**
+
+- **A new act a policy may list, `propose-retire`.** Both kernels know it (so a policy that names it
+  can be minted). The shipped identity policy lists it at a person's click (policy 0.4.0).
+- **On the daily review** (Rust hull), for each agent on probation more than 7 days, the identity
+  agent puts one question to a person who may govern: “The identity agent proposes taking scout
+  out of service. …” It says what yes does, what no does, and that it will not be asked again for
+  the same probation.
+- **The kernel holds the act, not the agent.** Only the kernel can stop another agent, so the
+  proposal is the kernel's own held “rest” (the same act as saying “rest scout”), asked in the
+  identity agent's name. The person's yes is recorded as theirs; the kernel then rests the agent.
+- **One proposal per probation.** Whatever the answer, the same probation is not proposed again. If
+  probation is lifted and later set again, that is a new probation.
+- **The review's answer says it proposed,** and is shown in the chat that day (a clean review stays
+  quiet).
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 51 | **The proposal is the kernel's held act, in the agent's name** (not held inside the agent's own ask, as probation is). | The agent's program cannot stop another agent; the kernel's rest already does it, with its record and its restore. |
+| 52 | **Only an agent that can be rested here is proposed.** | Today that is an agent promoted here. Others on long probation are still named by the review, with no proposal. See the correction below. |
+| 53 | **A policy that lists the act at “no further yes” is treated as a person's click.** | JB's lock is that a person decides. An agent never rests another on its own word. |
+| 54 | **Seven days is the fixed length,** the same number the review already uses. | One number in one place; it becomes a policy value when a second agent needs a different one. |
+| 55 | **The identity agent may propose resting itself** if it is the one on long probation and can be rested. | The rule makes no exception, and a person decides. |
+
+**A correction to what I told JB when I asked.** I said that resting “works for every agent”. It
+does not. The kernel can rest only an agent that was promoted here (through a trial). The agents the
+kernel ships and seats itself, the identity agent among them, cannot be rested this way today. So
+for those, a long probation is named every day and nothing is proposed. Making every agent restable
+is a kernel change of its own; I did not make it.
+
+**Proven.** Live on the Rust kernel (`tests/firmware.rs`,
+`the_identity_agent_is_on_duty_under_its_own_policy`): two agents were put on the record with 8 and
+9 days of probation, one promoted here and one not. The review named both, proposed the first only,
+and held it in the identity agent's name at a person's click; nothing changed before the yes. The
+next review did not ask again. On the owner's yes the kernel rested the agent and said how to
+restore it. A unit test holds the words and the least yes.
+
+**Said plainly, what is not built or not proven:**
+
+- **Shipped agents cannot be proposed** (the correction above).
+- **A no is not shown by a proof** (it uses the same one-per-probation rule the proof holds for a
+  second review).
+- **Nothing proposes retiring a tool, a model or a person.**
+- **The Python kernel runs no duties,** so nothing is proposed there; it only knows the act's name.
+- **JB has not seen the question in the Console.** It is asked in an agent's name, which no held
+  act was before; how the page shows it is unwalked.
+- **For JB's kernel:** the identity policy file changed (0.4.0), so after the next restart the
+  built-in list waits for `approve the built-in list`, and the identity agent waits with it.
+
+*Next in B2:* the cloud check (held until JB says). Then the Architect, then B3.
 
 ---
 

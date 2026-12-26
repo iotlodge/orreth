@@ -385,11 +385,12 @@ pub async fn cut_check<C: GenericClient>(c: &C, scope: &str, person: &str, draft
         };
         let mut m = crafts::mint_demand(&current, &body);
         if m["owner"] == json!(true) {
-            // a version that widens is the owner's to mint
+            // a version that widens is the owner's to decide: put to them, held in their name
             let owner: Option<String> = c.query_opt("SELECT person FROM spine_owner WHERE scope = $1", &[&universe]).await?.map(|r| r.get(0));
-            if owner.as_deref() != Some(person) {
-                let widens: Vec<String> = m["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
-                return Err(refused(crafts::mint_owner_only(&agent, &widens)));
+            match owner {
+                None => return Err(refused(crafts::MINT_NO_OWNER)),
+                Some(o) if o != person => m["proposed_to"] = json!(o),
+                Some(_) => {}
             }
         }
         level = m["level"].clone();
@@ -439,6 +440,28 @@ pub async fn hold_cut(g: &mut Ground, w: &World, person: &str, draft_id: &str, s
     }
     let (name, kind) = (python_str(&c["draft"]["name"]), python_str(&c["draft"]["kind"]));
     let level = python_str(&c["level"]);
+    if let Some(owner) = c["mint"]["proposed_to"].as_str() {
+        // the owner decides (JB's word 2026-12-26): the act is held in the OWNER's name, so only their own code or
+        // passkey releases it; the draft's pin rides the hold, so what they approve is what was put to them
+        let widens: Vec<String> = c["mint"]["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
+        let agent = python_str(&c["mint"]["agent"]);
+        let text = crafts::mint_proposed_words(&crate::proof::short(person), &agent, c["version"].as_i64().unwrap_or(1), &widens);
+        let held = crate::proof_live::hold_kernel_act(
+            g,
+            w,
+            &text,
+            owner,
+            CUT_TOOL,
+            json!({"draft_id": draft_id, "person": person, "pin": crafts::pin(&c["draft"]["body"])}),
+            &level,
+            None,
+            CUT_CLASS,
+            false,
+        )
+        .await?;
+        return Ok(json!({"held": held, "level": level, "class": CUT_CLASS, "shelf_name": c["shelf_name"], "verb": c["verb"], "version": c["version"], "gate": "shelf",
+                         "waits_for": "the owner", "words": crafts::mint_proposed_reply(&agent)}));
+    }
     let text = if c["mint"].is_object() {
         let widens: Vec<String> = c["mint"]["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
         crafts::mint_words(&python_str(&c["mint"]["agent"]), c["version"].as_i64().unwrap_or(1), &widens)
@@ -467,6 +490,14 @@ pub async fn cut_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str) -> 
     let (person, draft_id) = (python_str(&args["person"]), python_str(&args["draft_id"]));
     let c = cut_check(tx, &w.scope, &person, &draft_id).await?;
     let (kind, body, sn) = (python_str(&c["draft"]["kind"]), c["draft"]["body"].clone(), python_str(&c["shelf_name"]));
+    if args["pin"].as_str().is_some_and(|p| p != crafts::pin(&body)) {
+        return Err(refused(crafts::MINT_CHANGED));
+    }
+    if c["mint"]["proposed_to"].as_str().is_some_and(|o| o != by) {
+        // only the owner's own yes lands a version that widens
+        let widens: Vec<String> = c["mint"]["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
+        return Err(refused(crafts::mint_owner_only(&python_str(&c["mint"]["agent"]), &widens)));
+    }
     let row = if c["verb"] == json!("register") {
         services_live::register_in(tx, w, &sn, &kind, &body, by, None, &[]).await?
     } else {

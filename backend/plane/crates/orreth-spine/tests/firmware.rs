@@ -803,26 +803,49 @@ async fn a_policy_is_minted_and_the_agent_starts_a_new_life_under_it() {
     assert_ne!(prev, "the kernel", "version 2 was minted by a person");
     println!("minted · on a person's click version 2 stands on the shelf; the identity agent is on life 2 wearing it; its key check runs every 15 minutes and the daily review is rested");
 
-    // ---- 3. a version that widens (a bigger budget, the daily review back): refused to anyone but the owner
+    // ---- 3. a version that widens (a bigger budget, the daily review back), from a governing person who is not the
+    //         owner: it is put to the owner, held in the owner's name; nothing changes until the owner's own code
     let mut wide = shipped.clone();
     wide["version"] = json!("0.5.0");
     wide["budget"]["usd_per_day"] = json!(2);
     let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "policy", "name": "identity", "body": wide})), &mia).await;
     assert_eq!(s, 201, "{d}");
-    let (s, no) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": d["draft"]["draft_id"]})), &mia).await;
-    assert!((400..500).contains(&s), "{s} {no}");
-    let why = no.to_string();
-    assert!(why.contains("This version widens what the identity agent may do, so only the owner of this world can put it on the shelf.") && why.contains("its budget for thinking rises to $2.00 a day (was $0.50)") && why.contains("a new duty, identity-records, every 86400 seconds") && why.contains("the duty key-proofs runs more often (every 300 seconds, was 900)"), "{why}");
-    println!("refused · a version that widens is not a governing person's to mint: {}", &why[..120.min(why.len())]);
-
-    // ---- 4. the owner mints it, and it needs the owner's code
-    let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "policy", "name": "identity", "body": wide})), &jb).await;
-    assert_eq!(s, 201, "{d}");
-    let (s, held) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": d["draft"]["draft_id"]})), &jb).await;
-    assert_eq!((s, held["level"].as_str(), held["version"].as_i64()), (202, Some("L3-code"), Some(3)), "{held}");
+    let draft_id = d["draft"]["draft_id"].as_str().unwrap().to_string();
+    let (s, held) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": draft_id})), &mia).await;
+    assert_eq!((s, held["level"].as_str(), held["version"].as_i64(), held["waits_for"].as_str()), (202, Some("L3-code"), Some(3), Some("the owner")), "{held}");
+    assert_eq!(held["words"], json!(orreth_spine::crafts::mint_proposed_reply("identity")), "{held}");
     let ask_id = held["held"].as_str().unwrap().to_string();
+    let (_, q) = knock(port, "GET", &format!("/ask/{ask_id}"), None, &jb).await;
+    let q = q.to_string();
+    assert!(q.contains("mia proposes minting version 3 of the identity agent's own policy onto the shelf.") && q.contains("its budget for thinking rises to $2.00 a day (was $0.50)") && q.contains("a new duty, identity-records, every 86400 seconds") && q.contains("the duty key-proofs runs more often (every 300 seconds, was 900)"), "{q}");
+    // the proposer's own yes does nothing; nor does the owner's click without the code
+    let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true})), &mia).await;
+    assert_eq!(s, 403, "the proposer cannot approve their own proposal");
     let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true})), &jb).await;
     assert_eq!(s, 403, "a click is not enough for a version that widens");
+    // the proposer changes the draft after putting it to the owner: the owner's yes then publishes nothing
+    let mut wider = wide.clone();
+    wider["budget"]["usd_per_day"] = json!(50);
+    let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "policy", "name": "identity", "body": wider, "draft_id": draft_id})), &mia).await;
+    assert_eq!(s, 201, "{d}");
+    let code = proof::totp(&jb_secret, proof_live::now_unix()).unwrap();
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true, "code": code})), &jb).await;
+    println!("the owner's yes on a changed draft answered: {s} {r}");
+    assert!((400..500).contains(&s) && r.to_string().contains("the draft was changed after it was put to the owner"), "{s} {r}");
+    assert_eq!(state(&g, &u, &did).await.2, 2, "nothing was published");
+    // the act still waits; the proposer lets it go (a governing person may always say no)
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": false})), &mia).await;
+    assert!(s < 300, "{s} {r}");
+    wait_for(port, &format!("/ask/{ask_id}"), &jb, Duration::from_secs(30), |v| v["status"] == json!("cancelled")).await;
+    println!("held · a governing person's wider version waited for the owner; changed after it was put to them, the owner's yes published nothing");
+
+    // ---- 4. put to the owner again, unchanged this time: the owner's code lands it
+    let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "policy", "name": "identity", "body": wide, "draft_id": draft_id})), &mia).await;
+    assert_eq!(s, 201, "{d}");
+    let (s, held) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": draft_id})), &mia).await;
+    assert_eq!((s, held["waits_for"].as_str()), (202, Some("the owner")), "{held}");
+    let ask_id = held["held"].as_str().unwrap().to_string();
+    tokio::time::sleep(Duration::from_secs(31)).await; // a six-digit code is good once: wait for the next one
     let code = proof::totp(&jb_secret, proof_live::now_unix()).unwrap();
     let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true, "code": code})), &jb).await;
     assert!(s < 300, "{s} {r}");
@@ -832,7 +855,9 @@ async fn a_policy_is_minted_and_the_agent_starts_a_new_life_under_it() {
     assert_eq!((lives, worn.as_deref(), version), (3, Some(pin3.as_str()), 3), "life 3 wears version 3");
     let want = ((300, true, None), (86400, true, None));
     assert_eq!(duties(&g, &u, want.clone()).await, want, "both duties stand again, at the new policy's cadence");
-    println!("minted · on the owner's code version 3 stands; the identity agent is on life 3 wearing it; both duties stand");
+    let by: String = g.client().query_one("SELECT by_did FROM spine_service_versions WHERE name = 'identity.policy' AND scope = $1 AND version = 3", &[&u]).await.unwrap().get(0);
+    assert_eq!(by, "did:orreth:person:jb", "the version stands on the owner's yes");
+    println!("minted · on the owner's code the proposed version 3 stands; the identity agent is on life 3 wearing it; both duties stand");
 
     // ---- 5. the kernel's start-up seed leaves a person's version standing
     let seeded = orreth_spine::crafts_live::seed(&mut g, &world, &spine_dir()).await.expect("the seed runs");
@@ -1083,6 +1108,71 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
     let (_, rthree) = knock(port, "GET", &format!("/ask/{r3}"), None, &jb).await;
     assert!(!rthree["reply"].as_str().unwrap_or_default().contains("a-ghost"), "{rthree}");
     println!("reviewed · the daily review named what nobody approved, wrote one line, and asked no model: {said}");
+
+    // ---- B2 seventh piece, THE RETIRE PROPOSAL (JB's locks 2026-12-26: long probation only · yes rests it): an agent
+    //      promoted here, left on probation for more than 7 days, is put to a person once; the yes rests it
+    let scout = format!("did:orreth:agent:scout{tok}");
+    g.client()
+        .execute(
+            "INSERT INTO spine_identities (did, scope, kind, name, home_cell, born_at, born_approval, state, state_at, source, probation_at, probation_why, probation_by) \
+             VALUES ($1, $2, 'body', 'scout', 'local', '2026-12-01T00:00:00.000Z', 'apr-test', 'probation', '2026-12-10T00:00:00.000Z', 'body', now() - interval '8 days', 'a test', 'did:orreth:person:jb')",
+            &[&scout, &u],
+        )
+        .await
+        .unwrap();
+    // one that cannot be rested here (never promoted here): named by the review, never proposed
+    let stray = format!("did:orreth:agent:stray{tok}");
+    g.client()
+        .execute(
+            "INSERT INTO spine_identities (did, scope, kind, name, home_cell, born_at, born_approval, state, state_at, source, probation_at, probation_why, probation_by) \
+             VALUES ($1, $2, 'body', 'stray', 'local', '2026-12-01T00:00:00.000Z', 'apr-test', 'probation', '2026-12-10T00:00:00.000Z', 'body', now() - interval '9 days', 'a test', 'did:orreth:person:jb')",
+            &[&stray, &u],
+        )
+        .await
+        .unwrap();
+    g.client()
+        .execute("INSERT INTO spine_body_seats (name, scope, template, at_path, state, version, by_did) VALUES ('scout', $1, 'scout.template', $1, 'active', 1, 'did:orreth:person:jb')", &[&u])
+        .await
+        .unwrap();
+    let proposals = || {
+        let (g, u) = (&g, u.clone());
+        async move {
+            g.client()
+                .query("SELECT ask_id, person, status, text, held::jsonb -> 'args' ->> 'name', held::jsonb ->> 'level' FROM spine_asks WHERE scope = $1 AND held IS NOT NULL AND held::jsonb ->> 'tool' = 'body.rest' ORDER BY asked_at", &[&u])
+                .await
+                .unwrap()
+                .iter()
+                .map(|r| (r.get::<_, String>(0), r.get::<_, String>(1), r.get::<_, String>(2), r.get::<_, String>(3), r.get::<_, Option<String>>(4), r.get::<_, Option<String>>(5)))
+                .collect::<Vec<_>>()
+        }
+    };
+    let r4 = review(4).await;
+    let (_, rfour) = knock(port, "GET", &format!("/ask/{r4}"), None, &jb).await;
+    let said4 = rfour["reply"].as_str().unwrap_or_default().to_string();
+    assert!(said4.contains("On probation for more than 7 days: scout, stray.") && said4.ends_with("I have proposed taking scout out of service; it waits for the yes of a person who may govern."), "{said4}");
+    assert_eq!(rfour["quiet"], json!(false), "a review that proposed something is shown: {rfour}");
+    let held = proposals().await;
+    assert_eq!(held.len(), 1, "one proposal, for the one that can be rested here: {held:?}");
+    let (pid, asker, status, text, name, level) = held[0].clone();
+    assert_eq!((asker.as_str(), status.as_str(), name.as_deref(), level.as_deref()), (did.as_str(), "awaiting-confirm", Some("scout"), Some("L2")), "held in the identity agent's name, as the kernel's own act");
+    assert_eq!(text, orreth_spine::policy::retire_words("identity", "scout", 7));
+    let seat_state = || {
+        let (g, u) = (&g, u.clone());
+        async move { g.client().query_one("SELECT state FROM spine_body_seats WHERE name = 'scout' AND scope = $1", &[&u]).await.unwrap().get::<_, String>(0) }
+    };
+    assert_eq!(seat_state().await, "active", "nothing is changed until a person says yes");
+    // the same review again: not asked twice
+    let _r5 = review(5).await;
+    assert_eq!(proposals().await.len(), 1, "one proposal per probation");
+    // a person who may govern says yes: the kernel rests the agent
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": pid, "approve": true})), &jb).await;
+    assert!(s < 300, "{s} {r}");
+    let done = wait_for(port, &format!("/ask/{pid}"), &jb, Duration::from_secs(30), |v| v["status"] == json!("replied")).await;
+    assert_eq!(seat_state().await, "rested", "{done}");
+    println!("proposed · the identity agent proposed taking scout out of service after 8 days on probation; on a person's yes the kernel rested it: {}", done["reply"].as_str().unwrap_or_default());
+    // and afterwards the review does not ask again
+    let _r6 = review(6).await;
+    assert_eq!(proposals().await.len(), 1);
 
     // ---- a person rests the duty: it stays in the record, and it does not come due again
     let (s, r) = knock(port, "POST", "/schedules/rest", Some(&json!({"schedule_id": sid})), &jb).await;

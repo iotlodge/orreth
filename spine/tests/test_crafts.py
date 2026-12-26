@@ -269,13 +269,30 @@ def test_a_policy_is_minted_the_yes_rises_when_it_widens_and_the_seed_keeps_it(p
     assert "identity.policy is on the shelf as version 2" in out["reply"] and "This kernel does not restart the identity agent" in out["reply"]
     two = services.get(pg, "identity.policy")
     assert two["version"] == 2 and two["manifest"]["objectives"][0]["every_s"] == 900
-    # a version that widens: refused to anyone but the owner; from the owner it is held for the code
+    # a version that widens, from someone who is not the owner: put to the owner, held in the OWNER's name, bound
+    # to the draft's exact text (JB's word 2026-12-26: a governing person proposes, the owner decides)
     wide = json.loads(json.dumps(shipped)); wide["version"] = "0.5.0"; wide["budget"]["usd_per_day"] = 2
     d = crafts.save_draft(pg, OTHER, "policy", "identity", wide)
-    with pytest.raises(crafts.CraftRefused, match="only the owner of this world can put it on the shelf") as no:
-        crafts.cut_check(pg, OTHER, d["draft_id"])
-    assert "its budget for thinking rises to $2.00 a day (was $0.50)" in str(no.value)
-    assert "the duty key-proofs runs more often (every 300 seconds, was 900)" in str(no.value)
+    c = crafts.cut_check(pg, OTHER, d["draft_id"])
+    assert (c["level"], c["mint"]["proposed_to"]) == ("L3-code", PERSON)
+    held = crafts.hold_cut(pg, OTHER, d["draft_id"])
+    cur.execute("SELECT person, held, text FROM spine_asks WHERE ask_id = %s", (held,))
+    asker, h, text = cur.fetchone()
+    h = json.loads(h)
+    assert asker == PERSON and h["level"] == "L3-code" and h["args"]["person"] == OTHER and h["args"]["pin"] == services.pin(wide)
+    assert text.startswith("other proposes minting version 3 of the identity agent's own policy onto the shelf. It widens what the agent may do: ")
+    assert "its budget for thinking rises to $2.00 a day (was $0.50)" in text and "the duty key-proofs runs more often (every 300 seconds, was 900)" in text
+    # the draft changed after it was put to the owner: the owner's yes publishes nothing
+    crafts.save_draft(pg, OTHER, "policy", "identity", dict(wide, budget={"usd_per_day": 50}), draft_id=d["draft_id"])
+    with pytest.raises(crafts.CraftRefused, match="the draft was changed after it was put to the owner"):
+        crafts.cut(pg, OTHER, d["draft_id"], by=PERSON, pin=h["args"]["pin"])
+    # and a yes that is not the owner's own never lands it
+    with pytest.raises(crafts.CraftRefused, match="only the owner of this world can put it on the shelf"):
+        crafts.cut(pg, OTHER, d["draft_id"], by=OTHER)
+    assert services.get(pg, "identity.policy")["version"] == 2
+    proof.settle_kernel_act(pg, held, approve=False, by=OTHER)
+    crafts.discard_draft(pg, OTHER, d["draft_id"])
+    # the owner's own widening version is held for the owner's code
     d = crafts.save_draft(pg, PERSON, "policy", "identity", wide)
     c = crafts.cut_check(pg, PERSON, d["draft_id"])
     assert (c["level"], c["mint"]["owner"], len(c["mint"]["widens"])) == ("L3-code", True, 2)

@@ -1604,6 +1604,8 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                         return self._json(202, {"held": held, "level": c["level"], "class": crafts.CUT_CLASS,
                                                 "shelf_name": c["shelf_name"], "verb": c["verb"], "version": c["version"],
                                                 "gate": c.get("gate", "shelf"),      # Phase 8 sp4: an agent's cut opens the Experiment
+                                                **({"waits_for": "the owner", "words": crafts.mint_proposed_reply(c["mint"]["agent"])}
+                                                   if (c.get("mint") or {}).get("proposed_to") else {}),   # 0.3.0 B2: put to the owner
                                                 **({"room": c["room"], "cases": c["cases"]} if c.get("gate") == "experiment" else {})})
                 except crafts.CraftRefused as e:
                     return self._json(400, {"error": str(e)})

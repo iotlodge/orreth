@@ -231,7 +231,7 @@ def is_agent_policy(manifest) -> bool:
     return isinstance(manifest, dict) and manifest.get("format") == AGENT_POLICY
 
 
-POLICY_ACTS = ("propose-probation",)     # the acts the kernel knows how to take for an agent under its policy
+POLICY_ACTS = ("propose-probation", "propose-retire")     # the acts the kernel knows how to take for an agent under its policy
 
 
 def _usd(v) -> str:
@@ -297,6 +297,24 @@ def mint_demand(current, candidate: dict) -> dict:
 def mint_owner_only(agent: str, widens: list[str]) -> str:
     return (f"This version widens what the {agent} agent may do, so only the owner of this world can put it "
             f"on the shelf. What widens: {'; '.join(widens)}.")
+
+
+MINT_NO_OWNER = ("This version widens what the agent may do, and that takes the owner's yes. "
+                 "This world has no owner yet, so it cannot be published.")
+MINT_CHANGED = ("Nothing was published: the draft was changed after it was put to the owner. "
+                "Cut the draft again to put the new text to them.")
+
+
+def mint_proposed_words(proposer: str, agent: str, version: int, widens: list[str]) -> str:
+    """The held act's words when a governing person who is not the owner puts a widening version to the owner."""
+    return (f"{proposer} proposes minting version {version} of the {agent} agent's own policy onto the shelf. "
+            f"It widens what the agent may do: {'; '.join(widens)}. It is the owner's to decide, with their code or passkey")
+
+
+def mint_proposed_reply(agent: str) -> str:
+    """What the person who proposed is told."""
+    return (f"This version widens what the {agent} agent may do, so it is the owner's to decide. It is now waiting "
+            "for the owner's yes, with their code or passkey. Nothing changes until then, and you or the owner can cancel it.")
 
 
 def mint_words(agent: str, version: int, widens: list[str]) -> str:
@@ -1017,8 +1035,11 @@ def cut_check(conn, person: str, draft_id: str) -> dict:
         current = standing["manifest"] if standing and standing["kind"] == "policy" and standing["state"] != "retired" else None
         mint = mint_demand(current, d["body"])
         seat.ensure_schema(conn)
-        if mint["owner"] and seat.owner(conn) != person:   # a version that widens is the owner's to mint
-            raise CraftRefused(mint_owner_only(str(d["body"]["agent"]), mint["widens"]))
+        own = seat.owner(conn)
+        if mint["owner"] and own is None:
+            raise CraftRefused(MINT_NO_OWNER)
+        if mint["owner"] and own != person:   # a version that widens is the owner's to decide: put to them, held in their name
+            mint = dict(mint, proposed_to=own)
         dem = dict(dem, level=mint["level"])
     if dem["gate"] == "experiment":                  # Phase 8 sp4: an agent's cut OPENS the Experiment
         from . import experiments
@@ -1063,7 +1084,17 @@ def hold_cut(conn, person: str, draft_id: str, *, session: str | None = None) ->
     if c.get("gate") == "experiment":
         from . import experiments
         return experiments.hold_open(conn, person, draft_id, session=session)["held"]
-    text = (mint_words(c["mint"]["agent"], c["version"], c["mint"]["widens"]) if c.get("mint")
+    m = c.get("mint")
+    if m and m.get("proposed_to"):
+        # the owner decides (JB's word 2026-12-26): the act is held in the OWNER's name, so only their own code
+        # or passkey releases it; the draft's pin rides the hold, so what they approve is what was put to them
+        from .proof import short
+        from . import services
+        return hold_kernel_act(conn, text=mint_proposed_words(short(person), m["agent"], c["version"], m["widens"]),
+                               person=m["proposed_to"], tool=CUT_TOOL,
+                               args={"draft_id": draft_id, "person": person, "pin": services.pin(c["draft"]["body"])},
+                               level=c["level"], cls=CUT_CLASS)
+    text = (mint_words(m["agent"], c["version"], m["widens"]) if m
             else cut_words(c["draft"]["name"], c["draft"]["kind"], c["verb"], c["version"]))
     return hold_kernel_act(conn, text=text,
                            person=person, tool=CUT_TOOL, args={"draft_id": draft_id, "person": person},
@@ -1071,7 +1102,7 @@ def hold_cut(conn, person: str, draft_id: str, *, session: str | None = None) ->
 
 
 def cut(conn, person: str, draft_id: str, *, by: str | None = None, ask: str | None = None,
-        parent_marker: str | None = None, confirmed_by: str | None = None) -> dict:
+        parent_marker: str | None = None, confirmed_by: str | None = None, pin: str | None = None) -> dict:
     """The settled cut: the draft lands on the shelf — registered, or the next version — as the
     ladder's own fact with the person on the chain (`by` the author, `confirmed_by` the one who
     said yes); the draft is spent. Returns the shelf row."""
@@ -1079,6 +1110,10 @@ def cut(conn, person: str, draft_id: str, *, by: str | None = None, ask: str | N
     c = cut_check(conn, person, draft_id)
     d, sn = c["draft"], c["shelf_name"]
     who = by or person
+    if pin is not None and services.pin(d["body"]) != pin:
+        raise CraftRefused(MINT_CHANGED)
+    if (c.get("mint") or {}).get("proposed_to") not in (None, who):
+        raise CraftRefused(mint_owner_only(c["mint"]["agent"], c["mint"]["widens"]))   # only the owner's own yes lands it
     if c["verb"] == "register":
         row = services.register(conn, sn, d["kind"], d["body"], by=who)
     else:
