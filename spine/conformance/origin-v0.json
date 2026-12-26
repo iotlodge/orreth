@@ -1425,6 +1425,30 @@
    "expect": {
     "words": "grader was asked to prove who it is and has not answered. The identity agent found this on its duty. Nothing was stopped: a person who may govern decides whether to put grader on probation."
    }
+  },
+  {
+   "name": "origin_detection_of: identity-unapproved",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "identity-unapproved"
+   },
+   "expect": {
+    "kind": "unborn-actor"
+   }
+  },
+  {
+   "name": "origin_detection_words: identity-unapproved, found on the daily review",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "analyzer",
+    "role": "actor",
+    "act": "stand",
+    "reason": "identity-unapproved",
+    "mode": "duty"
+   },
+   "expect": {
+    "words": "analyzer is in use here and no person has approved it. The identity agent found this on its daily review. Nothing was stopped: the owner approves it by saying \u201capprove the births\u201d, or it is retired."
+   }
   }
  ]
 }

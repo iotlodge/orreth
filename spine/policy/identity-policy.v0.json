@@ -1,7 +1,7 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "identity",
- "version": "0.2.0",
+ "version": "0.3.0",
  "agent": "identity",
  "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
  "intention": "Every self here is known, keyed and current.",
@@ -13,6 +13,14 @@
    "observe": "key-proofs",
    "accept": "No agent failed its proof, and none has left a proof unanswered.",
    "think": "on-concern"
+  },
+  {
+   "name": "identity-records",
+   "words": "Review that everyone and everything in use here has a person's approval behind it.",
+   "every_s": 86400,
+   "observe": "identity-records",
+   "accept": "Nothing in use here is without a person's approval.",
+   "think": "never"
   }
  ],
  "acts": [

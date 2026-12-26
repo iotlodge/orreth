@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp2, THE SHELF WIDENED: the craft kinds · the wear rows · the hull's edges · the cut's demand · 2026-10-05
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the graph language grows (tool · ask · wait · `judge` · `verdict` · `rounds`); the run-time pick `next_node`, `node`, `when_words`, `rounds_of` ported · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent's own structured policy (`orreth-agent-policy/1`) is a policy craft · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a second check a policy may name, `identity-records` · 2026-12-25
 //! THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9), PURE — the laws
 //! `orreth_spine.crafts` keeps, word for word (fixture `crafts-v0.json`): the craft
 //! kinds a body is made of (`template · prompt · skill · policy · graph · binding ·
@@ -130,7 +131,7 @@ pub const AGENT_POLICY: &str = "orreth-agent-policy/1";
 /// When the agent's model is asked about what a check found.
 pub const POLICY_THINKS: [&str; 3] = ["never", "on-concern", "always"];
 /// The checks the kernel knows how to run, by name.
-pub const POLICY_OBSERVES: [&str; 1] = ["key-proofs"];
+pub const POLICY_OBSERVES: [&str; 2] = ["key-proofs", "identity-records"];
 pub const POLICY_MIN_EVERY_S: i64 = 60;
 pub const POLICY_LEVELS: [&str; 5] = ["L1", "L2", "L3-code", "L3-master", "L3-group"];
 

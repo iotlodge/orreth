@@ -4303,7 +4303,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records"
    }
   },
   {
@@ -4648,6 +4648,53 @@
    "expect": {
     "ok": false,
     "reason": "a policy wears a version"
+   }
+  },
+  {
+   "name": "craft_manifest: the identity agent's policy with its daily review",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.3.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
    }
   }
  ]

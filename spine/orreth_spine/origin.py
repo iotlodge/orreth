@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A2 (canon 0012 §4.1 · §5 · §17): THE ORIGIN LAW — an act by a self with no person's yes behind its birth is refused · 2026-12-21
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK (canon 0012 §5): every refusal named as a detection, read by a governing person, marked seen · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: what an agent's duty found is a line in the detections book (a wrong or missing proof), and is not counted as a stop by the approval rules · 2026-12-25
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: Identity's daily review of the identity records (`identity-records`, `identity-unapproved`) · 2026-12-25
 """THE ORIGIN LAW (canon 0012 §4.1 kernel law 1 · §5 the enforcement · §17 A2).
 
 A1 recorded every self and the person's yes behind its birth, and refused
@@ -136,6 +137,7 @@ BUILTIN_AWAITING = "builtin-awaiting"
 PROOF_WRONG = "key-proof-wrong"
 PROOF_UNANSWERED = "key-proof-unanswered"
 UNPROVEN = "unproven"
+IDENTITY_UNAPPROVED = "identity-unapproved"   # found on the identity agent's daily review: in use, no person's approval behind it
 DUTY = "duty"                   # the row's setting: found on a duty, nothing was stopped
 GOVERN_ONLY = "Only a person who may govern this world can read what the approval rules stopped."
 _ACT_WORDS = {"tool": "use a tool", "think": "use an AI model", "ping": "run a health check", "intent.plan": "plan work"}
@@ -150,7 +152,7 @@ def detection_of(reason: str) -> str:
         return ORIGIN_MISSING
     if reason == CHAIN_BROKEN:
         return CHAIN_BROKEN
-    if reason in REASONS:
+    if reason in REASONS or reason == IDENTITY_UNAPPROVED:
         return UNBORN_ACTOR
     if reason in (PROOF_WRONG, PROOF_UNANSWERED):
         return UNPROVEN
@@ -160,6 +162,9 @@ def detection_of(reason: str) -> str:
 def detection_words(name: str, role: str, act: str, reason: str, mode: str) -> str:
     """One detection as a plain sentence: who, what they tried, why it was
     wrong, and whether it was stopped or (on watch) let through."""
+    if reason == IDENTITY_UNAPPROVED:                 # 0.3.0 B2: found on the identity agent's daily review
+        return (f"{name} is in use here and no person has approved it. The identity agent found this on its daily review. "
+                "Nothing was stopped: the owner approves it by saying \u201capprove the births\u201d, or it is retired.")
     if reason in (PROOF_WRONG, PROOF_UNANSWERED):     # 0.3.0 B2: found on the identity agent's duty
         what = ("gave a wrong proof of who it is when the kernel asked" if reason == PROOF_WRONG
                 else "was asked to prove who it is and has not answered")

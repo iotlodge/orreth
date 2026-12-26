@@ -2296,8 +2296,57 @@ push since sent JB a failure email. Cured: without the feature those two cases a
 say so; the CI's own command now passes on this machine. Said plainly: the CI therefore does not
 check those two cases, and it has never run the live proofs, which need the rig.
 
-*Next in B2:* the remaining Identity objectives · the policy mint · skills that bring tools.
-Cloud reading stays held until JB says. The Architect follows as a new agent.
+### B2, fourth piece: Identity's daily review (2026-12-25, JB's word: “continue with the remaining Identity objectives”)
+
+§9.3 gives Identity three standing objectives. The key proofs were built first. This is the second:
+“attributes reviewed (daily)”. The third, cloud identities, stays held on JB's word.
+
+**What is built.** The policy (now 0.3.0) carries a second objective, `identity-records`, once a
+day. Fixed code reads the kernel's own identity record for the world and says three things:
+
+| What it reads | What it does with it |
+|---|---|
+| Anyone or anything in use (active or on probation) with no person's approval behind it | The concern. Named in the answer, and one line each in the detections book. |
+| How many carry no criticality or classification mark | Said as a count. Not a concern. |
+| Agents on probation for more than 7 days | Named. Not a concern. |
+
+The model is never asked (`think: never`), so the review costs nothing. A clean review is quiet,
+as every fixed-code check now is.
+
+**Decisions made alone, for JB to overturn.**
+
+31. **Missing marks are said, not raised.** Nothing reads criticality or classification yet to
+    decide anything, and on JB's world none of the 63 on record carries one. Raising 63 lines a day
+    for something with no consequence would bury the lines that matter. When a mark starts to
+    govern something, this becomes a concern.
+32. **A standing fault is one line, counted at most once a day.** A wrong proof is an event; an
+    unapproved identity is a condition. While it stands, its line counts up once a day, so it
+    shows as new again each day until the owner approves or retires it.
+33. **The book files it under the canon's “unborn actor”**, not a new kind: it is the same fault
+    the approval rules stop one act at a time, seen whole once a day.
+34. **The review reads the record as it stands.** It does not first bring the record up to date
+    with its sources; the kernel already does that on its own clock.
+35. **More than eight names are counted, not listed,** in the spoken answer. The book still holds
+    a line for each.
+36. **Nothing is proposed.** The policy lists no act for an unapproved identity or a long
+    probation. Retire proposals (§9.3) are not built.
+
+*Said plainly.*
+
+- **Proven live:** the duty declared daily and quiet · an unapproved tool on the record named in
+  the answer · one line in the book with its plain words · the same fault found again the same
+  day adding nothing · approved, and no longer named · no model call.
+- **Not proven live:** the count going up on the next day · the long-probation words (unit-tested
+  only) · a wholly clean review.
+- **On JB's world today** the record shows two in use with no approval: the tool `lookup` and the
+  built-in agent `analyzer`. The first review after a restart will name them.
+- **With the approval rules on watch,** an unapproved agent's acts are already written in the same
+  book one by one. The daily line is a second line about the same agent, said differently.
+- **For JB's kernel:** the policy file changed, so the built-in list waits for
+  `approve the built-in list` after the restart, and Identity's duties wait for it.
+
+*Next in B2:* the cloud check (held until JB says) · the policy mint · skills that bring tools.
+The Architect follows as a new agent.
 
 ---
 

@@ -700,6 +700,63 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
     assert!(why.get::<_, Option<String>>(0).unwrap().starts_with("it gave a wrong proof of who it is") && why.get::<_, Option<String>>(1).as_deref() == Some("did:orreth:person:jb"), "the reason and the person are on record");
     println!("decided · on the person's yes the agent is on probation: {}", done["reply"].as_str().unwrap());
 
+    // ---- THE DAILY REVIEW: the policy's second duty reads the identity records by fixed code, and the model is never asked
+    const REVIEW: &str = "Review that everyone and everything in use here has a person's approval behind it.";
+    let rv = g.client().query_one("SELECT schedule_id, every_s, quiet FROM spine_schedules WHERE scope = $1 AND runner = 'identity' AND text = $2", &[&u, &REVIEW]).await.expect("the daily review is declared");
+    let rid: String = rv.get(0);
+    assert_eq!((rv.get::<_, i32>(1), rv.get::<_, bool>(2)), (86400, true));
+    // something in use that nobody approved, on the kernel's own record
+    let ghost = format!("did:orreth:tool:ghost{tok}");
+    g.client()
+        .execute(
+            "INSERT INTO spine_identities (did, scope, kind, name, home_cell, born_at, state, state_at, source) VALUES ($1, $2, 'tool', 'a-ghost', 'local', '2026-12-25T00:00:00.000Z', 'active', '2026-12-25T00:00:00.000Z', 'service')",
+            &[&ghost, &u],
+        )
+        .await
+        .unwrap();
+    let review = |n: i64| {
+        let (g, rid) = (&g, rid.clone());
+        async move {
+            g.client().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = $1", &[&rid]).await.unwrap();
+            let end = Instant::now() + Duration::from_secs(120);
+            loop {
+                let rows = g.client().query("SELECT o.ref FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref WHERE o.schedule_id = $1 AND a.status IN ('replied', 'failed', 'awaiting-confirm', 'cancelled') ORDER BY o.at", &[&rid]).await.unwrap();
+                if rows.len() as i64 >= n {
+                    return rows[(n - 1) as usize].get::<_, String>(0);
+                }
+                assert!(Instant::now() < end, "review {n} never landed");
+                tokio::time::sleep(Duration::from_millis(300)).await;
+            }
+        }
+    };
+    let ghost_line = || {
+        let (g, u, ghost) = (&g, u.clone(), ghost.clone());
+        async move { g.client().query_opt("SELECT n, act, name FROM spine_origin_refusals WHERE scope = $1 AND did = $2 AND reason = 'identity-unapproved' AND mode = 'duty'", &[&u, &ghost]).await.unwrap().map(|r| (r.get::<_, i64>(0), r.get::<_, String>(1), r.get::<_, String>(2))) }
+    };
+    let r1 = review(1).await;
+    let (_, rone) = knock(port, "GET", &format!("/ask/{r1}"), None, &jb).await;
+    let said = rone["reply"].as_str().unwrap_or_default().to_string();
+    assert_eq!(rone["status"], json!("replied"), "{rone}");
+    assert!(said.contains("no person's approval behind") && said.contains("a-ghost (tool)") && said.contains("approve the births") && said.ends_with("I have put this in the detections book for a person who may govern."), "{said}");
+    assert!(said.contains("have not been marked for how critical or how private they are"), "{said}");
+    assert_eq!(rone["text"], json!("Standing check for identity (daily): \u{201c}Review that everyone and everything in use here has a person's approval behind it.\u{201d} Fixed code runs it. No AI model is asked unless it finds something wrong."), "{rone}");
+    assert_eq!((rone["quiet_duty"].clone(), rone["quiet"].clone()), (json!(true), json!(false)), "a review that found something is shown: {rone}");
+    assert_eq!(metered(r1.clone()).await, 0, "the daily review never asks the model");
+    assert_eq!(ghost_line().await, Some((1, "stand".to_string(), "a-ghost".to_string())));
+    let (_, book) = knock(port, "GET", "/detections", None, &jb).await;
+    let line = book["detections"].as_array().unwrap().iter().find(|d| d["reason"] == json!("identity-unapproved") && d["name"] == json!("a-ghost")).unwrap_or_else(|| panic!("the review's line is in the book: {book}")).clone();
+    assert_eq!(line["words"], json!("a-ghost is in use here and no person has approved it. The identity agent found this on its daily review. Nothing was stopped: the owner approves it by saying \u{201c}approve the births\u{201d}, or it is retired."), "{line}");
+    assert_eq!(line["kind"], json!("unborn-actor"), "{line}");
+    // the same fault found again the same day adds nothing
+    let _r2 = review(2).await;
+    assert_eq!(ghost_line().await.map(|l| l.0), Some(1), "a standing fault is counted once a day, not once a round");
+    // approved: the next review no longer names it
+    g.client().execute("UPDATE spine_identities SET born_approval = 'apr-test' WHERE did = $1 AND scope = $2", &[&ghost, &u]).await.unwrap();
+    let r3 = review(3).await;
+    let (_, rthree) = knock(port, "GET", &format!("/ask/{r3}"), None, &jb).await;
+    assert!(!rthree["reply"].as_str().unwrap_or_default().contains("a-ghost"), "{rthree}");
+    println!("reviewed · the daily review named what nobody approved, wrote one line, and asked no model: {said}");
+
     // ---- a person rests the duty: it stays in the record, and it does not come due again
     let (s, r) = knock(port, "POST", "/schedules/rest", Some(&json!({"schedule_id": sid})), &jb).await;
     assert!(s < 300, "rest: {s} {r}");

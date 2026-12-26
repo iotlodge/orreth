@@ -1008,7 +1008,7 @@
         },
         {
           "say": "read detections \u00b7 detections seen",
-          "does": "\u201cread detections\u201d lists what the approval rules stopped, new ones first: who it was, what it tried, and why. Each line counts how many times. The Monitor shows a red line while any is new. \u201cdetections seen\u201d marks them as seen; nothing is removed, and the same thing happening again shows as new. The list also holds what the identity agent finds on its standing check: an agent that gave a wrong proof of who it is, or was asked and did not answer. Nothing is stopped for those; you decide whether to put that agent on probation."
+          "does": "\u201cread detections\u201d lists what the approval rules stopped, new ones first: who it was, what it tried, and why. Each line counts how many times. The Monitor shows a red line while any is new. \u201cdetections seen\u201d marks them as seen; nothing is removed, and the same thing happening again shows as new. The list also holds what the identity agent finds on its standing check: an agent that gave a wrong proof of who it is, or was asked and did not answer. Nothing is stopped for those; you decide whether to put that agent on probation. Once a day it also lists anyone or anything in use here that no person has approved; \u201capprove the births\u201d clears those."
         }
       ]
     },

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent on duty under its own policy · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: the daily review of the identity records (`identity-records`) · 2026-12-25
 //! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
 //! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
 //! what the Rust hull does with one:
@@ -84,6 +85,45 @@ pub fn key_proofs_words(checked: i64, failed: &[String], unanswered: &[String], 
     (true, format!("In the last {hours} hours {checked} proofs were right, and {}.", parts.join("; ")))
 }
 
+/// How long on probation before the daily review names it.
+pub const PROBATION_LONG_DAYS: i64 = 7;
+
+/// How many names a review says before it counts the rest; every one is still a line in the detections book.
+pub const NAMED_MAX: usize = 8;
+
+fn named(names: &[String]) -> String {
+    if names.len() <= NAMED_MAX {
+        return names.join(", ");
+    }
+    format!("{}, and {} more (the detections book lists every one)", names[..NAMED_MAX].join(", "), names.len() - NAMED_MAX)
+}
+
+/// THE IDENTITY-RECORDS REVIEW, in words. `unapproved` are in use with no person's approval behind them
+/// (the concern); `unmarked` is how many carry no criticality or classification (said, not a concern: nothing
+/// depends on those marks yet); `long` have been on probation more than `PROBATION_LONG_DAYS` (said, not a concern).
+pub fn records_words(total: i64, unapproved: &[String], unmarked: i64, long: &[String]) -> (bool, String) {
+    let mut words = if total == 0 {
+        "There is no identity record here yet, so there is nothing to review.".to_string()
+    } else if unapproved.is_empty() {
+        format!("Everyone and everything in use here has a person's approval behind it ({total} on record). Nothing needs a person.")
+    } else {
+        format!(
+            "{} of the {total} on record here {} in use with no person's approval behind {}: {}. The owner approves them by saying \u{201c}approve the births\u{201d}.",
+            unapproved.len(),
+            if unapproved.len() == 1 { "is" } else { "are" },
+            if unapproved.len() == 1 { "it" } else { "them" },
+            named(unapproved)
+        )
+    };
+    if unmarked > 0 {
+        words.push_str(&format!(" {unmarked} of the {total} have not been marked for how critical or how private they are; the owner can mark them, and nothing depends on it yet."));
+    }
+    if !long.is_empty() {
+        words.push_str(&format!(" On probation for more than {PROBATION_LONG_DAYS} days: {}. A person who may govern lifts it or retires them.", long.join(", ")));
+    }
+    (!unapproved.is_empty(), words)
+}
+
 /// What a duty's check found.
 pub struct Seen {
     pub concern: bool,
@@ -132,6 +172,35 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
             let (concern, words) = key_proofs_words(checked, &failed, &unanswered, hours);
             Ok(Seen { concern, words, raise })
         }
+        Some("identity-records") => {
+            // the kernel's own record of every self here, as it stands; a self no longer in use (retired) is not reviewed
+            let rows = g
+                .client()
+                .query(
+                    "SELECT i.name, i.kind, i.did, i.state IN ('active', 'probation') AND i.born_approval IS NULL, \
+                     coalesce(i.state = 'probation' AND i.probation_at < now() - make_interval(days => $2::int), false), \
+                     (SELECT count(DISTINCT a.key) FROM spine_identity_attrs a WHERE a.scope = i.scope AND a.did = i.did AND a.valid_to IS NULL) \
+                     FROM spine_identities i WHERE i.scope = $1 AND i.state <> 'retired' ORDER BY i.name, i.kind, i.did",
+                    &[&scope, &(PROBATION_LONG_DAYS as i32)],
+                )
+                .await?;
+            let (mut unapproved, mut long, mut unmarked, mut raise) = (Vec::new(), Vec::new(), 0i64, Vec::new());
+            for r in &rows {
+                let (name, kind, did, bare, slow, marks): (String, String, String, bool, bool, i64) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5));
+                if bare {
+                    unapproved.push(format!("{name} ({kind})"));
+                    raise.push((did, name.clone(), crate::origin::IDENTITY_UNAPPROVED, String::new()));
+                }
+                if slow {
+                    long.push(name);
+                }
+                if marks < crate::identities::ATTRS.len() as i64 {
+                    unmarked += 1;
+                }
+            }
+            let (concern, words) = records_words(rows.len() as i64, &unapproved, unmarked, &long);
+            Ok(Seen { concern, words, raise })
+        }
         other => Ok(Seen { concern: true, words: format!("My policy names a check I do not know how to run ({}), so nothing was checked.", other.unwrap_or("none")), raise: vec![] }),
     }
 }
@@ -143,6 +212,19 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
 pub async fn raise(g: &Ground, scope: &str, seen: &Seen) -> Result<u64, RoadError> {
     let mut n = 0;
     for (did, name, reason, check) in &seen.raise {
+        if *reason == crate::origin::IDENTITY_UNAPPROVED {
+            // a standing fault, not an event: one line per self, counted up at most once a day while it stands
+            n += g
+                .client()
+                .execute(
+                    "INSERT INTO spine_origin_refusals (scope, did, role, act, reason, mode, name) VALUES ($1, $2, 'actor', 'stand', $3, $4, $5) \
+                     ON CONFLICT (scope, did, role, act, reason, mode) DO UPDATE SET n = spine_origin_refusals.n + 1, last_at = now(), name = EXCLUDED.name \
+                     WHERE spine_origin_refusals.last_at < now() - interval '20 hours'",
+                    &[&scope, did, reason, &crate::origin::DUTY, name],
+                )
+                .await?;
+            continue;
+        }
         n += g
             .client()
             .execute(
@@ -311,6 +393,27 @@ mod tests {
         assert!(q.starts_with("The identity agent proposes putting grader on probation, because grader gave a wrong proof of who it is when the kernel asked."));
         assert!(q.contains("Yes puts grader on probation. No leaves grader as it is.") && q.ends_with("The identity agent's own view: its key looks swapped"));
         assert!(!proposal_words("grader", Some("  ")).contains("own view"));
+    }
+
+    #[test]
+    fn the_daily_review_reads_whole_and_speaks_plainly() {
+        let p = identity();
+        let o = objective_for(&p, "Review that everyone and everything in use here has a person's approval behind it.").expect("the daily review is found by its words");
+        assert_eq!((o["name"].as_str(), o["every_s"].as_i64(), o["think"].as_str()), (Some("identity-records"), Some(86400), Some("never")));
+        assert_eq!(records_words(0, &[], 0, &[]), (false, "There is no identity record here yet, so there is nothing to review.".into()));
+        assert_eq!(records_words(9, &[], 0, &[]).1, "Everyone and everything in use here has a person's approval behind it (9 on record). Nothing needs a person.");
+        let (concern, words) = records_words(9, &["analyzer (firmware)".into()], 9, &["grader".into()]);
+        assert!(concern);
+        assert_eq!(
+            words,
+            "1 of the 9 on record here is in use with no person's approval behind it: analyzer (firmware). The owner approves them by saying \u{201c}approve the births\u{201d}. \
+             9 of the 9 have not been marked for how critical or how private they are; the owner can mark them, and nothing depends on it yet. \
+             On probation for more than 7 days: grader. A person who may govern lifts it or retires them."
+        );
+        let many: Vec<String> = (1..=11).map(|i| format!("t{i} (tool)")).collect();
+        assert!(records_words(11, &many, 0, &[]).1.contains("t8 (tool), and 3 more (the detections book lists every one). The owner"));
+        assert!(!records_words(9, &[], 9, &["grader".into()]).0, "marks and a long probation are said, and are not a concern");
+        assert!(records_words(9, &["a (tool)".into(), "b (tool)".into()], 0, &[]).1.starts_with("2 of the 9 on record here are in use with no person's approval behind them: a (tool), b (tool)."));
     }
 
     #[test]

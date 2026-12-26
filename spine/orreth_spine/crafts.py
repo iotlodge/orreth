@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp3 THE WORKSHOP v0: the graph declaration BRANCHES (an edge wears `when`: the hull's edge · the ask's words · the last reply), per-node refs typed, the default line and the run-time pick · 2026-10-06
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the graph language grows — tool · ask · wait steps, a think step's `judge`, a way out on `verdict`, loops within `rounds` · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent's own structured policy (`orreth-agent-policy/1`) is a policy craft, and every policy file ships · 2026-12-25
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a second check a policy may name, `identity-records` · 2026-12-25
 """THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9 · 0005 Phase 8 sp2).
 
 JB's laws: *every Agent is a sum of its versioned components; an Agent cannot
@@ -152,7 +153,7 @@ def plain(name: str, kind: str) -> str:
 # ---- 0.3.0 Phase B, B2: an agent's own policy, a structured craft (canon 0012 §9.1) -----------------------
 AGENT_POLICY = "orreth-agent-policy/1"
 POLICY_THINKS = ("never", "on-concern", "always")      # when the agent's model is asked about what a check found
-POLICY_OBSERVES = ("key-proofs",)                      # the checks the kernel knows how to run, by name
+POLICY_OBSERVES = ("key-proofs", "identity-records")                      # the checks the kernel knows how to run, by name
 POLICY_MIN_EVERY_S = 60
 POLICY_LEVELS = ("L1", "L2", "L3-code", "L3-master", "L3-group")
 
