@@ -1,7 +1,7 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "identity",
- "version": "0.4.0",
+ "version": "0.5.0",
  "agent": "identity",
  "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
  "intention": "Every self here is known, keyed and current.",
@@ -21,6 +21,14 @@
    "observe": "identity-records",
    "accept": "Nothing in use here is without a person's approval.",
    "think": "never"
+  },
+  {
+   "name": "cloud-identities",
+   "words": "Check that the role each agent uses in the cloud matches what its policy declares.",
+   "every_s": 3600,
+   "observe": "cloud-identities",
+   "accept": "Every role an agent declares exists in the cloud and holds exactly the permissions its policy declares.",
+   "think": "on-concern"
   }
  ],
  "acts": [

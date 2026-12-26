@@ -299,6 +299,11 @@ const PORTED_KINDS: &[&str] = &[
     "mint_proposed",
     "seed_verdict",
     "seed_replaced",
+    "cloud_declared",
+    "cloud_read",
+    "cloud_differs",
+    "cloud_words",
+    "cloud_names",
     "graph_path",
     "hull_edge",
     "source_form",
@@ -1056,6 +1061,22 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             );
         }
         // W204: a person's version stands until the shipped file changes in a new release
+        "cloud_declared" => same!(json!({"declared": crafts::cloud_declared(&inp["policy"])}), exp.clone(), "the role declared"),
+        "cloud_read" => same!(json!({"read": crafts::cloud_read(&inp["text"])}), exp.clone(), "the answer read"),
+        "cloud_differs" => same!(json!({"lines": crafts::cloud_differs(&inp["declared"], &inp["read"])}), exp.clone(), "the differences"),
+        "cloud_words" => {
+            let pairs = |v: &Value| -> Vec<(String, Value)> { v.as_array().into_iter().flatten().map(|p| (s(&p[0]).to_string(), p[1].clone())).collect() };
+            let differing: Vec<(String, Vec<String>)> =
+                pairs(&inp["differing"]).into_iter().map(|(a, l)| (a, l.as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect())).collect();
+            let unread: Vec<(String, String)> = pairs(&inp["unread"]).into_iter().map(|(a, w)| (a, w.as_str().unwrap_or_default().to_string())).collect();
+            let (c, w) = crafts::cloud_words(inp["declaring"].as_u64().unwrap_or(0) as usize, inp["reader"] == json!(true), &differing, &unread);
+            same!(json!({"concern": c, "words": w}), exp.clone(), "what the check says");
+        }
+        "cloud_names" => same!(
+            json!({"tool": crafts::CLOUD_ROLE_TOOL, "named_max": crafts::CLOUD_NAMED_MAX, "observes": crafts::POLICY_OBSERVES}),
+            exp.clone(),
+            "the names"
+        ),
         "seed_verdict" => same!(
             json!({"verdict": crafts::seed_verdict(inp["latest_by_kernel"] == json!(true), inp["last_shipped_pin"].as_str(), s(&inp["shipped_pin"]))}),
             exp.clone(),

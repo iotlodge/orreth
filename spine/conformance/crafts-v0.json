@@ -4303,7 +4303,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities"
    }
   },
   {
@@ -6911,6 +6911,1424 @@
    },
    "expect": {
     "words": "A new release changed the greeting prompt, so the release's text is now version 3. It replaced version 2, which jb published. That version is still in the history: publish it again if you want it back."
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a cloud role with its permissions reads whole",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "orreth-architect",
+      "permissions": [
+       "ReadOnlyAccess"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a cloud role with no permissions reads whole",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "orreth-architect",
+      "permissions": []
+     }
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a cloud block with no role is refused",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "permissions": []
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a policy that declares a cloud role names it (`cloud.role`)"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a cloud block with no list of permissions is refused",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "r"
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a policy that declares a cloud role lists the permissions that role holds (`cloud.permissions`), each by name; an empty list means none"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a cloud permission named twice is refused",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "r",
+      "permissions": [
+       "a",
+       "a"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a policy lists each cloud permission once (`cloud.permissions`)"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a cloud block that is not an object is refused",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": "r"
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "a policy that declares a cloud role names it (`cloud.role`)"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, the cloud check is a check the kernel knows",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      },
+      {
+       "name": "cloud-identities",
+       "words": "w",
+       "every_s": 3600,
+       "observe": "cloud-identities",
+       "accept": "a",
+       "think": "on-concern"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "policy_widens: declaring a cloud role widens",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "r1",
+      "permissions": [
+       "a"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "widens": [
+     "it declares a role in the cloud, r1"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "it declares a role in the cloud, r1"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: a different cloud role widens",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "r1",
+      "permissions": [
+       "a"
+      ]
+     }
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "r2",
+      "permissions": [
+       "a"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "widens": [
+     "it declares a role in the cloud, r2 (was r1)"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "it declares a role in the cloud, r2 (was r1)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: a new cloud permission widens",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "r1",
+      "permissions": [
+       "a"
+      ]
+     }
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "r1",
+      "permissions": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "widens": [
+     "its cloud role may hold a new permission, b"
+    ],
+    "demand": {
+     "level": "L3-code",
+     "owner": true,
+     "widens": [
+      "its cloud role may hold a new permission, b"
+     ]
+    }
+   }
+  },
+  {
+   "name": "policy_widens: fewer cloud permissions widen nothing",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "r1",
+      "permissions": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "r1",
+      "permissions": [
+       "a"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "widens": [],
+    "demand": {
+     "level": "L2",
+     "owner": false,
+     "widens": []
+    }
+   }
+  },
+  {
+   "name": "policy_widens: dropping the cloud role widens nothing",
+   "kind": "policy_widens",
+   "input": {
+    "current": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "r1",
+      "permissions": [
+       "a"
+      ]
+     }
+    },
+    "candidate": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "widens": [],
+    "demand": {
+     "level": "L2",
+     "owner": false,
+     "widens": []
+    }
+   }
+  },
+  {
+   "name": "cloud_declared: a policy that declares one",
+   "kind": "cloud_declared",
+   "input": {
+    "policy": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+     "cloud": {
+      "role": "r1",
+      "permissions": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "declared": {
+     "role": "r1",
+     "permissions": [
+      "a",
+      "b"
+     ]
+    }
+   }
+  },
+  {
+   "name": "cloud_declared: a policy that declares none",
+   "kind": "cloud_declared",
+   "input": {
+    "policy": {
+     "format": "orreth-agent-policy/1",
+     "name": "identity",
+     "version": "0.4.0",
+     "agent": "identity",
+     "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every self here is known, keyed and current.",
+     "objectives": [
+      {
+       "name": "key-proofs",
+       "words": "Check that every agent alive here has proved who it is.",
+       "every_s": 300,
+       "observe": "key-proofs",
+       "accept": "No agent failed its proof, and none has left a proof unanswered.",
+       "think": "on-concern"
+      },
+      {
+       "name": "identity-records",
+       "words": "Review that everyone and everything in use here has a person's approval behind it.",
+       "every_s": 86400,
+       "observe": "identity-records",
+       "accept": "Nothing in use here is without a person's approval.",
+       "think": "never"
+      }
+     ],
+     "acts": [
+      {
+       "name": "propose-probation",
+       "level": "L2"
+      },
+      {
+       "name": "propose-retire",
+       "level": "L2"
+      }
+     ],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again."
+    }
+   },
+   "expect": {
+    "declared": null
+   }
+  },
+  {
+   "name": "cloud_declared: not an agent's policy",
+   "kind": "cloud_declared",
+   "input": {
+    "policy": {
+     "format": "x",
+     "cloud": {
+      "role": "r"
+     }
+    }
+   },
+   "expect": {
+    "declared": null
+   }
+  },
+  {
+   "name": "cloud_read: the tool's answer as text",
+   "kind": "cloud_read",
+   "input": {
+    "text": "{\"exists\": true, \"permissions\": [\"a\"]}"
+   },
+   "expect": {
+    "read": {
+     "exists": true,
+     "permissions": [
+      "a"
+     ]
+    }
+   }
+  },
+  {
+   "name": "cloud_read: a role that is not there",
+   "kind": "cloud_read",
+   "input": {
+    "text": "{\"exists\": false}"
+   },
+   "expect": {
+    "read": {
+     "exists": false,
+     "permissions": []
+    }
+   }
+  },
+  {
+   "name": "cloud_read: an answer already read",
+   "kind": "cloud_read",
+   "input": {
+    "text": {
+     "exists": true,
+     "permissions": []
+    }
+   },
+   "expect": {
+    "read": {
+     "exists": true,
+     "permissions": []
+    }
+   }
+  },
+  {
+   "name": "cloud_read: words that are not JSON",
+   "kind": "cloud_read",
+   "input": {
+    "text": "no such role"
+   },
+   "expect": {
+    "read": null
+   }
+  },
+  {
+   "name": "cloud_read: no word on whether it exists",
+   "kind": "cloud_read",
+   "input": {
+    "text": "{\"permissions\": []}"
+   },
+   "expect": {
+    "read": null
+   }
+  },
+  {
+   "name": "cloud_read: permissions that are not names",
+   "kind": "cloud_read",
+   "input": {
+    "text": "{\"exists\": true, \"permissions\": [1]}"
+   },
+   "expect": {
+    "read": null
+   }
+  },
+  {
+   "name": "cloud_read: a list, not an object",
+   "kind": "cloud_read",
+   "input": {
+    "text": "[]"
+   },
+   "expect": {
+    "read": null
+   }
+  },
+  {
+   "name": "cloud_differs: a match",
+   "kind": "cloud_differs",
+   "input": {
+    "declared": {
+     "role": "r1",
+     "permissions": [
+      "a",
+      "b"
+     ]
+    },
+    "read": {
+     "exists": true,
+     "permissions": [
+      "b",
+      "a"
+     ]
+    }
+   },
+   "expect": {
+    "lines": []
+   }
+  },
+  {
+   "name": "cloud_differs: the role is missing",
+   "kind": "cloud_differs",
+   "input": {
+    "declared": {
+     "role": "r1",
+     "permissions": [
+      "a",
+      "b"
+     ]
+    },
+    "read": {
+     "exists": false,
+     "permissions": []
+    }
+   },
+   "expect": {
+    "lines": [
+     "the role r1 does not exist in the cloud"
+    ]
+   }
+  },
+  {
+   "name": "cloud_differs: the cloud gives more",
+   "kind": "cloud_differs",
+   "input": {
+    "declared": {
+     "role": "r1",
+     "permissions": [
+      "a",
+      "b"
+     ]
+    },
+    "read": {
+     "exists": true,
+     "permissions": [
+      "a",
+      "b",
+      "z",
+      "c"
+     ]
+    }
+   },
+   "expect": {
+    "lines": [
+     "the cloud gives the role r1 the permission c, which the policy does not declare",
+     "the cloud gives the role r1 the permission z, which the policy does not declare"
+    ]
+   }
+  },
+  {
+   "name": "cloud_differs: the cloud gives less",
+   "kind": "cloud_differs",
+   "input": {
+    "declared": {
+     "role": "r1",
+     "permissions": [
+      "a",
+      "b"
+     ]
+    },
+    "read": {
+     "exists": true,
+     "permissions": [
+      "a"
+     ]
+    }
+   },
+   "expect": {
+    "lines": [
+     "the policy declares the permission b, which the cloud does not give the role r1"
+    ]
+   }
+  },
+  {
+   "name": "cloud_differs: both ways",
+   "kind": "cloud_differs",
+   "input": {
+    "declared": {
+     "role": "r1",
+     "permissions": [
+      "a",
+      "b"
+     ]
+    },
+    "read": {
+     "exists": true,
+     "permissions": [
+      "a",
+      "q"
+     ]
+    }
+   },
+   "expect": {
+    "lines": [
+     "the cloud gives the role r1 the permission q, which the policy does not declare",
+     "the policy declares the permission b, which the cloud does not give the role r1"
+    ]
+   }
+  },
+  {
+   "name": "cloud_words: nobody declares a role",
+   "kind": "cloud_words",
+   "input": {
+    "declaring": 0,
+    "reader": true,
+    "differing": [],
+    "unread": []
+   },
+   "expect": {
+    "concern": false,
+    "words": "No agent here declares a role in the cloud, so there was nothing to compare."
+   }
+  },
+  {
+   "name": "cloud_words: one declares and no tool is on the shelf",
+   "kind": "cloud_words",
+   "input": {
+    "declaring": 1,
+    "reader": false,
+    "differing": [],
+    "unread": []
+   },
+   "expect": {
+    "concern": true,
+    "words": "1 agent here declares a role in the cloud, but the tool shelf holds no tool named cloud-role in use, so nothing was compared."
+   }
+  },
+  {
+   "name": "cloud_words: two declare and no tool is on the shelf",
+   "kind": "cloud_words",
+   "input": {
+    "declaring": 2,
+    "reader": false,
+    "differing": [],
+    "unread": []
+   },
+   "expect": {
+    "concern": true,
+    "words": "2 agents here declare a role in the cloud, but the tool shelf holds no tool named cloud-role in use, so nothing was compared."
+   }
+  },
+  {
+   "name": "cloud_words: all match",
+   "kind": "cloud_words",
+   "input": {
+    "declaring": 2,
+    "reader": true,
+    "differing": [],
+    "unread": []
+   },
+   "expect": {
+    "concern": false,
+    "words": "I read the cloud role of 2 agents. Each matches what its policy declares."
+   }
+  },
+  {
+   "name": "cloud_words: one differs",
+   "kind": "cloud_words",
+   "input": {
+    "declaring": 1,
+    "reader": true,
+    "differing": [
+     [
+      "architect",
+      [
+       "the role r1 does not exist in the cloud"
+      ]
+     ]
+    ],
+    "unread": []
+   },
+   "expect": {
+    "concern": true,
+    "words": "I read the cloud role of 1 agent. For architect: the role r1 does not exist in the cloud. Nothing in the cloud was changed."
+   }
+  },
+  {
+   "name": "cloud_words: more differences than are named",
+   "kind": "cloud_words",
+   "input": {
+    "declaring": 2,
+    "reader": true,
+    "differing": [
+     [
+      "architect",
+      [
+       "line 0",
+       "line 1",
+       "line 2",
+       "line 3",
+       "line 4",
+       "line 5",
+       "line 6",
+       "line 7"
+      ]
+     ]
+    ],
+    "unread": []
+   },
+   "expect": {
+    "concern": true,
+    "words": "I read the cloud role of 2 agents. For architect: line 0; line 1; line 2; line 3; line 4; line 5; and 2 more. Nothing in the cloud was changed."
+   }
+  },
+  {
+   "name": "cloud_words: one could not be read",
+   "kind": "cloud_words",
+   "input": {
+    "declaring": 2,
+    "reader": true,
+    "differing": [],
+    "unread": [
+     [
+      "architect",
+      "the server did not answer."
+     ]
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "words": "I read the cloud role of 2 agents. The role of architect could not be read: the server did not answer. Nothing in the cloud was changed."
+   }
+  },
+  {
+   "name": "cloud_words: one differs and one could not be read",
+   "kind": "cloud_words",
+   "input": {
+    "declaring": 2,
+    "reader": true,
+    "differing": [
+     [
+      "a",
+      [
+       "x"
+      ]
+     ]
+    ],
+    "unread": [
+     [
+      "b",
+      "why."
+     ]
+    ]
+   },
+   "expect": {
+    "concern": true,
+    "words": "I read the cloud role of 2 agents. For a: x. The role of b could not be read: why. Nothing in the cloud was changed."
+   }
+  },
+  {
+   "name": "cloud_names",
+   "kind": "cloud_names",
+   "input": {},
+   "expect": {
+    "tool": "cloud-role",
+    "named_max": 6,
+    "observes": [
+     "key-proofs",
+     "identity-records",
+     "cloud-identities"
+    ]
    }
   }
  ]

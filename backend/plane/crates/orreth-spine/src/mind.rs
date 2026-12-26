@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b THE FIRMWARE AGENT ON THE GROUND (JB 2026-12-25: "let's start Phase B1b"): the metered model call from Rust, with tools and rounds, streamed · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the tool door runs a tool that came from a tool server (`with_served`, `last_ok`) · 2026-12-26
 //! THE MIND, FROM RUST (canon 0012 §17, B1b). A firmware agent is the kernel's own program
 //! started in another mode (`orrethd agent …`), a process of its own. This module is that
 //! process's lane to its AI model: the Stable decides which model, the agent's own key pays,
@@ -159,6 +160,8 @@ pub struct Door {
     pub final_: Option<Value>,
     /// The tools this door really ran this turn: the reply's "what was done".
     pub acts: Vec<Value>,
+    /// Whether the last tool this door ran did what it was asked (a refusal or a hold runs nothing).
+    pub last_ok: bool,
 }
 
 impl Door {
@@ -177,6 +180,14 @@ impl Door {
         self.tools = decls.into_iter().filter(|d| d["name"].as_str().is_some_and(|n| CARRIED_TOOLS.contains(&n))).collect();
         self.marker = marker;
         self.chain = chain;
+        self
+    }
+
+    /// The same door, also offering one tool that came from a tool server on the shelf, by its shelf
+    /// declaration (0.3.0 B2, the cloud check). The door runs it through that server, with the same
+    /// checks and the same record as any tool.
+    pub fn with_served(mut self, decl: Value) -> Door {
+        self.tools.push(decl);
         self
     }
 
@@ -232,7 +243,9 @@ impl Door {
         let decl = self.tools.iter().find(|d| d["name"].as_str() == Some(name)).cloned().unwrap_or(Value::Null);
         let u = who.universe.scope.clone();
         let args = if args.is_object() { args.clone() } else { json!({}) };
-        let row = g.client().query_opt("SELECT did, state FROM spine_services WHERE scope = $1 AND kind = 'tool' AND name = $2", &[&u, &name]).await?;
+        self.last_ok = false;
+        let row = g.client().query_opt("SELECT did, state, manifest FROM spine_services WHERE scope = $1 AND kind = 'tool' AND name = $2", &[&u, &name]).await?;
+        let shelf: Value = row.as_ref().and_then(|r| serde_json::from_str(&r.get::<_, String>(2)).ok()).unwrap_or(Value::Null);
         let service: Option<String> = row.as_ref().map(|r| r.get(0));
         if row.as_ref().is_some_and(|r| r.get::<_, String>(1) == "retired") {
             return Ok(Told::Refused(format!("the {name} tool is retired on this shelf \u{2014} at rest, never deleted; the human restores it (\"restore the {name} tool\") before it serves again")));
@@ -283,8 +296,29 @@ impl Door {
                     Err(e) => (cut(&e.to_string()), cut(&e.to_string()), false),
                 }
             }
+            // a tool that came from a tool server on the shelf: one session with that server, one call
+            _ if shelf["server"].as_str().is_some_and(|s| !s.is_empty()) => {
+                let sname = shelf["server"].as_str().unwrap_or_default();
+                let server = g.client().query_opt("SELECT manifest, secrets_with, state FROM spine_services WHERE scope = $1 AND kind = 'mcp' AND name = $2", &[&u, &sname]).await?;
+                match server {
+                    Some(r) if r.get::<_, String>(2) != "retired" => {
+                        let m: Value = serde_json::from_str(&r.get::<_, String>(0)).unwrap_or(Value::Null);
+                        let secrets: Vec<String> = serde_json::from_str(&r.get::<_, String>(1)).unwrap_or_default();
+                        let wire = shelf["tool"].as_str().filter(|t| !t.is_empty()).unwrap_or(name);
+                        match crate::mcp_live::call_of(m["locator"].as_str().unwrap_or_default(), &secrets, wire, &args).await {
+                            Ok(words) => (words.clone(), cut(&words), true),
+                            Err(e) => (cut(&e.to_string()), cut(&e.to_string()), false),
+                        }
+                    }
+                    other => {
+                        let said = format!("the {name} tool's server {sname} is {}", if other.is_some() { "retired" } else { "not on the shelf" });
+                        (said.clone(), said, false)
+                    }
+                }
+            }
             _ => ("this door does not carry that tool yet".to_string(), "this door does not carry that tool yet".to_string(), false),
         };
+        self.last_ok = ok;
         self.acts.push(reply::did_line(name, &json!(if ok { journal.as_str() } else { "it failed" })));
         // the record: the call's row, an action under the ask's marker, the fact on the feed
         let mut chain = self.chain.clone();

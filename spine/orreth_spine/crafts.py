@@ -3,6 +3,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the graph language grows — tool · ask · wait steps, a think step's `judge`, a way out on `verdict`, loops within `rounds` · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent's own structured policy (`orreth-agent-policy/1`) is a policy craft, and every policy file ships · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a second check a policy may name, `identity-records` · 2026-12-25
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — a policy may declare a cloud role (`cloud`); the check `cloud-identities`; `cloud_declared` · `cloud_read` · `cloud_differs` · `cloud_words` · 2026-12-26
 """THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9 · 0005 Phase 8 sp2).
 
 JB's laws: *every Agent is a sum of its versioned components; an Agent cannot
@@ -153,7 +154,7 @@ def plain(name: str, kind: str) -> str:
 # ---- 0.3.0 Phase B, B2: an agent's own policy, a structured craft (canon 0012 §9.1) -----------------------
 AGENT_POLICY = "orreth-agent-policy/1"
 POLICY_THINKS = ("never", "on-concern", "always")      # when the agent's model is asked about what a check found
-POLICY_OBSERVES = ("key-proofs", "identity-records")                      # the checks the kernel knows how to run, by name
+POLICY_OBSERVES = ("key-proofs", "identity-records", "cloud-identities")                      # the checks the kernel knows how to run, by name
 POLICY_MIN_EVERY_S = 60
 POLICY_LEVELS = ("L1", "L2", "L3-code", "L3-master", "L3-group")
 
@@ -212,7 +213,82 @@ def agent_policy(m: dict) -> dict:
         return no("an agent's policy sets a budget for its own thinking (`budget.usd_per_day`), zero or more")
     if not words(m.get("stop")):
         return no("an agent's policy says how a person stops it (`stop`), in plain words")
+    if "cloud" in m:                                  # 0.3.0 B2, the cloud check: the role this agent uses in the cloud, declared
+        c = m["cloud"]
+        if not isinstance(c, dict) or not words(c.get("role")):
+            return no("a policy that declares a cloud role names it (`cloud.role`)")
+        perms = c.get("permissions")
+        if not isinstance(perms, list) or not all(words(x) for x in perms):
+            return no("a policy that declares a cloud role lists the permissions that role holds (`cloud.permissions`), each by name; an empty list means none")
+        if len(set(perms)) != len(perms):
+            return no("a policy lists each cloud permission once (`cloud.permissions`)")
     return {"ok": True, "reason": None}
+
+
+# ---- the cloud check (0.3.0 B2, canon 0012 §9.3; JB's locks 2026-12-26) ---------------------------------------------
+#
+# The kernel reads a cloud through a tool on the tool shelf, never by itself. An agent that may act in
+# a cloud declares the role it uses and the permissions that role holds, in its own policy (`cloud`).
+# The identity agent's hourly check reads each declared role through the shelf tool and says where the
+# cloud and the declaration differ. It reads only; nothing in a cloud is changed.
+
+CLOUD_ROLE_TOOL = "cloud-role"            # the shelf tool that reads one role: {"role": name} -> {"exists": bool, "permissions": [names]}
+CLOUD_NAMED_MAX = 6                       # how many differences one agent's line names before it says how many more
+
+
+def cloud_declared(policy) -> dict | None:
+    """The cloud role an agent's own policy declares, `{role, permissions}`, or None when it declares none."""
+    c = policy.get("cloud") if is_agent_policy(policy) else None
+    if not isinstance(c, dict) or not str(c.get("role") or "").strip():
+        return None
+    return {"role": c["role"], "permissions": [p for p in (c.get("permissions") or []) if isinstance(p, str)]}
+
+
+def cloud_read(text) -> dict | None:
+    """What the shelf tool answered, read as `{exists, permissions}`; None when the answer is not in that shape."""
+    try:
+        doc = json.loads(text) if isinstance(text, str) else text
+    except ValueError:
+        return None
+    if not isinstance(doc, dict) or not isinstance(doc.get("exists"), bool):
+        return None
+    perms = doc.get("permissions", [])
+    if not isinstance(perms, list) or not all(isinstance(p, str) for p in perms):
+        return None
+    return {"exists": doc["exists"], "permissions": perms}
+
+
+def cloud_differs(declared: dict, read: dict) -> list[str]:
+    """Where one role in the cloud differs from what the policy declares, one plain line each; empty when they match."""
+    role = declared["role"]
+    if not read["exists"]:
+        return [f"the role {role} does not exist in the cloud"]
+    want, have = set(declared["permissions"]), set(read["permissions"])
+    return ([f"the cloud gives the role {role} the permission {p}, which the policy does not declare" for p in sorted(have - want)]
+            + [f"the policy declares the permission {p}, which the cloud does not give the role {role}" for p in sorted(want - have)])
+
+
+def cloud_words(declaring: int, reader: bool, differing: list, unread: list) -> tuple[bool, str]:
+    """What the hourly cloud check found, in plain words, and whether it is a concern. `declaring`: how
+    many agents declare a cloud role; `reader`: the shelf holds the tool that reads a role; `differing`:
+    `[agent, [lines]]` for each agent whose role differs; `unread`: `[agent, why]` for each role that
+    could not be read."""
+    if declaring == 0:
+        return False, "No agent here declares a role in the cloud, so there was nothing to compare."
+    n = f"{declaring} agent{'s' if declaring != 1 else ''}"
+    if not reader:
+        return True, (f"{n} here declare{'s' if declaring == 1 else ''} a role in the cloud, but the tool shelf holds no tool named "
+                      f"{CLOUD_ROLE_TOOL} in use, so nothing was compared.")
+    if not differing and not unread:
+        return False, f"I read the cloud role of {n}. Each matches what its policy declares."
+    out = [f"I read the cloud role of {n}."]
+    for agent, lines in differing:
+        shown = "; ".join(lines[:CLOUD_NAMED_MAX]) + (f"; and {len(lines) - CLOUD_NAMED_MAX} more" if len(lines) > CLOUD_NAMED_MAX else "")
+        out.append(f"For {agent}: {shown}.")
+    for agent, why in unread:
+        out.append(f"The role of {agent} could not be read: {why}")
+    out.append("Nothing in the cloud was changed.")
+    return True, " ".join(out)
 
 
 # ---- the policy mint (0.3.0 B2, canon 0012 §9.1; JB's locks 2026-12-26) -------------------------------------------
@@ -268,6 +344,11 @@ def policy_widens(current, candidate: dict) -> list[str]:
     now, was = candidate["budget"]["usd_per_day"], current["budget"]["usd_per_day"]
     if now > was:
         out.append(f"its budget for thinking rises to {_usd(now)} a day (was {_usd(was)})")
+    cloud, had = cloud_declared(candidate), cloud_declared(current)
+    if cloud and (had is None or cloud["role"] != had["role"]):
+        out.append(f"it declares a role in the cloud, {cloud['role']}" + (f" (was {had['role']})" if had else ""))
+    elif cloud:
+        out.extend(f"its cloud role may hold a new permission, {p}" for p in cloud["permissions"] if p not in had["permissions"])
     return out
 
 

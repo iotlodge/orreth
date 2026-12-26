@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent on duty under its own policy · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: the daily review of the identity records (`identity-records`) · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — `observe_cloud`, each declared role read through the shelf tool at the agent's own tool door · 2026-12-26
 //! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
 //! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
 //! what the Rust hull does with one:
@@ -224,6 +225,68 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
     }
 }
 
+/// THE CLOUD CHECK (0.3.0 B2; JB's locks 2026-12-26: the cloud is read through a tool on the tool shelf ·
+/// only the roles this world's own agents declare · the model is asked for a view). For every agent whose
+/// standing policy declares a cloud role, the role is read through the shelf tool `crafts::CLOUD_ROLE_TOOL`
+/// at the agent's own tool door (the same checks and the same record as any tool it uses), and compared
+/// with the declaration by fixed code. It reads only: nothing in a cloud is changed.
+pub async fn observe_cloud(g: &mut Ground, who: &crate::mind::Who<'_>, marker: Option<String>, chain: Vec<String>) -> Result<Seen, RoadError> {
+    use crate::crafts::{cloud_declared, cloud_differs, cloud_read, cloud_words, CLOUD_ROLE_TOOL};
+    let scope = who.universe.scope.clone();
+    let rows = g.client().query("SELECT manifest FROM spine_services WHERE scope = $1 AND kind = 'policy' AND state <> 'retired' ORDER BY name", &[&scope]).await?;
+    let mut declared: Vec<(String, Value)> = Vec::new();
+    for r in &rows {
+        let doc: Value = serde_json::from_str(&r.get::<_, String>(0)).unwrap_or(Value::Null);
+        if !crate::py::truthy(&crate::crafts::validate("policy", &doc)["ok"]) {
+            continue;
+        }
+        if let (Some(c), Some(agent)) = (cloud_declared(&doc), doc["agent"].as_str()) {
+            declared.push((agent.to_string(), c));
+        }
+    }
+    if declared.is_empty() {
+        let (concern, words) = cloud_words(0, true, &[], &[]);
+        return Ok(Seen { concern, words, raise: vec![], long: vec![] });
+    }
+    let tool = g
+        .client()
+        .query_opt("SELECT manifest FROM spine_services WHERE scope = $1 AND kind = 'tool' AND name = $2 AND state <> 'retired'", &[&scope, &CLOUD_ROLE_TOOL])
+        .await?
+        .and_then(|r| serde_json::from_str::<Value>(&r.get::<_, String>(0)).ok())
+        .filter(|m| m["server"].as_str().is_some_and(|s| !s.is_empty()));
+    let Some(decl) = tool else {
+        let (concern, words) = cloud_words(declared.len(), false, &[], &[]);
+        return Ok(Seen { concern, words, raise: vec![], long: vec![] });
+    };
+    let (mut differing, mut unread, mut raise) = (Vec::new(), Vec::new(), Vec::new());
+    for (agent, c) in &declared {
+        let mut door = crate::mind::Door::shut().with_tools(vec![], marker.clone(), chain.clone()).with_served(decl.clone());
+        let told = door.run(g, who, CLOUD_ROLE_TOOL, &json!({"role": c["role"]})).await?;
+        let read = match told {
+            crate::mind::Told::Said(text) if door.last_ok => cloud_read(&json!(text)).ok_or_else(|| "the tool's answer was not in the form the kernel reads.".to_string()),
+            crate::mind::Told::Said(text) | crate::mind::Told::Refused(text) => Err(text),
+            crate::mind::Told::Hold(_) => Err("the tool waits for a person's yes, so it was not run.".to_string()),
+        };
+        match read {
+            Err(why) => unread.push((agent.clone(), why)),
+            Ok(read) => {
+                let lines = cloud_differs(c, &read);
+                if !lines.is_empty() {
+                    let did: Option<String> = g
+                        .client()
+                        .query_opt("SELECT did FROM spine_identities WHERE scope = $1 AND name = $2 AND state <> 'retired' ORDER BY (kind = 'agent') DESC, recorded_at DESC LIMIT 1", &[&scope, agent])
+                        .await?
+                        .map(|r| r.get(0));
+                    raise.push((did.unwrap_or_else(|| format!("policy:{agent}")), agent.clone(), crate::origin::CLOUD_DIFFERS, String::new()));
+                    differing.push((agent.clone(), lines));
+                }
+            }
+        }
+    }
+    let (concern, words) = cloud_words(declared.len(), true, &differing, &unread);
+    Ok(Seen { concern, words, raise, long: vec![] })
+}
+
 /// A CONCERN REACHES A PERSON: each thing the check found is a line in the detections book, the book a
 /// person who may govern already reads (the Monitor's count, "read detections", "detections seen"). One
 /// failed check is written ONCE: the same check found again on the next round adds nothing, so the count
@@ -231,7 +294,7 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
 pub async fn raise(g: &Ground, scope: &str, seen: &Seen) -> Result<u64, RoadError> {
     let mut n = 0;
     for (did, name, reason, check) in &seen.raise {
-        if *reason == crate::origin::IDENTITY_UNAPPROVED {
+        if *reason == crate::origin::IDENTITY_UNAPPROVED || *reason == crate::origin::CLOUD_DIFFERS {
             // a standing fault, not an event: one line per self, counted up at most once a day while it stands
             n += g
                 .client()

@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK (canon 0012 §5): every refusal named as a detection, in plain words · 2026-12-22
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: what an agent's duty found is a line in the detections book (a wrong or missing proof) · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: Identity's daily review of the identity records (`identity-records`, `identity-unapproved`) · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the detection `cloud-identity-differs` and its words · 2026-12-26
 //! THE ORIGIN LAW — the pure half (canon 0012 §5 · `orreth_spine.origin`, law
 //! for law; fixture `origin-v0.json`).
 //!
@@ -131,6 +132,8 @@ pub const PROOF_UNANSWERED: &str = "key-proof-unanswered";
 pub const UNPROVEN: &str = "unproven";
 /// Found on the identity agent's daily review: in use, with no person's approval behind it.
 pub const IDENTITY_UNAPPROVED: &str = "identity-unapproved";
+/// Found on the identity agent's hourly cloud check: a role in the cloud differs from what its agent's policy declares.
+pub const CLOUD_DIFFERS: &str = "cloud-identity-differs";
 /// The row's setting: found on a duty, nothing was stopped.
 pub const DUTY: &str = "duty";
 pub const GOVERN_ONLY: &str = "Only a person who may govern this world can read what the approval rules stopped.";
@@ -145,6 +148,8 @@ pub fn detection_of(reason: &str) -> &'static str {
         UNBORN_ACTOR
     } else if reason == PROOF_WRONG || reason == PROOF_UNANSWERED {
         UNPROVEN
+    } else if reason == CLOUD_DIFFERS {
+        CLOUD_DIFFERS
     } else {
         OTHER
     }
@@ -174,6 +179,9 @@ fn why_words(reason: &str) -> Option<&'static str> {
 pub fn detection_words(name: &str, role: &str, act: &str, reason: &str, mode: &str) -> String {
     if reason == IDENTITY_UNAPPROVED {
         return format!("{name} is in use here and no person has approved it. The identity agent found this on its daily review. Nothing was stopped: the owner approves it by saying \u{201c}approve the births\u{201d}, or it is retired.");
+    }
+    if reason == CLOUD_DIFFERS {
+        return format!("The role {name} uses in the cloud does not match what its policy declares. The identity agent found this on its hourly cloud check. Nothing was stopped and nothing in the cloud was changed: a person who may govern corrects the role in the cloud, or publishes a policy that declares what is there.");
     }
     if reason == PROOF_WRONG || reason == PROOF_UNANSWERED {
         // 0.3.0 B2: found on the identity agent's duty

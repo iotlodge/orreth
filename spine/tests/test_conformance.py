@@ -340,6 +340,17 @@ def test_fixture(contract, case):
     elif kind == "mint_proposed":
         assert {"words": crafts.mint_proposed_words(inp["proposer"], inp["agent"], inp["version"], inp["widens"]),
                 "reply": crafts.mint_proposed_reply(inp["agent"]), "no_owner": crafts.MINT_NO_OWNER, "changed": crafts.MINT_CHANGED} == exp
+    elif kind == "cloud_declared":               # 0.3.0 B2 THE CLOUD CHECK: the role a policy declares
+        assert {"declared": crafts.cloud_declared(inp["policy"])} == exp
+    elif kind == "cloud_read":                   # what the shelf tool answered, read
+        assert {"read": crafts.cloud_read(inp["text"])} == exp
+    elif kind == "cloud_differs":                # where the cloud and the declaration differ
+        assert {"lines": crafts.cloud_differs(inp["declared"], inp["read"])} == exp
+    elif kind == "cloud_words":                  # what the hourly check says
+        c, w = crafts.cloud_words(inp["declaring"], inp["reader"], inp["differing"], inp["unread"])
+        assert {"concern": c, "words": w} == exp
+    elif kind == "cloud_names":
+        assert {"tool": crafts.CLOUD_ROLE_TOOL, "named_max": crafts.CLOUD_NAMED_MAX, "observes": list(crafts.POLICY_OBSERVES)} == exp
     elif kind == "seed_verdict":                 # W204: a person's version stands until the shipped file changes
         assert {"verdict": crafts.seed_verdict(inp["latest_by_kernel"], inp["last_shipped_pin"], inp["shipped_pin"])} == exp
     elif kind == "seed_replaced":

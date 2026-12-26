@@ -440,3 +440,8 @@ the same files, unchanged — before any module earns the word "ported".
     knows · the two levels) and `mint_proposed` (the words when a governing person puts a widening version to
     the owner); 185 → 212. W204 adds `seed_verdict` (`input.latest_by_kernel` · `last_shipped_pin` · `shipped_pin` →
     `expect.verdict`: `apply` · `keep` · `replace`) and `seed_replaced` (the one line said); 212 → 217.
+    The cloud check (0.3.0 B2, eighth piece) adds `cloud_declared` (`input.policy` → `expect.declared`, the role a
+    policy declares, or null), `cloud_read` (`input.text` → `expect.read`, the shelf tool's answer read as
+    `{exists, permissions}`, or null), `cloud_differs` (`input.declared` · `read` → `expect.lines`), `cloud_words`
+    (`input.declaring` · `reader` · `differing` · `unread` → `expect.concern` · `words`) and `cloud_names`; policy
+    cases for the `cloud` part and five `policy_widens` cases for it; 217 → 253.

@@ -2603,7 +2603,99 @@ restore it. A unit test holds the words and the least yes.
 - **For JB's kernel:** the identity policy file changed (0.4.0), so after the next restart the
   built-in list waits for `approve the built-in list`, and the identity agent waits with it.
 
-*Next in B2:* the cloud check (held until JB says). Then the Architect, then B3.
+*Next in B2:* ~~the cloud check~~ (built 2026-12-26, see “B2, eighth piece”). Then the Architect, then B3.
+
+### B2, eighth piece: the cloud check, and how the kernel reads a cloud (2026-12-26, JB's word: “Let's do the cloud check now for identity and then move to architect”)
+
+§9.3 gives Identity “cloud identities match the ground (hourly)”. JB held it until policy existed
+(first piece). Policy exists, and he lifted the hold, adding: “The architect will also need cloud so
+kind of makes sense to get pattern designs and built now so identity can help on architect.”
+
+**JB's three locks, through the question door:**
+
+| The question | His answer |
+|---|---|
+| How does the kernel read the cloud? | **Through a tool server on the tool shelf.** The kernel has no cloud code of its own. Another cloud later is another server, not new kernel code. |
+| What does the hourly check compare? | **Only the roles this world's own agents use.** Each agent that may act in the cloud declares its role; the check confirms the role exists and holds what was declared. |
+| What happens on a difference? | **It is said and written in the detections book, and the model is asked for a view.** Nothing in the cloud is touched. |
+
+**The pattern, for Identity now and the Architect next.**
+
+1. **A cloud is read through a shelf tool in one fixed form.** The tool is named `cloud-role` on the
+   shelf. It takes `{"role": name}` and answers `{"exists": true|false, "permissions": [names]}`.
+   Any tool server that offers it fits; the kernel does not know which cloud is behind it. The
+   Architect's reads (what is deployed, what it costs) will be further tools in the same style.
+2. **An agent declares what it holds in the cloud, in its own policy.** A new optional part,
+   `cloud: {role, permissions}`. Declaring a role, changing it, or adding a permission *widens* the
+   policy, so only the owner can publish it, with their code (the policy mint's rule).
+3. **The agent's own tool door runs the read.** The Rust tool door can now run a tool that came
+   from a tool server (until today it ran `lookup` only). The same checks apply as for any tool
+   (not retired, the agent and the tool each approved by a person, probation holds it), and the
+   same record is kept: who read, what was asked, what the cloud answered.
+4. **Fixed code compares; the model only gives a view.** The comparison and the words are fixed
+   code, the same on both kernels (36 shared cases).
+
+**What is built.**
+
+- **The identity policy has a third duty, `cloud-identities`, hourly** (policy 0.5.0).
+- **Each hour** (Rust hull) the identity agent finds every agent whose standing policy declares a
+  cloud role, reads each role through the shelf tool, and says what it found:
+  - nobody declares a role: “No agent here declares a role in the cloud, so there was nothing to
+    compare.” Quiet, not shown in chat.
+  - a role is declared and no `cloud-role` tool is on the shelf: said in chat, every hour.
+  - all match: quiet.
+  - a difference: each one in plain words (“the cloud gives the role orreth-scout the permission
+    AdministratorAccess, which the policy does not declare”), one line per agent in the detections
+    book, and the model's view after the facts.
+  - a role that could not be read is told apart from a role that does not exist.
+- **A new line in the detections book,** `cloud-identity-differs`, with its own plain sentence.
+- **A stand-in cloud ships** (`spine/mcp_ref/cloud_server.py`): a tool server that answers in the
+  fixed form from a file. It is how the check is proven without an account.
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 56 | **The kernel fixes the form of a cloud read; servers adapt to it.** A ready-made AWS tool server cannot be used as it is; it needs a small server in front that answers in this form. | The comparison must be the same fixed code whatever the cloud. If the kernel read each vendor's own answers, cloud code would be back inside the kernel, which JB's lock rules out. |
+| 57 | **“Permissions” are names, compared exactly.** For AWS that would be the names of the policies attached to the role. What is inside each of those policies is not read. | It is the smallest honest comparison. Reading inside policies is a larger piece and belongs with the Architect's “deployed vs declared”. |
+| 58 | **The identity agent uses the `cloud-role` tool because its policy's duty names the check,** not because its template lists the tool. | The duty is in a policy a person approved, and the tool itself must be approved. Listing it in the template too would let the agent's model call it in ordinary conversation, which is not wanted. |
+| 59 | **The model is asked only when a difference is newly written in the book** (at most once a day while it stands), not every hour. | JB chose the model's view; I told him it would otherwise cost a model call every hour a difference stands. |
+| 60 | **The model's view is said after the facts, never in their place.** | The facts are fixed code and must reach the person whatever the model says. |
+| 61 | **A missing tool is said every hour and is not put in the book or to the model.** A role that could not be read is said, not put in the book. | The book is for a difference in the cloud. A tool that is missing or down is a shelf fault, which the toolkeeper already reports. |
+| 62 | **Declaring or widening a cloud role needs the owner's code.** Narrowing or dropping it needs a click. | It follows the mint's rule: what widens rises. |
+| 63 | **One line in the book per agent,** counted up at most once a day while the difference stands. | The same rule as for something in use with no approval: a standing fault, not an event each hour. |
+
+**Proven.** Live on the Rust kernel (`tests/firmware.rs`,
+`the_identity_agent_checks_the_cloud_against_what_agents_declare`), seven rounds of the duty against
+the stand-in cloud: nobody declares (quiet, nothing read); a role declared with no tool (said, no
+model); the server added and the role matching (quiet, one read on the record with what was asked
+and answered); a permission added in the cloud (said in full, one line in the book, the model's view
+after the facts, metered); the same difference again (not written twice, no second model call); the
+role removed; the server's file removed (told apart from a missing role). Both kernels hold the 36
+shared cases.
+
+**Said plainly, what is not built or not proven:**
+
+- **Nothing reads a real cloud yet.** No server for AWS or any other cloud is shipped, and nothing
+  here has touched JB's account or any credentials. The stand-in reads a file.
+- **No agent declares a cloud role today,** so on JB's kernel the check will say there is nothing
+  to compare, every hour, quietly. That was his chosen outcome; the Architect is the first agent
+  that will declare one.
+- **Only roles are checked.** Not users, not what is inside a permission, not who may assume a role.
+- **The check finds; it does not propose or change anything.**
+- **When a difference is put right, its line stays in the book** until a person marks it seen, as
+  for every line there.
+- **The Python kernel runs no duties,** so no cloud check there; it holds the rules and the words.
+- **The Rust tool door runs a server's tool only for this check.** An agent's model still cannot
+  call a server's tool on the Rust hull.
+- **A server reached by URL is not proven on the Rust kernel for a call;** the proof uses a server
+  the kernel starts as a program.
+- **Scripted model.** No real model gave a view.
+- **For JB's kernel:** the identity policy file changed (0.5.0), so after the next restart the
+  built-in list waits for `approve the built-in list`, and the identity agent waits with it.
+
+*Next in B2:* the Architect. Its first step that needs JB is a server that reads his real cloud
+account in the fixed form, and how that server is given read-only access. Then B3.
 
 ---
 

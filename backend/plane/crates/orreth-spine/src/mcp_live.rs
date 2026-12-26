@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam · 2026-09-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W200: the keeper's beat counts every service's strikes in one query · 2026-12-24
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — `call_of`, one session and one `tools/call` · 2026-12-26
 //! MCP through ONE door, from the kernel's side — the live half of
 //! `orreth_spine.mcp` (P6.5 sp2): the Model Context Protocol client by hand,
 //! JSON-RPC 2.0 over **stdio** (a server command the kernel spawns; its
@@ -84,11 +85,36 @@ pub async fn listing_of(
     locator: &str,
     secrets_with: &[String],
 ) -> Result<(Value, Vec<Value>), Unreachable> {
+    let (info, listed) = exchange(locator, secrets_with, list_request()).await?;
+    Ok((info, listed["tools"].as_array().cloned().unwrap_or_default()))
+}
+
+/// One session with a server: initialize, then ONE request (`tools/list` or `tools/call`), then closed.
+/// Returns what the server says of itself and that request's result.
+async fn exchange(locator: &str, secrets_with: &[String], req: Value) -> Result<(Value, Value), Unreachable> {
     let resolved = resolve_locator(locator).map_err(Unreachable)?;
     if transport_of(&resolved) == "http" {
-        return listing_http(&resolved, secrets_with).await;
+        return exchange_http(&resolved, secrets_with, req).await;
     }
-    listing_stdio(&resolved, secrets_with).await
+    exchange_stdio(&resolved, secrets_with, req).await
+}
+
+/// `mcp.Session.call_tool` + `mcp.result_words` (0.3.0 B2, the cloud check): `tools/call` on a server, a
+/// session per act. The result's text parts, whole; a result the server marks `isError` is a failure, in
+/// its own words.
+pub async fn call_of(locator: &str, secrets_with: &[String], tool: &str, args: &Value) -> Result<String, Unreachable> {
+    let (_, res) = exchange(locator, secrets_with, mcp::call_request(tool, args)).await?;
+    let parts: Vec<String> = res["content"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|c| if c["type"] == json!("text") { python_str(&c["text"]) } else { format!("[{}]", c["type"].as_str().unwrap_or("part")) })
+        .collect();
+    let words = if parts.is_empty() { res.get("structuredContent").cloned().unwrap_or(json!({})).to_string() } else { parts.join("\n") };
+    if truthy(&res["isError"]) {
+        return Err(Unreachable(if words.is_empty() { "the server said isError with no words".into() } else { words }));
+    }
+    Ok(words)
 }
 
 fn info_of(res: &Value) -> Value {
@@ -148,10 +174,11 @@ async fn rpc_stdio(
     }
 }
 
-async fn listing_stdio(
+async fn exchange_stdio(
     command: &str,
     secrets_with: &[String],
-) -> Result<(Value, Vec<Value>), Unreachable> {
+    req: Value,
+) -> Result<(Value, Value), Unreachable> {
     let parts = shell_words(command);
     let Some((prog, args)) = parts.split_first() else {
         return Err(Unreachable("the locator names no command".into()));
@@ -185,17 +212,17 @@ async fn listing_stdio(
         true,
     )
     .await;
-    let listed = rpc_stdio(&mut stdin, &mut lines, list_request(), false).await?;
+    let listed = rpc_stdio(&mut stdin, &mut lines, req, false).await?;
     drop(stdin);
     let _ = tokio::time::timeout(Duration::from_secs(2), child.wait()).await;
-    let tools = listed["tools"].as_array().cloned().unwrap_or_default();
-    Ok((info_of(&init), tools))
+    Ok((info_of(&init), listed))
 }
 
-async fn listing_http(
+async fn exchange_http(
     url: &str,
     secrets_with: &[String],
-) -> Result<(Value, Vec<Value>), Unreachable> {
+    req: Value,
+) -> Result<(Value, Value), Unreachable> {
     let bearer = secrets_with
         .iter()
         .find_map(|n| std::env::var(n).ok().filter(|v| !v.is_empty()));
@@ -280,13 +307,10 @@ async fn listing_http(
         url.clone(),
     )
     .await;
-    let list_req = list_request();
+    let list_req = req;
     let (_, ctype, body) = post(list_req.clone(), sid, bearer, url).await?;
     let listed = answer(body, ctype, &list_req)?;
-    Ok((
-        info_of(&init),
-        listed["tools"].as_array().cloned().unwrap_or_default(),
-    ))
+    Ok((info_of(&init), listed))
 }
 
 /// `shlex.split` for the plain case: whitespace, with single and double quotes.

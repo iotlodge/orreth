@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b THE FIRMWARE AGENT ON THE GROUND (JB 2026-12-25: "let's start Phase B1b"): a firmware agent as a process of the kernel's own program, the grader first · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: on duty under the agent's own policy (worn, declared on the scheduler, checked by fixed code) · a tool held for a person's yes · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the duty walk runs the cloud check and says the model's view after the facts · 2026-12-26
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -983,10 +984,23 @@ impl Agent {
         let mut steps = vec!["heard the ask, every word".to_string(), hull::recalled_step(notes.len())];
         // 0.3.0 B2, ON DUTY: a duty of the agent's own policy is checked by fixed code; the model is asked only if the policy says so
         let mut proposal: Option<Value> = None;
+        // what the cloud check found, kept so the model's view is said beside the facts and never in their place
+        let mut facts: Option<String> = None;
         if let Some((objective, policy)) = self.duty_of(g, sv).await? {
-            let seen = crate::policy::observe(g, &self.universe.scope, &objective).await?;
+            let cloud = objective["observe"].as_str() == Some("cloud-identities");
+            let seen = if cloud {
+                // the cloud is read through a tool on the tool shelf, at this agent's own tool door
+                let marker = sv.marker.as_ref().and_then(|m| m["id"].as_str().map(str::to_string));
+                crate::policy::observe_cloud(g, &self.who(Some(&sv.ask)), marker, hull::full_chain(&sv.chain, &[], &self.did)).await?
+            } else {
+                crate::policy::observe(g, &self.universe.scope, &objective).await?
+            };
             let duty = objective["name"].as_str().unwrap_or_default();
-            steps.push(format!("on duty under my own policy ({duty}) \u{2014} checked from the kernel's record by fixed code"));
+            steps.push(if cloud {
+                format!("on duty under my own policy ({duty}) \u{2014} the cloud read through the tool shelf, compared by fixed code")
+            } else {
+                format!("on duty under my own policy ({duty}) \u{2014} checked from the kernel's record by fixed code")
+            });
             // a concern reaches a person: the detections book, written by fixed code whether or not the model is asked
             let raised = crate::policy::raise(g, &self.universe.scope, &seen).await?;
             let concern = seen.concern;
@@ -1011,7 +1025,8 @@ impl Agent {
             let held = proposal.clone().unwrap_or(Value::Null);
             let concern_now = seen.concern || retiring.is_some();
             let done = |steps: Vec<String>, reply: String| Walk::Done(Walked { steps, reply, shape: Value::Null, read: vec![experiments::KERNEL.to_string()], hops: vec![], graph: None, quiet: !truthy(&held) && !concern_now, hold: held.clone() });
-            if !crate::policy::thinks(&objective, concern) {
+            // the cloud check asks the model only about a difference newly put in the book, not every hour it stands
+            if !crate::policy::thinks(&objective, concern && (!cloud || raised > 0)) {
                 steps.push(crate::policy::NO_MODEL_STEP.to_string());
                 return Ok(done(steps, found));
             }
@@ -1020,6 +1035,9 @@ impl Agent {
                 return Ok(done(steps, format!("{found} {no}")));
             }
             steps.push(crate::policy::CONCERN_STEP.to_string());
+            if cloud {
+                facts = Some(found.clone());
+            }
             notes.push(format!("WHAT YOUR DUTY CHECK FOUND (the kernel's record, read by fixed code) \u{2014} {found} What counts as good: {}", objective["accept"].as_str().unwrap_or_default()));
             if !read.iter().any(|r| r == experiments::KERNEL) {
                 read.push(experiments::KERNEL.to_string());
@@ -1067,6 +1085,11 @@ impl Agent {
             (Walk::Done(mut w), Some(mut p)) if !truthy(&w.hold) => {
                 p["question"] = json!(crate::policy::proposal_words(p["args"]["name"].as_str().unwrap_or_default(), Some(&w.reply)));
                 w.hold = p;
+                Walk::Done(w)
+            }
+            (Walk::Done(mut w), None) if facts.is_some() && !truthy(&w.hold) => {
+                w.reply = format!("{} The identity agent's own view: {}", facts.unwrap_or_default(), w.reply.trim());
+                w.quiet = false;
                 Walk::Done(w)
             }
             (walk, _) => walk,

@@ -1449,6 +1449,30 @@
    "expect": {
     "words": "analyzer is in use here and no person has approved it. The identity agent found this on its daily review. Nothing was stopped: the owner approves it by saying \u201capprove the births\u201d, or it is retired."
    }
+  },
+  {
+   "name": "origin_detection_of: cloud-identity-differs",
+   "kind": "origin_detection_of",
+   "input": {
+    "reason": "cloud-identity-differs"
+   },
+   "expect": {
+    "kind": "cloud-identity-differs"
+   }
+  },
+  {
+   "name": "origin_detection_words: cloud-identity-differs, found on the hourly cloud check",
+   "kind": "origin_detection_words",
+   "input": {
+    "name": "architect",
+    "role": "actor",
+    "act": "stand",
+    "reason": "cloud-identity-differs",
+    "mode": "duty"
+   },
+   "expect": {
+    "words": "The role architect uses in the cloud does not match what its policy declares. The identity agent found this on its hourly cloud check. Nothing was stopped and nothing in the cloud was changed: a person who may govern corrects the role in the cloud, or publishes a policy that declares what is there."
+   }
   }
  ]
 }

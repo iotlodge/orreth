@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the graph language grows (tool · ask · wait · `judge` · `verdict` · `rounds`); the run-time pick `next_node`, `node`, `when_words`, `rounds_of` ported · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent's own structured policy (`orreth-agent-policy/1`) is a policy craft · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a second check a policy may name, `identity-records` · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — a policy may declare a cloud role (`cloud`); the check `cloud-identities`; `cloud_declared` · `cloud_read` · `cloud_differs` · `cloud_words` · 2026-12-26
 //! THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9), PURE — the laws
 //! `orreth_spine.crafts` keeps, word for word (fixture `crafts-v0.json`): the craft
 //! kinds a body is made of (`template · prompt · skill · policy · graph · binding ·
@@ -131,7 +132,7 @@ pub const AGENT_POLICY: &str = "orreth-agent-policy/1";
 /// When the agent's model is asked about what a check found.
 pub const POLICY_THINKS: [&str; 3] = ["never", "on-concern", "always"];
 /// The checks the kernel knows how to run, by name.
-pub const POLICY_OBSERVES: [&str; 2] = ["key-proofs", "identity-records"];
+pub const POLICY_OBSERVES: [&str; 3] = ["key-proofs", "identity-records", "cloud-identities"];
 pub const POLICY_MIN_EVERY_S: i64 = 60;
 pub const POLICY_LEVELS: [&str; 5] = ["L1", "L2", "L3-code", "L3-master", "L3-group"];
 
@@ -200,7 +201,107 @@ pub fn agent_policy(m: &Value) -> Value {
     if !words(&m["stop"]) {
         return no("an agent's policy says how a person stops it (`stop`), in plain words".into());
     }
+    if let Some(c) = m.get("cloud") {
+        // 0.3.0 B2, the cloud check: the role this agent uses in the cloud, declared
+        if !c.is_object() || !words(&c["role"]) {
+            return no("a policy that declares a cloud role names it (`cloud.role`)".into());
+        }
+        let Some(perms) = c["permissions"].as_array().filter(|a| a.iter().all(&words)) else {
+            return no("a policy that declares a cloud role lists the permissions that role holds (`cloud.permissions`), each by name; an empty list means none".into());
+        };
+        let once: std::collections::BTreeSet<&str> = perms.iter().filter_map(Value::as_str).collect();
+        if once.len() != perms.len() {
+            return no("a policy lists each cloud permission once (`cloud.permissions`)".into());
+        }
+    }
     ok()
+}
+
+// ---- the cloud check (0.3.0 B2, canon 0012 §9.3; JB's locks 2026-12-26) ----
+//
+// The kernel reads a cloud through a tool on the tool shelf, never by itself. An agent that may act in
+// a cloud declares the role it uses and the permissions that role holds, in its own policy (`cloud`).
+// The identity agent's hourly check reads each declared role through the shelf tool and says where the
+// cloud and the declaration differ. It reads only; nothing in a cloud is changed.
+
+/// The shelf tool that reads one role: `{"role": name}` in, `{"exists": bool, "permissions": [names]}` out.
+pub const CLOUD_ROLE_TOOL: &str = "cloud-role";
+/// How many differences one agent's line names before it says how many more.
+pub const CLOUD_NAMED_MAX: usize = 6;
+
+/// `crafts.cloud_declared`: the cloud role an agent's own policy declares, `{role, permissions}`, or nothing.
+pub fn cloud_declared(policy: &Value) -> Option<Value> {
+    if !is_agent_policy(policy) {
+        return None;
+    }
+    let c = &policy["cloud"];
+    let role = c["role"].as_str().filter(|r| !r.trim().is_empty())?;
+    let perms: Vec<&str> = c["permissions"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    Some(json!({"role": role, "permissions": perms}))
+}
+
+/// `crafts.cloud_read`: what the shelf tool answered, read as `{exists, permissions}`; nothing when it is not in that shape.
+pub fn cloud_read(text: &Value) -> Option<Value> {
+    let doc: Value = match text {
+        Value::String(t) => serde_json::from_str(t).ok()?,
+        other => other.clone(),
+    };
+    let exists = doc.as_object()?.get("exists")?.as_bool()?;
+    let perms: Vec<&str> = match doc.get("permissions") {
+        None => vec![],
+        Some(p) => {
+            let a = p.as_array()?;
+            if !a.iter().all(Value::is_string) {
+                return None;
+            }
+            a.iter().filter_map(Value::as_str).collect()
+        }
+    };
+    Some(json!({"exists": exists, "permissions": perms}))
+}
+
+/// `crafts.cloud_differs`: where one role in the cloud differs from what the policy declares, one plain line each.
+pub fn cloud_differs(declared: &Value, read: &Value) -> Vec<String> {
+    let role = s(declared, "role");
+    if read["exists"] != json!(true) {
+        return vec![format!("the role {role} does not exist in the cloud")];
+    }
+    let set = |v: &Value| -> std::collections::BTreeSet<String> { v.as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect() };
+    let (want, have) = (set(&declared["permissions"]), set(&read["permissions"]));
+    have.difference(&want)
+        .map(|p| format!("the cloud gives the role {role} the permission {p}, which the policy does not declare"))
+        .chain(want.difference(&have).map(|p| format!("the policy declares the permission {p}, which the cloud does not give the role {role}")))
+        .collect()
+}
+
+/// `crafts.cloud_words`: what the hourly cloud check found, in plain words, and whether it is a concern.
+pub fn cloud_words(declaring: usize, reader: bool, differing: &[(String, Vec<String>)], unread: &[(String, String)]) -> (bool, String) {
+    if declaring == 0 {
+        return (false, "No agent here declares a role in the cloud, so there was nothing to compare.".into());
+    }
+    let n = format!("{declaring} agent{}", if declaring != 1 { "s" } else { "" });
+    if !reader {
+        return (
+            true,
+            format!("{n} here declare{} a role in the cloud, but the tool shelf holds no tool named {CLOUD_ROLE_TOOL} in use, so nothing was compared.", if declaring == 1 { "s" } else { "" }),
+        );
+    }
+    if differing.is_empty() && unread.is_empty() {
+        return (false, format!("I read the cloud role of {n}. Each matches what its policy declares."));
+    }
+    let mut out = vec![format!("I read the cloud role of {n}.")];
+    for (agent, lines) in differing {
+        let mut shown = lines.iter().take(CLOUD_NAMED_MAX).cloned().collect::<Vec<_>>().join("; ");
+        if lines.len() > CLOUD_NAMED_MAX {
+            shown.push_str(&format!("; and {} more", lines.len() - CLOUD_NAMED_MAX));
+        }
+        out.push(format!("For {agent}: {shown}."));
+    }
+    for (agent, why) in unread {
+        out.push(format!("The role of {agent} could not be read: {why}"));
+    }
+    out.push("Nothing in the cloud was changed.".into());
+    (true, out.join(" "))
 }
 
 // ---- the policy mint (0.3.0 B2, canon 0012 §9.1; JB's locks 2026-12-26) ----
@@ -279,6 +380,15 @@ pub fn policy_widens(current: &Value, candidate: &Value) -> Vec<String> {
     let (now, was) = (candidate["budget"]["usd_per_day"].as_f64().unwrap_or(0.0), current["budget"]["usd_per_day"].as_f64().unwrap_or(0.0));
     if now > was {
         out.push(format!("its budget for thinking rises to {} a day (was {})", usd(now), usd(was)));
+    }
+    match (cloud_declared(candidate), cloud_declared(current)) {
+        (Some(c), None) => out.push(format!("it declares a role in the cloud, {}", s(&c, "role"))),
+        (Some(c), Some(h)) if c["role"] != h["role"] => out.push(format!("it declares a role in the cloud, {} (was {})", s(&c, "role"), s(&h, "role"))),
+        (Some(c), Some(h)) => {
+            let had: Vec<&Value> = h["permissions"].as_array().into_iter().flatten().collect();
+            out.extend(c["permissions"].as_array().into_iter().flatten().filter(|p| !had.contains(p)).map(|p| format!("its cloud role may hold a new permission, {}", p.as_str().unwrap_or_default())));
+        }
+        _ => {}
     }
     out
 }
