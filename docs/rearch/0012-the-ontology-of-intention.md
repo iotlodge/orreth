@@ -2965,6 +2965,46 @@ shared case (the policy reads whole on both kernels).
 *Next in B3:* the two keepers (stablekeeper, toolkeeper): the Rust door carries `minds` and
 `services`, then each keeper's checks move under its policy.
 
+### Design note: firmware is never rested; its duties are slowed to a limit, never stopped (2026-12-26, JB's lock, NOT built)
+
+JB's words, in order: “I do like the approach that firmware can not be rested. Similar to why I want
+them truly part of rust kernel. Objectives of kernel depend on firmware there to do their job. What
+we want to escalate to architect or Mitl are situations where they can not achieve intentions.” ·
+“I absolutely feel this applies to Residents (agents built by people or for people by kernel);
+agreed Firmware can not be. We might even consider no rest in dev but instead, lower frequency of
+job (e.g. 1 hour run moves to 24 hours). Resting firmware feels like a poor option for ensuring
+stability/rigger of objectives.” · “Yes change rule 11, slowed to a limit but never stopped.”
+
+A first version of this note (my decisions 86–93: a rest with a reason, an end, and an “extend
+rest?” question) is withdrawn. JB's version is simpler and leaves no hole: a slowed check still runs.
+
+**What changes in the law.** §9.1's third point (“Every agent can be quiesced, paused and stopped,
+crew seats included”) now holds for residents and every agent people build, and not for firmware.
+Gap 14's pause and quiesce are for those agents only. Covenant rule 11 carries the firmware
+exception in the same words (changed 2026-12-26 on JB's word).
+
+**JB's lock:** a firmware agent, and each duty the kernel or a firmware agent holds, is never
+rested, paused or stopped. It can be slowed to a declared limit and no further.
+
+**Decisions I made under that lock (JB reviews; any may be overturned):**
+
+| # | Decision | Why |
+|---|---|---|
+| 86 | **Each duty declares two paces: normal and slowest allowed.** Slower than the slowest is refused for everyone. | The limit must be in the policy, where it is versioned and approved, not in a person's judgement at the moment. |
+| 87 | **The slow pace is for dev mode.** One sentence puts every firmware duty on its slow pace, another puts them back. A world with the approval rules enforced runs at normal pace. | Lowering load is a development need. Tying it to the mode means no timer and no “extend?” question: leaving dev mode ends it. |
+| 88 | **Outside dev mode, a policy that slows a duty is a weakening** and takes the owner's code. | Today the policy mint treats “slower” as widening nothing, so a click is enough. Once slowing is the only way to weaken a duty, that is too cheap. |
+| 89 | **A slowed duty is always shown as slowed** (the agent's card, the Monitor, the operating state). | The kernel must never look healthier than it is. |
+| 90 | **The key check's slowest pace is hourly.** | Every other check trusts its result. |
+| 91 | **A firmware agent that cannot achieve its intention says so to MITL, and to the architect when the cause is in the estate.** “Cannot achieve” is a fixed list read by code: the check could not run (no tool, the tool refused, the cloud or the ground unreadable), its model did not answer, its day's budget is spent, or it failed a known case of its own policy. One standing line per agent and cause. | Today each agent says it in the chat and nobody owns the follow-up. |
+| 92 | **A misbehaving firmware duty is not switched off.** Its damage is bounded by the day's budget (money), the said-once rule (noise) and the slowest pace (at most one run in that time). Past that, the remedy is a fixed kernel. | JB chose this knowingly: a stop for firmware would be the hole the lock closes. |
+
+**What is built today that this changes (nothing is changed yet):** a person can rest any firmware
+duty from the schedules list, with no reason and no end; the four shipped policies say so in their
+`stop` words; the kernel rests a policy's duties when the agent sits on the Python frame; the mint
+passes a slower cadence at a click.
+
+**Where it fits:** B4, in the place of “pause and quiesce” for firmware, after the keepers.
+
 ---
 
 ## 18. Questions for JB — each with why it is asked

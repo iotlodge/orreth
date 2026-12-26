@@ -73,11 +73,20 @@ process — mayflies in a universe designed for living things. Review caught it
     JB review before merging. Never claim another model's authorship — JB verifies
     attribution against audit logs, and false records get corrected publicly.
 
-11. **The human can always stop what the machine manages** (0051 · JB's lock 2026-08-11).
+11. **The human can always stop what the machine manages** (0051 · JB's lock 2026-08-11;
+    firmware exception, JB's lock 2026-12-26).
     Every managed objective, standing duty, and reflex offers a governed cancel/rest;
     cancellation is a first-class recorded act, never a deletion; in-flight work stops
     at the next safe boundary and says what it left undone. Anything new the machine
     manages ships WITH its stop, from day one — a lever the human lacks is a defect.
+    **Firmware is the one exception** (JB's lock, 2026-12-26): a firmware agent, and
+    each duty the kernel or a firmware agent holds, is never rested, paused or
+    stopped — the kernel's objectives depend on firmware being there to do its job.
+    The human's lever over a firmware duty is its PACE: each duty declares its normal
+    pace and its slowest allowed pace, it can be slowed to that limit and no further,
+    and a slowed duty is always shown as slowed. Residents and every agent people
+    build keep the full rule above. A firmware agent that cannot achieve its intention
+    says so to MITL (and to the architect when the cause is in the estate).
 
 12. **The proofs era** (ADR 0001 · JB's lock, 2026-09-04).
     From here on out, the work is PROOFS: purpose worlds that mature the kernel by
