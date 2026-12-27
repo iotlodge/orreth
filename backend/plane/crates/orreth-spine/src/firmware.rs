@@ -6,6 +6,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the hull carries the `minds` and `tools` functions; the question for a held tool names the act (`tools::interlock_words_for`); the keepers' three checks are said once while they stand · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fourth piece: the planner (JB 2026-12-26) — the hull carries the `plan` function · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the hull carries the `critique` function: the recall under an improvement marker, the required proposal (`Serving.require`), the critic's risk verdict on an experiment · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the hull carries the `impact` function: the canon read at birth, the canon recall, MITL's own words, the canon check at its own door · 2026-12-26
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -22,7 +23,7 @@
 //! ground line, not two. The landing re-reads the ask under a lock: an ask already settled by
 //! another is left alone and the work is dropped, said on the agent's own line.
 //!
-//! What this hull carries: the grader, the identity agent, the architect, the security agent, the two keepers, the planner and the critic
+//! What this hull carries: the grader, the identity agent, the architect, the security agent, the two keepers, the planner, the critic and mitl
 //! (`CARRIED_FUNCTIONS`), with a mind, and of tools only those
 //! the door runs (`mind::CARRIED_TOOLS`) (`carries`). The kernel seats on this hull only the agents
 //! that ship their own policy (B3, "policy decides") or that the setting `SPINE_FIRMWARE_HULL` names, AND
@@ -92,7 +93,7 @@ pub fn carries(template: &Value, binding: bool) -> Result<(), String> {
         return Err("a workspace seat (a binding) is not carried by the Rust hull yet".into());
     }
     if !CARRIED_FUNCTIONS.contains(&template["function"].as_str().unwrap_or_default()) {
-        return Err("the Rust hull carries the grader, the identity agent, the architect, the security agent, the two keepers, the planner and the critic only, so far".into());
+        return Err("the Rust hull carries the grader, the identity agent, the architect, the security agent, the two keepers, the planner, the critic and mitl only, so far".into());
     }
     if !template["mind"].is_object() {
         return Err("the Rust hull carries an agent with an AI model; this template names none".into());
@@ -216,7 +217,7 @@ struct Held {
 }
 
 /// The agents this hull carries, by their template's function: the grader, identity, the architect, security and the two keepers (the stablekeeper `minds`, the toolkeeper `tools`).
-pub const CARRIED_FUNCTIONS: [&str; 8] = ["grade", "identify", "architect", "secure", "minds", "tools", "plan", "critique"];
+pub const CARRIED_FUNCTIONS: [&str; 9] = ["grade", "identify", "architect", "secure", "minds", "tools", "plan", "critique", "impact"];
 
 /// How long a run waits for another agent's answer before it says so and ends, in seconds.
 pub const ASK_WAIT_S: i64 = 300;
@@ -892,6 +893,13 @@ impl Agent {
             for m in store::search(g, &u, &sv.state, &self.name, &head, 3, Some(&wto)).await.unwrap_or_default() {
                 notes.push(format!("as of {t16} I remembered [{}]: {}", python_str(&m["key"]), python_str(&m["body"])));
             }
+        } else if self.function.as_deref() == Some("impact") {
+            // MITL recalls the CANON it holds: the passages that match the change (the ask's first line names it),
+            // each named by its source path; the same memory, only a wider pack
+            let first: String = sv.text.split('\n').next().unwrap_or_default().chars().take(240).collect();
+            for m in store::search(g, &u, &sv.state, &self.name, &first, 6, None).await.unwrap_or_default() {
+                notes.push(format!("the canon says [{}]: {}", python_str(&m["key"]), python_str(&m["body"])));
+            }
         } else {
             for m in store::search(g, &u, &sv.state, &self.name, &head, 3, None).await.unwrap_or_default() {
                 notes.push(hull::note_memory(&python_str(&m["key"]), &python_str(&m["body"])));
@@ -914,7 +922,8 @@ impl Agent {
         let u = self.universe.scope.clone();
         let persona = self.template["persona"].as_str().unwrap_or_default();
         let mut caps = self.caps();
-        let mut system = hull::system_words(&self.name, &self.kind, &self.charge, persona, &caps, None);
+        let own = (self.function.as_deref() == Some("impact")).then_some(crate::mitl::SYSTEM); // MITL's own words, the same agent
+        let mut system = hull::system_words(&self.name, &self.kind, &self.charge, persona, &caps, own);
         let mut worn: Vec<String> = Vec::new();
         if let Some(p) = node["prompt"].as_str().filter(|p| !p.is_empty()) {
             match crafts_live::get(g.client(), &u, p, "prompt").await? {
@@ -1041,7 +1050,10 @@ impl Agent {
         if let Some((objective, policy)) = self.duty_of(g, sv).await? {
             let observe = objective["observe"].as_str().unwrap_or_default();
             let cloud = observe == "cloud-identities" || observe == "cloud-estate";
-            let seen = if cloud {
+            let seen = if observe == "canon-held" {
+                // the canon's files are read where this agent runs, and what changed is taken in through its own tool door
+                crate::policy::observe_canon(g, &self.who(None), &self.tools).await?
+            } else if cloud {
                 // the cloud is read through a tool on the tool shelf, at this agent's own tool door
                 let marker = sv.marker.as_ref().and_then(|m| m["id"].as_str().map(str::to_string));
                 let (who, chain) = (self.who(Some(&sv.ask)), hull::full_chain(&sv.chain, &[], &self.did));
@@ -1064,8 +1076,10 @@ impl Agent {
             }
             let tested = crate::policy::golden_step(cases, missed.len());
             // a finding that stands (a cloud difference, the unread detections) is said once a day, not at every check
-            let standing = cloud || observe.starts_with("detections-") || ["minds-available", "shelf-healthy", "grants-match", "plans-answered", "improvements-reviewed"].contains(&observe);
-            steps.push(if cloud {
+            let standing = cloud || observe.starts_with("detections-") || ["minds-available", "shelf-healthy", "grants-match", "plans-answered", "improvements-reviewed", "holds-waiting"].contains(&observe);
+            steps.push(if observe == "canon-held" {
+                format!("on duty under my own policy ({duty}) \u{2014} the canon's files read where I run, compared with my memory by fixed code")
+            } else if cloud {
                 format!("on duty under my own policy ({duty}) \u{2014} the cloud read through the tool shelf, compared by fixed code")
             } else {
                 format!("on duty under my own policy ({duty}) \u{2014} checked from the kernel's record by fixed code")
@@ -2419,6 +2433,25 @@ pub async fn run(args: Args) -> i32 {
         agent.function.as_deref().map(|f| format!(" ({f})")).unwrap_or_default(),
         door.as_deref().map(|d| format!(" \u{00b7} words to {d}")).unwrap_or_default()
     ));
+    if agent.function.as_deref() == Some("impact") {
+        // MITL holds the canon from its birth (`body.py`, P6 sp3): read into its memory through its own tool door
+        let made = async {
+            let mut g = Ground::connect_as(&world.pg_dsn, &line_name).await?;
+            crate::policy::canon_read(&mut g, &agent.who(None), &agent.tools).await
+        }
+        .await;
+        match made {
+            Ok(m) if m.read_again > 0 || !m.missing.is_empty() || m.failed > 0 => say(&format!(
+                "{name} holds the Orreth ontology v0: {} passages acquired from {} files{}{}",
+                m.read_again,
+                m.files,
+                if m.failed > 0 { format!("; {} could not be kept", m.failed) } else { String::new() },
+                if m.missing.is_empty() { String::new() } else { format!("; missing {}", m.missing.join(", ")) }
+            )),
+            Ok(_) => {}
+            Err(e) => say(&format!("{name} could not acquire the ontology: {}", e.to_string().chars().take(200).collect::<String>())),
+        }
+    }
     // the stop: SIGINT or SIGTERM ends the life at the next safe boundary (between two serves)
     let stop = Arc::new(AtomicBool::new(false));
     for kind in [tokio::signal::unix::SignalKind::interrupt(), tokio::signal::unix::SignalKind::terminate()] {
@@ -2608,7 +2641,7 @@ mod tests {
         assert!(carries(&grader, true).unwrap_err().contains("binding"));
         let mut critic = grader.clone();
         critic["function"] = json!("something-else");
-        assert!(carries(&critic, false).unwrap_err().contains("the grader, the identity agent, the architect, the security agent, the two keepers, the planner and the critic only"));
+        assert!(carries(&critic, false).unwrap_err().contains("the grader, the identity agent, the architect, the security agent, the two keepers, the planner, the critic and mitl only"));
         for (function, tool) in [("minds", "tools:minds"), ("tools", "tools:services")] {
             let mut keeper = grader.clone();
             keeper["function"] = json!(function);

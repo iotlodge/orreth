@@ -3150,6 +3150,63 @@ One more shared case (crafts 291 → 292).
 
 *Next in B3:* mitl (the Rust door must carry `acquire`), then the librarian.
 
+### B3, sixth piece: mitl under its own policy, holding the canon from its birth (2026-12-26, on JB's word: “move forward with remaining in-scope agents”)
+
+mitl is the Master Mind In the Loop: the agent that reads the canon and says what a change touches.
+
+**What is built.**
+
+- **The Rust agent program's tool door carries `acquire`:** words kept in the agent's own memory
+  under a key, each use recorded. The same words again land nothing.
+- **mitl reads the canon at its birth on the Rust program,** as it did on Python: the eleven canon
+  files, passage by passage, through its own `acquire` tool, under one marker that names the
+  reading (`policy::canon_read`). Asked, it recalls the six passages that best match the ask and
+  speaks in its own words (`mitl::SYSTEM`, held equal on both kernels by one shared case).
+- **mitl's own policy** (`policy/mitl-policy.v0.json`), two duties, no act, no model asked:
+  - `waiting`, every fifteen minutes: the acts waiting for a person's yes. One that has waited
+    more than 24 hours is a concern, named and said in the chat once.
+  - `canon`, every hour: the canon's files are compared with what mitl holds, and a passage that
+    is new, changed or missing from memory is read again by the check itself. A concern is a
+    passage that could not be kept, or no canon at all.
+- Eight known cases. Because it ships a policy, mitl now runs as a Rust process with no setting.
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 112 | **mitl's first duty watches acts that wait too long for a person,** not “an impact stated before every held act” as §9.3's line reads. | Stating an impact before every held act means a model call on every hold, on mitl's budget, changing what a person sees at every “Are you sure?”. That is a change to the hold itself and JB's to lock. What the record can already answer is whether a person has been left with something waiting; that serves the same intention and costs nothing. |
+| 113 | **24 hours before a waiting act is said.** | Shorter would nag about work a person set aside for the evening. The wait list already shows every one at once. |
+| 114 | **The canon check repairs what it finds** (it reads changed or missing passages again), and reports that as done, not as a concern. | Fixed code, the agent's own tool, each use recorded. Reporting a stale canon and waiting for a restart would leave mitl answering from old words for no reason. |
+| 115 | **Canon files that cannot be read where mitl runs are said, and are a concern only when mitl holds no canon at all.** | In a container the files may not be there while the memory still holds them from an earlier life. Crying wolf hourly about that would bury real findings. |
+| 116 | **How long an act has waited is counted from when it was asked.** | The record keeps no separate time for when the hold began. For a held act the two are seconds apart. |
+| 117 | **`acquire` at the Rust door writes to the agent's own memory only,** under the agent's own name. | As on Python. The librarian will use the same tool when it moves. |
+
+**Proven.** Live on the Rust kernel (`tests/firmware.rs`,
+`mitl_holds_the_canon_from_birth_and_watches_what_waits_for_a_person`): seated as a Rust process
+with no setting; at its birth 384 passages of the eleven files read into its memory, one recorded
+use of the tool for each, under one marker; asked by a person it recalled six passages and
+answered (a scripted model), on the meter; both duties declared (900 · 3600 seconds); quiet when
+nothing waits, after its known cases, with no model; an act left thirty hours said once and then
+kept out of the chat; the canon held whole; two passages removed from memory read again by the
+check itself. Unit tests hold the words and the shipped set. Shared cases: crafts 292 → 293, mitl
+one more (`mitl_system`).
+
+**Said plainly, what is not built or not proven:**
+
+- **An impact is not stated before a held act by itself** (decision 112). A person still asks for
+  it (“expected impact of this change?”), and that door is unchanged.
+- **The impact door's own ask to mitl was not driven through the Rust program in this proof.** A
+  person's ask was. The kernel reads the ground and writes the ask as before; mitl only answers.
+- **What mitl says with a real model was not walked.** The proof's model is scripted.
+- **The canon is the eleven files named in the code.** Canon 0011 and 0012 (this document) are not
+  among them; adding them is a one-line change JB may want, and it changes what mitl says.
+- **The waiting check names an act by the words it was asked with,** not by who must answer it.
+- **For JB's kernel:** one new built-in item (mitl's policy), so the built-in list waits for
+  `approve the built-in list` after the next restart. At its first start on the Rust program mitl
+  finds the canon already in its memory from its Python lives and reads only what changed.
+
+*Next in B3:* the librarian.
+
 ### Design note: firmware is never rested; its duties are slowed to a limit, never stopped (2026-12-26, JB's lock, NOT built)
 
 JB's words, in order: “I do like the approach that firmware can not be rested. Similar to why I want

@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the tool door runs a tool that came from a tool server (`with_served`, `last_ok`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the door carries the keepers' tools `minds` and `services` (`keeper_live`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the door carries the critic's tool `propose` · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the door carries `acquire` · 2026-12-26
 //! THE MIND, FROM RUST (canon 0012 §17, B1b). A firmware agent is the kernel's own program
 //! started in another mode (`orrethd agent …`), a process of its own. This module is that
 //! process's lane to its AI model: the Stable decides which model, the agent's own key pays,
@@ -11,7 +12,7 @@
 //! process does, so the kernel still never sees a prompt.
 //!
 //! The door (`Door`) is here too: the kernel's reply tool, and the declared tools this hull carries
-//! (`CARRIED_TOOLS`: `lookup`, the keepers' `minds` and `services`, the critic's `propose`), each real call checked and recorded as the Python `ToolDoor` does.
+//! (`CARRIED_TOOLS`: `lookup`, the keepers' `minds` and `services`, the critic's `propose`, `acquire`), each real call checked and recorded as the Python `ToolDoor` does.
 //! A use that must wait for a person's yes is returned as a hold (`Told::Hold`) and never run.
 //!
 //! The twin of `spine/orreth_spine/gateway.py` (`LiteLLMGateway.think_acting`), with one lane
@@ -138,7 +139,7 @@ pub enum Told {
 }
 
 /// The tools this door can run for an agent today, beside the kernel's reply tool.
-pub const CARRIED_TOOLS: [&str; 4] = ["lookup", "minds", "services", "propose"];
+pub const CARRIED_TOOLS: [&str; 5] = ["lookup", "minds", "services", "propose", "acquire"];
 
 /// The tool door of one thought: the kernel's own reply tool, and the tools the agent's template
 /// declares that this door carries (`CARRIED_TOOLS`). A mind never sees a tool it could not use.
@@ -307,6 +308,22 @@ impl Door {
                     Ok(words) => (words.clone(), cut(&words), true),
                     Err(RoadError::Refused(why)) => (cut(&why), cut(&why), false),
                     Err(e) => (cut(&e.to_string()), cut(&e.to_string()), false),
+                }
+            }
+            // words taken into the agent's own memory, under a key (0.3.0 B3: mitl's canon; the librarian's door on Python)
+            "acquire" => {
+                let (key, text) = (args["key"].as_str().unwrap_or_default(), args["text"].as_str().unwrap_or_default());
+                if key.is_empty() || text.is_empty() {
+                    let said = "acquire needs a key and the text to keep".to_string();
+                    (said.clone(), said, false)
+                } else {
+                    match crate::store::put(g, &u, who.did, "in", who.name, key, text).await {
+                        Ok(h) => {
+                            let said = format!("acquired {} characters under {} \u{2014} hash {}", text.chars().count(), crate::py::repr_str(key), h.chars().take(16).collect::<String>());
+                            (said.clone(), said, true)
+                        }
+                        Err(e) => (cut(&e.to_string()), cut(&e.to_string()), false),
+                    }
                 }
             }
             // the critic's tool (0.3.0 B3): a draft proposed under the owner of the agent it is for

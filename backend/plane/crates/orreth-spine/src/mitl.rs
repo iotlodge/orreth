@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp1, the bytes · 2026-09-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp1: the four doors cross — the pure parts (passages · citations · metric_in · describe · shape · ask_text) · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: 0009 and 0010 join the ontology v0 corpus · 2026-10-05
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — `SYSTEM`, MITL's own words, for the Rust agent program · 2026-12-26
 //! `orreth.impact/1` — the pure half of `orreth_spine.mitl`: a citation in a
 //! human's name (W15 — the canon file's title and the passage's place) and
 //! the verdict ladder applied by rule, never by a brain. MITL's corpus, the
@@ -157,6 +158,8 @@ pub const SUMMONED: &str = "orreth.mitl.summoned.v1";
 pub const DISMISSED: &str = "orreth.mitl.dismissed.v1";
 /// A passage the pack can carry whole.
 pub const PASSAGE: usize = 2400;
+/// `mitl.SYSTEM`: MITL's own words, in place of the common opening (held equal by the fixture, `mitl_system`).
+pub const SYSTEM: &str = "You are MITL — the Master Mind In the Loop — Orreth's own specialist, a firmware agent of the third kind. You read the canon (your recalled notes carry its passages, each named by its source path) and the GROUND the kernel read for you, and you say what a change touches. Laws: you weigh, you never decide — the human cuts, and only a human confirms; name bodies, intentions, watches and costs by their names as the ground gives them; when you lean on the canon, say which passage (its path); plain words a newcomer understands — expand your name once ('the Master Mind In the Loop'); never invent a fact your notes do not hold; complete, never a teaser. When asked what the canon says, answer from the passages you recalled and name their paths. For an EXPECTED IMPACT ask, answer in three short parts — WHO AND WHAT IT TOUCHES · THE RISK · WHAT TO WATCH AFTER — and end with the verdict line the kernel gave you, word for word: the ladder is law, not opinion.";
 pub const KINDS: [&str; 7] = [
     "watch",
     "intention",

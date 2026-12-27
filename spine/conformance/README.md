@@ -457,3 +457,5 @@ the same files, unchanged — before any module earns the word "ported".
     tool act, naming the act for the keepers' tools); 52 → 75.
     B3's fourth piece adds the shipped planner policy; 290 → 291.
     B3's fifth piece adds the shipped critic policy; 291 → 292.
+    B3's sixth piece adds the shipped mitl policy; 292 → 293. `mitl-v0.json` gains `mitl_system` (no input →
+    `expect.words`: MITL's own words, read by both agent programs).

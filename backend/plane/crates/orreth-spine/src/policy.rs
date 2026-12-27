@@ -6,6 +6,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the checks `minds-available` · `shelf-healthy` · `grants-match` (`judge_minds` · `judge_shelf` · `judge_grants`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fourth piece: the planner (JB 2026-12-26) — the check `plans-answered` (`judge_plans`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the check `improvements-reviewed` (`judge_improvements`) · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the checks `holds-waiting` · `canon-held` (`judge_holds` · `judge_canon`), the canon read into memory (`canon_read`, `observe_canon`) · 2026-12-26
 //! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
 //! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
 //! what the Rust hull does with one:
@@ -427,6 +428,119 @@ pub fn judge_improvements(marked: i64, proposed: i64, late: i64, waiting: i64) -
     (late > 0, parts.join(" "))
 }
 
+/// How long an act may wait for a person's yes before mitl says so.
+pub const HOLD_LONG_H: i64 = 24;
+
+/// THE ACTS WAITING FOR A PERSON, judged (mitl, 0.3.0 B3). How many acts wait for a person's yes, and those
+/// that have waited more than `HOLD_LONG_H` hours, each in a few words. A concern is one that has waited that long.
+pub fn judge_holds(waiting: i64, old: &[String]) -> (bool, String) {
+    if waiting == 0 {
+        return (false, "No act is waiting for a person's yes. Nothing needs a person.".to_string());
+    }
+    let head = format!("{waiting} {} for a person's yes.", if waiting == 1 { "act waits" } else { "acts wait" });
+    if old.is_empty() {
+        return (false, format!("{head} None has waited more than {HOLD_LONG_H} hours."));
+    }
+    let n = old.len();
+    (
+        true,
+        format!(
+            "{head} {n} {} waited more than {HOLD_LONG_H} hours: {}. Nothing is done until a person answers: the wait list (the bell at the top of the Console) shows each one; a yes runs it and a cancel ends it.",
+            if n == 1 { "has" } else { "have" },
+            named(old)
+        ),
+    )
+}
+
+/// THE CANON MITL HOLDS, judged (0.3.0 B3). `files` canon files could be read from where the agent runs,
+/// `missing` could not (by their plain titles); the files hold `passages`; `read_again` were new or changed and
+/// were read into memory now; `failed` could not be kept; `held` is how many passages are in memory after.
+/// A concern is a passage that could not be kept, or no canon in memory at all.
+pub fn judge_canon(files: i64, missing: &[String], passages: i64, read_again: i64, failed: i64, held: i64) -> (bool, String) {
+    let mut parts: Vec<String> = Vec::new();
+    if files == 0 {
+        parts.push(if held == 0 {
+            "I hold no passage of the canon, and none of its files can be read from where I run. I cannot say from the canon what a change touches until they can.".to_string()
+        } else {
+            format!("None of the canon's files can be read from where I run, so I cannot tell whether the {held} passages I hold are still current.")
+        });
+        return (held == 0, parts.join(" "));
+    }
+    if failed > 0 {
+        parts.push(format!("{failed} of the canon's {passages} passages could not be kept in my memory. What I say about a change may miss them. A person should look at the acquire tool on the tool shelf."));
+    } else if read_again > 0 {
+        parts.push(format!("I read {read_again} new or changed {} of the canon into my memory; I now hold all {passages} passages of its {files} files as they stand.", if read_again == 1 { "passage" } else { "passages" }));
+    } else {
+        parts.push(format!("I hold all {passages} passages of the canon's {files} files as they stand."));
+    }
+    if !missing.is_empty() {
+        parts.push(format!("{} of its files could not be read from where I run: {}.", missing.len(), named(missing)));
+    }
+    if failed == 0 {
+        parts.push("Nothing needs a person.".to_string());
+    }
+    (failed > 0, parts.join(" "))
+}
+
+/// What reading the canon into memory did (`mitl.acquire_ontology`): the numbers `judge_canon` takes.
+pub struct CanonRead {
+    pub files: i64,
+    pub missing: Vec<String>,
+    pub passages: i64,
+    pub read_again: i64,
+    pub failed: i64,
+    pub held: i64,
+}
+
+/// `mitl.acquire_ontology`, for the Rust agent program: every passage of the canon's files that memory does not
+/// hold word for word is taken in through the agent's own `acquire` tool (each a recorded use, under one marker
+/// that names the reading). The same words again land nothing.
+pub async fn canon_read(g: &mut Ground, who: &crate::mind::Who<'_>, decls: &[Value]) -> Result<CanonRead, RoadError> {
+    use crate::mitl;
+    let scope = who.universe.scope.clone();
+    let base = mitl::repo();
+    let (mut files, mut passages, mut missing, mut plan) = (0i64, 0i64, Vec::new(), Vec::new());
+    for rel in mitl::ontology_paths() {
+        let Ok(text) = std::fs::read_to_string(base.join(rel)) else {
+            missing.push(mitl::TITLES.iter().find(|(p, _)| *p == rel).map(|(_, t)| t.to_string()).unwrap_or_else(|| rel.to_string()));
+            continue;
+        };
+        files += 1;
+        for (i, part) in mitl::passages(&text, mitl::PASSAGE).into_iter().enumerate() {
+            passages += 1;
+            let key = format!("{rel}#{}", i + 1);
+            if crate::store::get(g, &scope, "in", who.name, &key, None).await?.as_deref() != Some(part.as_str()) {
+                plan.push((key, part));
+            }
+        }
+    }
+    let (mut read_again, mut failed) = (0i64, 0i64);
+    if !plan.is_empty() {
+        let marker = crate::markers_live::new_id();
+        let tx = g.client_mut().transaction().await?;
+        let note = format!("MITL acquired the Orreth ontology v0 \u{2014} {} passages of the canon", plan.len());
+        crate::markers_live::insert(&tx, &marker, "action", None, who.did, who.did, Some(&note), &scope).await?;
+        tx.commit().await?;
+        let acquire: Vec<Value> = decls.iter().filter(|d| d["name"].as_str() == Some("acquire")).cloned().collect();
+        for (key, part) in plan {
+            let mut door = crate::mind::Door::shut().with_tools(acquire.clone(), Some(marker.clone()), vec![who.did.to_string()]);
+            match door.run(g, who, "acquire", &json!({"key": key, "text": part})).await? {
+                crate::mind::Told::Said(_) if door.last_ok => read_again += 1,
+                _ => failed += 1,
+            }
+        }
+    }
+    let held: i64 = g.client().query_one("SELECT count(*) FROM spine_memories WHERE namespace = $1 AND scope = $2 AND valid_to IS NULL", &[&who.name, &scope]).await?.get(0);
+    Ok(CanonRead { files, missing, passages, read_again, failed, held })
+}
+
+/// MITL'S CANON CHECK: the canon read into memory again where it changed, then judged.
+pub async fn observe_canon(g: &mut Ground, who: &crate::mind::Who<'_>, decls: &[Value]) -> Result<Seen, RoadError> {
+    let r = canon_read(g, who, decls).await?;
+    let (concern, words) = judge_canon(r.files, &r.missing, r.passages, r.read_again, r.failed, r.held);
+    Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
+}
+
 /// A thing that failed its last check, named with why in plain words (`services::plain_health`).
 fn failed(name: &str, kind: Option<&str>, detail: Option<&str>) -> String {
     match kind {
@@ -655,6 +769,16 @@ pub fn judge(observe: &str, given: &Value) -> Option<Judged> {
             let (concern, words) = judge_improvements(given["marked"].as_i64()?, given["proposed"].as_i64()?, given["late"].as_i64()?, given["waiting"].as_i64()?);
             done(concern, words, vec![])
         }
+        "holds-waiting" => {
+            let old = given["old"].as_array()?.iter().map(&text).collect::<Option<Vec<_>>>()?;
+            let (concern, words) = judge_holds(given["waiting"].as_i64()?, &old);
+            done(concern, words, vec![])
+        }
+        "canon-held" => {
+            let missing = given["missing"].as_array()?.iter().map(&text).collect::<Option<Vec<_>>>()?;
+            let (concern, words) = judge_canon(given["files"].as_i64()?, &missing, given["passages"].as_i64()?, given["read_again"].as_i64()?, given["failed"].as_i64()?, given["held"].as_i64()?);
+            done(concern, words, vec![])
+        }
         "plans-answered" => {
             let blocked = given["blocked"].as_array()?.iter().map(&text).collect::<Option<Vec<_>>>()?;
             let (concern, words) = judge_plans(given["asked"].as_i64()?, given["answered"].as_i64()?, given["late"].as_i64()?, given["unusable"].as_i64()?, &blocked);
@@ -870,6 +994,22 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                 .await?;
             let waiting: i64 = c.query_one("SELECT count(*) FROM spine_drafts WHERE scope = $1 AND words LIKE 'proposed by the critic%'", &[&scope]).await?.get(0);
             let (concern, words) = judge_improvements(r.get(0), r.get(1), r.get(2), waiting);
+            Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
+        }
+        Some("holds-waiting") => {
+            // the acts waiting for a person's yes, and those that have waited long
+            let c = g.client();
+            let waiting: i64 = c.query_one("SELECT count(*) FROM spine_asks WHERE scope = $1 AND status = 'awaiting-confirm'", &[&scope]).await?.get(0);
+            let old: Vec<String> = c
+                .query(
+                    "SELECT text FROM spine_asks WHERE scope = $1 AND status = 'awaiting-confirm' AND asked_at < now() - make_interval(hours => $2::int) ORDER BY asked_at",
+                    &[&scope, &(HOLD_LONG_H as i32)],
+                )
+                .await?
+                .iter()
+                .map(|r| format!("\u{201c}{}\u{201d}", crate::py::cut_chars(&crate::py::fold_ws(&r.get::<_, String>(0)), 80)))
+                .collect();
+            let (concern, words) = judge_holds(waiting, &old);
             Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
         }
         Some("plans-answered") => {
@@ -1399,7 +1539,7 @@ mod tests {
 
     #[test]
     fn every_shipped_policy_passes_its_own_golden_set_and_every_check_has_a_case_each_way() {
-        for agent in ["identity", "architect", "security", "grader", "stablekeeper", "toolkeeper", "planner", "critic"] {
+        for agent in ["identity", "architect", "security", "grader", "stablekeeper", "toolkeeper", "planner", "critic", "mitl"] {
             let p = load(&spine(), agent).unwrap_or_else(|| panic!("the shipped {agent} policy reads whole"));
             for o in p["objectives"].as_array().unwrap() {
                 let (cases, missed) = golden_run(&p, o);
@@ -1546,6 +1686,24 @@ mod tests {
             judge_improvements(1, 0, 1, 0),
             (true, "1 of the 1 improvement marked in the last 24 hours has no proposal from me after more than 30 minutes. A marked improvement changes nothing until a proposal reaches the owner of the agent it is about. A person should check that my AI model and the planner's are answering.".to_string())
         );
+    }
+
+    #[test]
+    fn mitls_two_checks_say_what_they_found_in_plain_words() {
+        assert_eq!(judge_holds(0, &[]), (false, "No act is waiting for a person's yes. Nothing needs a person.".to_string()));
+        assert_eq!(judge_holds(2, &[]), (false, "2 acts wait for a person's yes. None has waited more than 24 hours.".to_string()));
+        assert_eq!(
+            judge_holds(2, &["\u{201c}retire the weather tool\u{201d}".to_string()]),
+            (true, "2 acts wait for a person's yes. 1 has waited more than 24 hours: \u{201c}retire the weather tool\u{201d}. Nothing is done until a person answers: the wait list (the bell at the top of the Console) shows each one; a yes runs it and a cancel ends it.".to_string())
+        );
+        assert_eq!(judge_canon(11, &[], 300, 0, 0, 300), (false, "I hold all 300 passages of the canon's 11 files as they stand. Nothing needs a person.".to_string()));
+        assert_eq!(
+            judge_canon(10, &["the covenant".to_string()], 280, 3, 0, 280),
+            (false, "I read 3 new or changed passages of the canon into my memory; I now hold all 280 passages of its 10 files as they stand. 1 of its files could not be read from where I run: the covenant. Nothing needs a person.".to_string())
+        );
+        assert!(judge_canon(11, &[], 300, 2, 4, 296).0);
+        assert_eq!(judge_canon(0, &["the covenant".to_string()], 0, 0, 0, 0).0, true);
+        assert_eq!(judge_canon(0, &["the covenant".to_string()], 0, 0, 0, 280), (false, "None of the canon's files can be read from where I run, so I cannot tell whether the 280 passages I hold are still current.".to_string()));
     }
 
     #[test]
