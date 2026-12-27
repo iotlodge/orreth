@@ -1,15 +1,16 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "critic",
- "version": "0.1.0",
+ "version": "0.2.0",
  "agent": "critic",
- "words": "The critic agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+ "words": "The critic agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
  "intention": "Every book of work leaves the kernel better.",
  "objectives": [
   {
    "name": "reviewed",
    "words": "Check that every improvement marked has a proposal from me.",
    "every_s": 900,
+   "slowest_s": 3600,
    "observe": "improvements-reviewed",
    "accept": "No improvement marked in the last day has waited more than thirty minutes for a proposal.",
    "think": "never"
@@ -19,7 +20,7 @@
  "budget": {
   "usd_per_day": 0.5
  },
- "stop": "A person rests this duty from the schedules list; a rested duty stays in the record and can be started again. Resting it does not stop the critic from reviewing or proposing.",
+ "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop the critic from reviewing or proposing.",
  "golden": [
   {
    "name": "nothing was marked",

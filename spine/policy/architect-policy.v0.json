@@ -1,15 +1,16 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "architect",
- "version": "0.2.0",
+ "version": "0.3.0",
  "agent": "architect",
- "words": "The architect agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, the role it uses in the cloud, and how a person stops it.",
+ "words": "The architect agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, the role it uses in the cloud, and how far its checks may be slowed.",
  "intention": "The running estate matches its declared design.",
  "objectives": [
   {
    "name": "estate",
    "words": "Check that the stacks deployed in the cloud are the ones a person approved.",
    "every_s": 3600,
+   "slowest_s": 86400,
    "observe": "cloud-estate",
    "accept": "Every stack deployed is in the approved list with the template that was approved, no approved stack is missing, and none is in a failed state.",
    "think": "on-concern"
@@ -24,7 +25,7 @@
  "budget": {
   "usd_per_day": 0.5
  },
- "stop": "A person rests this duty from the schedules list; a rested duty stays in the record and can be started again.",
+ "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed.",
  "cloud": {
   "role": "architect.orreth",
   "permissions": [

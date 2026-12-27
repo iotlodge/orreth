@@ -8,6 +8,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the live proof of the critic under its own policy and of its `propose` tool at the Rust door · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the live proof of mitl under its own policy, the canon read at birth through the `acquire` tool at the Rust door · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the live proof of the librarian on the Rust program: its tools at the Rust door, a held removal walked to its yes, its own duty · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the live proof of the pace lever, in the identity agent's duty proof · 2026-12-27
 //! THE FIRMWARE AGENT'S PROOF (canon 0012 §17, B1b), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test firmware -- --nocapture
@@ -968,7 +969,7 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
     .expect("the Rust kernel lights alone");
     let port = lit.port;
     assert!(lit.wait_ready(Duration::from_secs(60)).await);
-    let jb = sit(port, "jb").await;
+    let (jb, jb_secret) = sit_keeping(port, "jb", "").await; // the first to sit is the owner
     let bodies = lit.bodies.clone().expect("this kernel seats a crew");
     let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
     let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "identity")["state"] == json!("alive")).await;
@@ -1208,12 +1209,95 @@ async fn the_identity_agent_is_on_duty_under_its_own_policy() {
     let _r6 = review(6).await;
     assert_eq!(proposals().await.len(), 1);
 
-    // ---- a person rests the duty: it stays in the record, and it does not come due again
+    // ---- 0.3.0 B4, THE PACE LEVER (JB's locks 2026-12-26 · 2026-12-27): a built-in agent's check is never rested;
+    //      the owner slows every such check to its declared limit, and puts it back
+    const CLOUD: &str = "Check that the role each agent uses in the cloud matches what its policy declares.";
+    const RECORDS: &str = "Review that everyone and everything in use here has a person's approval behind it.";
+    let paces = || {
+        let (g, u) = (&g, u.clone());
+        async move {
+            let mut out = Vec::new();
+            for text in [DUTY, CLOUD, RECORDS] {
+                let r = g.client().query_one("SELECT every_s, normal_s, slowest_s, active, rested_by FROM spine_schedules WHERE scope = $1 AND runner = 'identity' AND text = $2", &[&u, &text]).await.unwrap();
+                out.push((r.get::<_, i32>(0), r.get::<_, Option<i32>>(1), r.get::<_, Option<i32>>(2), r.get::<_, bool>(3), r.get::<_, Option<String>>(4)));
+            }
+            out
+        }
+    };
+    let at = |e: i32, n: i32, sl: i32| (e, Some(n), Some(sl), true, None::<String>);
+    assert_eq!(paces().await, vec![at(300, 300, 3600), at(3600, 3600, 86400), at(86400, 86400, 86400)], "each check stands at its normal pace and knows its slowest");
+    // a person may not rest it
     let (s, r) = knock(port, "POST", "/schedules/rest", Some(&json!({"schedule_id": sid})), &jb).await;
-    assert!(s < 300, "rest: {s} {r}");
-    let rested = g.client().query_one("SELECT active, rested_by FROM spine_schedules WHERE schedule_id = $1", &[&sid]).await.unwrap();
-    assert!(!rested.get::<_, bool>(0) && rested.get::<_, Option<String>>(1).is_some(), "the duty is rested by a person, and kept");
-    println!("rested · a person rested the duty; it is kept in the record");
+    assert_eq!((s, r["error"].as_str()), (403, Some(orreth_spine::crafts::NEVER_RESTED)), "{r}");
+    assert_eq!(paces().await[0], at(300, 300, 3600), "the refused rest changed nothing");
+    let (_, card) = knock(port, "GET", "/schedules/identity", None, &jb).await;
+    let mine = card["role"].as_array().unwrap().iter().find(|d| d["schedule_id"] == json!(sid)).expect("the check is on the card").clone();
+    assert_eq!((mine["editable"].as_bool(), mine["slowed"].as_bool(), mine["normal_s"].as_i64()), (Some(false), Some(false), Some(300)), "{mine}");
+    let (_, p) = knock(port, "GET", "/pace", None, &jb).await;
+    assert_eq!((p["pace"].as_str(), p["checks"].as_i64(), p["slowable"].as_i64(), p["slowed"].as_i64()), (Some("normal"), Some(3), Some(2), Some(0)), "{p}");
+    assert_eq!(p["words"], json!("The built-in agents' checks run at their normal pace (3 checks)."));
+    println!("never rested · a person's rest of a built-in check is refused, and nothing changed");
+
+    // the owner asks for the slow pace: held for the six-digit code; a click is not enough
+    let (s, held) = knock(port, "POST", "/pace", Some(&json!({"pace": "slow"})), &jb).await;
+    assert_eq!((s, held["level"].as_str(), held["slowable"].as_i64()), (202, Some("L3-code"), Some(2)), "{held}");
+    let ask_id = held["held"].as_str().unwrap().to_string();
+    let (_, q) = knock(port, "GET", &format!("/ask/{ask_id}"), None, &jb).await;
+    assert!(q.to_string().contains("putting the built-in agents' checks on their slow pace: 2 of 3 checks run less often"), "{q}");
+    let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true})), &jb).await;
+    assert_eq!(s, 403, "a click is not enough to change the pace");
+    assert_eq!(paces().await[0].0, 300);
+    tokio::time::sleep(Duration::from_secs(31)).await; // a six-digit code is good once: wait for the next one
+    let code = proof::totp(&jb_secret, proof_live::now_unix()).unwrap();
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true, "code": code})), &jb).await;
+    assert!(s < 300, "{s} {r}");
+    let done = wait_for(port, &format!("/ask/{ask_id}"), &jb, Duration::from_secs(30), |v| v["status"] == json!("replied")).await;
+    assert!(done["reply"].as_str().unwrap_or_default().contains(&orreth_spine::crafts::pace_done_words("slow", 2)), "{done}");
+    assert_eq!(paces().await, vec![at(3600, 300, 3600), at(86400, 3600, 86400), at(86400, 86400, 86400)], "two checks run at their slowest pace; none is rested");
+    let (_, p) = knock(port, "GET", "/pace", None, &jb).await;
+    assert_eq!((p["pace"].as_str(), p["slowed"].as_i64(), p["set_by"].as_str()), (Some("slow"), Some(2), Some("jb")), "{p}");
+    assert_eq!(p["words"], json!("The built-in agents' checks are on their slow pace, set by jb: 2 of 3 checks run less often than normal. None is stopped."));
+    let (_, card) = knock(port, "GET", "/schedules/identity", None, &jb).await;
+    let mine = card["role"].as_array().unwrap().iter().find(|d| d["schedule_id"] == json!(sid)).unwrap().clone();
+    assert_eq!((mine["slowed"].as_bool(), mine["every_s"].as_i64(), mine["normal_s"].as_i64()), (Some(true), Some(3600), Some(300)), "a slowed check says so on the card: {mine}");
+    let (_, mon) = knock(port, "GET", "/monitor", None, &jb).await;
+    assert_eq!(mon["pace"]["pace"], json!("slow"), "the Monitor says the checks are slowed");
+    let (s, r) = knock(port, "POST", "/pace", Some(&json!({"pace": "slow"})), &jb).await;
+    assert_eq!((s, r["error"].as_str()), (400, Some(orreth_spine::crafts::pace_already("slow"))), "{r}");
+    let (s, r) = knock(port, "POST", "/pace", Some(&json!({"pace": "paused"})), &jb).await;
+    assert_eq!((s, r["error"].as_str()), (400, Some(orreth_spine::crafts::PACE_UNKNOWN)), "{r}");
+    println!("slowed · on the owner's code the key check runs hourly and the cloud check daily; each says it is slowed");
+
+    // a new life joins at the pace the owner set, and a check found rested (as an older kernel allowed) is started again
+    g.client().execute("UPDATE spine_schedules SET every_s = 300, active = false, rested_by = 'did:orreth:person:jb', rested_at = now() WHERE schedule_id = $1", &[&sid]).await.unwrap();
+    let lives_before: i64 = g.client().query_one("SELECT count(*) FROM spine_joins WHERE did = $1", &[&did]).await.unwrap().get(0);
+    let pid = bodies.pid_of("identity").expect("the identity agent has a process");
+    unsafe { libc::kill(pid as libc::pid_t, libc::SIGKILL) };
+    let end = Instant::now() + Duration::from_secs(180);
+    loop {
+        let lives: i64 = g.client().query_one("SELECT count(*) FROM spine_joins WHERE did = $1", &[&did]).await.unwrap().get(0);
+        if lives > lives_before && paces().await[0] == at(3600, 300, 3600) {
+            break;
+        }
+        assert!(Instant::now() < end, "the next life never put the check back on duty at the slow pace: {:?}", paces().await);
+        tokio::time::sleep(Duration::from_millis(300)).await;
+    }
+    println!("rejoined · the agent's next life declared its checks at the slow pace, and the one found rested runs again");
+
+    // the owner puts them back
+    let (s, held) = knock(port, "POST", "/pace", Some(&json!({"pace": "normal"})), &jb).await;
+    assert_eq!(s, 202, "{held}");
+    let ask_id = held["held"].as_str().unwrap().to_string();
+    tokio::time::sleep(Duration::from_secs(31)).await;
+    let code = proof::totp(&jb_secret, proof_live::now_unix()).unwrap();
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true, "code": code})), &jb).await;
+    assert!(s < 300, "{s} {r}");
+    let done = wait_for(port, &format!("/ask/{ask_id}"), &jb, Duration::from_secs(30), |v| v["status"] == json!("replied")).await;
+    assert!(done["reply"].as_str().unwrap_or_default().contains(&orreth_spine::crafts::pace_done_words("normal", 2)), "{done}");
+    assert_eq!(paces().await, vec![at(300, 300, 3600), at(3600, 3600, 86400), at(86400, 86400, 86400)], "every check is back at its normal pace");
+    let facts: i64 = g.client().query_one("SELECT count(*) FROM spine_pace WHERE scope = $1 AND pace = 'normal' AND approval IS NOT NULL", &[&u]).await.unwrap().get(0);
+    assert_eq!(facts, 1, "the pace is recorded with the approval behind it");
+    println!("normal · on the owner's code every check is back at its normal pace");
 
     let pids: Vec<u32> = ["identity"].iter().filter_map(|n| bodies.pid_of(n)).collect();
     lit.stop().await;

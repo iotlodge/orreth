@@ -1,15 +1,16 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "security",
- "version": "0.1.0",
+ "version": "0.2.0",
  "agent": "security",
- "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how a person stops it.",
+ "words": "The security agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may propose, what it may spend, and how far its checks may be slowed.",
  "intention": "Nothing runs here outside its approval or its reach.",
  "objectives": [
   {
    "name": "detections",
    "words": "Check whether the detections book holds anything a person has not read.",
    "every_s": 900,
+   "slowest_s": 3600,
    "observe": "detections-unread",
    "accept": "A person has read every finding in the detections book.",
    "think": "on-concern"
@@ -18,6 +19,7 @@
    "name": "repeated",
    "words": "Check whether the approval rules keep stopping the same agent.",
    "every_s": 3600,
+   "slowest_s": 86400,
    "observe": "detections-repeated",
    "accept": "No agent has been stopped five times or more, unread by a person, in the last day.",
    "think": "on-concern"
@@ -32,7 +34,7 @@
  "budget": {
   "usd_per_day": 0.5
  },
- "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+ "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed.",
  "golden": [
   {
    "name": "a person has read everything",

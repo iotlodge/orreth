@@ -11951,6 +11951,1904 @@
     "ok": true,
     "reason": null
    }
+  },
+  {
+   "name": "craft_manifest: policy, the shipped mitl policy with each check's slowest pace",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "mitl",
+     "version": "0.2.0",
+     "agent": "mitl",
+     "words": "The policy of mitl, the Master Mind In the Loop: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
+     "intention": "The person is never surprised by an impact.",
+     "objectives": [
+      {
+       "name": "waiting",
+       "words": "Check whether any act has waited a long time for a person's yes.",
+       "every_s": 900,
+       "slowest_s": 3600,
+       "observe": "holds-waiting",
+       "accept": "No act has waited more than a day for a person's yes.",
+       "think": "never"
+      },
+      {
+       "name": "canon",
+       "words": "Check that the canon I hold in memory is the canon as it stands, and read again what changed.",
+       "every_s": 3600,
+       "slowest_s": 86400,
+       "observe": "canon-held",
+       "accept": "Every passage of the canon's files is in my memory as it stands.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop mitl from answering what a change touches.",
+     "golden": [
+      {
+       "name": "nothing waits",
+       "objective": "waiting",
+       "given": {
+        "waiting": 0,
+        "old": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two acts wait, both asked today",
+       "objective": "waiting",
+       "given": {
+        "waiting": 2,
+        "old": []
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "2 acts wait"
+        ]
+       }
+      },
+      {
+       "name": "an act has waited more than a day",
+       "objective": "waiting",
+       "given": {
+        "waiting": 3,
+        "old": [
+         "\u201cretire the weather tool\u201d"
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "retire the weather tool",
+         "more than 24 hours"
+        ]
+       }
+      },
+      {
+       "name": "the canon is held as it stands",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 0,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "all 300 passages"
+        ]
+       }
+      },
+      {
+       "name": "changed passages were read again",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 4,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "4 new or changed passages"
+        ]
+       }
+      },
+      {
+       "name": "passages could not be kept",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 1,
+        "failed": 5,
+        "held": 295
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "5 of the canon's 300 passages could not be kept"
+        ]
+       }
+      },
+      {
+       "name": "no canon anywhere",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 0
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "I hold no passage of the canon"
+        ]
+       }
+      },
+      {
+       "name": "the files cannot be read here, but the canon is in memory",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 280
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "280 passages"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a check whose slowest pace equals its normal pace reads whole",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "mitl",
+     "version": "0.2.0",
+     "agent": "mitl",
+     "words": "The policy of mitl, the Master Mind In the Loop: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
+     "intention": "The person is never surprised by an impact.",
+     "objectives": [
+      {
+       "name": "waiting",
+       "words": "Check whether any act has waited a long time for a person's yes.",
+       "every_s": 900,
+       "slowest_s": 900,
+       "observe": "holds-waiting",
+       "accept": "No act has waited more than a day for a person's yes.",
+       "think": "never"
+      },
+      {
+       "name": "canon",
+       "words": "Check that the canon I hold in memory is the canon as it stands, and read again what changed.",
+       "every_s": 3600,
+       "slowest_s": 86400,
+       "observe": "canon-held",
+       "accept": "Every passage of the canon's files is in my memory as it stands.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop mitl from answering what a change touches.",
+     "golden": [
+      {
+       "name": "nothing waits",
+       "objective": "waiting",
+       "given": {
+        "waiting": 0,
+        "old": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two acts wait, both asked today",
+       "objective": "waiting",
+       "given": {
+        "waiting": 2,
+        "old": []
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "2 acts wait"
+        ]
+       }
+      },
+      {
+       "name": "an act has waited more than a day",
+       "objective": "waiting",
+       "given": {
+        "waiting": 3,
+        "old": [
+         "\u201cretire the weather tool\u201d"
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "retire the weather tool",
+         "more than 24 hours"
+        ]
+       }
+      },
+      {
+       "name": "the canon is held as it stands",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 0,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "all 300 passages"
+        ]
+       }
+      },
+      {
+       "name": "changed passages were read again",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 4,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "4 new or changed passages"
+        ]
+       }
+      },
+      {
+       "name": "passages could not be kept",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 1,
+        "failed": 5,
+        "held": 295
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "5 of the canon's 300 passages could not be kept"
+        ]
+       }
+      },
+      {
+       "name": "no canon anywhere",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 0
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "I hold no passage of the canon"
+        ]
+       }
+      },
+      {
+       "name": "the files cannot be read here, but the canon is in memory",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 280
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "280 passages"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a check that names no slowest pace reads whole",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "mitl",
+     "version": "0.2.0",
+     "agent": "mitl",
+     "words": "The policy of mitl, the Master Mind In the Loop: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
+     "intention": "The person is never surprised by an impact.",
+     "objectives": [
+      {
+       "name": "waiting",
+       "words": "Check whether any act has waited a long time for a person's yes.",
+       "every_s": 900,
+       "observe": "holds-waiting",
+       "accept": "No act has waited more than a day for a person's yes.",
+       "think": "never"
+      },
+      {
+       "name": "canon",
+       "words": "Check that the canon I hold in memory is the canon as it stands, and read again what changed.",
+       "every_s": 3600,
+       "slowest_s": 86400,
+       "observe": "canon-held",
+       "accept": "Every passage of the canon's files is in my memory as it stands.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop mitl from answering what a change touches.",
+     "golden": [
+      {
+       "name": "nothing waits",
+       "objective": "waiting",
+       "given": {
+        "waiting": 0,
+        "old": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two acts wait, both asked today",
+       "objective": "waiting",
+       "given": {
+        "waiting": 2,
+        "old": []
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "2 acts wait"
+        ]
+       }
+      },
+      {
+       "name": "an act has waited more than a day",
+       "objective": "waiting",
+       "given": {
+        "waiting": 3,
+        "old": [
+         "\u201cretire the weather tool\u201d"
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "retire the weather tool",
+         "more than 24 hours"
+        ]
+       }
+      },
+      {
+       "name": "the canon is held as it stands",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 0,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "all 300 passages"
+        ]
+       }
+      },
+      {
+       "name": "changed passages were read again",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 4,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "4 new or changed passages"
+        ]
+       }
+      },
+      {
+       "name": "passages could not be kept",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 1,
+        "failed": 5,
+        "held": 295
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "5 of the canon's 300 passages could not be kept"
+        ]
+       }
+      },
+      {
+       "name": "no canon anywhere",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 0
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "I hold no passage of the canon"
+        ]
+       }
+      },
+      {
+       "name": "the files cannot be read here, but the canon is in memory",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 280
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "280 passages"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a slowest pace faster than the normal pace is refused",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "mitl",
+     "version": "0.2.0",
+     "agent": "mitl",
+     "words": "The policy of mitl, the Master Mind In the Loop: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
+     "intention": "The person is never surprised by an impact.",
+     "objectives": [
+      {
+       "name": "waiting",
+       "words": "Check whether any act has waited a long time for a person's yes.",
+       "every_s": 900,
+       "slowest_s": 600,
+       "observe": "holds-waiting",
+       "accept": "No act has waited more than a day for a person's yes.",
+       "think": "never"
+      },
+      {
+       "name": "canon",
+       "words": "Check that the canon I hold in memory is the canon as it stands, and read again what changed.",
+       "every_s": 3600,
+       "slowest_s": 86400,
+       "observe": "canon-held",
+       "accept": "Every passage of the canon's files is in my memory as it stands.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop mitl from answering what a change touches.",
+     "golden": [
+      {
+       "name": "nothing waits",
+       "objective": "waiting",
+       "given": {
+        "waiting": 0,
+        "old": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two acts wait, both asked today",
+       "objective": "waiting",
+       "given": {
+        "waiting": 2,
+        "old": []
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "2 acts wait"
+        ]
+       }
+      },
+      {
+       "name": "an act has waited more than a day",
+       "objective": "waiting",
+       "given": {
+        "waiting": 3,
+        "old": [
+         "\u201cretire the weather tool\u201d"
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "retire the weather tool",
+         "more than 24 hours"
+        ]
+       }
+      },
+      {
+       "name": "the canon is held as it stands",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 0,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "all 300 passages"
+        ]
+       }
+      },
+      {
+       "name": "changed passages were read again",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 4,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "4 new or changed passages"
+        ]
+       }
+      },
+      {
+       "name": "passages could not be kept",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 1,
+        "failed": 5,
+        "held": 295
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "5 of the canon's 300 passages could not be kept"
+        ]
+       }
+      },
+      {
+       "name": "no canon anywhere",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 0
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "I hold no passage of the canon"
+        ]
+       }
+      },
+      {
+       "name": "the files cannot be read here, but the canon is in memory",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 280
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "280 passages"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1's slowest pace (`slowest_s`) is a whole number of seconds, no less than its normal pace (`every_s`)"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a slowest pace that is not a whole number is refused",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "mitl",
+     "version": "0.2.0",
+     "agent": "mitl",
+     "words": "The policy of mitl, the Master Mind In the Loop: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
+     "intention": "The person is never surprised by an impact.",
+     "objectives": [
+      {
+       "name": "waiting",
+       "words": "Check whether any act has waited a long time for a person's yes.",
+       "every_s": 900,
+       "slowest_s": 3600.5,
+       "observe": "holds-waiting",
+       "accept": "No act has waited more than a day for a person's yes.",
+       "think": "never"
+      },
+      {
+       "name": "canon",
+       "words": "Check that the canon I hold in memory is the canon as it stands, and read again what changed.",
+       "every_s": 3600,
+       "slowest_s": 86400,
+       "observe": "canon-held",
+       "accept": "Every passage of the canon's files is in my memory as it stands.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop mitl from answering what a change touches.",
+     "golden": [
+      {
+       "name": "nothing waits",
+       "objective": "waiting",
+       "given": {
+        "waiting": 0,
+        "old": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two acts wait, both asked today",
+       "objective": "waiting",
+       "given": {
+        "waiting": 2,
+        "old": []
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "2 acts wait"
+        ]
+       }
+      },
+      {
+       "name": "an act has waited more than a day",
+       "objective": "waiting",
+       "given": {
+        "waiting": 3,
+        "old": [
+         "\u201cretire the weather tool\u201d"
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "retire the weather tool",
+         "more than 24 hours"
+        ]
+       }
+      },
+      {
+       "name": "the canon is held as it stands",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 0,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "all 300 passages"
+        ]
+       }
+      },
+      {
+       "name": "changed passages were read again",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 4,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "4 new or changed passages"
+        ]
+       }
+      },
+      {
+       "name": "passages could not be kept",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 1,
+        "failed": 5,
+        "held": 295
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "5 of the canon's 300 passages could not be kept"
+        ]
+       }
+      },
+      {
+       "name": "no canon anywhere",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 0
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "I hold no passage of the canon"
+        ]
+       }
+      },
+      {
+       "name": "the files cannot be read here, but the canon is in memory",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 280
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "280 passages"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1's slowest pace (`slowest_s`) is a whole number of seconds, no less than its normal pace (`every_s`)"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a slowest pace written as a whole decimal is refused",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "mitl",
+     "version": "0.2.0",
+     "agent": "mitl",
+     "words": "The policy of mitl, the Master Mind In the Loop: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
+     "intention": "The person is never surprised by an impact.",
+     "objectives": [
+      {
+       "name": "waiting",
+       "words": "Check whether any act has waited a long time for a person's yes.",
+       "every_s": 900,
+       "slowest_s": 3600.0,
+       "observe": "holds-waiting",
+       "accept": "No act has waited more than a day for a person's yes.",
+       "think": "never"
+      },
+      {
+       "name": "canon",
+       "words": "Check that the canon I hold in memory is the canon as it stands, and read again what changed.",
+       "every_s": 3600,
+       "slowest_s": 86400,
+       "observe": "canon-held",
+       "accept": "Every passage of the canon's files is in my memory as it stands.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop mitl from answering what a change touches.",
+     "golden": [
+      {
+       "name": "nothing waits",
+       "objective": "waiting",
+       "given": {
+        "waiting": 0,
+        "old": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two acts wait, both asked today",
+       "objective": "waiting",
+       "given": {
+        "waiting": 2,
+        "old": []
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "2 acts wait"
+        ]
+       }
+      },
+      {
+       "name": "an act has waited more than a day",
+       "objective": "waiting",
+       "given": {
+        "waiting": 3,
+        "old": [
+         "\u201cretire the weather tool\u201d"
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "retire the weather tool",
+         "more than 24 hours"
+        ]
+       }
+      },
+      {
+       "name": "the canon is held as it stands",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 0,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "all 300 passages"
+        ]
+       }
+      },
+      {
+       "name": "changed passages were read again",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 4,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "4 new or changed passages"
+        ]
+       }
+      },
+      {
+       "name": "passages could not be kept",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 1,
+        "failed": 5,
+        "held": 295
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "5 of the canon's 300 passages could not be kept"
+        ]
+       }
+      },
+      {
+       "name": "no canon anywhere",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 0
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "I hold no passage of the canon"
+        ]
+       }
+      },
+      {
+       "name": "the files cannot be read here, but the canon is in memory",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 280
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "280 passages"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1's slowest pace (`slowest_s`) is a whole number of seconds, no less than its normal pace (`every_s`)"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a slowest pace of true is refused",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "mitl",
+     "version": "0.2.0",
+     "agent": "mitl",
+     "words": "The policy of mitl, the Master Mind In the Loop: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
+     "intention": "The person is never surprised by an impact.",
+     "objectives": [
+      {
+       "name": "waiting",
+       "words": "Check whether any act has waited a long time for a person's yes.",
+       "every_s": 900,
+       "slowest_s": true,
+       "observe": "holds-waiting",
+       "accept": "No act has waited more than a day for a person's yes.",
+       "think": "never"
+      },
+      {
+       "name": "canon",
+       "words": "Check that the canon I hold in memory is the canon as it stands, and read again what changed.",
+       "every_s": 3600,
+       "slowest_s": 86400,
+       "observe": "canon-held",
+       "accept": "Every passage of the canon's files is in my memory as it stands.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop mitl from answering what a change touches.",
+     "golden": [
+      {
+       "name": "nothing waits",
+       "objective": "waiting",
+       "given": {
+        "waiting": 0,
+        "old": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two acts wait, both asked today",
+       "objective": "waiting",
+       "given": {
+        "waiting": 2,
+        "old": []
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "2 acts wait"
+        ]
+       }
+      },
+      {
+       "name": "an act has waited more than a day",
+       "objective": "waiting",
+       "given": {
+        "waiting": 3,
+        "old": [
+         "\u201cretire the weather tool\u201d"
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "retire the weather tool",
+         "more than 24 hours"
+        ]
+       }
+      },
+      {
+       "name": "the canon is held as it stands",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 0,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "all 300 passages"
+        ]
+       }
+      },
+      {
+       "name": "changed passages were read again",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 4,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "4 new or changed passages"
+        ]
+       }
+      },
+      {
+       "name": "passages could not be kept",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 1,
+        "failed": 5,
+        "held": 295
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "5 of the canon's 300 passages could not be kept"
+        ]
+       }
+      },
+      {
+       "name": "no canon anywhere",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 0
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "I hold no passage of the canon"
+        ]
+       }
+      },
+      {
+       "name": "the files cannot be read here, but the canon is in memory",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 280
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "280 passages"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1's slowest pace (`slowest_s`) is a whole number of seconds, no less than its normal pace (`every_s`)"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a slowest pace of nothing is refused",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "mitl",
+     "version": "0.2.0",
+     "agent": "mitl",
+     "words": "The policy of mitl, the Master Mind In the Loop: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
+     "intention": "The person is never surprised by an impact.",
+     "objectives": [
+      {
+       "name": "waiting",
+       "words": "Check whether any act has waited a long time for a person's yes.",
+       "every_s": 900,
+       "slowest_s": null,
+       "observe": "holds-waiting",
+       "accept": "No act has waited more than a day for a person's yes.",
+       "think": "never"
+      },
+      {
+       "name": "canon",
+       "words": "Check that the canon I hold in memory is the canon as it stands, and read again what changed.",
+       "every_s": 3600,
+       "slowest_s": 86400,
+       "observe": "canon-held",
+       "accept": "Every passage of the canon's files is in my memory as it stands.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop mitl from answering what a change touches.",
+     "golden": [
+      {
+       "name": "nothing waits",
+       "objective": "waiting",
+       "given": {
+        "waiting": 0,
+        "old": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two acts wait, both asked today",
+       "objective": "waiting",
+       "given": {
+        "waiting": 2,
+        "old": []
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "2 acts wait"
+        ]
+       }
+      },
+      {
+       "name": "an act has waited more than a day",
+       "objective": "waiting",
+       "given": {
+        "waiting": 3,
+        "old": [
+         "\u201cretire the weather tool\u201d"
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "retire the weather tool",
+         "more than 24 hours"
+        ]
+       }
+      },
+      {
+       "name": "the canon is held as it stands",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 0,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "all 300 passages"
+        ]
+       }
+      },
+      {
+       "name": "changed passages were read again",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 4,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "4 new or changed passages"
+        ]
+       }
+      },
+      {
+       "name": "passages could not be kept",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 1,
+        "failed": 5,
+        "held": 295
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "5 of the canon's 300 passages could not be kept"
+        ]
+       }
+      },
+      {
+       "name": "no canon anywhere",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 0
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "I hold no passage of the canon"
+        ]
+       }
+      },
+      {
+       "name": "the files cannot be read here, but the canon is in memory",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 280
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "280 passages"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1's slowest pace (`slowest_s`) is a whole number of seconds, no less than its normal pace (`every_s`)"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, a slowest pace in words is refused",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "mitl",
+     "version": "0.2.0",
+     "agent": "mitl",
+     "words": "The policy of mitl, the Master Mind In the Loop: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
+     "intention": "The person is never surprised by an impact.",
+     "objectives": [
+      {
+       "name": "waiting",
+       "words": "Check whether any act has waited a long time for a person's yes.",
+       "every_s": 900,
+       "slowest_s": "hourly",
+       "observe": "holds-waiting",
+       "accept": "No act has waited more than a day for a person's yes.",
+       "think": "never"
+      },
+      {
+       "name": "canon",
+       "words": "Check that the canon I hold in memory is the canon as it stands, and read again what changed.",
+       "every_s": 3600,
+       "slowest_s": 86400,
+       "observe": "canon-held",
+       "accept": "Every passage of the canon's files is in my memory as it stands.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop mitl from answering what a change touches.",
+     "golden": [
+      {
+       "name": "nothing waits",
+       "objective": "waiting",
+       "given": {
+        "waiting": 0,
+        "old": []
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "two acts wait, both asked today",
+       "objective": "waiting",
+       "given": {
+        "waiting": 2,
+        "old": []
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "2 acts wait"
+        ]
+       }
+      },
+      {
+       "name": "an act has waited more than a day",
+       "objective": "waiting",
+       "given": {
+        "waiting": 3,
+        "old": [
+         "\u201cretire the weather tool\u201d"
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "retire the weather tool",
+         "more than 24 hours"
+        ]
+       }
+      },
+      {
+       "name": "the canon is held as it stands",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 0,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "all 300 passages"
+        ]
+       }
+      },
+      {
+       "name": "changed passages were read again",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 4,
+        "failed": 0,
+        "held": 300
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "4 new or changed passages"
+        ]
+       }
+      },
+      {
+       "name": "passages could not be kept",
+       "objective": "canon",
+       "given": {
+        "files": 11,
+        "missing": [],
+        "passages": 300,
+        "read_again": 1,
+        "failed": 5,
+        "held": 295
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "5 of the canon's 300 passages could not be kept"
+        ]
+       }
+      },
+      {
+       "name": "no canon anywhere",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 0
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "I hold no passage of the canon"
+        ]
+       }
+      },
+      {
+       "name": "the files cannot be read here, but the canon is in memory",
+       "objective": "canon",
+       "given": {
+        "files": 0,
+        "missing": [
+         "the covenant"
+        ],
+        "passages": 0,
+        "read_again": 0,
+        "failed": 0,
+        "held": 280
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "280 passages"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": false,
+    "reason": "objective 1's slowest pace (`slowest_s`) is a whole number of seconds, no less than its normal pace (`every_s`)"
+   }
+  },
+  {
+   "name": "pace_every: slow pace, a check with a slowest pace",
+   "kind": "pace_every",
+   "input": {
+    "objective": {
+     "every_s": 300,
+     "slowest_s": 3600
+    },
+    "pace": "slow"
+   },
+   "expect": {
+    "every_s": 3600
+   }
+  },
+  {
+   "name": "pace_every: normal pace, a check with a slowest pace",
+   "kind": "pace_every",
+   "input": {
+    "objective": {
+     "every_s": 300,
+     "slowest_s": 3600
+    },
+    "pace": "normal"
+   },
+   "expect": {
+    "every_s": 300
+   }
+  },
+  {
+   "name": "pace_every: slow pace, a check that names none",
+   "kind": "pace_every",
+   "input": {
+    "objective": {
+     "every_s": 300
+    },
+    "pace": "slow"
+   },
+   "expect": {
+    "every_s": 300
+   }
+  },
+  {
+   "name": "pace_every: slow pace, the slowest equals the normal",
+   "kind": "pace_every",
+   "input": {
+    "objective": {
+     "every_s": 86400,
+     "slowest_s": 86400
+    },
+    "pace": "slow"
+   },
+   "expect": {
+    "every_s": 86400
+   }
+  },
+  {
+   "name": "pace_every: slow pace, a slowest pace below the normal is not used",
+   "kind": "pace_every",
+   "input": {
+    "objective": {
+     "every_s": 900,
+     "slowest_s": 600
+    },
+    "pace": "slow"
+   },
+   "expect": {
+    "every_s": 900
+   }
+  },
+  {
+   "name": "pace_every: slow pace, a slowest pace that is not a whole number is not used",
+   "kind": "pace_every",
+   "input": {
+    "objective": {
+     "every_s": 900,
+     "slowest_s": 3600.5
+    },
+    "pace": "slow"
+   },
+   "expect": {
+    "every_s": 900
+   }
+  },
+  {
+   "name": "pace_every: slow pace, a slowest pace of true is not used",
+   "kind": "pace_every",
+   "input": {
+    "objective": {
+     "every_s": 900,
+     "slowest_s": true
+    },
+    "pace": "slow"
+   },
+   "expect": {
+    "every_s": 900
+   }
+  },
+  {
+   "name": "pace_every: a pace the kernel does not know runs at normal",
+   "kind": "pace_every",
+   "input": {
+    "objective": {
+     "every_s": 900,
+     "slowest_s": 3600
+    },
+    "pace": "paused"
+   },
+   "expect": {
+    "every_s": 900
+   }
+  },
+  {
+   "name": "pace_words: slow, fifteen checks, fourteen of them slower",
+   "kind": "pace_words",
+   "input": {
+    "pace": "slow",
+    "checks": 15,
+    "part": 14,
+    "by": "jb"
+   },
+   "expect": {
+    "ask": "putting the built-in agents' checks on their slow pace: 14 of 15 checks run less often, each no slower than the limit its agent's policy sets. None is stopped, and each is shown as slowed until you say: built-in checks at normal pace",
+    "done": "The built-in agents' checks are on their slow pace: 14 checks now run less often. None is stopped. To put them back, say: built-in checks at normal pace",
+    "view": "The built-in agents' checks are on their slow pace, set by jb: 14 of 15 checks run less often than normal. None is stopped.",
+    "already": "The built-in agents' checks are already on their slow pace.",
+    "never_rested": "This check belongs to a built-in agent, and a built-in agent's check is never rested or stopped: the kernel depends on it. The owner can make these checks run less often by saying: slow the built-in checks",
+    "owner_only": "Only the owner of this world can change how often the built-in agents run their checks.",
+    "unknown": "A pace is normal or slow. Say: slow the built-in checks, or: built-in checks at normal pace",
+    "tool": "firmware.pace",
+    "fact": "orreth.pace.set.v1",
+    "paces": [
+     "normal",
+     "slow"
+    ]
+   }
+  },
+  {
+   "name": "pace_words: slow, one check",
+   "kind": "pace_words",
+   "input": {
+    "pace": "slow",
+    "checks": 1,
+    "part": 1,
+    "by": "jb"
+   },
+   "expect": {
+    "ask": "putting the built-in agents' checks on their slow pace: 1 of 1 check runs less often, each no slower than the limit its agent's policy sets. None is stopped, and each is shown as slowed until you say: built-in checks at normal pace",
+    "done": "The built-in agents' checks are on their slow pace: 1 check now runs less often. None is stopped. To put them back, say: built-in checks at normal pace",
+    "view": "The built-in agents' checks are on their slow pace, set by jb: 1 of 1 check runs less often than normal. None is stopped.",
+    "already": "The built-in agents' checks are already on their slow pace.",
+    "never_rested": "This check belongs to a built-in agent, and a built-in agent's check is never rested or stopped: the kernel depends on it. The owner can make these checks run less often by saying: slow the built-in checks",
+    "owner_only": "Only the owner of this world can change how often the built-in agents run their checks.",
+    "unknown": "A pace is normal or slow. Say: slow the built-in checks, or: built-in checks at normal pace",
+    "tool": "firmware.pace",
+    "fact": "orreth.pace.set.v1",
+    "paces": [
+     "normal",
+     "slow"
+    ]
+   }
+  },
+  {
+   "name": "pace_words: slow, nothing can be slowed",
+   "kind": "pace_words",
+   "input": {
+    "pace": "slow",
+    "checks": 3,
+    "part": 0,
+    "by": null
+   },
+   "expect": {
+    "ask": "putting the built-in agents' checks on their slow pace: 0 of 3 checks run less often, each no slower than the limit its agent's policy sets. None is stopped, and each is shown as slowed until you say: built-in checks at normal pace",
+    "done": "The built-in agents' checks are on their slow pace: 0 checks now run less often. None is stopped. To put them back, say: built-in checks at normal pace",
+    "view": "The built-in agents' checks are on their slow pace: 0 of 3 checks run less often than normal. None is stopped.",
+    "already": "The built-in agents' checks are already on their slow pace.",
+    "never_rested": "This check belongs to a built-in agent, and a built-in agent's check is never rested or stopped: the kernel depends on it. The owner can make these checks run less often by saying: slow the built-in checks",
+    "owner_only": "Only the owner of this world can change how often the built-in agents run their checks.",
+    "unknown": "A pace is normal or slow. Say: slow the built-in checks, or: built-in checks at normal pace",
+    "tool": "firmware.pace",
+    "fact": "orreth.pace.set.v1",
+    "paces": [
+     "normal",
+     "slow"
+    ]
+   }
+  },
+  {
+   "name": "pace_words: normal, fifteen checks",
+   "kind": "pace_words",
+   "input": {
+    "pace": "normal",
+    "checks": 15,
+    "part": 14,
+    "by": "jb"
+   },
+   "expect": {
+    "ask": "putting the built-in agents' checks back on their normal pace (15 checks)",
+    "done": "The built-in agents' checks are back at their normal pace (14 checks changed).",
+    "view": "The built-in agents' checks run at their normal pace (15 checks).",
+    "already": "The built-in agents' checks are already at their normal pace.",
+    "never_rested": "This check belongs to a built-in agent, and a built-in agent's check is never rested or stopped: the kernel depends on it. The owner can make these checks run less often by saying: slow the built-in checks",
+    "owner_only": "Only the owner of this world can change how often the built-in agents run their checks.",
+    "unknown": "A pace is normal or slow. Say: slow the built-in checks, or: built-in checks at normal pace",
+    "tool": "firmware.pace",
+    "fact": "orreth.pace.set.v1",
+    "paces": [
+     "normal",
+     "slow"
+    ]
+   }
+  },
+  {
+   "name": "pace_words: normal, one check",
+   "kind": "pace_words",
+   "input": {
+    "pace": "normal",
+    "checks": 1,
+    "part": 1,
+    "by": null
+   },
+   "expect": {
+    "ask": "putting the built-in agents' checks back on their normal pace (1 check)",
+    "done": "The built-in agents' checks are back at their normal pace (1 check changed).",
+    "view": "The built-in agents' checks run at their normal pace (1 check).",
+    "already": "The built-in agents' checks are already at their normal pace.",
+    "never_rested": "This check belongs to a built-in agent, and a built-in agent's check is never rested or stopped: the kernel depends on it. The owner can make these checks run less often by saying: slow the built-in checks",
+    "owner_only": "Only the owner of this world can change how often the built-in agents run their checks.",
+    "unknown": "A pace is normal or slow. Say: slow the built-in checks, or: built-in checks at normal pace",
+    "tool": "firmware.pace",
+    "fact": "orreth.pace.set.v1",
+    "paces": [
+     "normal",
+     "slow"
+    ]
+   }
+  },
+  {
+   "name": "pace_words: normal, none",
+   "kind": "pace_words",
+   "input": {
+    "pace": "normal",
+    "checks": 0,
+    "part": 0,
+    "by": null
+   },
+   "expect": {
+    "ask": "putting the built-in agents' checks back on their normal pace (0 checks)",
+    "done": "The built-in agents' checks are back at their normal pace (0 checks changed).",
+    "view": "The built-in agents' checks run at their normal pace (0 checks).",
+    "already": "The built-in agents' checks are already at their normal pace.",
+    "never_rested": "This check belongs to a built-in agent, and a built-in agent's check is never rested or stopped: the kernel depends on it. The owner can make these checks run less often by saying: slow the built-in checks",
+    "owner_only": "Only the owner of this world can change how often the built-in agents run their checks.",
+    "unknown": "A pace is normal or slow. Say: slow the built-in checks, or: built-in checks at normal pace",
+    "tool": "firmware.pace",
+    "fact": "orreth.pace.set.v1",
+    "paces": [
+     "normal",
+     "slow"
+    ]
+   }
   }
  ]
 }

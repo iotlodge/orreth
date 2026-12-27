@@ -2951,11 +2951,15 @@ async function secondsWords(text){
   const cset = t.match(/^the council is\s+(.+?)(?:[,;]\s*(\d+)\s+must agree)?(?:[,;]?\s*(?:and\s+)?(?:then\s+)?(?:wait|waits)\s+(?:(\d+(?:\.\d+)?)\s*(minute|minutes|hour|hours|day|days)|no time))?$/i);
   const cshow = /^(?:who is on the council|the council|what is the council|show the council)\??$/i.test(t);
   const cdrop = /^(?:remove the council|no council|end the council)$/i.test(t);
-  if (!mgr && !list && !stand && !end && !rem && !cset && !cshow && !cdrop) return false;
+  // 0.3.0 B4 THE PACE LEVER: "what pace are the built-in checks" · "slow the built-in checks" · "built-in checks at normal pace" ("firmware" is heard for "built-in")
+  const pshow = /^(?:what pace are the (?:built-in|firmware) checks(?: at| on)?|what is the pace of the (?:built-in|firmware) checks|the pace of the (?:built-in|firmware) checks)\??$/i.test(t);
+  const pslow = /^slow (?:down )?the (?:built-in|firmware) checks$/i.test(t);
+  const pnorm = /^(?:put )?(?:the )?(?:built-in|firmware) checks (?:at|to|on|back to|back at|back on) (?:their |the )?normal pace$/i.test(t);
+  if (!mgr && !list && !stand && !end && !rem && !cset && !cshow && !cdrop && !pshow && !pslow && !pnorm) return false;
   el("msg mine", esc(text)); toggleChat(true);
   const say = w => el("msg theirs", `<div class="who">the kernel</div>` + esc(w));
-  if (cshow){
-    const r = await fetch("/council").then(x => x.ok ? x.json() : null).catch(()=>null);
+  if (cshow || pshow){
+    const r = await fetch(pshow ? "/pace" : "/council").then(x => x.ok ? x.json() : null).catch(()=>null);
     if (!r){ sysline("the door did not answer — try again"); return true; }
     say(r.words); return true;
   }
@@ -2983,13 +2987,14 @@ async function secondsWords(text){
     const waits = /(?:wait|waits)\s+no time$/i.test(t) ? 0 : cset[3] ? Math.round(Number(cset[3]) * unit) : undefined;
     return {members, need: cset[2] ? Number(cset[2]) : undefined, wait_s: waits};
   };
-  const [res, r] = cset ? await post("/council", cbody()) : cdrop ? await post("/council", {members: []})
+  const [res, r] = (pslow || pnorm) ? await post("/pace", {pace: pslow ? "slow" : "normal"})
+    : cset ? await post("/council", cbody()) : cdrop ? await post("/council", {members: []})
     : mgr ? await post("/managers", {person: mgr[2].toLowerCase(), manager: /^(nobody|no one)$/i.test(mgr[1]) ? "" : mgr[1].toLowerCase()})
     : stand ? await post("/standins", {standin: stand[1].toLowerCase(), ...(stand[2] ? {days: Number(stand[2]) / (/^hour/i.test(stand[3]) ? 24 : 1)} : stand[4] ? {until: stand[4]} : {})})
     : await post("/devices/remove-other", {person: rem[1].toLowerCase(), device: (rem[2] || "").trim()});
   if (!res || !r){ sysline("the door did not answer — try again"); return true; }
   if (!r.held){ say(r.error || "I could not do that."); return true; }
-  const what = cset ? "naming the council" : cdrop ? "removing the council" : mgr ? "recording who manages whom" : stand ? "naming your stand-in" : `removing ${esc(name(r.person))}'s passkey`;
+  const what = pslow ? "putting the built-in checks on their slow pace" : pnorm ? "putting the built-in checks back on their normal pace" : cset ? "naming the council" : cdrop ? "removing the council" : mgr ? "recording who manages whom" : stand ? "naming your stand-in" : `removing ${esc(name(r.person))}'s passkey`;
   PENDING[r.held] = el("journey", `${what} — it waits for ${r.level === "L3-master" ? "your six-digit code, then a second person" : "your six-digit code"}…`);
   const v = await fetch("/ask/" + r.held).then(x=>x.json()).catch(()=>null);
   if (v && v.status === "awaiting-confirm") renderOutcome(r.held, v, PENDING[r.held]);
@@ -3435,11 +3440,14 @@ async function loadCrew(){
       `<div class="duty kernel" onclick="this.classList.toggle('asked')">${esc(k.duty)}` +
       `<span class="why">kernel-required — visible, never editable</span></div>`).join("");
     const sched = await fetch("/schedules/" + encodeURIComponent(c.name)).then(x=>x.json()).catch(()=>null) || {human: [], role: [], kernel: []};
-    const when = s => `every ${s.every_s >= 3600 ? (s.every_s / 3600) + " h" : s.every_s >= 60 ? (s.every_s / 60) + " min" : s.every_s + " s"}` +
+    const everyWords = n => `every ${n >= 3600 ? (n / 3600) + " h" : n >= 60 ? (n / 60) + " min" : n + " s"}`;
+    const when = s => everyWords(s.every_s) +
                       (s.last_at ? ` · last ${hhmm(s.last_at)}` : "") + ` · ${s.occurrences}×`;
     const line = (s, kind) => `<div class="duty ${kind === "kernel" ? "kernel" : ""} ${s.active ? "" : "rested"}" data-id="${esc(s.schedule_id)}"` +
       (kind === "kernel" ? ` onclick="this.classList.toggle('asked')"` : "") + `>${esc(s.text)} <span class="meta">(${when(s)})</span>` +
       (kind === "kernel" ? `<span class="why">kernel-required — visible, never editable</span>`
+        : (kind === "role" && s.editable === false)      // 0.3.0 B4: a built-in agent's check is never rested; a slowed one always says so
+          ? `<span class="meta"> · a built-in check, never rested${s.slowed ? ` · <b>slowed</b>, normally ${everyWords(s.normal_s)}` : ""}</span>`
         : s.active ? `<span class="rest" data-rest="${esc(s.schedule_id)}">rest it</span>`
         : `<span class="meta"> · at rest since ${sinceWords(s.rested_at)}</span>`) + `</div>`;
     const schedules = sched.kernel.map(s => line(s, "kernel")).join("") + sched.role.map(s => line(s, "role")).join("") +
@@ -5529,6 +5537,7 @@ async function loadMonitorNow(held){             // W200: the timer takes the ke
        // it can fill so that every body could serve at once (a body holds lines only while it serves)
        (s.ground ? kv("ground connections", `${s.ground.connections} of ${s.ground.ceiling} held · ${s.ground.reserve} the kernel's · ${s.ground.seated} of ${s.ground.seats} seats taken (${s.ground.per_body} lines per serving body; an idle body holds none)`,
                       s.ground.connections >= s.ground.ceiling - s.ground.reserve ? "red" : "ok") : "") +
+       (s.pace ? kv("the built-in agents' checks", s.pace.words || "", s.pace.pace === "slow" ? "warn" : "ok") : "") +   // 0.3.0 B4 THE PACE LEVER: a slowed check is always shown as slowed
        (s.detections ? kv("stopped by the approval rules (detections)", s.detections.words || "", s.detections.new ? "red" : "ok") : "") +   // 0.3.0 A5a THE DETECTIONS BOOK
        (s.keychecks ? kv("key-check", s.keychecks.words || "", s.keychecks.failed ? "red" : "ok") : "") +   // Phase 8 sp6: THE KEY-CHECK — the identity chip's cadence
        kv("poison held at (the rail waits for a person)", v.parked || 0, v.parked ? "red" : "ok") +

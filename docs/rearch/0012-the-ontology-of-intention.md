@@ -3396,7 +3396,9 @@ or by code only, and has not been seen by a person with a real model:
 12. **The policy mint:** a narrower policy on a click, a wider one on the owner's code, a governing
     person's wider draft held for the owner, the agent starting a new life wearing it.
 13. **A skill bringing its tools,** and a keeper's tool left out, and said so, for an agent that is not built in.
-14. **The pace lever** (B4), once built.
+14. **The pace lever** (B4, first piece): “what pace are the built-in checks” · “slow the built-in
+    checks” with the code · a card and the Monitor saying slowed · “rest it” gone from a built-in
+    check · “built-in checks at normal pace”.
 
 ### Design note: firmware is never rested; its duties are slowed to a limit, never stopped (2026-12-26, JB's lock, NOT built)
 
@@ -3424,7 +3426,7 @@ rested, paused or stopped. It can be slowed to a declared limit and no further.
 | # | Decision | Why |
 |---|---|---|
 | 86 | **Each duty declares two paces: normal and slowest allowed.** Slower than the slowest is refused for everyone. | The limit must be in the policy, where it is versioned and approved, not in a person's judgement at the moment. |
-| 87 | **The slow pace is for dev mode.** One sentence puts every firmware duty on its slow pace, another puts them back. A world with the approval rules enforced runs at normal pace. | Lowering load is a development need. Tying it to the mode means no timer and no “extend?” question: leaving dev mode ends it. |
+| 87 | *(Replaced by JB's lock 1 of 2026-12-27, below: the owner's sentence, in any world.)* **The slow pace is for dev mode.** One sentence puts every firmware duty on its slow pace, another puts them back. A world with the approval rules enforced runs at normal pace. | Lowering load is a development need. Tying it to the mode means no timer and no “extend?” question: leaving dev mode ends it. |
 | 88 | **Outside dev mode, a policy that slows a duty is a weakening** and takes the owner's code. | Today the policy mint treats “slower” as widening nothing, so a click is enough. Once slowing is the only way to weaken a duty, that is too cheap. |
 | 89 | **A slowed duty is always shown as slowed** (the agent's card, the Monitor, the operating state). | The kernel must never look healthier than it is. |
 | 90 | **The key check's slowest pace is hourly.** | Every other check trusts its result. |
@@ -3437,6 +3439,90 @@ duty from the schedules list, with no reason and no end; the four shipped polici
 passes a slower cadence at a click.
 
 **Where it fits:** B4, in the place of “pause and quiesce” for firmware, after the keepers.
+
+**JB's two locks at the opening of B4 (2026-12-27, through the question door):**
+
+1. **Who may slow: the owner, by one sentence in the Console, proven with the six-digit code.** It
+   works in any world. This replaces decision 87 (which allowed the slow pace only while the
+   approval rules were on watch; JB's own machine enforces them, so he could never have slowed it).
+2. **How slow: one step down.** A check that runs every 5 or 15 minutes may slow to hourly, an
+   hourly one to daily, the daily one stays daily.
+
+### B4, first piece: the pace lever (2026-12-27, on JB's word: “followed by B3's close and B4”)
+
+**What is built, on both kernels.**
+
+- **A check says how slow it may ever run.** An objective in an agent's policy may carry
+  `slowest_s`, a whole number of seconds no less than its normal pace. A check that names none
+  cannot be slowed. All fifteen shipped checks name one (JB's lock 2): seven 5-minute and four
+  15-minute checks to hourly, three hourly ones to daily, the daily one unchanged.
+- **A built-in agent's check is never rested.** The door a person used to rest a duty refuses it,
+  with a sentence that says why and what the owner can do. On an agent's card a built-in check has
+  no “rest it”. A job a person scheduled can still be rested.
+- **The owner changes the pace.** “slow the built-in checks” and “built-in checks at normal pace”
+  are held for the owner's six-digit code (the kernel's own held act, `firmware.pace`). On the yes
+  the pace is recorded with the approval behind it, every built-in check moves to it at once, and
+  one fact goes on the event log (`orreth.pace.set.v1`). Nobody else may ask; a pace the kernel
+  does not know and the pace already set are refused in plain words.
+- **A slowed check is always shown as slowed:** on the agent's card (“slowed, normally every 5
+  min”), on the Monitor (one line, amber while slow), and by “what pace are the built-in checks”,
+  which anyone seated may ask.
+- **An agent joins at the pace the owner set.** When a built-in agent starts a life it declares
+  each check at the world's pace, and a check it finds rested, by anyone, is started again.
+- **The ten policies' stop words now say this,** in place of “a person rests this duty from the
+  schedules list”.
+- The ground: schema 36 (`spine_pace`, one row a world; `spine_schedules.normal_s` · `slowest_s`).
+  The guide has a section for it (0.49.0).
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 126 | **“A built-in agent's check” means a check declared by an agent's own policy.** A regular job a person gave an agent, and a job an agent's template declares outside its policy (the librarian's hourly one), can still be rested. | Those are the checks the kernel's objectives lean on, and the only ones with a declared slowest pace. |
+| 127 | **The slowest pace is kept beside the check on the ground,** written when the agent joins, so the owner's yes is one statement over the checks and reads no policy file. | The change must be whole and immediate, even for an agent whose process is down at that moment. |
+| 128 | **A check found rested is started again when its agent next joins,** whoever rested it. | JB's lock leaves no rested state for firmware. A check a person rested before B4 would otherwise stay off for good with no door left to start it. The kernel still rests a check whose agent sits on the Python program, because nothing there can run it. |
+| 129 | **Slowing does not move a check's next run earlier or later;** it runs when it was next due and then at the slow pace. Returning to normal makes it due within its normal pace. | No burst of fifteen checks at the moment of the change, and no check waits out a long slow interval after the owner has asked for normal. |
+| 130 | **The pace is one setting for the whole world,** not one per agent or per check. | JB's use is lowering load on a development machine. A lever per check is fifteen levers and fifteen things to forget. |
+| 131 | **Anyone seated may read the pace; only the owner may change it.** | A slowed kernel must never look healthier than it is, to anyone. |
+| 132 | **The Console's words say “built-in checks”;** “firmware checks” is heard too. | Covenant rule 13: the plain words first. |
+
+**Proven.** Live on the Rust kernel (`tests/firmware.rs`,
+`the_identity_agent_is_on_duty_under_its_own_policy`, its last part): each of the identity agent's
+three checks stands at its normal pace and knows its slowest; a person's rest is refused and
+changes nothing; the owner's request waits for the code and a click alone is refused; on the code
+the key check runs hourly and the cloud check daily, the daily review is unchanged, none is
+rested; the card, the Monitor and the pace's own words say slowed; asking for the pace already set
+and for an unknown pace are refused; the agent's process is killed, and its next life declares its
+checks at the slow pace and starts again one that was found rested; on the owner's code every check
+is back at normal. On the Python kernel through its doors (`test_proof.py`,
+`test_a_built_in_check_is_never_rested_and_the_owner_slows_it`): the same refusals, a person who
+may not ask, the change and the way back. Shared cases: crafts 294 → 317 (the policy's new part,
+how often a check runs at a pace, every sentence of the act); the schema's cases at 36 with 72
+tables.
+
+**Said plainly, what is not built or not proven:**
+
+- **A new policy version can still make a check slower than its limit.** The policy mint treats
+  “runs less often” and “a check dropped” as widening nothing, so a governing person's click is
+  enough. Decision 88 (that takes the owner's code) is not built. Until it is, the limit binds the
+  pace lever and not the mint.
+- **The kernel's own standing purposes can still be stopped** by a person who may govern (“stop
+  the kernel's Resiliency intention”, with a second person). JB's lock names “each duty the kernel
+  or a firmware agent holds”; this piece covers the agents' checks only.
+- **A firmware agent that cannot achieve its intention does not yet say so to mitl or the
+  architect** (decision 91). Each still says it in the chat.
+- **The operating state's six measures do not show the pace.** The Monitor's line does.
+- **On the Python kernel no agent declares policy checks,** so there the act changes rows only a
+  Rust agent laid down. Its proof lays them down by hand.
+- **Not seen in a browser by anyone.** The three sentences are held to the page's own parsers by
+  the guide's test; the card's “slowed” words and the Monitor's line were not looked at.
+- **Pause and quiesce for the agents people build** (gap 14's other half) are not built.
+- **For JB's kernel:** the ground moves to schema 36 at the next start. All ten policies changed
+  (each check's slowest pace, the stop words), so the built-in list waits for `approve the built-in
+  list`, and no built-in agent works until then. A check a person rested earlier starts again.
+
+*Next in B4:* the mint treats a slower or dropped check as the owner's alone (decision 88), then a
+firmware agent that cannot achieve its intention says so to mitl (decision 91).
 
 ---
 

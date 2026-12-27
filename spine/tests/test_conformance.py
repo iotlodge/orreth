@@ -340,6 +340,13 @@ def test_fixture(contract, case):
     elif kind == "mint_words":
         assert {"words": crafts.mint_words(inp["agent"], inp["version"], inp["widens"]),
                 "owner_only": crafts.mint_owner_only(inp["agent"], inp["widens"]) if inp["widens"] else None} == exp
+    elif kind == "pace_every":                   # 0.3.0 B4 THE PACE LEVER: how often a check runs at a pace
+        assert {"every_s": crafts.pace_every(inp["objective"], inp["pace"])} == exp
+    elif kind == "pace_words":
+        assert {"ask": crafts.pace_ask_words(inp["pace"], inp["checks"], inp["part"]), "done": crafts.pace_done_words(inp["pace"], inp["part"]),
+                "view": crafts.pace_view_words(inp["pace"], inp["by"], inp["part"], inp["checks"]), "already": crafts.PACE_ALREADY[inp["pace"]],
+                "never_rested": crafts.NEVER_RESTED, "owner_only": crafts.OWNER_ONLY_PACE, "unknown": crafts.PACE_UNKNOWN,
+                "tool": crafts.PACE_TOOL, "fact": crafts.PACE_SET, "paces": list(crafts.PACES)} == exp
     elif kind == "mint_proposed":
         assert {"words": crafts.mint_proposed_words(inp["proposer"], inp["agent"], inp["version"], inp["widens"]),
                 "reply": crafts.mint_proposed_reply(inp["agent"]), "no_owner": crafts.MINT_NO_OWNER, "changed": crafts.MINT_CHANGED} == exp

@@ -10,6 +10,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the check `improvements-reviewed` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the checks `holds-waiting` · `canon-held` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the check `asks-answered` · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — a check may name its slowest pace (`slowest_s`), `pace_every`, and the words of the owner's act · 2026-12-27
 //! THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9), PURE — the laws
 //! `orreth_spine.crafts` keeps, word for word (fixture `crafts-v0.json`): the craft
 //! kinds a body is made of (`template · prompt · skill · policy · graph · binding ·
@@ -180,6 +181,12 @@ pub fn agent_policy(m: &Value) -> Value {
         if !o["every_s"].as_i64().is_some_and(|e| e >= POLICY_MIN_EVERY_S) || o["every_s"].is_f64() {
             return no(format!("objective {n} runs on a cadence of at least {POLICY_MIN_EVERY_S} seconds (`every_s`)"));
         }
+        if let Some(sl) = o.get("slowest_s") {
+            // 0.3.0 B4, the pace lever: how slow this check may ever run
+            if sl.is_f64() || !sl.as_i64().is_some_and(|x| x >= o["every_s"].as_i64().unwrap_or(0)) {
+                return no(format!("objective {n}'s slowest pace (`slowest_s`) is a whole number of seconds, no less than its normal pace (`every_s`)"));
+            }
+        }
         if !o["observe"].as_str().is_some_and(|x| POLICY_OBSERVES.contains(&x)) {
             return no(format!("objective {n} names a check the kernel knows (`observe`): one of {}", POLICY_OBSERVES.join(", ")));
         }
@@ -251,6 +258,83 @@ pub fn agent_policy(m: &Value) -> Value {
         }
     }
     ok()
+}
+
+
+// ---- the pace lever (0.3.0 B4, canon 0012 "B4, first piece"; JB's locks 2026-12-26 and 2026-12-27) — `crafts.py`, law for law ----
+//
+// A built-in agent's check is never rested, paused or stopped. The owner can put every such check on its
+// slow pace, and back. Each check's slowest pace is written in its agent's policy (`slowest_s`); a check
+// that names none cannot be slowed. A slowed check still runs, and is always shown as slowed.
+
+/// The kernel's own held act: the owner changes the pace.
+pub const PACE_TOOL: &str = "firmware.pace";
+pub const PACES: [&str; 2] = ["normal", "slow"];
+pub const PACE_SET: &str = "orreth.pace.set.v1";
+pub const OWNER_ONLY_PACE: &str = "Only the owner of this world can change how often the built-in agents run their checks.";
+pub const PACE_UNKNOWN: &str = "A pace is normal or slow. Say: slow the built-in checks, or: built-in checks at normal pace";
+pub const NEVER_RESTED: &str = "This check belongs to a built-in agent, and a built-in agent's check is never rested or stopped: the kernel depends on it. \
+                                The owner can make these checks run less often by saying: slow the built-in checks";
+
+pub fn pace_already(pace: &str) -> &'static str {
+    if pace == "slow" {
+        "The built-in agents' checks are already on their slow pace."
+    } else {
+        "The built-in agents' checks are already at their normal pace."
+    }
+}
+
+/// How often this check runs at this pace, in seconds: its normal pace, or on the slow pace its slowest
+/// allowed one. A check that names no slowest pace runs at its normal pace always.
+pub fn pace_every(objective: &Value, pace: &str) -> i64 {
+    let every = objective["every_s"].as_i64().unwrap_or(0);
+    match objective["slowest_s"].as_i64() {
+        Some(slowest) if pace == "slow" && !objective["slowest_s"].is_f64() && slowest > every => slowest,
+        _ => every,
+    }
+}
+
+fn checks_words(n: i64) -> String {
+    if n == 1 {
+        "1 check".into()
+    } else {
+        format!("{n} checks")
+    }
+}
+
+/// What the owner is asked to prove, before the pace changes.
+pub fn pace_ask_words(pace: &str, checks: i64, slowable: i64) -> String {
+    if pace == "slow" {
+        let runs = if slowable == 1 { "runs" } else { "run" };
+        return format!(
+            "putting the built-in agents' checks on their slow pace: {slowable} of {} {runs} less often, each no slower than the limit its agent's policy sets. \
+             None is stopped, and each is shown as slowed until you say: built-in checks at normal pace",
+            checks_words(checks)
+        );
+    }
+    format!("putting the built-in agents' checks back on their normal pace ({})", checks_words(checks))
+}
+
+/// What the owner is told once the pace has changed.
+pub fn pace_done_words(pace: &str, changed: i64) -> String {
+    if pace == "slow" {
+        let runs = if changed == 1 { "runs" } else { "run" };
+        return format!(
+            "The built-in agents' checks are on their slow pace: {} now {runs} less often. None is stopped. To put them back, say: built-in checks at normal pace",
+            checks_words(changed)
+        );
+    }
+    format!("The built-in agents' checks are back at their normal pace ({} changed).", checks_words(changed))
+}
+
+/// The pace as anyone seated may read it.
+pub fn pace_view_words(pace: &str, by: Option<&str>, slowed: i64, checks: i64) -> String {
+    if pace == "slow" {
+        let runs = if slowed == 1 { "runs" } else { "run" };
+        let who = by.filter(|b| !b.is_empty()).map(|b| format!(", set by {b}")).unwrap_or_default();
+        return format!("The built-in agents' checks are on their slow pace{who}: {slowed} of {} {runs} less often than normal. None is stopped.", checks_words(checks));
+    }
+    format!("The built-in agents' checks run at their normal pace ({}).", checks_words(checks))
 }
 
 // ---- the cloud check (0.3.0 B2, canon 0012 §9.3; JB's locks 2026-12-26) ----

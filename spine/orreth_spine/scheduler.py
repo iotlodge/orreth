@@ -4,6 +4,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the tick under the beat lock (the loops' shadow law) · 2026-09-23
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a quiet standing check (`spine_schedules.quiet`) is framed in one plain line for a person, not as a duty for a model · 2026-12-25
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — a built-in agent's check is never rested (`rest` refuses it), each says its normal pace and whether it is slowed, `spine_pace` · 2026-12-27
 """The scheduler — a kernel organ (canon 0004: three schedulers, one
 body). A SCHEDULE is a standing intention on the ground: HUMAN (the
 identity's, CRUD through the door), ROLE (declared by a body's template,
@@ -52,6 +53,10 @@ def ensure_schema(conn) -> None:
                     " marker text")                 # the intention's marker
         cur.execute("ALTER TABLE spine_schedules ADD COLUMN IF NOT EXISTS"
                     " quiet boolean NOT NULL DEFAULT false")   # 0.3.0 B2: a standing check run by fixed code
+        cur.execute("ALTER TABLE spine_schedules ADD COLUMN IF NOT EXISTS normal_s int")    # 0.3.0 B4: a policy's check, its normal pace
+        cur.execute("ALTER TABLE spine_schedules ADD COLUMN IF NOT EXISTS slowest_s int")   # 0.3.0 B4: and the slowest it may ever run
+        cur.execute("CREATE TABLE IF NOT EXISTS spine_pace ( scope text PRIMARY KEY, pace text NOT NULL, set_by text NOT NULL,"
+                    " approval text, set_at timestamptz NOT NULL DEFAULT now() )")          # 0.3.0 B4: the pace the owner set
         cur.execute(
             "CREATE TABLE IF NOT EXISTS spine_occurrences ("
             " occurrence_id text PRIMARY KEY, schedule_id text NOT NULL,"
@@ -233,13 +238,16 @@ def declared(conn, runner: str, kind: str, text: str, every_s: int, by: str) -> 
 def rest(conn, schedule_id: str, by: str) -> None:
     """The human's stop: recorded, reversible in the Record, never a delete."""
     cur = conn.cursor()
-    cur.execute("SELECT kind FROM spine_schedules WHERE schedule_id = %s AND scope = %s",
+    cur.execute("SELECT kind, quiet FROM spine_schedules WHERE schedule_id = %s AND scope = %s",
                 (schedule_id, ev.universe()))
     row = cur.fetchone()
     if row is None:
         raise KeyError(schedule_id)
     if row[0] == "kernel":
         raise KernelRequired("kernel-required — visible, never editable")
+    if row[0] == "role" and row[1]:    # 0.3.0 B4 (JB's lock 2026-12-26): a built-in agent's check is never rested; the owner slows it
+        from . import crafts
+        raise KernelRequired(crafts.NEVER_RESTED)
     with conn.transaction():
         conn.cursor().execute(
             "UPDATE spine_schedules SET active = false, rested_by = %s, rested_at = now()"
@@ -253,7 +261,7 @@ def for_runner(conn, runner: str) -> dict:
     cur.execute(
         "SELECT s.schedule_id, s.kind, s.text, s.every_s, s.next_at, s.last_at,"
         " s.active, s.added_by, s.rested_by, s.rested_at,"
-        " (SELECT count(*) FROM spine_occurrences o WHERE o.schedule_id = s.schedule_id)"
+        " (SELECT count(*) FROM spine_occurrences o WHERE o.schedule_id = s.schedule_id), s.quiet, s.normal_s"
         " FROM spine_schedules s WHERE s.runner = %s AND s.scope = %s"
         " ORDER BY s.kind, s.added_at", (runner, ev.universe()))
     out = {"human": [], "role": [], "kernel": []}
@@ -263,7 +271,9 @@ def for_runner(conn, runner: str) -> dict:
             "next_at": r[4].isoformat(), "last_at": r[5].isoformat() if r[5] else None,
             "active": r[6], "added_by": r[7], "rested_by": r[8],
             "rested_at": r[9].isoformat() if r[9] else None,
-            "occurrences": int(r[10]), "editable": r[1] != "kernel"})
+            "occurrences": int(r[10]), "editable": r[1] != "kernel" and not (r[1] == "role" and r[11]),
+            # 0.3.0 B4: a built-in agent's check says its normal pace, and whether it runs slower than that now
+            "normal_s": r[12], "slowed": r[12] is not None and r[3] > r[12]})
     return out
 
 

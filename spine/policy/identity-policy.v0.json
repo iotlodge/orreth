@@ -1,15 +1,16 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "identity",
- "version": "0.7.0",
+ "version": "0.8.0",
  "agent": "identity",
- "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, the role it uses in the cloud, and how a person stops it.",
+ "words": "The identity agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, the role it uses in the cloud, and how far its checks may be slowed.",
  "intention": "Every self here is known, keyed and current.",
  "objectives": [
   {
    "name": "key-proofs",
    "words": "Check that every agent alive here has proved who it is.",
    "every_s": 300,
+   "slowest_s": 3600,
    "observe": "key-proofs",
    "accept": "No agent failed its proof, and none has left a proof unanswered.",
    "think": "on-concern"
@@ -18,6 +19,7 @@
    "name": "identity-records",
    "words": "Review that everyone and everything in use here has a person's approval behind it.",
    "every_s": 86400,
+   "slowest_s": 86400,
    "observe": "identity-records",
    "accept": "Nothing in use here is without a person's approval.",
    "think": "never"
@@ -26,6 +28,7 @@
    "name": "cloud-identities",
    "words": "Check that the role each agent uses in the cloud matches what its policy declares.",
    "every_s": 3600,
+   "slowest_s": 86400,
    "observe": "cloud-identities",
    "accept": "Every role an agent declares exists in the cloud and holds exactly the permissions its policy declares.",
    "think": "on-concern"
@@ -44,7 +47,7 @@
  "budget": {
   "usd_per_day": 0.5
  },
- "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again.",
+ "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed.",
  "cloud": {
   "role": "identity.orreth",
   "permissions": [

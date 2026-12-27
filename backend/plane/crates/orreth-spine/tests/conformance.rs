@@ -20,6 +20,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the `tool_question` kind (tools-v0) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the `mitl_system` kind (mitl-v0) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the kinds `purge_key` · `nothing_held` · `weather_words` (tools-v0) · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the kinds `pace_every` · `pace_words` · 2026-12-27
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -298,6 +299,8 @@ const PORTED_KINDS: &[&str] = &[
     "policy_widens",
     "mint_refusal",
     "mint_words",
+    "pace_every",
+    "pace_words",
     "mint_names",
     "mint_proposed",
     "seed_verdict",
@@ -1057,6 +1060,21 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             exp.clone(),
             "the refusal"
         ),
+        // 0.3.0 B4 THE PACE LEVER: how often a check runs at a pace, and the words of the owner's act
+        "pace_every" => same!(json!({"every_s": crafts::pace_every(&inp["objective"], s(&inp["pace"]))}), exp.clone(), "how often the check runs"),
+        "pace_words" => {
+            let (pace, checks, part) = (s(&inp["pace"]), inp["checks"].as_i64().unwrap_or(0), inp["part"].as_i64().unwrap_or(0));
+            same!(
+                json!({
+                    "ask": crafts::pace_ask_words(pace, checks, part), "done": crafts::pace_done_words(pace, part),
+                    "view": crafts::pace_view_words(pace, inp["by"].as_str(), part, checks), "already": crafts::pace_already(pace),
+                    "never_rested": crafts::NEVER_RESTED, "owner_only": crafts::OWNER_ONLY_PACE, "unknown": crafts::PACE_UNKNOWN,
+                    "tool": crafts::PACE_TOOL, "fact": crafts::PACE_SET, "paces": crafts::PACES,
+                }),
+                exp.clone(),
+                "the pace's words"
+            )
+        }
         "mint_words" => {
             let w: Vec<String> = inp["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
             let owner_only = if w.is_empty() { Value::Null } else { json!(crafts::mint_owner_only(s(&inp["agent"]), &w)) };

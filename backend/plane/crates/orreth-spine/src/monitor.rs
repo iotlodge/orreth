@@ -10,6 +10,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (W86): THE WATCH'S REST — `rest_watch` recorded on the row (schema 3), the judge and the snapshot read the ACTIVE watches; the asks left WAITING listed in the snapshot for their stop · 2026-09-29
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (2026-10-08): `ground_connections` watchable · the snapshot's `ground` (the lines held now, the ceiling, the kernel's reserve, the seats) · 2026-10-08
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W173: THE RELIGHT'S GRACE — a body not yet seen alive since this kernel lit is waking, not dormant · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the Monitor's pace line · 2026-12-27
 //! The Monitoring workspace's ground — `orreth_spine.monitor` (canon 0001:
 //! "if it's monitoring, it goes here"): the live snapshot of the Operating
 //! State — rails, benches, bodies, asks, the last harness run — and the
@@ -454,6 +455,7 @@ pub async fn snapshot(g: &Ground, w: &World, rails: bool) -> Result<Value, RoadE
     let mut keychecks_card = keychecks.clone();
     keychecks_card["words"] = json!(crate::chips::keycheck_words(kn("checked"), kn("failed"), kn("pending"), kn("cadence")));
     let detections_card = crate::origin_live::detections_tally(g.client(), scope).await?; // 0.3.0 A5a: new · total · words
+    let pace_card = crate::proof_live::pace_view(g, scope).await?; // 0.3.0 B4: the pace of the built-in agents' checks
     let stable_view = stable_face(g, scope).await;
     let rows = g
         .client()
@@ -544,6 +546,7 @@ pub async fn snapshot(g: &Ground, w: &World, rails: bool) -> Result<Value, RoadE
         "pool": pool,
         "ground": ground_view, // the cure (2026-10-08): connections now · ceiling · reserve · per_body · seats · seated
         "keychecks": keychecks_card, // Phase 8 sp6: the key-check's card — checked · failed · pending · last · cadence · words
+        "pace": pace_card, // 0.3.0 B4: a slowed check is always shown as slowed
         "detections": detections_card, // 0.3.0 A5a: what the approval rules stopped (the book is a governing seat's read)
         "parked": parked,
     }))

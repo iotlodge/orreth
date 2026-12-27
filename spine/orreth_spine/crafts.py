@@ -11,6 +11,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the check `improvements-reviewed` · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the checks `holds-waiting` · `canon-held` · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the check `asks-answered` · 2026-12-26
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — a check may name its slowest pace (`slowest_s`), `pace_every`, and the words of the owner's act · 2026-12-27
 """THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9 · 0005 Phase 8 sp2).
 
 JB's laws: *every Agent is a sum of its versioned components; an Agent cannot
@@ -199,6 +200,10 @@ def agent_policy(m: dict) -> dict:
         e = o.get("every_s")
         if not isinstance(e, int) or isinstance(e, bool) or e < POLICY_MIN_EVERY_S:
             return no(f"objective {n} runs on a cadence of at least {POLICY_MIN_EVERY_S} seconds (`every_s`)")
+        if "slowest_s" in o:                          # 0.3.0 B4, the pace lever: how slow this check may ever run
+            sl = o["slowest_s"]
+            if not isinstance(sl, int) or isinstance(sl, bool) or sl < e:
+                return no(f"objective {n}'s slowest pace (`slowest_s`) is a whole number of seconds, no less than its normal pace (`every_s`)")
         if o.get("observe") not in POLICY_OBSERVES:
             return no(f"objective {n} names a check the kernel knows (`observe`): one of {', '.join(POLICY_OBSERVES)}")
         if not words(o.get("accept")):
@@ -248,6 +253,63 @@ def agent_policy(m: dict) -> dict:
                 if key in exp and not (isinstance(exp[key], list) and all(words(x) for x in exp[key])):
                     return no(f"golden case {n}: `expect.{key}` is a list of words")
     return {"ok": True, "reason": None}
+
+
+# ---- the pace lever (0.3.0 B4, canon 0012 "B4, first piece"; JB's locks 2026-12-26 and 2026-12-27) ------------------
+#
+# A built-in agent's check is never rested, paused or stopped. The owner can put every such check on its
+# slow pace, and back. Each check's slowest pace is written in its agent's policy (`slowest_s`); a check
+# that names none cannot be slowed. A slowed check still runs, and is always shown as slowed.
+
+PACE_TOOL = "firmware.pace"               # the kernel's own held act: the owner changes the pace
+PACES = ("normal", "slow")
+PACE_SET = "orreth.pace.set.v1"
+OWNER_ONLY_PACE = "Only the owner of this world can change how often the built-in agents run their checks."
+PACE_UNKNOWN = "A pace is normal or slow. Say: slow the built-in checks, or: built-in checks at normal pace"
+NEVER_RESTED = ("This check belongs to a built-in agent, and a built-in agent's check is never rested or stopped: the kernel depends on it. "
+                "The owner can make these checks run less often by saying: slow the built-in checks")
+PACE_ALREADY = {"slow": "The built-in agents' checks are already on their slow pace.",
+                "normal": "The built-in agents' checks are already at their normal pace."}
+
+
+def pace_every(objective: dict, pace: str) -> int:
+    """How often this check runs at this pace, in seconds: its normal pace, or on the slow pace its
+    slowest allowed one. A check that names no slowest pace runs at its normal pace always."""
+    every, slowest = objective["every_s"], objective.get("slowest_s")
+    if pace == "slow" and isinstance(slowest, int) and not isinstance(slowest, bool) and slowest > every:
+        return slowest
+    return every
+
+
+def _checks(n: int) -> str:
+    return "1 check" if n == 1 else f"{n} checks"
+
+
+def pace_ask_words(pace: str, checks: int, slowable: int) -> str:
+    """What the owner is asked to prove, before the pace changes."""
+    if pace == "slow":
+        runs = "runs" if slowable == 1 else "run"
+        return (f"putting the built-in agents' checks on their slow pace: {slowable} of {_checks(checks)} {runs} less often, "
+                "each no slower than the limit its agent's policy sets. None is stopped, and each is shown as slowed until you say: built-in checks at normal pace")
+    return f"putting the built-in agents' checks back on their normal pace ({_checks(checks)})"
+
+
+def pace_done_words(pace: str, changed: int) -> str:
+    """What the owner is told once the pace has changed."""
+    if pace == "slow":
+        runs = "runs" if changed == 1 else "run"
+        return (f"The built-in agents' checks are on their slow pace: {_checks(changed)} now {runs} less often. None is stopped. "
+                "To put them back, say: built-in checks at normal pace")
+    return f"The built-in agents' checks are back at their normal pace ({_checks(changed)} changed)."
+
+
+def pace_view_words(pace: str, by: str | None, slowed: int, checks: int) -> str:
+    """The pace as anyone seated may read it."""
+    if pace == "slow":
+        runs = "runs" if slowed == 1 else "run"
+        who = f", set by {by}" if by else ""
+        return f"The built-in agents' checks are on their slow pace{who}: {slowed} of {_checks(checks)} {runs} less often than normal. None is stopped."
+    return f"The built-in agents' checks run at their normal pace ({_checks(checks)})."
 
 
 # ---- the cloud check (0.3.0 B2, canon 0012 §9.3; JB's locks 2026-12-26) ---------------------------------------------

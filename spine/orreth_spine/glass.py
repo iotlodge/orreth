@@ -30,6 +30,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: `GET /levels` · `GET /levels/context` · `POST /levels/open` (held at L2) · the manifest's levels declared at light · each seat on its level · the crew, asks and residents views within the universe · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): the device doors (`/devices…`), `/confirm/begin`, a device's signature at `/confirm`, `/approvals` · 2026-12-20
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): `/proof` says the law's setting · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `GET /pace` · `POST /pace` · 2026-12-27
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -889,6 +890,9 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             if path == "/bodies":                        # the page asks every kernel; this one governs no processes, and says so (was a 404, seen 2026-12-22)
                 return self._json(200, {"mode": "none", "spine": str(GLASS_DIR.parent), "bodies": [],
                                         "words": "this kernel starts no agents as programs of its own — its agents run inside it, and the crew list shows them"})
+            if path == "/pace":                          # 0.3.0 B4 THE PACE LEVER: the pace of the built-in agents' checks, for anyone seated
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    return self._json(200, proof.pace_view(conn))
             if path == "/council":                       # 0.3.0 A5d LEVEL 5: who is on the council, how many must agree, how long it then waits
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, proof.council_view(conn))
@@ -1241,7 +1245,7 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     except levels.LevelRefused as e:
                         return self._json(400, {"error": str(e)})
                 return self._json(202, made)
-            if path in ("/managers", "/standins", "/standins/end", "/devices/remove-other", "/council"):   # 0.3.0 A5c LEVEL 4: the second person's records
+            if path in ("/managers", "/standins", "/standins/end", "/devices/remove-other", "/council", "/pace"):   # 0.3.0 A5c LEVEL 4: the second person's records
                 if not person:
                     return self._json(401, {"error": "this is a person's word — knock with your seat"})
                 with psycopg.connect(dsn, autocommit=True) as conn:
@@ -1250,6 +1254,8 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                         if path == "/managers":
                             made = proof.hold_manager(conn, by=person, person=str(p.get("person") or ""),
                                                       manager=str(p.get("manager") or "") or None, session=sess)
+                        elif path == "/pace":                    # 0.3.0 B4: the owner changes the pace of the built-in agents' checks
+                            made = proof.hold_pace(conn, by=person, pace=str(p.get("pace") or ""), session=sess)
                         elif path == "/council":                 # 0.3.0 A5d: the owner names the council (no members removes it)
                             made = proof.hold_council(conn, by=person, members=list(p.get("members") or []),
                                                       need=_int_or_none(p.get("need")), wait_s=_int_or_none(p.get("wait_s")), session=sess)

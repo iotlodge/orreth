@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.48.0",
+  "version": "0.49.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -495,6 +495,35 @@
       ]
     },
     {
+      "id": "pace",
+      "when": "chat",
+      "group": "approve",
+      "title": "The built-in agents' checks: never stopped, only slowed",
+      "lead": "The built-in agents each run checks on a timer. Nobody can rest or stop one. The owner can make them all run less often, and put them back.",
+      "entries": [
+        {
+          "say": "what pace are the built-in checks",
+          "does": "Says whether the built-in agents' checks run at their normal pace or their slow pace, who set it, and how many checks run less often than normal."
+        },
+        {
+          "say": "slow the built-in checks",
+          "does": "For the owner, with the six-digit code. Every built-in check moves to its slowest allowed pace: the ones that run every 5 or 15 minutes run once an hour, the hourly ones run once a day. None is stopped. Each agent's policy sets how slow its checks may go, and nothing can slow one further. Use it to lower the load on a machine you are developing on."
+        },
+        {
+          "say": "built-in checks at normal pace",
+          "does": "For the owner, with the six-digit code. Puts every built-in check back on its normal pace at once."
+        },
+        {
+          "say": "(on an agent's card)",
+          "does": "A built-in check has no \u201crest it\u201d. While the slow pace is on, each slowed check says \u201cslowed\u201d and what its normal pace is, so the system never looks healthier than it is."
+        },
+        {
+          "say": "(why a built-in check cannot be rested)",
+          "does": "The kernel depends on these agents doing their job: proving keys, reading the detections book, watching that people are answered. A check that is switched off finds nothing, and looks the same as a check that found nothing. A slowed check still runs. Agents that people make can still be rested."
+        }
+      ]
+    },
+    {
       "id": "seat",
       "when": "chat",
       "group": "people",
@@ -610,7 +639,7 @@
         },
         {
           "say": "(on an agent's card: schedule an ask)",
-          "does": "Gives an agent a regular job on a timer. It shows on the back of its card. \u201crest it\u201d stops it."
+          "does": "Gives an agent a regular job on a timer. It shows on the back of its card. \u201crest it\u201d stops it. A built-in agent's own checks cannot be rested; see \u201cThe built-in agents' checks\u201d."
         },
         {
           "say": "who is at the door?",

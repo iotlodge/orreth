@@ -14,6 +14,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (2026-10-08): `ground_connections` watchable (METRICS 20 → 21) · the snapshot's `ground` — the lines held now, the ceiling, the kernel's reserve, the seats · 2026-10-08
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W173 (JB 2026-12-21): THE RELIGHT'S GRACE — a body not yet up since this kernel lit is waking, not dormant (`waking`) · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the Monitor's pace line · 2026-12-27
 """The Monitoring workspace's ground (canon 0001: "if it's monitoring, it
 goes here"): the live snapshot of the Operating State — rails, benches,
 bodies, asks, the last harness run — and the WATCHES: named checks the
@@ -308,6 +309,12 @@ def waking(seen_alive: bool, lit_for_s: float, grace_s: float) -> bool:
     return (not seen_alive) and lit_for_s < grace_s
 
 
+def _pace(conn) -> dict:
+    """0.3.0 B4 THE PACE LEVER: the pace of the built-in agents' checks, and how many run slower than normal."""
+    from . import proof
+    return proof.pace_view(conn)
+
+
 def _detections(conn) -> dict:
     """0.3.0 A5a: the detections card — counts and one line, never the rows."""
     from . import origin
@@ -402,6 +409,7 @@ def snapshot(conn, *, rails: bool = True) -> dict:
         "ground": ground_view,                        # the cure (2026-10-08): connections now · ceiling · reserve · per_body · seats · seated
         "keychecks": {**keychecks, "words": chips.keycheck_words(keychecks["checked"], keychecks["failed"], keychecks["pending"],
                                                                  keychecks["cadence"])},   # Phase 8 sp6: the key-check's card
+        "pace": _pace(conn),                          # 0.3.0 B4: the pace of the built-in agents' checks — a slowed check is always shown as slowed
         "detections": _detections(conn),              # 0.3.0 A5a: what the approval rules stopped — new · total · words (the book is a governing seat's read)
         "parked": parked,                             # re-base sp1: the poison events held at, newest first
     }

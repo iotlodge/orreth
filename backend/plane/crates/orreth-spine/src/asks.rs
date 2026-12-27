@@ -13,6 +13,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: `level.open` settles at L2 · the feed's 38th topic · the names, refusals and asks read at every level of the universe · 2026-10-05
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): every yes is stored as an approval before the act is released; a device's signature answers a hold (`confirm_begin` · `proved`); the word carries the act's real content hash · 2026-12-20
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: the ask view says whether it is a quiet standing check, and whether its result was clean · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the owner's yes on `firmware.pace` is carried out · 2026-12-27
 //! The ask road on the ground — mirrors `orreth_spine.dispatch` (the write
 //! half) and the ask views of `orreth_spine.glass`: ONE write path. A human's
 //! ask lands on `spine_asks` WITH its marker and its `ask.received` fact in
@@ -1121,6 +1122,10 @@ pub async fn settle_kernel_act_how(
             t if t == crate::proof::COUNCIL_TOOL => {
                 // 0.3.0 A5d: the owner names the council
                 proof_live::council_in(&tx, w, &held["args"], &asker, ask_id).await?
+            }
+            t if t == crate::crafts::PACE_TOOL => {
+                // 0.3.0 B4: the owner changes the pace of the built-in agents' checks
+                proof_live::pace_in(&tx, w, &held["args"], &asker, ask_id).await?
             }
             t if t == crate::proof::MANAGER_TOOL => {
                 // 0.3.0 A5c: the owner records who manages whom

@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W192: a duty's ask carries the kernel's record of what the runner was asked, never the runner's own notes · 2026-12-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: the kernel's harness duty runs over the rail · 2026-09-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: a quiet standing check is framed in one plain line for a person · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — a built-in agent's check is never rested; each says its normal pace and whether it is slowed · 2026-12-27
 //! The scheduler — a kernel organ (`orreth_spine.scheduler`; canon 0004:
 //! three schedulers, one body). A SCHEDULE is a standing intention on the
 //! ground: HUMAN (the identity's, CRUD through the door), ROLE (declared by a
@@ -109,7 +110,7 @@ pub async fn rest(g: &Ground, scope: &str, schedule_id: &str, by: &str) -> Resul
     let row = g
         .client()
         .query_opt(
-            "SELECT kind FROM spine_schedules WHERE schedule_id = $1 AND scope = $2",
+            "SELECT kind, quiet FROM spine_schedules WHERE schedule_id = $1 AND scope = $2",
             &[&schedule_id, &scope],
         )
         .await?;
@@ -118,6 +119,10 @@ pub async fn rest(g: &Ground, scope: &str, schedule_id: &str, by: &str) -> Resul
     };
     if row.get::<_, String>(0) == "kernel" {
         return Err(RoadError::Forbidden(KERNEL_REQUIRED.into()));
+    }
+    if row.get::<_, String>(0) == "role" && row.get::<_, bool>(1) {
+        // 0.3.0 B4 (JB's lock 2026-12-26): a built-in agent's check is never rested; the owner slows it
+        return Err(RoadError::Forbidden(crate::crafts::NEVER_RESTED.into()));
     }
     g.client()
         .execute(
@@ -136,7 +141,7 @@ pub async fn for_runner(g: &Ground, scope: &str, runner: &str) -> Result<Value, 
         .query(
             "SELECT s.schedule_id, s.kind, s.text, s.every_s, s.next_at, s.last_at, s.active, \
              s.added_by, s.rested_by, s.rested_at, (SELECT count(*) FROM spine_occurrences o WHERE \
-             o.schedule_id = s.schedule_id) FROM spine_schedules s WHERE s.runner = $1 AND s.scope \
+             o.schedule_id = s.schedule_id), s.quiet, s.normal_s FROM spine_schedules s WHERE s.runner = $1 AND s.scope \
              = $2 ORDER BY s.kind, s.added_at",
             &[&runner, &scope],
         )
@@ -152,7 +157,9 @@ pub async fn for_runner(g: &Ground, scope: &str, runner: &str) -> Result<Value, 
             "active": r.get::<_, bool>(6), "added_by": r.get::<_, String>(7),
             "rested_by": r.get::<_, Option<String>>(8),
             "rested_at": iso_opt(r.get::<_, Option<SystemTime>>(9)),
-            "occurrences": r.get::<_, i64>(10), "editable": kind != "kernel",
+            "occurrences": r.get::<_, i64>(10), "editable": kind != "kernel" && !(kind == "role" && r.get::<_, bool>(11)),
+            // 0.3.0 B4: a built-in agent's check says its normal pace, and whether it runs slower than that now
+            "normal_s": r.get::<_, Option<i32>>(12), "slowed": r.get::<_, Option<i32>>(12).is_some_and(|n| r.get::<_, i32>(3) > n),
         });
         if let Some(list) = out[&kind].as_array_mut() {
             list.push(d);

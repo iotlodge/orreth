@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1: a held act's question is stored in the kernel's reply shape too · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4: managers, stand-ins, the second-person check, another person's lost passkey · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: the kernel HOLDS its own act (`hold_kernel_act`) · 2026-09-23
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `pace_of` · `pace_view` · `hold_pace` · `pace_in` · 2026-12-27
 //! The proof ladder on the ground — mirrors the live half of
 //! `orreth_spine.proof` (canon 0001 P12 · 0005 P6 sp1): the authenticator
 //! enrolled once through the door and confirmed by its first code (re-enrolling
@@ -1037,6 +1038,91 @@ pub async fn council_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str,
     }
     fact(tx, w, proof::COUNCIL_SET, &w.scope, json!({"members": members, "need": need, "wait_s": wait_s, "set_by": by}), by).await?;
     Ok(proof::council_words(&members, need, wait_s))
+}
+
+// ---- 0.3.0 B4: THE PACE LEVER (canon 0012 "B4, first piece") — a built-in agent's check is never rested; the owner slows it ----
+
+/// The pace the owner set for this world's built-in checks: "slow", or "normal" when nothing was ever set.
+pub async fn pace_of<C: GenericClient>(c: &C, scope: &str) -> Result<String, RoadError> {
+    Ok(c.query_opt("SELECT pace FROM spine_pace WHERE scope = $1", &[&scope]).await?.map(|r| r.get::<_, String>(0)).unwrap_or_else(|| "normal".into()))
+}
+
+/// How many built-in checks stand here, and how many of them are (or could be) slower than normal.
+async fn pace_counts<C: GenericClient>(c: &C, scope: &str) -> Result<(i64, i64, i64), RoadError> {
+    let r = c
+        .query_one(
+            "SELECT count(*), count(*) FILTER (WHERE slowest_s > normal_s), count(*) FILTER (WHERE every_s > normal_s) FROM spine_schedules \
+             WHERE scope = $1 AND kind = 'role' AND quiet AND active AND normal_s IS NOT NULL",
+            &[&scope],
+        )
+        .await?;
+    Ok((r.get(0), r.get(1), r.get(2)))
+}
+
+/// `GET /pace`: the pace as anyone seated may read it.
+pub async fn pace_view(g: &Ground, scope: &str) -> Result<Value, RoadError> {
+    let c = g.client();
+    let row = c.query_opt("SELECT pace, set_by, set_at FROM spine_pace WHERE scope = $1", &[&scope]).await?;
+    let pace = row.as_ref().map(|r| r.get::<_, String>(0)).unwrap_or_else(|| "normal".into());
+    let by = row.as_ref().map(|r| proof::short(&r.get::<_, String>(1)));
+    let (checks, slowable, slowed) = pace_counts(c, scope).await?;
+    Ok(json!({
+        "pace": pace, "set_by": by, "set_at": row.as_ref().map(|r| crate::world::isoformat(r.get::<_, SystemTime>(2))),
+        "checks": checks, "slowable": slowable, "slowed": slowed,
+        "words": crate::crafts::pace_view_words(&pace, by.as_deref(), slowed, checks),
+    }))
+}
+
+/// The owner changes the pace of the built-in agents' checks — held for the six-digit code.
+pub async fn hold_pace(g: &mut Ground, w: &World, by: &str, pace: &str, session: Option<&str>) -> Result<Value, RoadError> {
+    use crate::crafts;
+    if crate::seat_live::owner(g, &w.scope).await?.as_deref() != Some(by) {
+        return Err(says(crafts::OWNER_ONLY_PACE));
+    }
+    if !crafts::PACES.contains(&pace) {
+        return Err(says(crafts::PACE_UNKNOWN));
+    }
+    if pace_of(g.client(), &w.scope).await? == pace {
+        return Err(says(crafts::pace_already(pace)));
+    }
+    let (checks, slowable, _) = pace_counts(g.client(), &w.scope).await?;
+    let held = hold_kernel_act(
+        g,
+        w,
+        &crafts::pace_ask_words(pace, checks, slowable),
+        by,
+        crafts::PACE_TOOL,
+        json!({"pace": pace}),
+        proof::SECOND_LEVEL,
+        session,
+        proof::SECOND_CLASS,
+        false,
+    )
+    .await?;
+    Ok(json!({"held": held, "level": proof::SECOND_LEVEL, "class": proof::SECOND_CLASS, "pace": pace, "checks": checks, "slowable": slowable}))
+}
+
+/// The owner's yes: the pace is recorded, and every built-in check moves to it at once. None is rested.
+pub async fn pace_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str, ask: &str) -> Result<String, RoadError> {
+    let pace = if args["pace"].as_str() == Some("slow") { "slow" } else { "normal" };
+    let apv = approval_of(tx, &w.scope, ask).await?;
+    tx.execute(
+        "INSERT INTO spine_pace (scope, pace, set_by, approval) VALUES ($1, $2, $3, $4) ON CONFLICT (scope) DO UPDATE SET pace = EXCLUDED.pace, \
+         set_by = EXCLUDED.set_by, approval = EXCLUDED.approval, set_at = now()",
+        &[&w.scope, &pace, &by, &apv],
+    )
+    .await?;
+    let slow = pace == "slow";
+    let changed = tx
+        .execute(
+            "UPDATE spine_schedules SET every_s = CASE WHEN $2 THEN slowest_s ELSE normal_s END, next_at = least(next_at, now() + make_interval(secs => \
+             (CASE WHEN $2 THEN slowest_s ELSE normal_s END)::float8)) WHERE scope = $1 AND kind = 'role' AND quiet AND normal_s IS NOT NULL AND slowest_s \
+             IS NOT NULL AND every_s <> CASE WHEN $2 THEN slowest_s ELSE normal_s END",
+            &[&w.scope, &slow],
+        )
+        .await? as i64;
+    fact(tx, w, crate::crafts::PACE_SET, &w.scope, json!({"pace": pace, "set_by": by, "changed": changed}), by).await?;
+    Ok(crate::crafts::pace_done_words(pace, changed))
 }
 
 /// THE CHECK for a council's hold: may `by` give one of its yeses now?

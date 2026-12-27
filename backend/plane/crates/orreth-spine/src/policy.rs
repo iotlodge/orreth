@@ -8,6 +8,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the check `improvements-reviewed` (`judge_improvements`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the checks `holds-waiting` · `canon-held` (`judge_holds` · `judge_canon`), the canon read into memory (`canon_read`, `observe_canon`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the check `asks-answered` (`judge_asks`) · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — an agent declares its checks at the world's pace, and a check found rested is started again · 2026-12-27
 //! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
 //! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
 //! what the Rust hull does with one:
@@ -1527,23 +1528,27 @@ pub async fn spent_today(g: &Ground, did: &str, zone: &str) -> Result<f64, RoadE
     .get(0))
 }
 
-/// The agent joins on the Rust hull: each objective is declared as a standing duty (once, never doubled),
-/// and a duty the kernel rested for the Python frame is started again. A duty a person rested stays rested.
+/// The agent joins on the Rust hull: each objective is declared as a standing duty (once, never doubled) at
+/// the pace the owner set for this world (0.3.0 B4): its normal pace, or on the slow pace its slowest allowed
+/// one. A built-in agent's check is never left rested: whoever rested it, it is started again here.
 pub async fn declare(g: &mut Ground, scope: &str, name: &str, did: &str, policy: &Value) -> Result<usize, RoadError> {
+    let pace = crate::proof_live::pace_of(g.client(), scope).await?;
     let mut n = 0;
     for o in policy["objectives"].as_array().into_iter().flatten() {
-        let (words, every) = (o["words"].as_str().unwrap_or_default(), o["every_s"].as_i64().unwrap_or(0));
-        if words.is_empty() || every <= 0 {
+        let (words, normal) = (o["words"].as_str().unwrap_or_default(), o["every_s"].as_i64().unwrap_or(0));
+        if words.is_empty() || normal <= 0 {
             continue;
         }
+        let (every, slowest) = (crate::crafts::pace_every(o, &pace), crate::crafts::pace_every(o, "slow"));
         let sid = crate::scheduler::declared(g, scope, name, "role", words, every, did).await?;
         // a check run by fixed code: its clean result stays out of the chat, and its occurrence is said in one plain line
         g.client().execute("UPDATE spine_schedules SET quiet = true WHERE schedule_id = $1 AND NOT quiet", &[&sid]).await?;
         g.client()
             .execute(
-                "UPDATE spine_schedules SET active = true, rested_by = NULL, rested_at = NULL, every_s = $1, next_at = least(next_at, now() + make_interval(secs => $1::float8)) \
-                 WHERE schedule_id = $2 AND (rested_by = $3 OR rested_by = $4 OR (active AND every_s <> $1))",
-                &[&(every as i32), &sid, &RESTED_BY, &LEFT_POLICY], // the kernel's own rests end here; a person's rest stays
+                "UPDATE spine_schedules SET active = true, rested_by = NULL, rested_at = NULL, every_s = $1, normal_s = $3, slowest_s = $4, \
+                 next_at = least(next_at, now() + make_interval(secs => $1::float8)) \
+                 WHERE schedule_id = $2 AND (NOT active OR every_s <> $1 OR normal_s IS DISTINCT FROM $3 OR slowest_s IS DISTINCT FROM $4)",
+                &[&(every as i32), &sid, &(normal as i32), &(slowest as i32)],
             )
             .await?;
         n += 1;

@@ -856,3 +856,71 @@ def test_the_councils_doors_in_a_world_of_their_own(pg, monkeypatch):
             f"Done, on the council's word ({short(mia)} and {short(cy)}) after your code: scout is decommissioned")
     finally:
         rig.stop()
+
+
+def test_a_built_in_check_is_never_rested_and_the_owner_slows_it(pg, monkeypatch):
+    """0.3.0 B4, the pace lever (JB's locks 2026-12-26 and 2026-12-27): a built-in agent's check is never
+    rested or stopped. The owner, on the six-digit code, puts every such check on its slowest allowed
+    pace and back; nobody else may; a slowed check says so on the card and in the Monitor."""
+    from orreth_spine import crafts, scheduler
+    monkeypatch.setenv("SPINE_SCOPE", "u:pace-" + secrets.token_hex(3))
+    rig = glass.BridgeRig(gateway=None, port=0, home=None).start()
+    try:
+        assert rig.wait_ready(30)
+        port, sc = rig.port, ev.scope()
+        own, mia = seats.owner(port), _person("mia")
+        seats.seat(port, mia)
+        code = lambda who: proof.totp(seats._SECRETS[(sc, who)])   # noqa: E731
+        with psycopg.connect(rig.dsn, autocommit=True) as conn:
+            # two checks as a built-in agent's policy lays them down (the Rust agent program does this when the agent joins)
+            checks = []
+            for text, normal, slowest in (("Check that every agent has proved who it is.", 300, 3600), ("Review the records.", 86400, 86400)):
+                sid = scheduler.add(conn, "identity", "role", text, normal, "did:orreth:agent:identity")
+                conn.execute("UPDATE spine_schedules SET quiet = true, normal_s = %s, slowest_s = %s WHERE schedule_id = %s", (normal, slowest, sid))
+                checks.append(sid)
+            own_job = scheduler.add(conn, "identity", "human", "Say good morning.", 600, own)
+
+            def paces():
+                return [conn.execute("SELECT every_s, active FROM spine_schedules WHERE schedule_id = %s", (c,)).fetchone() for c in checks]
+
+            # a person may not rest a built-in check; a job a person scheduled can still be rested
+            assert seats.post(port, "/schedules/rest", {"schedule_id": checks[0]}) == (403, {"error": crafts.NEVER_RESTED})
+            assert paces() == [(300, True), (86400, True)]
+            assert seats.post(port, "/schedules/rest", {"schedule_id": own_job})[0] == 202
+            card = seats.get(port, "/schedules/identity")[1]
+            assert [(d["editable"], d["slowed"], d["normal_s"]) for d in card["role"]] == [(False, False, 300), (False, False, 86400)]
+            assert [(d["editable"], d["slowed"], d["normal_s"]) for d in card["human"]] == [(True, False, None)]
+
+            seen = seats.get(port, "/pace", person=mia)[1]
+            assert (seen["pace"], seen["checks"], seen["slowable"], seen["slowed"], seen["set_by"]) == ("normal", 2, 1, 0, None)
+            assert seen["words"] == "The built-in agents' checks run at their normal pace (2 checks)."
+
+            # only the owner, only a pace the kernel knows, and never the pace already set
+            assert seats.post(port, "/pace", {"pace": "slow"}, person=mia) == (400, {"error": crafts.OWNER_ONLY_PACE})
+            assert seats.post(port, "/pace", {"pace": "paused"}) == (400, {"error": crafts.PACE_UNKNOWN})
+            assert seats.post(port, "/pace", {"pace": "normal"}) == (400, {"error": crafts.PACE_ALREADY["normal"]})
+
+            s, made = seats.post(port, "/pace", {"pace": "slow"})
+            assert (s, made["level"], made["checks"], made["slowable"]) == (202, "L3-code", 2, 1), made
+            assert "utting the built-in agents' checks on their slow pace: 1 of 2 checks runs less often" in seats.get(port, "/ask/" + made["held"])[1]["reply"]
+            assert seats.post(port, "/confirm", {"ask_id": made["held"], "approve": True})[0] == 403          # a click is not the code
+            assert paces() == [(300, True), (86400, True)]
+            assert seats.post(port, "/confirm", {"ask_id": made["held"], "approve": True, "code": code(own)})[0] in (200, 202)
+            assert paces() == [(3600, True), (86400, True)]                                               # slowed to its limit, never rested
+            seen = seats.get(port, "/pace", person=mia)[1]
+            assert (seen["pace"], seen["slowed"], seen["set_by"]) == ("slow", 1, proof.short(own))
+            assert seen["words"] == f"The built-in agents' checks are on their slow pace, set by {proof.short(own)}: 1 of 2 checks runs less often than normal. None is stopped."
+            card = seats.get(port, "/schedules/identity")[1]
+            assert [(d["every_s"], d["slowed"], d["normal_s"]) for d in card["role"]] == [(3600, True, 300), (86400, False, 86400)]
+            assert seats.get(port, "/monitor")[1]["pace"]["pace"] == "slow"
+            assert any(e["type"] == crafts.PACE_SET and e["payload"]["pace"] == "slow" and e["payload"]["changed"] == 1 for e in _events_for(conn, sc))
+            assert conn.execute("SELECT pace, approval IS NOT NULL FROM spine_pace WHERE scope = %s", (sc,)).fetchone() == ("slow", True)
+
+            # and back, on the owner's code
+            s, made = seats.post(port, "/pace", {"pace": "normal"})
+            assert s == 202, made
+            assert seats.post(port, "/confirm", {"ask_id": made["held"], "approve": True, "code": code(own)})[0] in (200, 202)
+            assert paces() == [(300, True), (86400, True)]
+            assert seats.get(port, "/pace")[1]["pace"] == "normal"
+    finally:
+        rig.stop()

@@ -12,6 +12,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: the kernel settles `level.open` at L2 · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: `settle_kernel_act` says when the yes was a device's signature (`how`) · 2026-12-20
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `pace_of` · `pace_view` · `hold_pace` (the owner, held for the code) · `pace_in` · 2026-12-27
 """The proof demand rises to meet the consequence (canon 0001 P12 · 0005 P6 sp1).
 
 Every act wears a CONSEQUENCE CLASS — routine · consequential · grave —
@@ -848,6 +849,69 @@ def council_in(conn, args: dict, *, by: str, ask: str) -> str:
     return council_words(members, need, wait_s)
 
 
+# ---- 0.3.0 B4: THE PACE LEVER (canon 0012 "B4, first piece") — a built-in agent's check is never rested; the owner slows it ----
+
+def pace_of(conn) -> str:
+    """The pace the owner set for this world's built-in checks: "slow", or "normal" when nothing was ever set."""
+    from . import scheduler
+    scheduler.ensure_schema(conn)
+    r = conn.execute("SELECT pace FROM spine_pace WHERE scope = %s", (ev.universe(),)).fetchone()
+    return r[0] if r else "normal"
+
+
+def _pace_counts(conn) -> tuple[int, int, int]:
+    r = conn.execute("SELECT count(*), count(*) FILTER (WHERE slowest_s > normal_s), count(*) FILTER (WHERE every_s > normal_s)"
+                     " FROM spine_schedules WHERE scope = %s AND kind = 'role' AND quiet AND active AND normal_s IS NOT NULL",
+                     (ev.universe(),)).fetchone()
+    return int(r[0]), int(r[1]), int(r[2])
+
+
+def pace_view(conn) -> dict:
+    """`GET /pace`: the pace as anyone seated may read it."""
+    from . import crafts, scheduler
+    scheduler.ensure_schema(conn)
+    row = conn.execute("SELECT pace, set_by, set_at FROM spine_pace WHERE scope = %s", (ev.universe(),)).fetchone()
+    pace, by = (row[0], short(row[1])) if row else ("normal", None)
+    checks, slowable, slowed = _pace_counts(conn)
+    return {"pace": pace, "set_by": by, "set_at": row[2].isoformat() if row else None, "checks": checks, "slowable": slowable,
+            "slowed": slowed, "words": crafts.pace_view_words(pace, by, slowed, checks)}
+
+
+def hold_pace(conn, *, by: str, pace: str, session: str | None = None) -> dict:
+    """The owner changes the pace of the built-in agents' checks — held for the six-digit code."""
+    from . import crafts, seat
+    seat.ensure_schema(conn)
+    if seat.owner(conn) != by:
+        raise SecondRefused(crafts.OWNER_ONLY_PACE)
+    if pace not in crafts.PACES:
+        raise SecondRefused(crafts.PACE_UNKNOWN)
+    if pace_of(conn) == pace:
+        raise SecondRefused(crafts.PACE_ALREADY[pace])
+    checks, slowable, _ = _pace_counts(conn)
+    held = hold_kernel_act(conn, text=crafts.pace_ask_words(pace, checks, slowable), person=by, tool=crafts.PACE_TOOL,
+                           args={"pace": pace}, level=SECOND_LEVEL, session=session, cls=SECOND_CLASS)
+    return {"held": held, "level": SECOND_LEVEL, "class": SECOND_CLASS, "pace": pace, "checks": checks, "slowable": slowable}
+
+
+def pace_in(conn, args: dict, *, by: str, ask: str) -> str:
+    """The owner's yes: the pace is recorded, and every built-in check moves to it at once. None is rested."""
+    from . import crafts
+    pace = "slow" if args.get("pace") == "slow" else "normal"
+    slow = pace == "slow"
+    cur = conn.cursor()
+    cur.execute("INSERT INTO spine_pace (scope, pace, set_by, approval) VALUES (%s, %s, %s, %s) ON CONFLICT (scope) DO UPDATE SET"
+                " pace = EXCLUDED.pace, set_by = EXCLUDED.set_by, approval = EXCLUDED.approval, set_at = now()",
+                (ev.universe(), pace, by, _approval_of(cur, ask)))
+    cur.execute("UPDATE spine_schedules SET every_s = CASE WHEN %(slow)s THEN slowest_s ELSE normal_s END, next_at = least(next_at, now() +"
+                " make_interval(secs => (CASE WHEN %(slow)s THEN slowest_s ELSE normal_s END)::float8)) WHERE scope = %(scope)s AND kind = 'role'"
+                " AND quiet AND normal_s IS NOT NULL AND slowest_s IS NOT NULL AND every_s <> CASE WHEN %(slow)s THEN slowest_s ELSE normal_s END",
+                {"slow": slow, "scope": ev.universe()})
+    changed = cur.rowcount
+    e = _event(crafts.PACE_SET, ev.universe(), {"pace": pace, "set_by": by, "changed": changed}, by)
+    outbox.add_row(cur, ev.encode(e), e["message_id"])
+    return crafts.pace_done_words(pace, changed)
+
+
 def group_seat(conn, asker: str, by: str, held: dict) -> dict:
     """THE CHECK for a council's hold: may `by` give one of its yeses now?"""
     g = held.get("group") or {}
@@ -1281,6 +1345,8 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
                 result = manager_in(conn, held["args"], by=asker, ask=ask_id)
             elif held["tool"] == STANDIN_TOOL:           # 0.3.0 A5c: a person names their own stand-in for a stated time
                 result = standin_in(conn, held["args"], by=asker, ask=ask_id)
+            elif held["tool"] == "firmware.pace":        # 0.3.0 B4: the owner changes the pace of the built-in agents' checks (`crafts.PACE_TOOL`)
+                result = pace_in(conn, held["args"], by=asker, ask=ask_id)
             elif held["tool"] == COUNCIL_TOOL:           # 0.3.0 A5d: the owner names the council
                 result = council_in(conn, held["args"], by=asker, ask=ask_id)
             elif held["tool"] == DEVICE_TOOL:            # 0.3.0 A5c: another person's lost passkey, removed on two people's yes

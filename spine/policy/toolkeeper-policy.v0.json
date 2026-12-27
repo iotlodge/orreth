@@ -1,15 +1,16 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "toolkeeper",
- "version": "0.1.0",
+ "version": "0.2.0",
  "agent": "toolkeeper",
- "words": "The toolkeeper's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+ "words": "The toolkeeper's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
  "intention": "Every tool is working and is held by the right agents.",
  "objectives": [
   {
    "name": "healthy",
    "words": "Check that every tool and tool server on the shelf passed its last check.",
    "every_s": 300,
+   "slowest_s": 3600,
    "observe": "shelf-healthy",
    "accept": "Every tool and tool server in use on the shelf passed its last check.",
    "think": "never"
@@ -18,6 +19,7 @@
    "name": "held",
    "words": "Check that every tool an agent holds is on the shelf and in use, and that tools kept for built-in agents are held by no other agent.",
    "every_s": 3600,
+   "slowest_s": 86400,
    "observe": "grants-match",
    "accept": "Every tool an agent holds is on the tool shelf and in use, and no tool kept for built-in agents is held by any other agent.",
    "think": "never"
@@ -27,7 +29,7 @@
  "budget": {
   "usd_per_day": 0.5
  },
- "stop": "A person rests any of these duties from the schedules list; a rested duty stays in the record and can be started again. Resting them does not stop the kernel's own checks of the tool shelf.",
+ "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop the kernel's own checks of the tool shelf.",
  "golden": [
   {
    "name": "everything on the shelf passed",

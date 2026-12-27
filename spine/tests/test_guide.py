@@ -45,6 +45,7 @@ COMMAND_HEADS = (
     "who lives here", "approve the births",                                      # 0.3.0 A1: IDENTITIES BORN OF AN APPROVAL (canon 0012 §4.3)
     "mia manages", "nobody manages", "who manages", "mia stands in", "end my stand-in", "remove ann",   # 0.3.0 A5c LEVEL 4: the second person
     "the council is", "who is on the council", "remove the council",                                    # 0.3.0 A5d LEVEL 5: the council
+    "what pace are the built-in checks", "slow the built-in checks", "built-in checks at normal pace",   # 0.3.0 B4: THE PACE LEVER
     "what is built in", "approve the built-in list", "approve the old records", "mark ", "classify ",   # 0.3.0 A2b: FIRST LIGHT AND THE INTENTION'S APPROVAL (canon 0012 §4.5)
 )
 # lines the glass hears through a body or a door, not a parser — named, never silently skipped

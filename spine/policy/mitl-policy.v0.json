@@ -1,15 +1,16 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "mitl",
- "version": "0.1.0",
+ "version": "0.2.0",
  "agent": "mitl",
- "words": "The policy of mitl, the Master Mind In the Loop: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+ "words": "The policy of mitl, the Master Mind In the Loop: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
  "intention": "The person is never surprised by an impact.",
  "objectives": [
   {
    "name": "waiting",
    "words": "Check whether any act has waited a long time for a person's yes.",
    "every_s": 900,
+   "slowest_s": 3600,
    "observe": "holds-waiting",
    "accept": "No act has waited more than a day for a person's yes.",
    "think": "never"
@@ -18,6 +19,7 @@
    "name": "canon",
    "words": "Check that the canon I hold in memory is the canon as it stands, and read again what changed.",
    "every_s": 3600,
+   "slowest_s": 86400,
    "observe": "canon-held",
    "accept": "Every passage of the canon's files is in my memory as it stands.",
    "think": "never"
@@ -27,7 +29,7 @@
  "budget": {
   "usd_per_day": 0.5
  },
- "stop": "A person rests either duty from the schedules list; a rested duty stays in the record and can be started again. Resting them does not stop mitl from answering what a change touches.",
+ "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop mitl from answering what a change touches.",
  "golden": [
   {
    "name": "nothing waits",

@@ -50,6 +50,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3, THE GATE (a): the seat read at every door by a tower layer — the person from the token, never the body; the origin closed; the knock ceiling per person; the seat doors · 2026-09-26
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 walk #19, W71: the shelf's restore door routes every kind through restore_mind — one restore law · 2026-09-27
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (W86 · W87): `POST /watches/rest` · `POST /peers/forget` — the governing word checked INSIDE the handler (`seat.rs`'s door table untouched, rule 9); `/asks/stop` reaches a local ask · 2026-09-29
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `GET /pace` · `POST /pace` · 2026-12-27
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -1114,6 +1115,7 @@ fn router(app: Arc<App>) -> Router {
         .route("/identities", get(identities_door)) // 0.3.0 A1: every self — its birth, the yes behind it, who still awaits one
         .route("/identities/approve", post(identities_approve_post)) // THE ONE YES — the owner's, held for the code
         .route("/identities/probation", post(identities_probation_post)) // 0.3.0 A5b PROBATION: a governing person's word
+        .route("/pace", get(pace_door).post(seconds_post)) // 0.3.0 B4: the pace of the built-in agents' checks (the owner changes it, held for the code)
         .route("/council", get(council_door).post(seconds_post)) // 0.3.0 A5d LEVEL 5: the council (the owner names it, held for the code)
         .route("/seconds", get(seconds_door)) // 0.3.0 A5c LEVEL 4: who manages whom, who stands in for whom
         .route("/managers", post(seconds_post)) // the owner records a manager (held for the code)
@@ -3316,6 +3318,19 @@ async fn seconds_door(State(app): State<Arc<App>>, Extension(seated): Extension<
 }
 
 /// `GET /council` — 0.3.0 A5d LEVEL 5: who is on the council, how many must agree, how long it then waits.
+/// `GET /pace` — 0.3.0 B4 THE PACE LEVER: the pace of the built-in agents' checks, for anyone seated.
+async fn pace_door(State(app): State<Arc<App>>) -> Response {
+    let out = async {
+        let g = ground(&app).await?;
+        crate::proof_live::pace_view(&g, scope(&app)).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
 async fn council_door(State(app): State<Arc<App>>) -> Response {
     let out = async {
         let g = ground(&app).await?;
@@ -3378,6 +3393,7 @@ async fn seconds_post(State(app): State<Arc<App>>, Extension(seated): Extension<
                 let members: Vec<String> = p["members"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default();
                 crate::proof_live::hold_council(&mut g, w, &seated.person, &members, int_or_none(&p["need"]), int_or_none(&p["wait_s"]), sess.as_deref()).await
             }
+            "/pace" => crate::proof_live::hold_pace(&mut g, w, &seated.person, &s_or(&p, "pace", ""), sess.as_deref()).await,
             "/devices/remove-other" => {
                 crate::proof_live::hold_device_removal(&mut g, w, &seated.person, &s_or(&p, "person", ""), s_opt(&p, "device").as_deref(), sess.as_deref()).await
             }
