@@ -3174,7 +3174,7 @@ mitl is the Master Mind In the Loop: the agent that reads the canon and says wha
 
 | # | Decision | Why |
 |---|---|---|
-| 112 | **mitl's first duty watches acts that wait too long for a person,** not “an impact stated before every held act” as §9.3's line reads. | Stating an impact before every held act means a model call on every hold, on mitl's budget, changing what a person sees at every “Are you sure?”. That is a change to the hold itself and JB's to lock. What the record can already answer is whether a person has been left with something waiting; that serves the same intention and costs nothing. |
+| 112 | **mitl's first duty watches acts that wait too long for a person,** not “an impact stated before every held act” as §9.3's line reads. | Stating an impact before every held act means a model call on every hold, on mitl's budget, changing what a person sees at every “Are you sure?”. That is a change to the hold itself and JB's to lock. What the record can already answer is whether a person has been left with something waiting; that serves the same intention and costs nothing. **JB's ruling, 2026-12-27: not settled, this stays open.** His words and what they change are under “JB's rulings on B3's decisions” at the end of B3. |
 | 113 | **24 hours before a waiting act is said.** | Shorter would nag about work a person set aside for the evening. The wait list already shows every one at once. |
 | 114 | **The canon check repairs what it finds** (it reads changed or missing passages again), and reports that as done, not as a concern. | Fixed code, the agent's own tool, each use recorded. Reporting a stale canon and waiting for a restart would leave mitl answering from old words for no reason. |
 | 115 | **Canon files that cannot be read where mitl runs are said, and are a concern only when mitl holds no canon at all.** | In a container the files may not be there while the memory still holds them from an earlier life. Crying wolf hourly about that would bury real findings. |
@@ -3272,6 +3272,131 @@ two weather sentences).
 
 **B3's agents are all on the kernel's own program.** What B3 still owes: its close (the register,
 the end-of-B walk list) and B4 (the pace lever for firmware duties, covenant rule 11's exception).
+
+### JB's rulings on B3's decisions (2026-12-27, his words, typed)
+
+| # | The decision | JB's ruling |
+|---|---|---|
+| 98 | A tool kept for built-in agents found in other hands is said in the chat, and is not yet a line in the detections book. | “ok for now but should record, as you have.” It stands for now. Writing it in the detections book stays owed. |
+| 112 | mitl's first duty watches acts that wait too long for a person, and does not state an impact before every held act. | **Not settled. It stays open.** See below. |
+| 118 | The librarian's check is “everyone who asked is answered”, not §9.3's three. | “ok for now.” §9.3's three stay unbuilt and owed. |
+| 125 | The librarian's daily budget is one dollar. | “this is expected.” Settled. |
+
+**Decision 112, in JB's words.** mitl “is specialized to deeply understand any aspect of Orreth,
+Kernel, and can even be a Claude/Fable like mind. The kernel needs to understand blast radius when
+it's needed by either an agent or human requesting.” He cannot support turning that off, and also:
+mitl “shouldn't run on basic or simply requests.”
+
+- **Where he is sure:** mitl is asked when an intention is created, where the intention calls for
+  it. His examples: a complex intention that needs a planner, and a destructive one (remove,
+  delete).
+- **Where he is not yet sure:** whether mitl is also needed deeper, while objectives are delivered
+  through their observations. He will not know “until I see the flows/graphs on how flows and
+  agents occur in delivery of intention.” · “Might have to revisit 112 as we get to using orreth
+  kernel.”
+- **His law:** “We simply can't have Change/Recovery/Delete observations and intentions acting
+  without full dependency understanding of applied/altered outcomes.”
+- **What he expects next for mitl:** it “will be heavily expanded”, and he envisions “the use of
+  hulls to extend these observations it will make.” He named mitl, planner, critic and summarize as
+  aspects of this, and is “not even sure we have a summarize feature in kernel yet.”
+
+**What this means for what is built.**
+
+- **Nothing was turned off in B3.** The impact door answers as before when a person asks (“expected
+  impact of this change?”) and when the kernel asks. Decision 112 only chose what mitl's standing
+  duty watches. The waiting-acts duty stays; it is not the answer to his ruling.
+- **Not built, and owed:** the kernel asking mitl for the impact when an intention that changes,
+  recovers or deletes something is created, before that intention may act.
+- **Owed to JB before any design:** drawings of how an intention is delivered today, naming which
+  agent is asked at which step. Where else mitl sits is his to decide from those drawings. mitl's
+  expansion is not designed without him.
+- **§9.3's line for mitl (“impact stated before any held act”) is not withdrawn.** It is narrowed
+  by his words to “where it is needed, never on a simple request”, and where “needed” lies is the
+  open part.
+- **To check:** whether the kernel has a summarize feature of its own. Conversations are
+  summarized when they are listed; no agent or tool is named for it.
+
+### B3's close (2026-12-27)
+
+**What B2 and B3 leave standing.** Ten built-in agents each ship a policy of their own, run as a
+process of the kernel's own Rust program with no setting, and show their checks a set of known
+cases before every run:
+
+| Agent | Its checks (how often) | May propose | A day's budget |
+|---|---|---|---|
+| identity | every agent proves its key (5 min) · nothing in use lacks a person's approval (daily) · each cloud role is as declared (hourly) | probation · taking an agent out of service | $0.50 |
+| architect | the stacks deployed are the approved list (hourly) | a changed approved list | $0.50 |
+| security | findings a person has not read (15 min) · an agent the approval rules keep stopping (hourly) | resting that agent | $0.50 |
+| grader | every reply handed over has its verdict (5 min) | nothing | $0.25 |
+| stablekeeper | every AI model in use answered its last test, no allowance spent (5 min) | nothing | $0.50 |
+| toolkeeper | every tool in use passed its last test (5 min) · tools are in the right hands (hourly) | nothing | $0.50 |
+| planner | every plan asked for has a usable answer, no intention is unable to move (5 min) | nothing | $0.25 |
+| critic | every marked improvement has its proposal (15 min) | nothing (it proposes drafts when asked) | $0.50 |
+| mitl | no act has waited more than a day for a person (15 min) · the canon is in its memory as it stands (hourly) | nothing | $0.50 |
+| librarian | everyone who asked is answered (15 min) | nothing | $1.00 |
+
+Fifteen checks in all, each held by one agent. Every
+proposal waits for a person's yes. The Rust tool door carries nine tools (`lookup`, `minds`,
+`services`, `propose`, `acquire`, `weather`, `mark`, `purge-memory`, `seal-record`) and whatever a
+tool server on the shelf offers.
+
+**Still on the Python program:** the echo agent and the four workspace agents (the analyzer among
+them). They ship no policy, so by “policy decides” they stay there unless the setting names them.
+
+**The gaps of §16 that B closed, and the ones it did not:**
+
+| Gap | State |
+|---|---|
+| 12 Policy is words nothing mints | Built (B2, sixth piece), for an agent's own policy. |
+| 13 Skills bring no tools | Built (B2, fifth piece). |
+| 21 Who checks the firmware's own policies | Built (B3, first piece): known cases inside each policy, run before every duty. |
+| 15 No failover inside a model call | **Not built.** The stablekeeper says when a model stops answering; nothing moves an agent to another model. |
+| 14 No pause or quiesce | **Not built.** For firmware it is replaced by the pace lever (the design note below, B4). For agents people build, pause and quiesce are still owed. |
+| 9 Intentions that pull against each other | **Not built** (no debater). |
+
+**§9.3's roster, said plainly.** Of its fifteen agents, ten are on duty. Five are not built at all:
+intentops, the knowledge keeper, the factory keeper, the monitor (as an agent with a policy) and
+the debater. JB's word for B3 was the agents “in scope”, the ones that already shipped. The five
+wait for the phases that give them something to keep (knowledge: D; the decision rail: C) or for
+his word.
+
+**§9.3's objectives that the ten do not yet carry** (each is named in its piece above): identity's
+attribute review beyond “said, not raised” · security's over-reach trend (nothing records an agent
+reaching past its grants) and the offensive checks of the kernel's own doors · the architect's
+reference documents and cost · the stablekeeper's drift, end of life and failover order · the
+librarian's three (decision 118) · mitl's impact where it is needed (decision 112, open).
+
+**Owed from B3, not walk items:** a kept tool found in other hands written in the detections book
+(decision 98) · canon 0011 and 0012 added to the files mitl reads, if JB wants it · the Rust proofs
+that leave test topics behind (about 1,745 a run; the cure is `events::prune_namespace` in each).
+
+**The walk Phase B owes** (JB, 2026-12-26: “I'd like to hold more detailed walk to when B is
+finished then draft a walk that might prove/test all of B”). The script is written when B4 is
+built. Until then this is the list it must cover. Everything here was proven with a scripted model
+or by code only, and has not been seen by a person with a real model:
+
+1. **Each of the ten agents' cards reads “a Rust process”.**
+2. **A check stays quiet.** A check that finds nothing draws nothing in the chat.
+3. **identity:** a real model using `lookup` · a wrong key proof said, written in the detections
+   book, and probation proposed and answered yes and no · an agent left on probation proposed for
+   taking out of service · the cloud roles checked against a real account.
+4. **architect:** its first question in the Console · a real read of the account · a real model's
+   view of a difference. Before this JB deploys the two roles himself and adds the AWS tool server
+   through the toolkeeper; nothing has read his account.
+5. **security:** both checks · its rest question · a check that fails one of its own known cases.
+6. **grader:** the late-verdict line.
+7. **The keepers:** a keeper's tool act held with the question that names the act, released on a
+   yes · a model that stops answering said once · a real refill through the stablekeeper.
+8. **planner:** a late plan said once.
+9. **critic:** a proposal from a real model on its first round · its verdict on an experiment.
+10. **mitl:** an answer from a real model · the impact door's own ask answered on the Rust program.
+11. **librarian:** the weather for a real place (the forecast call and the map lookup have never
+    run in a proof on Rust) · a tool from a tool server offered and used · `seal-record` · a real
+    model's structured answer.
+12. **The policy mint:** a narrower policy on a click, a wider one on the owner's code, a governing
+    person's wider draft held for the owner, the agent starting a new life wearing it.
+13. **A skill bringing its tools,** and a keeper's tool left out, and said so, for an agent that is not built in.
+14. **The pace lever** (B4), once built.
 
 ### Design note: firmware is never rested; its duties are slowed to a limit, never stopped (2026-12-26, JB's lock, NOT built)
 
