@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.49.0",
+  "version": "0.50.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -918,7 +918,7 @@
         },
         {
           "say": "draft a policy called identity: {\"format\": \"orreth-agent-policy/1\", \"name\": \"identity\", \"agent\": \"identity\"}",
-          "does": "Starts a new version of an agent's own policy: its duties, how often each runs, the acts it may take and its daily budget. Paste the whole policy as JSON after the colon; the line here shows only how it begins. Then say \u201ccut the identity draft\u201d. The kernel compares it with the version in use and tells you what it widens. If it widens nothing (a slower duty, a smaller budget, changed words), a governing person's yes is enough. If it widens what the agent may do (a new duty or act, a duty that runs more often or asks the AI model more often, an act that needs a lesser yes, a bigger budget), it is the owner's to decide, with their six-digit code or passkey. If you govern here and are not the owner, your cut puts it to the owner and it waits for their yes; nothing changes until then, and either of you can cancel it. When it is published, the agent finishes what it is doing and restarts under the new version, usually within a minute."
+          "does": "Starts a new version of an agent's own policy: its duties, how often each runs, the acts it may take and its daily budget. Paste the whole policy as JSON after the colon; the line here shows only how it begins. Then say \u201ccut the identity draft\u201d. The kernel compares it with the version in use and tells you what it widens and which duties it weakens. If it does neither (a smaller budget, changed words), a governing person's yes is enough. If it widens what the agent may do (a new duty or act, a duty that runs more often or asks the AI model more often, an act that needs a lesser yes, a bigger budget), or weakens a duty (one that runs less often, one that may be slowed further than before, one dropped), it is the owner's to decide, with their six-digit code or passkey. If you govern here and are not the owner, your cut puts it to the owner and it waits for their yes; nothing changes until then, and either of you can cancel it. When it is published, the agent finishes what it is doing and restarts under the new version, usually within a minute."
         },
         {
           "say": "discard the greeting draft",

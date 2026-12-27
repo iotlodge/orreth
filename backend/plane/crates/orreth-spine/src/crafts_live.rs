@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp2, THE SHELF WIDENED: the wear table · the draft shelf · the cut · the crafts seeded at light · 2026-10-05
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: every policy file in the folder ships, not the covenant alone · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint carries what a version weakens to its words and to the owner · 2026-12-27
 //! THE SHELF WIDENED on the ground — `orreth_spine.crafts` ported (canon 0010 lock 3 · 0004
 //! AG-9 · 0005 Phase 8 sp2), schema 6: THE WEAR TABLE (`spine_wear` — which body wears which
 //! component at which version; the body writes its rows in its join's transaction, this
@@ -395,7 +396,7 @@ pub async fn cut_check<C: GenericClient>(c: &C, scope: &str, person: &str, draft
         };
         let mut m = crafts::mint_demand(&current, &body);
         if m["owner"] == json!(true) {
-            // a version that widens is the owner's to decide: put to them, held in their name
+            // a version that widens, or weakens a duty (B4), is the owner's to decide: put to them, held in their name
             let owner: Option<String> = c.query_opt("SELECT person FROM spine_owner WHERE scope = $1", &[&universe]).await?.map(|r| r.get(0));
             match owner {
                 None => return Err(refused(crafts::MINT_NO_OWNER)),
@@ -438,6 +439,11 @@ pub async fn cut_check<C: GenericClient>(c: &C, scope: &str, person: &str, draft
     Ok(out)
 }
 
+/// A list of plain lines out of a mint's demand.
+fn mint_list(v: &Value) -> Vec<String> {
+    v.as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect()
+}
+
 /// `crafts.hold_cut`: the cut is the gate — held at the interlock as the kernel's own act at
 /// the level the class demands; the human's yes settles it. 202 `{held, level, class, shelf_name, verb, version}`.
 pub async fn hold_cut(g: &mut Ground, w: &World, person: &str, draft_id: &str, session: Option<&str>) -> Result<Value, RoadError> {
@@ -453,9 +459,9 @@ pub async fn hold_cut(g: &mut Ground, w: &World, person: &str, draft_id: &str, s
     if let Some(owner) = c["mint"]["proposed_to"].as_str() {
         // the owner decides (JB's word 2026-12-26): the act is held in the OWNER's name, so only their own code or
         // passkey releases it; the draft's pin rides the hold, so what they approve is what was put to them
-        let widens: Vec<String> = c["mint"]["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
+        let (widens, weakens) = (mint_list(&c["mint"]["widens"]), mint_list(&c["mint"]["weakens"]));
         let agent = python_str(&c["mint"]["agent"]);
-        let text = crafts::mint_proposed_words(&crate::proof::short(person), &agent, c["version"].as_i64().unwrap_or(1), &widens);
+        let text = crafts::mint_proposed_words(&crate::proof::short(person), &agent, c["version"].as_i64().unwrap_or(1), &widens, &weakens);
         let held = crate::proof_live::hold_kernel_act(
             g,
             w,
@@ -470,11 +476,11 @@ pub async fn hold_cut(g: &mut Ground, w: &World, person: &str, draft_id: &str, s
         )
         .await?;
         return Ok(json!({"held": held, "level": level, "class": CUT_CLASS, "shelf_name": c["shelf_name"], "verb": c["verb"], "version": c["version"], "gate": "shelf",
-                         "waits_for": "the owner", "words": crafts::mint_proposed_reply(&agent)}));
+                         "waits_for": "the owner", "words": crafts::mint_proposed_reply(&agent, &widens, &weakens)}));
     }
     let text = if c["mint"].is_object() {
-        let widens: Vec<String> = c["mint"]["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
-        crafts::mint_words(&python_str(&c["mint"]["agent"]), c["version"].as_i64().unwrap_or(1), &widens)
+        let (widens, weakens) = (mint_list(&c["mint"]["widens"]), mint_list(&c["mint"]["weakens"]));
+        crafts::mint_words(&python_str(&c["mint"]["agent"]), c["version"].as_i64().unwrap_or(1), &widens, &weakens)
     } else {
         cut_words(&name, &kind, &python_str(&c["verb"]), c["version"].as_i64().unwrap_or(1))
     };
@@ -505,8 +511,8 @@ pub async fn cut_in(tx: &Transaction<'_>, w: &World, args: &Value, by: &str) -> 
     }
     if c["mint"]["proposed_to"].as_str().is_some_and(|o| o != by) {
         // only the owner's own yes lands a version that widens
-        let widens: Vec<String> = c["mint"]["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
-        return Err(refused(crafts::mint_owner_only(&python_str(&c["mint"]["agent"]), &widens)));
+        let (widens, weakens) = (mint_list(&c["mint"]["widens"]), mint_list(&c["mint"]["weakens"]));
+        return Err(refused(crafts::mint_owner_only(&python_str(&c["mint"]["agent"]), &widens, &weakens)));
     }
     let row = if c["verb"] == json!("register") {
         services_live::register_in(tx, w, &sn, &kind, &body, by, None, &[]).await?

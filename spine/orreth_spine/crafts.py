@@ -12,6 +12,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the checks `holds-waiting` · `canon-held` · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the check `asks-answered` · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — a check may name its slowest pace (`slowest_s`), `pace_every`, and the words of the owner's act · 2026-12-27
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — `policy_weakens`; a version that slows a duty, lets it be slowed further or drops it is the owner's alone; the mint's words say what weakens · 2026-12-27
 """THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9 · 0005 Phase 8 sp2).
 
 JB's laws: *every Agent is a sum of its versioned components; an Agent cannot
@@ -544,42 +545,78 @@ def mint_refusal(candidate: dict, *, draft_name: str, agent_known: bool) -> str 
     return None
 
 
+def policy_weakens(current, candidate: dict) -> list[str]:
+    """0.3.0 B4 (canon 0012 decision 88): what a candidate policy takes away from its agent's duties, one
+    plain line each: a duty that runs less often, a duty that may be slowed further than before, a duty
+    dropped. A built-in agent's duty is never rested (covenant rule 11), so these are the only ways left
+    to weaken one, and they are the owner's alone. Empty when there is no policy of its own to weaken."""
+    if not is_agent_policy(current):
+        return []
+    out = []
+    before = {o["name"]: o for o in current["objectives"]}
+    for o in candidate["objectives"]:
+        b = before.get(o["name"])
+        if b is None:
+            continue
+        if o["every_s"] > b["every_s"]:
+            out.append(f"the duty {o['name']} runs less often (every {o['every_s']} seconds, was {b['every_s']})")
+        slow, was = o.get("slowest_s", o["every_s"]), b.get("slowest_s", b["every_s"])
+        if slow > was and slow > o["every_s"]:
+            out.append(f"the duty {o['name']} may be slowed further (to every {slow} seconds, was {was})")
+    kept = {o["name"] for o in candidate["objectives"]}
+    out.extend(f"the duty {o['name']} is dropped" for o in current["objectives"] if o["name"] not in kept)
+    return out
+
+
 def mint_demand(current, candidate: dict) -> dict:
-    """The yes a mint needs: a version that widens nothing needs a governing person's click; one that
-    widens needs the owner, with their code or passkey. `{level, owner, widens}`."""
-    w = policy_widens(current, candidate)
-    return {"level": MINT_WIDEN_LEVEL if w else MINT_NARROW_LEVEL, "owner": bool(w), "widens": w}
+    """The yes a mint needs: a version that widens nothing and weakens no duty needs a governing person's
+    click; one that widens, or weakens a duty (0.3.0 B4), needs the owner, with their code or passkey.
+    `{level, owner, widens, weakens}`."""
+    w, k = policy_widens(current, candidate), policy_weakens(current, candidate)
+    return {"level": MINT_WIDEN_LEVEL if (w or k) else MINT_NARROW_LEVEL, "owner": bool(w or k), "widens": w, "weakens": k}
 
 
-def mint_owner_only(agent: str, widens: list[str]) -> str:
-    return (f"This version widens what the {agent} agent may do, so only the owner of this world can put it "
-            f"on the shelf. What widens: {'; '.join(widens)}.")
+def _mint_does(agent: str, widens: list[str], weakens: list[str]) -> str:
+    """What a version that is the owner's does, in a clause."""
+    if widens and weakens:
+        return f"widens what the {agent} agent may do and weakens its duties"
+    return f"weakens the {agent} agent's duties" if weakens else f"widens what the {agent} agent may do"
 
 
-MINT_NO_OWNER = ("This version widens what the agent may do, and that takes the owner's yes. "
+def _mint_lists(widens: list[str], weakens: list[str], w_head: str, k_head: str) -> str:
+    return " ".join(f"{h}: {'; '.join(v)}." for h, v in ((w_head, widens), (k_head, weakens)) if v)
+
+
+def mint_owner_only(agent: str, widens: list[str], weakens: list[str]) -> str:
+    return (f"This version {_mint_does(agent, widens, weakens)}, so only the owner of this world can put it "
+            f"on the shelf. {_mint_lists(widens, list(weakens), 'What widens', 'What weakens')}")
+
+
+MINT_NO_OWNER = ("This version widens what the agent may do or weakens its duties, and that takes the owner's yes. "
                  "This world has no owner yet, so it cannot be published.")
 MINT_CHANGED = ("Nothing was published: the draft was changed after it was put to the owner. "
                 "Cut the draft again to put the new text to them.")
 
 
-def mint_proposed_words(proposer: str, agent: str, version: int, widens: list[str]) -> str:
-    """The held act's words when a governing person who is not the owner puts a widening version to the owner."""
+def mint_proposed_words(proposer: str, agent: str, version: int, widens: list[str], weakens: list[str]) -> str:
+    """The held act's words when a governing person who is not the owner puts a version that is the owner's to them."""
     return (f"{proposer} proposes minting version {version} of the {agent} agent's own policy onto the shelf. "
-            f"It widens what the agent may do: {'; '.join(widens)}. It is the owner's to decide, with their code or passkey")
+            f"{_mint_lists(widens, list(weakens), 'It widens what the agent may do', 'It weakens its duties')} "
+            "It is the owner's to decide, with their code or passkey")
 
 
-def mint_proposed_reply(agent: str) -> str:
+def mint_proposed_reply(agent: str, widens: list[str], weakens: list[str]) -> str:
     """What the person who proposed is told."""
-    return (f"This version widens what the {agent} agent may do, so it is the owner's to decide. It is now waiting "
+    return (f"This version {_mint_does(agent, widens, weakens)}, so it is the owner's to decide. It is now waiting "
             "for the owner's yes, with their code or passkey. Nothing changes until then, and you or the owner can cancel it.")
 
 
-def mint_words(agent: str, version: int, widens: list[str]) -> str:
-    """The held act's words: what the mint lands, and what it widens."""
+def mint_words(agent: str, version: int, widens: list[str], weakens: list[str]) -> str:
+    """The held act's words: what the mint lands, what it widens and which duties it weakens."""
     head = f"minting version {version} of the {agent} agent's own policy onto the shelf"
-    if widens:
-        return head + ". It widens what the agent may do: " + "; ".join(widens)
-    return head + ". It widens nothing: the agent may do no more than before"
+    if not widens and not weakens:
+        return head + ". It widens nothing: the agent may do no more than before"
+    return head + ". " + _mint_lists(widens, list(weakens), "It widens what the agent may do", "It weakens its duties")[:-1]
 
 
 def validate(kind: str, manifest) -> dict:
@@ -1374,11 +1411,11 @@ def hold_cut(conn, person: str, draft_id: str, *, session: str | None = None) ->
         # or passkey releases it; the draft's pin rides the hold, so what they approve is what was put to them
         from .proof import short
         from . import services
-        return hold_kernel_act(conn, text=mint_proposed_words(short(person), m["agent"], c["version"], m["widens"]),
+        return hold_kernel_act(conn, text=mint_proposed_words(short(person), m["agent"], c["version"], m["widens"], m["weakens"]),
                                person=m["proposed_to"], tool=CUT_TOOL,
                                args={"draft_id": draft_id, "person": person, "pin": services.pin(c["draft"]["body"])},
                                level=c["level"], cls=CUT_CLASS)
-    text = (mint_words(m["agent"], c["version"], m["widens"]) if m
+    text = (mint_words(m["agent"], c["version"], m["widens"], m["weakens"]) if m
             else cut_words(c["draft"]["name"], c["draft"]["kind"], c["verb"], c["version"]))
     return hold_kernel_act(conn, text=text,
                            person=person, tool=CUT_TOOL, args={"draft_id": draft_id, "person": person},
@@ -1397,7 +1434,7 @@ def cut(conn, person: str, draft_id: str, *, by: str | None = None, ask: str | N
     if pin is not None and services.pin(d["body"]) != pin:
         raise CraftRefused(MINT_CHANGED)
     if (c.get("mint") or {}).get("proposed_to") not in (None, who):
-        raise CraftRefused(mint_owner_only(c["mint"]["agent"], c["mint"]["widens"]))   # only the owner's own yes lands it
+        raise CraftRefused(mint_owner_only(c["mint"]["agent"], c["mint"]["widens"], c["mint"]["weakens"]))   # only the owner's own yes lands it
     if c["verb"] == "register":
         row = services.register(conn, sn, d["kind"], d["body"], by=who)
     else:

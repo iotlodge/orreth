@@ -462,3 +462,10 @@ the same files, unchanged — before any module earns the word "ported".
     B3's seventh piece adds the shipped librarian policy; 293 → 294. `tools-v0.json` gains `purge_key`
     (`input.key` · `input.name` → `expect.key`), `nothing_held` (`input.name` · `input.key` → `expect.words`) and
     `weather_words` (`input.place` → `expect.no_place` · `expect.no_coords`); 75 → 83.
+    B4's first piece, the pace lever, adds nine `craft_manifest` cases for an objective's `slowest_s`, `pace_every`
+    (`input.objective` · `input.pace` → `expect.every_s`: how often a check runs at a pace) and `pace_words`
+    (`input.pace` · `checks` · `part` · `by` → the owner's act in words, every sentence of it); 294 → 317.
+    B4's second piece, the mint and a weakened duty: every `policy_widens` case gains `expect.weakens` (one plain
+    line for each duty the candidate runs less often, lets be slowed further, or drops) and `demand` becomes
+    `{level, owner, widens, weakens}`, `L3-code` and the owner alone when anything widens or weakens; `mint_words`
+    and `mint_proposed` take `input.weakens`; nine new `policy_widens` cases and four for the words; 317 → 330.

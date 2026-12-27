@@ -9,6 +9,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the live proof of mitl under its own policy, the canon read at birth through the `acquire` tool at the Rust door · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the live proof of the librarian on the Rust program: its tools at the Rust door, a held removal walked to its yes, its own duty · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the live proof of the pace lever, in the identity agent's duty proof · 2026-12-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — what a policy version weakens is carried, said and proven · 2026-12-27
 //! THE FIRMWARE AGENT'S PROOF (canon 0012 §17, B1b), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test firmware -- --nocapture
@@ -683,7 +684,7 @@ async fn sit_keeping(port: u16, person: &str, enrolled_by: &str) -> (String, Str
 }
 
 /// B2: THE POLICY MINT (canon 0012 §9.1; JB's locks 2026-12-26). A person drafts a new version of the identity
-/// agent's own policy. One that widens nothing needs a click; the kernel puts it on the shelf as the next version,
+/// agent's own policy. One that widens nothing and weakens no duty needs a click; the kernel puts it on the shelf as the next version,
 /// and the agent finishes its work, starts a new life as the same self wearing it, and its duties follow it. One
 /// that widens is refused to anyone but the owner, and from the owner it needs the code. The kernel's start-up seed
 /// leaves a minted version standing.
@@ -787,14 +788,11 @@ async fn a_policy_is_minted_and_the_agent_starts_a_new_life_under_it() {
     assert_eq!((duty(&g, &u, KEYS).await, duty(&g, &u, RECORDS).await), ((300, true, None), (86400, true, None)));
     println!("shipped · the identity agent, life 1, wears version 1 of its policy; two duties stand");
 
-    // ---- 2. a version that widens nothing: a slower key check, and the daily review dropped. A click is enough.
-    let mut narrow = shipped.clone();
-    narrow["version"] = json!("0.4.0");
-    narrow["objectives"] = json!([narrow["objectives"][0].clone()]);
-    narrow["objectives"][0]["every_s"] = json!(900);
-    // a dropped duty's known cases go with it: a case must name a duty the policy still has
-    narrow["golden"] = json!(narrow["golden"].as_array().unwrap().iter().filter(|c| c["objective"] == json!("key-proofs")).cloned().collect::<Vec<_>>());
-    let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "policy", "name": "identity", "body": narrow})), &mia).await;
+    // ---- 2. a version that widens nothing and weakens no duty: a smaller budget. A click is enough.
+    let mut small = shipped.clone();
+    small["version"] = json!("0.3.5");
+    small["budget"]["usd_per_day"] = json!(0.25);
+    let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "policy", "name": "identity", "body": small})), &mia).await;
     assert_eq!(s, 201, "{d}");
     let (s, held) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": d["draft"]["draft_id"]})), &mia).await;
     assert_eq!((s, held["level"].as_str(), held["version"].as_i64()), (202, Some("L2"), Some(2)), "{held}");
@@ -808,11 +806,50 @@ async fn a_policy_is_minted_and_the_agent_starts_a_new_life_under_it() {
     let (lives, worn, version, pin2) = state(&g, &u, &did).await;
     assert_eq!((lives, worn.as_deref(), version), (2, Some(pin2.as_str()), 2), "the same self, life 2, wears version 2");
     assert_ne!(pin1, pin2);
-    let want = ((900, true, None), (86400, false, Some(orreth_spine::policy::LEFT_POLICY.to_string())));
-    assert_eq!(duties(&g, &u, want.clone()).await, want, "the key check follows the new policy; the duty that left it is rested, and kept");
+    let want = ((300, true, None), (86400, true, None));
+    assert_eq!(duties(&g, &u, want.clone()).await, want, "both duties stand as before");
     let prev: String = g.client().query_one("SELECT by_did FROM spine_service_versions WHERE name = 'identity.policy' AND scope = $1 AND version = 2", &[&u]).await.unwrap().get(0);
     assert_ne!(prev, "the kernel", "version 2 was minted by a person");
-    println!("minted · on a person's click version 2 stands on the shelf; the identity agent is on life 2 wearing it; its key check runs every 15 minutes and the daily review is rested");
+    println!("minted · on a person's click version 2 stands on the shelf; the identity agent is on life 2 wearing it, with a smaller budget");
+
+    // ---- 2b. 0.3.0 B4 (canon 0012 decision 88): a version that weakens a duty (a slower key check, the daily review
+    //          dropped) is the owner's alone. From a governing person it is put to the owner, and waits for the code.
+    let mut narrow = small.clone();
+    narrow["version"] = json!("0.4.0");
+    narrow["objectives"] = json!([narrow["objectives"][0].clone()]);
+    narrow["objectives"][0]["every_s"] = json!(900);
+    // a dropped duty's known cases go with it: a case must name a duty the policy still has
+    narrow["golden"] = json!(narrow["golden"].as_array().unwrap().iter().filter(|c| c["objective"] == json!("key-proofs")).cloned().collect::<Vec<_>>());
+    let mut weakens = vec!["the duty key-proofs runs less often (every 900 seconds, was 300)".to_string()];
+    weakens.extend(small["objectives"].as_array().unwrap().iter().skip(1).map(|o| format!("the duty {} is dropped", o["name"].as_str().unwrap())));
+    assert_eq!(weakens.len(), 3, "the shipped identity policy has three duties");
+    let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "policy", "name": "identity", "body": narrow})), &mia).await;
+    assert_eq!(s, 201, "{d}");
+    let (s, held) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": d["draft"]["draft_id"]})), &mia).await;
+    assert_eq!((s, held["level"].as_str(), held["version"].as_i64(), held["waits_for"].as_str()), (202, Some("L3-code"), Some(3), Some("the owner")), "{held}");
+    assert_eq!(held["words"], json!(orreth_spine::crafts::mint_proposed_reply("identity", &[], &weakens)), "{held}");
+    assert!(held["words"].as_str().unwrap().starts_with("This version weakens the identity agent's duties, so it is the owner's to decide."), "{held}");
+    let ask_id = held["held"].as_str().unwrap().to_string();
+    let (_, q) = knock(port, "GET", &format!("/ask/{ask_id}"), None, &jb).await;
+    assert!(
+        q.to_string().contains(&format!("mia proposes minting version 3 of the identity agent's own policy onto the shelf. It weakens its duties: {}. It is the owner's to decide", weakens.join("; "))),
+        "{q}"
+    );
+    let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true})), &mia).await;
+    assert_eq!(s, 403, "the proposer cannot approve a version that weakens a duty");
+    let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true})), &jb).await;
+    assert_eq!(s, 403, "a click is not enough for a version that weakens a duty");
+    assert_eq!(state(&g, &u, &did).await.2, 2, "nothing was published");
+    let code = proof::totp(&jb_secret, proof_live::now_unix()).unwrap();
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true, "code": code})), &jb).await;
+    assert!(s < 300, "{s} {r}");
+    wait_for(port, &format!("/ask/{ask_id}"), &jb, Duration::from_secs(30), |v| v["status"] == json!("replied")).await;
+    lives_reach(&g, &did, 3).await;
+    let (lives, worn, version, pin3) = state(&g, &u, &did).await;
+    assert_eq!((lives, worn.as_deref(), version), (3, Some(pin3.as_str()), 3), "life 3 wears version 3");
+    let want = ((900, true, None), (86400, false, Some(orreth_spine::policy::LEFT_POLICY.to_string())));
+    assert_eq!(duties(&g, &u, want.clone()).await, want, "the key check follows the new policy; the duty that left it is rested, and kept");
+    println!("weakened · a slower key check and a dropped review waited for the owner; on the owner's code version 3 stands and the identity agent is on life 3");
 
     // ---- 3. a version that widens (a bigger budget, the daily review back), from a governing person who is not the
     //         owner: it is put to the owner, held in the owner's name; nothing changes until the owner's own code
@@ -823,12 +860,12 @@ async fn a_policy_is_minted_and_the_agent_starts_a_new_life_under_it() {
     assert_eq!(s, 201, "{d}");
     let draft_id = d["draft"]["draft_id"].as_str().unwrap().to_string();
     let (s, held) = knock(port, "POST", "/drafts/cut", Some(&json!({"draft_id": draft_id})), &mia).await;
-    assert_eq!((s, held["level"].as_str(), held["version"].as_i64(), held["waits_for"].as_str()), (202, Some("L3-code"), Some(3), Some("the owner")), "{held}");
-    assert_eq!(held["words"], json!(orreth_spine::crafts::mint_proposed_reply("identity")), "{held}");
+    assert_eq!((s, held["level"].as_str(), held["version"].as_i64(), held["waits_for"].as_str()), (202, Some("L3-code"), Some(4), Some("the owner")), "{held}");
+    assert!(held["words"].as_str().unwrap().starts_with("This version widens what the identity agent may do, so it is the owner's to decide."), "{held}");
     let ask_id = held["held"].as_str().unwrap().to_string();
     let (_, q) = knock(port, "GET", &format!("/ask/{ask_id}"), None, &jb).await;
     let q = q.to_string();
-    assert!(q.contains("mia proposes minting version 3 of the identity agent's own policy onto the shelf.") && q.contains("its budget for thinking rises to $2.00 a day (was $0.50)") && q.contains("a new duty, identity-records, every 86400 seconds") && q.contains("the duty key-proofs runs more often (every 300 seconds, was 900)"), "{q}");
+    assert!(q.contains("mia proposes minting version 4 of the identity agent's own policy onto the shelf.") && q.contains("its budget for thinking rises to $2.00 a day (was $0.25)") && q.contains("a new duty, identity-records, every 86400 seconds") && q.contains("the duty key-proofs runs more often (every 300 seconds, was 900)"), "{q}");
     // the proposer's own yes does nothing; nor does the owner's click without the code
     let (s, _) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true})), &mia).await;
     assert_eq!(s, 403, "the proposer cannot approve their own proposal");
@@ -839,11 +876,12 @@ async fn a_policy_is_minted_and_the_agent_starts_a_new_life_under_it() {
     wider["budget"]["usd_per_day"] = json!(50);
     let (s, d) = knock(port, "POST", "/drafts", Some(&json!({"kind": "policy", "name": "identity", "body": wider, "draft_id": draft_id})), &mia).await;
     assert_eq!(s, 201, "{d}");
+    tokio::time::sleep(Duration::from_secs(31)).await; // a six-digit code is good once: wait for the next one
     let code = proof::totp(&jb_secret, proof_live::now_unix()).unwrap();
     let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true, "code": code})), &jb).await;
     println!("the owner's yes on a changed draft answered: {s} {r}");
     assert!((400..500).contains(&s) && r.to_string().contains("the draft was changed after it was put to the owner"), "{s} {r}");
-    assert_eq!(state(&g, &u, &did).await.2, 2, "nothing was published");
+    assert_eq!(state(&g, &u, &did).await.2, 3, "nothing was published");
     // the act still waits; the proposer lets it go (a governing person may always say no)
     let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": false})), &mia).await;
     assert!(s < 300, "{s} {r}");
@@ -861,20 +899,20 @@ async fn a_policy_is_minted_and_the_agent_starts_a_new_life_under_it() {
     let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": ask_id, "approve": true, "code": code})), &jb).await;
     assert!(s < 300, "{s} {r}");
     wait_for(port, &format!("/ask/{ask_id}"), &jb, Duration::from_secs(30), |v| v["status"] == json!("replied")).await;
-    lives_reach(&g, &did, 3).await;
-    let (lives, worn, version, pin3) = state(&g, &u, &did).await;
-    assert_eq!((lives, worn.as_deref(), version), (3, Some(pin3.as_str()), 3), "life 3 wears version 3");
+    lives_reach(&g, &did, 4).await;
+    let (lives, worn, version, pin4) = state(&g, &u, &did).await;
+    assert_eq!((lives, worn.as_deref(), version), (4, Some(pin4.as_str()), 4), "life 4 wears version 4");
     let want = ((300, true, None), (86400, true, None));
     assert_eq!(duties(&g, &u, want.clone()).await, want, "both duties stand again, at the new policy's cadence");
-    let by: String = g.client().query_one("SELECT by_did FROM spine_service_versions WHERE name = 'identity.policy' AND scope = $1 AND version = 3", &[&u]).await.unwrap().get(0);
+    let by: String = g.client().query_one("SELECT by_did FROM spine_service_versions WHERE name = 'identity.policy' AND scope = $1 AND version = 4", &[&u]).await.unwrap().get(0);
     assert_eq!(by, "did:orreth:person:jb", "the version stands on the owner's yes");
-    println!("minted · on the owner's code the proposed version 3 stands; the identity agent is on life 3 wearing it; both duties stand");
+    println!("minted · on the owner's code the proposed version 4 stands; the identity agent is on life 4 wearing it; both duties stand");
 
     // ---- 5. the kernel's start-up seed leaves a person's version standing
     let seeded = orreth_spine::crafts_live::seed(&mut g, &world, &spine_dir()).await.expect("the seed runs");
     assert!(seeded["kept"].as_array().unwrap().contains(&json!("identity.policy")), "{seeded}");
-    assert_eq!(state(&g, &u, &did).await.2, 3, "the shipped file did not overwrite the minted version");
-    println!("kept · the seed read the shipped file and left the minted version 3 standing");
+    assert_eq!(state(&g, &u, &did).await.2, 4, "the shipped file did not overwrite the minted version");
+    println!("kept · the seed read the shipped file and left the minted version 4 standing");
 
     // ---- 6. W204 (JB's word 2026-12-26): the same rule for every kind of part. A person's version stands until the
     //         shipped file itself changes in a new release; then the release's text is applied, and said

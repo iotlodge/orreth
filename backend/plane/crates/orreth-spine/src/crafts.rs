@@ -11,6 +11,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the checks `holds-waiting` · `canon-held` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the check `asks-answered` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — a check may name its slowest pace (`slowest_s`), `pace_every`, and the words of the owner's act · 2026-12-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — `policy_weakens`; a version that slows a duty, lets it be slowed further or drops it is the owner's alone; the mint's words say what weakens · 2026-12-27
 //! THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9), PURE — the laws
 //! `orreth_spine.crafts` keeps, word for word (fixture `crafts-v0.json`): the craft
 //! kinds a body is made of (`template · prompt · skill · policy · graph · binding ·
@@ -663,12 +664,60 @@ pub fn mint_refusal(candidate: &Value, draft_name: &str, agent_known: bool) -> O
 
 /// `crafts.mint_demand`: the yes a mint needs. `{level, owner, widens}`.
 pub fn mint_demand(current: &Value, candidate: &Value) -> Value {
-    let w = policy_widens(current, candidate);
-    json!({"level": if w.is_empty() { MINT_NARROW_LEVEL } else { MINT_WIDEN_LEVEL }, "owner": !w.is_empty(), "widens": w})
+    let (w, k) = (policy_widens(current, candidate), policy_weakens(current, candidate));
+    let owner = !w.is_empty() || !k.is_empty();
+    json!({"level": if owner { MINT_WIDEN_LEVEL } else { MINT_NARROW_LEVEL }, "owner": owner, "widens": w, "weakens": k})
 }
 
-pub fn mint_owner_only(agent: &str, widens: &[String]) -> String {
-    format!("This version widens what the {agent} agent may do, so only the owner of this world can put it on the shelf. What widens: {}.", widens.join("; "))
+/// `crafts.policy_weakens` (0.3.0 B4, canon 0012 decision 88): what a candidate takes away from its agent's
+/// duties: a duty that runs less often, one that may be slowed further than before, one dropped. The owner's alone.
+pub fn policy_weakens(current: &Value, candidate: &Value) -> Vec<String> {
+    if !is_agent_policy(current) {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    let find = |list: &Value, name: &Value| list.as_array().and_then(|a| a.iter().find(|x| x["name"] == *name).cloned());
+    let slowest = |o: &Value| o["slowest_s"].as_i64().unwrap_or_else(|| o["every_s"].as_i64().unwrap_or(0));
+    for o in candidate["objectives"].as_array().into_iter().flatten() {
+        let Some(b) = find(&current["objectives"], &o["name"]) else { continue };
+        let (n, every) = (s(o, "name"), o["every_s"].as_i64().unwrap_or(0));
+        if every > b["every_s"].as_i64().unwrap_or(0) {
+            out.push(format!("the duty {n} runs less often (every {every} seconds, was {})", b["every_s"]));
+        }
+        let (slow, was) = (slowest(o), slowest(&b));
+        if slow > was && slow > every {
+            out.push(format!("the duty {n} may be slowed further (to every {slow} seconds, was {was})"));
+        }
+    }
+    for b in current["objectives"].as_array().into_iter().flatten() {
+        if find(&candidate["objectives"], &b["name"]).is_none() {
+            out.push(format!("the duty {} is dropped", s(b, "name")));
+        }
+    }
+    out
+}
+
+/// What a version that is the owner's does, in a clause.
+fn mint_does(agent: &str, widens: &[String], weakens: &[String]) -> String {
+    if !widens.is_empty() && !weakens.is_empty() {
+        format!("widens what the {agent} agent may do and weakens its duties")
+    } else if !weakens.is_empty() {
+        format!("weakens the {agent} agent's duties")
+    } else {
+        format!("widens what the {agent} agent may do")
+    }
+}
+
+fn mint_lists(widens: &[String], weakens: &[String], w_head: &str, k_head: &str) -> String {
+    [(w_head, widens), (k_head, weakens)].iter().filter(|(_, v)| !v.is_empty()).map(|(h, v)| format!("{h}: {}.", v.join("; "))).collect::<Vec<_>>().join(" ")
+}
+
+pub fn mint_owner_only(agent: &str, widens: &[String], weakens: &[String]) -> String {
+    format!(
+        "This version {}, so only the owner of this world can put it on the shelf. {}",
+        mint_does(agent, widens, weakens),
+        mint_lists(widens, weakens, "What widens", "What weakens")
+    )
 }
 
 /// `crafts.seed_verdict` (W204): what the start-up seed does with a shipped part whose text differs from the
@@ -694,30 +743,33 @@ pub fn seed_replaced_words(shelf_name: &str, kind: &str, version: i64, person: &
     )
 }
 
-pub const MINT_NO_OWNER: &str = "This version widens what the agent may do, and that takes the owner's yes. This world has no owner yet, so it cannot be published.";
+pub const MINT_NO_OWNER: &str = "This version widens what the agent may do or weakens its duties, and that takes the owner's yes. This world has no owner yet, so it cannot be published.";
 pub const MINT_CHANGED: &str = "Nothing was published: the draft was changed after it was put to the owner. Cut the draft again to put the new text to them.";
 
-/// `crafts.mint_proposed_words`: the held act's words when a governing person who is not the owner puts a widening version to the owner.
-pub fn mint_proposed_words(proposer: &str, agent: &str, version: i64, widens: &[String]) -> String {
+/// `crafts.mint_proposed_words`: the held act's words when a governing person who is not the owner puts a version that is the owner's to them.
+pub fn mint_proposed_words(proposer: &str, agent: &str, version: i64, widens: &[String], weakens: &[String]) -> String {
     format!(
-        "{proposer} proposes minting version {version} of the {agent} agent's own policy onto the shelf. It widens what the agent may do: {}. It is the owner's to decide, with their code or passkey",
-        widens.join("; ")
+        "{proposer} proposes minting version {version} of the {agent} agent's own policy onto the shelf. {} It is the owner's to decide, with their code or passkey",
+        mint_lists(widens, weakens, "It widens what the agent may do", "It weakens its duties")
     )
 }
 
 /// `crafts.mint_proposed_reply`: what the person who proposed is told.
-pub fn mint_proposed_reply(agent: &str) -> String {
-    format!("This version widens what the {agent} agent may do, so it is the owner's to decide. It is now waiting for the owner's yes, with their code or passkey. Nothing changes until then, and you or the owner can cancel it.")
+pub fn mint_proposed_reply(agent: &str, widens: &[String], weakens: &[String]) -> String {
+    format!(
+        "This version {}, so it is the owner's to decide. It is now waiting for the owner's yes, with their code or passkey. Nothing changes until then, and you or the owner can cancel it.",
+        mint_does(agent, widens, weakens)
+    )
 }
 
-/// `crafts.mint_words`: the held act's words: what the mint lands, and what it widens.
-pub fn mint_words(agent: &str, version: i64, widens: &[String]) -> String {
+/// `crafts.mint_words`: the held act's words: what the mint lands, what it widens and which duties it weakens.
+pub fn mint_words(agent: &str, version: i64, widens: &[String], weakens: &[String]) -> String {
     let head = format!("minting version {version} of the {agent} agent's own policy onto the shelf");
-    if widens.is_empty() {
-        format!("{head}. It widens nothing: the agent may do no more than before")
-    } else {
-        format!("{head}. It widens what the agent may do: {}", widens.join("; "))
+    if widens.is_empty() && weakens.is_empty() {
+        return format!("{head}. It widens nothing: the agent may do no more than before");
     }
+    let lists = mint_lists(widens, weakens, "It widens what the agent may do", "It weakens its duties");
+    format!("{head}. {}", &lists[..lists.len() - 1])
 }
 
 /// A list of names: every one a non-empty word, none twice (an empty list is a list).

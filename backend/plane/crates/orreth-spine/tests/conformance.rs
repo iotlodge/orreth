@@ -21,6 +21,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the `mitl_system` kind (mitl-v0) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the kinds `purge_key` · `nothing_held` · `weather_words` (tools-v0) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the kinds `pace_every` · `pace_words` · 2026-12-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — what a policy version weakens is carried, said and proven · 2026-12-27
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -1051,7 +1052,8 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "craft_manifest" => same!(crafts::validate(s(&inp["kind"]), &inp["manifest"]), exp.clone(), "the verdict"),
         // 0.3.0 B2 THE POLICY MINT: what a candidate widens, and the yes it needs
         "policy_widens" => same!(
-            json!({"widens": crafts::policy_widens(&inp["current"], &inp["candidate"]), "demand": crafts::mint_demand(&inp["current"], &inp["candidate"])}),
+            json!({"widens": crafts::policy_widens(&inp["current"], &inp["candidate"]), "weakens": crafts::policy_weakens(&inp["current"], &inp["candidate"]),
+                   "demand": crafts::mint_demand(&inp["current"], &inp["candidate"])}),
             exp.clone(),
             "what widens, and the yes it needs"
         ),
@@ -1076,15 +1078,17 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             )
         }
         "mint_words" => {
-            let w: Vec<String> = inp["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
-            let owner_only = if w.is_empty() { Value::Null } else { json!(crafts::mint_owner_only(s(&inp["agent"]), &w)) };
-            same!(json!({"words": crafts::mint_words(s(&inp["agent"]), inp["version"].as_i64().unwrap_or(0), &w), "owner_only": owner_only}), exp.clone(), "the mint's words");
+            let list = |k: &str| inp[k].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect::<Vec<String>>();
+            let (w, k) = (list("widens"), list("weakens"));
+            let owner_only = if w.is_empty() && k.is_empty() { Value::Null } else { json!(crafts::mint_owner_only(s(&inp["agent"]), &w, &k)) };
+            same!(json!({"words": crafts::mint_words(s(&inp["agent"]), inp["version"].as_i64().unwrap_or(0), &w, &k), "owner_only": owner_only}), exp.clone(), "the mint's words");
         }
         "mint_proposed" => {
-            let w: Vec<String> = inp["widens"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect();
+            let list = |k: &str| inp[k].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect::<Vec<String>>();
+            let (w, k) = (list("widens"), list("weakens"));
             same!(
-                json!({"words": crafts::mint_proposed_words(s(&inp["proposer"]), s(&inp["agent"]), inp["version"].as_i64().unwrap_or(0), &w),
-                       "reply": crafts::mint_proposed_reply(s(&inp["agent"])), "no_owner": crafts::MINT_NO_OWNER, "changed": crafts::MINT_CHANGED}),
+                json!({"words": crafts::mint_proposed_words(s(&inp["proposer"]), s(&inp["agent"]), inp["version"].as_i64().unwrap_or(0), &w, &k),
+                       "reply": crafts::mint_proposed_reply(s(&inp["agent"]), &w, &k), "no_owner": crafts::MINT_NO_OWNER, "changed": crafts::MINT_CHANGED}),
                 exp.clone(),
                 "the words when a version is put to the owner"
             );

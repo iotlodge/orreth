@@ -3427,7 +3427,7 @@ rested, paused or stopped. It can be slowed to a declared limit and no further.
 |---|---|---|
 | 86 | **Each duty declares two paces: normal and slowest allowed.** Slower than the slowest is refused for everyone. | The limit must be in the policy, where it is versioned and approved, not in a person's judgement at the moment. |
 | 87 | *(Replaced by JB's lock 1 of 2026-12-27, below: the owner's sentence, in any world.)* **The slow pace is for dev mode.** One sentence puts every firmware duty on its slow pace, another puts them back. A world with the approval rules enforced runs at normal pace. | Lowering load is a development need. Tying it to the mode means no timer and no “extend?” question: leaving dev mode ends it. |
-| 88 | **Outside dev mode, a policy that slows a duty is a weakening** and takes the owner's code. | Today the policy mint treats “slower” as widening nothing, so a click is enough. Once slowing is the only way to weaken a duty, that is too cheap. |
+| 88 | *(Built in B4's second piece, in every world: decision 133.)* **Outside dev mode, a policy that slows a duty is a weakening** and takes the owner's code. | Today the policy mint treats “slower” as widening nothing, so a click is enough. Once slowing is the only way to weaken a duty, that is too cheap. |
 | 89 | **A slowed duty is always shown as slowed** (the agent's card, the Monitor, the operating state). | The kernel must never look healthier than it is. |
 | 90 | **The key check's slowest pace is hourly.** | Every other check trusts its result. |
 | 91 | **A firmware agent that cannot achieve its intention says so to MITL, and to the architect when the cause is in the estate.** “Cannot achieve” is a fixed list read by code: the check could not run (no tool, the tool refused, the cloud or the ground unreadable), its model did not answer, its day's budget is spent, or it failed a known case of its own policy. One standing line per agent and cause. | Today each agent says it in the chat and nobody owns the follow-up. |
@@ -3502,7 +3502,7 @@ tables.
 
 **Said plainly, what is not built or not proven:**
 
-- **A new policy version can still make a check slower than its limit.** The policy mint treats
+- *(Closed by the second piece, below.)* **A new policy version can still make a check slower than its limit.** The policy mint treats
   “runs less often” and “a check dropped” as widening nothing, so a governing person's click is
   enough. Decision 88 (that takes the owner's code) is not built. Until it is, the limit binds the
   pace lever and not the mint.
@@ -3521,8 +3521,59 @@ tables.
   (each check's slowest pace, the stop words), so the built-in list waits for `approve the built-in
   list`, and no built-in agent works until then. A check a person rested earlier starts again.
 
-*Next in B4:* the mint treats a slower or dropped check as the owner's alone (decision 88), then a
-firmware agent that cannot achieve its intention says so to mitl (decision 91).
+### B4, second piece: the mint and a weakened duty (2026-12-27, on JB's word: “Let's continue; do commit and push as needed, taking this as a yes”)
+
+The first piece left one way round the limit: a new policy version that runs a check less often, or
+drops it, needed only a governing person's click. This piece closes it (decision 88).
+
+**What is built, on both kernels.**
+
+- **The mint now reads what a new version weakens,** beside what it widens. Three things weaken a
+  duty: it runs less often than before; it may be slowed further than before (a higher `slowest_s`,
+  or one where there was none); it is dropped.
+- **A version that weakens any duty is the owner's alone,** with their six-digit code or passkey,
+  exactly as a version that widens. From a governing person who is not the owner it is put to the
+  owner and waits; the proposer's own yes and the owner's click without the code are refused.
+- **The words say which.** “It weakens its duties: the duty key-proofs runs less often (every 900
+  seconds, was 300); the duty identity-records is dropped.” A version that does both says both.
+- A version that does neither (a smaller budget, changed words, a lower slowest pace) still needs
+  only a governing person's click.
+- The guide's entry for a policy draft says the new rule (0.50.0).
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 133 | **The rule holds in every world, dev mode included.** Decision 88 said “outside dev mode”. | JB's lock 1 put the pace lever in the owner's hands “in any world”. A dev-mode exception would leave the way round open on the machine where JB works, and one rule is easier to hold than two. |
+| 134 | **A dropped duty counts as weakened.** | Dropping a check is the far end of slowing it. The kernel rests a duty that left its policy, so without this a click could rest a built-in check. |
+| 135 | **A higher slowest pace counts as weakened even when the normal pace is unchanged.** | It widens what the pace lever can later do, and the limit is only worth something if raising it takes the owner. |
+| 136 | **A lower budget, a removed act, a removed known case and a model asked less often are not counted.** | Decision 88 is about how often a duty runs. A budget that runs out is said by the agent (and decision 91 will carry it to mitl). These stay a governing person's click. |
+
+**Proven.** Live on the Rust kernel (`tests/firmware.rs`,
+`a_policy_is_minted_and_the_agent_starts_a_new_life_under_it`): a governing person's click still
+mints a version with a smaller budget, and the agent starts life 2 under it; the same person's
+version with a slower key check and two duties dropped is put to the owner in words that name all
+three, their own yes is refused, the owner's click is refused, nothing is published; on the owner's
+code version 3 stands, the agent starts life 3, the key check runs every 15 minutes and the dropped
+duties are rested and kept; a wider version then goes the same road as before. On the Python kernel
+(`test_crafts.py`, the mint's test): the same rule, the same words, the refusal to anyone but the
+owner. Shared cases: crafts 317 → 330 (every earlier case of the rule now also says what it
+weakens; nine new ones for the slowest pace; the words for a version that weakens, and for one that
+does both).
+
+**Said plainly, what is not built or not proven:**
+
+- **The shipped policy files are not held to this rule.** A new release that slows or drops a check
+  reaches a kernel through the start-up seed, and waits for the owner's `approve the built-in list`
+  like every changed built-in. That approval is a click by the owner, not the code.
+- **The four things in decision 136** still need only a click.
+- **The kernel's own standing purposes can still be stopped,** and a firmware agent that cannot
+  achieve its intention does not yet say so to mitl or the architect (decision 91). Both as in the
+  first piece.
+- Not seen in a browser.
+
+*Next in B4:* a firmware agent that cannot achieve its intention says so to mitl, and to the
+architect when the cause is in the estate (decision 91).
 
 ---
 

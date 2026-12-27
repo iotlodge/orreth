@@ -233,8 +233,8 @@ def test_the_golden_set_is_a_component_the_harness_reads_first(pg, monkeypatch):
 
 def test_a_policy_is_minted_the_yes_rises_when_it_widens_and_the_seed_keeps_it(pg, monkeypatch):
     """0.3.0 B2 THE POLICY MINT (JB's locks 2026-12-26): a new version of an agent's own policy is drafted, checked,
-    and lands on a person's yes. One that widens nothing asks a click; one that widens is the owner's alone and asks
-    the code; the shipped file never overwrites a version a person minted."""
+    and lands on a person's yes. One that widens nothing and weakens no duty asks a click; one that widens, or weakens
+    a duty (0.3.0 B4), is the owner's alone and asks the code; the shipped file never overwrites a version a person minted."""
     from orreth_spine import seat
     _world(monkeypatch)
     levels.ensure_universe(pg, ev.universe())
@@ -256,11 +256,11 @@ def test_a_policy_is_minted_the_yes_rises_when_it_widens_and_the_seed_keeps_it(p
         with pytest.raises(crafts.CraftRefused, match=why):
             crafts.cut_check(pg, OTHER, bad["draft_id"])
         crafts.discard_draft(pg, OTHER, bad["draft_id"])
-    # a version that widens nothing: anyone who may cut, on a click
-    narrow = json.loads(json.dumps(shipped)); narrow["version"] = "0.4.0"; narrow["objectives"][0]["every_s"] = 900
+    # a version that widens nothing and weakens no duty (a smaller budget): anyone who may cut, on a click
+    narrow = json.loads(json.dumps(shipped)); narrow["version"] = "0.4.0"; narrow["budget"]["usd_per_day"] = 0.25
     d = crafts.save_draft(pg, OTHER, "policy", "identity", narrow)
     c = crafts.cut_check(pg, OTHER, d["draft_id"])
-    assert (c["level"], c["version"], c["mint"]) == ("L2", 2, {"level": "L2", "owner": False, "widens": [], "agent": "identity"})
+    assert (c["level"], c["version"], c["mint"]) == ("L2", 2, {"level": "L2", "owner": False, "widens": [], "weakens": [], "agent": "identity"})
     held = crafts.hold_cut(pg, OTHER, d["draft_id"])
     cur = pg.cursor()
     cur.execute("SELECT text FROM spine_asks WHERE ask_id = %s", (held,))
@@ -268,7 +268,26 @@ def test_a_policy_is_minted_the_yes_rises_when_it_widens_and_the_seed_keeps_it(p
     out = proof.settle_kernel_act(pg, held, approve=True, by=OTHER)
     assert "identity.policy is on the shelf as version 2" in out["reply"] and "This kernel does not restart the identity agent" in out["reply"]
     two = services.get(pg, "identity.policy")
-    assert two["version"] == 2 and two["manifest"]["objectives"][0]["every_s"] == 900
+    assert two["version"] == 2 and two["manifest"]["budget"]["usd_per_day"] == 0.25
+    # 0.3.0 B4 (canon 0012 decision 88): a version that weakens a duty (a slower key check, the daily review dropped)
+    # is the owner's alone; from a governing person it is put to the owner, in words that say what weakens
+    slow = json.loads(json.dumps(narrow)); slow["version"] = "0.4.5"; slow["objectives"][0]["every_s"] = 900
+    slow["objectives"] = slow["objectives"][:1]
+    slow["golden"] = [g for g in slow["golden"] if g["objective"] == slow["objectives"][0]["name"]]
+    weakens = ["the duty key-proofs runs less often (every 900 seconds, was 300)"] + [f"the duty {o['name']} is dropped" for o in narrow["objectives"][1:]]
+    assert len(weakens) == 3
+    d = crafts.save_draft(pg, OTHER, "policy", "identity", slow)
+    c = crafts.cut_check(pg, OTHER, d["draft_id"])
+    assert (c["level"], c["mint"]["owner"], c["mint"]["widens"], c["mint"]["weakens"], c["mint"]["proposed_to"]) == ("L3-code", True, [], weakens, PERSON)
+    held = crafts.hold_cut(pg, OTHER, d["draft_id"])
+    cur.execute("SELECT person, text FROM spine_asks WHERE ask_id = %s", (held,))
+    assert cur.fetchone() == (PERSON, "other proposes minting version 3 of the identity agent's own policy onto the shelf. It weakens its duties: "
+                              + "; ".join(weakens) + ". It is the owner's to decide, with their code or passkey")
+    with pytest.raises(crafts.CraftRefused, match="This version weakens the identity agent's duties, so only the owner of this world can put it on the shelf. What weakens: "):
+        crafts.cut(pg, OTHER, d["draft_id"], by=OTHER)
+    assert services.get(pg, "identity.policy")["version"] == 2
+    proof.settle_kernel_act(pg, held, approve=False, by=OTHER)
+    crafts.discard_draft(pg, OTHER, d["draft_id"])
     # a version that widens, from someone who is not the owner: put to the owner, held in the OWNER's name, bound
     # to the draft's exact text (JB's word 2026-12-26: a governing person proposes, the owner decides)
     wide = json.loads(json.dumps(shipped)); wide["version"] = "0.5.0"; wide["budget"]["usd_per_day"] = 2
@@ -281,7 +300,7 @@ def test_a_policy_is_minted_the_yes_rises_when_it_widens_and_the_seed_keeps_it(p
     h = json.loads(h)
     assert asker == PERSON and h["level"] == "L3-code" and h["args"]["person"] == OTHER and h["args"]["pin"] == services.pin(wide)
     assert text.startswith("other proposes minting version 3 of the identity agent's own policy onto the shelf. It widens what the agent may do: ")
-    assert "its budget for thinking rises to $2.00 a day (was $0.50)" in text and "the duty key-proofs runs more often (every 300 seconds, was 900)" in text
+    assert "its budget for thinking rises to $2.00 a day (was $0.25)" in text
     # the draft changed after it was put to the owner: the owner's yes publishes nothing
     crafts.save_draft(pg, OTHER, "policy", "identity", dict(wide, budget={"usd_per_day": 50}), draft_id=d["draft_id"])
     with pytest.raises(crafts.CraftRefused, match="the draft was changed after it was put to the owner"):
@@ -295,7 +314,7 @@ def test_a_policy_is_minted_the_yes_rises_when_it_widens_and_the_seed_keeps_it(p
     # the owner's own widening version is held for the owner's code
     d = crafts.save_draft(pg, PERSON, "policy", "identity", wide)
     c = crafts.cut_check(pg, PERSON, d["draft_id"])
-    assert (c["level"], c["mint"]["owner"], len(c["mint"]["widens"])) == ("L3-code", True, 2)
+    assert (c["level"], c["mint"]["owner"], len(c["mint"]["widens"]), c["mint"]["weakens"]) == ("L3-code", True, 1, [])
     held = crafts.hold_cut(pg, PERSON, d["draft_id"])
     cur.execute("SELECT held FROM spine_asks WHERE ask_id = %s", (held,))
     assert json.loads(cur.fetchone()[0])["level"] == "L3-code"

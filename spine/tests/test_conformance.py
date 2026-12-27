@@ -334,12 +334,14 @@ def test_fixture(contract, case):
         assert (list(r) if r else None) == exp["craft"]
     elif kind == "policy_widens":                # 0.3.0 B2 THE POLICY MINT: what a candidate widens, and the yes it needs
         assert {"widens": crafts.policy_widens(inp["current"], inp["candidate"]),
+                "weakens": crafts.policy_weakens(inp["current"], inp["candidate"]),
                 "demand": crafts.mint_demand(inp["current"], inp["candidate"])} == exp
     elif kind == "mint_refusal":
         assert {"reason": crafts.mint_refusal(inp["candidate"], draft_name=inp["draft_name"], agent_known=inp["agent_known"])} == exp
     elif kind == "mint_words":
-        assert {"words": crafts.mint_words(inp["agent"], inp["version"], inp["widens"]),
-                "owner_only": crafts.mint_owner_only(inp["agent"], inp["widens"]) if inp["widens"] else None} == exp
+        w, k = inp["widens"], inp.get("weakens", [])
+        assert {"words": crafts.mint_words(inp["agent"], inp["version"], w, k),
+                "owner_only": crafts.mint_owner_only(inp["agent"], w, k) if (w or k) else None} == exp
     elif kind == "pace_every":                   # 0.3.0 B4 THE PACE LEVER: how often a check runs at a pace
         assert {"every_s": crafts.pace_every(inp["objective"], inp["pace"])} == exp
     elif kind == "pace_words":
@@ -348,8 +350,9 @@ def test_fixture(contract, case):
                 "never_rested": crafts.NEVER_RESTED, "owner_only": crafts.OWNER_ONLY_PACE, "unknown": crafts.PACE_UNKNOWN,
                 "tool": crafts.PACE_TOOL, "fact": crafts.PACE_SET, "paces": list(crafts.PACES)} == exp
     elif kind == "mint_proposed":
-        assert {"words": crafts.mint_proposed_words(inp["proposer"], inp["agent"], inp["version"], inp["widens"]),
-                "reply": crafts.mint_proposed_reply(inp["agent"]), "no_owner": crafts.MINT_NO_OWNER, "changed": crafts.MINT_CHANGED} == exp
+        w, k = inp["widens"], inp.get("weakens", [])
+        assert {"words": crafts.mint_proposed_words(inp["proposer"], inp["agent"], inp["version"], w, k),
+                "reply": crafts.mint_proposed_reply(inp["agent"], w, k), "no_owner": crafts.MINT_NO_OWNER, "changed": crafts.MINT_CHANGED} == exp
     elif kind == "cloud_declared":               # 0.3.0 B2 THE CLOUD CHECK: the role a policy declares
         assert {"declared": crafts.cloud_declared(inp["policy"])} == exp
     elif kind == "cloud_read":                   # what the shelf tool answered, read

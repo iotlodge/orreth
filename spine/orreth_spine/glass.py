@@ -31,6 +31,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): the device doors (`/devices…`), `/confirm/begin`, a device's signature at `/confirm`, `/approvals` · 2026-12-20
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): `/proof` says the law's setting · 2026-12-21
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `GET /pace` · `POST /pace` · 2026-12-27
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — what a policy version weakens is carried, said and proven · 2026-12-27
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -1610,7 +1611,7 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                         return self._json(202, {"held": held, "level": c["level"], "class": crafts.CUT_CLASS,
                                                 "shelf_name": c["shelf_name"], "verb": c["verb"], "version": c["version"],
                                                 "gate": c.get("gate", "shelf"),      # Phase 8 sp4: an agent's cut opens the Experiment
-                                                **({"waits_for": "the owner", "words": crafts.mint_proposed_reply(c["mint"]["agent"])}
+                                                **({"waits_for": "the owner", "words": crafts.mint_proposed_reply(c["mint"]["agent"], c["mint"]["widens"], c["mint"]["weakens"])}
                                                    if (c.get("mint") or {}).get("proposed_to") else {}),   # 0.3.0 B2: put to the owner
                                                 **({"room": c["room"], "cases": c["cases"]} if c.get("gate") == "experiment" else {})})
                 except crafts.CraftRefused as e:
