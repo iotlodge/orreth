@@ -4303,7 +4303,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered"
    }
   },
   {
@@ -8336,7 +8336,8 @@
      "grading-answered",
      "minds-available",
      "shelf-healthy",
-     "grants-match"
+     "grants-match",
+     "plans-answered"
     ]
    }
   },
@@ -10148,7 +10149,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered"
    }
   },
   {
@@ -11424,7 +11425,132 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 2 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match"
+    "reason": "objective 2 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, the shipped planner policy, with its golden set",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "planner",
+     "version": "0.1.0",
+     "agent": "planner",
+     "words": "The planner agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every intention has a workable plan.",
+     "objectives": [
+      {
+       "name": "planned",
+       "words": "Check that every plan the kernel asked me for has an answer it could use.",
+       "every_s": 300,
+       "observe": "plans-answered",
+       "accept": "No plan the kernel asked for has waited more than ten minutes, every answer could be used as a plan, and no intention is unable to move.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.25
+     },
+     "stop": "A person rests this duty from the schedules list; a rested duty stays in the record and can be started again. Resting it does not stop the planning itself.",
+     "golden": [
+      {
+       "name": "no plan was asked for",
+       "objective": "planned",
+       "given": {
+        "asked": 0,
+        "answered": 0,
+        "late": 0,
+        "unusable": 0,
+        "blocked": []
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "nothing to report"
+        ]
+       }
+      },
+      {
+       "name": "every plan was answered, one is still being thought about",
+       "objective": "planned",
+       "given": {
+        "asked": 5,
+        "answered": 4,
+        "late": 0,
+        "unusable": 0,
+        "blocked": []
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "4 of the 5"
+        ]
+       }
+      },
+      {
+       "name": "two plans have waited too long",
+       "objective": "planned",
+       "given": {
+        "asked": 5,
+        "answered": 3,
+        "late": 2,
+        "unusable": 0,
+        "blocked": []
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "2 of the 5",
+         "no answer"
+        ]
+       }
+      },
+      {
+       "name": "an answer that was not a plan",
+       "objective": "planned",
+       "given": {
+        "asked": 3,
+        "answered": 3,
+        "late": 0,
+        "unusable": 1,
+        "blocked": []
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "could not be used as a plan"
+        ]
+       }
+      },
+      {
+       "name": "an intention whose agent said it cannot do the work",
+       "objective": "planned",
+       "given": {
+        "asked": 0,
+        "answered": 0,
+        "late": 0,
+        "unusable": 0,
+        "blocked": [
+         "\u201ckeep the shelf healthy\u201d"
+        ]
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "cannot move",
+         "keep the shelf healthy"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
    }
   }
  ]

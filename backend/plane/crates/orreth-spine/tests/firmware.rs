@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the live proof of the estate check; the cloud check's proof with the kernel's two named roles · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — the live proof of the security agent, the golden set and the seating rule · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the live proof of the stablekeeper and the toolkeeper under their own policies, and of their two tools at the Rust door · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fourth piece: the planner (JB 2026-12-26) — the live proof of the planner under its own policy · 2026-12-26
 //! THE FIRMWARE AGENT'S PROOF (canon 0012 §17, B1b), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test firmware -- --nocapture
@@ -2379,6 +2380,182 @@ async fn the_two_keepers_keep_the_models_and_the_shelf_under_their_own_policies(
 
     drop(kg);
     let pids: Vec<u32> = ["stablekeeper", "toolkeeper"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+/// B3: THE PLANNER UNDER ITS OWN POLICY (canon 0012 §9.3; JB's word 2026-12-26: "move forward with remaining
+/// in-scope agents"). The planner runs on the kernel's own program with no setting naming it, because it ships
+/// its own policy. Asked by a person it lays out a plan (a scripted model here). Every five minutes fixed code
+/// reads the plans the kernel asked it for: quiet while each has an answer; a plan left with no answer, and an
+/// intention that cannot move, are said in the chat once. The model is never asked for the check.
+#[tokio::test]
+async fn the_planner_watches_the_plans_the_kernel_asked_for_under_its_own_policy() {
+    if !rig_up("the_planner_watches_the_plans_the_kernel_asked_for_under_its_own_policy") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "3600");
+    std::env::set_var("SPINE_GRADE_LIVE", "off");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    std::env::remove_var("SPINE_REPLY_TOOL");
+    std::env::set_var("SPINE_FAKE_SCRIPT", json!([{"text": "1. librarian finds the last report, because the plan starts from what is known. 2. A person reads it."}]).to_string());
+    std::env::remove_var("SPINE_FIRMWARE_HULL"); // "policy decides": the setting names nobody
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    let crew = home.join("crew.v0.json");
+    std::fs::write(&crew, json!({"format": "orreth-crew/1", "seats": [{"template": spine_dir().join("templates/firmware-planner.v0.json").display().to_string()}]}).to_string()).unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch");
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let jb = sit(port, "jb").await;
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "planner")["state"] == json!("alive")).await;
+    let did = body_of(&v, "planner")["did"].as_str().unwrap().to_string();
+    assert_eq!(body_of(&v, "planner")["hull"], json!("rust"));
+    println!("seated · the planner runs on the kernel's own program with no setting naming it, because it ships its own policy");
+
+    // ---- asked by a person, it lays out a plan, on the meter
+    let (s, asked) = knock(port, "POST", "/ask", Some(&json!({"text": "planner, what are the next steps?", "to": ["planner"]})), &jb).await;
+    assert_eq!(s, 201, "{asked}");
+    let aid = asked["ids"][0].as_str().unwrap().to_string();
+    let done = wait_for(port, &format!("/ask/{aid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("replied")).await;
+    assert_eq!(done["served_by"], json!(did), "{done}");
+    assert!(done["reply"].as_str().unwrap().starts_with("1. librarian finds the last report"), "{done}");
+    let metered: i64 = g.client().query_one("SELECT count(*) FROM spine_meter WHERE ask = $1", &[&aid]).await.unwrap().get(0);
+    assert_eq!(metered, 1, "the thought is on the meter");
+    println!("asked · the planner laid out a plan from the Rust program: {}", done["reply"].as_str().unwrap());
+
+    const PLANNED: &str = "Check that every plan the kernel asked me for has an answer it could use.";
+    let r = g.client().query_one("SELECT schedule_id, every_s, active FROM spine_schedules WHERE scope = $1 AND runner = 'planner' AND text = $2", &[&u, &PLANNED]).await.expect("the duty is declared");
+    let (sid, every, active): (String, i32, bool) = (r.get(0), r.get(1), r.get(2));
+    assert_eq!((every, active), (300, true), "every five minutes");
+    let round = |n: i64| {
+        let (g, jb, sid) = (&g, jb.clone(), sid.clone());
+        async move {
+            g.client().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = $1", &[&sid]).await.unwrap();
+            let end = Instant::now() + Duration::from_secs(120);
+            let ask = loop {
+                let rows = g.client().query("SELECT o.ref FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref WHERE o.schedule_id = $1 AND a.status IN ('replied', 'failed', 'awaiting-confirm', 'cancelled') ORDER BY o.at", &[&sid]).await.unwrap();
+                if rows.len() as i64 >= n {
+                    break rows[(n - 1) as usize].get::<_, String>(0);
+                }
+                assert!(Instant::now() < end, "check {n} never landed");
+                tokio::time::sleep(Duration::from_millis(300)).await;
+            };
+            let (_, v) = knock(port, "GET", &format!("/ask/{ask}"), None, &jb).await;
+            let journey = v["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+            let metered: i64 = g.client().query_one("SELECT count(*) FROM spine_meter WHERE ask = $1", &[&ask]).await.unwrap().get(0);
+            (v, journey, metered)
+        }
+    };
+
+    // ---- the kernel has asked for no plan: quiet, no model asked, the known cases shown first
+    let (one, journey, metered) = round(1).await;
+    assert_eq!((one["reply"].clone(), one["quiet"].clone(), metered), (json!("The kernel has not asked me for a plan in the last 24 hours. There is nothing to report."), json!(true), 0), "{one}");
+    assert!(
+        journey.contains("on duty under my own policy (planned) \u{2014} checked from the kernel's record by fixed code")
+            && journey.contains("tested my check on the 5 known cases in my policy \u{2014} every answer was right")
+            && journey.contains("no model was asked"),
+        "{journey}"
+    );
+    println!("plans · none asked for, said quietly after the check passed its own known cases: {}", one["reply"].as_str().unwrap());
+
+    // ---- an intention the kernel asked a plan for: one answered (the ask above), one left twenty minutes with no answer
+    let iid = format!("int_proof{tok}");
+    let intention = |id: String, words: &'static str, blocked: Option<&'static str>| {
+        let (g, u, jb_did) = (&g, u.clone(), "did:orreth:person:jb".to_string());
+        async move {
+            g.client()
+                .execute(
+                    "INSERT INTO spine_intentions (intention_id, words, serves, kind, interests, planner, active, added_by, scope, marker, blocked_crew, blocked_note) VALUES ($1, $2, 'business', 'intention', '[]', 'planner', true, $3, $4, $5, $6, $6)",
+                    &[&id, &words, &jb_did, &u, &format!("mk_{id}"), &blocked],
+                )
+                .await
+                .unwrap()
+        }
+    };
+    intention(iid.clone(), "keep the weekly report current", None).await;
+    // both turns are already settled for the kernel's own loop (`objective_ask = '-'`), so it files nothing from them
+    g.client().execute("INSERT INTO spine_intent_turns (turn_id, intention_id, plan_ask, objective_ask) VALUES ($1, $2, $3, '-')", &[&format!("turn_a{tok}"), &iid, &aid]).await.unwrap();
+    let (two, _, _) = round(2).await;
+    assert_eq!((two["reply"].clone(), two["quiet"].clone()), (json!("I answered 1 of the 1 plan the kernel asked me for in the last 24 hours, and none has waited more than 10 minutes. Nothing needs a person."), json!(true)), "{two}");
+    g.client()
+        .execute("INSERT INTO spine_intent_turns (turn_id, intention_id, plan_ask, objective_ask, at) VALUES ($1, $2, $3, '-', now() - interval '20 minutes')", &[&format!("turn_b{tok}"), &iid, &format!("ask_lost{tok}")])
+        .await
+        .unwrap();
+    let (three, _, metered) = round(3).await;
+    assert_eq!(
+        (three["reply"].clone(), three["quiet"].clone(), metered),
+        (
+            json!("1 of the 2 plans the kernel asked me for in the last 24 hours has no answer after more than 10 minutes. The intention it belongs to does nothing until its plan arrives. A person should check that my AI model is answering."),
+            json!(false),
+            0
+        ),
+        "{three}"
+    );
+    let (four, journey, _) = round(4).await;
+    assert_eq!((four["reply"].clone(), four["quiet"].clone()), (three["reply"].clone(), json!(true)), "the same finding five minutes later is kept out of the chat: {four}");
+    assert!(journey.contains("this was already said today and nothing is new"), "{journey}");
+    println!("plans · a plan left with no answer is said once: {}", three["reply"].as_str().unwrap());
+
+    // ---- an intention whose agent said it cannot do the work: named, because nothing more is planned for it
+    g.client().execute("DELETE FROM spine_intent_turns WHERE turn_id = $1", &[&format!("turn_b{tok}")]).await.unwrap();
+    intention(format!("int_stuck{tok}"), "keep the shelf healthy", Some("the crew as it stood")).await;
+    let (five, _, _) = round(5).await;
+    assert_eq!(
+        (five["reply"].clone(), five["quiet"].clone()),
+        (
+            json!("I answered 1 of the 1 plan the kernel asked me for in the last 24 hours, and none has waited more than 10 minutes. 1 intention cannot move because the agent that would do the work said it cannot: \u{201c}keep the shelf healthy\u{201d}. Nothing more is planned for it until the crew changes."),
+            json!(false)
+        ),
+        "{five}"
+    );
+    println!("plans · an intention that cannot move is named: {}", five["reply"].as_str().unwrap());
+
+    let pids: Vec<u32> = ["planner"].iter().filter_map(|n| bodies.pid_of(n)).collect();
     lit.stop().await;
     let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
     drop(g);

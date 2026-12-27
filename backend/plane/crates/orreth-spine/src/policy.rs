@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — `observe_estate` · `propose_estate` · `approve_estate`; every cloud read names the reader's own role (`cloud_args`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — each check split into gathering and judging (`judge_*`, `judge`); the security checks; `golden_run`; `propose_rest` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the checks `minds-available` · `shelf-healthy` · `grants-match` (`judge_minds` · `judge_shelf` · `judge_grants`) · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fourth piece: the planner (JB 2026-12-26) — the check `plans-answered` (`judge_plans`) · 2026-12-26
 //! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
 //! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
 //! what the Rust hull does with one:
@@ -333,6 +334,58 @@ pub fn judge_grading(handed: i64, graded: i64, late: i64) -> (bool, String) {
     )
 }
 
+/// How far back the planner's check reads, and how long a plan may be awaited before it is late.
+pub const PLANS_WINDOW_H: i64 = 24;
+pub const PLANS_LATE_MIN: i64 = 10;
+/// The name the kernel asks for a plan under (`spine_intentions.planner`).
+pub const PLANNER: &str = "planner";
+
+/// THE PLANS THE KERNEL ASKED FOR, judged (the planner, 0.3.0 B3). In the last `PLANS_WINDOW_H` hours: how
+/// many plans the kernel asked the planner for, how many it answered, how many have no answer after
+/// `PLANS_LATE_MIN` minutes, how many answers could not be used as a plan; and the intentions that cannot
+/// move because the agent that would do the work said it cannot. A concern is a late plan, an answer that
+/// could not be used, or an intention that cannot move.
+pub fn judge_plans(asked: i64, answered: i64, late: i64, unusable: i64, blocked: &[String]) -> (bool, String) {
+    let plans = |n: i64| if n == 1 { "plan" } else { "plans" };
+    let mut parts: Vec<String> = Vec::new();
+    if asked == 0 {
+        parts.push(format!("The kernel has not asked me for a plan in the last {PLANS_WINDOW_H} hours."));
+    } else if late == 0 {
+        parts.push(format!(
+            "I answered {answered} of the {asked} {} the kernel asked me for in the last {PLANS_WINDOW_H} hours, and none has waited more than {PLANS_LATE_MIN} minutes.",
+            plans(asked)
+        ));
+    } else {
+        parts.push(format!(
+            "{late} of the {asked} {} the kernel asked me for in the last {PLANS_WINDOW_H} hours {} no answer after more than {PLANS_LATE_MIN} minutes. \
+             The intention {} does nothing until its plan arrives. A person should check that my AI model is answering.",
+            plans(asked),
+            if late == 1 { "has" } else { "have" },
+            if late == 1 { "it belongs to" } else { "each belongs to" }
+        ));
+    }
+    if unusable > 0 {
+        parts.push(format!(
+            "{unusable} of my answers could not be used as a plan (a failed thought, a refusal, or no plan in it), so nothing was started for {}.",
+            if unusable == 1 { "it" } else { "them" }
+        ));
+    }
+    if !blocked.is_empty() {
+        let n = blocked.len();
+        parts.push(format!(
+            "{n} {} cannot move because the agent that would do the work said it cannot: {}. Nothing more is planned for {} until the crew changes.",
+            if n == 1 { "intention" } else { "intentions" },
+            named(blocked),
+            if n == 1 { "it" } else { "them" }
+        ));
+    }
+    let concern = late > 0 || unusable > 0 || !blocked.is_empty();
+    if !concern {
+        parts.push(if asked == 0 { "There is nothing to report.".into() } else { "Nothing needs a person.".into() });
+    }
+    (concern, parts.join(" "))
+}
+
 /// A thing that failed its last check, named with why in plain words (`services::plain_health`).
 fn failed(name: &str, kind: Option<&str>, detail: Option<&str>) -> String {
     match kind {
@@ -557,6 +610,11 @@ pub fn judge(observe: &str, given: &Value) -> Option<Judged> {
             let (concern, words) = judge_grading(given["handed"].as_i64()?, given["graded"].as_i64()?, given["late"].as_i64()?);
             done(concern, words, vec![])
         }
+        "plans-answered" => {
+            let blocked = given["blocked"].as_array()?.iter().map(&text).collect::<Option<Vec<_>>>()?;
+            let (concern, words) = judge_plans(given["asked"].as_i64()?, given["answered"].as_i64()?, given["late"].as_i64()?, given["unusable"].as_i64()?, &blocked);
+            done(concern, words, vec![])
+        }
         "detections-repeated" => {
             let stopped = given["stopped"].as_array()?.iter().map(|r| Some((text(&r["name"])?, r["times"].as_i64()?))).collect::<Option<Vec<_>>>()?;
             let (concern, words) = judge_repeated(&stopped);
@@ -752,6 +810,28 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                 )
                 .await?;
             let (concern, words) = judge_grading(r.get(0), r.get(1), r.get(2));
+            Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
+        }
+        Some("plans-answered") => {
+            // the plans the kernel asked the planner for, what became of each, and the intentions that cannot move
+            let c = g.client();
+            let r = c
+                .query_one(
+                    "SELECT count(*), count(*) FILTER (WHERE a.status = 'replied'), \
+                     count(*) FILTER (WHERE coalesce(a.status, '') NOT IN ('replied', 'failed', 'cancelled', 'denied') AND t.at < now() - make_interval(mins => $3::int)), \
+                     count(*) FILTER (WHERE a.status IN ('failed', 'denied') OR t.because LIKE 'nothing filed%') \
+                     FROM spine_intent_turns t JOIN spine_intentions i ON i.intention_id = t.intention_id LEFT JOIN spine_asks a ON a.ask_id = t.plan_ask \
+                     WHERE i.scope = $1 AND i.planner = $4 AND t.at > now() - make_interval(hours => $2::int)",
+                    &[&scope, &(PLANS_WINDOW_H as i32), &(PLANS_LATE_MIN as i32), &PLANNER],
+                )
+                .await?;
+            let blocked: Vec<String> = c
+                .query("SELECT words FROM spine_intentions WHERE scope = $1 AND planner = $2 AND active AND blocked_crew IS NOT NULL ORDER BY added_at", &[&scope, &PLANNER])
+                .await?
+                .iter()
+                .map(|r| format!("\u{201c}{}\u{201d}", crate::py::cut_chars(&r.get::<_, String>(0), 80)))
+                .collect();
+            let (concern, words) = judge_plans(r.get(0), r.get(1), r.get(2), r.get(3), &blocked);
             Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
         }
         Some("minds-available") => {
@@ -1259,7 +1339,7 @@ mod tests {
 
     #[test]
     fn every_shipped_policy_passes_its_own_golden_set_and_every_check_has_a_case_each_way() {
-        for agent in ["identity", "architect", "security", "grader", "stablekeeper", "toolkeeper"] {
+        for agent in ["identity", "architect", "security", "grader", "stablekeeper", "toolkeeper", "planner"] {
             let p = load(&spine(), agent).unwrap_or_else(|| panic!("the shipped {agent} policy reads whole"));
             for o in p["objectives"].as_array().unwrap() {
                 let (cases, missed) = golden_run(&p, o);
@@ -1380,6 +1460,22 @@ mod tests {
     }
 
     #[test]
+    fn the_planners_check_says_what_it_found_in_plain_words() {
+        assert_eq!(judge_plans(0, 0, 0, 0, &[]), (false, "The kernel has not asked me for a plan in the last 24 hours. There is nothing to report.".to_string()));
+        assert_eq!(judge_plans(1, 1, 0, 0, &[]), (false, "I answered 1 of the 1 plan the kernel asked me for in the last 24 hours, and none has waited more than 10 minutes. Nothing needs a person.".to_string()));
+        assert_eq!(
+            judge_plans(3, 1, 1, 1, &["\u{201c}keep the shelf healthy\u{201d}".to_string()]),
+            (
+                true,
+                "1 of the 3 plans the kernel asked me for in the last 24 hours has no answer after more than 10 minutes. The intention it belongs to does nothing until its plan arrives. A person should check that my AI model is answering. \
+                 1 of my answers could not be used as a plan (a failed thought, a refusal, or no plan in it), so nothing was started for it. \
+                 1 intention cannot move because the agent that would do the work said it cannot: \u{201c}keep the shelf healthy\u{201d}. Nothing more is planned for it until the crew changes."
+                    .to_string()
+            )
+        );
+    }
+
+    #[test]
     fn the_graders_check_says_what_it_found_in_plain_words() {
         assert_eq!(judge_grading(0, 0, 0), (false, "No reply has been handed to me for grading in the last 24 hours, so there is nothing to report.".to_string()));
         assert_eq!(
@@ -1415,7 +1511,7 @@ mod tests {
         let o = objective_for(&p, "Check that every agent alive here has proved who it is.").expect("the duty is found by its words");
         assert_eq!((o["name"].as_str(), o["every_s"].as_i64(), o["think"].as_str()), (Some("key-proofs"), Some(300), Some("on-concern")));
         assert!(objective_for(&p, "something else").is_none());
-        assert!(load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../spine"), "planner").is_none(), "an agent with no policy file has none");
+        assert!(load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../spine"), "echo").is_none(), "an agent with no policy file has none");
     }
 
     #[test]

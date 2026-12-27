@@ -3042,6 +3042,56 @@ is refused plainly). Unit tests hold the checks' words and both shipped sets. Sh
 
 *Next in B3:* the built-in agents still on the Python program: planner, critic, mitl, librarian.
 
+### B3, fourth piece: the planner under its own policy (2026-12-26, JB's word: “move forward with remaining in-scope agents”)
+
+The planner went first of the four because it holds no tool: the Rust program needed nothing new
+at its door.
+
+**What is built.**
+
+- **The planner's own policy** (`policy/planner-policy.v0.json`): one duty every five minutes,
+  `planned`, no act. Fixed code reads, for the last 24 hours, every plan the kernel asked the
+  planner for and what became of it, and every intention that cannot move because the agent that
+  would do its work said it cannot. A concern is a plan with no answer after ten minutes, an
+  answer that could not be used as a plan, or an intention that cannot move. It is said in the
+  chat once, then kept out until its words change or 20 hours pass. The model is never asked.
+- **Five known cases** in the policy, shown to the check before every run.
+- Because it ships a policy, the planner now runs as a Rust process on every kernel with no
+  setting. Asked by a person or by the kernel, it plans as before; only the program changed.
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 103 | **The planning itself stays where it is:** the kernel asks the planner when an intention is approved, when something it watches turns red, or on the intention's own pace. The policy's duty watches that those asks are answered. | The same line as decisions 83 and 94. §9.3 names “plan on approval · re-plan on a failed observation”; both already happen through the kernel's intention loop. |
+| 104 | **An intention that cannot move is this duty's concern,** although the planner did not cause it. | The planner's intention is that every intention has a workable plan. An intention whose worker said “I cannot” has none, and until now nothing said so outside the intention's own card. |
+| 105 | **A plan ask that is missing from the record counts as not answered.** | A lost ask and a slow one look the same to the intention waiting on it. |
+| 106 | **The model is never asked** about a late plan. | As decision 84: the likeliest cause is that the planner's model is not answering. |
+
+**Proven.** Live on the Rust kernel (`tests/firmware.rs`,
+`the_planner_watches_the_plans_the_kernel_asked_for_under_its_own_policy`): seated as a Rust
+process with no setting; asked by a person it laid out a plan (a scripted model), on the meter; the
+duty declared at five minutes; quiet when no plan was asked for, after its five known cases, with
+no model; quiet with one plan answered; a plan left twenty minutes with no answer said once and
+then kept out of the chat; an intention that cannot move named. Unit tests hold the words and the
+shipped set. One more shared case (crafts 290 → 291).
+
+**Said plainly, what is not built or not proven:**
+
+- **The duty does not ask for the late plan again,** and does not move a stuck intention. It says.
+- **Whether a plan was a good plan is not checked.** “Could be used” means the kernel could read a
+  plan out of the answer; the plan's quality is the grader's and the critic's concern.
+- **The kernel's own asks to the planner (an intention's turn, a red watch) were not driven live
+  through the Rust program in this proof.** A person's ask was. The kernel's asks arrive the same
+  way and are proven on the Python program by the existing loop tests.
+- **The planner's tools named in §9.3 (the query language, the levers list) are not in its hands.**
+  The kernel still writes the levers into the ask's words, as before.
+- **For JB's kernel:** one new built-in item (the planner's policy), so the built-in list waits for
+  `approve the built-in list` after the next restart.
+
+*Next in B3:* the critic (the Rust door must carry `propose`), then mitl (`acquire`), then the
+librarian.
+
 ### Design note: firmware is never rested; its duties are slowed to a limit, never stopped (2026-12-26, JB's lock, NOT built)
 
 JB's words, in order: “I do like the approach that firmware can not be rested. Similar to why I want
