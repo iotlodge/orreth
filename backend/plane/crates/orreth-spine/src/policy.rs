@@ -5,6 +5,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — each check split into gathering and judging (`judge_*`, `judge`); the security checks; `golden_run`; `propose_rest` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the checks `minds-available` · `shelf-healthy` · `grants-match` (`judge_minds` · `judge_shelf` · `judge_grants`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fourth piece: the planner (JB 2026-12-26) — the check `plans-answered` (`judge_plans`) · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the check `improvements-reviewed` (`judge_improvements`) · 2026-12-26
 //! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
 //! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
 //! what the Rust hull does with one:
@@ -386,6 +387,46 @@ pub fn judge_plans(asked: i64, answered: i64, late: i64, unusable: i64, blocked:
     (concern, parts.join(" "))
 }
 
+/// How far back the critic's check reads, and how long a marked improvement may wait for its proposal.
+pub const IMPROVE_WINDOW_H: i64 = 24;
+pub const IMPROVE_LATE_MIN: i64 = 30;
+
+/// THE IMPROVEMENTS MARKED, judged (the critic, 0.3.0 B3). In the last `IMPROVE_WINDOW_H` hours: how many
+/// improvements were marked, how many have a proposal from the critic, how many have none after
+/// `IMPROVE_LATE_MIN` minutes; and how many of the critic's proposals still wait in their owners' drafts
+/// (said, not a concern: the cut is the owner's). A concern is a marked improvement left with no proposal.
+pub fn judge_improvements(marked: i64, proposed: i64, late: i64, waiting: i64) -> (bool, String) {
+    let imps = |n: i64| if n == 1 { "improvement" } else { "improvements" };
+    let mut parts: Vec<String> = Vec::new();
+    if marked == 0 {
+        parts.push(format!("No improvement has been marked in the last {IMPROVE_WINDOW_H} hours."));
+    } else if late == 0 {
+        parts.push(format!(
+            "{proposed} of the {marked} {} marked in the last {IMPROVE_WINDOW_H} hours {} a proposal from me, and none has waited more than {IMPROVE_LATE_MIN} minutes.",
+            imps(marked),
+            if proposed == 1 { "has" } else { "have" }
+        ));
+    } else {
+        parts.push(format!(
+            "{late} of the {marked} {} marked in the last {IMPROVE_WINDOW_H} hours {} no proposal from me after more than {IMPROVE_LATE_MIN} minutes. \
+             A marked improvement changes nothing until a proposal reaches the owner of the agent it is about. A person should check that my AI model and the planner's are answering.",
+            imps(marked),
+            if late == 1 { "has" } else { "have" }
+        ));
+    }
+    if waiting > 0 {
+        parts.push(format!(
+            "{waiting} of my proposals {} in {} drafts for the owner to open in the Workshop and cut or discard.",
+            if waiting == 1 { "waits" } else { "wait" },
+            if waiting == 1 { "its owner's" } else { "their owners'" }
+        ));
+    }
+    if late == 0 {
+        parts.push(if marked == 0 && waiting == 0 { "There is nothing to report.".into() } else { "Nothing needs a person now.".into() });
+    }
+    (late > 0, parts.join(" "))
+}
+
 /// A thing that failed its last check, named with why in plain words (`services::plain_health`).
 fn failed(name: &str, kind: Option<&str>, detail: Option<&str>) -> String {
     match kind {
@@ -610,6 +651,10 @@ pub fn judge(observe: &str, given: &Value) -> Option<Judged> {
             let (concern, words) = judge_grading(given["handed"].as_i64()?, given["graded"].as_i64()?, given["late"].as_i64()?);
             done(concern, words, vec![])
         }
+        "improvements-reviewed" => {
+            let (concern, words) = judge_improvements(given["marked"].as_i64()?, given["proposed"].as_i64()?, given["late"].as_i64()?, given["waiting"].as_i64()?);
+            done(concern, words, vec![])
+        }
         "plans-answered" => {
             let blocked = given["blocked"].as_array()?.iter().map(&text).collect::<Option<Vec<_>>>()?;
             let (concern, words) = judge_plans(given["asked"].as_i64()?, given["answered"].as_i64()?, given["late"].as_i64()?, given["unusable"].as_i64()?, &blocked);
@@ -810,6 +855,21 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                 )
                 .await?;
             let (concern, words) = judge_grading(r.get(0), r.get(1), r.get(2));
+            Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
+        }
+        Some("improvements-reviewed") => {
+            // the improvements marked here, whether each has a proposal, and the proposals still in their owners' drafts
+            let c = g.client();
+            let r = c
+                .query_one(
+                    "SELECT count(*), count(*) FILTER (WHERE d.from_marker IS NOT NULL), count(*) FILTER (WHERE d.from_marker IS NULL AND m.at < now() - make_interval(mins => $3::int)) \
+                     FROM spine_markers m LEFT JOIN LATERAL (SELECT from_marker FROM spine_drafts WHERE scope = m.scope AND from_marker = m.marker_id LIMIT 1) d ON true \
+                     WHERE m.scope = $1 AND m.kind = 'improvement' AND m.at > now() - make_interval(hours => $2::int)",
+                    &[&scope, &(IMPROVE_WINDOW_H as i32), &(IMPROVE_LATE_MIN as i32)],
+                )
+                .await?;
+            let waiting: i64 = c.query_one("SELECT count(*) FROM spine_drafts WHERE scope = $1 AND words LIKE 'proposed by the critic%'", &[&scope]).await?.get(0);
+            let (concern, words) = judge_improvements(r.get(0), r.get(1), r.get(2), waiting);
             Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
         }
         Some("plans-answered") => {
@@ -1339,7 +1399,7 @@ mod tests {
 
     #[test]
     fn every_shipped_policy_passes_its_own_golden_set_and_every_check_has_a_case_each_way() {
-        for agent in ["identity", "architect", "security", "grader", "stablekeeper", "toolkeeper", "planner"] {
+        for agent in ["identity", "architect", "security", "grader", "stablekeeper", "toolkeeper", "planner", "critic"] {
             let p = load(&spine(), agent).unwrap_or_else(|| panic!("the shipped {agent} policy reads whole"));
             for o in p["objectives"].as_array().unwrap() {
                 let (cases, missed) = golden_run(&p, o);
@@ -1472,6 +1532,19 @@ mod tests {
                  1 intention cannot move because the agent that would do the work said it cannot: \u{201c}keep the shelf healthy\u{201d}. Nothing more is planned for it until the crew changes."
                     .to_string()
             )
+        );
+    }
+
+    #[test]
+    fn the_critics_check_says_what_it_found_in_plain_words() {
+        assert_eq!(judge_improvements(0, 0, 0, 0), (false, "No improvement has been marked in the last 24 hours. There is nothing to report.".to_string()));
+        assert_eq!(
+            judge_improvements(2, 1, 0, 3),
+            (false, "1 of the 2 improvements marked in the last 24 hours has a proposal from me, and none has waited more than 30 minutes. 3 of my proposals wait in their owners' drafts for the owner to open in the Workshop and cut or discard. Nothing needs a person now.".to_string())
+        );
+        assert_eq!(
+            judge_improvements(1, 0, 1, 0),
+            (true, "1 of the 1 improvement marked in the last 24 hours has no proposal from me after more than 30 minutes. A marked improvement changes nothing until a proposal reaches the owner of the agent it is about. A person should check that my AI model and the planner's are answering.".to_string())
         );
     }
 

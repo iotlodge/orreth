@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1b THE FIRMWARE AGENT ON THE GROUND (JB 2026-12-25: "let's start Phase B1b"): the metered model call from Rust, with tools and rounds, streamed · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the tool door runs a tool that came from a tool server (`with_served`, `last_ok`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the door carries the keepers' tools `minds` and `services` (`keeper_live`) · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the door carries the critic's tool `propose` · 2026-12-26
 //! THE MIND, FROM RUST (canon 0012 §17, B1b). A firmware agent is the kernel's own program
 //! started in another mode (`orrethd agent …`), a process of its own. This module is that
 //! process's lane to its AI model: the Stable decides which model, the agent's own key pays,
@@ -10,7 +11,7 @@
 //! process does, so the kernel still never sees a prompt.
 //!
 //! The door (`Door`) is here too: the kernel's reply tool, and the declared tools this hull carries
-//! (`CARRIED_TOOLS`: `lookup`, and the keepers' `minds` and `services`), each real call checked and recorded as the Python `ToolDoor` does.
+//! (`CARRIED_TOOLS`: `lookup`, the keepers' `minds` and `services`, the critic's `propose`), each real call checked and recorded as the Python `ToolDoor` does.
 //! A use that must wait for a person's yes is returned as a hold (`Told::Hold`) and never run.
 //!
 //! The twin of `spine/orreth_spine/gateway.py` (`LiteLLMGateway.think_acting`), with one lane
@@ -137,7 +138,7 @@ pub enum Told {
 }
 
 /// The tools this door can run for an agent today, beside the kernel's reply tool.
-pub const CARRIED_TOOLS: [&str; 3] = ["lookup", "minds", "services"];
+pub const CARRIED_TOOLS: [&str; 4] = ["lookup", "minds", "services", "propose"];
 
 /// The tool door of one thought: the kernel's own reply tool, and the tools the agent's template
 /// declares that this door carries (`CARRIED_TOOLS`). A mind never sees a tool it could not use.
@@ -304,6 +305,30 @@ impl Door {
                 let done = if name == "minds" { crate::keeper_live::minds(g, who.universe, &acts, &args, at).await } else { crate::keeper_live::services(g, who.universe, &acts, &args, at).await };
                 match done {
                     Ok(words) => (words.clone(), cut(&words), true),
+                    Err(RoadError::Refused(why)) => (cut(&why), cut(&why), false),
+                    Err(e) => (cut(&e.to_string()), cut(&e.to_string()), false),
+                }
+            }
+            // the critic's tool (0.3.0 B3): a draft proposed under the owner of the agent it is for
+            "propose" => {
+                let body = match &args["body"] {
+                    Value::String(t) => serde_json::from_str::<Value>(t).unwrap_or(Value::Null),
+                    other => other.clone(),
+                };
+                let body = if body.is_null() { json!({}) } else { body };
+                let (kind, pname) = (args["kind"].as_str().unwrap_or_default(), args["name"].as_str().unwrap_or_default());
+                match crate::operating_live::propose(g, who.universe, who.did, args["for"].as_str().unwrap_or_default(), kind, pname, &body, args["words"].as_str(), self.marker.as_deref()).await {
+                    Ok(made) => {
+                        let v = crate::crafts::validate(kind, &made["draft"]["body"]);
+                        let whole = if crate::py::truthy(&v["ok"]) { "it reads whole".to_string() } else { format!("not whole yet: {}", v["reason"].as_str().unwrap_or_default()) };
+                        let said = format!(
+                            "proposed the {pname} {kind} draft ({}) under {}'s seat \u{2014} {whole}; {}; the owner opens it in the Workshop and cuts it; the Experiment judges it",
+                            made["draft"]["draft_id"].as_str().unwrap_or_default(),
+                            made["owner"].as_str().unwrap_or_default(),
+                            made["words"].as_str().unwrap_or_default()
+                        );
+                        (said.clone(), cut(&said), true)
+                    }
                     Err(RoadError::Refused(why)) => (cut(&why), cut(&why), false),
                     Err(e) => (cut(&e.to_string()), cut(&e.to_string()), false),
                 }

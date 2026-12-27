@@ -456,3 +456,4 @@ the same files, unchanged — before any module earns the word "ported".
     gains `tool_question` (`input.tool` · `input.args` → `expect.words`: the question a person is asked before a held
     tool act, naming the act for the keepers' tools); 52 → 75.
     B3's fourth piece adds the shipped planner policy; 290 → 291.
+    B3's fifth piece adds the shipped critic policy; 291 → 292.

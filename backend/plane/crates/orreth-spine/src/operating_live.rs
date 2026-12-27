@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp5, THE OPERATING STATE: the ground half · 2026-10-08
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (2026-10-08): the ground's watch declared at light beside the five · 2026-10-08
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W184 A THUMB'S WORDS ARE REVIEWED (JB's locks 2026-12-22): the fixed rules, the review ask and its form, the review beat, the list for a governing seat · 2026-12-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — `owner_of` and `propose`, the critic's proposal, for the Rust agent program's door · 2026-12-26
 //! THE OPERATING STATE on the ground — `orreth_spine.operating` ported (canon 0010 §7 · 0005
 //! Phase 8 sp5), schema 8: the five measurements read LIVE off the ground (the grader's verdicts
 //! on live replies, the served asks and their markers, the serves' latency against their class,
@@ -481,4 +482,66 @@ pub async fn live_verdicts<C: GenericClient>(c: &C, ask_id: &str) -> Result<Vec<
                    "sig": r.get::<_, String>(4), "at": isoformat(r.get::<_, SystemTime>(5))})
         })
         .collect())
+}
+
+// ---- the critic's proposal (0.3.0 B3: `operating.propose`, for the Rust agent program's door) ----
+
+/// `operating.owner_of`: the agent's owner: the person who promoted it (its seat), else the person who
+/// registered its template, else the world's owner.
+pub async fn owner_of(g: &Ground, scope: &str, agent: &str) -> Result<Option<String>, RoadError> {
+    let person = |d: Option<String>| d.filter(|d| d.starts_with("did:orreth:person:"));
+    let c = g.client();
+    let seat: Option<String> = c.query_opt("SELECT by_did FROM spine_body_seats WHERE name = $1 AND scope = $2", &[&agent, &scope]).await?.and_then(|r| r.get(0));
+    if let Some(p) = person(seat) {
+        return Ok(Some(p));
+    }
+    let shelf: Option<String> = c.query_opt("SELECT by_did FROM spine_services WHERE name = $1 AND scope = $2", &[&format!("{agent}.template"), &scope]).await?.and_then(|r| r.get(0));
+    if let Some(p) = person(shelf) {
+        return Ok(Some(p));
+    }
+    crate::seat_live::owner(g, scope).await
+}
+
+/// `operating.propose`: the critic's proposal: a DRAFT under the AGENT'S OWNER, marked with the improvement it
+/// came from. Routine: a draft is private to the owner, who opens it in the Workshop and cuts it. Returns
+/// `{draft, owner, words}`.
+#[allow(clippy::too_many_arguments)]
+pub async fn propose(g: &mut Ground, w: &World, by: &str, agent: &str, kind: &str, name: &str, body: &Value, words: Option<&str>, marker: Option<&str>) -> Result<Value, RoadError> {
+    let Some(owner) = owner_of(g, &w.scope, agent).await? else {
+        return Err(refused(format!("{agent} has no owner on this ground \u{2014} no seat, no registrar, no world owner; nothing proposed")));
+    };
+    // the marker it came from: the IMPROVEMENT the critic was asked under (the critic's own ask hangs beneath it)
+    let mut marker = marker.map(str::to_string);
+    if let Some(m) = &marker {
+        let row = g.client().query_opt("SELECT kind, parent FROM spine_markers WHERE marker_id = $1", &[m]).await?;
+        if let Some((kind_, Some(up))) = row.map(|r| (r.get::<_, String>(0), r.get::<_, Option<String>>(1))) {
+            if kind_ != "improvement" {
+                let above: Option<String> = g.client().query_opt("SELECT kind FROM spine_markers WHERE marker_id = $1", &[&up]).await?.map(|r| r.get(0));
+                if above.as_deref() == Some("improvement") {
+                    marker = Some(up);
+                }
+            }
+        }
+    }
+    // a body's template is its own name: the proposal is its NEXT VERSION, never a stranger's template (W114)
+    let (mut name, mut words, mut body) = (name.to_string(), words.map(str::to_string), body.clone());
+    if kind == "template" && name != agent {
+        let said = std::mem::replace(&mut name, agent.to_string());
+        words = Some(format!("{}(named for {agent} \u{2014} the critic called it {said})", words.map(|w| format!("{w} ")).unwrap_or_default()));
+    }
+    if kind == "template" && body.is_object() && body["name"].as_str() != Some(agent) {
+        body["name"] = json!(agent);
+    }
+    let tag = operating::proposal_words(agent, &name, kind, marker.as_deref().unwrap_or("none"));
+    let prior = crate::crafts_live::drafts(g.client(), &w.scope, &owner).await?.into_iter().find(|d| d["name"].as_str() == Some(name.as_str()) && d["kind"].as_str() == Some(kind));
+    let said = match &words {
+        Some(x) if !x.is_empty() => format!("{tag}: {x}"),
+        _ => tag.clone(),
+    };
+    let d = crate::crafts_live::save_draft(g, w, &owner, kind, &name, &body, Some(&said), prior.as_ref().and_then(|p| p["draft_id"].as_str()), marker.as_deref(), None).await?;
+    let tx = g.client_mut().transaction().await?;
+    let mk = marker.as_ref().map(|m| json!({"kind": "action", "id": m, "parent": null, "by": by}));
+    fact(&tx, w, operating::DRAFT_PROPOSED, d["draft_id"].as_str().unwrap_or_default(), json!({"agent": agent, "owner": owner, "kind": kind, "name": name, "marker": marker, "by": by}), vec![by.to_string()], mk).await?;
+    tx.commit().await?;
+    Ok(json!({"draft": d, "owner": owner, "words": tag}))
 }

@@ -5,6 +5,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — the hull carries the `secure` function; a duty shows its check the policy's known cases first; the rest proposal; a standing finding is said once; `program_known` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the hull carries the `minds` and `tools` functions; the question for a held tool names the act (`tools::interlock_words_for`); the keepers' three checks are said once while they stand · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fourth piece: the planner (JB 2026-12-26) — the hull carries the `plan` function · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the hull carries the `critique` function: the recall under an improvement marker, the required proposal (`Serving.require`), the critic's risk verdict on an experiment · 2026-12-26
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -21,7 +22,7 @@
 //! ground line, not two. The landing re-reads the ask under a lock: an ask already settled by
 //! another is left alone and the work is dropped, said on the agent's own line.
 //!
-//! What this hull carries: the grader, the identity agent, the architect, the security agent, the two keepers and the planner
+//! What this hull carries: the grader, the identity agent, the architect, the security agent, the two keepers, the planner and the critic
 //! (`CARRIED_FUNCTIONS`), with a mind, and of tools only those
 //! the door runs (`mind::CARRIED_TOOLS`) (`carries`). The kernel seats on this hull only the agents
 //! that ship their own policy (B3, "policy decides") or that the setting `SPINE_FIRMWARE_HULL` names, AND
@@ -91,7 +92,7 @@ pub fn carries(template: &Value, binding: bool) -> Result<(), String> {
         return Err("a workspace seat (a binding) is not carried by the Rust hull yet".into());
     }
     if !CARRIED_FUNCTIONS.contains(&template["function"].as_str().unwrap_or_default()) {
-        return Err("the Rust hull carries the grader, the identity agent, the architect, the security agent, the two keepers and the planner only, so far".into());
+        return Err("the Rust hull carries the grader, the identity agent, the architect, the security agent, the two keepers, the planner and the critic only, so far".into());
     }
     if !template["mind"].is_object() {
         return Err("the Rust hull carries an agent with an AI model; this template names none".into());
@@ -215,7 +216,7 @@ struct Held {
 }
 
 /// The agents this hull carries, by their template's function: the grader, identity, the architect, security and the two keepers (the stablekeeper `minds`, the toolkeeper `tools`).
-pub const CARRIED_FUNCTIONS: [&str; 7] = ["grade", "identify", "architect", "secure", "minds", "tools", "plan"];
+pub const CARRIED_FUNCTIONS: [&str; 8] = ["grade", "identify", "architect", "secure", "minds", "tools", "plan", "critique"];
 
 /// How long a run waits for another agent's answer before it says so and ends, in seconds.
 pub const ASK_WAIT_S: i64 = 300;
@@ -250,13 +251,16 @@ struct Serving {
     pin: Option<String>,
     /// A test-set case measures the template: it reads none of this agent's earlier replies (W192).
     case: bool,
+    /// The tool the kernel's ask requires of this agent on its first round (W116: the critic's `propose`
+    /// under an improvement marker). Set at recall.
+    require: Option<String>,
 }
 
 impl Serving {
     /// As a saved run keeps it, so a later life of this agent can go on with the same serve.
     fn to_value(&self) -> Value {
         json!({"ask": self.ask, "text": self.text, "person": self.person, "session": self.session, "window": self.window, "state": self.state,
-               "marker": self.marker, "chain": self.chain, "grading": self.grading, "experiment": self.experiment, "pin": self.pin, "case": self.case})
+               "marker": self.marker, "chain": self.chain, "grading": self.grading, "experiment": self.experiment, "pin": self.pin, "case": self.case, "require": self.require})
     }
 
     fn from_value(v: &Value) -> Serving {
@@ -275,6 +279,7 @@ impl Serving {
             experiment: opt("experiment"),
             pin: opt("pin"),
             case: v["case"].as_bool().unwrap_or(false),
+            require: opt("require"),
         }
     }
 }
@@ -672,6 +677,45 @@ impl Agent {
                 }
             }
         }
+        // the critic asked under an IMPROVEMENT marker: the marked reply, the agent that gave it and its template are
+        // the evidence; the propose tool lands a draft under that agent's owner (`Resident`, Phase 8 sp5)
+        if self.function.as_deref() == Some("critique") {
+            if let Some(p) = &parent {
+                let pm = c.query_opt("SELECT kind, ref, note FROM spine_markers WHERE marker_id = $1", &[p]).await?;
+                if let Some((_, mref, note)) = pm.map(|r| (r.get::<_, String>(0), r.get::<_, String>(1), r.get::<_, Option<String>>(2))).filter(|m| m.0 == "improvement") {
+                    let ir = c
+                        .query_opt(
+                            "SELECT a.text, a.reply, a.served_by, coalesce(j.name, '') FROM spine_asks a LEFT JOIN LATERAL \
+                             (SELECT name FROM spine_joins WHERE did = a.served_by ORDER BY join_id DESC LIMIT 1) j ON true WHERE a.ask_id = $1",
+                            &[&mref],
+                        )
+                        .await?
+                        .map(|r| (r.get::<_, String>(0), r.get::<_, Option<String>>(1), r.get::<_, Option<String>>(2), r.get::<_, String>(3)));
+                    let who = ir.as_ref().map(|r| r.3.clone()).filter(|w| !w.is_empty());
+                    let about = match (&ir, &who) {
+                        (Some(r), Some(w)) => format!(" \u{2014} on {w}'s reply to {}: {}", repr_str(&r.0), repr_str(&crate::py::cut_chars(r.1.as_deref().unwrap_or_default(), 800))),
+                        _ => String::new(),
+                    };
+                    notes.push(format!("THE IMPROVEMENT MARKED ({p}): {}{about}", note.filter(|n| !n.is_empty()).unwrap_or_else(|| "no note".into())));
+                    if self.caps().iter().any(|cap| cap == "tools:propose") {
+                        sv.require = Some("propose".into()); // W116: under an improvement marker the kernel REQUIRES the proposal
+                    }
+                    if let Some(w) = &who {
+                        if let Some(tpl) = crate::services_live::get(c, &u, &format!("{w}.template")).await? {
+                            notes.push(format!("{w}'S TEMPLATE on the shelf (version {}): {}", python_str(&tpl["version"]), crate::py::cut_chars(&py_dumps(&tpl["manifest"]), 1200)));
+                        }
+                        notes.push(format!(
+                            "If you see ONE concrete change to {w}'s template, prompt, skill or graph that would cure this, call the propose tool ONCE with for='{w}' and the WHOLE declaration as body \u{2014} it lands as a draft under that body's owner, who cuts it; never offer to cut."
+                        ));
+                        if let Some(by) = ir.as_ref().and_then(|r| r.2.clone()).filter(|b| !b.is_empty()) {
+                            if !read.contains(&by) {
+                                read.push(by);
+                            }
+                        }
+                    }
+                }
+            }
+        }
         // the identity agent holds the ceremony and the seats; under an experiment it reads the trial life's
         // claims off the kernel's record, never its own words
         if self.function.as_deref() == Some("identify") {
@@ -935,7 +979,7 @@ impl Agent {
             .filter(|j| !j.is_empty())
             .map(str::to_string)
             .or_else(|| hull::judging_for(self.function.as_deref(), sv.experiment.is_some(), false, sv.grading.is_some()).map(str::to_string));
-        let shaped = reply::offered(Some(&self.name), dial(reply::DIAL).as_deref()) && self.lane.acting();
+        let shaped = reply::offered(Some(&self.name), dial(reply::DIAL).as_deref()) && self.lane.acting() && sv.require.is_none();
         let judging = judging.filter(|_| shaped);
         let mut door = Door::shut();
         if shaped {
@@ -950,7 +994,7 @@ impl Agent {
         }
         let rounds = if self.rounds > 0 { self.rounds } else { mind::ROUNDS };
         let who = self.who(Some(sv.ask.as_str()).filter(|a| !a.is_empty()));
-        let require = judging.as_ref().map(|_| reply::TOOL);
+        let require = judging.as_ref().map(|_| reply::TOOL).or(sv.require.as_deref());
         let (mut said, mut acts) =
             mind::think(&self.lane, g, &who, &mind, &system, &prompt, &mut door, require, rounds + usize::from(shaped), self.deltas.as_ref()).await?;
         if let Some(h) = &door.held {
@@ -1020,7 +1064,7 @@ impl Agent {
             }
             let tested = crate::policy::golden_step(cases, missed.len());
             // a finding that stands (a cloud difference, the unread detections) is said once a day, not at every check
-            let standing = cloud || observe.starts_with("detections-") || ["minds-available", "shelf-healthy", "grants-match", "plans-answered"].contains(&observe);
+            let standing = cloud || observe.starts_with("detections-") || ["minds-available", "shelf-healthy", "grants-match", "plans-answered", "improvements-reviewed"].contains(&observe);
             steps.push(if cloud {
                 format!("on duty under my own policy ({duty}) \u{2014} the cloud read through the tool shelf, compared by fixed code")
             } else {
@@ -1638,6 +1682,16 @@ impl Agent {
                     let kept = !v["candidate"].is_null() || !v["verdict"].is_null();
                     Some(("grader", v, kept))
                 }
+                "critique" => {
+                    // the critic's risk, read off its words by the form
+                    let r = experiments::risk_of(reply_text);
+                    let line = reply_text
+                        .lines()
+                        .find(|ln| ln.to_lowercase().trim_start_matches(['*', ' ']).starts_with("risk:") && ln.contains('\u{2014}'))
+                        .and_then(|ln| ln.split_once('\u{2014}').map(|x| x.1.trim().to_string()));
+                    let kept = r.is_some();
+                    Some(("critic", json!({"risk": r, "line": line}), kept))
+                }
                 f => chips::reviewer_of_function(f).map(|reviewer| {
                     let (v, kept) = chips::verdict_of(reviewer, reply_text);
                     (reviewer, v, kept)
@@ -1701,6 +1755,7 @@ impl Agent {
             experiment: None,
             pin: None,
             case: false,
+            require: None,
         };
         let text = sv.text.clone();
         let walk = self.walk(g, &mut sv, &text).await?;
@@ -2005,6 +2060,7 @@ impl Agent {
                 experiment: None,
                 pin: arm.clone(),
                 case: true,
+                require: None,
             };
             let out = Self::stalled(self.walk(g, &mut sv, &text).await?);
             replies.push(json!(out.reply));
@@ -2526,6 +2582,7 @@ mod tests {
             experiment: None,
             pin: Some("stall-a".into()),
             case: false,
+            require: None,
         };
         let back = Serving::from_value(&serde_json::from_str(&sv.to_value().to_string()).unwrap());
         assert_eq!(back.to_value(), sv.to_value());
@@ -2550,8 +2607,8 @@ mod tests {
         assert_eq!(carries(&grader, false), Ok(()));
         assert!(carries(&grader, true).unwrap_err().contains("binding"));
         let mut critic = grader.clone();
-        critic["function"] = json!("critique");
-        assert!(carries(&critic, false).unwrap_err().contains("the grader, the identity agent, the architect, the security agent, the two keepers and the planner only"));
+        critic["function"] = json!("something-else");
+        assert!(carries(&critic, false).unwrap_err().contains("the grader, the identity agent, the architect, the security agent, the two keepers, the planner and the critic only"));
         for (function, tool) in [("minds", "tools:minds"), ("tools", "tools:services")] {
             let mut keeper = grader.clone();
             keeper["function"] = json!(function);

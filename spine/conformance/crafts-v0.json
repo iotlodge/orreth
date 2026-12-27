@@ -4303,7 +4303,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed"
    }
   },
   {
@@ -8337,7 +8337,8 @@
      "minds-available",
      "shelf-healthy",
      "grants-match",
-     "plans-answered"
+     "plans-answered",
+     "improvements-reviewed"
     ]
    }
   },
@@ -10149,7 +10150,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed"
    }
   },
   {
@@ -11425,7 +11426,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 2 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered"
+    "reason": "objective 2 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed"
    }
   },
   {
@@ -11542,6 +11543,108 @@
         "says": [
          "cannot move",
          "keep the shelf healthy"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: policy, the shipped critic policy, with its golden set",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "critic",
+     "version": "0.1.0",
+     "agent": "critic",
+     "words": "The critic agent's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "Every book of work leaves the kernel better.",
+     "objectives": [
+      {
+       "name": "reviewed",
+       "words": "Check that every improvement marked has a proposal from me.",
+       "every_s": 900,
+       "observe": "improvements-reviewed",
+       "accept": "No improvement marked in the last day has waited more than thirty minutes for a proposal.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.5
+     },
+     "stop": "A person rests this duty from the schedules list; a rested duty stays in the record and can be started again. Resting it does not stop the critic from reviewing or proposing.",
+     "golden": [
+      {
+       "name": "nothing was marked",
+       "objective": "reviewed",
+       "given": {
+        "marked": 0,
+        "proposed": 0,
+        "late": 0,
+        "waiting": 0
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "nothing to report"
+        ]
+       }
+      },
+      {
+       "name": "every improvement has its proposal, one is still being written",
+       "objective": "reviewed",
+       "given": {
+        "marked": 4,
+        "proposed": 3,
+        "late": 0,
+        "waiting": 3
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "3 of the 4",
+         "3 of my proposals wait"
+        ]
+       }
+      },
+      {
+       "name": "two improvements have waited too long for a proposal",
+       "objective": "reviewed",
+       "given": {
+        "marked": 4,
+        "proposed": 2,
+        "late": 2,
+        "waiting": 2
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "2 of the 4",
+         "no proposal"
+        ]
+       }
+      },
+      {
+       "name": "old proposals still wait for their owners, nothing new is marked",
+       "objective": "reviewed",
+       "given": {
+        "marked": 0,
+        "proposed": 0,
+        "late": 0,
+        "waiting": 5
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "5 of my proposals wait"
         ]
        }
       }

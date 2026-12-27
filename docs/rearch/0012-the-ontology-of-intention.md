@@ -3092,6 +3092,64 @@ shipped set. One more shared case (crafts 290 → 291).
 *Next in B3:* the critic (the Rust door must carry `propose`), then mitl (`acquire`), then the
 librarian.
 
+### B3, fifth piece: the critic under its own policy, and its tool at the Rust door (2026-12-26, on JB's word: “move forward with remaining in-scope agents”)
+
+**What is built.**
+
+- **The Rust agent program's tool door carries `propose`.** The critic's proposal was Python only;
+  it is now also kernel code in Rust (`operating_live::propose` and `owner_of`): a draft under the
+  owner of the agent it is for, marked with the improvement it came from, with the recorded fact
+  that tells the owner's Console. A template proposed for an agent is that agent's next version,
+  whatever name the critic gave it (W114).
+- **The Rust program does what the critic does when an improvement is marked:** it reads the
+  marked reply, the agent that gave it and that agent's template, and the kernel requires the
+  proposal on the first round (W116). Under an experiment it writes the critic's signed verdict
+  (its risk) as the grader writes its own.
+- **The critic's own policy** (`policy/critic-policy.v0.json`): one duty every fifteen minutes,
+  `reviewed`, no act. Fixed code reads the improvements marked in the last 24 hours and whether
+  each has a proposal. One left more than thirty minutes with none is a concern, said in the chat
+  once. It also says how many of its proposals still wait in their owners' drafts; that is not a
+  concern. The model is never asked. Four known cases.
+- Because it ships a policy, the critic now runs as a Rust process on every kernel with no setting.
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 107 | **The reviewing itself stays where it is:** the kernel asks the critic when an improvement is marked. The duty watches that each marked improvement got its proposal. | The same line as decisions 83, 94 and 103. |
+| 108 | **Thirty minutes before a missing proposal is late,** and the duty runs every fifteen. | An improvement can pass through the planner before it reaches the critic; ten minutes would cry wolf. |
+| 109 | **Proposals waiting in owners' drafts are counted and said, never a concern.** | The cut is the owner's (rule 11 and the Workshop's law). Saying the count keeps them from being forgotten; calling it a concern would push a person. |
+| 110 | **“Every improvement” means every improvement marker here,** whoever marked it and whatever it is about. | The kernel hands every one to the critic today. If some kinds should not get a proposal, that is a change to who is asked, not to this check. |
+| 111 | **`propose` is not a policy act.** The policy's `acts` stay empty. | A policy act is something the agent proposes to a person for a yes. A draft changes nothing until its owner cuts it, so it is a routine tool, as on the Python program. |
+
+**Proven.** Live on the Rust kernel (`tests/firmware.rs`,
+`the_critic_proposes_under_an_improvement_and_watches_that_each_has_a_proposal`): seated as a Rust
+process with no setting; a person marked an improvement on the echo's reply; the kernel asked the
+critic under it; the critic's tool put a draft under the owner, named for the echo, marked with
+the improvement, one recorded use; the duty declared at fifteen minutes; quiet with the proposal
+made, after its four known cases, with no model; an improvement left forty minutes with no
+proposal said once and then kept out of the chat. Unit tests hold the words and the shipped set.
+One more shared case (crafts 291 → 292).
+
+**Said plainly, what is not built or not proven:**
+
+- **“The kernel requires the proposal on the first round” is not proven on the Rust program.** The
+  proof uses a scripted model, which calls the tool because its script says so. The rule is in the
+  code path a real model takes and needs JB's walk with a real model.
+- **The critic's verdict on an experiment was not driven live on the Rust program.** It is written
+  as the grader's is; a trial needs the whole experiment rig, which this proof does not light.
+- **The duty does not ask the critic again for a missing proposal.** It says.
+- **Whether a proposal was a good one is not checked.** The Experiment judges that when the owner
+  cuts it.
+- **“Review on close” (§9.3) is not built:** nothing asks the critic when a book of work closes.
+  Today it is asked when an improvement is marked, and when a person asks it.
+- **The words the proposal tool answers with are ported by hand** and proven live on the Rust
+  kernel only (as decision 100).
+- **For JB's kernel:** one new built-in item (the critic's policy), so the built-in list waits for
+  `approve the built-in list` after the next restart.
+
+*Next in B3:* mitl (the Rust door must carry `acquire`), then the librarian.
+
 ### Design note: firmware is never rested; its duties are slowed to a limit, never stopped (2026-12-26, JB's lock, NOT built)
 
 JB's words, in order: “I do like the approach that firmware can not be rested. Similar to why I want

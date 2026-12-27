@@ -5,6 +5,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — the live proof of the security agent, the golden set and the seating rule · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the live proof of the stablekeeper and the toolkeeper under their own policies, and of their two tools at the Rust door · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fourth piece: the planner (JB 2026-12-26) — the live proof of the planner under its own policy · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the live proof of the critic under its own policy and of its `propose` tool at the Rust door · 2026-12-26
 //! THE FIRMWARE AGENT'S PROOF (canon 0012 §17, B1b), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test firmware -- --nocapture
@@ -2556,6 +2557,186 @@ async fn the_planner_watches_the_plans_the_kernel_asked_for_under_its_own_policy
     println!("plans · an intention that cannot move is named: {}", five["reply"].as_str().unwrap());
 
     let pids: Vec<u32> = ["planner"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+/// B3: THE CRITIC UNDER ITS OWN POLICY, AND ITS TOOL AT THE RUST DOOR (canon 0012 §9.3; JB's word 2026-12-26:
+/// "move forward with remaining in-scope agents"). The critic runs on the kernel's own program with no setting
+/// naming it, because it ships its own policy. A person marks an improvement on another agent's reply; the kernel
+/// asks the critic under that marker; the critic reads the marked reply and that agent's template, and its
+/// `propose` tool lands a draft under that agent's owner, marked with the improvement it came from. Every fifteen
+/// minutes fixed code checks that every improvement marked has a proposal; one left with none is said in the chat.
+#[tokio::test]
+async fn the_critic_proposes_under_an_improvement_and_watches_that_each_has_a_proposal() {
+    if !rig_up("the_critic_proposes_under_an_improvement_and_watches_that_each_has_a_proposal") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "3600");
+    std::env::set_var("SPINE_GRADE_LIVE", "off");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    std::env::remove_var("SPINE_REPLY_TOOL");
+    // the scripted model: the critic proposes the echo's next template, then says so
+    let body = json!({"format": "orreth-resident-template/1", "name": "echo", "version": "0.1.1", "nature": "repeats your words back; no mind",
+                      "persona": "a plain-spoken echo that greets first", "graph": "echo.v0", "capabilities": ["ask"]});
+    std::env::set_var(
+        "SPINE_FAKE_SCRIPT",
+        json!([{"tool": "propose", "args": {"for": "echo", "kind": "template", "name": "echo-greet-before-repeat", "body": body, "words": "greet first, then echo"}}, {"text": "I proposed a greeting for echo; the owner cuts it. {result}"}]).to_string(),
+    );
+    std::env::remove_var("SPINE_FIRMWARE_HULL"); // "policy decides": the setting names nobody
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    let crew = home.join("crew.v0.json");
+    let seat = |f: &str| json!({"template": spine_dir().join(format!("templates/{f}")).display().to_string()});
+    std::fs::write(&crew, json!({"format": "orreth-crew/1", "seats": [seat("echo-resident.v0.json"), seat("firmware-critic.v0.json")]}).to_string()).unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch");
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let jb = sit(port, "jb").await;
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "critic")["state"] == json!("alive") && body_of(v, "echo")["state"] == json!("alive")).await;
+    let did = body_of(&v, "critic")["did"].as_str().unwrap().to_string();
+    assert_eq!((body_of(&v, "critic")["hull"].clone(), body_of(&v, "echo")["hull"].clone()), (json!("rust"), json!("python")), "{v}");
+    println!("seated · the critic runs on the kernel's own program with no setting naming it, because it ships its own policy");
+
+    // ---- the echo answers; a person marks an improvement on that reply; the kernel asks the critic under the marker
+    let (s, asked) = knock(port, "POST", "/ask", Some(&json!({"text": "echo, good morning", "to": ["echo"]})), &jb).await;
+    assert_eq!(s, 201, "{asked}");
+    let aid = asked["ids"][0].as_str().unwrap().to_string();
+    wait_for(port, &format!("/ask/{aid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("replied")).await;
+    let (s, m) = knock(port, "POST", "/mark", Some(&json!({"kind": "improvement", "ref": aid, "note": "echo could greet before it echoes"})), &jb).await;
+    assert!(s < 300, "the mark: {s} {m}");
+    let mid: String = g.client().query_one("SELECT marker_id FROM spine_markers WHERE scope = $1 AND kind = 'improvement' AND ref = $2", &[&u, &aid]).await.expect("the improvement is marked").get(0);
+    let end = Instant::now() + Duration::from_secs(120);
+    let (draft_id, person, name, words, body_txt) = loop {
+        if let Some(r) = g.client().query_opt("SELECT draft_id, person, name, words, body FROM spine_drafts WHERE scope = $1 AND from_marker = $2", &[&u, &mid]).await.unwrap() {
+            break (r.get::<_, String>(0), r.get::<_, String>(1), r.get::<_, String>(2), r.get::<_, String>(3), r.get::<_, String>(4));
+        }
+        assert!(Instant::now() < end, "the critic's proposal never landed");
+        tokio::time::sleep(Duration::from_millis(300)).await;
+    };
+    let owner: String = g.client().query_one("SELECT person FROM spine_owner WHERE scope = $1", &[&u]).await.unwrap().get(0);
+    assert_eq!(person, owner, "the draft is under the owner of the agent it is for (the echo holds no seat, so the world's owner)");
+    assert_eq!(name, "echo", "a template proposed for an agent is that agent's next version, whatever the critic called it");
+    assert_eq!(words, format!("proposed by the critic from marker {mid} \u{2014} for echo: the echo template: greet first, then echo (named for echo \u{2014} the critic called it echo-greet-before-repeat)"));
+    let b: Value = serde_json::from_str(&body_txt).unwrap();
+    assert_eq!((b["name"].as_str(), b["persona"].as_str()), (Some("echo"), Some("a plain-spoken echo that greets first")));
+    let call = g.client().query_one("SELECT ask, ok, result FROM spine_tool_calls WHERE did = $1 AND tool = 'propose'", &[&did]).await.expect("one recorded use of the propose tool");
+    let (cask, ok, result): (String, bool, String) = (call.get(0), call.get(1), call.get(2));
+    assert!(ok && result.starts_with(&format!("proposed the echo-greet-before-repeat template draft ({draft_id}) under {owner}'s seat \u{2014} it reads whole; proposed by the critic from marker {mid}")), "{result}");
+    let done = wait_for(port, &format!("/ask/{cask}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("replied")).await;
+    assert!(done["reply"].as_str().unwrap().starts_with("I proposed a greeting for echo; the owner cuts it."), "{done}");
+    let journey = done["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    assert!(journey.contains("used the propose tool through the door"), "{journey}");
+    println!("proposed · asked under the improvement, the critic's tool put a draft under the owner: {words}");
+
+    const REVIEWED: &str = "Check that every improvement marked has a proposal from me.";
+    let r = g.client().query_one("SELECT schedule_id, every_s, active FROM spine_schedules WHERE scope = $1 AND runner = 'critic' AND text = $2", &[&u, &REVIEWED]).await.expect("the duty is declared");
+    let (sid, every, active): (String, i32, bool) = (r.get(0), r.get(1), r.get(2));
+    assert_eq!((every, active), (900, true), "every fifteen minutes");
+    let round = |n: i64| {
+        let (g, jb, sid) = (&g, jb.clone(), sid.clone());
+        async move {
+            g.client().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = $1", &[&sid]).await.unwrap();
+            let end = Instant::now() + Duration::from_secs(120);
+            let ask = loop {
+                let rows = g.client().query("SELECT o.ref FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref WHERE o.schedule_id = $1 AND a.status IN ('replied', 'failed', 'awaiting-confirm', 'cancelled') ORDER BY o.at", &[&sid]).await.unwrap();
+                if rows.len() as i64 >= n {
+                    break rows[(n - 1) as usize].get::<_, String>(0);
+                }
+                assert!(Instant::now() < end, "check {n} never landed");
+                tokio::time::sleep(Duration::from_millis(300)).await;
+            };
+            let (_, v) = knock(port, "GET", &format!("/ask/{ask}"), None, &jb).await;
+            let journey = v["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+            let metered: i64 = g.client().query_one("SELECT count(*) FROM spine_meter WHERE ask = $1", &[&ask]).await.unwrap().get(0);
+            (v, journey, metered)
+        }
+    };
+
+    // ---- the duty: the one improvement has its proposal; quiet, no model asked, the known cases shown first
+    let (one, journey, metered) = round(1).await;
+    assert_eq!(
+        (one["reply"].clone(), one["quiet"].clone(), metered),
+        (
+            json!("1 of the 1 improvement marked in the last 24 hours has a proposal from me, and none has waited more than 30 minutes. 1 of my proposals waits in its owner's drafts for the owner to open in the Workshop and cut or discard. Nothing needs a person now."),
+            json!(true),
+            0
+        ),
+        "{one}"
+    );
+    assert!(
+        journey.contains("on duty under my own policy (reviewed) \u{2014} checked from the kernel's record by fixed code")
+            && journey.contains("tested my check on the 4 known cases in my policy \u{2014} every answer was right")
+            && journey.contains("no model was asked"),
+        "{journey}"
+    );
+    println!("improvements · each has its proposal, said quietly after the check passed its own known cases: {}", one["reply"].as_str().unwrap());
+
+    // ---- an improvement marked forty minutes ago that never got a proposal: said in the chat, once
+    g.client()
+        .execute("INSERT INTO spine_markers (marker_id, kind, ref, by_did, note, scope, at) VALUES ($1, 'improvement', $2, $3, 'left behind', $4, now() - interval '40 minutes')", &[&format!("mk_lost{tok}"), &aid, &did, &u])
+        .await
+        .unwrap();
+    let (two, _, metered) = round(2).await;
+    assert_eq!(
+        (two["reply"].clone(), two["quiet"].clone(), metered),
+        (
+            json!("1 of the 2 improvements marked in the last 24 hours has no proposal from me after more than 30 minutes. A marked improvement changes nothing until a proposal reaches the owner of the agent it is about. A person should check that my AI model and the planner's are answering. 1 of my proposals waits in its owner's drafts for the owner to open in the Workshop and cut or discard."),
+            json!(false),
+            0
+        ),
+        "{two}"
+    );
+    let (three, journey, _) = round(3).await;
+    assert_eq!((three["reply"].clone(), three["quiet"].clone()), (two["reply"].clone(), json!(true)), "the same finding later is kept out of the chat: {three}");
+    assert!(journey.contains("this was already said today and nothing is new"), "{journey}");
+    println!("improvements · one left with no proposal is said once: {}", two["reply"].as_str().unwrap());
+
+    let pids: Vec<u32> = ["critic", "echo"].iter().filter_map(|n| bodies.pid_of(n)).collect();
     lit.stop().await;
     let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
     drop(g);
