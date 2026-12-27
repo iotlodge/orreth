@@ -985,6 +985,94 @@
    "expect": {
     "words": "Are you sure? The purge-memory act is consequential \u2014 it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms."
    }
+  },
+  {
+   "name": "purge_key: 'librarian/note-1' for 'librarian'",
+   "kind": "purge_key",
+   "input": {
+    "key": "librarian/note-1",
+    "name": "librarian"
+   },
+   "expect": {
+    "key": "note-1"
+   }
+  },
+  {
+   "name": "purge_key: \"'note-1'\" for 'librarian'",
+   "kind": "purge_key",
+   "input": {
+    "key": "'note-1'",
+    "name": "librarian"
+   },
+   "expect": {
+    "key": "note-1"
+   }
+  },
+  {
+   "name": "purge_key: '  \"librarian/a/b\" ' for 'librarian'",
+   "kind": "purge_key",
+   "input": {
+    "key": "  \"librarian/a/b\" ",
+    "name": "librarian"
+   },
+   "expect": {
+    "key": "a/b"
+   }
+  },
+  {
+   "name": "purge_key: 'other/note' for 'librarian'",
+   "kind": "purge_key",
+   "input": {
+    "key": "other/note",
+    "name": "librarian"
+   },
+   "expect": {
+    "key": "other/note"
+   }
+  },
+  {
+   "name": "purge_key: 'note' for ''",
+   "kind": "purge_key",
+   "input": {
+    "key": "note",
+    "name": ""
+   },
+   "expect": {
+    "key": "note"
+   }
+  },
+  {
+   "name": "nothing_held: librarian holds no 'note-1'",
+   "kind": "nothing_held",
+   "input": {
+    "name": "librarian",
+    "key": "note-1"
+   },
+   "expect": {
+    "words": "Nothing was removed: librarian holds no memory named 'note-1'. Check the name and ask again; nothing was asked of you because there was nothing to remove."
+   }
+  },
+  {
+   "name": "nothing_held: librarian holds no \"it's\"",
+   "kind": "nothing_held",
+   "input": {
+    "name": "librarian",
+    "key": "it's"
+   },
+   "expect": {
+    "words": "Nothing was removed: librarian holds no memory named \"it's\". Check the name and ask again; nothing was asked of you because there was nothing to remove."
+   }
+  },
+  {
+   "name": "weather_words: no place, and a place the map cannot find",
+   "kind": "weather_words",
+   "input": {
+    "place": "Nowhere, Zz"
+   },
+   "expect": {
+    "no_place": "I do not know your place yet \u2014 nothing in your profile says where you are, so I read no weather rather than someone else's. Say \"I live in <town, region>\" and ask again.",
+    "no_coords": "Your profile says you live in Nowhere, Zz, but I cannot find that place on a map, so I cannot read its weather. This is not an outage, and asking again will not help. Please tell me the place again with the town and its region, for example \"I live in Boulder, Colorado\"."
+   }
   }
  ]
 }

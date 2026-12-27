@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8, the human profile on the ground (W58) · 2026-09-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the weather tool's ground on the Rust kernel: `place_for_ask` · `find_again` · `weather` (+ its words), the observation lifted out of `tell` into `observe`, unchanged · 2026-12-26
 //! The human profile on the ground — `orreth_spine.profile`'s record half
 //! ported (P7 sp8, W58): one table of provenance-labeled claims per person,
 //! every change a FACT through the outbox with the chain (`[person, the
@@ -16,7 +17,7 @@ use crate::hash::content_hash;
 use crate::markers_live;
 use crate::outbox;
 use crate::profile::{
-    label_of, place_default, read_words, row_words, short, slice_words, FIELDS, GEOCODER, KERNEL,
+    label_of, no_coords_words, place_default, weather_words, NO_PLACE_WORDS, read_words, row_words, short, slice_words, FIELDS, GEOCODER, KERNEL,
     NOTHING_WORDS, OBSERVED, PROFILE_REF, TOLD, WITHDRAWN,
 };
 use crate::rail_error::RailError;
@@ -140,6 +141,141 @@ pub async fn geocode(place: &str) -> Option<Value> {
     .flatten()
 }
 
+/// The kernel's observation beside a told place (`profile._observe`): the row and its own fact, inside the
+/// caller's transaction. The new marker's id comes back.
+async fn observe(tx: &tokio_postgres::Transaction<'_>, scope: &str, person: &str, place: &str, sn: &Value, ask: Option<&str>, parent: &str) -> Result<String, RoadError> {
+    let place = place.to_string();
+    let omid = markers_live::new_id();
+    let label = sn["label"]
+        .as_str()
+        .filter(|l| !l.is_empty())
+        .unwrap_or(&place)
+        .to_string();
+    let (lat, lon) = (
+        sn["lat"].as_f64().unwrap_or_default(),
+        sn["lon"].as_f64().unwrap_or_default(),
+    );
+    let zone = sn["zone"].as_str().map(str::to_string);
+    let onote = format!("{KERNEL} observed: {label} is at {lat:.2},{lon:.2}");
+    markers_live::insert(
+        &tx,
+        &omid,
+        "observation",
+        Some(parent),
+        ask.unwrap_or(person),
+        KERNEL,
+        Some(&onote),
+        scope,
+    )
+    .await?;
+    tx.execute(
+        "INSERT INTO spine_profile (scope, person, field, value, asserted_by, state, evidence, lat, lon, zone, \
+         by_did, marker, ask) VALUES ($1, $2, 'place', $3, 'kernel', 'trusted', $4, $5, $6, $7, $8, $9, $10)",
+        &[&scope, &person, &label, &place, &lat, &lon, &zone, &KERNEL, &omid, &ask],
+    )
+    .await?;
+    let oe = Mint {
+        kind: "event".into(),
+        r#type: OBSERVED.into(),
+        universe_id: scope.to_string(),
+        scope_path: scope.to_string(),
+        payload: json!({"ref": person, "hash": content_hash(&json!({"place": place, "lat": lat, "lon": lon})),
+                        "field": "place", "value": label, "asserted_by": "kernel", "state": "trusted",
+                        "evidence": place, "lat": lat, "lon": lon, "zone": zone, "by": KERNEL,
+                        "source": "open-meteo geocoder"}),
+        correlation_id: Some(ask.unwrap_or(person).to_string()),
+        authority_chain: Some(vec![KERNEL.to_string()]),
+        aggregate: None,
+        marker: Some(json!({"kind": "observation", "id": omid, "parent": parent, "by": KERNEL})),
+    }
+    .mint()?;
+    outbox::add_row(
+        &tx,
+        &envelope::encode(&oe)?,
+        oe["message_id"].as_str().unwrap_or_default(),
+    )
+    .await?;
+    Ok(omid)
+}
+
+/// `profile.place_for_ask`: the place that rode with the ask, else the asker's told place on this ground, with
+/// its observed coordinates or `lat: null`. `Null` when nothing says where the person is.
+pub async fn place_for_ask(g: &Ground, scope: &str, ask: Option<&str>) -> Result<(Value, Option<String>, bool), RoadError> {
+    let Some(ask) = ask else { return Ok((Value::Null, None, false)) };
+    let Some(r) = g.client().query_opt("SELECT carried_profile, person FROM spine_asks WHERE ask_id = $1", &[&ask]).await? else {
+        return Ok((Value::Null, None, false));
+    };
+    let who: Option<String> = r.get(1);
+    let rode: Value = r.get::<_, Option<String>>(0).and_then(|c| serde_json::from_str(&c).ok()).unwrap_or(Value::Null);
+    if crate::py::truthy(&rode["place"]) {
+        return Ok((rode["place"].clone(), who, true));
+    }
+    let Some(person) = who.clone().filter(|p| !p.is_empty()) else { return Ok((Value::Null, None, false)) };
+    Ok((place_default(&claims(g, scope, &person, false).await?), who, false))
+}
+
+/// `profile.find_again` (W182): a told place with no coordinates is asked of the map again when it is needed.
+/// Found: the observation lands beside the told place and the place comes back with its coordinates. Not
+/// found: `Null`, and nothing is written. A place that rode in with the ask is found for this ask only.
+pub async fn find_again(g: &mut Ground, scope: &str, ask: Option<&str>) -> Result<Value, RoadError> {
+    let (place, who, rode) = place_for_ask(g, scope, ask).await?;
+    if place.is_null() || place["lat"].is_number() {
+        return Ok(if place["lat"].is_number() { place } else { Value::Null });
+    }
+    let name = place["place"].as_str().unwrap_or_default().to_string();
+    let Some(seen) = geocode(&name).await else { return Ok(Value::Null) };
+    if let (false, Some(person)) = (rode, who.filter(|p| !p.is_empty())) {
+        let told = claims(g, scope, &person, false).await?.into_iter().find(|c| c["field"] == json!("place") && c["asserted_by"] == json!("human"));
+        if let Some(t) = told.filter(|t| t["value"].as_str() == Some(name.as_str())) {
+            let tx = g.client_mut().transaction().await?;
+            observe(&tx, scope, &person, &name, &seen, ask, t["marker"].as_str().unwrap_or_default()).await?;
+            tx.commit().await?;
+        }
+    }
+    Ok(json!({"place": name, "lat": seen["lat"], "lon": seen["lon"], "zone": seen["zone"].as_str().filter(|z| !z.is_empty())}))
+}
+
+/// The forecast road (Open-Meteo, no key).
+const FORECAST: &str = "https://api.open-meteo.com/v1/forecast";
+
+/// `tools._weather`: the temperature outside. With no latitude and longitude given it reads the asker's own
+/// place from their profile; a person who has told the ground no place is told so, never someone else's weather.
+pub async fn weather(g: &mut Ground, scope: &str, ask: Option<&str>, args: &Value) -> Result<String, String> {
+    let (place, lat, lon) = match (args["latitude"].as_f64(), args["longitude"].as_f64()) {
+        (Some(lat), Some(lon)) => (None, lat, lon),
+        _ => {
+            let (mut place, _, _) = place_for_ask(g, scope, ask).await.map_err(|e| e.to_string())?;
+            if place.is_null() {
+                return Ok(NO_PLACE_WORDS.to_string());
+            }
+            if !place["lat"].is_number() {
+                let again = find_again(g, scope, ask).await.map_err(|e| e.to_string())?;
+                if again.is_null() {
+                    return Ok(no_coords_words(place["place"].as_str().unwrap_or_default()));
+                }
+                place = again;
+            }
+            (place["place"].as_str().map(str::to_string), place["lat"].as_f64().unwrap_or_default(), place["lon"].as_f64().unwrap_or_default())
+        }
+    };
+    let current = tokio::task::spawn_blocking(move || -> Result<Value, String> {
+        let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(10)).build();
+        let resp = agent
+            .get(FORECAST)
+            .query("latitude", &lat.to_string())
+            .query("longitude", &lon.to_string())
+            .query("current", "temperature_2m,apparent_temperature")
+            .query("temperature_unit", "fahrenheit")
+            .call()
+            .map_err(|e| e.to_string())?;
+        let doc: Value = serde_json::from_str(&resp.into_string().map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+        Ok(doc["current"].clone())
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    Ok(weather_words(place.as_deref(), lat, lon, &current))
+}
+
 /// A person's own word lands TRUSTED as a fact; a told PLACE is geocoded
 /// once (`geocode: true`) and the coordinates land beside it as an OBSERVED
 /// row + fact in the same motion. Returns `{told, observed, words}`.
@@ -259,56 +395,7 @@ pub async fn tell(
         *told_row = Some(r.get::<_, i64>(0));
         outbox::add_row(&tx, &raw, e["message_id"].as_str().unwrap_or_default()).await?;
         if let Some(sn) = seen_c.as_ref() {
-            let omid = markers_live::new_id();
-            let label = sn["label"]
-                .as_str()
-                .filter(|l| !l.is_empty())
-                .unwrap_or(&value_s)
-                .to_string();
-            let (lat, lon) = (
-                sn["lat"].as_f64().unwrap_or_default(),
-                sn["lon"].as_f64().unwrap_or_default(),
-            );
-            let zone = sn["zone"].as_str().map(str::to_string);
-            let onote = format!("{KERNEL} observed: {label} is at {lat:.2},{lon:.2}");
-            markers_live::insert(
-                &tx,
-                &omid,
-                "observation",
-                Some(&mid_s),
-                ask_s.as_deref().unwrap_or(&person_s),
-                KERNEL,
-                Some(&onote),
-                &scope,
-            )
-            .await?;
-            tx.execute(
-                "INSERT INTO spine_profile (scope, person, field, value, asserted_by, state, evidence, lat, lon, zone, \
-                 by_did, marker, ask) VALUES ($1, $2, 'place', $3, 'kernel', 'trusted', $4, $5, $6, $7, $8, $9, $10)",
-                &[&scope, &person_s, &label, &value_s, &lat, &lon, &zone, &KERNEL, &omid, &ask_s],
-            )
-            .await?;
-            let oe = Mint {
-                kind: "event".into(),
-                r#type: OBSERVED.into(),
-                universe_id: scope.clone(),
-                scope_path: scope.clone(),
-                payload: json!({"ref": person_s, "hash": content_hash(&json!({"place": value_s, "lat": lat, "lon": lon})),
-                                "field": "place", "value": label, "asserted_by": "kernel", "state": "trusted",
-                                "evidence": value_s, "lat": lat, "lon": lon, "zone": zone, "by": KERNEL,
-                                "source": "open-meteo geocoder"}),
-                correlation_id: Some(ask_s.clone().unwrap_or_else(|| person_s.clone())),
-                authority_chain: Some(vec![KERNEL.to_string()]),
-                aggregate: None,
-                marker: Some(json!({"kind": "observation", "id": omid, "parent": mid_s, "by": KERNEL})),
-            }
-            .mint()?;
-            outbox::add_row(
-                &tx,
-                &envelope::encode(&oe)?,
-                oe["message_id"].as_str().unwrap_or_default(),
-            )
-            .await?;
+            let omid = observe(&tx, &scope, &person_s, &value_s, sn, ask_s.as_deref(), &mid_s).await?;
             *obs_marker = Some(omid);
         }
         tx.commit().await.map_err(RailError::Ground)?;

@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.47.0",
+  "version": "0.48.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -727,8 +727,12 @@
           "does": "mitl is the Master Mind In the Loop: the agent that reads Orreth's design documents and says what a change touches. Every fifteen minutes it looks for an act that has waited more than a day for a person's yes, and says so in the chat once, naming it; the wait list (the bell at the top of the Console) shows each one. Every hour it compares the design documents with what it holds in memory and reads again any passage that changed. It asks no model for either check."
         },
         {
+          "say": "(the librarian's check)",
+          "does": "The librarian is the agent the chat talks to first. Every fifteen minutes it checks that everything asked of it in the last day has an answer. An ask with no answer after ten minutes, or one that ended because its thinking failed, is said in the chat once. An ask that waits for your own yes is not counted as late. It asks no model for this."
+        },
+        {
           "say": "(each check tests itself first)",
-          "does": "The identity, architect, security, grader, planner, critic and mitl agents and the two keepers (stablekeeper for the AI models, toolkeeper for the tool shelf) each keep a short list of known situations in their policy, with the answer their check must give for each (for example: a cloud role with one extra permission must be found; a matching list must stay quiet). Before every run the check is shown those situations. If it gets one wrong, the agent says which one, says its report cannot be relied on until that is put right, and writes it in \u201cread detections\u201d. This costs no model money. An agent with its own policy always runs as a Rust process; nothing needs to be set for that."
+          "does": "The identity, architect, security, grader, planner, critic, mitl and librarian agents and the two keepers (stablekeeper for the AI models, toolkeeper for the tool shelf) each keep a short list of known situations in their policy, with the answer their check must give for each (for example: a cloud role with one extra permission must be found; a matching list must stay quiet). Before every run the check is shown those situations. If it gets one wrong, the agent says which one, says its report cannot be relied on until that is put right, and writes it in \u201cread detections\u201d. This costs no model money. An agent with its own policy always runs as a Rust process; nothing needs to be set for that."
         },
         {
           "say": "toolkeeper, add the MCP server <name> at <command or URL>",

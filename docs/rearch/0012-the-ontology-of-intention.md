@@ -3207,6 +3207,72 @@ one more (`mitl_system`).
 
 *Next in B3:* the librarian.
 
+### B3, seventh piece: the librarian on the kernel's own program, under its own policy (2026-12-26, on JB's word: “move forward with remaining in-scope agents”)
+
+The librarian is the agent a person talks to first. It was the last built-in seat still on the
+Python program.
+
+**What is built.**
+
+- **The Rust agent program carries an agent with no special function.** Until now it carried only
+  agents whose template names a function it knows.
+- **The Rust tool door carries four more tools:** `weather` (the asker's own place from their
+  profile, asked of the map again when it has no coordinates, then the forecast), `mark`,
+  `purge-memory` (with the check before the hold: a memory's name is read as the kernel prints it
+  too, and a removal of nothing never asks for a yes) and `seal-record`.
+- **Tools that come from a tool server on the shelf are offered to the model** (`now`, the four
+  LangChain documentation tools): looked up on the shelf at every thought, so a server added later
+  is offered without a restart. The door could already run them; the agent never offered them.
+- **The librarian's own policy** (`policy/librarian-policy.v0.json`): one duty, `answered`, every
+  fifteen minutes, no act, no model asked. Fixed code reads what was asked of the librarian in the
+  last 24 hours (its own scheduled duties left out). An ask with no answer after ten minutes, or
+  one that ended because its thinking failed, is a concern and is said in the chat once. Five
+  known cases. Because it ships a policy, the librarian now runs as a Rust process with no setting.
+
+**Decisions I made alone (JB may overturn any):**
+
+| # | Decision | Why |
+|---|---|---|
+| 118 | **The librarian's check is “everyone who asked is answered”,** not §9.3's three (memory consolidated hourly, the “done before” index fresh, wiki pages grounded). | None of those three exists to be checked: summaries are made when a conversation is listed, there is no “done before” index and no wiki. A check over things that are not built would be theatre. What the record can answer today is whether the agent people talk to first has left anyone waiting. The intention was widened by one clause to say so. |
+| 119 | **Ten minutes late, a 24-hour window, said once a day.** | The planner's numbers, for the same reason: a model that has stopped answering shows within one check. |
+| 120 | **An ask waiting for the person's own yes, a cancelled one and a denied one are not late.** | The person is the one being waited for, or chose the ending. |
+| 121 | **The librarian's own scheduled duties are left out of the count.** | Ninety-six quiet checks a day would drown the handful of real asks in the sentence a person reads. |
+| 122 | **An agent with no special function is carried by the Rust program.** Which program it runs on is still decided the same way: it ships a policy, or the setting names it. | The survey found nothing in the Python program keyed on the librarian's name, and every plain-agent behaviour already matched on the Rust side. No other shipped plain agent has a policy, so only the librarian moves. |
+| 123 | **A tool the kernel's own tools file does not declare is taken to come from a tool server,** and never keeps an agent off the Rust program; it is offered only while it stands on the shelf and names its server. | As on Python. The other choice, refusing the librarian until every server stands, would make the chat depend on an outside server being up. |
+| 124 | **After a memory is removed, summaries that cited it are rebuilt in the zone the ask was made in, else UTC.** | The Rust rebuild needs a zone and the Python one takes none. The asker's zone is the one a person would expect in a summary's dates. |
+| 125 | **The librarian's daily budget in its policy is one dollar.** | It is the agent a person talks to; half a dollar, as the others have, would stop a busy day's chat. JB may want a different number. |
+
+**Proven.** Live on the Rust kernel (`tests/firmware.rs`,
+`the_librarian_uses_its_tools_at_the_rust_door_and_watches_that_everyone_is_answered`): seated as
+a Rust process with no setting; in one thought the weather tool said it knows no place and read
+nobody else's, `acquire` kept a note, `mark` set a marker (and was not listed as a thing done),
+and removing the note, asked for by the name the kernel prints, waited for the person; on the yes
+the memory was removed once and the reply said so; the duty declared at 900 seconds beside the
+template's own hourly one; quiet after its five known cases, no model asked; an ask left forty
+minutes said once, then kept out of the chat. Unit tests hold the words and the shipped set.
+Shared cases: crafts 293 → 294, tools 75 → 83 (the memory's name, the “nothing held” words, the
+two weather sentences).
+
+**Said plainly, what is not built or not proven:**
+
+- **The forecast call and the map lookup were not run in a proof.** The proof's person has told
+  the kernel no place, so the weather tool stopped before the outside call. The Rust code for both
+  is new (the map lookup reuses the profile's own).
+- **No tool-server tool was offered or run in a proof.** The code that offers them is new; the
+  code that runs them was already proven for the cloud tools.
+- **`seal-record` was not run in a proof.** It is one sentence.
+- **No real model was asked.** The librarian answers through the reply tool by default; the
+  proof's thought ended at the hold, so a structured answer from the Rust librarian was not shown.
+- **§9.3's three objectives for the librarian are not built** (decision 118).
+- **The weather answer's sentence has no shared case** (it needs an outside call on Python).
+- **For JB's kernel:** one new built-in item (the librarian's policy), so the built-in list waits
+  for `approve the built-in list` after the next restart. From that start the librarian, the agent
+  the chat talks to, runs as a Rust process. If the chat behaves differently from before, naming
+  nothing in the setting will not bring it back; removing its policy file would.
+
+**B3's agents are all on the kernel's own program.** What B3 still owes: its close (the register,
+the end-of-B walk list) and B4 (the pace lever for firmware duties, covenant rule 11's exception).
+
 ### Design note: firmware is never rested; its duties are slowed to a limit, never stopped (2026-12-26, JB's lock, NOT built)
 
 JB's words, in order: “I do like the approach that firmware can not be rested. Similar to why I want

@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 2, the tool door moves · 2026-09-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the question asked before a held tool act, in words that name the act (`interlock_words_for`, `services_words`, `minds_phrase`), and `acts_of` · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — `purge_key` · `nothing_held_words` (W193), the same words as the Python door · 2026-12-26
 //! `orreth.tools/1` — the pure half of `orreth_spine.tools` (P7 sp8 row 2, THE
 //! TOOL DOOR MOVES): the built-in tools' DECLARATIONS are data in
 //! `spine/tools.v0.json`, beside the crew manifest, read by BOTH kernels — this
@@ -233,6 +234,19 @@ pub fn on_ground(decl: &Value) -> bool {
 /// Does the gravest act demand a master? The door's flag.
 pub fn master(decl: &Value) -> bool {
     decl["master"] == json!(true)
+}
+
+/// `tools.purge_key` (W193): the kernel prints a removed memory as `<agent>/<key>`, and a model copies that
+/// form back as the key. One leading `<agent>/` is taken off, so the same memory is meant either way.
+pub fn purge_key(key: &str, name: &str) -> String {
+    let key = key.trim().trim_matches(|c| c == '\'' || c == '"');
+    let pre = format!("{name}/");
+    if !name.is_empty() && key.starts_with(&pre) { key[pre.len()..].to_string() } else { key.to_string() }
+}
+
+/// `tools.nothing_held_words` (W193).
+pub fn nothing_held_words(name: &str, key: &str) -> String {
+    format!("Nothing was removed: {name} holds no memory named {}. Check the name and ask again; nothing was asked of you because there was nothing to remove.", crate::py::repr_str(key))
 }
 
 #[cfg(test)]

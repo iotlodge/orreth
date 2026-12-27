@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the door carries the keepers' tools `minds` and `services` (`keeper_live`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the door carries the critic's tool `propose` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the door carries `acquire` · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the door carries `weather` · `mark` · `purge-memory` (with the W193 check before the hold) · `seal-record` · 2026-12-26
 //! THE MIND, FROM RUST (canon 0012 §17, B1b). A firmware agent is the kernel's own program
 //! started in another mode (`orrethd agent …`), a process of its own. This module is that
 //! process's lane to its AI model: the Stable decides which model, the agent's own key pays,
@@ -19,6 +20,7 @@
 //! more for proofs: a fake mind that speaks a fixed reply (`SPINE_FAKE_REPLY`, as the Python
 //! body's) or plays a script of rounds (`SPINE_FAKE_SCRIPT`), and is metered like a real one.
 
+use crate::tools::{nothing_held_words, purge_key};
 use crate::gateway::Gateway;
 use crate::ground::Ground;
 use crate::world::{RoadError, World};
@@ -139,7 +141,7 @@ pub enum Told {
 }
 
 /// The tools this door can run for an agent today, beside the kernel's reply tool.
-pub const CARRIED_TOOLS: [&str; 5] = ["lookup", "minds", "services", "propose", "acquire"];
+pub const CARRIED_TOOLS: [&str; 9] = ["lookup", "minds", "services", "propose", "acquire", "weather", "mark", "purge-memory", "seal-record"];
 
 /// The tool door of one thought: the kernel's own reply tool, and the tools the agent's template
 /// declares that this door carries (`CARRIED_TOOLS`). A mind never sees a tool it could not use.
@@ -262,6 +264,18 @@ impl Door {
         if let Some(words) = work_refusal(g, who, "tool").await {
             return Ok(Told::Refused(words));
         }
+        // W193: a memory's name is read as the kernel prints it too, and a removal of nothing never asks for a yes
+        let args = if name == "purge-memory" {
+            let key = purge_key(args["key"].as_str().unwrap_or_default(), who.name);
+            if !self.confirmed && g.client().query_opt("SELECT 1 FROM spine_memories WHERE namespace = $1 AND key = $2 AND scope = $3 LIMIT 1", &[&who.name, &key, &u]).await?.is_none() {
+                return Ok(Told::Refused(nothing_held_words(who.name, &key)));
+            }
+            let mut a = args;
+            a["key"] = json!(key);
+            a
+        } else {
+            args
+        };
         // a use that must wait for a person: held, never run (an agent on probation waits for every tool it uses)
         if !self.confirmed {
             let class = crate::tools::consequence_of(&decl, Some(&args));
@@ -309,6 +323,58 @@ impl Door {
                     Err(RoadError::Refused(why)) => (cut(&why), cut(&why), false),
                     Err(e) => (cut(&e.to_string()), cut(&e.to_string()), false),
                 }
+            }
+            // the librarian's tools (0.3.0 B3): the weather outside, a marker set, a memory removed, a note sealed
+            "weather" => match crate::profile_live::weather(g, &u, who.ask, &args).await {
+                Ok(said) => (said.clone(), cut(&said), true),
+                Err(e) => (cut(&e), cut(&e), false),
+            },
+            "mark" => {
+                let parent = self.marker.clone();
+                let about = match &parent {
+                    Some(p) => crate::markers_live::get(g, &u, p).await?.and_then(|m| m["ref"].as_str().map(str::to_string)).unwrap_or_else(|| who.did.to_string()),
+                    None => who.did.to_string(),
+                };
+                let (kind, note) = (args["kind"].as_str().unwrap_or_default(), args["note"].as_str());
+                let mut chain = self.chain.clone();
+                if !chain.iter().any(|d| d == who.did) {
+                    chain.push(who.did.to_string());
+                }
+                match crate::markers_live::set_marker(g, who.universe, kind, &about, who.did, parent.as_deref(), note, Some(&chain)).await {
+                    Ok(m) => {
+                        let asked = crate::markers_live::dispatch_interests(g, who.universe, &m, &about, note).await.map(|a| a.len()).unwrap_or(0);
+                        let said = format!(
+                            "marked {about} as {} ({}); {asked} interested bod{} asked to act",
+                            crate::py::repr_str(kind),
+                            m["id"].as_str().unwrap_or_default(),
+                            if asked == 1 { "y" } else { "ies" }
+                        );
+                        (said.clone(), said, true)
+                    }
+                    Err(RoadError::Refused(e)) => (cut(&e), cut(&e), false),
+                    Err(e) => (cut(&e.to_string()), cut(&e.to_string()), false),
+                }
+            }
+            "purge-memory" => {
+                let key = args["key"].as_str().unwrap_or_default();
+                match crate::store::purge(g, &u, who.did, who.name, key).await {
+                    Ok(out) if out["versions"].as_i64().unwrap_or(0) > 0 => {
+                        let about = out["ref"].as_str().unwrap_or_default().to_string();
+                        let zone = zone_of_ask(g, who.ask).await;
+                        let n = crate::digest::rebuild_citing(g, &u, &about, "the digest builder", &zone).await.unwrap_or(0);
+                        let said = format!("purged {} version(s) of {}; {n} digest(s) rebuilt; tombstone keeps the hashes", out["versions"], crate::py::repr_str(&about));
+                        (said.clone(), said, true)
+                    }
+                    Ok(_) => {
+                        let said = nothing_held_words(who.name, key);
+                        (said.clone(), said, true)
+                    }
+                    Err(e) => (cut(&e.to_string()), cut(&e.to_string()), false),
+                }
+            }
+            "seal-record" => {
+                let said = format!("Sealed the note {} \u{2014} it is now permanent.", crate::py::repr_str(args["key"].as_str().unwrap_or("?")));
+                (said.clone(), said, true)
             }
             // words taken into the agent's own memory, under a key (0.3.0 B3: mitl's canon; the librarian's door on Python)
             "acquire" => {
@@ -373,7 +439,10 @@ impl Door {
             _ => ("this door does not carry that tool yet".to_string(), "this door does not carry that tool yet".to_string(), false),
         };
         self.last_ok = ok;
-        self.acts.push(reply::did_line(name, &json!(if ok { journal.as_str() } else { "it failed" })));
+        if name != "mark" {
+            // a marker is its own record: it is not also listed as a thing done, nor filed as an action
+            self.acts.push(reply::did_line(name, &json!(if ok { journal.as_str() } else { "it failed" })));
+        }
         // the record: the call's row, an action under the ask's marker, the fact on the feed
         let mut chain = self.chain.clone();
         if !chain.iter().any(|d| d == who.did) {
@@ -392,7 +461,7 @@ impl Door {
             &[&who.did, &name, &args.to_string(), &ok, &kept, &json!(chain).to_string(), &who.ask, &service, &marker, &root, &origin, &seen],
         )
         .await?;
-        if ok {
+        if ok && name != "mark" {
             let about = format!("{name}:{}", self.marker.as_deref().unwrap_or(who.did));
             crate::markers_live::insert(&tx, &action, "action", self.marker.as_deref(), &about, who.did, Some(name), &u).await?;
             env_marker = Some(json!({"kind": "action", "id": action, "parent": self.marker, "by": who.did}));
@@ -417,6 +486,18 @@ impl Door {
         tx.commit().await?;
         Ok(Told::Said(if ok { told } else { format!("the {name} tool failed honestly: {told}") }))
     }
+}
+
+/// The zone the ask was made in (the ask's, else its session's), else UTC.
+async fn zone_of_ask(g: &Ground, ask: Option<&str>) -> String {
+    let Some(ask) = ask else { return "UTC".to_string() };
+    g.client()
+        .query_opt("SELECT coalesce(nullif(a.zone, ''), nullif(s.zone, '')) FROM spine_asks a LEFT JOIN spine_sessions s ON s.session_id = a.session WHERE a.ask_id = $1", &[&ask])
+        .await
+        .ok()
+        .flatten()
+        .and_then(|r| r.get::<_, Option<String>>(0))
+        .unwrap_or_else(|| "UTC".to_string())
 }
 
 // ---- one round at the gateway ----------------------------------------------------------------------
@@ -852,11 +933,11 @@ mod tests {
         assert_eq!(door.at_once(reply::TOOL, &json!({"answer": "four"})).unwrap(), reply::RECORDED);
         assert_eq!(door.final_, Some(json!({"answer": "four"})));
         // a declared tool this door carries is offered beside the reply tool; one it does not carry is never shown
-        let decls = vec![json!({"name": "lookup", "description": "d", "input_schema": {"type": "object"}}), json!({"name": "weather", "description": "w", "input_schema": {}})];
+        let decls = vec![json!({"name": "lookup", "description": "d", "input_schema": {"type": "object"}}), json!({"name": "add-watch", "description": "w", "input_schema": {}})];
         let mut tooled = Door::with_reply(None).with_tools(decls, None, vec![]);
         assert_eq!(tooled.schemas().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect::<Vec<_>>(), ["reply", "lookup"]);
         assert!(tooled.at_once("lookup", &json!({})).is_none(), "a real tool goes on to the checked call");
-        assert!(tooled.at_once("weather", &json!({})).unwrap().contains("never declared"));
+        assert!(tooled.at_once("add-watch", &json!({})).unwrap().contains("never declared"));
         // a judgement's door carries the judgement's own fields
         let judged = Door::with_reply(Some(reply::verdict_spec("grade")));
         assert!(judged.schemas()[0]["input_schema"]["properties"].get("verdict").is_some());

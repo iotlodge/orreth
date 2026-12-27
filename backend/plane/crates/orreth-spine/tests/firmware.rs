@@ -7,6 +7,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fourth piece: the planner (JB 2026-12-26) — the live proof of the planner under its own policy · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the live proof of the critic under its own policy and of its `propose` tool at the Rust door · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the live proof of mitl under its own policy, the canon read at birth through the `acquire` tool at the Rust door · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the live proof of the librarian on the Rust program: its tools at the Rust door, a held removal walked to its yes, its own duty · 2026-12-26
 //! THE FIRMWARE AGENT'S PROOF (canon 0012 §17, B1b), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test firmware -- --nocapture
@@ -2832,8 +2833,16 @@ async fn mitl_holds_the_canon_from_birth_and_watches_what_waits_for_a_person() {
         assert!(Instant::now() < end, "the canon never landed whole: {} of {on_disk}", held().await);
         tokio::time::sleep(Duration::from_millis(500)).await;
     }
-    let used: i64 = g.client().query_one("SELECT count(*) FROM spine_tool_calls WHERE did = $1 AND tool = 'acquire' AND ok", &[&did]).await.unwrap().get(0);
-    assert_eq!(used, on_disk, "one recorded use of the acquire tool for each passage");
+    // the door keeps the memory, then records the use a moment later: the last record is waited for, never raced
+    let uses = || {
+        let (g, did) = (&g, did.clone());
+        async move { g.client().query_one("SELECT count(*) FROM spine_tool_calls WHERE did = $1 AND tool = 'acquire' AND ok", &[&did]).await.unwrap().get::<_, i64>(0) }
+    };
+    let end = Instant::now() + Duration::from_secs(30);
+    while uses().await < on_disk && Instant::now() < end {
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    assert_eq!(uses().await, on_disk, "one recorded use of the acquire tool for each passage");
     let note: String = g.client().query_one("SELECT note FROM spine_markers WHERE scope = $1 AND kind = 'action' AND ref = $2 AND note LIKE 'MITL acquired%'", &[&u, &did]).await.expect("one marker names the reading").get(0);
     assert_eq!(note, format!("MITL acquired the Orreth ontology v0 \u{2014} {on_disk} passages of the canon"));
     let (key, hash): (String, String) = {
@@ -2937,6 +2946,184 @@ async fn mitl_holds_the_canon_from_birth_and_watches_what_waits_for_a_person() {
     println!("canon · two passages missing from memory were read again by the check itself: {}", two["reply"].as_str().unwrap());
 
     let pids: Vec<u32> = ["mitl"].iter().filter_map(|n| bodies.pid_of(n)).collect();
+    lit.stop().await;
+    let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
+    drop(g);
+    if let Ok(mut g) = Ground::connect(&world.pg_dsn).await {
+        let _ = orreth_spine::ground::prune_scope(&mut g, &world.scope).await;
+    }
+    for p in &pids {
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(*p) && Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        assert!(!alive(*p), "pid {p} outlived the kernel");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+/// B3: THE LIBRARIAN ON THE KERNEL'S OWN PROGRAM, UNDER ITS OWN POLICY (canon 0012 §9.3; JB's word 2026-12-26: "move
+/// forward with remaining in-scope agents"). The librarian, the agent a person talks to first, runs as a Rust
+/// process with no setting naming it. In one thought it uses three of its tools at the Rust door (the weather,
+/// which says it knows no place and reads nobody else's; `acquire`; `mark`) and asks for a fourth, removing a
+/// memory, which waits for the person's yes and then runs once. Every fifteen minutes fixed code checks that
+/// everything asked of it has an answer; an ask left forty minutes is said in the chat once.
+#[tokio::test]
+async fn the_librarian_uses_its_tools_at_the_rust_door_and_watches_that_everyone_is_answered() {
+    if !rig_up("the_librarian_uses_its_tools_at_the_rust_door_and_watches_that_everyone_is_answered") {
+        return;
+    }
+    let _one = ONE_AT_A_TIME.lock().await;
+    let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
+    let u = format!("u:fw-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-firmware-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1"); // the gateway dark: no model is paid
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::set_var("SPINE_KEYCHECK_S", "3600");
+    std::env::set_var("SPINE_GRADE_LIVE", "off");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_FAKE_REPLY");
+    std::env::remove_var("SPINE_REPLY_TOOL");
+    std::env::set_var("SPINE_FAKE_SCRIPT", json!([
+            {"tool": "weather", "args": {}},
+            {"tool": "acquire", "args": {"key": "note-1", "text": "JB likes the long way home."}},
+            {"tool": "mark", "args": {"kind": "improvement", "note": "say the place before the weather"}},
+            {"tool": "purge-memory", "args": {"key": "librarian/note-1"}}
+        ]).to_string());
+    std::env::remove_var("SPINE_FIRMWARE_HULL"); // "policy decides": the setting names nobody
+    std::env::set_var("SPINE_ORRETHD", env!("CARGO_BIN_EXE_orrethd"));
+    let crew = home.join("crew.v0.json");
+    std::fs::write(&crew, json!({"format": "orreth-crew/1", "seats": [{"template": spine_dir().join("templates/librarian-resident.v0.json").display().to_string()}]}).to_string()).unwrap();
+    std::env::set_var("SPINE_CREW", &crew);
+    std::env::set_var("SPINE_ORIGIN_LAW", "watch");
+
+    let lit = light(Config {
+        port: 0,
+        world: world.clone(),
+        glass: glass_path(),
+        masters: String::new(),
+        human_zone: "America/Denver".into(),
+        bodies: true,
+        ephemeral: false,
+        spine: spine_dir(),
+        cell: "local".into(),
+        peers: vec![],
+        kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let jb = sit(port, "jb").await;
+    let bodies = lit.bodies.clone().expect("this kernel seats a crew");
+    let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
+    let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "librarian")["state"] == json!("alive")).await;
+    let did = body_of(&v, "librarian")["did"].as_str().unwrap().to_string();
+    assert_eq!(body_of(&v, "librarian")["hull"], json!("rust"));
+    println!("seated · the librarian runs on the kernel's own program with no setting naming it, because it ships its own policy");
+
+
+    // ---- one ask, four tools: three run, the removal of a memory waits for the person
+    const ASKED: &str = "librarian, what is the weather, and forget note-1";
+    let (s, asked) = knock(port, "POST", "/ask", Some(&json!({"text": ASKED, "to": ["librarian"]})), &jb).await;
+    assert_eq!(s, 201, "{asked}");
+    let aid = asked["ids"][0].as_str().unwrap().to_string();
+    let held = wait_for(port, &format!("/ask/{aid}"), &jb, Duration::from_secs(120), |v| v["status"] == json!("awaiting-confirm")).await;
+    let question = held["reply"].as_str().unwrap().to_string();
+    assert!(question.contains("Are you sure?"), "{question}");
+    let h: Value = serde_json::from_str(&g.client().query_one("SELECT held FROM spine_asks WHERE ask_id = $1", &[&aid]).await.unwrap().get::<_, String>(0)).unwrap();
+    assert_eq!((h["tool"].as_str(), h["args"]["key"].as_str()), (Some("purge-memory"), Some("note-1")), "the memory's name is read as the kernel prints it too: {h}");
+    let call = |tool: &'static str| {
+        let (g, did) = (&g, did.clone());
+        async move {
+            g.client().query_opt("SELECT ok, result FROM spine_tool_calls WHERE did = $1 AND tool = $2 ORDER BY at DESC LIMIT 1", &[&did, &tool]).await.unwrap().map(|r| (r.get::<_, bool>(0), r.get::<_, String>(1)))
+        }
+    };
+    let (ok, weather) = call("weather").await.expect("the weather tool ran");
+    assert!(ok && weather.starts_with("I do not know your place yet"), "nobody else's weather is read: {weather}");
+    let (ok, acquired) = call("acquire").await.expect("the acquire tool ran");
+    assert!(ok && acquired.starts_with("acquired 27 characters under 'note-1'"), "{acquired}");
+    let (ok, marked) = call("mark").await.expect("the mark tool ran");
+    assert!(ok && marked.contains("as 'improvement' (mk") && marked.ends_with("0 interested bodies asked to act"), "{marked}");
+    assert!(call("purge-memory").await.is_none(), "a held tool has not run");
+    let kept: i64 = g.client().query_one("SELECT count(*) FROM spine_memories WHERE namespace = 'librarian' AND key = 'note-1' AND scope = $1 AND valid_to IS NULL", &[&u]).await.unwrap().get(0);
+    assert_eq!(kept, 1, "the memory is still there while the person decides");
+    let journey = held["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+    println!("tools · the weather, acquire and mark ran at the Rust door; removing a memory waits for the person: {question}");
+    println!("journey · {journey}");
+
+    // ---- the yes: the memory is removed once, and the reply says so
+    let (s, c) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": aid, "approve": true})), &jb).await;
+    assert!(s < 300, "the yes: {s} {c}");
+    let done = wait_for(port, &format!("/ask/{aid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("replied")).await;
+    let said = done["reply"].as_str().unwrap();
+    assert!(said.starts_with("Done, on your word: ") && said.contains("purged 1 version(s) of 'librarian/note-1'; 0 digest(s) rebuilt; tombstone keeps the hashes"), "{done}");
+    assert_eq!(done["served_by"], json!(did), "{done}");
+    let kept: i64 = g.client().query_one("SELECT count(*) FROM spine_memories WHERE namespace = 'librarian' AND key = 'note-1' AND scope = $1 AND valid_to IS NULL", &[&u]).await.unwrap().get(0);
+    assert_eq!(kept, 0, "the memory is gone");
+    println!("yes · on the person's word the memory was removed once: {said}");
+
+    // ---- its own duty: declared, quiet when everyone is answered, an ask left forty minutes said once
+    let r = g.client().query_one("SELECT schedule_id, every_s, active FROM spine_schedules WHERE scope = $1 AND runner = 'librarian' AND text = 'Check that everything asked of me has an answer.'", &[&u]).await.expect("the duty is declared");
+    let (sid, every, active): (String, i32, bool) = (r.get(0), r.get(1), r.get(2));
+    assert_eq!((every, active), (900, true), "every fifteen minutes");
+    let hourly: i64 = g.client().query_one("SELECT count(*) FROM spine_schedules WHERE scope = $1 AND runner = 'librarian' AND every_s = 3600", &[&u]).await.unwrap().get(0);
+    assert_eq!(hourly, 1, "the template's own hourly schedule is declared too");
+    let round = |sid: String, n: i64| {
+        let (g, jb) = (&g, jb.clone());
+        async move {
+            g.client().execute("UPDATE spine_schedules SET next_at = now() WHERE schedule_id = $1", &[&sid]).await.unwrap();
+            let end = Instant::now() + Duration::from_secs(120);
+            let ask = loop {
+                let rows = g.client().query("SELECT o.ref FROM spine_occurrences o JOIN spine_asks a ON a.ask_id = o.ref WHERE o.schedule_id = $1 AND a.status IN ('replied', 'failed', 'cancelled') ORDER BY o.at", &[&sid]).await.unwrap();
+                if rows.len() as i64 >= n {
+                    break rows[(n - 1) as usize].get::<_, String>(0);
+                }
+                assert!(Instant::now() < end, "check {n} never landed");
+                tokio::time::sleep(Duration::from_millis(300)).await;
+            };
+            let (_, v) = knock(port, "GET", &format!("/ask/{ask}"), None, &jb).await;
+            let journey = v["journey"].as_array().unwrap().iter().map(|j| j.as_str().unwrap_or_default()).collect::<Vec<_>>().join(" / ");
+            let metered: i64 = g.client().query_one("SELECT count(*) FROM spine_meter WHERE ask = $1", &[&ask]).await.unwrap().get(0);
+            (v, journey, metered)
+        }
+    };
+
+
+    let (one, journey, metered) = round(sid.clone(), 1).await;
+    assert_eq!(
+        (one["reply"].clone(), one["quiet"].clone(), metered),
+        (json!("I answered 1 of the 1 thing I was asked in the last 24 hours, and none has waited more than 10 minutes. Nothing needs a person."), json!(true), 0),
+        "{one}"
+    );
+    assert!(
+        journey.contains("on duty under my own policy (answered) \u{2014} checked from the kernel's record by fixed code")
+            && journey.contains("tested my check on the 5 known cases in my policy \u{2014} every answer was right")
+            && journey.contains("no model was asked"),
+        "{journey}"
+    );
+    // an ask left forty minutes with no answer (the ask above, set back for this proof)
+    g.client().execute("UPDATE spine_asks SET status = 'received', asked_at = now() - interval '40 minutes' WHERE ask_id = $1", &[&aid]).await.unwrap();
+    let (two, _, metered) = round(sid.clone(), 2).await;
+    assert_eq!(
+        (two["reply"].clone(), two["quiet"].clone(), metered),
+        (json!("1 of the 1 thing I was asked in the last 24 hours has no answer after more than 10 minutes. Whoever asked is still waiting. A person should check that my AI model is answering."), json!(false), 0),
+        "{two}"
+    );
+    let (three, journey, _) = round(sid.clone(), 3).await;
+    assert_eq!((three["reply"].clone(), three["quiet"].clone()), (two["reply"].clone(), json!(true)), "the same finding later is kept out of the chat: {three}");
+    assert!(journey.contains("this was already said today and nothing is new"), "{journey}");
+    g.client().execute("UPDATE spine_asks SET status = 'replied', asked_at = now() WHERE ask_id = $1", &[&aid]).await.unwrap();
+    println!("duty · an ask left forty minutes with no answer is said once: {}", two["reply"].as_str().unwrap());
+
+    let pids: Vec<u32> = ["librarian"].iter().filter_map(|n| bodies.pid_of(n)).collect();
     lit.stop().await;
     let _ = orreth_spine::events::prune_namespace(&world.kafka, &format!("t{tok}")).await;
     drop(g);

@@ -459,3 +459,6 @@ the same files, unchanged — before any module earns the word "ported".
     B3's fifth piece adds the shipped critic policy; 291 → 292.
     B3's sixth piece adds the shipped mitl policy; 292 → 293. `mitl-v0.json` gains `mitl_system` (no input →
     `expect.words`: MITL's own words, read by both agent programs).
+    B3's seventh piece adds the shipped librarian policy; 293 → 294. `tools-v0.json` gains `purge_key`
+    (`input.key` · `input.name` → `expect.key`), `nothing_held` (`input.name` · `input.key` → `expect.words`) and
+    `weather_words` (`input.place` → `expect.no_place` · `expect.no_coords`); 75 → 83.

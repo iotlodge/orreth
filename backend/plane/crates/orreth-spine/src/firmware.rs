@@ -7,6 +7,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fourth piece: the planner (JB 2026-12-26) — the hull carries the `plan` function · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the hull carries the `critique` function: the recall under an improvement marker, the required proposal (`Serving.require`), the critic's risk verdict on an experiment · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the hull carries the `impact` function: the canon read at birth, the canon recall, MITL's own words, the canon check at its own door · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the hull carries an agent with no special function, and offers the tools that come from a tool server on the shelf (`served`) · 2026-12-26
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -92,8 +93,9 @@ pub fn carries(template: &Value, binding: bool) -> Result<(), String> {
     if binding {
         return Err("a workspace seat (a binding) is not carried by the Rust hull yet".into());
     }
-    if !CARRIED_FUNCTIONS.contains(&template["function"].as_str().unwrap_or_default()) {
-        return Err("the Rust hull carries the grader, the identity agent, the architect, the security agent, the two keepers, the planner, the critic and mitl only, so far".into());
+    // an agent with no special function (the librarian) is carried; a function is carried when the hull knows it
+    if template["function"].as_str().is_some_and(|f| !f.is_empty() && !CARRIED_FUNCTIONS.contains(&f)) {
+        return Err("of the agents with a special function, the Rust hull carries the grader, the identity agent, the architect, the security agent, the two keepers, the planner, the critic and mitl only, so far".into());
     }
     if !template["mind"].is_object() {
         return Err("the Rust hull carries an agent with an AI model; this template names none".into());
@@ -102,6 +104,10 @@ pub fn carries(template: &Value, binding: bool) -> Result<(), String> {
         .as_array()
         .map(|a| a.iter().filter_map(Value::as_str).filter_map(|c| c.strip_prefix("tools:")).filter(|t| *t != reply::TOOL && !mind::CARRIED_TOOLS.contains(t)).collect())
         .unwrap_or_default();
+    // a tool the kernel's own tools file does not declare comes from a tool server on the shelf: the door runs
+    // it when it stands there, so it never keeps an agent off this hull
+    let built: Option<Vec<String>> = crate::tools::declarations(&crate::tools::spine_dir()).ok().map(|d| d.iter().filter_map(|t| t["name"].as_str().map(str::to_string)).collect());
+    let tools: Vec<&str> = tools.into_iter().filter(|t| built.as_ref().is_none_or(|b| b.iter().any(|n| n == t))).collect();
     if !tools.is_empty() {
         return Err(format!("the Rust hull's door does not carry these tools yet: {}", tools.iter().map(|t| format!("tools:{t}")).collect::<Vec<_>>().join(", ")));
     }
@@ -358,6 +364,8 @@ impl Agent {
             .iter()
             .filter_map(|c| c.strip_prefix("tools:"))
             .filter(|t| *t != reply::TOOL && !mind::CARRIED_TOOLS.contains(t))
+            // a tool the kernel's tools file does not declare is a tool server's: looked for on the shelf at each thought
+            .filter(|t| self.tools.iter().any(|d| d["name"].as_str() == Some(t)))
             .map(str::to_string)
             .collect();
         for t in uncarried {
@@ -1000,6 +1008,9 @@ impl Agent {
             let decls: Vec<Value> = self.tools.iter().filter(|d| d["name"].as_str().is_some_and(|n| caps.iter().any(|c| c.strip_prefix("tools:") == Some(n)))).cloned().collect();
             let marker = sv.marker.as_ref().and_then(|m| m["id"].as_str().map(str::to_string));
             door = door.with_tools(decls, marker, hull::full_chain(&sv.chain, &strings(&state["read"]), &self.did));
+            for d in self.served(g, &caps).await {
+                door = door.with_served(d);
+            }
         }
         let rounds = if self.rounds > 0 { self.rounds } else { mind::ROUNDS };
         let who = self.who(Some(sv.ask.as_str()).filter(|a| !a.is_empty()));
@@ -1076,7 +1087,7 @@ impl Agent {
             }
             let tested = crate::policy::golden_step(cases, missed.len());
             // a finding that stands (a cloud difference, the unread detections) is said once a day, not at every check
-            let standing = cloud || observe.starts_with("detections-") || ["minds-available", "shelf-healthy", "grants-match", "plans-answered", "improvements-reviewed", "holds-waiting"].contains(&observe);
+            let standing = cloud || observe.starts_with("detections-") || ["minds-available", "shelf-healthy", "grants-match", "plans-answered", "improvements-reviewed", "holds-waiting", "asks-answered"].contains(&observe);
             steps.push(if observe == "canon-held" {
                 format!("on duty under my own policy ({duty}) \u{2014} the canon's files read where I run, compared with my memory by fixed code")
             } else if cloud {
@@ -1320,9 +1331,41 @@ impl Agent {
         Door::shut().with_tools(decls, marker, hull::full_chain(&sv.chain, &strings(&state["read"]), &self.did))
     }
 
+    /// The tools this agent may use that come from a tool server on the shelf (`resident._shelf_tool`): each
+    /// capability the kernel's own tools file does not declare, when a standing tool of that name is on the
+    /// shelf and names its server. Looked up at every thought, so a server added later is offered without a restart.
+    async fn served(&self, g: &Ground, caps: &[String]) -> Vec<Value> {
+        let mut out = Vec::new();
+        for t in caps.iter().filter_map(|c| c.strip_prefix("tools:")) {
+            if t == reply::TOOL || self.tools.iter().any(|d| d["name"].as_str() == Some(t)) {
+                continue;
+            }
+            let row = g
+                .client()
+                .query_opt("SELECT manifest FROM spine_services WHERE scope = $1 AND kind = 'tool' AND name = $2 AND state <> 'retired'", &[&self.universe.scope, &t])
+                .await
+                .ok()
+                .flatten();
+            let Some(mut m) = row.and_then(|r| serde_json::from_str::<Value>(&r.get::<_, String>(0)).ok()) else { continue };
+            let Some(server) = m["server"].as_str().filter(|s| !s.is_empty()).map(str::to_string) else { continue };
+            m["name"] = json!(t);
+            if !m["description"].as_str().is_some_and(|d| !d.is_empty()) {
+                m["description"] = json!(format!("the {t} tool of the {server} server"));
+            }
+            if !m["input_schema"].is_object() {
+                m["input_schema"] = json!({"type": "object", "properties": {}});
+            }
+            out.push(m);
+        }
+        out
+    }
+
     /// A `tool` step: one declared tool through the door with the step's own arguments, and no model.
     async fn tool_step(&self, g: &mut Ground, sv: &Serving, s: &Value, state: &Value) -> Result<Value, RoadError> {
         let mut door = self.door_for(sv, state, &self.caps());
+        for d in self.served(g, &self.caps()).await {
+            door = door.with_served(d);
+        }
         let who = self.who(Some(sv.ask.as_str()).filter(|a| !a.is_empty()));
         Ok(match door.run(g, &who, s["tool"].as_str().unwrap_or_default(), &s["args"]).await? {
             Told::Said(result) => json!({"result": result}),
@@ -1942,6 +1985,9 @@ impl Agent {
                 )
             } else {
                 let mut door = self.door_for_held(&marker, &chain).confirmed();
+                for d in self.served(g, &self.caps()).await {
+                    door = door.with_served(d);
+                }
                 let who = self.who(Some(ask_id.as_str()));
                 let word = match (pl["how"].as_str(), level.as_str()) {
                     (Some("passkey"), "L3-master") => format!("{} confirmed as the second person, signed by their device", short_of(pl["by"].as_str())),
@@ -2642,6 +2688,8 @@ mod tests {
         let mut critic = grader.clone();
         critic["function"] = json!("something-else");
         assert!(carries(&critic, false).unwrap_err().contains("the grader, the identity agent, the architect, the security agent, the two keepers, the planner, the critic and mitl only"));
+        critic.as_object_mut().unwrap().remove("function");
+        assert_eq!(carries(&critic, false), Ok(()), "an agent with no special function is carried");
         for (function, tool) in [("minds", "tools:minds"), ("tools", "tools:services")] {
             let mut keeper = grader.clone();
             keeper["function"] = json!(function);
@@ -2654,8 +2702,10 @@ mod tests {
         let mut tooled = grader.clone();
         tooled["capabilities"] = json!(["ask", "tools:lookup"]);
         assert_eq!(carries(&tooled, false), Ok(()), "the door carries lookup");
-        tooled["capabilities"] = json!(["ask", "tools:lookup", "tools:weather"]);
-        assert_eq!(carries(&tooled, false).unwrap_err(), "the Rust hull's door does not carry these tools yet: tools:weather");
+        tooled["capabilities"] = json!(["ask", "tools:lookup", "tools:weather", "tools:a-tool-from-a-server"]);
+        assert_eq!(carries(&tooled, false), Ok(()), "the door carries weather, and runs a tool server's tool when it stands on the shelf");
+        tooled["capabilities"] = json!(["ask", "tools:lookup", "tools:add-watch"]);
+        assert_eq!(carries(&tooled, false).unwrap_err(), "the Rust hull's door does not carry these tools yet: tools:add-watch");
         let mut mindless = grader.clone();
         mindless.as_object_mut().unwrap().remove("mind");
         assert!(carries(&mindless, false).unwrap_err().contains("names none"));

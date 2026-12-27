@@ -4303,7 +4303,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered"
    }
   },
   {
@@ -8340,7 +8340,8 @@
      "plans-answered",
      "improvements-reviewed",
      "holds-waiting",
-     "canon-held"
+     "canon-held",
+     "asks-answered"
     ]
    }
   },
@@ -10152,7 +10153,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered"
    }
   },
   {
@@ -11428,7 +11429,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 2 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held"
+    "reason": "objective 2 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered"
    }
   },
   {
@@ -11827,6 +11828,119 @@
         "concern": false,
         "says": [
          "280 passages"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "craft_manifest: policy, the shipped librarian policy, with its golden set",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "librarian",
+     "version": "0.1.0",
+     "agent": "librarian",
+     "words": "The policy of the librarian, the agent a person talks to first: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how a person stops it.",
+     "intention": "What was learned can be found, and whoever asks is answered.",
+     "objectives": [
+      {
+       "name": "answered",
+       "words": "Check that everything asked of me has an answer.",
+       "every_s": 900,
+       "observe": "asks-answered",
+       "accept": "Nothing asked of me has waited more than ten minutes, and no ask ended because my thinking failed.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 1.0
+     },
+     "stop": "A person rests this duty from the schedules list; a rested duty stays in the record and can be started again. Resting it does not stop the librarian from answering.",
+     "golden": [
+      {
+       "name": "nobody asked",
+       "objective": "answered",
+       "given": {
+        "asked": 0,
+        "answered": 0,
+        "late": 0,
+        "failed": 0
+       },
+       "expect": {
+        "concern": false
+       }
+      },
+      {
+       "name": "everything asked was answered",
+       "objective": "answered",
+       "given": {
+        "asked": 12,
+        "answered": 12,
+        "late": 0,
+        "failed": 0
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "12 of the 12"
+        ]
+       }
+      },
+      {
+       "name": "one was cancelled by the person, none waits",
+       "objective": "answered",
+       "given": {
+        "asked": 5,
+        "answered": 4,
+        "late": 0,
+        "failed": 0
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "4 of the 5"
+        ]
+       }
+      },
+      {
+       "name": "an ask has waited too long",
+       "objective": "answered",
+       "given": {
+        "asked": 5,
+        "answered": 4,
+        "late": 1,
+        "failed": 0
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "no answer after more than 10 minutes"
+        ]
+       }
+      },
+      {
+       "name": "a thought failed",
+       "objective": "answered",
+       "given": {
+        "asked": 5,
+        "answered": 4,
+        "late": 0,
+        "failed": 1
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "my thinking failed"
         ]
        }
       }

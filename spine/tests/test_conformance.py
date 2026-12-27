@@ -29,6 +29,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2b FIRST LIGHT (canon 0012 §4.5): the `firstlight_*` and `identity_attr_*` kinds (firstlight-v0) · 2026-12-21
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the `tool_question` kind (tools-v0) · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the `mitl_system` kind (mitl-v0) · 2026-12-26
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the kinds `purge_key` · `nothing_held` · `weather_words` (tools-v0) · 2026-12-26
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -691,6 +692,15 @@ def test_fixture(contract, case):
     # ---- orreth.tools/1 (P7 sp8 row 2): the declarations as data — both kernels read tools.v0.json by name ----
     elif kind == "tool_firmware":               # 0.3.0 B2: the mark that keeps a tool to built-in agents, read from the one file
         assert {"firmware": tools.firmware_only(tools.TOOLS[inp["name"]])} == exp
+    elif kind == "purge_key":                   # 0.3.0 B3: the librarian's tools at both doors, the same words
+        from orreth_spine import tools as _t
+        assert {"key": _t.purge_key(inp["key"], inp["name"])} == exp
+    elif kind == "nothing_held":
+        from orreth_spine import tools as _t
+        assert {"words": _t.nothing_held_words(inp["name"], inp["key"])} == exp
+    elif kind == "weather_words":
+        from orreth_spine import tools as _t
+        assert {"no_place": _t.NO_PLACE_WORDS, "no_coords": _t.NO_COORDS_WORDS.format(place=inp["place"])} == exp
     elif kind == "mitl_system":                 # 0.3.0 B3: MITL's own words, read by both agent programs
         from orreth_spine import mitl as _mitl
         assert {"words": _mitl.SYSTEM} == exp

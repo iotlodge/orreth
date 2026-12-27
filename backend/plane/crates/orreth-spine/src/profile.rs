@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8, the human profile (W58, the Mirror's first row carried) · 2026-09-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the weather tool's words (`NO_PLACE_WORDS` · `no_coords_words` · `weather_words`) · 2026-12-26
 //! `orreth.profile/1` — the pure half of `orreth_spine.profile` (canon 0003
 //! "packing the mind" slot 1 · "who remembers what" · the old world's 0025 +
 //! 0070 carried; W58, walk #15: cell two's librarian answered the weather for
@@ -363,4 +364,23 @@ pub fn seat_words(person: &str, words: &str, rode: bool) -> String {
         "THE HUMAN you serve is {who} — their own profile, in their own provenance{where_}: {words}. \
          Sovereign: honor it, never recite it unasked; when the ask turns on their place or clock, use these.{SEAT_NOTE}"
     )
+}
+
+/// The weather tool's words when nothing says where the person is (`tools.NO_PLACE_WORDS`).
+pub const NO_PLACE_WORDS: &str = "I do not know your place yet \u{2014} nothing in your profile says where you are, so I read no weather rather than someone else's. Say \"I live in <town, region>\" and ask again.";
+
+/// The weather tool's words when the told place cannot be found on a map (`tools.NO_COORDS_WORDS`, W182).
+pub fn no_coords_words(place: &str) -> String {
+    format!(
+        "Your profile says you live in {place}, but I cannot find that place on a map, so I cannot read its weather. This is not an outage, and asking again will not help. Please tell me the place again with the town and its region, for example \"I live in Boulder, Colorado\"."
+    )
+}
+
+/// The weather tool's answer (`tools._weather`), from the two temperatures the forecast gave.
+pub fn weather_words(place: Option<&str>, lat: f64, lon: f64, current: &Value) -> String {
+    let at = match place {
+        Some(p) => format!("in {p} (your place, from your profile)"),
+        None => format!("at {lat:.2},{lon:.2}"),
+    };
+    format!("Right now {at} it is {}\u{00b0}F outside (feels like {}\u{00b0}F).", current["temperature_2m"], current["apparent_temperature"])
 }

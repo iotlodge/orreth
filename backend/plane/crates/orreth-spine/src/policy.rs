@@ -7,6 +7,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fourth piece: the planner (JB 2026-12-26) — the check `plans-answered` (`judge_plans`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the check `improvements-reviewed` (`judge_improvements`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the checks `holds-waiting` · `canon-held` (`judge_holds` · `judge_canon`), the canon read into memory (`canon_read`, `observe_canon`) · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the check `asks-answered` (`judge_asks`) · 2026-12-26
 //! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
 //! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
 //! what the Rust hull does with one:
@@ -428,6 +429,38 @@ pub fn judge_improvements(marked: i64, proposed: i64, late: i64, waiting: i64) -
     (late > 0, parts.join(" "))
 }
 
+/// The window the librarian's check looks back over, and how long an ask may go unanswered before it is said.
+pub const ASKS_WINDOW_H: i64 = 24;
+pub const ASKS_LATE_MIN: i64 = 10;
+/// The agent whose asks the `asks-answered` check reads.
+pub const LIBRARIAN: &str = "librarian";
+
+/// WHAT PEOPLE ASKED, judged (the librarian, 0.3.0 B3). In the last `ASKS_WINDOW_H` hours: how many things were
+/// asked of the agent (its own scheduled duties left out), how many it answered, how many have no answer after
+/// `ASKS_LATE_MIN` minutes, how many ended because its thinking failed. A concern is a late ask or a failed one.
+pub fn judge_asks(asked: i64, answered: i64, late: i64, failed: i64) -> (bool, String) {
+    if asked == 0 {
+        return (false, format!("Nobody has asked me anything in the last {ASKS_WINDOW_H} hours. Nothing needs a person."));
+    }
+    let things = if asked == 1 { "thing" } else { "things" };
+    let mut parts: Vec<String> = Vec::new();
+    if late == 0 {
+        parts.push(format!("I answered {answered} of the {asked} {things} I was asked in the last {ASKS_WINDOW_H} hours, and none has waited more than {ASKS_LATE_MIN} minutes."));
+    } else {
+        parts.push(format!(
+            "{late} of the {asked} {things} I was asked in the last {ASKS_WINDOW_H} hours {} no answer after more than {ASKS_LATE_MIN} minutes. Whoever asked is still waiting. A person should check that my AI model is answering.",
+            if late == 1 { "has" } else { "have" }
+        ));
+    }
+    if failed > 0 {
+        parts.push(format!("{failed} ended with no answer because my thinking failed. Whoever asked can ask again."));
+    }
+    if late == 0 && failed == 0 {
+        parts.push("Nothing needs a person.".to_string());
+    }
+    (late > 0 || failed > 0, parts.join(" "))
+}
+
 /// How long an act may wait for a person's yes before mitl says so.
 pub const HOLD_LONG_H: i64 = 24;
 
@@ -769,6 +802,10 @@ pub fn judge(observe: &str, given: &Value) -> Option<Judged> {
             let (concern, words) = judge_improvements(given["marked"].as_i64()?, given["proposed"].as_i64()?, given["late"].as_i64()?, given["waiting"].as_i64()?);
             done(concern, words, vec![])
         }
+        "asks-answered" => {
+            let (concern, words) = judge_asks(given["asked"].as_i64()?, given["answered"].as_i64()?, given["late"].as_i64()?, given["failed"].as_i64()?);
+            done(concern, words, vec![])
+        }
         "holds-waiting" => {
             let old = given["old"].as_array()?.iter().map(&text).collect::<Option<Vec<_>>>()?;
             let (concern, words) = judge_holds(given["waiting"].as_i64()?, &old);
@@ -994,6 +1031,18 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                 .await?;
             let waiting: i64 = c.query_one("SELECT count(*) FROM spine_drafts WHERE scope = $1 AND words LIKE 'proposed by the critic%'", &[&scope]).await?.get(0);
             let (concern, words) = judge_improvements(r.get(0), r.get(1), r.get(2), waiting);
+            Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
+        }
+        Some("asks-answered") => {
+            // what was asked of the librarian (its own scheduled duties left out), and what became of each
+            let r = g
+                .client()
+                .query_one(
+                    "SELECT count(*), count(*) FILTER (WHERE a.status = 'replied'),                      count(*) FILTER (WHERE a.status NOT IN ('replied', 'failed', 'cancelled', 'denied', 'awaiting-confirm') AND a.asked_at < now() - make_interval(mins => $3::int)),                      count(*) FILTER (WHERE a.status = 'failed')                      FROM spine_asks a WHERE a.scope = $1 AND a.asked_at > now() - make_interval(hours => $2::int)                      AND (a.target = $4 OR a.served_by IN (SELECT j.did FROM spine_joins j WHERE j.name = $4))                      AND NOT EXISTS (SELECT 1 FROM spine_occurrences o WHERE o.ref = a.ask_id)",
+                    &[&scope, &(ASKS_WINDOW_H as i32), &(ASKS_LATE_MIN as i32), &LIBRARIAN],
+                )
+                .await?;
+            let (concern, words) = judge_asks(r.get(0), r.get(1), r.get(2), r.get(3));
             Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
         }
         Some("holds-waiting") => {
@@ -1539,7 +1588,7 @@ mod tests {
 
     #[test]
     fn every_shipped_policy_passes_its_own_golden_set_and_every_check_has_a_case_each_way() {
-        for agent in ["identity", "architect", "security", "grader", "stablekeeper", "toolkeeper", "planner", "critic", "mitl"] {
+        for agent in ["identity", "architect", "security", "grader", "stablekeeper", "toolkeeper", "planner", "critic", "mitl", "librarian"] {
             let p = load(&spine(), agent).unwrap_or_else(|| panic!("the shipped {agent} policy reads whole"));
             for o in p["objectives"].as_array().unwrap() {
                 let (cases, missed) = golden_run(&p, o);
@@ -1685,6 +1734,16 @@ mod tests {
         assert_eq!(
             judge_improvements(1, 0, 1, 0),
             (true, "1 of the 1 improvement marked in the last 24 hours has no proposal from me after more than 30 minutes. A marked improvement changes nothing until a proposal reaches the owner of the agent it is about. A person should check that my AI model and the planner's are answering.".to_string())
+        );
+    }
+
+    #[test]
+    fn the_librarians_check_says_what_it_found_in_plain_words() {
+        assert_eq!(judge_asks(0, 0, 0, 0), (false, "Nobody has asked me anything in the last 24 hours. Nothing needs a person.".to_string()));
+        assert_eq!(judge_asks(5, 4, 0, 0), (false, "I answered 4 of the 5 things I was asked in the last 24 hours, and none has waited more than 10 minutes. Nothing needs a person.".to_string()));
+        assert_eq!(
+            judge_asks(5, 3, 1, 1),
+            (true, "1 of the 5 things I was asked in the last 24 hours has no answer after more than 10 minutes. Whoever asked is still waiting. A person should check that my AI model is answering. 1 ended with no answer because my thinking failed. Whoever asked can ask again.".to_string())
         );
     }
 
