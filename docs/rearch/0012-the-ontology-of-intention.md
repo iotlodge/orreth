@@ -3408,11 +3408,11 @@ given. The critic is the only built-in agent whose template lists a kind of mark
 
 ```mermaid
 flowchart TD
-    P1[Person clicks "expected impact?" on a change, or before declaring] --> K1[Kernel reads the record: who and what the change touches]
-    K1 --> M[mitl: weighs it and answers]
-    P2[Person says "summon MITL" in a chat] --> M2[mitl joins that chat and answers what it is asked]
-    D1[mitl's own checks, on a timer] --> M3[acts that have waited too long for a person · the canon held in its memory]
-    X[Declaring · planning · handing out an objective · a tool use · a remedy] -. nothing asks mitl .-> M
+    P1["Person clicks 'expected impact?' on a change, or before declaring"] --> K1["Kernel reads the record: who and what the change touches"]
+    K1 --> M["mitl: weighs it and answers"]
+    P2["Person says 'summon MITL' in a chat"] --> M2["mitl joins that chat and answers what it is asked"]
+    D1["mitl's own checks, on a timer"] --> M3["acts that have waited too long for a person, and the canon held in its memory"]
+    X["Declaring, planning, handing out an objective, a tool use, a remedy"] -.->|nothing asks mitl| M
 ```
 
 - **mitl states an impact only when a person clicks “expected impact?”.** The button is offered on
