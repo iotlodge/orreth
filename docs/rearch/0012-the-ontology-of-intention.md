@@ -3303,7 +3303,8 @@ mitl “shouldn't run on basic or simply requests.”
 **What this means for what is built.**
 
 - **Nothing was turned off in B3.** The impact door answers as before when a person asks (“expected
-  impact of this change?”) and when the kernel asks. Decision 112 only chose what mitl's standing
+  impact of this change?”). *(Corrected 2026-12-27: this said “and when the kernel asks”. Read from
+  the code, nothing in the kernel asks on its own; see drawing 4 below.)* Decision 112 only chose what mitl's standing
   duty watches. The waiting-acts duty stays; it is not the answer to his ruling.
 - **Not built, and owed:** the kernel asking mitl for the impact when an intention that changes,
   recovers or deletes something is created, before that intention may act.
@@ -3313,8 +3314,149 @@ mitl “shouldn't run on basic or simply requests.”
 - **§9.3's line for mitl (“impact stated before any held act”) is not withdrawn.** It is narrowed
   by his words to “where it is needed, never on a simple request”, and where “needed” lies is the
   open part.
-- **To check:** whether the kernel has a summarize feature of its own. Conversations are
-  summarized when they are listed; no agent or tool is named for it.
+- **Checked 2026-12-27:** the kernel has no summarize feature of its own; see the end of the
+  drawings below.
+
+### How an intention is delivered today: the drawings JB's ruling on 112 asked for (2026-12-27)
+
+JB's words: he will not know where else mitl is needed “until I see the flows/graphs on how flows
+and agents occur in delivery of intention.” These drawings are read from the Rust kernel's code as
+it stands (`intent_live.rs` · `markers_live.rs` · `asks.rs` · `mind.rs` · `firmware.rs` ·
+`operating_live.rs` · `mitl_live.rs`), not from the design. Each drawing has the same steps in
+words under it, so it can be read without the picture. They design nothing.
+
+#### Drawing 1. From a person's words to work done
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Person
+    participant K as Kernel (fixed code)
+    participant PL as planner
+    participant R as the agent that does the work
+    P->>K: declares an intention (its purpose, what wakes it, who does the work)
+    Note over K: Checked by fixed code only. Declaring is the approval.<br/>No agent is asked. No impact is read.
+    loop the kernel's own beat
+        K->>K: something wakes the intention (its time comes round, or a mark it cares about is set)
+        K->>PL: "What is the next objective?" with the purpose and what was observed
+        PL-->>K: one objective, in words
+        Note over K: The reply is read by fixed code. A refusal or an empty<br/>answer is set aside and nothing is started.
+        K->>R: the objective, as an ask under the intention
+        R->>R: thinks with its model, uses its tools
+        Note over R,K: A tool whose kind is marked consequential or grave waits<br/>for a person before it runs. A routine tool runs.
+        R-->>K: its reply
+        K->>K: hears the reply once
+    end
+    Note over K: If the reply opens "cannot act", the kernel marks an improvement<br/>and plans nothing more for this intention until the crew changes.
+```
+
+1. **A person declares the intention.** Fixed code checks it: what it serves is one of six
+   purposes, it names something that wakes it (a time, or a kind of mark), and the same purpose is
+   not already declared. Declaring is the person's approval. **No agent is asked at this step, and
+   nothing reads what the intention would touch.**
+2. **Something wakes it:** its time comes round, or a mark of a kind it cares about is set (a watch
+   turning red is one).
+3. **The kernel asks the planner** for the next objective, giving the purpose and what was
+   observed. An intention with no approval behind it, or one that is blocked, is not planned.
+4. **The planner answers in words.** Fixed code reads the answer. A failed thought, a refusal or an
+   empty answer is set aside with a note, and nothing is started.
+5. **The kernel hands the objective to the agent that does the work,** the one named when the
+   intention was declared. If none was named the objective is addressed to nobody in particular
+   (which agent then takes it was not traced for this drawing).
+6. **That agent works:** it thinks with its model and uses its tools.
+7. **A tool waits for a person only by its kind.** Each tool is marked routine, consequential or
+   grave. Routine runs. Consequential waits for a click, grave for the six-digit code. An agent on
+   probation waits for a person on every tool. **The kernel does not look at what this particular
+   use would change.**
+8. **The reply comes back and is heard once.** If it opens “cannot act”, the kernel marks an
+   improvement under the intention and plans nothing more for it until the crew changes. That mark
+   is recorded; no agent is asked about it at that moment.
+
+#### Drawing 2. When a watch turns red
+
+```mermaid
+flowchart TD
+    A[A watch turns red] --> B[Kernel sets a mark under each intention that cares]
+    B --> C[Kernel reads the record by fixed code: what changed, what is unhealthy]
+    C --> D[Kernel asks the planner, giving that reading and the remedies it may choose]
+    D --> E{The planner's answer}
+    E -->|names a remedy the kernel may take| F[Kernel takes it itself]
+    E -->|names none, or one that is grave| G[Kernel tells the person, with the reading attached]
+    E -->|not an answer| H[Set aside, nothing started]
+    F --> I[Kernel reads the watch again later and records whether it helped]
+```
+
+Here the kernel itself does the work the planner chose. The remedies are a fixed list. A remedy
+marked grave is never taken this way; it goes to the person. No agent states what the remedy
+touches before it is taken.
+
+#### Drawing 3. Who looks at a reply afterwards
+
+```mermaid
+flowchart LR
+    R[An agent's reply] -->|within the hour, a few at a time| G[grader: grades it]
+    R -->|a person's thumb with words| S[security: reviews the words]
+    M[An agent or a person sets a mark] -->|agents whose template lists that kind| X[each is asked to act on it]
+    M -->|intentions that care about that kind| PL[planner: next objective]
+    C[critic] -.->|its daily check| IMP[improvements marked and not yet answered]
+```
+
+All of this is after the fact. The grader and the security agent read a reply that was already
+given. The critic is the only built-in agent whose template lists a kind of mark (improvement).
+
+#### Drawing 4. Where mitl is today
+
+```mermaid
+flowchart TD
+    P1[Person clicks "expected impact?" on a change, or before declaring] --> K1[Kernel reads the record: who and what the change touches]
+    K1 --> M[mitl: weighs it and answers]
+    P2[Person says "summon MITL" in a chat] --> M2[mitl joins that chat and answers what it is asked]
+    D1[mitl's own checks, on a timer] --> M3[acts that have waited too long for a person · the canon held in its memory]
+    X[Declaring · planning · handing out an objective · a tool use · a remedy] -. nothing asks mitl .-> M
+```
+
+- **mitl states an impact only when a person clicks “expected impact?”.** The button is offered on
+  a change and before declaring an intention. The kernel first reads, by fixed code, who and what
+  the change touches; mitl then weighs that reading.
+- **Nothing in the kernel asks mitl on its own.** Not when an intention is declared, not when the
+  planner is asked, not when an objective is handed out, not before a tool runs, not before the
+  kernel takes a remedy.
+- mitl also answers in a chat it was summoned into, and runs its two checks.
+
+*Correction to “JB's rulings on B3's decisions” above:* it says the impact door answers “when a
+person asks … and when the kernel asks”. Read from the code, only a person asks. The sentence is
+corrected there.
+
+#### What the drawings show against JB's law
+
+His law: “We simply can't have Change/Recovery/Delete observations and intentions acting without
+full dependency understanding of applied/altered outcomes.” Today:
+
+| Step | What decides whether it goes ahead | Is what it would change read first? |
+|---|---|---|
+| Declaring an intention | fixed checks, and the person's own yes | Only if the person clicks “expected impact?” |
+| Asking the planner | the intention is approved and not blocked | No |
+| Handing out the objective | the planner's answer reads as a plan | No |
+| A tool use | the tool's kind (routine · consequential · grave), and probation | No. The kind is fixed for the tool, whatever this use touches |
+| A remedy for a red watch | the planner chose it from the fixed list, and it is not grave | The kernel reads what is unhealthy, not what the remedy touches |
+
+**The places a question to mitl could sit,** for JB to choose from (none is built, none is
+designed):
+
+- **A. At declaring,** when the intention's words are about changing, recovering or deleting. JB is
+  sure of this one.
+- **B. At step 4,** when the planner's objective is a change, before it is handed out.
+- **C. At step 7,** before a consequential or grave tool runs, so the person who is asked to say
+  yes sees the impact beside the question.
+- **D. Before the kernel takes a remedy** for a red watch.
+
+**Not traced for these drawings:** which agent takes an objective addressed to nobody; how an
+agent's own graph with several steps (ask another agent, wait) changes drawing 1, since every
+built-in agent today has a one-step graph; the Python kernel, which holds the same loop law for law
+but was not re-read here; the trial of a changed agent (four reviewers), which is its own flow.
+**On summarizing (JB's question):** the kernel has no summarize feature of its own. No tool, door or
+agent is named for it. The Console offers “summarize these together?” when several agents answered
+one ask, and on the click it asks the librarian in ordinary words.
 
 ### B3's close (2026-12-27)
 
