@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -241,6 +241,31 @@
         {
           "say": "echo, every 5 seconds, say the time, please",
           "does": "An intention on a timer. \u201cecho, stop\u201d stops it. \u201cecho, restart intention 'every 5 seconds'\u201d starts it again."
+        }
+      ]
+    },
+    {
+      "id": "front-desk",
+      "when": "chat",
+      "group": "ask",
+      "title": "When your request is bigger than one answer",
+      "lead": "Type a request to nobody in particular, or to the librarian. The kernel reads it first. A question gets one answer, as before. A request with several things to change is opened as a job that you own, and IntentOps, the built-in agent that runs jobs, works out what is missing. You never chat with IntentOps: its questions come to you as one form in the chat.",
+      "entries": [
+        {
+          "say": "look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory",
+          "does": "Several things to change, so this is opened as a job. You get one form: the questions IntentOps needs answered, and what the job carries (how much depends on it, how sensitive its data is, which rules apply, how much thought to give it), each with its reason. Answer every question, change any value that is wrong, and send it once. Planning the job is the next piece to be built."
+        },
+        {
+          "say": "add a line to my notes",
+          "does": "One thing to change. The librarian, at the front desk, says whether it is one answer or a job. If the librarian does not answer in time, it goes on as one answer and the chat tells you so."
+        },
+        {
+          "say": "my requests",
+          "does": "Shows your requests that are still being read, and any form that is waiting for your answers."
+        },
+        {
+          "say": "thought: \u2026",
+          "does": "Your own choice of kind is kept. A request that starts with thought: or objective: is not read by the front desk."
         }
       ]
     },

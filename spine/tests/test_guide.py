@@ -3,6 +3,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE STUDIO sp11: the brief is a body's sentence, named · 2026-10-16
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: the device words (add this device · my devices · remove device) · 2026-12-20
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — THE GUIDE REBUILT (JB's ask 2026-12-23): sections grouped by what a person wants to do; the groups are held whole · 2026-12-23
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — `my requests` · 2026-12-30
 """THE GUIDE NEVER DRIFTS FROM THE GLASS (JB, 2026-10-06, after the sp2 walk: "ensure that it
 remains updated so it doesn't drift too far from what we know we can do").
 
@@ -36,6 +37,7 @@ COMMAND_HEADS = (
     "promote ", "decline the ", "rest ", "decommission ",                       # Phase 8 sp4: THE EXPERIMENT AND THE CUT
     "dismiss ", "register the source",                                           # Phase 8 sp5: THE OPERATING STATE
     "new agent", "make an agent", "open the wizard",                             # THE WIZARD (JB's lock 2026-10-12)
+    "my requests",                                                               # 0.3.0 slice 2: THE FRONT DESK
     "close the draft", "clear the workshop",                                     # W127: the first screen again (JB, 2026-10-12)
     "open the ", "resume the ", "my benches", "let the ", "close the ",          # Phase 8 sp8 THE BENCH (canon 0011)
     "how the kernel", "how does the kernel", "the map",                         # THE STUDIO sp9c: HOW THE KERNEL WORKS (canon 0011 §4c)

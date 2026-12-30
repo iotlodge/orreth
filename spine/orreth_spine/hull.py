@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 THE HULL'S PURE LAWS (JB's word 2026-12-25: "let's start Phase B1") · 2026-12-25
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — a built-in agent with no charge keeps its own voice; `judging_for` knows the front desk's yes-or-no and IntentOps's form · 2026-12-30
 """The hull's pure laws (canon 0012 §9.2, Phase B spoonful B1).
 
 The hull is what stands between any agent and the kernel: the words every agent is
@@ -114,7 +115,7 @@ def system_words(*, name: str, kind: str, charge: str = "", persona: str = "",
     (MITL's), used in place of the kind's."""
     if own:
         system = own
-    elif kind == "firmware":
+    elif kind == "firmware" and charge:        # a built-in agent with no charge (the librarian, the front desk) keeps its own voice
         system = (
             f"You are the {name} — a firmware agent of "
             "Orreth, named by your function, wearing no persona. "
@@ -283,7 +284,7 @@ def note_answer(node: str, who: str, asked: str, answer) -> str:
 # ---- the thought's outcome ---------------------------------------------------------------------
 
 def judging_for(function: str | None, *, experiment: bool = False, reviewing: bool = False,
-                grading: bool = False) -> str | None:
+                grading: bool = False, sizing: bool = False) -> str | None:
     """Which judgement a turn must end in, read off what the agent is and what it was asked
     under; None when the turn is not a judging one. The order is the frame's own."""
     if function in CHIP_FUNCTIONS and experiment:
@@ -296,6 +297,10 @@ def judging_for(function: str | None, *, experiment: bool = False, reviewing: bo
         return "risk"                            # `risk: low|medium|high` on an experiment's candidate
     if function == "grade" and grading:
         return "grade"                           # `grade: A-F` on a live reply
+    if sizing:
+        return "size"                            # `size: one|job` on a person's request, asked of the front desk (slice 2)
+    if function == "intake":
+        return _reply.INTAKE                     # IntentOps on a job just opened: the form, as typed fields (slice 2)
     return None
 
 

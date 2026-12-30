@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 THE HULL'S PURE LAWS (JB's word 2026-12-25: "let's start Phase B1") · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — a built-in agent with no charge keeps its own voice; `judging_for` knows the front desk's yes-or-no and IntentOps's form · 2026-12-30
 //! THE HULL'S PURE LAWS (canon 0012 §9.2, Phase B spoonful B1) — the twin of
 //! `orreth_spine/hull.py`, held to it case for case by `conformance/hull-v0.json`.
 //!
@@ -102,7 +103,8 @@ pub fn chip_of(function: &str) -> Option<&'static str> {
 pub fn system_words(name: &str, kind: &str, charge: &str, persona: &str, capabilities: &[String], own: Option<&str>) -> String {
     let mut system = match own.filter(|o| !o.is_empty()) {
         Some(o) => o.to_string(),
-        None if kind == "firmware" => format!(
+        // a built-in agent with no charge (the librarian, the front desk) keeps its own voice
+        None if kind == "firmware" && !charge.is_empty() => format!(
             "You are the {name} \u{2014} a firmware agent of \
 Orreth, named by your function, wearing no persona. \
 Your charge: {charge}. You \
@@ -321,7 +323,7 @@ pub fn note_answer(node: &str, who: &str, asked: &str, answer: &str) -> String {
 
 /// Which judgement a turn must end in, read off what the agent is and what it was asked under;
 /// None when the turn is not a judging one. The order is the frame's own.
-pub fn judging_for(function: Option<&str>, experiment: bool, reviewing: bool, grading: bool) -> Option<&'static str> {
+pub fn judging_for(function: Option<&str>, experiment: bool, reviewing: bool, grading: bool, sizing: bool) -> Option<&'static str> {
     let f = function.unwrap_or_default();
     if let Some(chip) = chip_of(f).filter(|_| experiment) {
         return Some(chip);
@@ -337,6 +339,12 @@ pub fn judging_for(function: Option<&str>, experiment: bool, reviewing: bool, gr
     }
     if f == "grade" && grading {
         return Some("grade");
+    }
+    if sizing {
+        return Some("size"); // `size: one|job` on a person's request, asked of the front desk (slice 2)
+    }
+    if f == "intake" {
+        return Some(reply::INTAKE); // IntentOps on a job just opened: the form, as typed fields (slice 2)
     }
     None
 }

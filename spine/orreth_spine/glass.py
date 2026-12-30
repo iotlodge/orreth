@@ -32,6 +32,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): `/proof` says the law's setting · 2026-12-21
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `GET /pace` · `POST /pace` · 2026-12-27
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — what a policy version weakens is carried, said and proven · 2026-12-27
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the ask door's front desk, `GET /intakes`, `POST /intakes/answer`, the beat's turn · 2026-12-30
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -891,6 +892,17 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             if path == "/bodies":                        # the page asks every kernel; this one governs no processes, and says so (was a 404, seen 2026-12-22)
                 return self._json(200, {"mode": "none", "spine": str(GLASS_DIR.parent), "bodies": [],
                                         "words": "this kernel starts no agents as programs of its own — its agents run inside it, and the crew list shows them"})
+            if path == "/intakes":                       # slice 2 THE FRONT DESK: my requests still being sized, opened, or waiting on my form (?id= one)
+                from . import intake
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    from urllib.parse import parse_qs
+                    one = (parse_qs(self.path.partition("?")[2]).get("id") or [""])[0]
+                    if one:
+                        got = intake.get(conn, one)
+                        if got is None or got["person"] != person:
+                            return self._json(404, {"error": intake.NO_INTAKE})
+                        return self._json(200, {"intake": got})
+                    return self._json(200, {"intakes": intake.waiting(conn, person) if person else []})
             if path == "/pace":                          # 0.3.0 B4 THE PACE LEVER: the pace of the built-in agents' checks, for anyone seated
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, proof.pace_view(conn))
@@ -1212,6 +1224,14 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                         except (ValueError, markers.UnknownKind) as e:
                             return self._json(400, {"error": str(e)})
                         return self._json(201, {"intention": made})
+                    from . import intake              # slice 2: THE FRONT DESK
+                    if to and intake.RUNNER in [t.lower() for t in to]:
+                        return self._json(400, {"error": intake.NO_CHAT})
+                    if intake.fronted(to, rw["pinned"], intake.dial()):   # a request to nobody in particular is sized before anyone answers it
+                        fronted = intake.front(conn, words=text, person=person, to=to, window=window, session=session,
+                                               kind=kind, parent=parent, zone=zone)
+                        if fronted is not None:
+                            return self._json(201, {"intake": fronted})
                     to = address_to(conn, text, to, session)   # W7: "echo, …" reaches echo alone · W29: a keeper's follow-up
                     out = dispatch.submit_ask(conn, text, person=person,
                                               to=to, window=window,
@@ -1246,6 +1266,17 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     except levels.LevelRefused as e:
                         return self._json(400, {"error": str(e)})
                 return self._json(202, made)
+            if path == "/intakes/answer":                 # slice 2: the person answers IntentOps's form, once
+                if not person:
+                    return self._json(401, {"error": "this is a person's word — knock with your seat"})
+                from . import intake
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    try:
+                        got = intake.answer(conn, str(p.get("intake_id") or ""), person=person, given=p.get("answers"),
+                                            characteristics=p.get("characteristics"))
+                    except intake.IntakeRefused as e:
+                        return self._json(400, {"error": str(e)})
+                return self._json(200, {"intake": got})
             if path in ("/managers", "/standins", "/standins/end", "/devices/remove-other", "/council", "/pace"):   # 0.3.0 A5c LEVEL 4: the second person's records
                 if not person:
                     return self._json(401, {"error": "this is a person's word — knock with your seat"})
@@ -2146,6 +2177,11 @@ class BridgeRig:
                     continue
                 try:
                     intent.turn(conn)
+                except Exception:
+                    pass
+                try:                               # slice 2: requests at the front desk move on the same beat
+                    from . import intake
+                    intake.turn(conn)
                 except Exception:
                     pass
                 self._nap(3)

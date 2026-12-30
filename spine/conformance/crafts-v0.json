@@ -4303,7 +4303,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered, jobs-asked"
    }
   },
   {
@@ -8398,7 +8398,8 @@
      "improvements-reviewed",
      "holds-waiting",
      "canon-held",
-     "asks-answered"
+     "asks-answered",
+     "jobs-asked"
     ]
    }
   },
@@ -10210,7 +10211,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered, jobs-asked"
    }
   },
   {
@@ -12372,7 +12373,111 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 2 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered"
+    "reason": "objective 2 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered, jobs-asked"
+   }
+  },
+  {
+   "name": "craft_manifest: policy, the shipped intentops policy, with its golden set",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "policy",
+    "manifest": {
+     "format": "orreth-agent-policy/1",
+     "name": "intentops",
+     "version": "0.1.0",
+     "agent": "intentops",
+     "words": "IntentOps's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
+     "intention": "Every request that is bigger than one answer becomes a job the person was asked about once.",
+     "objectives": [
+      {
+       "name": "asked",
+       "words": "Check that every request opened as a job has its form in front of the person.",
+       "every_s": 300,
+       "slowest_s": 3600,
+       "observe": "jobs-asked",
+       "accept": "No job has waited more than ten minutes for its form, and no form went to a person without my questions.",
+       "think": "never"
+      }
+     ],
+     "acts": [],
+     "budget": {
+      "usd_per_day": 0.25
+     },
+     "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop a job from being opened.",
+     "golden": [
+      {
+       "name": "no request was opened as a job",
+       "objective": "asked",
+       "given": {
+        "opened": 0,
+        "waiting": 0,
+        "late": 0,
+        "unread": 0
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "No request was opened as a job"
+        ]
+       }
+      },
+      {
+       "name": "every job has its form, two are waiting on a person",
+       "objective": "asked",
+       "given": {
+        "opened": 3,
+        "waiting": 2,
+        "late": 0,
+        "unread": 0
+       },
+       "expect": {
+        "concern": false,
+        "says": [
+         "3 jobs were opened",
+         "2 forms are waiting"
+        ]
+       }
+      },
+      {
+       "name": "a job has waited too long for its form",
+       "objective": "asked",
+       "given": {
+        "opened": 3,
+        "waiting": 1,
+        "late": 1,
+        "unread": 0
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "1 of the 3 jobs",
+         "no form",
+         "still waiting"
+        ]
+       }
+      },
+      {
+       "name": "a form went out without the questions",
+       "objective": "asked",
+       "given": {
+        "opened": 2,
+        "waiting": 2,
+        "late": 0,
+        "unread": 1
+       },
+       "expect": {
+        "concern": true,
+        "says": [
+         "1 form went to the person without my questions"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
    }
   },
   {

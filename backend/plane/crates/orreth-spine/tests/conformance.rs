@@ -23,6 +23,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the kinds `pace_every` · `pace_words` · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — what a policy version weakens is carried, said and proven · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: the `character_*` kinds (character-v0) and the `plan_*` kinds (plans-v0) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the `intake_*` kinds; `hull_judging` takes `sizing` · 2026-12-30
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -35,7 +36,7 @@
 use orreth_spine::{
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
-    stable, tools, watch, levels, crafts, character, plans, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
+    stable, tools, watch, levels, crafts, character, plans, intake, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -87,6 +88,8 @@ const PORTED_KINDS: &[&str] = &[
     "plan_read",
     "plan_drafted",
     "plan_names",
+    "intake_size", "intake_fronted", "intake_propose", "intake_size_ask", "intake_sized_of", "intake_read_form", "intake_merge",
+    "intake_answers", "intake_says", "intake_stopped_words", "intake_answered", "intake_names",
     "chain_yes_kind",
     "chain_what_of",
     "chain_stamp_reason",
@@ -2061,6 +2064,37 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "payload"
         ),
         "plan_names" => same!(plans::names(), exp.clone(), "names"),
+        // 0.3.0 THE INTENTION ENGINE, slice 2 (intake-v0): the front desk and IntentOps
+        "intake_size" => same!(intake::size(&inp["words"]), exp.clone(), "the request sized"),
+        "intake_fronted" => {
+            let to: Option<Vec<String>> = inp["to"].as_array().map(|a| a.iter().map(|t| s(t).to_string()).collect());
+            same!(json!(intake::fronted(to.as_deref(), inp["pinned"].as_bool().unwrap(), inp["dial"].as_str())), exp["fronted"].clone(), "fronted");
+        }
+        "intake_propose" => {
+            let p = intake::propose(&inp["words"]);
+            same!(json!({"values": intake::values(&p), "ask": intake::intake_ask(&inp["words"], &p), "proposed": p}), exp.clone(), "what the job carries, by fixed rules");
+        }
+        "intake_size_ask" => same!(json!(intake::size_ask(&inp["words"])), exp["words"].clone(), "the front desk's question"),
+        "intake_sized_of" => same!(json!(intake::sized_of(&inp["reply"]).map(|(w, y)| vec![w, y])), exp["sized"].clone(), "the judgement read"),
+        "intake_read_form" => same!(json!(intake::read_form(&inp["shape"])), exp["form"].clone(), "the form read"),
+        "intake_merge" => {
+            let m = intake::merge(&inp["fixed"], &inp["said"]);
+            same!(json!({"values": intake::values(&m), "merged": m}), exp.clone(), "the two reads held together");
+        }
+        "intake_answers" => {
+            let r = intake::answers(&inp["questions"], &inp["given"]);
+            same!(json!({"clean": r.as_ref().ok(), "refusal": r.as_ref().err()}), exp.clone(), "the answers");
+        }
+        "intake_says" => {
+            let n = inp["questions"].as_u64().unwrap() as usize;
+            same!(json!({"says": intake::says(s(&inp["state"]), n, inp["note"].as_str()), "form_words": intake::form_words(n)}), exp.clone(), "what the person is told");
+        }
+        "intake_stopped_words" => same!(json!(intake::stopped_words(s(&inp["reason"]))), exp["words"].clone(), "words"),
+        "intake_answered" => {
+            let keys: Vec<String> = inp["keys"].as_array().unwrap().iter().map(|k| s(k).to_string()).collect();
+            same!(intake::answered_payload(s(&inp["intake_id"]), s(&inp["intention_id"]), s(&inp["person"]), &keys), exp["payload"].clone(), "payload");
+        }
+        "intake_names" => same!(intake::names(), exp.clone(), "names"),
         "chain_rule" => {
             same!(chain::rule_of(s(&inp["by"])), s(&exp["rule"]), "rule");
             same!(chain::is_person(s(&inp["by"])), exp["person"].as_bool().unwrap(), "person");
@@ -3499,7 +3533,7 @@ fn check_hull(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             same!(json!(got), exp["words"], "the note");
         }
         "hull_judging" => same!(
-            json!(hull::judging_for(inp["function"].as_str(), b(&inp["experiment"]), b(&inp["reviewing"]), b(&inp["grading"]))),
+            json!(hull::judging_for(inp["function"].as_str(), b(&inp["experiment"]), b(&inp["reviewing"]), b(&inp["grading"]), b(&inp["sizing"]))),
             exp["judging"],
             "the judgement the turn must end in"
         ),
@@ -3544,10 +3578,10 @@ fn check_hull(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         }
         "reply_tool_names" => {
             let verdicts: serde_json::Map<String, Value> =
-                ["security", "identity", "review", "grade", "risk"].iter().map(|h| (h.to_string(), json!(reply::verdicts(h)))).collect();
+                ["security", "identity", "review", "grade", "risk", "size"].iter().map(|h| (h.to_string(), json!(reply::verdicts(h)))).collect();
             same!(
                 json!({"tool": reply::TOOL, "capability": reply::CAPABILITY, "dial": reply::DIAL, "dial_default": reply::DIAL_DEFAULT,
-                       "recorded": reply::RECORDED, "no_answer": reply::NO_ANSWER, "compare": reply::COMPARE,
+                       "recorded": reply::RECORDED, "no_answer": reply::NO_ANSWER, "compare": reply::COMPARE, "intake": reply::INTAKE,
                        "system_words": reply::SYSTEM_WORDS, "spec": reply::tool_spec(), "verdicts": verdicts}),
                 exp.clone(),
                 "the reply tool's fixed words"

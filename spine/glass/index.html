@@ -2140,6 +2140,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await linkWords(text)) return;      // "link: <one> <how> <another>, found by content" (0.3.0 A4d: THE CORRELATION)
   if (given == null && await lookupWords(text)) return;    // "look up: from … walk …" (0.3.0 A4b: THE WALK)
   if (given == null && await recordWords(text)) return;    // "what was asked" · "what was asked that failed" (0.3.0 A3b: THE RECORDS)
+  if (given == null && await intakeWords(text)) return;    // "my requests" (0.3.0 slice 2: THE FRONT DESK)
   if (given == null && await builtinWords(text)) return;   // "what is built in" · "approve the built-in list" · "approve the old records" · "mark … high" · "classify … restricted" (0.3.0 A2b: FIRST LIGHT)
   if (given == null && includeWords(text)) return;         // the includes, by words
   if (given == null && await placementWords(text)) return; // "where does the librarian stand?" (P6 sp4)
@@ -2169,6 +2170,7 @@ async function send(given, label, toOverride, parent){
                           session: SESSION || undefined, kind, parent: parent || undefined,
                           zone: ZONE})})                       // W12: the human's zone rides every ask
     .then(x=>x.json()).catch(()=>null);
+  if (r && r.intake){ intakeCard(r.intake); return; }   // 0.3.0 slice 2 THE FRONT DESK: sized by the kernel — a job is opened and its form comes here; one answer goes on as an ask
   if (r && r.intention){                         // declared, never asked (0007)
     const i = r.intention;
     sysline(`intention declared · serves ${esc(i.serves)} · wakes on ${esc(i.interests.join(", ") || "its cadence")}` +
@@ -2190,6 +2192,102 @@ async function send(given, label, toOverride, parent){
   } else {
     PENDING[ids[0]] = el("journey", "the ask is on its way…");
   }
+}
+
+/* ---- 0.3.0 THE INTENTION ENGINE, slice 2: THE FRONT DESK AND INTENTOPS ----
+   A request typed to nobody in particular (or to the librarian alone) is sized by the kernel. One answer goes on as an
+   ask. A job is opened, and IntentOps's questions come back as ONE form, drawn here. Nobody chats with IntentOps.
+   The lists below are the kernel's own (character.names()); the kernel checks every value again when the form is sent. */
+const INTAKE_CARDS = {};                       // intake id → its card in the chat
+const INTAKE_LISTS = {criticality: ["low", "medium", "high", "critical"], classification: ["public", "internal", "confidential", "restricted"],
+                      reasoning_depth: ["auto", "low", "medium", "high", "very-high"], regulation: ["pii", "pci"]};
+const INTAKE_LABEL = {criticality: "How much depends on it", classification: "How sensitive the data is",
+                      regulation: "Rules that apply to the data", reasoning_depth: "How much thought to give it"};
+function intakeCard(row){
+  let d = INTAKE_CARDS[row.intake_id];
+  if (!d){ d = INTAKE_CARDS[row.intake_id] = el("msg theirs", ""); d._since = Date.now(); }
+  drawIntake(d, row);
+  return d;
+}
+async function intakeFollow(d, id){            // the kernel moves a request on its own clock: read it again until it settles
+  clearTimeout(d._poll);
+  if (Date.now() - d._since > 8 * 60000) return;
+  d._poll = setTimeout(async () => {
+    const r = await fetch("/intakes?id=" + encodeURIComponent(id)).then(x => x.ok ? x.json() : null).catch(()=>null);
+    if (r && r.intake) drawIntake(d, r.intake); else intakeFollow(d, id);
+  }, 2000);
+}
+function drawIntake(d, row){
+  const who = `<div class="who">the kernel</div>`;
+  const job = row.intention_id ? `<div class="meta">job ${esc(row.intention_id)} · you own it · stop it any time: open the ANALYZER and stop it there</div>` : "";
+  if (row.state === "sizing" || row.state === "opened"){
+    d.innerHTML = who + esc(row.says) + job + `<div class="meta">waiting…</div>`;
+    return intakeFollow(d, row.intake_id);
+  }
+  clearTimeout(d._poll);
+  if (row.state === "one"){                     // one answer: it goes on as an ordinary ask, and its reply lands here
+    delete INTAKE_CARDS[row.intake_id];
+    if (row.note) d.innerHTML = who + esc(row.note); else d.remove();
+    if (row.ask_id && !PENDING[row.ask_id]){
+      const line = PENDING[row.ask_id] = el("journey", "the ask is on its way…");
+      fetch("/ask/" + row.ask_id).then(x=>x.json()).catch(()=>null).then(v => {   // the reply may have landed before this line was drawn
+        if (v && ["replied", "refused", "awaiting-confirm"].includes(v.status)) renderOutcome(row.ask_id, v, line); });
+    }
+    return;
+  }
+  if (row.state === "form") return drawIntakeForm(d, row, who, job);
+  const kept = row.state === "answered" && Object.keys(row.answers || {}).length
+    ? `<div class="meta">` + (row.questions || []).map(q => `${esc(q.ask)} — <b>${esc((row.answers || {})[q.key] || "")}</b>`).join("<br>") + `</div>` : "";
+  d.innerHTML = who + esc(row.says) + kept + (row.state === "answered" ? job : "");
+}
+function drawIntakeForm(d, row, who, job){
+  if (d._form === row.intake_id) return;        // already drawn: what the person has typed stays
+  d._form = row.intake_id;
+  const qs = (row.questions || []).map((q, i) =>
+    `<div style="margin:8px 0 2px">${i + 1}. ${esc(q.ask)}</div>` + (q.why ? `<div class="meta">${esc(q.why)}</div>` : "") +
+    `<input data-q="${esc(q.key)}" maxlength="500" style="width:min(520px,96%);font:inherit;padding:3px 6px">`).join("");
+  const opt = (list, cur) => list.map(v => `<option${v === cur ? " selected" : ""}>${esc(v)}</option>`).join("");
+  const p = row.proposed || {};
+  const chars = ["criticality", "classification", "regulation", "reasoning_depth"].filter(k => p[k]).map(k => {
+    const cur = p[k].value;
+    const pick = k === "regulation"
+      ? INTAKE_LISTS.regulation.map(t => `<label style="margin-right:10px"><input type="checkbox" data-tag="${t}"${(cur || []).includes(t) ? " checked" : ""}> ${t.toUpperCase()}</label>`).join("") || ""
+      : `<select data-c="${k}" style="font:inherit">${opt(INTAKE_LISTS[k], cur)}</select>`;
+    return `<div style="margin:6px 0 0">${esc(INTAKE_LABEL[k])}: ${pick}</div><div class="meta">${esc(p[k].why || "")}</div>`; }).join("");
+  d.innerHTML = who + esc(row.says) + job + qs +
+    (chars ? `<div style="margin:12px 0 2px"><b>What this job carries.</b> These are proposed, each with its reason. Change any that are wrong: what you set is what the job carries.</div>` + chars : "") +
+    `<div style="margin-top:10px"><button class="copybtn" data-send="1" style="float:none;margin:0">send my answers</button> <span class="meta" data-out="1"></span></div>`;
+  d.querySelectorAll("input,select").forEach(x => { x.onclick = e => e.stopPropagation(); x.onkeydown = e => e.stopPropagation(); });
+  d.querySelector("[data-send]").onclick = async e => {
+    e.stopPropagation();
+    const answers = {}; d.querySelectorAll("input[data-q]").forEach(x => { answers[x.dataset.q] = x.value.trim(); });
+    const characteristics = {}; d.querySelectorAll("select[data-c]").forEach(x => { if (x.value !== (p[x.dataset.c] || {}).value) characteristics[x.dataset.c] = x.value; });
+    if (p.regulation){
+      const tags = [...d.querySelectorAll("input[data-tag]")].filter(x => x.checked).map(x => x.dataset.tag);
+      if (tags.join() !== (p.regulation.value || []).join()) characteristics.regulation = tags;
+    }
+    const out = d.querySelector("[data-out]"); out.textContent = "sending…";
+    const r = await fetch("/intakes/answer", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({intake_id: row.intake_id, answers, ...(Object.keys(characteristics).length ? {characteristics} : {})})}).then(x=>x.json()).catch(()=>null);
+    if (r && r.intake){ d._form = null; drawIntake(d, r.intake); }
+    else out.textContent = (r && r.error) || "the kernel did not answer. Your answers are still here; try again.";
+  };
+}
+async function intakesWaiting(quiet){          // a person who opens the Console later is shown the forms still waiting on them
+  const r = await fetch("/intakes").then(x => x.ok ? x.json() : null).catch(()=>null);
+  const rows = (r && r.intakes) || [];
+  if (rows.some(i => i.state === "form") && typeof toggleChat === "function") toggleChat(true);
+  rows.slice().reverse().forEach(i => {
+    if (!INTAKE_CARDS[i.intake_id]) el("msg mine", `${esc(i.words)}<div class="who" style="text-align:right">asked ${esc(hhmm(i.at))}</div>`);
+    intakeCard(i); });
+  if (!quiet && !rows.length) sysline(r ? "None of your requests is waiting on you or on the kernel." : "the kernel did not answer");
+  return rows.length;
+}
+async function intakeWords(text){              // "my requests" · "what is waiting on me"
+  if (!/^(?:(?:show |list )?my requests|what(?: is|'s|’s) waiting (?:on|for) me)\s*[.!?]?$/i.test(text)) return false;
+  el("msg mine", esc(text));
+  await intakesWaiting(false);
+  return true;
 }
 
 /* every notice is a pointer — the glass fetches truth through the door */
@@ -2912,7 +3010,7 @@ async function refreshDevices(){                // how many passkeys this seat's
   if (!PERSON){ DEVICES = 0; return 0; }
   const st = await fetch("/proof").then(x => x.ok ? x.json() : null).catch(()=>null);
   DEVICES = st && typeof st.devices === "number" ? st.devices : 0;
-  if (!window.__councilRead){ window.__councilRead = true; councilWaiting(); }   // 0.3.0 A5d: once per page
+  if (!window.__councilRead){ window.__councilRead = true; councilWaiting(); intakesWaiting(true); }   // 0.3.0 A5d: once per page
   if (st && st.origin_law === "watch" && !window.__lawSaid){   // 0.3.0 A2 THE ORIGIN LAW: a world where the law only watches says so, once per page
     window.__lawSaid = true;
     // W172 (JB's A2 walk, 2026-12-21): said as a thin grey line under the session's history, it was not seen — now the kernel's own card

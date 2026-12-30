@@ -51,6 +51,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 walk #19, W71: the shelf's restore door routes every kind through restore_mind — one restore law · 2026-09-27
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (W86 · W87): `POST /watches/rest` · `POST /peers/forget` — the governing word checked INSIDE the handler (`seat.rs`'s door table untouched, rule 9); `/asks/stop` reaches a local ask · 2026-09-29
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `GET /pace` · `POST /pace` · 2026-12-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the ask door's front desk, `GET /intakes`, `POST /intakes/answer`, the beat's turn · 2026-12-30
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -895,6 +896,10 @@ pub async fn light(cfg: Config) -> Result<Lit, RoadError> {
                         if let Err(e) = intent_live::turn(&mut g, &w).await {
                             eprintln!("the intent rail's turn stumbled: {e}");
                         }
+                        // slice 2: requests at the front desk move on the same beat
+                        if let Err(e) = crate::intake_live::turn(&mut g, &w).await {
+                            eprintln!("the front desk's turn stumbled: {e}");
+                        }
                     }
                     Err(e) => eprintln!("the intent rail could not reach the ground: {e}"),
                 }
@@ -1116,6 +1121,8 @@ fn router(app: Arc<App>) -> Router {
         .route("/identities", get(identities_door)) // 0.3.0 A1: every self — its birth, the yes behind it, who still awaits one
         .route("/identities/approve", post(identities_approve_post)) // THE ONE YES — the owner's, held for the code
         .route("/identities/probation", post(identities_probation_post)) // 0.3.0 A5b PROBATION: a governing person's word
+        .route("/intakes", get(intakes_door)) // slice 2 THE FRONT DESK: my requests still being sized, opened, or waiting on my form
+        .route("/intakes/answer", post(intakes_answer_post)) // … the person answers IntentOps's form, once
         .route("/pace", get(pace_door).post(seconds_post)) // 0.3.0 B4: the pace of the built-in agents' checks (the owner changes it, held for the code)
         .route("/council", get(council_door).post(seconds_post)) // 0.3.0 A5d LEVEL 5: the council (the owner names it, held for the code)
         .route("/seconds", get(seconds_door)) // 0.3.0 A5c LEVEL 4: who manages whom, who stands in for whom
@@ -2250,6 +2257,7 @@ async fn ask_post(
         );
     }
     let text = if rw.pinned { rw.words.clone() } else { text };
+    let pinned = rw.pinned;
     let parent = s_opt(&p, "parent");
     let out = async {
         let mut g = ground(&app).await?;
@@ -2323,6 +2331,25 @@ async fn ask_post(
                 )
                 .await?;
             return Ok((201, json!({"id": id})));
+        }
+        // slice 2: THE FRONT DESK — a request to nobody in particular is sized before anyone answers it
+        if to.as_ref().is_some_and(|t| t.iter().any(|n| n.eq_ignore_ascii_case(crate::intake::RUNNER))) {
+            return Err(crate::world::refused(crate::intake::NO_CHAT));
+        }
+        if crate::intake::fronted(to.as_deref(), pinned, std::env::var(crate::intake::DIAL).ok().as_deref()) {
+            let asked = crate::intake_live::Asked {
+                words: text.clone(),
+                person: person.clone(),
+                to: to.clone(),
+                window: window.clone(),
+                session: session.clone(),
+                kind: Some(kind.clone()),
+                parent: parent.clone(),
+                zone: zone.clone(),
+            };
+            if let Some(made) = crate::intake_live::front(&mut g, w, asked).await? {
+                return Ok((201, json!({"intake": made})));
+            }
         }
         let to = asks::address_to(&g, &w.scope, &text, to).await?;
         let out = asks::submit_ask(
@@ -3321,6 +3348,37 @@ async fn seconds_door(State(app): State<Arc<App>>, Extension(seated): Extension<
 
 /// `GET /council` — 0.3.0 A5d LEVEL 5: who is on the council, how many must agree, how long it then waits.
 /// `GET /pace` — 0.3.0 B4 THE PACE LEVER: the pace of the built-in agents' checks, for anyone seated.
+/// `GET /intakes` — slice 2 THE FRONT DESK: the seated person's requests still being sized, opened, or waiting on their form (`?id=` one).
+async fn intakes_door(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, Query(q): Query<HashMap<String, String>>) -> Response {
+    let out = async {
+        let g = ground(&app).await?;
+        if let Some(id) = q.get("id").filter(|s| !s.is_empty()) {
+            let got = crate::intake_live::get(&g, scope(&app), id).await?.filter(|i| i["person"] == seated.person);
+            return Ok::<_, RoadError>(got.map(|v| (200, json!({"intake": v}))).unwrap_or((404, json!({"error": crate::intake::NO_INTAKE}))));
+        }
+        Ok((200, json!({"intakes": crate::intake_live::waiting(&g, scope(&app), &seated.person).await?})))
+    }
+    .await;
+    match out {
+        Ok((code, v)) => answer(code, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /intakes/answer` — the person answers IntentOps's form, once: `{intake_id, answers, characteristics?}`.
+async fn intakes_answer_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::intake_live::answer(&mut g, &app.cfg.world, &s_or(&p, "intake_id", ""), &seated.person, &p["answers"], &p["characteristics"]).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, json!({"intake": v})),
+        Err(e) => refuse(e),
+    }
+}
+
 async fn pace_door(State(app): State<Arc<App>>) -> Response {
     let out = async {
         let g = ground(&app).await?;

@@ -13,6 +13,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the check `asks-answered` · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — a check may name its slowest pace (`slowest_s`), `pace_every`, and the words of the owner's act · 2026-12-27
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — `policy_weakens`; a version that slows a duty, lets it be slowed further or drops it is the owner's alone; the mint's words say what weakens · 2026-12-27
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the duty check `jobs-asked` · 2026-12-30
 """THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9 · 0005 Phase 8 sp2).
 
 JB's laws: *every Agent is a sum of its versioned components; an Agent cannot
@@ -163,7 +164,7 @@ def plain(name: str, kind: str) -> str:
 # ---- 0.3.0 Phase B, B2: an agent's own policy, a structured craft (canon 0012 §9.1) -----------------------
 AGENT_POLICY = "orreth-agent-policy/1"
 POLICY_THINKS = ("never", "on-concern", "always")      # when the agent's model is asked about what a check found
-POLICY_OBSERVES = ("key-proofs", "identity-records", "cloud-identities", "cloud-estate", "detections-unread", "detections-repeated", "grading-answered", "minds-available", "shelf-healthy", "grants-match", "plans-answered", "improvements-reviewed", "holds-waiting", "canon-held", "asks-answered")                      # the checks the kernel knows how to run, by name
+POLICY_OBSERVES = ("key-proofs", "identity-records", "cloud-identities", "cloud-estate", "detections-unread", "detections-repeated", "grading-answered", "minds-available", "shelf-healthy", "grants-match", "plans-answered", "improvements-reviewed", "holds-waiting", "canon-held", "asks-answered", "jobs-asked")        # the checks the kernel knows how to run, by name
 POLICY_MIN_EVERY_S = 60
 POLICY_LEVELS = ("L1", "L2", "L3-code", "L3-master", "L3-group")
 

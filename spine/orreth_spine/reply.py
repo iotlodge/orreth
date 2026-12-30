@@ -5,6 +5,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W203 (JB's find 2026-12-24): words written beside an empty `answer` are kept (`with_words`); a reply with no answer says so; a suggestion with a blank in it is dropped (`sayable`) · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2, THE GRADER AND THE CRITIC (JB 2026-12-24: "Go for the security agent friend and structured replies"): the grader's grade, its comparison of two versions, and the critic's risk are typed fields too · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): `verdict_word`, the judgement alone, for a graph's way out · 2026-12-25
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the judgement heads `size` and `intake`; IntentOps is offered the tool by default · 2026-12-30
 """THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel.
 
 A reply has five parts:
@@ -144,7 +145,7 @@ def loads(raw, status: str | None) -> dict | None:
 TOOL = "reply"
 CAPABILITY = "tools:" + TOOL
 DIAL = "SPINE_REPLY_TOOL"            # which agents are offered the tool: names with commas, or "all", or "none"
-DIAL_DEFAULT = "librarian,security,grader,critic,identity"  # JB, 2026-12-23: "yes librarian first for the reply tool" · 2026-12-24: "Go for the security agent" · 2026-12-25: "add identity to the reply tool"
+DIAL_DEFAULT = "librarian,security,grader,critic,identity,intentops"  # JB, 2026-12-23: "yes librarian first for the reply tool" · 2026-12-24: "Go for the security agent" · 2026-12-25: "add identity to the reply tool"
 RECORDED = "Your reply is recorded and will be shown to the person. Stop now; say nothing more."
 
 TOOL_SPEC = {
@@ -198,7 +199,13 @@ VERDICTS = {                         # the line's head -> the words a judgement 
     "review": ("pass", "hold"),              # the security agent on a person's words with a thumb (operating.review_ask)
     "grade": ("A", "B", "C", "D", "E", "F"), # the grader on a live reply (operating.grade_ask)
     "risk": ("low", "medium", "high"),       # the critic on an experiment's candidate (experiments.review_ask)
+    "size": ("one", "job"),                  # the front desk on a person's request: one answer, or a job with a plan (intake.size_ask)
 }
+INTAKE = "intake"                    # IntentOps on a job just opened: the questions only the person can answer, and what the job carries
+_CRIT, _CLASS, _TAGS, _DEPTHS = ("low", "medium", "high", "critical"), ("public", "internal", "confidential", "restricted"), ("pci", "pii"), ("very-high", "high", "medium", "low", "auto")
+_CARRIED = (("criticality", "criticality_reason", _CRIT), ("classification", "classification_reason", _CLASS),
+            ("reasoning_depth", "depth_reason", _DEPTHS))
+INTAKE_QUESTIONS = 6
 COMPARE = "compare"                  # the grader on an experiment: two grades and which side is better — three lines, not one
 _GRADES = VERDICTS["grade"]
 _SIDES = ("candidate", "current", "neither")
@@ -233,6 +240,30 @@ def verdict_spec(head: str) -> dict:
             "verdict": {"type": "string", "enum": list(_SIDES), "description": "Which side is better."}}
         spec["input_schema"]["required"] = ["current_grade", "candidate_reason", "candidate_grade", "verdict"]
         return spec
+    if head == INTAKE:
+        spec["description"] = (
+            "How you hand in the form. Call it once, as the last thing you do. In `questions`, list what only the "
+            "person can answer and the job cannot be planned without: at most six, each with a short `key`, the "
+            "question in plain words in `ask`, and `why` it is needed. An empty list is right when nothing is missing. "
+            "Then say what the job carries, each with one line of reason. The kernel builds the form from these "
+            "fields, so do not write it out yourself.")
+        spec["input_schema"]["properties"] = {
+            "questions": {"type": "array", "maxItems": INTAKE_QUESTIONS, "description": "What only the person can answer. Empty when nothing is missing.", "items": {
+                "type": "object", "properties": {
+                    "key": {"type": "string", "description": "A short name for the answer, in lower case with dashes: server-address."},
+                    "ask": {"type": "string", "description": "The question, in plain words."},
+                    "why": {"type": "string", "description": "Why the job cannot be planned without it, in one line."}},
+                "required": ["key", "ask"]}},
+            "criticality": {"type": "string", "enum": list(_CRIT), "description": "How much it matters if this job fails or goes wrong."},
+            "criticality_reason": {"type": "string", "description": "Why, in one line."},
+            "classification": {"type": "string", "enum": list(_CLASS), "description": "The most sensitive data the job will touch."},
+            "classification_reason": {"type": "string", "description": "Why, in one line."},
+            "regulation": {"type": "array", "items": {"type": "string", "enum": list(_TAGS)}, "description": "Regulated data the job will touch: pci for card data, pii for data about people. Empty when none."},
+            "regulation_reason": {"type": "string", "description": "Why, in one line."},
+            "reasoning_depth": {"type": "string", "enum": list(_DEPTHS), "description": "How much thought the plan needs."},
+            "depth_reason": {"type": "string", "description": "Why, in one line."}}
+        spec["input_schema"]["required"] = ["questions", "criticality", "classification", "reasoning_depth"]
+        return spec
     words = VERDICTS[head]
     spec["description"] = (
         "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` "
@@ -256,6 +287,10 @@ def verdict_words(head: str) -> str:
         return ("HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill a reason and "
                 "a grade for each side, then `verdict` with the better side. The kernel writes the `current:`, `candidate:` "
                 "and `verdict:` lines from them; where your instructions ask you to answer in those lines, the tool is how you do it.")
+    if head == INTAKE:
+        return ("HOW YOU HAND IN THE FORM: through the `reply` tool, once, as the last thing you do. Fill `questions` "
+                "(an empty list when nothing is missing), then `criticality`, `classification`, `regulation` and "
+                "`reasoning_depth`, each with its reason. The kernel builds the form the person sees from these fields.")
     return (f"HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with "
             f"exactly one of: {', '.join(VERDICTS[head])}, and `reason` with one line. The kernel writes the line "
             f"`{head}: <verdict> — <reason>` from them; where your instructions ask you to end with that line, the tool "
@@ -281,10 +316,36 @@ def verdict_parts(head: str, args) -> tuple[str, str] | None:
         grades = (f"current: {cur}" + ("" if cur == "none" else _why(a.get("current_reason")))
                   + f"\ncandidate: {cand}" + _why(a.get("candidate_reason")))
         return f"verdict: {side}", grades
+    if head == INTAKE:
+        if not all(_word(a.get(k), words) for k, _, words in _CARRIED):
+            return None
+        n = len(intake_questions(a))
+        return f"intake: {n} question{'' if n == 1 else 's'}", ""
     v = _word(a.get("verdict"), VERDICTS.get(head, ()))
     if v is None:
         return None
     return f"{head}: {v}" + _why(a.get("reason")), ""
+
+
+def intake_questions(args) -> list[list[str]]:
+    """The questions of an intake as table rows (key, ask, why): those with a key and a question, at most six."""
+    a = args if isinstance(args, dict) else {}
+    rows = [[_line(q.get("key")), _line(q.get("ask")), _line(q.get("why"))]
+            for q in (a.get("questions") if isinstance(a.get("questions"), list) else []) if isinstance(q, dict)]
+    return [r for r in rows if r[0] and r[1]][:INTAKE_QUESTIONS]
+
+
+def intake_blocks(args) -> list[dict]:
+    """An intake's typed fields as the two tables the reply keeps: the questions, and what the job carries."""
+    a = args if isinstance(args, dict) else {}
+    tags = [t for t in _TAGS if any(_line(x).lower() == t for x in (a.get("regulation") if isinstance(a.get("regulation"), list) else []))]
+    carried = [[k, _word(a.get(k), words) or "", _line(a.get(why))] for k, why, words in _CARRIED]
+    carried.insert(2, ["regulation", ", ".join(tags) or "none", _line(a.get("regulation_reason"))])
+    out = [{"kind": "table", "title": "proposed", "columns": ["what", "value", "why"], "rows": carried}]
+    qs = intake_questions(a)
+    if qs:
+        out.insert(0, {"kind": "table", "title": "questions", "columns": ["key", "ask", "why"], "rows": qs})
+    return out
 
 
 def verdict_word(head: str, args) -> str | None:
@@ -340,6 +401,8 @@ def from_tool(args: dict, did=(), verdict: str | None = None) -> dict:
         a = dict(a, answer=parts[0])
         if parts[1]:                      # a comparison's two grades: lines of their own, under the answer
             a["details"] = [{"kind": "text", "text": parts[1]}] + [d for d in (a.get("details") or []) if isinstance(d, dict)]
+        if verdict == INTAKE:             # an intake's fields: the two tables the kernel reads the form from, and nothing else
+            a["details"] = intake_blocks(a)
     details = [d for d in (a.get("details") or []) if isinstance(d, dict) and d.get("kind") != "notes"]
     nxt = [x for x in (a.get("next") or []) if isinstance(x, dict) and sayable(x.get("say"))][:3]
     cannot = a.get("cannot")

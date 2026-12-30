@@ -1,7 +1,7 @@
 {
   "format": "orreth-crew/1",
-  "version": "0.5.0",
-  "words": "the crew a kernel seats at light — one body per seat, one process per body when the kernel spawns them (P7 sp6); the Python Bridge seats the same crew in-process as the reference; Phase 8 sp1 THE PATH: `levels` declares the floors and rooms a seat may stand on (`at`, relative to the universe), opened at light in the universe's mode unless a tighter one is asked; Phase 8 sp3 THE WORKSHOP v0: a third workspace seat wears the `workshop` binding; Phase 8 sp6 THE TWO CHIPS: the identity and security chips — firmware of the third kind — seated beside the grader and the critic so the Experiment's gate closes whole; 0.3.0 B2: the architect — firmware that keeps the running estate matched to the list of stacks a person approved",
+  "version": "0.6.0",
+  "words": "the crew a kernel seats at light — one body per seat, one process per body when the kernel spawns them (P7 sp6); the Python Bridge seats the same crew in-process as the reference; Phase 8 sp1 THE PATH: `levels` declares the floors and rooms a seat may stand on (`at`, relative to the universe), opened at light in the universe's mode unless a tighter one is asked; Phase 8 sp3 THE WORKSHOP v0: a third workspace seat wears the `workshop` binding; Phase 8 sp6 THE TWO CHIPS: the identity and security chips — firmware of the third kind — seated beside the grader and the critic so the Experiment's gate closes whole; 0.3.0 B2: the architect — firmware that keeps the running estate matched to the list of stacks a person approved; the intention engine, slice 2: IntentOps — firmware that takes a request bigger than one answer, opens it as a job and asks the person what is missing, once",
   "levels": [
     {
       "at": "f:ops",
@@ -15,6 +15,9 @@
     {
       "template": "templates/echo-resident.v0.json",
       "at": "f:ops"
+    },
+    {
+      "template": "templates/firmware-intentops.v0.json"
     },
     {
       "template": "templates/firmware-planner.v0.json"

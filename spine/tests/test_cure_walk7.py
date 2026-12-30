@@ -250,7 +250,7 @@ def test_w12_every_body_knows_time_its_world_its_zone_and_its_seat(pg, monkeypat
     assert before.strftime("%Y-%m-%d") in words                                      # today's date, UTC
     assert "The human's zone is America/Denver" in words                              # the default dial
     assert "Convert times for humans into their zone" in words
-    assert f"THE WORLD you serve in is {ev.scope()}" in words and "you are librarian, a resident body" in words
+    assert f"THE WORLD you serve in is {ev.scope()}" in words and "you are librarian, a firmware body" in words
     for law in ("nothing grades its own yardstick", "refusal wears one face", "never sees the prompt",
                 "lived time is monotone", "stop what the machine manages"):
         assert law in words, law                                                      # rules 2 · 4 · 5 · 8 · 11

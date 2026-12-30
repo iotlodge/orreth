@@ -11,6 +11,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL: the forensic turn · the lever road · the attributed outcome · 2026-09-27
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W92 THE LOOP ON A FAILED THOUGHT: a failed thought is parked with a note, never filed · 2026-10-02
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — `carry` (what a job carries, set after it is opened) and `withdraw` (the kernel closes a job it opened) · 2026-12-30
 """The intent loop — the fifth firmware-rail (canon 0007, block 11).
 
 Human INTENTION is the topmost origin of work. An intention is a record
@@ -338,6 +339,62 @@ def declared(conn, words: str, **kw) -> dict:
                 " AND scope = %s", (" ".join(words.split()), kw.get("kind"), ev.universe()))
     row = cur.fetchone()
     return get(conn, row[0]) if row else declare(conn, words, **kw)
+
+
+WITHDRAWN = "kernel"                 # the `proof` a withdrawn job's stop carries: no person's lever, the kernel's own refusal
+
+
+def withdraw(conn, intention_id: str, why: str) -> dict:
+    """Slice 2: the KERNEL closes a job it opened itself and will not go on with (the person turned
+    out not to be cleared for what the job touches). Only a job: a standing purpose is stopped by a
+    person, with proof (`stop`). Recorded on the row and on the rail, never a deletion."""
+    from .chain import KERNEL
+    ensure_schema(conn); outbox.ensure_schema(conn)
+    it = get(conn, intention_id)
+    if it is None:
+        raise KeyError(intention_id)
+    if not it["active"]:
+        return it
+    if it["interests"] or it["every_s"]:
+        raise ValueError("only a job done once is withdrawn; a standing purpose is stopped by a person")
+    e = ev.make_envelope(
+        kind="event", type=INTENTION_STOPPED, universe_id=ev.universe(), scope_path=ev.universe(),
+        payload={"ref": intention_id, "hash": "sha256:-", "by": KERNEL, "proof": WITHDRAWN},
+        correlation_id=intention_id, authority_chain=[KERNEL],
+        marker={"kind": "intention", "id": it["marker"], "parent": None, "by": KERNEL})
+
+    def domain(cur):
+        cur.execute("UPDATE spine_intentions SET active = false, stopped_by = %s, stopped_at = now()"
+                    " WHERE intention_id = %s", (KERNEL, intention_id))
+
+    outbox.commit_with_outbox(conn, ev.encode(e), e["message_id"], domain)
+    return get(conn, intention_id)
+
+
+def carry(conn, intention_id: str, characteristics: dict | None, *, replace: bool = False) -> dict:
+    """Slice 2: set what a live intention carries. By default the new values are held against what
+    it already carries and the higher of each is kept; `replace` (a person's own choice, on the
+    form) sets them as given. Either way it never carries less than the intention above it, and
+    never touches data its owner may not see."""
+    from . import character
+    it = get(conn, intention_id)
+    if it is None or not it["active"]:
+        raise ValueError(character.NO_PARENT)
+    chars, no = character.read(characteristics)
+    if no:
+        raise ValueError(no)
+    if not replace:
+        chars = character.inherit(it["characteristics"], chars)
+    if it["parent"]:
+        above = get(conn, it["parent"])
+        if above is not None:
+            chars = character.inherit(above["characteristics"], chars)
+    no = clearance_refusal(conn, it["owner"], chars)
+    if no:
+        raise ValueError(no)
+    conn.cursor().execute("UPDATE spine_intentions SET attrs = %s WHERE intention_id = %s AND scope = %s",
+                          (json.dumps(chars) if chars else None, intention_id, ev.universe()))
+    return get(conn, intention_id)
 
 
 def get(conn, intention_id: str) -> dict | None:

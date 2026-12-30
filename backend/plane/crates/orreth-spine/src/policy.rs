@@ -9,6 +9,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the checks `holds-waiting` · `canon-held` (`judge_holds` · `judge_canon`), the canon read into memory (`canon_read`, `observe_canon`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the check `asks-answered` (`judge_asks`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — an agent declares its checks at the world's pace, and a check found rested is started again · 2026-12-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — `judge_intakes`, the duty check `jobs-asked` · 2026-12-30
 //! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
 //! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
 //! what the Rust hull does with one:
@@ -343,6 +344,37 @@ pub const PLANS_WINDOW_H: i64 = 24;
 pub const PLANS_LATE_MIN: i64 = 10;
 /// The name the kernel asks for a plan under (`spine_intentions.planner`).
 pub const PLANNER: &str = "planner";
+
+/// THE JOBS OPENED AT THE FRONT DESK, judged (IntentOps, the intention engine's slice 2). In the last
+/// `PLANS_WINDOW_H` hours: how many requests were opened as a job, how many forms are in front of a person,
+/// how many jobs have no form after `PLANS_LATE_MIN` minutes, and how many forms went out without
+/// IntentOps's questions. A concern is a job with no form, or a form that went out without its questions.
+pub fn judge_intakes(opened: i64, waiting: i64, late: i64, unread: i64) -> (bool, String) {
+    let jobs = |n: i64| if n == 1 { "job" } else { "jobs" };
+    let mut parts: Vec<String> = Vec::new();
+    if opened == 0 {
+        parts.push(format!("No request was opened as a job in the last {PLANS_WINDOW_H} hours."));
+    } else if late == 0 {
+        parts.push(format!(
+            "{opened} {} opened from a person's request in the last {PLANS_WINDOW_H} hours, and none has waited more than {PLANS_LATE_MIN} minutes for its form.              {waiting} {} waiting on a person's answers.",
+            if opened == 1 { "job was" } else { "jobs were" },
+            if waiting == 1 { "form is" } else { "forms are" }
+        ));
+    } else {
+        parts.push(format!(
+            "{late} of the {opened} {} opened in the last {PLANS_WINDOW_H} hours {} no form after more than {PLANS_LATE_MIN} minutes.              The person who asked is still waiting. A person should check that my AI model is answering.",
+            jobs(opened),
+            if late == 1 { "has" } else { "have" }
+        ));
+    }
+    if unread > 0 {
+        parts.push(format!(
+            "{unread} {} went to the person without my questions, because my reply did not arrive or could not be read as a form.",
+            if unread == 1 { "form" } else { "forms" }
+        ));
+    }
+    (late > 0 || unread > 0, parts.join(" "))
+}
 
 /// THE PLANS THE KERNEL ASKED FOR, judged (the planner, 0.3.0 B3). In the last `PLANS_WINDOW_H` hours: how
 /// many plans the kernel asked the planner for, how many it answered, how many have no answer after
@@ -817,6 +849,10 @@ pub fn judge(observe: &str, given: &Value) -> Option<Judged> {
             let (concern, words) = judge_canon(given["files"].as_i64()?, &missing, given["passages"].as_i64()?, given["read_again"].as_i64()?, given["failed"].as_i64()?, given["held"].as_i64()?);
             done(concern, words, vec![])
         }
+        "jobs-asked" => {
+            let (concern, words) = judge_intakes(given["opened"].as_i64()?, given["waiting"].as_i64()?, given["late"].as_i64()?, given["unread"].as_i64()?);
+            done(concern, words, vec![])
+        }
         "plans-answered" => {
             let blocked = given["blocked"].as_array()?.iter().map(&text).collect::<Option<Vec<_>>>()?;
             let (concern, words) = judge_plans(given["asked"].as_i64()?, given["answered"].as_i64()?, given["late"].as_i64()?, given["unusable"].as_i64()?, &blocked);
@@ -1060,6 +1096,18 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
                 .map(|r| format!("\u{201c}{}\u{201d}", crate::py::cut_chars(&crate::py::fold_ws(&r.get::<_, String>(0)), 80)))
                 .collect();
             let (concern, words) = judge_holds(waiting, &old);
+            Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
+        }
+        Some("jobs-asked") => {
+            // the requests opened as a job, and what became of each one's form
+            let r = g
+                .client()
+                .query_one(
+                    "SELECT count(*) FILTER (WHERE intention_id IS NOT NULL), count(*) FILTER (WHERE state = 'form'),                      count(*) FILTER (WHERE state = 'opened' AND state_at < now() - make_interval(mins => $3::int)),                      count(*) FILTER (WHERE state IN ('form', 'answered') AND note IS NOT NULL)                      FROM spine_intakes WHERE scope = $1 AND at > now() - make_interval(hours => $2::int)",
+                    &[&scope, &(PLANS_WINDOW_H as i32), &(PLANS_LATE_MIN as i32)],
+                )
+                .await?;
+            let (concern, words) = judge_intakes(r.get(0), r.get(1), r.get(2), r.get(3));
             Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
         }
         Some("plans-answered") => {

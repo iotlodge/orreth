@@ -3775,6 +3775,70 @@ changed. The contract's `Plan.author` is a DID; the kernel's row holds the write
 
 *Next:* slice 2, the front desk and IntentOps.
 
+### The intention engine, slice 2: the front desk and IntentOps (2026-12-30, on JB's word: “slice 2 friend, commit and push when complete. In agreement with your decisions here.”)
+
+JB agreed decisions 137–148 as they stand (“May change down road but right now, they're good to
+move forward”). The plain account for JB is “Slice 2 as built” in
+`docs/rearch/0.3.0-how-it-works-today.md`. This is the record.
+
+**What is built, on both kernels (schema 38).**
+
+- **The rules** (`intake.py` · `intake.rs`, pure): `fronted` (is this request the front desk's),
+  `size` (`one` · `job` · `unsure`, by the change words and the asking words), `propose` (what the
+  job carries, read from its words, each value with its reason), `size_ask` · `sized_of` (the front
+  desk's question and its typed answer), `intake_ask` · `read_form` (IntentOps's question and the
+  form read out of its typed reply), `merge` (IntentOps raises, never lowers), `answers` (every
+  question answered, none that was not asked).
+- **The ground** (`intake.py` · `intake_live.rs`, table `spine_intakes`): `front` at the ask door;
+  `turn` on the kernel's own beat (a yes-or-no landed, a form landed, silence said); `answer`.
+  States: `sizing` · `one` · `opened` · `form` · `answered` · `stopped`.
+- **The doors:** `POST /ask` answers `{intake}` when the front desk took the request;
+  `GET /intakes` (`?id=`); `POST /intakes/answer` `{intake_id, answers, characteristics?}`. A
+  person's ask addressed to `intentops` is refused in words.
+- **On the intention** (`intent.py` · `intent_live.rs`): `carry` (set what a job carries, never
+  less than its parent, the clearance checked again) and `withdraw` (the kernel closes a job it
+  opened, only while the job has no plan; the fact is `orreth.intention.stopped.v1` by the kernel).
+- **The typed replies** (`reply.py` · `reply.rs`): two judgement heads through the reply tool,
+  `size` (`one` · `job` with a reason) and `intake` (questions, the four values, a reason for each);
+  `hull.judging_for` gives `size` for the front desk's question and `intake` for IntentOps.
+- **The librarian is firmware** (its template's `kind`). `hull.system_words` speaks as firmware
+  only for a body with a charge, so the librarian keeps its own voice. The compliance export still
+  counts its replies as replies to people.
+- **IntentOps** (`firmware-intentops.v0.json`, `intentops-policy.v0.json`, a seat in `crew.v0.json`):
+  firmware, function `intake`, not summonable, the duty check `jobs-asked`
+  (`policy::judge_intakes`) every five minutes.
+- **The Console and the guide:** the form in the chat, `my requests`, the guide's section
+  `front-desk`.
+
+**Proven.** `spine/tests/test_intake.py` (three tests) and `tests/intake.rs` (one Rust kernel lit
+alone, through its own doors), both on JB's Tavily sentence. Shared cases: `intake-v0.json` (80),
+new; `reply-v0.json` (+16), `hull-v0.json` (+10), `crafts-v0.json` (the check's name, and the shipped
+IntentOps policy); `schema-v0.json` at 38 with 74 tables.
+
+**Decisions made alone, for JB to overturn.**
+
+| # | Decided |
+|---|---|
+| 149 | The front desk reads a request to nobody in particular or to the librarian alone, with no typed kind prefix. The dial `SPINE_FRONT_DESK=0` turns it off. |
+| 150 | Sizing: 27 change words; two or more different ones is a job; exactly one, not opening with an asking word, is the librarian's typed yes-or-no; otherwise one answer. |
+| 151 | The librarian silent for 90 seconds, refused, or answering neither word: the request goes on as one answer, and says so. |
+| 152 | IntentOps silent for 180 seconds, refused, or unreadable: the form goes out with no questions and the kernel's own read, and says so. |
+| 153 | The kernel's fixed read is the floor for IntentOps (the higher criticality and class, every tag, the deeper reasoning). The person may set any value on the form. |
+| 154 | At most six questions. Every question must be answered. A form is answered once. |
+| 155 | The fact `orreth.intake.answered.v1` names the questions answered, never the answers; the answers are kept on the request's row. |
+| 156 | The clearance is checked at open (no intention is made), after IntentOps's read (the kernel withdraws its own job), and on what the person sets. |
+| 157 | A request has no stop of its own. A job is stopped as any intention is; the request's row then reads `stopped`. |
+| 158 | The librarian's label changed and nothing else: same identity, memories and voice. As firmware its template is no longer cut in a production world or promoted from a trial. |
+| 159 | IntentOps thinks with the small model; its one duty check runs every 5 minutes and is slowed to an hour at most; a person cannot ask it anything. |
+| 160 | The kernel's questions to the librarian and IntentOps are filed outside the person's chat session; the person sees the kernel's line and the form. |
+
+**Said plainly, what is not built or not proven.** Nothing reads the answers: no plan is written
+(slice 3). No model was involved: the typed replies were written by the proofs. The Console's form
+was not seen in a browser. Sizing is by words, not meaning. An identity record that already exists
+keeps the librarian's earlier label. Not walked by JB.
+
+*Next:* slice 3, the plan, its critique and review, and the plan page.
+
 ---
 
 ## 18. Questions for JB — each with why it is asked

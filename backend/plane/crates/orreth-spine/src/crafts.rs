@@ -12,6 +12,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the check `asks-answered` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — a check may name its slowest pace (`slowest_s`), `pace_every`, and the words of the owner's act · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — `policy_weakens`; a version that slows a duty, lets it be slowed further or drops it is the owner's alone; the mint's words say what weakens · 2026-12-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the duty check `jobs-asked` · 2026-12-30
 //! THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9), PURE — the laws
 //! `orreth_spine.crafts` keeps, word for word (fixture `crafts-v0.json`): the craft
 //! kinds a body is made of (`template · prompt · skill · policy · graph · binding ·
@@ -141,7 +142,7 @@ pub const AGENT_POLICY: &str = "orreth-agent-policy/1";
 /// When the agent's model is asked about what a check found.
 pub const POLICY_THINKS: [&str; 3] = ["never", "on-concern", "always"];
 /// The checks the kernel knows how to run, by name.
-pub const POLICY_OBSERVES: [&str; 15] = ["key-proofs", "identity-records", "cloud-identities", "cloud-estate", "detections-unread", "detections-repeated", "grading-answered", "minds-available", "shelf-healthy", "grants-match", "plans-answered", "improvements-reviewed", "holds-waiting", "canon-held", "asks-answered"];
+pub const POLICY_OBSERVES: [&str; 16] = ["key-proofs", "identity-records", "cloud-identities", "cloud-estate", "detections-unread", "detections-repeated", "grading-answered", "minds-available", "shelf-healthy", "grants-match", "plans-answered", "improvements-reviewed", "holds-waiting", "canon-held", "asks-answered", "jobs-asked"];
 pub const POLICY_MIN_EVERY_S: i64 = 60;
 pub const POLICY_LEVELS: [&str; 5] = ["L1", "L2", "L3-code", "L3-master", "L3-group"];
 

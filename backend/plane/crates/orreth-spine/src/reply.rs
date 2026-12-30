@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23: "A kernel reply tool" · "Kernel's own messages" first · "Now, before Phase B") · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — the identity agent is offered the reply tool by default (JB 2026-12-25: "add identity to the reply tool") · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the reply tool's laws ported for the Rust firmware hull (the tool as offered, a judgement's typed fields and the kernel's line, W203's kept words, what was done) · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the judgement heads `size` and `intake`; IntentOps is offered the tool by default · 2026-12-30
 //! THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel
 //! (the twin of `orreth_spine/reply.py`; held to `conformance/reply-v0.json`).
 //!
@@ -179,7 +180,7 @@ pub fn loads(raw: Option<&str>, status: &str) -> Value {
 pub const TOOL: &str = "reply";
 pub const CAPABILITY: &str = "tools:reply";
 pub const DIAL: &str = "SPINE_REPLY_TOOL";
-pub const DIAL_DEFAULT: &str = "librarian,security,grader,critic,identity"; // JB 2026-12-25: "add identity to the reply tool"
+pub const DIAL_DEFAULT: &str = "librarian,security,grader,critic,identity,intentops"; // JB 2026-12-25: "add identity to the reply tool"
 pub const RECORDED: &str = "Your reply is recorded and will be shown to the person. Stop now; say nothing more.";
 pub const NO_ANSWER: &str = "the agent handed in a reply with no answer in it";
 pub const COMPARE: &str = "compare";
@@ -201,8 +202,50 @@ pub fn verdicts(head: &str) -> &'static [&'static str] {
         "review" => &["pass", "hold"],
         "grade" => &GRADES,
         "risk" => &["low", "medium", "high"],
+        "size" => &["one", "job"],
         _ => &[],
     }
+}
+
+/// IntentOps on a job just opened: the questions only the person can answer, and what the job carries.
+pub const INTAKE: &str = "intake";
+pub const INTAKE_QUESTIONS: usize = 6;
+const CRIT: [&str; 4] = ["low", "medium", "high", "critical"];
+const CLASS: [&str; 4] = ["public", "internal", "confidential", "restricted"];
+const TAGS: [&str; 2] = ["pci", "pii"];
+const DEPTHS: [&str; 5] = ["very-high", "high", "medium", "low", "auto"];
+
+fn carried() -> [(&'static str, &'static str, &'static [&'static str]); 3] {
+    [("criticality", "criticality_reason", &CRIT), ("classification", "classification_reason", &CLASS), ("reasoning_depth", "depth_reason", &DEPTHS)]
+}
+
+/// The questions of an intake as table rows (key, ask, why): those with a key and a question, at most six.
+pub fn intake_questions(args: &Value) -> Vec<Vec<String>> {
+    args["questions"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+        .iter()
+        .filter(|q| q.is_object())
+        .map(|q| vec![line(&q["key"]), line(&q["ask"]), line(&q["why"])])
+        .filter(|r| !r[0].is_empty() && !r[1].is_empty())
+        .take(INTAKE_QUESTIONS)
+        .collect()
+}
+
+/// An intake's typed fields as the two tables the reply keeps: the questions, and what the job carries.
+pub fn intake_blocks(args: &Value) -> Vec<Value> {
+    let given: Vec<String> = args["regulation"].as_array().map(|a| a.iter().map(|x| line(x).to_lowercase()).collect()).unwrap_or_default();
+    let tags: Vec<&str> = TAGS.iter().copied().filter(|t| given.iter().any(|g| g == t)).collect();
+    let mut rows: Vec<Vec<String>> =
+        carried().iter().map(|(k, why, words)| vec![k.to_string(), word(&args[*k], words).unwrap_or_default().to_string(), line(&args[*why])]).collect();
+    rows.insert(2, vec!["regulation".into(), if tags.is_empty() { "none".into() } else { tags.join(", ") }, line(&args["regulation_reason"])]);
+    let mut out = vec![json!({"kind": "table", "title": "proposed", "columns": ["what", "value", "why"], "rows": rows})];
+    let qs = intake_questions(args);
+    if !qs.is_empty() {
+        out.insert(0, json!({"kind": "table", "title": "questions", "columns": ["key", "ask", "why"], "rows": qs}));
+    }
+    out
 }
 
 /// The reply tool as every agent is offered it.
@@ -271,6 +314,26 @@ lines `current: \u{2026}`, `candidate: \u{2026}` and `verdict: \u{2026}` from th
         spec["input_schema"]["required"] = json!(["current_grade", "candidate_reason", "candidate_grade", "verdict"]);
         return spec;
     }
+    if head == INTAKE {
+        spec["description"] = json!("How you hand in the form. Call it once, as the last thing you do. In `questions`, list what only the person can answer and the job cannot be planned without: at most six, each with a short `key`, the question in plain words in `ask`, and `why` it is needed. An empty list is right when nothing is missing. Then say what the job carries, each with one line of reason. The kernel builds the form from these fields, so do not write it out yourself.");
+        spec["input_schema"]["properties"] = json!({
+            "questions": {"type": "array", "maxItems": INTAKE_QUESTIONS, "description": "What only the person can answer. Empty when nothing is missing.", "items": {
+                "type": "object", "properties": {
+                    "key": {"type": "string", "description": "A short name for the answer, in lower case with dashes: server-address."},
+                    "ask": {"type": "string", "description": "The question, in plain words."},
+                    "why": {"type": "string", "description": "Why the job cannot be planned without it, in one line."}},
+                "required": ["key", "ask"]}},
+            "criticality": {"type": "string", "enum": CRIT, "description": "How much it matters if this job fails or goes wrong."},
+            "criticality_reason": {"type": "string", "description": "Why, in one line."},
+            "classification": {"type": "string", "enum": CLASS, "description": "The most sensitive data the job will touch."},
+            "classification_reason": {"type": "string", "description": "Why, in one line."},
+            "regulation": {"type": "array", "items": {"type": "string", "enum": TAGS}, "description": "Regulated data the job will touch: pci for card data, pii for data about people. Empty when none."},
+            "regulation_reason": {"type": "string", "description": "Why, in one line."},
+            "reasoning_depth": {"type": "string", "enum": DEPTHS, "description": "How much thought the plan needs."},
+            "depth_reason": {"type": "string", "description": "Why, in one line."}});
+        spec["input_schema"]["required"] = json!(["questions", "criticality", "classification", "reasoning_depth"]);
+        return spec;
+    }
     let words = verdicts(head);
     spec["description"] = json!(format!(
         "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` \
@@ -299,6 +362,10 @@ a grade for each side, then `verdict` with the better side. The kernel writes th
 and `verdict:` lines from them; where your instructions ask you to answer in those lines, the tool is how you do it."
             .into();
     }
+    if head == INTAKE {
+        return "HOW YOU HAND IN THE FORM: through the `reply` tool, once, as the last thing you do. Fill `questions` (an empty list when nothing is missing), then `criticality`, `classification`, `regulation` and `reasoning_depth`, each with its reason. The kernel builds the form the person sees from these fields."
+            .into();
+    }
     format!(
         "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with \
 exactly one of: {}, and `reason` with one line. The kernel writes the line \
@@ -321,6 +388,13 @@ pub fn verdict_parts(head: &str, args: &Value) -> Option<(String, String)> {
             why(&args["candidate_reason"])
         );
         return Some((format!("verdict: {side}"), grades));
+    }
+    if head == INTAKE {
+        for (k, _, words) in carried() {
+            word(&args[k], words)?;
+        }
+        let n = intake_questions(args).len();
+        return Some((format!("intake: {n} question{}", if n == 1 { "" } else { "s" }), String::new()));
     }
     let v = word(&args["verdict"], verdicts(head))?;
     Some((format!("{head}: {v}{}", why(&args["reason"])), String::new()))
@@ -393,6 +467,10 @@ pub fn from_tool(args: &Value, did: &Value, verdict: Option<&str>) -> Value {
             let mut ds = vec![json!({"kind": "text", "text": grades})];
             ds.extend(objects(&a["details"]));
             a["details"] = json!(ds);
+        }
+        if verdict == Some(INTAKE) {
+            // an intake's fields: the two tables the kernel reads the form from, and nothing else
+            a["details"] = json!(intake_blocks(&a));
         }
     }
     let details: Vec<Value> = objects(&a["details"]).into_iter().filter(|d| d["kind"] != json!("notes")).collect();

@@ -8,6 +8,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the hull carries the `critique` function: the recall under an improvement marker, the required proposal (`Serving.require`), the critic's risk verdict on an experiment · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the hull carries the `impact` function: the canon read at birth, the canon recall, MITL's own words, the canon check at its own door · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the hull carries an agent with no special function, and offers the tools that come from a tool server on the shelf (`served`) · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — an ask that is the front desk's yes-or-no is answered as a typed judgement; the function `intake` is carried · 2026-12-30
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -223,7 +224,7 @@ struct Held {
 }
 
 /// The agents this hull carries, by their template's function: the grader, identity, the architect, security and the two keepers (the stablekeeper `minds`, the toolkeeper `tools`).
-pub const CARRIED_FUNCTIONS: [&str; 9] = ["grade", "identify", "architect", "secure", "minds", "tools", "plan", "critique", "impact"];
+pub const CARRIED_FUNCTIONS: [&str; 10] = ["grade", "identify", "architect", "secure", "minds", "tools", "plan", "critique", "impact", "intake"];
 
 /// How long a run waits for another agent's answer before it says so and ends, in seconds.
 pub const ASK_WAIT_S: i64 = 300;
@@ -261,13 +262,15 @@ struct Serving {
     /// The tool the kernel's ask requires of this agent on its first round (W116: the critic's `propose`
     /// under an improvement marker). Set at recall.
     require: Option<String>,
+    /// Slice 2: this serve is the front desk's yes-or-no on a person's request; it must answer `one` or `job`.
+    sizing: bool,
 }
 
 impl Serving {
     /// As a saved run keeps it, so a later life of this agent can go on with the same serve.
     fn to_value(&self) -> Value {
         json!({"ask": self.ask, "text": self.text, "person": self.person, "session": self.session, "window": self.window, "state": self.state,
-               "marker": self.marker, "chain": self.chain, "grading": self.grading, "experiment": self.experiment, "pin": self.pin, "case": self.case, "require": self.require})
+               "marker": self.marker, "chain": self.chain, "grading": self.grading, "experiment": self.experiment, "pin": self.pin, "case": self.case, "require": self.require, "sizing": self.sizing})
     }
 
     fn from_value(v: &Value) -> Serving {
@@ -287,6 +290,7 @@ impl Serving {
             pin: opt("pin"),
             case: v["case"].as_bool().unwrap_or(false),
             require: opt("require"),
+            sizing: v["sizing"].as_bool().unwrap_or(false),
         }
     }
 }
@@ -743,6 +747,10 @@ impl Agent {
                 read.push(experiments::KERNEL.to_string());
             }
         }
+        // slice 2: the front desk asked to size a person's request answers `one` or `job`
+        if self.function.is_none() {
+            sv.sizing = c.query_opt("SELECT 1 FROM spine_intakes WHERE size_ask = $1", &[&sv.ask]).await?.is_some();
+        }
         // a live reply handed to the grader: the reply IS the evidence, another agent's words
         if self.function.as_deref() == Some("grade") {
             let gid: Option<String> = c.query_opt("SELECT ask_id FROM spine_grading WHERE grade_ask = $1", &[&sv.ask]).await?.map(|r| r.get(0));
@@ -995,7 +1003,7 @@ impl Agent {
             .as_str()
             .filter(|j| !j.is_empty())
             .map(str::to_string)
-            .or_else(|| hull::judging_for(self.function.as_deref(), sv.experiment.is_some(), false, sv.grading.is_some()).map(str::to_string));
+            .or_else(|| hull::judging_for(self.function.as_deref(), sv.experiment.is_some(), false, sv.grading.is_some(), sv.sizing).map(str::to_string));
         let shaped = reply::offered(Some(&self.name), dial(reply::DIAL).as_deref()) && self.lane.acting() && sv.require.is_none();
         let judging = judging.filter(|_| shaped);
         let mut door = Door::shut();
@@ -1087,7 +1095,7 @@ impl Agent {
             }
             let tested = crate::policy::golden_step(cases, missed.len());
             // a finding that stands (a cloud difference, the unread detections) is said once a day, not at every check
-            let standing = cloud || observe.starts_with("detections-") || ["minds-available", "shelf-healthy", "grants-match", "plans-answered", "improvements-reviewed", "holds-waiting", "asks-answered"].contains(&observe);
+            let standing = cloud || observe.starts_with("detections-") || ["minds-available", "shelf-healthy", "grants-match", "plans-answered", "improvements-reviewed", "holds-waiting", "asks-answered", "jobs-asked"].contains(&observe);
             steps.push(if observe == "canon-held" {
                 format!("on duty under my own policy ({duty}) \u{2014} the canon's files read where I run, compared with my memory by fixed code")
             } else if cloud {
@@ -1809,6 +1817,7 @@ impl Agent {
             marker,
             chain: if chain.is_empty() { vec![person] } else { chain },
             grading: None,
+            sizing: false,
             experiment: None,
             pin: None,
             case: false,
@@ -2117,6 +2126,7 @@ impl Agent {
                 marker: None,
                 chain: vec![],
                 grading: None,
+            sizing: false,
                 experiment: None,
                 pin: arm.clone(),
                 case: true,
@@ -2658,6 +2668,7 @@ mod tests {
             marker: Some(json!({"kind": "objective", "id": "mk_1", "parent": null, "by": "did:orreth:person:jb"})),
             chain: vec!["did:orreth:person:jb".into()],
             grading: Some("ask_0@local".into()),
+            sizing: false,
             experiment: None,
             pin: Some("stall-a".into()),
             case: false,

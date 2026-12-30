@@ -187,6 +187,9 @@ pub mod origin_live; // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW — the check 
 pub mod chain_live; // 0.3.0 A3 (canon 0012 §4.3): THE STAMP on the ground — the origin a marker is written with
 #[cfg(feature = "rails")]
 pub mod plans_live; // 0.3.0 THE INTENTION ENGINE, slice 1: the plan on the ground — versions, the fingerprint, the states kept
+pub mod intake; // 0.3.0 THE INTENTION ENGINE, slice 2: the front desk and IntentOps — sizing a request, the form, the answers (pure)
+#[cfg(feature = "rails")]
+pub mod intake_live; // … on the ground: the request's record, the kernel's beat for it, the person's answer
 #[cfg(feature = "rails")]
 pub mod objectives_live; // 0.3.0 A3b: THE RECORDS on the ground — every ask an objective, settled from the asks
 #[cfg(feature = "rails")]

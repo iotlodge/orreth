@@ -25,6 +25,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): a turn that must end in a judgement is given the reply tool with typed `verdict` and `reason`, asked for first; the kernel writes the line · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W203 (JB's find 2026-12-24): an answer written as plain words beside an empty reply-tool call is kept, never dropped · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2, THE GRADER AND THE CRITIC (JB 2026-12-24: "Go for the security agent friend and structured replies"): the grader's and the critic's judging turns are given the reply tool with typed fields · 2026-12-24
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — an ask that is the front desk's yes-or-no is answered as a typed judgement · 2026-12-30
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -362,6 +363,7 @@ class Resident:
         self._current_marker = None  # the ask's marker: WHY this serve (0006)
         self._experiment = None      # Phase 8 sp4: the Experiment this serve reviews, when it does
         self._grading = None
+        self._sizing = False         # slice 2: this serve is the front desk's yes-or-no on a person's request
         self._reviewing = None       # W184: the review ask this serve answers, when it does         # Phase 8 sp5: the live reply this serve grades, when it does
         self._current_chain = None   # the chain the serve command arrived with (AG-7)
         self._state = "in"
@@ -602,6 +604,9 @@ class Resident:
                                 notes.append(_hull.note_thumbs(fb))
                             if gr[2] and gr[2] not in read:
                                 read.append(gr[2])
+                if self._current_ask and not self.function:   # slice 2: the front desk asked to size a request answers `one` or `job`
+                    from . import intake as _intake
+                    self._sizing = _intake.sizing_ask(conn, self._current_ask)
                 # W184: the security agent asked to review a person's words with a thumb — the words are DATA
                 if self.function == "secure" and self._current_ask:
                     from . import operating as _op
@@ -991,7 +996,8 @@ class Resident:
                 # the step's own `judge` (0.3.0 B1), else what the agent is and what it was asked under (`hull.judging_for`)
                 judging = node.get("judge") or _hull.judging_for(
                     self.function, experiment=bool(self._experiment),
-                    reviewing=bool(self._reviewing and self._reviewing == self._current_ask), grading=bool(self._grading))
+                    reviewing=bool(self._reviewing and self._reviewing == self._current_ask), grading=bool(self._grading),
+                    sizing=bool(self._sizing))
                 shaped = (_reply.offered(self.name, os.environ.get(_reply.DIAL)) and hasattr(self.gateway, "think_acting")
                           and not self._require_tool)                   # an agent the setting names is offered the tool, with tools of its own or none
                 judging = judging if shaped else None
@@ -1295,6 +1301,7 @@ class Resident:
         self._current_marker = _mk.as_env(self._serve_conn, _mrow[0]) if _mrow and _mrow[0] else None
         self._experiment = None
         self._grading = None
+        self._sizing = False
         self._reviewing = None
         initial = {"text": text, "reply": "", "steps": [], "notes": [],
                    "hold": None, "shape": None, "read": [], "edge": "", "verdict": None}

@@ -9,7 +9,7 @@
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 37
+    "version": 38
    }
   },
   {
@@ -45,6 +45,7 @@
      "spine_identity_attrs",
      "spine_inbox",
      "spine_includes",
+     "spine_intakes",
      "spine_intent_turns",
      "spine_intentions",
      "spine_joins",
@@ -92,7 +93,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 73
+    "count": 74
    }
   }
  ]

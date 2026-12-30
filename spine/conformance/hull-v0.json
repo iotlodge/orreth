@@ -3287,6 +3287,152 @@
    "expect": {
     "words": "\n\nA SKILL you hold \u2014 how to read the record:\nLook it up before you answer."
    }
+  },
+  {
+   "name": "hull_judging: None experiment=False reviewing=False grading=False sizing=True (slice 2)",
+   "kind": "hull_judging",
+   "input": {
+    "function": null,
+    "experiment": false,
+    "reviewing": false,
+    "grading": false,
+    "sizing": true
+   },
+   "expect": {
+    "judging": "size"
+   }
+  },
+  {
+   "name": "hull_judging: None experiment=False reviewing=False grading=False sizing=False (slice 2)",
+   "kind": "hull_judging",
+   "input": {
+    "function": null,
+    "experiment": false,
+    "reviewing": false,
+    "grading": false,
+    "sizing": false
+   },
+   "expect": {
+    "judging": null
+   }
+  },
+  {
+   "name": "hull_judging: intake experiment=False reviewing=False grading=False sizing=False (slice 2)",
+   "kind": "hull_judging",
+   "input": {
+    "function": "intake",
+    "experiment": false,
+    "reviewing": false,
+    "grading": false,
+    "sizing": false
+   },
+   "expect": {
+    "judging": "intake"
+   }
+  },
+  {
+   "name": "hull_judging: intake experiment=False reviewing=False grading=False sizing=True (slice 2)",
+   "kind": "hull_judging",
+   "input": {
+    "function": "intake",
+    "experiment": false,
+    "reviewing": false,
+    "grading": false,
+    "sizing": true
+   },
+   "expect": {
+    "judging": "size"
+   }
+  },
+  {
+   "name": "hull_judging: grade experiment=False reviewing=False grading=True sizing=True (slice 2)",
+   "kind": "hull_judging",
+   "input": {
+    "function": "grade",
+    "experiment": false,
+    "reviewing": false,
+    "grading": true,
+    "sizing": true
+   },
+   "expect": {
+    "judging": "grade"
+   }
+  },
+  {
+   "name": "hull_judging: secure experiment=True reviewing=False grading=False sizing=True (slice 2)",
+   "kind": "hull_judging",
+   "input": {
+    "function": "secure",
+    "experiment": true,
+    "reviewing": false,
+    "grading": false,
+    "sizing": true
+   },
+   "expect": {
+    "judging": "security"
+   }
+  },
+  {
+   "name": "hull_judging: None experiment=False reviewing=True grading=False sizing=True (slice 2)",
+   "kind": "hull_judging",
+   "input": {
+    "function": null,
+    "experiment": false,
+    "reviewing": true,
+    "grading": false,
+    "sizing": true
+   },
+   "expect": {
+    "judging": "review"
+   }
+  },
+  {
+   "name": "hull_judging: plan experiment=False reviewing=False grading=False sizing=True (slice 2)",
+   "kind": "hull_judging",
+   "input": {
+    "function": "plan",
+    "experiment": false,
+    "reviewing": false,
+    "grading": false,
+    "sizing": true
+   },
+   "expect": {
+    "judging": "size"
+   }
+  },
+  {
+   "name": "hull_system: a built-in agent with no charge keeps its own voice (slice 2)",
+   "kind": "hull_system",
+   "input": {
+    "name": "librarian",
+    "kind": "firmware",
+    "charge": "",
+    "persona": "a warm keeper of what the world knows",
+    "capabilities": [
+     "ask"
+    ],
+    "own": null
+   },
+   "expect": {
+    "words": "You are librarian, a resident of Orreth \u2014 a warm keeper of what the world knows. Laws you live by: answer in plain, friendly words anyone can understand; answer COMPLETELY \u2014 the full reply, never a teaser; when your recalled notes bear on the ask, use them and say so plainly; never invent a memory you were not handed; use your tools when the ask needs the real world. When the ask names a time window, the notes under 'THE WINDOW' ARE the record of that window \u2014 answer from them, and never say you have no record while they are there."
+   }
+  },
+  {
+   "name": "hull_system: a built-in agent with a charge speaks as firmware (slice 2)",
+   "kind": "hull_system",
+   "input": {
+    "name": "intentops",
+    "kind": "firmware",
+    "charge": "INTAKE: work out what is missing",
+    "persona": "IntentOps",
+    "capabilities": [
+     "ask"
+    ],
+    "own": null
+   },
+   "expect": {
+    "words": "You are the intentops \u2014 a firmware agent of Orreth, named by your function, wearing no persona. Your charge: INTAKE: work out what is missing. You work over what the residents brought into this session \u2014 your recalled notes \u2014 and nothing else. Laws: attribute every point to the resident who said it, by name; never present another's words as your own; plain words anyone can understand; complete, never a teaser."
+   }
   }
  ]
 }

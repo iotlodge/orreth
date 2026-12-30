@@ -31,6 +31,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the `mitl_system` kind (mitl-v0) · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the kinds `purge_key` · `nothing_held` · `weather_words` (tools-v0) · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: the `character_*` kinds (character-v0) and the `plan_*` kinds (plans-v0) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the `intake_*` kinds; `hull_judging` takes `sizing` · 2026-12-30
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -42,7 +43,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, chain, character, plans, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, chain, character, plans, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -113,7 +114,8 @@ def _hull_case(kind, inp, exp):
                hull.recalled_step(inp["n"]) if w == "recalled" else hull.read_step(inp["names"]))
         assert got == exp["words"]
     elif kind == "hull_judging":
-        assert hull.judging_for(inp["function"], experiment=inp["experiment"], reviewing=inp["reviewing"], grading=inp["grading"]) == exp["judging"]
+        assert hull.judging_for(inp["function"], experiment=inp["experiment"], reviewing=inp["reviewing"], grading=inp["grading"],
+                                sizing=inp.get("sizing", False)) == exp["judging"]
     elif kind == "hull_settle":
         assert hull.settle(inp["reply"], inp["final"], inp["did"], judging=inp["judging"], shaped=inp["shaped"]) == exp
     elif kind == "hull_silent":
@@ -143,7 +145,7 @@ def _hull_case(kind, inp, exp):
         assert (trace, run, hull.hop_ok(run), hull.opening_step(g)) == (exp["trace"], exp["run"], exp["ok"], exp["opening"])
     elif kind == "reply_tool_names":
         assert {"tool": reply.TOOL, "capability": reply.CAPABILITY, "dial": reply.DIAL, "dial_default": reply.DIAL_DEFAULT,
-                "recorded": reply.RECORDED, "no_answer": reply.NO_ANSWER, "compare": reply.COMPARE, "system_words": reply.SYSTEM_WORDS,
+                "recorded": reply.RECORDED, "no_answer": reply.NO_ANSWER, "compare": reply.COMPARE, "intake": reply.INTAKE, "system_words": reply.SYSTEM_WORDS,
                 "spec": reply.TOOL_SPEC, "verdicts": {k: list(v) for k, v in reply.VERDICTS.items()}} == exp
     elif kind == "reply_tool_verdict_spec":
         assert (reply.verdict_spec(inp["head"]), reply.verdict_words(inp["head"])) == (exp["spec"], exp["words"])
@@ -1364,6 +1366,34 @@ def test_fixture(contract, case):
         assert plans.drafted_payload(inp["plan_id"], inp["intention_id"], inp["version"], inp["pin"], inp["by"]) == exp["payload"]
     elif kind == "plan_names":
         assert plans.names() == exp
+    elif kind == "intake_size":                  # 0.3.0 THE INTENTION ENGINE, slice 2 (intake-v0): the front desk and IntentOps
+        assert intake.size(inp["words"]) == exp
+    elif kind == "intake_fronted":
+        assert intake.fronted(inp["to"], inp["pinned"], inp["dial"]) is exp["fronted"]
+    elif kind == "intake_propose":
+        p = intake.propose(inp["words"])
+        assert {"proposed": p, "values": intake.values(p), "ask": intake.intake_ask(inp["words"], p)} == exp
+    elif kind == "intake_size_ask":
+        assert intake.size_ask(inp["words"]) == exp["words"]
+    elif kind == "intake_sized_of":
+        got = intake.sized_of(inp["reply"])
+        assert (list(got) if got else None) == exp["sized"]
+    elif kind == "intake_read_form":
+        assert intake.read_form(inp["shape"]) == exp["form"]
+    elif kind == "intake_merge":
+        m = intake.merge(inp["fixed"], inp["said"])
+        assert {"merged": m, "values": intake.values(m)} == exp
+    elif kind == "intake_answers":
+        clean, no = intake.answers(inp["questions"], inp["given"])
+        assert {"clean": clean, "refusal": no} == exp
+    elif kind == "intake_says":
+        assert {"says": intake._says(inp["state"], [{}] * inp["questions"], inp["note"]), "form_words": intake.form_words(inp["questions"])} == exp
+    elif kind == "intake_stopped_words":
+        assert intake.stopped_words(inp["reason"]) == exp["words"]
+    elif kind == "intake_answered":
+        assert intake.answered_payload(inp["intake_id"], inp["intention_id"], inp["person"], inp["keys"]) == exp["payload"]
+    elif kind == "intake_names":
+        assert intake.names() == exp
     elif kind == "chain_rule":                   # 0.3.0 A3 THE STAMP (chain-v0)
         assert {"rule": chain.rule_of(inp["by"]), "person": chain.is_person(inp["by"])} == exp
     elif kind == "chain_yes_kind":

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp5, memory and the export · 2026-09-24
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the librarian is firmware now; its replies are still counted as replies to people · 2026-12-30
 //! The compliance export's ground half — `orreth_spine.export.build` ported:
 //! the bundle for ONE scope (session · window · marker root) of the
 //! requester's own asks, read off the outbox (the outbox IS the audit
@@ -415,7 +416,8 @@ pub async fn build(
     let firmware: HashSet<String> = g
         .client()
         .query(
-            "SELECT did FROM spine_joins WHERE scope = $1 AND kind = 'firmware'",
+            // the front desk (the librarian) is built in, and still answers people: its hop is a reply, never an include
+            "SELECT did FROM spine_joins WHERE scope = $1 AND kind = 'firmware' AND name <> 'librarian'",
             &[&world],
         )
         .await?

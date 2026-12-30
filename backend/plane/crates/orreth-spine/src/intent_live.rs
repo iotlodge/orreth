@@ -7,6 +7,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #11 cures: W35 a stop asked is a stop held · W37 a duplicate purpose named at the door · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL: the forensic turn · the lever road · the attributed outcome · 2026-09-27
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W92 THE LOOP ON A FAILED THOUGHT: a failed thought is parked with a note, never filed · 2026-10-02
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — `carry` and `withdraw` · 2026-12-30
 //! Intentions on the ground — the row half of `orreth_spine.intent` (0007):
 //! an intention declared at the door lands as its row, its ROOT marker, its
 //! own session (where its objectives show) and its fact, in one transaction;
@@ -478,6 +479,68 @@ pub async fn restart(
     let out = stop_or_restart_in(&tx, w, intention_id, by, proof, confirmed_by, true).await?;
     tx.commit().await?;
     Ok(out)
+}
+
+pub const WITHDRAWN: &str = "kernel";
+
+/// Slice 2: the KERNEL closes a job it opened itself and will not go on with (the person turned
+/// out not to be cleared for what the job touches). Only a job: a standing purpose is stopped by
+/// a person, with proof. Recorded on the row and on the rail, never a deletion.
+pub async fn withdraw(g: &mut Ground, w: &World, intention_id: &str) -> Result<Option<Value>, RoadError> {
+    let Some(it) = get(g, &w.scope, intention_id).await? else {
+        return Ok(None);
+    };
+    if it["active"] != json!(true) {
+        return Ok(Some(it));
+    }
+    if it["interests"].as_array().is_some_and(|a| !a.is_empty()) || !it["every_s"].is_null() {
+        return Err(refused("only a job done once is withdrawn; a standing purpose is stopped by a person"));
+    }
+    let kernel = crate::ask::KERNEL;
+    let e = Mint {
+        kind: "event".into(),
+        r#type: INTENTION_STOPPED.into(),
+        universe_id: w.scope.clone(),
+        scope_path: w.scope.clone(),
+        payload: json!({"ref": intention_id, "hash": "sha256:-", "by": kernel, "proof": WITHDRAWN}),
+        correlation_id: Some(intention_id.to_string()),
+        authority_chain: Some(vec![kernel.to_string()]),
+        aggregate: None,
+        marker: Some(json!({"kind": "intention", "id": it["marker"], "parent": Value::Null, "by": kernel})),
+    }
+    .mint()?;
+    let tx = g.client_mut().transaction().await?;
+    tx.execute("UPDATE spine_intentions SET active = false, stopped_by = $1, stopped_at = now() WHERE intention_id = $2", &[&kernel, &intention_id])
+        .await?;
+    outbox::add_row(&tx, &envelope::encode(&e)?, e["message_id"].as_str().unwrap_or_default()).await?;
+    tx.commit().await?;
+    get(g, &w.scope, intention_id).await
+}
+
+/// Slice 2: set what a live intention carries. By default the new values are held against what it
+/// already carries and the higher of each is kept; `replace` (a person's own choice, on the form)
+/// sets them as given. Either way it never carries less than the intention above it, and never
+/// touches data its owner may not see.
+pub async fn carry(g: &mut Ground, w: &World, intention_id: &str, characteristics: &Value, replace: bool) -> Result<Value, RoadError> {
+    let it = match get(g, &w.scope, intention_id).await? {
+        Some(it) if it["active"] == json!(true) => it,
+        _ => return Err(refused(crate::character::NO_PARENT)),
+    };
+    let mut chars = crate::character::read(characteristics).map_err(refused)?;
+    if !replace {
+        chars = crate::character::inherit(&it["characteristics"], &chars);
+    }
+    if let Some(p) = it["parent"].as_str() {
+        if let Some(above) = get(g, &w.scope, p).await? {
+            chars = crate::character::inherit(&above["characteristics"], &chars);
+        }
+    }
+    if let Some(no) = clearance_refusal(g, &w.scope, it["owner"].as_str().unwrap_or_default(), &chars).await? {
+        return Err(refused(no));
+    }
+    let stored: Option<String> = chars.as_object().filter(|m| !m.is_empty()).map(|_| chars.to_string());
+    g.client().execute("UPDATE spine_intentions SET attrs = $1 WHERE intention_id = $2 AND scope = $3", &[&stored, &intention_id, &w.scope]).await?;
+    Ok(get(g, &w.scope, intention_id).await?.unwrap_or(Value::Null))
 }
 
 /// Register once per world (the kernel's at every boot): the same intention

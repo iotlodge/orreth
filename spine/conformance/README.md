@@ -482,3 +482,16 @@ the same files, unchanged — before any module earns the word "ported".
     `expect.body` (clean, or null) · `refusal` · `pin` (the fingerprint) · `asks` (`covered` · `at_the_moment` ·
     `reads_only`)), `plan_drafted` (the fact's payload) and `plan_names`. `schema-v0.json`: version 37, 73 tables
     (`spine_plans`).
+  - THE FRONT DESK AND INTENTOPS (0.3.0 the intention engine, slice 2; 2026-12-30) — a new file, `intake-v0.json`
+    (80 cases): `intake_size` (`input.words` → `size` · `steps` · `why`), `intake_fronted` (`input.to` · `pinned` ·
+    `dial` → `expect.fronted`), `intake_propose` (`input.words` → `expect.proposed` (each value with its reason) ·
+    `values` · `ask` (the words IntentOps is handed)), `intake_size_ask`, `intake_sized_of` (`input.reply` →
+    `expect.sized`: the word and the reason, or null), `intake_read_form` (`input.shape` → `expect.form`:
+    `questions` · `proposed`, or null), `intake_merge` (`input.fixed` · `said` → `expect.merged` · `values`: never
+    lower than the fixed read), `intake_answers` (`input.questions` · `given` → `expect.clean` · `refusal`),
+    `intake_says`, `intake_stopped_words`, `intake_answered` (the fact's payload) and `intake_names`.
+    `reply-v0.json` (+16): the judgement heads `size` and `intake` in `reply_tool_verdict_spec` · `reply_verdict` ·
+    `reply_from_tool`, `reply_tool_names` gains `intake` and the `size` words, and IntentOps is offered the tool by
+    default. `hull-v0.json` (+10): `hull_judging` takes `input.sizing`; `hull_system` for a built-in agent with and
+    without a charge. `crafts-v0.json`: the check `jobs-asked` and the shipped IntentOps policy.
+    `schema-v0.json`: version 38, 74 tables (`spine_intakes`).

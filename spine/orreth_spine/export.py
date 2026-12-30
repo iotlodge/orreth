@@ -5,6 +5,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp5, memory and the export: the pure laws factored for the fixture; the kernel's own self signs the export · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: a world's record spans its levels · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the librarian is firmware now; its replies are still counted as replies to people · 2026-12-30
 """The compliance export (canon 0005 P6 sp2 · AG-7): the chain, proven to
 a stranger.
 
@@ -231,7 +232,8 @@ def build(conn, *, person: str, session: str | None = None,
     if marker:
         cur.execute("SELECT marker_id FROM spine_markers WHERE scope = %s AND root = %s", (world, marker))
         marker_ids = {r[0] for r in cur.fetchall()}
-    cur.execute("SELECT did FROM spine_joins WHERE scope = %s AND kind = 'firmware'", (world,))
+    # the front desk (the librarian) is built in, and still answers people: its hop is a reply, never an include
+    cur.execute("SELECT did FROM spine_joins WHERE scope = %s AND kind = 'firmware' AND name <> 'librarian'", (world,))
     firmware = {r[0] for r in cur.fetchall()}
     # P6 sp4: the placement each body was born under (its latest join) —
     # a row for a body's act carries cell · metal from the record

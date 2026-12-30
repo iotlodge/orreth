@@ -957,10 +957,11 @@
     "tool": "reply",
     "capability": "tools:reply",
     "dial": "SPINE_REPLY_TOOL",
-    "dial_default": "librarian,security,grader,critic,identity",
+    "dial_default": "librarian,security,grader,critic,identity,intentops",
     "recorded": "Your reply is recorded and will be shown to the person. Stop now; say nothing more.",
     "no_answer": "the agent handed in a reply with no answer in it",
     "compare": "compare",
+    "intake": "intake",
     "system_words": "HOW YOU DELIVER A REPLY: hand your finished reply to the `reply` tool, once, as the last thing you do. The tool is only the envelope. It never changes what you say: do exactly what the person asked, in the form they asked for it, and put that in `answer`. A request for one word gets that one word. Longer lists, steps and tables go in `details`. Do not say which tools you used; the kernel shows that itself. Using the `reply` tool is never a reason to refuse or to add anything the person did not ask for.",
     "spec": {
      "name": "reply",
@@ -1077,6 +1078,10 @@
       "low",
       "medium",
       "high"
+     ],
+     "size": [
+      "one",
+      "job"
      ]
     }
    }
@@ -2333,6 +2338,805 @@
      "what": "Used the mark tool",
      "result": ""
     }
+   }
+  },
+  {
+   "name": "reply_tool_verdict_spec: size (slice 2)",
+   "kind": "reply_tool_verdict_spec",
+   "input": {
+    "head": "size"
+   },
+   "expect": {
+    "spec": {
+     "name": "reply",
+     "description": "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` (exactly one of: one, job) and one line of reason in `reason`. The kernel writes the line `size: <verdict> \u2014 <reason>` from those two fields, so do not write that line yourself. If you are unsure, choose the more careful word. `details` is optional, for anything longer you want kept with it.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "reason": {
+        "type": "string",
+        "description": "Why, in one line. Write this first, then the judgement it leads to."
+       },
+       "verdict": {
+        "type": "string",
+        "enum": [
+         "one",
+         "job"
+        ],
+        "description": "Your judgement, one of the listed words."
+       },
+       "details": {
+        "type": "array",
+        "description": "Optional. Longer material, each block one kind.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "enum": [
+            "list",
+            "steps",
+            "table",
+            "text"
+           ]
+          },
+          "title": {
+           "type": "string"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For list and steps."
+          },
+          "columns": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For table."
+          },
+          "rows": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "description": "For table."
+          },
+          "text": {
+           "type": "string",
+           "description": "For text."
+          }
+         },
+         "required": [
+          "kind"
+         ]
+        }
+       },
+       "answer": {
+        "type": "string",
+        "description": "Leave empty; the kernel writes the answer from `verdict` and `reason`."
+       }
+      },
+      "required": [
+       "reason",
+       "verdict"
+      ]
+     }
+    },
+    "words": "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with exactly one of: one, job, and `reason` with one line. The kernel writes the line `size: <verdict> \u2014 <reason>` from them; where your instructions ask you to end with that line, the tool is how you do it."
+   }
+  },
+  {
+   "name": "reply_tool_verdict_spec: intake (slice 2)",
+   "kind": "reply_tool_verdict_spec",
+   "input": {
+    "head": "intake"
+   },
+   "expect": {
+    "spec": {
+     "name": "reply",
+     "description": "How you hand in the form. Call it once, as the last thing you do. In `questions`, list what only the person can answer and the job cannot be planned without: at most six, each with a short `key`, the question in plain words in `ask`, and `why` it is needed. An empty list is right when nothing is missing. Then say what the job carries, each with one line of reason. The kernel builds the form from these fields, so do not write it out yourself.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "questions": {
+        "type": "array",
+        "maxItems": 6,
+        "description": "What only the person can answer. Empty when nothing is missing.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "key": {
+           "type": "string",
+           "description": "A short name for the answer, in lower case with dashes: server-address."
+          },
+          "ask": {
+           "type": "string",
+           "description": "The question, in plain words."
+          },
+          "why": {
+           "type": "string",
+           "description": "Why the job cannot be planned without it, in one line."
+          }
+         },
+         "required": [
+          "key",
+          "ask"
+         ]
+        }
+       },
+       "criticality": {
+        "type": "string",
+        "enum": [
+         "low",
+         "medium",
+         "high",
+         "critical"
+        ],
+        "description": "How much it matters if this job fails or goes wrong."
+       },
+       "criticality_reason": {
+        "type": "string",
+        "description": "Why, in one line."
+       },
+       "classification": {
+        "type": "string",
+        "enum": [
+         "public",
+         "internal",
+         "confidential",
+         "restricted"
+        ],
+        "description": "The most sensitive data the job will touch."
+       },
+       "classification_reason": {
+        "type": "string",
+        "description": "Why, in one line."
+       },
+       "regulation": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "pci",
+          "pii"
+         ]
+        },
+        "description": "Regulated data the job will touch: pci for card data, pii for data about people. Empty when none."
+       },
+       "regulation_reason": {
+        "type": "string",
+        "description": "Why, in one line."
+       },
+       "reasoning_depth": {
+        "type": "string",
+        "enum": [
+         "very-high",
+         "high",
+         "medium",
+         "low",
+         "auto"
+        ],
+        "description": "How much thought the plan needs."
+       },
+       "depth_reason": {
+        "type": "string",
+        "description": "Why, in one line."
+       }
+      },
+      "required": [
+       "questions",
+       "criticality",
+       "classification",
+       "reasoning_depth"
+      ]
+     }
+    },
+    "words": "HOW YOU HAND IN THE FORM: through the `reply` tool, once, as the last thing you do. Fill `questions` (an empty list when nothing is missing), then `criticality`, `classification`, `regulation` and `reasoning_depth`, each with its reason. The kernel builds the form the person sees from these fields."
+   }
+  },
+  {
+   "name": "reply_verdict: size #0 (slice 2)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "size",
+    "args": {
+     "verdict": "JOB",
+     "reason": " several  steps "
+    }
+   },
+   "expect": {
+    "line": "size: job \u2014 several steps",
+    "word": "job"
+   }
+  },
+  {
+   "name": "reply_verdict: size #1 (slice 2)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "size",
+    "args": {
+     "verdict": "one"
+    }
+   },
+   "expect": {
+    "line": "size: one",
+    "word": "one"
+   }
+  },
+  {
+   "name": "reply_verdict: size #2 (slice 2)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "size",
+    "args": {
+     "verdict": "big",
+     "reason": "x"
+    }
+   },
+   "expect": {
+    "line": null,
+    "word": null
+   }
+  },
+  {
+   "name": "reply_verdict: intake #3 (slice 2)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "intake",
+    "args": {
+     "questions": [
+      {
+       "key": "Server address",
+       "ask": "What is the  address of the Tavily tool server?",
+       "why": "The kernel cannot add a server it cannot reach."
+      },
+      {
+       "key": "key-name",
+       "ask": "Under which name is the Tavily key kept?",
+       "why": "The kernel never sees the key itself."
+      },
+      {
+       "key": "KEY NAME",
+       "ask": "asked twice",
+       "why": ""
+      },
+      {
+       "key": "",
+       "ask": "no key"
+      },
+      {
+       "key": "empty",
+       "ask": ""
+      },
+      "not a question"
+     ],
+     "criticality": "Medium",
+     "criticality_reason": "It adds a tool.",
+     "classification": "confidential",
+     "classification_reason": "The server needs a secret key.",
+     "regulation": [
+      "PII",
+      "hipaa"
+     ],
+     "regulation_reason": "It may read names.",
+     "reasoning_depth": "medium",
+     "depth_reason": "Four ordinary steps."
+    }
+   },
+   "expect": {
+    "line": "intake: 3 questions",
+    "word": null
+   }
+  },
+  {
+   "name": "reply_verdict: intake #4 (slice 2)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "intake",
+    "args": {
+     "questions": [
+      {
+       "key": "Server address",
+       "ask": "What is the  address of the Tavily tool server?",
+       "why": "The kernel cannot add a server it cannot reach."
+      }
+     ],
+     "criticality": "Medium",
+     "criticality_reason": "It adds a tool.",
+     "classification": "confidential",
+     "classification_reason": "The server needs a secret key.",
+     "regulation": [
+      "PII",
+      "hipaa"
+     ],
+     "regulation_reason": "It may read names.",
+     "reasoning_depth": "medium",
+     "depth_reason": "Four ordinary steps."
+    }
+   },
+   "expect": {
+    "line": "intake: 1 question",
+    "word": null
+   }
+  },
+  {
+   "name": "reply_verdict: intake #5 (slice 2)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "intake",
+    "args": {
+     "questions": [
+      {
+       "key": "Server address",
+       "ask": "What is the  address of the Tavily tool server?",
+       "why": "The kernel cannot add a server it cannot reach."
+      },
+      {
+       "key": "key-name",
+       "ask": "Under which name is the Tavily key kept?",
+       "why": "The kernel never sees the key itself."
+      },
+      {
+       "key": "KEY NAME",
+       "ask": "asked twice",
+       "why": ""
+      },
+      {
+       "key": "",
+       "ask": "no key"
+      },
+      {
+       "key": "empty",
+       "ask": ""
+      },
+      "not a question"
+     ],
+     "criticality": "Medium",
+     "criticality_reason": "It adds a tool.",
+     "classification": "secret",
+     "classification_reason": "The server needs a secret key.",
+     "regulation": [
+      "PII",
+      "hipaa"
+     ],
+     "regulation_reason": "It may read names.",
+     "reasoning_depth": "medium",
+     "depth_reason": "Four ordinary steps."
+    }
+   },
+   "expect": {
+    "line": null,
+    "word": null
+   }
+  },
+  {
+   "name": "reply_verdict: intake #6 (slice 2)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "intake",
+    "args": {
+     "questions": []
+    }
+   },
+   "expect": {
+    "line": null,
+    "word": null
+   }
+  },
+  {
+   "name": "reply_verdict: intake #7 (slice 2)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "intake",
+    "args": null
+   },
+   "expect": {
+    "line": null,
+    "word": null
+   }
+  },
+  {
+   "name": "reply_from_tool: size #0 (slice 2)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "verdict": "job",
+     "reason": "several steps"
+    },
+    "did": [],
+    "verdict": "size"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "size: job \u2014 several steps"
+    }
+   }
+  },
+  {
+   "name": "reply_from_tool: intake #1 (slice 2)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "questions": [
+      {
+       "key": "Server address",
+       "ask": "What is the  address of the Tavily tool server?",
+       "why": "The kernel cannot add a server it cannot reach."
+      },
+      {
+       "key": "key-name",
+       "ask": "Under which name is the Tavily key kept?",
+       "why": "The kernel never sees the key itself."
+      },
+      {
+       "key": "KEY NAME",
+       "ask": "asked twice",
+       "why": ""
+      },
+      {
+       "key": "",
+       "ask": "no key"
+      },
+      {
+       "key": "empty",
+       "ask": ""
+      },
+      "not a question"
+     ],
+     "criticality": "Medium",
+     "criticality_reason": "It adds a tool.",
+     "classification": "confidential",
+     "classification_reason": "The server needs a secret key.",
+     "regulation": [
+      "PII",
+      "hipaa"
+     ],
+     "regulation_reason": "It may read names.",
+     "reasoning_depth": "medium",
+     "depth_reason": "Four ordinary steps."
+    },
+    "did": [],
+    "verdict": "intake"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "intake: 3 questions",
+     "details": [
+      {
+       "kind": "table",
+       "title": "questions",
+       "columns": [
+        "key",
+        "ask",
+        "why"
+       ],
+       "rows": [
+        [
+         "Server address",
+         "What is the address of the Tavily tool server?",
+         "The kernel cannot add a server it cannot reach."
+        ],
+        [
+         "key-name",
+         "Under which name is the Tavily key kept?",
+         "The kernel never sees the key itself."
+        ],
+        [
+         "KEY NAME",
+         "asked twice",
+         ""
+        ]
+       ]
+      },
+      {
+       "kind": "table",
+       "title": "proposed",
+       "columns": [
+        "what",
+        "value",
+        "why"
+       ],
+       "rows": [
+        [
+         "criticality",
+         "medium",
+         "It adds a tool."
+        ],
+        [
+         "classification",
+         "confidential",
+         "The server needs a secret key."
+        ],
+        [
+         "regulation",
+         "pii",
+         "It may read names."
+        ],
+        [
+         "reasoning_depth",
+         "medium",
+         "Four ordinary steps."
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_from_tool: intake #2 (slice 2)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "questions": [
+      {
+       "key": "q0",
+       "ask": "question 0?"
+      },
+      {
+       "key": "q1",
+       "ask": "question 1?"
+      },
+      {
+       "key": "q2",
+       "ask": "question 2?"
+      },
+      {
+       "key": "q3",
+       "ask": "question 3?"
+      },
+      {
+       "key": "q4",
+       "ask": "question 4?"
+      },
+      {
+       "key": "q5",
+       "ask": "question 5?"
+      },
+      {
+       "key": "q6",
+       "ask": "question 6?"
+      },
+      {
+       "key": "q7",
+       "ask": "question 7?"
+      },
+      {
+       "key": "q8",
+       "ask": "question 8?"
+      }
+     ],
+     "criticality": "Medium",
+     "criticality_reason": "It adds a tool.",
+     "classification": "confidential",
+     "classification_reason": "The server needs a secret key.",
+     "regulation": [
+      "PII",
+      "hipaa"
+     ],
+     "regulation_reason": "It may read names.",
+     "reasoning_depth": "medium",
+     "depth_reason": "Four ordinary steps."
+    },
+    "did": [],
+    "verdict": "intake"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "intake: 6 questions",
+     "details": [
+      {
+       "kind": "table",
+       "title": "questions",
+       "columns": [
+        "key",
+        "ask",
+        "why"
+       ],
+       "rows": [
+        [
+         "q0",
+         "question 0?",
+         ""
+        ],
+        [
+         "q1",
+         "question 1?",
+         ""
+        ],
+        [
+         "q2",
+         "question 2?",
+         ""
+        ],
+        [
+         "q3",
+         "question 3?",
+         ""
+        ],
+        [
+         "q4",
+         "question 4?",
+         ""
+        ],
+        [
+         "q5",
+         "question 5?",
+         ""
+        ]
+       ]
+      },
+      {
+       "kind": "table",
+       "title": "proposed",
+       "columns": [
+        "what",
+        "value",
+        "why"
+       ],
+       "rows": [
+        [
+         "criticality",
+         "medium",
+         "It adds a tool."
+        ],
+        [
+         "classification",
+         "confidential",
+         "The server needs a secret key."
+        ],
+        [
+         "regulation",
+         "pii",
+         "It may read names."
+        ],
+        [
+         "reasoning_depth",
+         "medium",
+         "Four ordinary steps."
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_from_tool: intake #3 (slice 2)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "questions": [],
+     "criticality": "Medium",
+     "criticality_reason": "It adds a tool.",
+     "classification": "confidential",
+     "classification_reason": "The server needs a secret key.",
+     "regulation": "pci",
+     "regulation_reason": "It may read names.",
+     "reasoning_depth": "medium",
+     "depth_reason": "Four ordinary steps.",
+     "details": [
+      {
+       "kind": "text",
+       "text": "dropped"
+      }
+     ]
+    },
+    "did": [],
+    "verdict": "intake"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "intake: 0 questions",
+     "details": [
+      {
+       "kind": "table",
+       "title": "proposed",
+       "columns": [
+        "what",
+        "value",
+        "why"
+       ],
+       "rows": [
+        [
+         "criticality",
+         "medium",
+         "It adds a tool."
+        ],
+        [
+         "classification",
+         "confidential",
+         "The server needs a secret key."
+        ],
+        [
+         "regulation",
+         "none",
+         "It may read names."
+        ],
+        [
+         "reasoning_depth",
+         "medium",
+         "Four ordinary steps."
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_from_tool: intake #4 (slice 2)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "questions": [
+      {
+       "key": "Server address",
+       "ask": "What is the  address of the Tavily tool server?",
+       "why": "The kernel cannot add a server it cannot reach."
+      },
+      {
+       "key": "key-name",
+       "ask": "Under which name is the Tavily key kept?",
+       "why": "The kernel never sees the key itself."
+      },
+      {
+       "key": "KEY NAME",
+       "ask": "asked twice",
+       "why": ""
+      },
+      {
+       "key": "",
+       "ask": "no key"
+      },
+      {
+       "key": "empty",
+       "ask": ""
+      },
+      "not a question"
+     ],
+     "criticality": "severe",
+     "criticality_reason": "It adds a tool.",
+     "classification": "confidential",
+     "classification_reason": "The server needs a secret key.",
+     "regulation": [
+      "PII",
+      "hipaa"
+     ],
+     "regulation_reason": "It may read names.",
+     "reasoning_depth": "medium",
+     "depth_reason": "Four ordinary steps.",
+     "answer": "my own words"
+    },
+    "did": [],
+    "verdict": "intake"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "my own words"
+    }
+   }
+  },
+  {
+   "name": "reply_offered: intentops is offered the tool by default (slice 2)",
+   "kind": "reply_offered",
+   "input": {
+    "name": "intentops",
+    "raw": null
+   },
+   "expect": {
+    "offered": true
    }
   }
  ]
