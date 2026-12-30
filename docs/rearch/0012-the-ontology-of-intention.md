@@ -3717,6 +3717,64 @@ does both).
 *Next in B4:* a firmware agent that cannot achieve its intention says so to mitl, and to the
 architect when the cause is in the estate (decision 91).
 
+### The intention engine, slice 1: the intention carries its characteristics, and the plan is a record (2026-12-30, on JB's word: “slice 1 friend and you've my approval to commit and push when complete”)
+
+The plan of work is `docs/rearch/0.3.0-how-it-works-today.md` (JB's eleven decisions of 2026-12-30
+and the seven slices). This is the record of what slice 1 built and the decisions made on the way.
+
+**What is built, on both kernels (schema 37).**
+
+- **What an intention carries** (`character.py` · `character.rs`, pure): `criticality` ·
+  `criticality_of` · `classification` · `regulation` · `reasoning_depth`; `read` makes a given set
+  clean or refuses it in words; `inherit` gives a child never less than its parent; `effective`
+  fills what was not set.
+- **On the intention** (`spine_intentions.parent` · `owner` · `attrs`): `declare` takes a parent, an
+  owner, the characteristics, and `job` (work done once: it names nothing that wakes it, so the
+  standing loop never reads it). The view shows `parent`, `owner`, `characteristics`.
+- **A person's clearance:** two marks, `clearance` and `cleared_for`, kept with the identity
+  attributes (`spine_identity_attrs`), set through the same owner-only door (`POST /identities/attr`)
+  with the approval and the history that door already keeps. `clearance` · `may_see` are the rule.
+- **The check:** declaring an intention whose owner is a person, and writing a plan, are refused
+  with the reason when the data is above that person's clearance.
+- **The plan record** (`plans.py` · `plans.rs` · `plans_live.rs`, table `spine_plans`): `read` makes
+  a body clean or refuses it; `pin` is its content hash; `asks` lists the acts one approval would
+  cover, the grave ones always asked, or says the plan only reads; `put` keeps the same body as the
+  same version and a changed body as the next, marking every earlier live version superseded; each
+  state is written to `spine_states`; each version written is the fact `orreth.plan.drafted.v1`.
+- **`contracts/v1`** (JB's word under covenant rule 9, his decision 8): registry entries
+  `criticality_of` · `regulation` · `reasoning_depth` · `clearance` · `cleared_for`; the records
+  `Plan` · `PlanBody` · `PlanObjective` · `PlanAct`. Nothing removed or re-meant.
+
+**Proven.** `spine/tests/test_plans.py` (three tests) and `tests/plans.rs` (one kernel lit alone),
+both on JB's Tavily sentence and its plan. Shared cases: `character-v0.json` (67) and
+`plans-v0.json` (28), new; one case of `firstlight-v0.json` reworded (the door now sets four
+things); `schema-v0.json` at 37 with 73 tables. `test_contracts_v1.py` holds the word lists, the
+clean bodies and a whole plan row to the contract.
+
+**Decisions made alone, for JB to overturn.**
+
+| # | Decided |
+|---|---|
+| 137 | What an intention carries is kept as registry attributes on its row, not as new typed columns. The contract's own design. |
+| 138 | Nothing set is treated as medium criticality (the business's; the kernel's for the kernel's own intentions), internal data, no tags, depth auto. |
+| 139 | A child takes the higher criticality and data class and every tag of both. At most three intentions sit above one (`NEST_MAX`). |
+| 140 | Regulation tags are a closed list (`pci`, `pii`); an unknown tag is refused. |
+| 141 | With no mark on record the owner of the world may see everything, anyone else internal data and no regulated data; a mark on record wins. No record was written in JB's name. |
+| 142 | The kernel's own intentions are not checked against a clearance: no person is at their origin. |
+| 143 | A one-time job is an intention that names nothing that wakes it. Only code can open one until slice 2's door. |
+| 144 | A new plan version supersedes every earlier live one, an approved one included. |
+| 145 | An objective may depend only on objectives listed before it. |
+| 146 | The plan's writer marks each act read · change · grave for now. Slice 4 must check that against the tool's own record; slice 3 must check the agents a plan names. |
+| 147 | A child intention keeps its own root stamp. Recall by the parent does not reach it yet; owed with slice 6. |
+| 148 | Objectives, observations and acts will read what they carry from their intention; nothing is copied onto each row. Nothing reads it yet. |
+
+**Said plainly, what is not built or not proven.** No agent writes a plan, nothing approves one,
+and no flow reads a characteristic. No Console words and no guide entry: nothing a person types
+changed. The contract's `Plan.author` is a DID; the kernel's row holds the writer as it was given
+(a name in the proofs). Not walked by JB. No model was involved.
+
+*Next:* slice 2, the front desk and IntentOps.
+
 ---
 
 ## 18. Questions for JB — each with why it is asked

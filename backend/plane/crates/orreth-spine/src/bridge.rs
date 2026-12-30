@@ -850,6 +850,7 @@ pub async fn light(cfg: Config) -> Result<Lit, RoadError> {
                                     every_s: None,
                                     gates: None,
                                     watches: None,
+                                    ..Default::default()
                                 },
                             )
                             .await
@@ -2289,6 +2290,7 @@ async fn ask_post(
                     every_s,
                     gates: None,
                     watches: p["watches"].as_array().map(|a| a.iter().map(python_str).collect()),   // Phase 8 sp5
+                    ..Default::default()
                 },
             )
             .await?;

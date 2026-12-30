@@ -106,6 +106,8 @@ pub mod chips; // Phase 8 sp6
 pub mod identities; // 0.3.0 A1 (canon 0012 §4.3): IDENTITIES BORN OF AN APPROVAL — the pure half
 pub mod origin; // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW — the pure half
 pub mod chain; // 0.3.0 A3 (canon 0012 §4.3): THE STAMP — the pure half
+pub mod character; // 0.3.0 THE INTENTION ENGINE, slice 1: what an intention carries, what a person is cleared to see (pure)
+pub mod plans; // 0.3.0 THE INTENTION ENGINE, slice 1: THE PLAN IS A RECORD — the pure half
 pub mod query; // 0.3.0 A4b (canon 0012 §7): THE WALK — the lookup language: text → plan → one read-only statement (pure)
 pub mod objectives; // 0.3.0 A3b (canon 0012 §4.2–§4.6): THE RECORDS — the pure half
 pub mod firstlight; // 0.3.0 A2b (canon 0012 §4.5): FIRST LIGHT AND THE INTENTION'S APPROVAL — the pure half
@@ -183,6 +185,8 @@ pub mod identities_live; // 0.3.0 A1 (canon 0012 §4.3): IDENTITIES BORN OF AN A
 pub mod origin_live; // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW — the check at an act's entry, the record of what it refused
 #[cfg(feature = "rails")]
 pub mod chain_live; // 0.3.0 A3 (canon 0012 §4.3): THE STAMP on the ground — the origin a marker is written with
+#[cfg(feature = "rails")]
+pub mod plans_live; // 0.3.0 THE INTENTION ENGINE, slice 1: the plan on the ground — versions, the fingerprint, the states kept
 #[cfg(feature = "rails")]
 pub mod objectives_live; // 0.3.0 A3b: THE RECORDS on the ground — every ask an objective, settled from the asks
 #[cfg(feature = "rails")]

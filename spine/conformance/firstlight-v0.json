@@ -1365,7 +1365,7 @@
     "value": "red"
    },
    "expect": {
-    "refusal": "I can set two things: criticality and classification \u2014 not 'colour'"
+    "refusal": "I can set four things: criticality, classification, clearance, cleared_for \u2014 not 'colour'"
    }
   },
   {

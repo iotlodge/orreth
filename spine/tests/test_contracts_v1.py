@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A0 (canon 0012 §3a): contracts/v1 and the fixtures say the same thing · 2026-12-20
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: the plan and what an intention carries fit the shape · 2026-12-30
 """`contracts/v1` is the shape; `spine/conformance/ids-v0.json` and
 `passkey-v0.json` are the law. This test holds the two together: what the law
 accepts fits the shape, what it refuses does not, and what the kernel mints
@@ -12,7 +13,7 @@ import pytest
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from orreth_spine import ids, passkey
+from orreth_spine import character, ids, passkey, plans
 
 ROOT = Path(__file__).resolve().parents[2]
 V1 = ROOT / "contracts" / "v1"
@@ -107,3 +108,37 @@ def test_a_weak_proof_fits_the_shape_and_claims_nothing(kind):
     weak = {**row, "proof": {"kind": kind}}
     assert _validator("approval", "Approval").is_valid(weak)
     assert passkey.approval_check(weak, {"alg": -8, "x": "0" * 64}, "localhost") is False
+
+
+def test_what_an_intention_carries_and_its_plan_fit_the_shape():
+    """Slice 1 of the intention engine: the word lists are the same in the contract and in the kernel, every clean
+    set of characteristics and every clean plan body in the fixtures fits the contract, and a refused word does not."""
+    attrs = _schemas()["attributes"]["$defs"]
+    assert tuple(attrs["Criticality"]["enum"]) == character.CRITICALITY and tuple(attrs["CriticalityOf"]["enum"]) == character.WHOSE
+    assert tuple(attrs["Classification"]["enum"]) == character.CLASSES and tuple(attrs["RegulationTag"]["enum"]) == character.TAGS
+    assert tuple(attrs["ReasoningDepth"]["enum"]) == character.DEPTHS
+    assert set(character.KEYS) | set(character.CLEARANCE_KEYS) <= set(attrs["Registry"]["properties"])
+    onto = _schemas()["ontology"]["$defs"]
+    assert tuple(onto["Plan"]["properties"]["state"]["enum"]) == plans.STATES
+    assert tuple(onto["PlanAct"]["properties"]["kind"]["enum"]) == plans.ACT_KINDS
+    assert onto["PlanBody"]["properties"]["v"]["const"] == plans.VERSION
+    assert onto["PlanBody"]["properties"]["objectives"]["maxItems"] == plans.OBJECTIVES_MAX
+    registry, body, plan = _validator("attributes", "Registry"), _validator("ontology", "PlanBody"), _validator("ontology", "Plan")
+    carried = [c for c in _cases("character-v0.json", "character_read") if c["expect"]["chars"] is not None]
+    assert len(carried) >= 5
+    for c in carried:
+        assert registry.is_valid(c["expect"]["chars"]), c["name"]
+    for bad in ({"classification": "secret"}, {"regulation": ["hipaa"]}, {"criticality_of": "mine"}, {"reasoning_depth": "deep"},
+                {"clearance": "secret"}, {"cleared_for": ["sox"]}):
+        assert not registry.is_valid(bad), bad
+    kept = [c for c in _cases("plans-v0.json", "plan_read") if c["expect"]["body"] is not None]
+    assert len(kept) >= 3
+    for c in kept:
+        assert body.is_valid(c["expect"]["body"]), (c["name"], [e.message for e in body.iter_errors(c["expect"]["body"])])
+    whole = kept[0]["expect"]
+    row = {"scope": "u:dev", "root": "int_9f2c41ab77d0", "origin": "apr_9f2c41ab77d0", "plan_id": ids.mint("pln", 6),
+           "intention_id": "int_9f2c41ab77d0", "version": 1, "pin": whole["pin"], "state": "draft",
+           "author": "did:orreth:firmware:planner", "approval": None, "body": whole["body"]}
+    assert plan.is_valid(row), [e.message for e in plan.iter_errors(row)]
+    assert not plan.is_valid({**row, "version": 0}) and not plan.is_valid({**row, "state": "done"})
+    assert not body.is_valid({**whole["body"], "objectives": []})

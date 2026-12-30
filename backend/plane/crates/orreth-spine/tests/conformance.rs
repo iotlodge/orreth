@@ -22,6 +22,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the kinds `purge_key` · `nothing_held` · `weather_words` (tools-v0) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the kinds `pace_every` · `pace_words` · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — what a policy version weakens is carried, said and proven · 2026-12-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: the `character_*` kinds (character-v0) and the `plan_*` kinds (plans-v0) · 2026-12-30
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -34,7 +35,7 @@
 use orreth_spine::{
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
-    stable, tools, watch, levels, crafts, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
+    stable, tools, watch, levels, crafts, character, plans, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -74,6 +75,18 @@ const PORTED_KINDS: &[&str] = &[
     "objectives_found",
     "objectives_cause",
     "chain_rule",
+    // 0.3.0 THE INTENTION ENGINE, slice 1 — character-v0 (what an intention carries, a person's clearance) and plans-v0 (the plan is a record)
+    "character_read",
+    "character_inherit",
+    "character_effective",
+    "character_clearance_value",
+    "character_clearance",
+    "character_may_see",
+    "character_clearance_words",
+    "character_names",
+    "plan_read",
+    "plan_drafted",
+    "plan_names",
     "chain_yes_kind",
     "chain_what_of",
     "chain_stamp_reason",
@@ -2018,6 +2031,36 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         ),
         "objectives_cause" => same!(objectives::cause_words(inp["cause"].as_str()), s(&exp["words"]), "words"),
         "objectives_whose" => same!(objectives::whose_words(inp["kind"].as_str(), inp["words"].as_str()), s(&exp["words"]).to_string(), "words"),
+        "character_read" => {
+            let r = character::read(&inp["given"]);
+            same!(json!({"chars": r.as_ref().ok(), "refusal": r.as_ref().err()}), exp.clone(), "what it carries");
+        }
+        "character_inherit" => same!(character::inherit(&inp["parent"], &inp["own"]), exp["chars"].clone(), "carried"),
+        "character_effective" => same!(character::effective(&inp["chars"], inp["kind"].as_str()), exp["chars"].clone(), "assumed"),
+        "character_clearance_value" => {
+            let r = character::clearance_value(s(&inp["key"]), &inp["value"]);
+            same!(json!({"value": r.as_ref().ok(), "refusal": r.as_ref().err()}), exp.clone(), "the mark");
+        }
+        "character_clearance" => same!(character::clearance(&inp["attrs"], inp["owner"].as_bool().unwrap()), exp["clearance"].clone(), "clearance"),
+        "character_may_see" => same!(character::may_see(&inp["cleared"], &inp["chars"], s(&inp["name"])), exp["refusal"].as_str().map(str::to_string), "refusal"),
+        "character_clearance_words" => same!(
+            character::clearance_words(s(&inp["name"]), s(&inp["key"]), s(&inp["value"]), inp["before"].as_str()),
+            s(&exp["words"]).to_string(),
+            "words"
+        ),
+        "character_names" => same!(character::names(), exp.clone(), "names"),
+        "plan_read" => {
+            let r = plans::read(&inp["body"]);
+            let clean = r.as_ref().ok();
+            let got = json!({"body": clean, "refusal": r.as_ref().err(), "pin": clean.map(plans::pin), "asks": clean.map(plans::asks)});
+            same!(got, exp.clone(), "the plan read");
+        }
+        "plan_drafted" => same!(
+            plans::drafted_payload(s(&inp["plan_id"]), s(&inp["intention_id"]), inp["version"].as_i64().unwrap(), s(&inp["pin"]), s(&inp["by"])),
+            exp["payload"].clone(),
+            "payload"
+        ),
+        "plan_names" => same!(plans::names(), exp.clone(), "names"),
         "chain_rule" => {
             same!(chain::rule_of(s(&inp["by"])), s(&exp["rule"]), "rule");
             same!(chain::is_person(s(&inp["by"])), exp["person"].as_bool().unwrap(), "person");

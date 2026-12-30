@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: an intention's parent, owner and characteristics; a one-time job; the clearance check · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the loop's hearing reads only turns that have a real objective ask ('-' is the kernel's own mark for none) · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the no-fix notice carries its reply shape · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5d LEVEL 5: the beat runs a council's act when its waiting period is over · 2026-12-22
@@ -33,7 +34,8 @@ use std::time::SystemTime;
 const COLS: &str =
     "intention_id, words, serves, kind, interests, planner, runner, every_s, gates, \
                     active, stopped_by, stopped_at, added_by, marker, session, next_at, last_at, \
-                    added_at, blocked_crew, blocked_note, restarted_by, restarted_at, watches, origin";
+                    added_at, blocked_crew, blocked_note, restarted_by, restarted_at, watches, origin, \
+                    parent, owner, attrs";
 
 fn dict(r: &tokio_postgres::Row) -> Value {
     let blocked_crew: Option<String> = r.get(18);
@@ -56,6 +58,9 @@ fn dict(r: &tokio_postgres::Row) -> Value {
         "restarted_at": iso_opt(r.get::<_, Option<SystemTime>>(21)),
         "watches": json_text(r.get::<_, Option<String>>(22).as_deref()),   // Phase 8 sp5
         "origin": r.get::<_, Option<String>>(23),   // 0.3.0 A2b: the approval it is rooted to
+        "parent": r.get::<_, Option<String>>(24),   // slice 1: the intention it sits under
+        "owner": r.get::<_, Option<String>>(25).unwrap_or_else(|| r.get::<_, String>(12)),   // … who owns it (whoever declared it, when none was named)
+        "characteristics": json_text(r.get::<_, Option<String>>(26).as_deref()).unwrap_or_else(|| json!({})),   // … and what it carries
     })
 }
 
@@ -84,6 +89,52 @@ pub struct Declare {
     pub gates: Option<Value>,
     /// Phase 8 sp5: the metrics whose reds this intention takes (the watch is the discriminator).
     pub watches: Option<Vec<String>>,
+    /// Slice 1 of the intention engine: the intention this one sits under.
+    pub parent: Option<String>,
+    /// Who owns it (whoever declares it, when none is named).
+    pub owner: Option<String>,
+    /// What it carries: criticality and whose, data class, regulation tags, reasoning depth.
+    pub characteristics: Option<Value>,
+    /// A piece of work to be done once: it names nothing that wakes it and the standing loop never reads it.
+    pub job: bool,
+}
+
+/// How many intentions sit above this one.
+async fn depth(g: &Ground, scope: &str, intention: &Value) -> Result<usize, RoadError> {
+    let (mut n, mut up) = (0usize, intention["parent"].as_str().map(str::to_string));
+    while let Some(id) = up.filter(|_| n <= 16) {
+        n += 1;
+        up = g
+            .client()
+            .query_opt("SELECT parent FROM spine_intentions WHERE intention_id = $1 AND scope = $2", &[&id, &scope])
+            .await?
+            .and_then(|r| r.get::<_, Option<String>>(0));
+    }
+    Ok(n)
+}
+
+/// What this person may see: their marks on record, or the rule when there are none.
+pub async fn clearance_of(g: &Ground, scope: &str, person: &str) -> Result<Value, RoadError> {
+    let rows = g
+        .client()
+        .query(
+            "SELECT key, value FROM spine_identity_attrs WHERE scope = $1 AND did = $2 AND valid_to IS NULL AND key IN \
+             ('clearance', 'cleared_for')",
+            &[&scope, &person],
+        )
+        .await?;
+    let attrs: serde_json::Map<String, Value> = rows.iter().map(|r| (r.get::<_, String>(0), json!(r.get::<_, String>(1)))).collect();
+    let owner = crate::seat_live::owner(g, scope).await?.as_deref() == Some(person);
+    Ok(crate::character::clearance(&Value::Object(attrs), owner))
+}
+
+/// Why this person may not be the origin of work that carries this, or `None`. Only a person is checked: the
+/// kernel's own intentions have no person at their origin.
+pub async fn clearance_refusal(g: &Ground, scope: &str, person: &str, chars: &Value) -> Result<Option<String>, RoadError> {
+    let Some(name) = person.strip_prefix(crate::identities::PERSON_PREFIX) else {
+        return Ok(None);
+    };
+    Ok(crate::character::may_see(&clearance_of(g, scope, person).await?, chars, name))
 }
 
 /// An intention lands: its row, its root marker, its own session, and its
@@ -105,7 +156,7 @@ pub async fn declare(g: &mut Ground, w: &World, d: Declare) -> Result<Value, Roa
         .map(|k| k.trim().to_lowercase())
         .filter(|k| !k.is_empty())
         .collect();
-    if interests.is_empty() && d.every_s.is_none() {
+    if interests.is_empty() && d.every_s.is_none() && !d.job {
         return Err(refused(
             "an intention needs something to wake it: say WHEN — 'when a watch goes red', \
              'every hour', 'when an improvement is marked'",
@@ -114,7 +165,24 @@ pub async fn declare(g: &mut Ground, w: &World, d: Declare) -> Result<Value, Roa
     for k in &interests {
         markers_live::check_kind(g, &w.scope, k).await?;
     }
-    if d.kind == "human" {
+    let mut chars = crate::character::read(d.characteristics.as_ref().unwrap_or(&Value::Null)).map_err(refused)?;
+    if let Some(parent) = &d.parent {
+        let above = get(g, &w.scope, parent).await?.filter(|a| a["active"] == json!(true));
+        let Some(above) = above else {
+            return Err(refused(crate::character::NO_PARENT));
+        };
+        if depth(g, &w.scope, &above).await? + 1 > crate::character::NEST_MAX {
+            return Err(refused(crate::character::deeper()));
+        }
+        chars = crate::character::inherit(&above["characteristics"], &chars);
+    }
+    let owner = d.owner.clone().unwrap_or_else(|| d.by.clone());
+    if let Some(no) = clearance_refusal(g, &w.scope, &owner, &chars).await? {
+        return Err(refused(no));
+    }
+    let attrs_text = chars.as_object().is_some_and(|m| !m.is_empty()).then(|| chars.to_string());
+    let parent = d.parent.clone();
+    if d.kind == "human" && !d.job {
         // W37: a duplicate purpose is named at the door
         if let Some(r) = g
             .client()
@@ -203,7 +271,11 @@ pub async fn declare(g: &mut Ground, w: &World, d: Declare) -> Result<Value, Roa
             ],
         )
         .await?;
-        tx.execute("UPDATE spine_intentions SET origin = $1 WHERE intention_id = $2", &[&origin, &iid2]).await?;
+        tx.execute(
+            "UPDATE spine_intentions SET origin = $1, parent = $3, owner = $4, attrs = $5 WHERE intention_id = $2",
+            &[&origin, &iid2, &parent, &owner, &attrs_text],
+        )
+        .await?;
         if let (Some(a), Some(e)) = (&yes, &yes_event) {
             let refused = |e: RoadError| crate::rail_error::RailError::Refused(e.to_string());
             crate::approvals_live::insert(tx, a).await.map_err(refused)?;
@@ -244,11 +316,11 @@ pub async fn listing(
         .iter()
         .map(|r| {
             let mut d = dict(r);
-            // Phase 8 sp5: COLS gained `watches` at 22 — the counts follow it
-            d["objectives"] = json!(r.get::<_, i64>(24));
-            d["observations"] = json!(r.get::<_, i64>(25));
-            d["turns"] = json!(r.get::<_, i64>(26));
-            d["last_outcome"] = json!(r.get::<_, Option<String>>(27)); // row 3c: the newest attributed outcome
+            // the counts follow COLS (27 columns since slice 1 of the intention engine added parent · owner · attrs)
+            d["objectives"] = json!(r.get::<_, i64>(27));
+            d["observations"] = json!(r.get::<_, i64>(28));
+            d["turns"] = json!(r.get::<_, i64>(29));
+            d["last_outcome"] = json!(r.get::<_, Option<String>>(30)); // row 3c: the newest attributed outcome
             d
         })
         .collect())

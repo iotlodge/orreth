@@ -16,8 +16,8 @@ out, we can expand these dataclasses as needed"*).
 | `common.schema.json` | `Cell` · `GlobalId` (an id says the cell that minted it) · `CounterRef` · `DID` · `ContentHash` · `ScopePath` · `KernelSig` · the `Spine` every row carries (`scope` · `root` · `origin`) | ids: A0 |
 | `identity.schema.json` | `Identity` (a self, born of an approval) · `Device` (a person's passkey) · `DeviceKey` | devices: A0 · identities: A1 |
 | `approval.schema.json` | the `Statement` a device signs · the `Approval` record · its proof (`passkey` · `code` · `click` · `policy`) | A0 · policy: A2 |
-| `ontology.schema.json` | `Intention` · `Objective` · `Observation` · `Act` · `Evidence` · `Association` | A2–A3 |
-| `attributes.schema.json` | the attribute registry; the word lists for criticality and classification | locked; enforced from A2 on |
+| `ontology.schema.json` | `Intention` · `Plan` (with `PlanBody` · `PlanObjective` · `PlanAct`) · `Objective` · `Observation` · `Act` · `Evidence` · `Association` | A2–A3 · the plan: 0.3.0 slice 1 |
+| `attributes.schema.json` | the attribute registry; the word lists for criticality (and whose it is), classification, regulation tags, reasoning depth, and a person's clearance | locked; enforced from A2 on · the 2026-12-30 entries: 0.3.0 slice 1 |
 
 ## Rules
 
@@ -36,6 +36,18 @@ out, we can expand these dataclasses as needed"*).
 **Criticality** `low · medium · high · critical` and **classification**
 `public · internal · confidential · restricted` (canon 0012 §4.3). No kernel code enforces
 them until the spoonful that reads them (A2 on).
+
+## Added for the intention engine, on JB's word of 2026-12-30
+
+His decision 8 that day, under covenant rule 9: "YES. Please update as needed." Nothing was removed or re-meant.
+
+- **Registry entries** (no new version): `criticality_of` (`business · kernel`), `regulation` (tags: `pci · pii`),
+  `reasoning_depth` (`very-high · high · medium · low · auto`), and on a person `clearance` (a classification) and
+  `cleared_for` (tags).
+- **`Plan`**: an intention's plan as a versioned record. `pin` is the content hash of `body`; a changed body is the
+  next version; an act is marked `read`, `change` or `grave`.
+- Held by `spine/conformance/character-v0.json` and `plans-v0.json` on both kernels, and by
+  `spine/tests/test_contracts_v1.py` against these shapes.
 
 `contracts/v1` and the passkey law are core under covenant rule 9: they change only with
 JB's explicit approval for that specific change.

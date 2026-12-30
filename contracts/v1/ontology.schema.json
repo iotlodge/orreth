@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://orreth.ai/contracts/v1/ontology.schema.json",
-  "$comment": "PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) - 0.3.0 spoonful A0, canon 0012 (the Ontology of Intention), 2026-12-20; JB's lock of 0012 s3a decision 2: a new contracts/v1, v0 frozen as the 0.2 line",
-  "title": "Orreth v1 - Intention, Objective, Observation, Act, Evidence, Association",
-  "description": "The tree is Intention > Objective > Observation > Act, with Evidence on the Act (canon 0012 s4). Every row carries the Spine (scope, root, origin). BUILT IN A2-A3; the shapes are fixed here so that every later spoonful writes into them.",
+  "$comment": "PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) - 0.3.0 spoonful A0, canon 0012 (the Ontology of Intention), 2026-12-20; JB's lock of 0012 s3a decision 2: a new contracts/v1, v0 frozen as the 0.2 line Amended 2026-12-30 for slice 1 of the intention engine on JB's word under covenant rule 9 (his decision 8 of that day: 'YES. Please update as needed.'): Plan, PlanBody, PlanObjective, PlanAct",
+  "title": "Orreth v1 - Intention, Plan, Objective, Observation, Act, Evidence, Association",
+  "description": "The tree is Intention > Objective > Observation > Act, with Evidence on the Act (canon 0012 s4). An Intention is delivered by a Plan, kept as a versioned record (0.3.0 slice 1). Every row carries the Spine (scope, root, origin). BUILT IN A2-A3; the shapes are fixed here so that every later spoonful writes into them.",
   "$defs": {
     "Intention": {
       "type": "object",
@@ -79,6 +79,257 @@
         "author",
         "state"
       ]
+    },
+    "Plan": {
+      "type": "object",
+      "description": "The plan an intention is delivered by, kept as a record. One row per version: a changed body is the next version and the ones before it are superseded, never deleted. pin is the content hash of body. A person approves a plan once; that approval covers each act the body marks 'change', and never a 'grave' act.",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/Spine"
+        }
+      ],
+      "properties": {
+        "plan_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "intention_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pin": {
+          "$ref": "common.schema.json#/$defs/ContentHash"
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "proposed",
+            "approved",
+            "refused",
+            "superseded",
+            "closed"
+          ]
+        },
+        "author": {
+          "$ref": "common.schema.json#/$defs/DID"
+        },
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "body": {
+          "$ref": "#/$defs/PlanBody"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "plan_id",
+        "intention_id",
+        "version",
+        "pin",
+        "state",
+        "author",
+        "body"
+      ]
+    },
+    "PlanBody": {
+      "type": "object",
+      "description": "What a plan says, and what its pin is the hash of: what the intention carries, the objectives in order, and what cannot be done today.",
+      "properties": {
+        "v": {
+          "const": "orreth.plan/1"
+        },
+        "intention": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "characteristics": {
+          "$ref": "attributes.schema.json#/$defs/Registry"
+        },
+        "objectives": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/PlanObjective"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "objective": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "words": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              }
+            },
+            "required": [
+              "objective",
+              "words"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "v",
+        "intention",
+        "characteristics",
+        "objectives",
+        "gaps"
+      ],
+      "additionalProperties": false
+    },
+    "PlanObjective": {
+      "type": "object",
+      "description": "One objective of a plan: who does it, what counts as done, what must be seen true, and every act it will take. It may depend only on objectives listed before it.",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        },
+        "words": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "accept": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "depends": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$"
+          }
+        },
+        "observations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "statement": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "how": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "statement",
+              "how"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "acts": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/PlanAct"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "words",
+        "accept",
+        "by",
+        "depends",
+        "observations",
+        "acts"
+      ],
+      "additionalProperties": false
+    },
+    "PlanAct": {
+      "type": "object",
+      "description": "One act a plan will take, with its exact target. kind: 'read' needs no yes; 'change' is covered by the one approval of the plan; 'grave' is always asked at the moment it happens.",
+      "properties": {
+        "tool": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "act": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "kind": {
+          "enum": [
+            "read",
+            "change",
+            "grave"
+          ]
+        }
+      },
+      "required": [
+        "tool",
+        "act",
+        "target",
+        "kind"
+      ],
+      "additionalProperties": false
     },
     "Objective": {
       "type": "object",

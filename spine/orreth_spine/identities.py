@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL — one row per self, its birth and the person's yes behind it · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: a person's two clearance marks through the owner's door · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the sweep reads the join records again only when they changed (or once a minute); everything else every pass, as before · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196: the probation reply repeats the reason given · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION (canon 0012 §4.4): a governing person puts an agent on probation and lifts it; the sweep keeps it · 2026-12-22
@@ -163,8 +164,11 @@ ATTR_OWNER_ONLY = "only the owner of this world can set how critical or how priv
 
 def attr_refusal(key: str, value: str) -> str | None:
     """Why an attribute cannot be set — or None when it can. The words are closed lists."""
+    from . import character
+    if key in character.CLEARANCE_KEYS:        # slice 1 of the intention engine: a person's clearance
+        return character.clearance_value(key, value)[1]
     if key not in ATTRS:
-        return f"I can set two things: {' and '.join(ATTRS)} — not '{key}'"
+        return f"I can set four things: {', '.join((*ATTRS, *character.CLEARANCE_KEYS))} — not '{key}'"
     if value not in ATTRS[key]:
         return f"{key} is one of {', '.join(ATTRS[key])} — not '{value}'"
     return None
@@ -177,6 +181,9 @@ def what_of_attr(did: str, key: str, value: str) -> str:
 
 def attr_words(name: str, key: str, value: str, before: str | None) -> str:
     """What the kernel says once an attribute is set."""
+    from . import character
+    if key in character.CLEARANCE_KEYS:
+        return character.clearance_words(name, key, value, before)
     was = f" (it was {before})" if before and before != value else ""
     if key == "criticality":
         return f"{name} is now marked {value} criticality{was} — your request is the approval on record"
@@ -573,6 +580,9 @@ def set_attr(conn, who: str, key: str, value: str, *, by: str) -> dict:
     no = attr_refusal(key, value)
     if no:
         raise IdentityRefused(no)
+    from . import character
+    if key in character.CLEARANCE_KEYS:
+        value = character.clearance_value(key, value)[0]      # the tags in one order, "none" for no tags
     sweep(conn)
     rows = [r for r in _all(conn) if (r["did"] == who or r["name"] == who) and r["state"] != "retired"]
     if not rows:
@@ -580,6 +590,8 @@ def set_attr(conn, who: str, key: str, value: str, *, by: str) -> dict:
     if len(rows) > 1:
         raise IdentityRefused(f"{len(rows)} here are called '{who}' — say which one by its DID (\"who lives here\" shows them)")
     row = rows[0]
+    if key in character.CLEARANCE_KEYS and row["kind"] != "person":
+        raise IdentityRefused(f"{character.ONLY_A_PERSON} {row['name']} is listed here as: {_SINGLE.get(row['kind'], row['kind'])}.")
     a = approvals._approval(KIND_ATTR, row["did"], what_of_attr(row["did"], key, value), by, SEATED_LEVEL, {"kind": "click"})
     e = approvals._event(a)
     before = {}

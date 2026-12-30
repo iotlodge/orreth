@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL, the pure half · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: a person's two clearance marks through the owner's door · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196: the probation reply repeats the reason given · 2026-12-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION (canon 0012 §4.4): the sweep's rule, the refusals and the words · 2026-12-22
 //! IDENTITIES BORN OF AN APPROVAL — the pure half (canon 0012 §4.1 the origin
@@ -176,9 +177,13 @@ pub const ATTR_OWNER_ONLY: &str = "only the owner of this world can set how crit
 
 /// Why an attribute cannot be set — or `None` when it can. The words are closed lists.
 pub fn attr_refusal(key: &str, value: &str) -> Option<String> {
+    if crate::character::CLEARANCE_KEYS.contains(&key) {
+        // slice 1 of the intention engine: a person's clearance
+        return crate::character::clearance_value(key, &json!(value)).err();
+    }
     let Some((_, words)) = ATTRS.iter().find(|(k, _)| *k == key) else {
-        let keys: Vec<&str> = ATTRS.iter().map(|(k, _)| *k).collect();
-        return Some(format!("I can set two things: {} — not '{key}'", keys.join(" and ")));
+        let keys: Vec<&str> = ATTRS.iter().map(|(k, _)| *k).chain(crate::character::CLEARANCE_KEYS).collect();
+        return Some(format!("I can set four things: {} — not '{key}'", keys.join(", ")));
     };
     (!words.contains(&value)).then(|| format!("{key} is one of {} — not '{value}'", words.join(", ")))
 }
@@ -190,6 +195,9 @@ pub fn what_of_attr(did: &str, key: &str, value: &str) -> String {
 
 /// What the kernel says once an attribute is set.
 pub fn attr_words(name: &str, key: &str, value: &str, before: Option<&str>) -> String {
+    if crate::character::CLEARANCE_KEYS.contains(&key) {
+        return crate::character::clearance_words(name, key, value, before);
+    }
     let was = match before {
         Some(b) if !b.is_empty() && b != value => format!(" (it was {b})"),
         _ => String::new(),

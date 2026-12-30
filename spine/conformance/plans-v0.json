@@ -1,0 +1,2082 @@
+{
+ "contract": "orreth.plan/1",
+ "version": 0,
+ "generated_by": "orreth_spine.plans (the Python reference) - 0.3.0 THE INTENTION ENGINE, slice 1: the plan is a record",
+ "generated_at": "2026-12-30",
+ "cases": [
+  {
+   "name": "plan_read: the Tavily plan, made clean, with its fingerprint and what needs a yes",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "intention": "int_abc",
+     "characteristics": {
+      "criticality": "medium",
+      "classification": "internal"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the  Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "Draft-Skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "toolkeeper",
+       "depends": [
+        "add-server",
+        "ADD-SERVER"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": "shelf-check"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "target": "the skill tavily-search",
+         "kind": "CHANGE"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Retire the old search tool",
+       "accept": "The old tool is retired",
+       "by": "toolkeeper",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the old tool as retired"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "retire",
+         "target": "the tool old-search",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": "draft-skill",
+       "words": "No agent drafts skills yet."
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "criticality": "medium",
+      "classification": "internal"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": "shelf-check"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": null,
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Retire the old search tool",
+       "accept": "The old tool is retired",
+       "by": "toolkeeper",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the old tool as retired",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "retire",
+         "target": "the tool old-search",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": null,
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": "draft-skill",
+       "words": "No agent drafts skills yet."
+      }
+     ]
+    },
+    "refusal": null,
+    "pin": "sha256:e886eea1c44cf1461cff7c0cabf57c5f485c5db91c6a73bc2b503dd7f2b8b589",
+    "asks": {
+     "covered": [
+      {
+       "objective": "add-server",
+       "tool": "services",
+       "act": "add",
+       "target": "the MCP server tavily, key name TAVILY_API_KEY",
+       "words": "services: add on the MCP server tavily, key name TAVILY_API_KEY"
+      },
+      {
+       "objective": "draft-skill",
+       "tool": "crafts",
+       "act": null,
+       "target": "the skill tavily-search",
+       "words": "crafts on the skill tavily-search"
+      }
+     ],
+     "at_the_moment": [
+      {
+       "objective": "retire-old",
+       "tool": "services",
+       "act": "retire",
+       "target": "the tool old-search",
+       "words": "services: retire on the tool old-search"
+      }
+     ],
+     "reads_only": false
+    }
+   }
+  },
+  {
+   "name": "plan_read: a plan that only reads needs no approval",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The list came back",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "refusal": null,
+    "pin": "sha256:b61f58957488daefdda5712c449c36d6b7cf9e12b99a7b0b06aa768a5ac70ea6",
+    "asks": {
+     "covered": [],
+     "at_the_moment": [],
+     "reads_only": true
+    }
+   }
+  },
+  {
+   "name": "plan_read: an objective with no acts at all",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The list came back",
+         "how": null
+        }
+       ],
+       "acts": []
+      }
+     ],
+     "gaps": []
+    },
+    "refusal": null,
+    "pin": "sha256:8b9be1625e04c7fae680d2e801ebc5ed3bd611126dca22c86af393935e861073",
+    "asks": {
+     "covered": [],
+     "at_the_moment": [],
+     "reads_only": true
+    }
+   }
+  },
+  {
+   "name": "plan_read: the same plan with the words spaced differently has the same fingerprint",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "  List the tools   on the shelf ",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The list came back",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "refusal": null,
+    "pin": "sha256:b61f58957488daefdda5712c449c36d6b7cf9e12b99a7b0b06aa768a5ac70ea6",
+    "asks": {
+     "covered": [],
+     "at_the_moment": [],
+     "reads_only": true
+    }
+   }
+  },
+  {
+   "name": "plan_read: not a plan",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "steps": []
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "A plan is a list of objectives. I could not read one here.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: not a plan: a list",
+   "kind": "plan_read",
+   "input": {
+    "body": [
+     {
+      "key": "look",
+      "words": "List the tools on the shelf",
+      "accept": "The list is shown",
+      "by": "toolkeeper",
+      "observations": [
+       {
+        "statement": "The list came back"
+       }
+      ],
+      "acts": [
+       {
+        "tool": "services",
+        "act": "list",
+        "target": "the Tool Farm",
+        "kind": "read"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "body": null,
+    "refusal": "A plan is a list of objectives. I could not read one here.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: no objectives",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": []
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "A plan is a list of objectives. I could not read one here.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: too many objectives",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "k0",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k1",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k2",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k3",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k4",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k5",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k6",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k7",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k8",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k9",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k10",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k11",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k12",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k13",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k14",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k15",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k16",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k17",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k18",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k19",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k20",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k21",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k22",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k23",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k24",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k25",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k26",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k27",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k28",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k29",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k30",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k31",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k32",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k33",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k34",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k35",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k36",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k37",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k38",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k39",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "k40",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "A plan holds at most 40 objectives. This one has 41.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: an objective that is not readable",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      "look"
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 1 is not readable.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: a name that is not a short name",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "Look at it",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 1 needs a short name: lowercase letters, numbers and dashes, starting with a letter.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: no name",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 1 needs a short name: lowercase letters, numbers and dashes, starting with a letter.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: two objectives with one name",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      },
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Two objectives are named 'look'. Each needs its own name.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: no words",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "  ",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 'look' needs its words.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: words too long",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 'look': keep its words under 600 characters.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: nothing that counts as done",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": null,
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 'look' needs what counts as done.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: no agent named",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 'look' needs the agent that does it.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: depends on an objective listed after it",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ],
+       "depends": [
+        "add-server"
+       ]
+      },
+      {
+       "key": "add-server",
+       "words": "Add the  Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 'look' depends on 'add-server', which is not an objective listed before it.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: no observation",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 'look' needs at least one observation: what must be seen true for it to count as done.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: an observation with no statement",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "how": "x"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 'look' needs each observation's statement.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: an act with no target",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 'look' needs each act's exact target.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: an act with no tool",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "target": "the shelf",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 'look' needs each act's tool.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: an act not marked",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "target": "the shelf",
+         "kind": "write"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 'look': each act is marked as one of read, change, grave.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: too many acts under one objective",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "target": "shelf 0",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 1",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 2",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 3",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 4",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 5",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 6",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 7",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 8",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 9",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 10",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 11",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 12",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 13",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 14",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 15",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 16",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 17",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 18",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 19",
+         "kind": "read"
+        },
+        {
+         "tool": "services",
+         "target": "shelf 20",
+         "kind": "read"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "Objective 'look' holds more than 20 lines of one kind. Split it into smaller objectives.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: a gap that names no objective in the plan",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "nowhere",
+       "words": "x"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "A gap names the objective 'nowhere', which is not in the plan.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: a gap with no words",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "look"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "A gap needs its words.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_read: what it carries is refused in the same words",
+   "kind": "plan_read",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "look",
+       "words": "List the tools on the shelf",
+       "accept": "The list is shown",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The list came back"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the Tool Farm",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "characteristics": {
+      "classification": "secret"
+     }
+    }
+   },
+   "expect": {
+    "body": null,
+    "refusal": "For the data class, say one of: public, internal, confidential, restricted. 'secret' is not one of them.",
+    "pin": null,
+    "asks": null
+   }
+  },
+  {
+   "name": "plan_drafted: what the fact of a written plan says",
+   "kind": "plan_drafted",
+   "input": {
+    "plan_id": "pln_1",
+    "intention_id": "int_1",
+    "version": 2,
+    "pin": "sha256:ab",
+    "by": "planner"
+   },
+   "expect": {
+    "payload": {
+     "ref": "pln_1",
+     "hash": "sha256:ab",
+     "intention": "int_1",
+     "version": 2,
+     "by": "planner"
+    }
+   }
+  },
+  {
+   "name": "plan_names: the lists, the limits and the fixed words",
+   "kind": "plan_names",
+   "input": {},
+   "expect": {
+    "version": "orreth.plan/1",
+    "states": [
+     "draft",
+     "proposed",
+     "approved",
+     "refused",
+     "superseded",
+     "closed"
+    ],
+    "live": [
+     "draft",
+     "proposed",
+     "approved"
+    ],
+    "act_kinds": [
+     "read",
+     "change",
+     "grave"
+    ],
+    "objectives_max": 40,
+    "lines_max": 20,
+    "words_max": 600,
+    "drafted": "orreth.plan.drafted.v1",
+    "not_a_plan": "A plan is a list of objectives. I could not read one here.",
+    "no_intention": "I cannot find that intention here, so I cannot keep a plan for it.",
+    "stopped": "That intention is stopped. A stopped intention takes no new plan.",
+    "cause_written": "the plan was written",
+    "cause_newer": "a newer version of the plan was written"
+   }
+  }
+ ]
+}

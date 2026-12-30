@@ -161,6 +161,7 @@ pub async fn intention_at_light(g: &mut Ground, w: &World) -> Result<Value, Road
             every_s: None,
             gates: None,
             watches: Some(MEASUREMENTS.iter().map(|s| s.to_string()).collect()),
+            ..Default::default()
         },
     )
     .await

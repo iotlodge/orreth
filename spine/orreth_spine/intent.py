@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch intent sp1, the fifth firmware-rail · 2026-09-19
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: an intention's parent, owner and characteristics; a one-time job; the clearance check · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the loop's hearing reads only turns that have a real objective ask ('-' is the kernel's own mark for none) · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): the no-fix notice carries its reply shape · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W198 (JB's lock 2026-12-23: “answer is NO”): only a person who may govern may ask to stop or restart the kernel's own intentions (`may_ask_stop`) · 2026-12-23
@@ -104,6 +105,10 @@ def ensure_schema(conn) -> None:
         cur.execute("ALTER TABLE spine_intentions ADD COLUMN IF NOT EXISTS restarted_at timestamptz")
         cur.execute("ALTER TABLE spine_intentions ADD COLUMN IF NOT EXISTS watches text")   # Phase 8 sp5: the metrics it takes
         cur.execute("ALTER TABLE spine_intentions ADD COLUMN IF NOT EXISTS origin text")    # 0.3.0 A2b: the approval this intention is rooted to (none: it waits)
+        # 0.3.0 THE INTENTION ENGINE, slice 1 (schema 37): the intention it sits under, who owns it, and what it carries
+        for col in ("parent text", "owner text", "attrs text"):
+            cur.execute(f"ALTER TABLE spine_intentions ADD COLUMN IF NOT EXISTS {col}")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_intentions_parent ON spine_intentions (parent) WHERE parent IS NOT NULL")
         # P7 sp8 row 3c: the remediation rail — the dossier the planner read, the lever the kernel
         # pulled (its args, the planner's reason, the hop's ask, when), the outcome attributed
         for col in ("dossier text", "watch text", "episode text", "tries int NOT NULL DEFAULT 1",
@@ -172,8 +177,8 @@ def read_words(text: str) -> dict:
 # ---- the record ----
 _COLS = ("intention_id, words, serves, kind, interests, planner, runner, every_s, gates,"
          " active, stopped_by, stopped_at, added_by, marker, session, next_at, last_at, added_at,"
-         " blocked_crew, blocked_note, restarted_by, restarted_at, watches, origin")
-_NCOLS = 24
+         " blocked_crew, blocked_note, restarted_by, restarted_at, watches, origin, parent, owner, attrs")
+_NCOLS = 27
 # 0.3.0 A3c: an intention the loop can wake names what wakes it. The ones the kernel keeps for a chat, a duty or
 # older work (objectives.py) name nothing and have no cadence: the loop never reads them.
 _WAKES = " AND (interests <> '[]' OR every_s IS NOT NULL)"
@@ -191,6 +196,9 @@ def _dict(r) -> dict:
             "blocked": r[18] is not None, "blocked_note": r[19],
             "watches": json.loads(r[22]) if len(r) > 22 and r[22] else None,   # Phase 8 sp5: the metrics it takes
             "origin": r[23] if len(r) > 23 else None,                # 0.3.0 A2b: the approval it is rooted to
+            "parent": r[24] if len(r) > 24 else None,                # slice 1: the intention it sits under
+            "owner": (r[25] if len(r) > 25 else None) or r[12],      # … who owns it (whoever declared it, when none was named)
+            "characteristics": json.loads(r[26]) if len(r) > 26 and r[26] else {},   # … and what it carries
             "restarted_by": r[20],                                    # W20: the reverse act
             "restarted_at": r[21].isoformat() if r[21] else None}
 
@@ -198,13 +206,21 @@ def _dict(r) -> dict:
 def declare(conn, words: str, *, serves: str, kind: str, by: str,
             interests: list[str] | tuple = (), planner: str = "planner",
             runner: str | None = None, every_s: int | None = None,
-            gates: dict | None = None, watches: list[str] | None = None) -> dict:
+            gates: dict | None = None, watches: list[str] | None = None,
+            parent: str | None = None, owner: str | None = None, characteristics: dict | None = None,
+            job: bool = False) -> dict:
     """An intention lands: its row, its root marker, its own session (where
     its objectives show), and its fact on the rail — one transaction. Phase 8
     sp5: `watches` names the metrics whose reds this intention takes (the watch
     is the discriminator — an intention naming none takes every red that is
-    not a measurement)."""
-    from . import markers
+    not a measurement).
+
+    Slice 1 of the intention engine: an intention may sit under another
+    (`parent`), has an `owner`, and carries `characteristics` (never less than
+    its parent's). `job` marks a piece of work to be done once: it names
+    nothing that wakes it, and the standing loop never reads it. A person may
+    not be the origin of work that touches data they are not cleared to see."""
+    from . import character, markers
     from .resident import ensure_schema as _ground
     if serves not in SERVES:
         raise ValueError(f"serves is one of {', '.join(SERVES)}")
@@ -214,13 +230,27 @@ def declare(conn, words: str, *, serves: str, kind: str, by: str,
     if not words:
         raise ValueError("an intention is words")
     interests = [str(k).strip().lower() for k in (interests or ()) if str(k).strip()]
-    if not interests and not every_s:
+    if not interests and not every_s and not job:
         raise ValueError("an intention needs something to wake it: say WHEN — "
                          "'when a watch goes red', 'every hour', 'when an improvement is marked'")
     _ground(conn); ensure_schema(conn); markers.ensure_schema(conn); outbox.ensure_schema(conn)
     for k in interests:
         markers.check_kind(conn, k)        # interests name declared kinds — the teaching otherwise
-    if kind == "human":                    # W37: a duplicate purpose is named at the door
+    chars, no = character.read(characteristics)
+    if no:
+        raise ValueError(no)
+    if parent is not None:
+        above = get(conn, parent)
+        if above is None or not above["active"]:
+            raise ValueError(character.NO_PARENT)
+        if _depth(conn, above) + 1 > character.NEST_MAX:
+            raise ValueError(character.DEEPER)
+        chars = character.inherit(above["characteristics"], chars)
+    owner = owner or by
+    no = clearance_refusal(conn, owner, chars)
+    if no:
+        raise ValueError(no)
+    if kind == "human" and not job:        # W37: a duplicate purpose is named at the door
         cur = conn.cursor()
         cur.execute("SELECT kind FROM spine_intentions WHERE words = %s AND scope = %s AND active"
                     + _WAKES + " ORDER BY added_at LIMIT 1", (words, ev.universe()))   # A3c: a kept intention (a chat, a duty) is no duplicate
@@ -257,7 +287,8 @@ def declare(conn, words: str, *, serves: str, kind: str, by: str,
             (iid, words, serves, kind, json.dumps(interests), planner, runner, every_s,
              json.dumps(gates) if gates else None, by, ev.universe(), mid, sid,
              every_s, every_s or 0, json.dumps(list(watches)) if watches else None))
-        cur.execute("UPDATE spine_intentions SET origin = %s WHERE intention_id = %s", (origin, iid))
+        cur.execute("UPDATE spine_intentions SET origin = %s, parent = %s, owner = %s, attrs = %s WHERE intention_id = %s",
+                    (origin, parent, owner, json.dumps(chars) if chars else None, iid))
         if yes is not None:
             approvals._insert(cur, yes)
             ye = approvals._event(yes)
@@ -265,6 +296,37 @@ def declare(conn, words: str, *, serves: str, kind: str, by: str,
 
     outbox.commit_with_outbox(conn, ev.encode(e), e["message_id"], domain)
     return get(conn, iid)
+
+
+def _depth(conn, intention: dict) -> int:
+    """How many intentions sit above this one."""
+    n, cur = 0, conn.cursor()
+    up = intention.get("parent")
+    while up and n <= 16:
+        n += 1
+        cur.execute("SELECT parent FROM spine_intentions WHERE intention_id = %s AND scope = %s", (up, ev.universe()))
+        r = cur.fetchone()
+        up = r[0] if r else None
+    return n
+
+
+def clearance_of(conn, person: str) -> dict:
+    """What this person may see: their marks on record, or the rule when there are none."""
+    from . import character, identities, seat
+    identities.ensure_schema(conn); seat.ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute("SELECT key, value FROM spine_identity_attrs WHERE scope = %s AND did = %s AND valid_to IS NULL"
+                " AND key IN ('clearance', 'cleared_for')", (ev.universe(), person))
+    return character.clearance(dict(cur.fetchall()), seat.owner(conn) == person)
+
+
+def clearance_refusal(conn, person: str | None, chars: dict | None) -> str | None:
+    """Why this person may not be the origin of work that carries this, or None. Only a person is checked:
+    the kernel's own intentions have no person at their origin."""
+    from . import character, identities
+    if not str(person or "").startswith(identities.PERSON_PREFIX):
+        return None
+    return character.may_see(clearance_of(conn, person), chars, person[len(identities.PERSON_PREFIX):])
 
 
 def declared(conn, words: str, **kw) -> dict:

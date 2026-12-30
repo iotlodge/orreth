@@ -1,0 +1,1116 @@
+{
+ "contract": "orreth.character/1",
+ "version": 0,
+ "generated_by": "orreth_spine.character (the Python reference) - 0.3.0 THE INTENTION ENGINE, slice 1: what an intention carries and what a person is cleared to see",
+ "generated_at": "2026-12-30",
+ "cases": [
+  {
+   "name": "character_read: nothing given is nothing carried",
+   "kind": "character_read",
+   "input": {
+    "given": null
+   },
+   "expect": {
+    "chars": {},
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_read: all five, made clean",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "criticality": " High ",
+     "criticality_of": "Kernel",
+     "classification": "RESTRICTED",
+     "regulation": [
+      "pii",
+      "PCI",
+      "pii"
+     ],
+     "reasoning_depth": "very-high"
+    }
+   },
+   "expect": {
+    "chars": {
+     "criticality": "high",
+     "criticality_of": "kernel",
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ],
+     "reasoning_depth": "very-high"
+    },
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_read: only what was given is kept",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "classification": "internal"
+    }
+   },
+   "expect": {
+    "chars": {
+     "classification": "internal"
+    },
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_read: a value given as nothing is left out",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "classification": null,
+     "criticality": "low"
+    }
+   },
+   "expect": {
+    "chars": {
+     "criticality": "low"
+    },
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_read: the tags as one string with commas",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "regulation": "pii, pci"
+    }
+   },
+   "expect": {
+    "chars": {
+     "regulation": [
+      "pci",
+      "pii"
+     ]
+    },
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_read: no tags, said as none",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "regulation": "none"
+    }
+   },
+   "expect": {
+    "chars": {
+     "regulation": []
+    },
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_read: an empty list of tags is kept as none carried",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "regulation": []
+    }
+   },
+   "expect": {
+    "chars": {
+     "regulation": []
+    },
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_read: a name it does not carry is refused",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "secrecy": "high"
+    }
+   },
+   "expect": {
+    "chars": null,
+    "refusal": "An intention carries five things: criticality, criticality_of, classification, regulation, reasoning_depth. 'secrecy' is not one of them."
+   }
+  },
+  {
+   "name": "character_read: a level outside the list is refused",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "criticality": "severe"
+    }
+   },
+   "expect": {
+    "chars": null,
+    "refusal": "For how critical it is, say one of: low, medium, high, critical. 'severe' is not one of them."
+   }
+  },
+  {
+   "name": "character_read: a class outside the list is refused",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "classification": "secret"
+    }
+   },
+   "expect": {
+    "chars": null,
+    "refusal": "For the data class, say one of: public, internal, confidential, restricted. 'secret' is not one of them."
+   }
+  },
+  {
+   "name": "character_read: whose, outside the list",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "criticality_of": "mine"
+    }
+   },
+   "expect": {
+    "chars": null,
+    "refusal": "For whose criticality that is, say one of: business, kernel. 'mine' is not one of them."
+   }
+  },
+  {
+   "name": "character_read: a depth outside the list",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "reasoning_depth": "deep"
+    }
+   },
+   "expect": {
+    "chars": null,
+    "refusal": "For the reasoning depth, say one of: very-high, high, medium, low, auto. 'deep' is not one of them."
+   }
+  },
+  {
+   "name": "character_read: an unknown tag is refused",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "regulation": [
+      "hipaa"
+     ]
+    }
+   },
+   "expect": {
+    "chars": null,
+    "refusal": "'hipaa' is not a regulation tag I know. The tags I know are pci, pii."
+   }
+  },
+  {
+   "name": "character_read: tags that are not a list",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "regulation": 7
+    }
+   },
+   "expect": {
+    "chars": null,
+    "refusal": "The regulation tags are a list. The tags I know are pci, pii."
+   }
+  },
+  {
+   "name": "character_read: a value that is not words",
+   "kind": "character_read",
+   "input": {
+    "given": {
+     "criticality": 3
+    }
+   },
+   "expect": {
+    "chars": null,
+    "refusal": "For how critical it is, say one of: low, medium, high, critical. '' is not one of them."
+   }
+  },
+  {
+   "name": "character_read: not a set of named values",
+   "kind": "character_read",
+   "input": {
+    "given": [
+     "high"
+    ]
+   },
+   "expect": {
+    "chars": null,
+    "refusal": "What an intention carries is given as named values, for example: classification = internal."
+   }
+  },
+  {
+   "name": "character_inherit: no parent, its own stands",
+   "kind": "character_inherit",
+   "input": {
+    "parent": null,
+    "own": {
+     "criticality": "low",
+     "classification": "public"
+    }
+   },
+   "expect": {
+    "chars": {
+     "criticality": "low",
+     "classification": "public"
+    }
+   }
+  },
+  {
+   "name": "character_inherit: nothing of its own, the parent's is carried",
+   "kind": "character_inherit",
+   "input": {
+    "parent": {
+     "criticality": "high",
+     "criticality_of": "kernel",
+     "classification": "confidential",
+     "regulation": [
+      "pci"
+     ],
+     "reasoning_depth": "high"
+    },
+    "own": {}
+   },
+   "expect": {
+    "chars": {
+     "criticality": "high",
+     "criticality_of": "kernel",
+     "classification": "confidential",
+     "regulation": [
+      "pci"
+     ],
+     "reasoning_depth": "high"
+    }
+   }
+  },
+  {
+   "name": "character_inherit: the higher criticality stands, with whose it is",
+   "kind": "character_inherit",
+   "input": {
+    "parent": {
+     "criticality": "critical",
+     "criticality_of": "kernel"
+    },
+    "own": {
+     "criticality": "medium",
+     "criticality_of": "business"
+    }
+   },
+   "expect": {
+    "chars": {
+     "criticality": "critical",
+     "criticality_of": "kernel"
+    }
+   }
+  },
+  {
+   "name": "character_inherit: its own higher criticality stands, with its own whose",
+   "kind": "character_inherit",
+   "input": {
+    "parent": {
+     "criticality": "low",
+     "criticality_of": "kernel"
+    },
+    "own": {
+     "criticality": "high",
+     "criticality_of": "business"
+    }
+   },
+   "expect": {
+    "chars": {
+     "criticality": "high",
+     "criticality_of": "business"
+    }
+   }
+  },
+  {
+   "name": "character_inherit: an equal level takes its own whose",
+   "kind": "character_inherit",
+   "input": {
+    "parent": {
+     "criticality": "high",
+     "criticality_of": "kernel"
+    },
+    "own": {
+     "criticality": "high",
+     "criticality_of": "business"
+    }
+   },
+   "expect": {
+    "chars": {
+     "criticality": "high",
+     "criticality_of": "business"
+    }
+   }
+  },
+  {
+   "name": "character_inherit: its own level with no whose takes the parent's whose",
+   "kind": "character_inherit",
+   "input": {
+    "parent": {
+     "criticality": "low",
+     "criticality_of": "kernel"
+    },
+    "own": {
+     "criticality": "high"
+    }
+   },
+   "expect": {
+    "chars": {
+     "criticality": "high",
+     "criticality_of": "kernel"
+    }
+   }
+  },
+  {
+   "name": "character_inherit: the higher data class stands",
+   "kind": "character_inherit",
+   "input": {
+    "parent": {
+     "classification": "restricted"
+    },
+    "own": {
+     "classification": "public"
+    }
+   },
+   "expect": {
+    "chars": {
+     "classification": "restricted"
+    }
+   }
+  },
+  {
+   "name": "character_inherit: a higher class of its own stands",
+   "kind": "character_inherit",
+   "input": {
+    "parent": {
+     "classification": "internal"
+    },
+    "own": {
+     "classification": "confidential"
+    }
+   },
+   "expect": {
+    "chars": {
+     "classification": "confidential"
+    }
+   }
+  },
+  {
+   "name": "character_inherit: every tag of both",
+   "kind": "character_inherit",
+   "input": {
+    "parent": {
+     "regulation": [
+      "pci"
+     ]
+    },
+    "own": {
+     "regulation": [
+      "pii"
+     ]
+    }
+   },
+   "expect": {
+    "chars": {
+     "regulation": [
+      "pci",
+      "pii"
+     ]
+    }
+   }
+  },
+  {
+   "name": "character_inherit: its own depth stands over the parent's",
+   "kind": "character_inherit",
+   "input": {
+    "parent": {
+     "reasoning_depth": "low"
+    },
+    "own": {
+     "reasoning_depth": "very-high"
+    }
+   },
+   "expect": {
+    "chars": {
+     "reasoning_depth": "very-high"
+    }
+   }
+  },
+  {
+   "name": "character_inherit: whose alone is carried down",
+   "kind": "character_inherit",
+   "input": {
+    "parent": {
+     "criticality_of": "kernel"
+    },
+    "own": {}
+   },
+   "expect": {
+    "chars": {
+     "criticality_of": "kernel"
+    }
+   }
+  },
+  {
+   "name": "character_inherit: nothing and nothing",
+   "kind": "character_inherit",
+   "input": {
+    "parent": null,
+    "own": null
+   },
+   "expect": {
+    "chars": {}
+   }
+  },
+  {
+   "name": "character_effective: nothing set, a person's intention",
+   "kind": "character_effective",
+   "input": {
+    "chars": {},
+    "kind": "human"
+   },
+   "expect": {
+    "chars": {
+     "criticality": "medium",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    }
+   }
+  },
+  {
+   "name": "character_effective: nothing set, the kernel's own intention",
+   "kind": "character_effective",
+   "input": {
+    "chars": null,
+    "kind": "kernel"
+   },
+   "expect": {
+    "chars": {
+     "criticality": "medium",
+     "criticality_of": "kernel",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    }
+   }
+  },
+  {
+   "name": "character_effective: what is set stands",
+   "kind": "character_effective",
+   "input": {
+    "chars": {
+     "criticality": "critical",
+     "criticality_of": "kernel",
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ],
+     "reasoning_depth": "low"
+    },
+    "kind": "human"
+   },
+   "expect": {
+    "chars": {
+     "criticality": "critical",
+     "criticality_of": "kernel",
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ],
+     "reasoning_depth": "low"
+    }
+   }
+  },
+  {
+   "name": "character_clearance_value: a level",
+   "kind": "character_clearance_value",
+   "input": {
+    "key": "clearance",
+    "value": "Confidential"
+   },
+   "expect": {
+    "value": "confidential",
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_clearance_value: a level outside the list",
+   "kind": "character_clearance_value",
+   "input": {
+    "key": "clearance",
+    "value": "secret"
+   },
+   "expect": {
+    "value": null,
+    "refusal": "clearance is one of public, internal, confidential, restricted \u2014 not 'secret'"
+   }
+  },
+  {
+   "name": "character_clearance_value: tags in one order",
+   "kind": "character_clearance_value",
+   "input": {
+    "key": "cleared_for",
+    "value": "PII, pci"
+   },
+   "expect": {
+    "value": "pci,pii",
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_clearance_value: no tags",
+   "kind": "character_clearance_value",
+   "input": {
+    "key": "cleared_for",
+    "value": "none"
+   },
+   "expect": {
+    "value": "none",
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_clearance_value: nothing said is no tags",
+   "kind": "character_clearance_value",
+   "input": {
+    "key": "cleared_for",
+    "value": ""
+   },
+   "expect": {
+    "value": "none",
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_clearance_value: an unknown tag",
+   "kind": "character_clearance_value",
+   "input": {
+    "key": "cleared_for",
+    "value": "pci, sox"
+   },
+   "expect": {
+    "value": null,
+    "refusal": "'sox' is not a regulation tag I know. The tags I know are pci, pii."
+   }
+  },
+  {
+   "name": "character_clearance_value: tags as a list",
+   "kind": "character_clearance_value",
+   "input": {
+    "key": "cleared_for",
+    "value": [
+     "pii"
+    ]
+   },
+   "expect": {
+    "value": "pii",
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_clearance: the owner with no mark may see everything",
+   "kind": "character_clearance",
+   "input": {
+    "attrs": {},
+    "owner": true
+   },
+   "expect": {
+    "clearance": {
+     "level": "restricted",
+     "tags": [
+      "pci",
+      "pii"
+     ],
+     "on_record": false
+    }
+   }
+  },
+  {
+   "name": "character_clearance: anyone else with no mark may see internal data",
+   "kind": "character_clearance",
+   "input": {
+    "attrs": null,
+    "owner": false
+   },
+   "expect": {
+    "clearance": {
+     "level": "internal",
+     "tags": [],
+     "on_record": false
+    }
+   }
+  },
+  {
+   "name": "character_clearance: a mark on record wins, for the owner too",
+   "kind": "character_clearance",
+   "input": {
+    "attrs": {
+     "clearance": "internal"
+    },
+    "owner": true
+   },
+   "expect": {
+    "clearance": {
+     "level": "internal",
+     "tags": [],
+     "on_record": true
+    }
+   }
+  },
+  {
+   "name": "character_clearance: both marks",
+   "kind": "character_clearance",
+   "input": {
+    "attrs": {
+     "clearance": "restricted",
+     "cleared_for": "pci,pii"
+    },
+    "owner": false
+   },
+   "expect": {
+    "clearance": {
+     "level": "restricted",
+     "tags": [
+      "pci",
+      "pii"
+     ],
+     "on_record": true
+    }
+   }
+  },
+  {
+   "name": "character_clearance: tags alone: the level is internal",
+   "kind": "character_clearance",
+   "input": {
+    "attrs": {
+     "cleared_for": "pii"
+    },
+    "owner": false
+   },
+   "expect": {
+    "clearance": {
+     "level": "internal",
+     "tags": [
+      "pii"
+     ],
+     "on_record": true
+    }
+   }
+  },
+  {
+   "name": "character_clearance: cleared for none",
+   "kind": "character_clearance",
+   "input": {
+    "attrs": {
+     "clearance": "confidential",
+     "cleared_for": "none"
+    },
+    "owner": false
+   },
+   "expect": {
+    "clearance": {
+     "level": "confidential",
+     "tags": [],
+     "on_record": true
+    }
+   }
+  },
+  {
+   "name": "character_may_see: within the clearance",
+   "kind": "character_may_see",
+   "input": {
+    "cleared": {
+     "level": "internal",
+     "tags": [],
+     "on_record": false
+    },
+    "chars": {
+     "classification": "internal"
+    },
+    "name": "sam"
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_may_see: nothing set is treated as internal",
+   "kind": "character_may_see",
+   "input": {
+    "cleared": {
+     "level": "internal",
+     "tags": [],
+     "on_record": false
+    },
+    "chars": {},
+    "name": "sam"
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_may_see: public data, public clearance",
+   "kind": "character_may_see",
+   "input": {
+    "cleared": {
+     "level": "public",
+     "tags": []
+    },
+    "chars": {
+     "classification": "public"
+    },
+    "name": "sam"
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_may_see: nothing set, public clearance: stopped",
+   "kind": "character_may_see",
+   "input": {
+    "cleared": {
+     "level": "public",
+     "tags": []
+    },
+    "chars": null,
+    "name": "sam"
+   },
+   "expect": {
+    "refusal": "This work touches internal data. sam is cleared to see public data at most, so it stops here. The owner of this world can change a person's clearance."
+   }
+  },
+  {
+   "name": "character_may_see: a class above the clearance",
+   "kind": "character_may_see",
+   "input": {
+    "cleared": {
+     "level": "internal",
+     "tags": [],
+     "on_record": false
+    },
+    "chars": {
+     "classification": "confidential"
+    },
+    "name": "sam"
+   },
+   "expect": {
+    "refusal": "This work touches confidential data. sam is cleared to see internal data at most, so it stops here. The owner of this world can change a person's clearance."
+   }
+  },
+  {
+   "name": "character_may_see: restricted data, confidential clearance",
+   "kind": "character_may_see",
+   "input": {
+    "cleared": {
+     "level": "confidential",
+     "tags": [
+      "pci"
+     ]
+    },
+    "chars": {
+     "classification": "restricted"
+    },
+    "name": "sam"
+   },
+   "expect": {
+    "refusal": "This work touches restricted data. sam is cleared to see confidential data at most, so it stops here. The owner of this world can change a person's clearance."
+   }
+  },
+  {
+   "name": "character_may_see: a tag not cleared for",
+   "kind": "character_may_see",
+   "input": {
+    "cleared": {
+     "level": "internal",
+     "tags": [],
+     "on_record": false
+    },
+    "chars": {
+     "regulation": [
+      "pci"
+     ]
+    },
+    "name": "sam"
+   },
+   "expect": {
+    "refusal": "This work touches data under PCI rules. sam is not cleared for PCI data, so it stops here. The owner of this world can change a person's clearance."
+   }
+  },
+  {
+   "name": "character_may_see: two tags not cleared for",
+   "kind": "character_may_see",
+   "input": {
+    "cleared": {
+     "level": "internal",
+     "tags": [],
+     "on_record": false
+    },
+    "chars": {
+     "regulation": [
+      "pci",
+      "pii"
+     ]
+    },
+    "name": "sam"
+   },
+   "expect": {
+    "refusal": "This work touches data under PCI and PII rules. sam is not cleared for PCI and PII data, so it stops here. The owner of this world can change a person's clearance."
+   }
+  },
+  {
+   "name": "character_may_see: one of two tags not cleared for",
+   "kind": "character_may_see",
+   "input": {
+    "cleared": {
+     "level": "restricted",
+     "tags": [
+      "pci"
+     ]
+    },
+    "chars": {
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ]
+    },
+    "name": "sam"
+   },
+   "expect": {
+    "refusal": "This work touches data under PII rules. sam is not cleared for PII data, so it stops here. The owner of this world can change a person's clearance."
+   }
+  },
+  {
+   "name": "character_may_see: cleared for all of it",
+   "kind": "character_may_see",
+   "input": {
+    "cleared": {
+     "level": "restricted",
+     "tags": [
+      "pci",
+      "pii"
+     ]
+    },
+    "chars": {
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ]
+    },
+    "name": "sam"
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "character_clearance_words: a level, first time",
+   "kind": "character_clearance_words",
+   "input": {
+    "name": "sam",
+    "key": "clearance",
+    "value": "confidential",
+    "before": null
+   },
+   "expect": {
+    "words": "sam is now cleared to see confidential data \u2014 your request is the approval on record"
+   }
+  },
+  {
+   "name": "character_clearance_words: a level, changed",
+   "kind": "character_clearance_words",
+   "input": {
+    "name": "sam",
+    "key": "clearance",
+    "value": "restricted",
+    "before": "confidential"
+   },
+   "expect": {
+    "words": "sam is now cleared to see restricted data (it was confidential) \u2014 your request is the approval on record"
+   }
+  },
+  {
+   "name": "character_clearance_words: a level, the same again",
+   "kind": "character_clearance_words",
+   "input": {
+    "name": "sam",
+    "key": "clearance",
+    "value": "internal",
+    "before": "internal"
+   },
+   "expect": {
+    "words": "sam is now cleared to see internal data \u2014 your request is the approval on record"
+   }
+  },
+  {
+   "name": "character_clearance_words: one tag",
+   "kind": "character_clearance_words",
+   "input": {
+    "name": "sam",
+    "key": "cleared_for",
+    "value": "pci",
+    "before": null
+   },
+   "expect": {
+    "words": "sam is now cleared for PCI data \u2014 your request is the approval on record"
+   }
+  },
+  {
+   "name": "character_clearance_words: two tags, changed",
+   "kind": "character_clearance_words",
+   "input": {
+    "name": "sam",
+    "key": "cleared_for",
+    "value": "pci,pii",
+    "before": "pci"
+   },
+   "expect": {
+    "words": "sam is now cleared for PCI and PII data (it was pci) \u2014 your request is the approval on record"
+   }
+  },
+  {
+   "name": "character_clearance_words: no tags",
+   "kind": "character_clearance_words",
+   "input": {
+    "name": "sam",
+    "key": "cleared_for",
+    "value": "none",
+    "before": "pci,pii"
+   },
+   "expect": {
+    "words": "sam is now cleared for no regulated data (it was pci,pii) \u2014 your request is the approval on record"
+   }
+  },
+  {
+   "name": "identity_attr_refusal: clearance = restricted (a person's clearance is set through the same door)",
+   "kind": "identity_attr_refusal",
+   "input": {
+    "key": "clearance",
+    "value": "restricted"
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "identity_attr_refusal: clearance = secret (a person's clearance is set through the same door)",
+   "kind": "identity_attr_refusal",
+   "input": {
+    "key": "clearance",
+    "value": "secret"
+   },
+   "expect": {
+    "refusal": "clearance is one of public, internal, confidential, restricted \u2014 not 'secret'"
+   }
+  },
+  {
+   "name": "identity_attr_refusal: cleared_for = pii,pci (a person's clearance is set through the same door)",
+   "kind": "identity_attr_refusal",
+   "input": {
+    "key": "cleared_for",
+    "value": "pii,pci"
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "identity_attr_refusal: cleared_for = sox (a person's clearance is set through the same door)",
+   "kind": "identity_attr_refusal",
+   "input": {
+    "key": "cleared_for",
+    "value": "sox"
+   },
+   "expect": {
+    "refusal": "'sox' is not a regulation tag I know. The tags I know are pci, pii."
+   }
+  },
+  {
+   "name": "identity_attr_refusal: owner = x (a person's clearance is set through the same door)",
+   "kind": "identity_attr_refusal",
+   "input": {
+    "key": "owner",
+    "value": "x"
+   },
+   "expect": {
+    "refusal": "I can set four things: criticality, classification, clearance, cleared_for \u2014 not 'owner'"
+   }
+  },
+  {
+   "name": "identity_attr_words: a person's clearance",
+   "kind": "identity_attr_words",
+   "input": {
+    "name": "sam",
+    "key": "clearance",
+    "value": "confidential",
+    "before": "internal"
+   },
+   "expect": {
+    "words": "sam is now cleared to see confidential data (it was internal) \u2014 your request is the approval on record"
+   }
+  },
+  {
+   "name": "character_names: the lists and the fixed words",
+   "kind": "character_names",
+   "input": {},
+   "expect": {
+    "criticality": [
+     "low",
+     "medium",
+     "high",
+     "critical"
+    ],
+    "whose": [
+     "business",
+     "kernel"
+    ],
+    "classes": [
+     "public",
+     "internal",
+     "confidential",
+     "restricted"
+    ],
+    "tags": [
+     "pci",
+     "pii"
+    ],
+    "depths": [
+     "very-high",
+     "high",
+     "medium",
+     "low",
+     "auto"
+    ],
+    "keys": [
+     "criticality",
+     "criticality_of",
+     "classification",
+     "regulation",
+     "reasoning_depth"
+    ],
+    "nest_max": 3,
+    "clearance_keys": [
+     "clearance",
+     "cleared_for"
+    ],
+    "no_tags": "none",
+    "not_a_set": "What an intention carries is given as named values, for example: classification = internal.",
+    "only_a_person": "Only a person has a clearance.",
+    "deeper": "An intention can sit under at most 3 others. This one would be deeper, so it was not opened. Open it under an intention higher up.",
+    "no_parent": "I cannot find the intention this one should sit under. It may be in another world, or stopped."
+   }
+  }
+ ]
+}

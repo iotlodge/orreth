@@ -215,6 +215,7 @@ async fn what_the_kernel_ships_waits_for_the_owner_and_every_intention_stands_on
     let declare = |words: &str| Declare {
         words: words.into(), serves: "resiliency".into(), kind: "human".into(), by: jb_did.into(), interests: vec![],
         planner: "planner".into(), runner: None, every_s: Some(3600), gates: None, watches: None,
+        ..Default::default()
     };
     let mine = intent_live::declare(&mut g, &world, declare("keep the reading room tidy")).await.unwrap();
     let mine_id = mine["intention_id"].as_str().unwrap().to_string();

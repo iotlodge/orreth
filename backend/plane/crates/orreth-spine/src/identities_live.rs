@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.1–4.4 · §17): IDENTITIES BORN OF AN APPROVAL, the ground half · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: a person's two clearance marks through the owner's door · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the sweep reads the join records again only when they changed (or once a minute); everything else every pass, as before · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: the sweep keeps it, the list shows its reason, a governing person sets and lifts it · 2026-12-22
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the list says where the law stands (`law`) · 2026-12-21
@@ -502,6 +503,12 @@ pub async fn set_attr(g: &mut Ground, w: &World, who: &str, key: &str, value: &s
     if let Some(no) = attr_refusal(&key, &value) {
         return Err(RoadError::Refused(no));
     }
+    let clearance = crate::character::CLEARANCE_KEYS.contains(&key.as_str());
+    let value = match clearance {
+        // the tags in one order, "none" for no tags
+        true => crate::character::clearance_value(&key, &json!(value)).map_err(RoadError::Refused)?,
+        false => value,
+    };
     sweep(g, w).await?;
     let found: Vec<Value> = g
         .client()
@@ -523,6 +530,14 @@ pub async fn set_attr(g: &mut Ground, w: &World, who: &str, key: &str, value: &s
         )));
     }
     let (did, name) = (t(&found[0], "did").to_string(), t(&found[0], "name").to_string());
+    if clearance && t(&found[0], "kind") != "person" {
+        let kind = match t(&found[0], "kind") {
+            "firmware" => "built-in agent",
+            "mind" => "AI model",
+            other => other,
+        };
+        return Err(RoadError::Refused(format!("{} {name} is listed here as: {kind}.", crate::character::ONLY_A_PERSON)));
+    }
     let a = approvals_live::approval(w, KIND_ATTR, &did, &what_of_attr(&did, &key, &value), by, SEATED_LEVEL, json!({"kind": "click"}));
     let e = approvals_live::event(w, &a)?;
     let tx = g.client_mut().transaction().await?;

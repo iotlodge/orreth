@@ -469,3 +469,16 @@ the same files, unchanged — before any module earns the word "ported".
     line for each duty the candidate runs less often, lets be slowed further, or drops) and `demand` becomes
     `{level, owner, widens, weakens}`, `L3-code` and the owner alone when anything widens or weakens; `mint_words`
     and `mint_proposed` take `input.weakens`; nine new `policy_widens` cases and four for the words; 317 → 330.
+  - WHAT AN INTENTION CARRIES (0.3.0 the intention engine, slice 1; 2026-12-30) — a new file, `character-v0.json`
+    (67 cases): `character_read` (`input.given` → `expect.chars` · `refusal`: the five characteristics made clean,
+    only what was given kept), `character_inherit` (`input.parent` · `own` → `expect.chars`: never less than the
+    parent), `character_effective` (`input.chars` · `kind` → what is assumed where nothing was set),
+    `character_clearance_value` (`input.key` · `value` → `expect.value` · `refusal`: one of a person's two marks as
+    stored), `character_clearance` (`input.attrs` · `owner` → `expect.clearance`), `character_may_see`
+    (`input.cleared` · `chars` · `name` → `expect.refusal`: why a person may not be the origin of this work, or null),
+    `character_clearance_words` and `character_names`; six `identity_attr_*` cases for a clearance set through the
+    owner's door. One `firstlight-v0.json` case reworded: the door sets four things.
+  - THE PLAN IS A RECORD (same slice) — a new file, `plans-v0.json` (28 cases): `plan_read` (`input.body` →
+    `expect.body` (clean, or null) · `refusal` · `pin` (the fingerprint) · `asks` (`covered` · `at_the_moment` ·
+    `reads_only`)), `plan_drafted` (the fact's payload) and `plan_names`. `schema-v0.json`: version 37, 73 tables
+    (`spine_plans`).

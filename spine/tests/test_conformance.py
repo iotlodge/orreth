@@ -30,6 +30,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the `tool_question` kind (tools-v0) · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the `mitl_system` kind (mitl-v0) · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the kinds `purge_key` · `nothing_held` · `weather_words` (tools-v0) · 2026-12-26
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: the `character_*` kinds (character-v0) and the `plan_*` kinds (plans-v0) · 2026-12-30
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -41,7 +42,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, chain, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, chain, character, plans, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -1337,6 +1338,32 @@ def test_fixture(contract, case):
         assert objectives.cause_words(inp["cause"]) == exp["words"]
     elif kind == "objectives_whose":             # 0.3.0 A3c: what a piece of work is filed under, in plain words
         assert objectives.whose_words(inp["kind"], inp["words"]) == exp["words"]
+    elif kind == "character_read":               # 0.3.0 THE INTENTION ENGINE, slice 1 (character-v0): what an intention carries
+        chars, no = character.read(inp["given"])
+        assert {"chars": chars, "refusal": no} == exp
+    elif kind == "character_inherit":
+        assert character.inherit(inp["parent"], inp["own"]) == exp["chars"]
+    elif kind == "character_effective":
+        assert character.effective(inp["chars"], inp["kind"]) == exp["chars"]
+    elif kind == "character_clearance_value":    # … and what a person is cleared to see
+        v, no = character.clearance_value(inp["key"], inp["value"])
+        assert {"value": v, "refusal": no} == exp
+    elif kind == "character_clearance":
+        assert character.clearance(inp["attrs"], inp["owner"]) == exp["clearance"]
+    elif kind == "character_may_see":
+        assert character.may_see(inp["cleared"], inp["chars"], inp["name"]) == exp["refusal"]
+    elif kind == "character_clearance_words":
+        assert character.clearance_words(inp["name"], inp["key"], inp["value"], inp["before"]) == exp["words"]
+    elif kind == "character_names":
+        assert character.names() == exp
+    elif kind == "plan_read":                    # slice 1 (plans-v0): a plan's body made clean, its fingerprint, what needs a yes
+        clean, no = plans.read(inp["body"])
+        assert {"body": clean, "refusal": no, "pin": plans.pin(clean) if clean else None,
+                "asks": plans.asks(clean) if clean else None} == exp
+    elif kind == "plan_drafted":
+        assert plans.drafted_payload(inp["plan_id"], inp["intention_id"], inp["version"], inp["pin"], inp["by"]) == exp["payload"]
+    elif kind == "plan_names":
+        assert plans.names() == exp
     elif kind == "chain_rule":                   # 0.3.0 A3 THE STAMP (chain-v0)
         assert {"rule": chain.rule_of(inp["by"]), "person": chain.is_person(inp["by"])} == exp
     elif kind == "chain_yes_kind":
