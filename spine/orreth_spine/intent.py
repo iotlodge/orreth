@@ -12,6 +12,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W92 THE LOOP ON A FAILED THOUGHT: a failed thought is parked with a note, never filed · 2026-10-02
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — `carry` (what a job carries, set after it is opened) and `withdraw` (the kernel closes a job it opened) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — `carried_under`: what the intention with a marker carries · 2026-12-30
 """The intent loop — the fifth firmware-rail (canon 0007, block 11).
 
 Human INTENTION is the topmost origin of work. An intention is a record
@@ -395,6 +396,22 @@ def carry(conn, intention_id: str, characteristics: dict | None, *, replace: boo
     conn.cursor().execute("UPDATE spine_intentions SET attrs = %s WHERE intention_id = %s AND scope = %s",
                           (json.dumps(chars) if chars else None, intention_id, ev.universe()))
     return get(conn, intention_id)
+
+
+def carried_under(conn, marker_id: str | None) -> dict | None:
+    """Slice 3: what the intention with this marker carries, every one of the five filled in; None
+    when the marker is no intention's. An ask filed under a job's marker is served with this in
+    hand, so an agent's flow can take a different way for different work."""
+    if not marker_id:
+        return None
+    from . import character
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute("SELECT kind, attrs FROM spine_intentions WHERE marker = %s AND scope = %s", (marker_id, ev.universe()))
+    r = cur.fetchone()
+    if r is None:
+        return None
+    return character.effective(json.loads(r[1]) if r[1] else {}, r[0])
 
 
 def get(conn, intention_id: str) -> dict | None:

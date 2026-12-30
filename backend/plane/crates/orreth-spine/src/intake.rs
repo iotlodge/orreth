@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's decisions 1 · 3 · 4 of 2026-12-30; docs/rearch/0.3.0-how-it-works-today.md §4c · §8 · §10) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the words said once a form is answered now point at the plan · 2026-12-30
 //! THE FRONT DESK AND INTENTOPS — the pure half, the twin of `orreth_spine.intake`.
 //!
 //! A request typed to nobody in particular is sized before anyone answers it:
@@ -43,8 +44,7 @@ const URGENT: [&str; 5] = ["production", "prod", "outage", "urgent", "critical"]
 pub const OPENED: &str = "This is bigger than one answer, so I opened it as a job. IntentOps, the built-in agent that runs jobs, \
 is working out what is missing. You will get one form.";
 pub const SIZING: &str = "I am checking whether this needs one answer or a job with a plan.";
-pub const ANSWERED: &str = "Your answers are kept with the job. Planning the job is the next piece to be built, so nothing more \
-happens to it yet.";
+pub const ANSWERED: &str = "Your answers are kept with the job. The planner is writing the plan now. Say: my plans";
 pub const NO_CHAT: &str = "You do not chat with IntentOps. Type your request to nobody in particular; when it is a job, the kernel \
 hands it to IntentOps and you get its questions as one form.";
 pub const DESK_AWAY: &str = "The front desk did not answer, so this went on as a request for one answer.";

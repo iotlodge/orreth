@@ -6,6 +6,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2, THE GRADER AND THE CRITIC (JB 2026-12-24: "Go for the security agent friend and structured replies"): the grader's grade, its comparison of two versions, and the critic's risk are typed fields too · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): `verdict_word`, the judgement alone, for a graph's way out · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the judgement heads `size` and `intake`; IntentOps is offered the tool by default · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the typed replies `plan` · `critique` · `assess`; `read_blocks` · `judged` · 2026-12-30
 """THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel.
 
 A reply has five parts:
@@ -200,7 +201,14 @@ VERDICTS = {                         # the line's head -> the words a judgement 
     "grade": ("A", "B", "C", "D", "E", "F"), # the grader on a live reply (operating.grade_ask)
     "risk": ("low", "medium", "high"),       # the critic on an experiment's candidate (experiments.review_ask)
     "size": ("one", "job"),                  # the front desk on a person's request: one answer, or a job with a plan (intake.size_ask)
+    "critique": ("good", "revise"),          # the critic on a job's plan: good enough to go on, or back to the planner (planning.critic_ask)
+    "assess": ("clear", "concerns", "stop"), # a reviewer on a job's plan: nothing to add, things a person should read, or it must not go on (planning.review_ask)
 }
+POINTED = ("critique", "assess")     # judgements that also carry `points`: each one thing to change or to know, in one line
+POINTS_MAX = 6
+PLAN = "plan"                        # the planner on a job: the whole plan as typed fields (objectives, each with its agent, its observations and its acts; and what cannot be done today)
+PLAN_BLOCK = "plan"                  # the title of the text block that holds the plan's fields, as canonical JSON, for the kernel to read
+SUMMARY_BLOCK = "summary"
 INTAKE = "intake"                    # IntentOps on a job just opened: the questions only the person can answer, and what the job carries
 _CRIT, _CLASS, _TAGS, _DEPTHS = ("low", "medium", "high", "critical"), ("public", "internal", "confidential", "restricted"), ("pci", "pii"), ("very-high", "high", "medium", "low", "auto")
 _CARRIED = (("criticality", "criticality_reason", _CRIT), ("classification", "classification_reason", _CLASS),
@@ -264,6 +272,38 @@ def verdict_spec(head: str) -> dict:
             "depth_reason": {"type": "string", "description": "Why, in one line."}}
         spec["input_schema"]["required"] = ["questions", "criticality", "classification", "reasoning_depth"]
         return spec
+    if head == PLAN:
+        spec["description"] = (
+            "How you hand in the plan. Call it once, as the last thing you do. In `objectives`, list the objectives in "
+            "the order they are done. Each has a short `key`, its `words`, what counts as done in `accept`, the one "
+            "agent that does it in `by`, the keys it waits for in `depends`, at least one observation (a `statement` "
+            "that must be seen true), and every act it needs: the `tool`, the `act`, the exact `target`, and `kind` "
+            "(read when it only reads, change when it creates, changes or deletes, grave when it deletes something for good or stops something others depend on). "
+            "Name only agents and tools from the kernel's list. Put anything that cannot be done today in `gaps`, in "
+            "plain words; never leave it out and never pretend. The kernel keeps the plan from these fields.")
+        line = {"type": "string"}
+        spec["input_schema"]["properties"] = {
+            "summary": {"type": "string", "description": "The plan in two or three plain sentences, for the person who will read it."},
+            "objectives": {"type": "array", "minItems": 1, "items": {"type": "object", "properties": {
+                "key": {"type": "string", "description": "A short name in lower case with dashes: add-server."},
+                "words": dict(line, description="What this objective is, in plain words."),
+                "accept": dict(line, description="What counts as done."),
+                "by": dict(line, description="The one agent that does it, by its name on the kernel's list."),
+                "depends": {"type": "array", "items": line, "description": "Keys of objectives listed before this one that must be done first."},
+                "observations": {"type": "array", "minItems": 1, "items": {"type": "object", "properties": {
+                    "statement": dict(line, description="What must be seen true."),
+                    "how": dict(line, description="How it is checked, when you know.")}, "required": ["statement"]}},
+                "acts": {"type": "array", "items": {"type": "object", "properties": {
+                    "tool": dict(line, description="The tool, by its name on the kernel's list."),
+                    "act": dict(line, description="What is done with it: add, list, draft."),
+                    "target": dict(line, description="Exactly what it is done to."),
+                    "kind": {"type": "string", "enum": ["read", "change", "grave"]}}, "required": ["tool", "target", "kind"]}}},
+                "required": ["key", "words", "accept", "by", "observations"]}},
+            "gaps": {"type": "array", "items": {"type": "object", "properties": {
+                "words": dict(line, description="What cannot be done today, and why, in plain words."),
+                "objective": dict(line, description="The key of the objective it belongs to, when it belongs to one.")}, "required": ["words"]}}}
+        spec["input_schema"]["required"] = ["summary", "objectives", "gaps"]
+        return spec
     words = VERDICTS[head]
     spec["description"] = (
         "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` "
@@ -276,6 +316,11 @@ def verdict_spec(head: str) -> dict:
         "verdict": {"type": "string", "enum": list(words), "description": "Your judgement, one of the listed words."}}
     props.update({k: old[k] for k in ("details", "answer")})
     props["answer"]["description"] = "Leave empty; the kernel writes the answer from `verdict` and `reason`."
+    if head in POINTED:
+        spec["description"] += (" In `points`, list each thing to change or to know, one line each, at most "
+                                f"{POINTS_MAX}; leave it empty when there is nothing.")
+        props = {"points": {"type": "array", "maxItems": POINTS_MAX, "items": {"type": "string"},
+                            "description": "Each thing to change or to know, in one line. Write these first."}, **props}
     spec["input_schema"]["properties"] = props
     spec["input_schema"]["required"] = ["reason", "verdict"]
     return spec
@@ -291,6 +336,15 @@ def verdict_words(head: str) -> str:
         return ("HOW YOU HAND IN THE FORM: through the `reply` tool, once, as the last thing you do. Fill `questions` "
                 "(an empty list when nothing is missing), then `criticality`, `classification`, `regulation` and "
                 "`reasoning_depth`, each with its reason. The kernel builds the form the person sees from these fields.")
+    if head == PLAN:
+        return ("HOW YOU HAND IN THE PLAN: through the `reply` tool, once, as the last thing you do. Fill `summary`, "
+                "`objectives` (in order, each with its agent, its observations and its acts) and `gaps` (an empty list "
+                "when everything can be done today). The kernel keeps the plan from these fields and shows it to the person.")
+    if head in POINTED:
+        return (f"HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `points` "
+                f"(each thing to change or to know, one line each; empty when there is nothing), then `reason` with one "
+                f"line, then `verdict` with exactly one of: {', '.join(VERDICTS[head])}. The kernel writes the line "
+                f"`{head}: <verdict> — <reason>` from them.")
     return (f"HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with "
             f"exactly one of: {', '.join(VERDICTS[head])}, and `reason` with one line. The kernel writes the line "
             f"`{head}: <verdict> — <reason>` from them; where your instructions ask you to end with that line, the tool "
@@ -321,10 +375,73 @@ def verdict_parts(head: str, args) -> tuple[str, str] | None:
             return None
         n = len(intake_questions(a))
         return f"intake: {n} question{'' if n == 1 else 's'}", ""
+    if head == PLAN:
+        body = plan_fields(a)
+        n, m = len(body["objectives"]), len(body["gaps"])
+        if not n and not m:
+            return None
+        return f"plan: {n} objective{'' if n == 1 else 's'}, {m} gap{'' if m == 1 else 's'}", ""
     v = _word(a.get("verdict"), VERDICTS.get(head, ()))
     if v is None:
         return None
     return f"{head}: {v}" + _why(a.get("reason")), ""
+
+
+def points_of(args) -> list[str]:
+    """The points of a judgement that carries them: one line each, the empty ones dropped, at most six."""
+    a = args if isinstance(args, dict) else {}
+    return [p for p in (_line(x) for x in (a.get("points") if isinstance(a.get("points"), list) else [])) if p][:POINTS_MAX]
+
+
+def plan_fields(args) -> dict:
+    """A plan's typed fields as the kernel keeps them to read: the objectives and the gaps that are objects, as given."""
+    a = args if isinstance(args, dict) else {}
+    return {"objectives": [o for o in (a.get("objectives") if isinstance(a.get("objectives"), list) else []) if isinstance(o, dict)],
+            "gaps": [g for g in (a.get("gaps") if isinstance(a.get("gaps"), list) else []) if isinstance(g, dict)]}
+
+
+def plan_blocks(args) -> list[dict]:
+    """A plan's fields as the reply keeps them: the summary in words, and the fields as one line of canonical JSON."""
+    import json as _json
+    a = args if isinstance(args, dict) else {}
+    out = [{"kind": "text", "title": PLAN_BLOCK,
+            "text": _json.dumps(plan_fields(a), sort_keys=True, separators=(",", ":"), ensure_ascii=True)}]
+    if _line(a.get("summary")):
+        out.insert(0, {"kind": "text", "title": SUMMARY_BLOCK, "text": _line(a.get("summary"))})
+    return out
+
+
+def read_blocks(shape) -> dict:
+    """What the kernel reads back out of a typed reply's shape: `answer`, `points` (the list titled so),
+    `summary`, and `plan` (the fields, or None when the block is missing or does not parse)."""
+    import json as _json
+    s = shape if isinstance(shape, dict) else {}
+    out = {"answer": _line(s.get("answer")), "points": [], "summary": "", "plan": None}
+    for d in s.get("details") if isinstance(s.get("details"), list) else []:
+        if not isinstance(d, dict):
+            continue
+        if d.get("kind") == "list" and d.get("title") == "points":
+            out["points"] = [_line(i) for i in (d.get("items") or []) if _line(i)][:POINTS_MAX]
+        elif d.get("kind") == "text" and d.get("title") == SUMMARY_BLOCK:
+            out["summary"] = _line(d.get("text"))
+        elif d.get("kind") == "text" and d.get("title") == PLAN_BLOCK:
+            try:
+                got = _json.loads(str(d.get("text") or ""))
+            except ValueError:
+                got = None
+            out["plan"] = got if isinstance(got, dict) else None
+    return out
+
+
+def judged(head: str, answer) -> tuple[str, str] | None:
+    """A judgement read back from its line `<head>: <word> — <reason>`: the kernel's word and the reason, or None."""
+    line = _line(answer)
+    pre = f"{head}: "
+    if not line.lower().startswith(pre):
+        return None
+    word, _, why = line[len(pre):].partition(" — ")
+    w = _word(word, VERDICTS.get(head, ()))
+    return (w, why.strip()) if w else None
 
 
 def intake_questions(args) -> list[list[str]]:
@@ -403,6 +520,11 @@ def from_tool(args: dict, did=(), verdict: str | None = None) -> dict:
             a["details"] = [{"kind": "text", "text": parts[1]}] + [d for d in (a.get("details") or []) if isinstance(d, dict)]
         if verdict == INTAKE:             # an intake's fields: the two tables the kernel reads the form from, and nothing else
             a["details"] = intake_blocks(a)
+        if verdict == PLAN:               # a plan's fields: the summary, and the block the kernel reads the plan from
+            a["details"] = plan_blocks(a)
+        if verdict in POINTED:            # the points, as the one list the kernel reads them from
+            pts = points_of(a)
+            a["details"] = [{"kind": "list", "title": "points", "items": pts}] if pts else []
     details = [d for d in (a.get("details") or []) if isinstance(d, dict) and d.get("kind") != "notes"]
     nxt = [x for x in (a.get("next") or []) if isinstance(x, dict) and sayable(x.get("say"))][:3]
     cannot = a.get("cannot")

@@ -9,6 +9,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): the modules `approvals` (pure) and `approvals_live` (the ground) · 2026-12-20
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A1 (canon 0012 §4.3): the modules `identities` (pure) and `identities_live` (the ground) · 2026-12-21
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 (canon 0012 §5): the modules `origin` (pure) and `origin_live` (the ground) · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the modules `planning` · `planning_live` · 2026-12-30
 //! `orreth-spine` — the kernel's pure laws in Rust, ported from the Python spine
 //! (`spine/orreth_spine/`) against the conformance suite (canon 0008).
 //!
@@ -187,7 +188,10 @@ pub mod origin_live; // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW — the check 
 pub mod chain_live; // 0.3.0 A3 (canon 0012 §4.3): THE STAMP on the ground — the origin a marker is written with
 #[cfg(feature = "rails")]
 pub mod plans_live; // 0.3.0 THE INTENTION ENGINE, slice 1: the plan on the ground — versions, the fingerprint, the states kept
+pub mod planning; // 0.3.0 THE INTENTION ENGINE, slice 3: planner, critic, reviewers, the plan page — the asks' words, the kernel's check, who reviews (pure)
 pub mod intake; // 0.3.0 THE INTENTION ENGINE, slice 2: the front desk and IntentOps — sizing a request, the form, the answers (pure)
+#[cfg(feature = "rails")]
+pub mod planning_live; // slice 3, on the ground: a plan in the making, the kernel's beat for it, the page its owner reads
 #[cfg(feature = "rails")]
 pub mod intake_live; // … on the ground: the request's record, the kernel's beat for it, the person's answer
 #[cfg(feature = "rails")]

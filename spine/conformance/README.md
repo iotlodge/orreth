@@ -495,3 +495,21 @@ the same files, unchanged — before any module earns the word "ported".
     default. `hull-v0.json` (+10): `hull_judging` takes `input.sizing`; `hull_system` for a built-in agent with and
     without a charge. `crafts-v0.json`: the check `jobs-asked` and the shipped IntentOps policy.
     `schema-v0.json`: version 38, 74 tables (`spine_intakes`).
+  - PLAN, CRITIQUE, REVIEW, THE PLAN PAGE (0.3.0 the intention engine, slice 3; 2026-12-30) — a new file,
+    `planning-v0.json` (77 cases): `planning_known` (`input.agents` · `tools` → `expect.known` · `words`),
+    `planning_words` (`plan` · `carried` · `answers` · `found`, the plain lines), `planning_plan_ask` (`input.again`
+    null, or `why` · `points` · `last`), `planning_critic_ask`, `planning_review_ask`, `planning_check`
+    (`input.body` · `known` → `expect.found`), `planning_reviewers` (`input.characteristics` · `body` →
+    `expect.reviewers`: each `name` · `asked` · `why`), `planning_read_plan` (`input.shape` → `fields` · `summary` ·
+    `refusal`), `planning_read_judgement` (`input.head` · `shape` → `expect.judgement` or null), `planning_after`
+    (`input.verdict` · `found` · `round` → `next` · `why`), `planning_says`, `planning_headline`, `planning_proposed`
+    (the fact's payload) and `planning_names`. `reply-v0.json` (+46): the typed replies `plan` · `critique` ·
+    `assess` in `reply_tool_verdict_spec` · `reply_verdict` · `reply_from_tool`; the new kinds `reply_read_blocks`
+    (`input.shape` → `expect.blocks`: `answer` · `points` · `summary` · `plan`) and `reply_judged` (`input.head` ·
+    `answer` → `expect.judged`: the word and the reason, or null); `reply_tool_names` gains `plan` · `pointed` ·
+    `points_max` · `plan_block` · `summary_block`. `crafts-v0.json` (+27): `craft_manifest` for the step kind
+    `route`, the `when` key `carries` and a think step's `charge`, the four shipped role flows read whole;
+    `graph_next` and `graph_when_words` on `carries`. `hull-v0.json` (+18): `hull_run` takes an optional
+    `input.carries` and passes through `route` steps; the new kind `hull_judge_of` (`input.graph` · `text` · `edge` ·
+    `carries` → `expect.judge`). `intake-v0.json`: the words said once a form is answered.
+    `schema-v0.json`: version 39, 75 tables (`spine_plan_makings`).

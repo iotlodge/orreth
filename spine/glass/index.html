@@ -2140,6 +2140,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await linkWords(text)) return;      // "link: <one> <how> <another>, found by content" (0.3.0 A4d: THE CORRELATION)
   if (given == null && await lookupWords(text)) return;    // "look up: from … walk …" (0.3.0 A4b: THE WALK)
   if (given == null && await recordWords(text)) return;    // "what was asked" · "what was asked that failed" (0.3.0 A3b: THE RECORDS)
+  if (given == null && await planWords(text)) return;      // "my plans" (0.3.0 slice 3: THE PLAN PAGE)
   if (given == null && await intakeWords(text)) return;    // "my requests" (0.3.0 slice 2: THE FRONT DESK)
   if (given == null && await builtinWords(text)) return;   // "what is built in" · "approve the built-in list" · "approve the old records" · "mark … high" · "classify … restricted" (0.3.0 A2b: FIRST LIGHT)
   if (given == null && includeWords(text)) return;         // the includes, by words
@@ -2239,6 +2240,7 @@ function drawIntake(d, row){
   const kept = row.state === "answered" && Object.keys(row.answers || {}).length
     ? `<div class="meta">` + (row.questions || []).map(q => `${esc(q.ask)} — <b>${esc((row.answers || {})[q.key] || "")}</b>`).join("<br>") + `</div>` : "";
   d.innerHTML = who + esc(row.says) + kept + (row.state === "answered" ? job : "");
+  if (row.state === "answered" && row.intention_id && !PLAN_CARDS[row.intention_id]) planCard(row.intention_id);   // slice 3: the plan is written next, and its page comes here
 }
 function drawIntakeForm(d, row, who, job){
   if (d._form === row.intake_id) return;        // already drawn: what the person has typed stays
@@ -2287,6 +2289,89 @@ async function intakeWords(text){              // "my requests" · "what is wait
   if (!/^(?:(?:show |list )?my requests|what(?: is|'s|’s) waiting (?:on|for) me)\s*[.!?]?$/i.test(text)) return false;
   el("msg mine", esc(text));
   await intakesWaiting(false);
+  return true;
+}
+
+/* ---- 0.3.0 THE INTENTION ENGINE, slice 3: THE PLAN PAGE ----
+   Once a job's form is answered the kernel has the planner write the whole plan, the critic check it, and the reviewers
+   its fixed rules name look at it. The kernel moves the job between them; nobody chats with any of them. This card
+   follows that on the kernel's own clock and then draws the one page a person reads before deciding. Approving a plan
+   is the next piece to be built, so nothing here runs anything. */
+const PLAN_CARDS = {};                         // intention id → its plan card in the chat
+const PLAN_KIND = {read: "only reads", change: "changes something", grave: "grave: you are asked at the moment, every time"};
+function planCard(intention){
+  let d = PLAN_CARDS[intention];
+  if (!d){ d = PLAN_CARDS[intention] = el("msg theirs", `<div class="who">the kernel</div>reading the plan…`); d._since = Date.now(); }
+  planFollow(d, intention, 0);
+  return d;
+}
+function planFollow(d, intention, wait){
+  clearTimeout(d._poll);
+  if (Date.now() - d._since > 20 * 60000) return;
+  d._poll = setTimeout(async () => {
+    const r = await fetch("/plans?intention=" + encodeURIComponent(intention)).then(x => x.json()).catch(()=>null);
+    if (r && r.page) drawPlan(d, r.page); else planFollow(d, intention, 2500);   // the kernel opens the plan's making on its next beat
+  }, wait);
+}
+function planList(title, rows){
+  return rows.length ? `<div style="margin:10px 0 2px"><b>${esc(title)}</b></div>` + rows.map(x => `<div style="margin-left:12px">${x}</div>`).join("") : "";
+}
+function drawPlan(d, p){
+  const who = `<div class="who">the kernel</div>`;
+  const job = `<div class="meta">job ${esc(p.intention_id)} · you own it · ${esc(p.words)}</div>`;
+  const notes = (p.notes || []).map(n => `<div class="meta">${esc(n)}</div>`).join("");
+  if (["planning", "checking", "review"].includes(p.state)){
+    d.innerHTML = who + esc(p.says) + job + `<div class="meta">writing ${esc(p.round)} of at most ${esc(p.rounds_max)} · waiting…</div>` + notes;
+    return planFollow(d, p.intention_id, 2500);
+  }
+  clearTimeout(d._poll);
+  if (p.state === "stuck"){
+    d.innerHTML = who + esc(p.says) + job + notes +
+      `<div style="margin-top:8px"><button class="copybtn" data-again="1" style="float:none;margin:0">ask for the plan again</button> <span class="meta" data-out="1"></span></div>`;
+    d.querySelector("[data-again]").onclick = async e => {
+      e.stopPropagation();
+      const out = d.querySelector("[data-out]"); out.textContent = "asking…";
+      const r = await fetch("/plans/again", {method: "POST", headers: {"content-type": "application/json"},
+        body: JSON.stringify({intention_id: p.intention_id})}).then(x=>x.json()).catch(()=>null);
+      if (r && r.page){ d._since = Date.now(); drawPlan(d, r.page); }
+      else out.textContent = (r && r.error) || "the kernel did not answer; try again.";
+    };
+    return;
+  }
+  if (p.state !== "proposed" || !p.plan){ d.innerHTML = who + esc(p.says) + job + notes; return; }
+  const body = p.plan.body || {}, asks = p.asks || {}, c = p.characteristics || {};
+  const stop = (p.headline || []).map(h => `<div style="margin:6px 0;padding:4px 8px;border-left:3px solid #c0392b"><b>${esc(h)}</b></div>`).join("");
+  const objectives = (body.objectives || []).map((o, i) =>
+    `<div style="margin:8px 0 2px">${i + 1}. <b>${esc(o.words)}</b></div>` +
+    `<div class="meta" style="margin-left:12px">done by ${esc(o.by)}` + ((o.depends || []).length ? ` · after ${esc(o.depends.join(", "))}` : "") + `</div>` +
+    `<div style="margin-left:12px">Counts as done when: ${esc(o.accept)}</div>` +
+    (o.observations || []).map(b => `<div style="margin-left:12px">Must be seen true: ${esc(b.statement)}</div>`).join("") +
+    (o.acts || []).map(a => `<div style="margin-left:12px">Act: ${esc(a.tool)}` + (a.act ? `, ${esc(a.act)}` : "") + ` on ${esc(a.target)} <span class="meta">(${esc(PLAN_KIND[a.kind] || a.kind)})</span></div>`).join("")).join("");
+  const gaps = planList("What cannot be done today", (body.gaps || []).map(g => esc(g.words) + (g.objective ? ` <span class="meta">(part of ${esc(g.objective)})</span>` : "")));
+  const yes = asks.reads_only ? planList("What needs your yes", ["This plan only reads. Nothing in it needs a yes."])
+    : planList("What one yes to this plan would cover", (asks.covered || []).map(a => esc(a.words))) +
+      planList("What you would be asked again at the moment, each time", (asks.at_the_moment || []).map(a => esc(a.words) + ` <span class="meta">(grave)</span>`));
+  const points = xs => (xs || []).map(x => `<div style="margin-left:12px">· ${esc(x)}</div>`).join("");
+  const cr = p.critique;
+  const critic = planList("What the critic said", [cr ? `<b>${esc(cr.verdict)}</b>` + (cr.why ? `: ${esc(cr.why)}` : "") + points(cr.points) : "The critic gave no judgement on this plan."]);
+  const reviews = planList("What the reviewers said", (p.reviews || []).map(r =>
+    !r.asked ? `${esc(r.name)}: not asked, because ${esc(r.why)}`
+      : `${esc(r.name)} <span class="meta">(asked because ${esc(r.why)})</span><br>` +
+        (r.verdict ? `<b>${esc(r.verdict)}</b>` + (r.why_said ? `: ${esc(r.why_said)}` : "") + points(r.points) : esc(r.note || "no review was given"))));
+  const found = planList("What the kernel's own check of its record found", (p.found || []).map(esc));
+  const carries = `<div class="meta" style="margin-top:10px">This job carries: how much depends on it ${esc(c.criticality)} · data ${esc(c.classification)} · rules ` +
+    `${esc(((c.regulation || []).join(", ") || "none").toUpperCase())} · thought ${esc(c.reasoning_depth)}</div>`;
+  d.innerHTML = who + `<b>The plan for your job, version ${esc(p.plan.version)}.</b>` + job + stop +
+    (p.summary ? `<div style="margin:8px 0">${esc(p.summary)}</div>` : "") + objectives + gaps + yes + critic + reviews + found + notes + carries +
+    `<div style="margin-top:10px">${esc(p.says)}</div><div class="meta">plan ${esc(p.plan.plan_id)} · ${esc(String(p.plan.pin || "").slice(0, 19))}…</div>`;
+}
+async function planWords(text){                // "my plans"
+  if (!/^(?:show |list )?my plans?\s*[.!?]?$/i.test(text)) return false;
+  el("msg mine", esc(text));
+  const r = await fetch("/plans").then(x => x.ok ? x.json() : null).catch(()=>null);
+  const rows = (r && r.plans) || [];
+  rows.slice(0, 5).reverse().forEach(p => { const d = PLAN_CARDS[p.intention_id]; if (d) d.remove(); delete PLAN_CARDS[p.intention_id]; planCard(p.intention_id); });
+  if (!rows.length) sysline(r ? "No plan is being written for you, and none is waiting to be read." : "the kernel did not answer");
   return true;
 }
 
@@ -4161,7 +4246,7 @@ function refreshPulls(){                 // P17: a change anywhere reflects in
 var workshopPull = document.getElementById("workshop");   // `var`: a pull toggled at load (before this line runs) finds it undefined, never a dead zone
 const WS = {drafts: [], shelf: [], fold: new Map(), foldKey: null, tools: [], sources: [], minds: null, open: null, decl: null, dirty: false, sel: null, selEdge: null, filter: "", stands: {}, retired: false, xp: null,
             benches: [], fold: {}, lit: {}};   // W136 retired folded · W135 the open draft's experiment · sp8 THE BENCH: the person's benches; the rail's folds (kind → open) · sp9: the hops a run lit, by source
-const KNOWN_KINDS = ["think", "echo", "import", "tool", "ask", "wait"];   // 0.3.0 B1: every step kind the kernel reads (tool · ask · wait run in its own firmware agents; the Workshop does not offer them yet)
+const KNOWN_KINDS = ["think", "echo", "import", "tool", "ask", "wait", "route"];   // 0.3.0 B1: every step kind the kernel reads (tool · ask · wait run in its own firmware agents; slice 3: route only picks the way; the Workshop does not offer these four yet)
 const NODE_KINDS = ["think", "echo", "import"], WHEN_KINDS = ["otherwise", "edge", "ask", "reply"], HULL_EDGES = ["chat", "work", "event"];   // THE WIZARD (2026-10-12): import a kind the inspector offers — both kernels run it (sp5); before, the canvas called it "not a kind the hull runs"
 const KIND_WORDS = {think: "THINK · the metered mind", echo: "ECHO · the words back", import: "IMPORT · a repository's code",
                     start: "the graph's own start", end: "the graph's own end", node: "a node of the code", callable: "a plain callable — the words in, the words out", graph: "A GRAPH INSIDE · a subgraph of the code"};   // sp9b THE GRAPH MODEL: one drawer, the code's kinds too

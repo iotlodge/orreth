@@ -26,6 +26,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W203 (JB's find 2026-12-24): an answer written as plain words beside an empty reply-tool call is kept, never dropped · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2, THE GRADER AND THE CRITIC (JB 2026-12-24: "Go for the security agent friend and structured replies"): the grader's and the critic's judging turns are given the reply tool with typed fields · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — an ask that is the front desk's yes-or-no is answered as a typed judgement · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the work node passes through `route` steps, branches on what the job carries, reads a step's own `charge`, and always offers the reply tool to a step with its own `judge` · 2026-12-30
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -892,6 +893,13 @@ class Resident:
                 _hull.opening_step(g)]}                   # run goes, each pick said in the journey
             cur_state = dict(s, steps=out["steps"])
             cur, visited = g.get("entry"), 0
+            carries = None                           # slice 3: what the job this ask belongs to carries, when it belongs to one
+            if self._serve_conn is not None and (self._current_marker or {}).get("parent"):
+                try:
+                    from . import intent as _intent
+                    carries = _intent.carried_under(self._serve_conn, self._current_marker["parent"])
+                except Exception:                        # noqa: BLE001
+                    carries = None
             hops: list[dict] = []                    # W146 (JB, SPEC-STUDIO-01 step 11, 2026-10-14: "If the experiment was meant to be seen, it either didn't
             while cur is not None and visited <= len(g.get("nodes", [])):   # happen, i missed it, or …"): the hull records a hop for EVERY node it walks — echo · think ·
                 visited += 1                          # import alike — under the graph's own name, so a declared graph's run and its trial light the canvas as code does
@@ -899,6 +907,15 @@ class Resident:
                 t0 = time.monotonic()
                 hop = {"node": str(cur), "ns": [], "step": visited, "at": datetime.now(timezone.utc).isoformat(),
                        "took_ms": None, "ok": None, "in_hash": ev.content_hash(str(cur_state.get("text") or "")), "out_hash": None}
+                if n["kind"] == "route":                 # slice 3: a route step does no work — the way out is picked and said, and the walk goes on
+                    cur, why = crafts.next_node(g, cur, {"edge": cur_state.get("edge"), "ask": cur_state["text"],
+                                                         "reply": cur_state.get("reply"), "verdict": cur_state.get("verdict"),
+                                                         "carries": carries})
+                    cur_state["steps"] = cur_state["steps"] + [f"route {n.get('id')}: {why or 'took the only way out to ' + repr(cur)}"]
+                    out["steps"] = cur_state["steps"]
+                    if cur is None:                      # a checked graph always gives a route a way out; one that does not says so
+                        out["reply"] = f"CANNOT ACT: step {n.get('id')!r} of my graph picks a way and has none to take — nothing ran."
+                    continue
                 if n["kind"] == "echo":
                     part = {"reply": echo_reply(self.name, cur_state["text"]),
                             "steps": cur_state["steps"] + [f"echoed every word — none summarized away "
@@ -926,7 +943,8 @@ class Resident:
                 if part.get("hold"):
                     break                                # a held act stops the line at a safe boundary
                 cur, why = crafts.next_node(g, cur, {"edge": cur_state.get("edge"), "ask": cur_state["text"],
-                                                     "reply": cur_state.get("reply"), "verdict": cur_state.get("verdict")})
+                                                     "reply": cur_state.get("reply"), "verdict": cur_state.get("verdict"),
+                                                     "carries": carries})
                 if why:
                     cur_state["steps"] = cur_state["steps"] + [why]
                     out["steps"] = cur_state["steps"]
@@ -965,6 +983,9 @@ class Resident:
                         worn.append(f"prompt {node['prompt']}")
                     else:
                         worn.append(f"prompt {node['prompt']} (not on the shelf — not read)")
+                if node.get("charge"):                 # slice 3: the step's own words, read with the agent's own at this step
+                    system += "\n\nAT THIS STEP: " + str(node["charge"])
+                    worn.append("its own words for this step")
                 if node.get("skill"):                  # Phase 8 sp3: a node's skill component — the words a body follows
                     from . import crafts
                     sk = crafts.get(self._serve_conn, str(node["skill"]), "skill")
@@ -998,7 +1019,8 @@ class Resident:
                     self.function, experiment=bool(self._experiment),
                     reviewing=bool(self._reviewing and self._reviewing == self._current_ask), grading=bool(self._grading),
                     sizing=bool(self._sizing))
-                shaped = (_reply.offered(self.name, os.environ.get(_reply.DIAL)) and hasattr(self.gateway, "think_acting")
+                shaped = ((_reply.offered(self.name, os.environ.get(_reply.DIAL)) or bool(node.get("judge")))   # slice 3: a step that must end in a judgement is always offered the tool
+                          and hasattr(self.gateway, "think_acting")
                           and not self._require_tool)                   # an agent the setting names is offered the tool, with tools of its own or none
                 judging = judging if shaped else None
                 if shaped:

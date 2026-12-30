@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.51.0",
+  "version": "0.52.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -249,11 +249,11 @@
       "when": "chat",
       "group": "ask",
       "title": "When your request is bigger than one answer",
-      "lead": "Type a request to nobody in particular, or to the librarian. The kernel reads it first. A question gets one answer, as before. A request with several things to change is opened as a job that you own, and IntentOps, the built-in agent that runs jobs, works out what is missing. You never chat with IntentOps: its questions come to you as one form in the chat.",
+      "lead": "Type a request to nobody in particular, or to the librarian. The kernel reads it first. A question gets one answer, as before. A request with several things to change is opened as a job that you own, and IntentOps, the built-in agent that runs jobs, works out what is missing. You never chat with IntentOps: its questions come to you as one form in the chat. Once you answer, the planner writes the whole plan, the critic checks it, and the reviewers the kernel's rules name look at it. You then read one page.",
       "entries": [
         {
           "say": "look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory",
-          "does": "Several things to change, so this is opened as a job. You get one form: the questions IntentOps needs answered, and what the job carries (how much depends on it, how sensitive its data is, which rules apply, how much thought to give it), each with its reason. Answer every question, change any value that is wrong, and send it once. Planning the job is the next piece to be built."
+          "does": "Several things to change, so this is opened as a job. You get one form: the questions IntentOps needs answered, and what the job carries (how much depends on it, how sensitive its data is, which rules apply, how much thought to give it), each with its reason. Answer every question, change any value that is wrong, and send it once. The plan is then written and its page comes to the chat."
         },
         {
           "say": "add a line to my notes",
@@ -262,6 +262,10 @@
         {
           "say": "my requests",
           "does": "Shows your requests that are still being read, and any form that is waiting for your answers."
+        },
+        {
+          "say": "my plans",
+          "does": "Shows the plans for your jobs: the ones still being written, and the ones ready to read. A plan's page has every objective and who does it, what one yes would cover, what cannot be done today, what the critic and each reviewer said, and what the kernel's own check of its record found. If the planner did not answer, the page says so and has a button to ask again. Approving a plan is the next piece to be built, so nothing runs yet."
         },
         {
           "say": "thought: \u2026",

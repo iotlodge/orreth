@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's decisions 1 · 3 · 4 of 2026-12-30; docs/rearch/0.3.0-how-it-works-today.md §4c · §8 · §10) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the words said once a form is answered now point at the plan · 2026-12-30
 """THE FRONT DESK AND INTENTOPS.
 
 Before this, what happened to a request depended on the first word a person
@@ -65,8 +66,7 @@ _URGENT = ("production", "prod", "outage", "urgent", "critical")
 OPENED = ("This is bigger than one answer, so I opened it as a job. IntentOps, the built-in agent that runs jobs, "
           "is working out what is missing. You will get one form.")
 SIZING = "I am checking whether this needs one answer or a job with a plan."
-ANSWERED = ("Your answers are kept with the job. Planning the job is the next piece to be built, so nothing more "
-            "happens to it yet.")
+ANSWERED = "Your answers are kept with the job. The planner is writing the plan now. Say: my plans"
 NO_CHAT = ("You do not chat with IntentOps. Type your request to nobody in particular; when it is a job, the kernel "
            "hands it to IntentOps and you get its questions as one form.")
 DESK_AWAY = "The front desk did not answer, so this went on as a request for one answer."

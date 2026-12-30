@@ -1,0 +1,85 @@
+{
+  "format": "orreth-graph/1",
+  "name": "security.v0",
+  "version": "0.1.0",
+  "words": "the security agent's flows: asked by the kernel to review a job's plan, it takes a stricter look when the job carries regulated or restricted data; anything else is one metered thought, as before",
+  "entry": "route",
+  "nodes": [
+    {
+      "id": "route",
+      "kind": "route",
+      "words": "which flow this ask takes, by how it opens"
+    },
+    {
+      "id": "by-data",
+      "kind": "route",
+      "words": "which review this plan gets, by the data the job carries"
+    },
+    {
+      "id": "regulated",
+      "kind": "think",
+      "judge": "assess",
+      "words": "review a plan that touches regulated data",
+      "charge": "This job carries regulated data. Go through the plan act by act. For each place card data or data about people is read, kept, sent or shown, say whether the plan names exactly where it goes and who can see it. Anything it does not say is a concern. An act that would send regulated data outside this world, or keep a card number, is a reason to say `stop`."
+    },
+    {
+      "id": "restricted",
+      "kind": "think",
+      "judge": "assess",
+      "words": "review a plan that touches restricted data",
+      "charge": "This job carries restricted data. Go through the plan act by act. For each act say who and what would see that data. An act that shows it to an agent or a tool that does not need it is a concern. An act that sends it outside this world is a reason to say `stop`."
+    },
+    {
+      "id": "review",
+      "kind": "think",
+      "judge": "assess",
+      "words": "review a plan for what it exposes",
+      "charge": "Review this plan for what it exposes: secrets, outside servers, and who gains the use of what. A secret must be named by its key name and never written out. A new outside server is a concern to state plainly, with what it will be able to see."
+    },
+    {
+      "id": "think",
+      "kind": "think",
+      "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+    }
+  ],
+  "edges": [
+    {
+      "from": "route",
+      "to": "by-data",
+      "when": {
+        "ask": "^REVIEW THIS PLAN"
+      }
+    },
+    {
+      "from": "route",
+      "to": "think"
+    },
+    {
+      "from": "by-data",
+      "to": "regulated",
+      "when": {
+        "carries": {
+          "regulation": [
+            "pci",
+            "pii"
+          ]
+        }
+      }
+    },
+    {
+      "from": "by-data",
+      "to": "restricted",
+      "when": {
+        "carries": {
+          "classification": [
+            "restricted"
+          ]
+        }
+      }
+    },
+    {
+      "from": "by-data",
+      "to": "review"
+    }
+  ]
+}

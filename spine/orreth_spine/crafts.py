@@ -14,6 +14,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — a check may name its slowest pace (`slowest_s`), `pace_every`, and the words of the owner's act · 2026-12-27
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — `policy_weakens`; a version that slows a duty, lets it be slowed further or drops it is the owner's alone; the mint's words say what weakens · 2026-12-27
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the duty check `jobs-asked` · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the flow language: the `route` step, the `when` on what a job `carries`, a think step's own `charge`, the judgements `plan` · `critique` · `assess` · 2026-12-30
 """THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9 · 0005 Phase 8 sp2).
 
 JB's laws: *every Agent is a sum of its versioned components; an Agent cannot
@@ -97,11 +98,15 @@ FORMATS = {
     "prompt": "orreth-prompt/1",
     "skill": "orreth-skill/1",
 }
-NODE_KINDS = ("think", "echo", "import", "tool", "ask", "wait")   # Phase 8 sp5: `import` · 0.3.0 B1: `tool` (one tool, no model) · `ask` (another agent, through the kernel) · `wait`
-JUDGES = ("security", "identity", "review", "grade", "risk", "compare")   # 0.3.0 B1: the judgements a think step may be told to end in (`reply.VERDICTS` and the comparison)
+NODE_KINDS = ("think", "echo", "import", "tool", "ask", "wait", "route")   # Phase 8 sp5: `import` · 0.3.0 B1: `tool` (one tool, no model) · `ask` (another agent, through the kernel) · `wait`
+JUDGES = ("security", "identity", "review", "grade", "risk", "compare", "plan", "critique", "assess")   # 0.3.0 B1: the judgements a think step may be told to end in (`reply.VERDICTS` and the comparison)
 ROUNDS_MAX = 12                              # 0.3.0 B1: the most a graph may declare for `rounds` (how often one step may run)
 WAIT_MAX_S = 86400                           # 0.3.0 B1: a wait step rests a day at most
-WHEN_KEYS = ("edge", "ask", "reply", "verdict")   # 0.3.0 B1: `verdict` — the last judgement, in the kernel's own word
+WHEN_KEYS = ("edge", "ask", "reply", "verdict", "carries")   # 0.3.0 B1: `verdict` — the last judgement, in the kernel's own word · slice 3: `carries` — what the job being served carries
+CARRIES_LISTS = {"criticality": ("low", "medium", "high", "critical"), "criticality_of": ("business", "kernel"),   # the kernel's own lists (`character`), by the name a `when.carries` reads
+                 "classification": ("public", "internal", "confidential", "restricted"), "regulation": ("pci", "pii"),
+                 "reasoning_depth": ("very-high", "high", "medium", "low", "auto")}
+CHARGE_MAX = 1200                            # slice 3: a think step's own words (`charge`), at most this long
 EDGES = ("chat", "work", "event")                    # the hull's three edges = the three modes of agent interoperability
 STRUCTURAL = ("objective", "intention", "thought", "action", "observation")   # markers.SEED's structural group
 TEMPLATE_KINDS = ("resident", "firmware", "agent")   # the three selves (0010 lock 4)
@@ -735,6 +740,9 @@ def validate_graph(g) -> dict:
             sec = n.get("seconds")
             if isinstance(sec, bool) or not isinstance(sec, int) or not 1 <= sec <= WAIT_MAX_S:
                 return {"ok": False, "reason": f"node {n['id']!r}: a wait step names `seconds` — a whole number from 1 to {WAIT_MAX_S}"}
+        if "charge" in n and n["charge"] is not None:      # slice 3: a think step's own words, read with the agent's own at that step
+            if n.get("kind") != "think" or not isinstance(n["charge"], str) or not n["charge"].strip() or len(n["charge"]) > CHARGE_MAX:
+                return {"ok": False, "reason": f"node {n['id']!r}: `charge` is for a think step — the words it reads at that step, {CHARGE_MAX} characters at most"}
         if "judge" in n and n["judge"] is not None:
             if n.get("kind") != "think" or n["judge"] not in JUDGES:
                 return {"ok": False, "reason": f"node {n['id']!r}: `judge` is for a think step, and is one of {', '.join(JUDGES)}"}
@@ -757,12 +765,20 @@ def validate_graph(g) -> dict:
             defaults.add(e["from"])
             continue
         if not isinstance(w, dict) or len(w) != 1 or next(iter(w)) not in WHEN_KEYS:
-            return {"ok": False, "reason": f"the way out of {e['from']!r} to {e['to']!r}: `when` is one of {{edge}}, {{ask}}, {{reply}} or {{verdict}}"}
+            return {"ok": False, "reason": f"the way out of {e['from']!r} to {e['to']!r}: `when` is one of {{edge}}, {{ask}}, {{reply}}, {{verdict}} or {{carries}}"}
         k, v = next(iter(w.items()))
+        if k == "carries":                        # slice 3: one thing the job carries, and the values that take this way
+            no = carries_refusal(v)
+            if no:
+                return {"ok": False, "reason": f"the way out of {e['from']!r} to {e['to']!r}: {no}"}
+            continue
         if k == "edge" and v not in EDGES:
             return {"ok": False, "reason": f"the way out of {e['from']!r} to {e['to']!r}: `when.edge` is one of {', '.join(EDGES)} — got {v!r}"}
         if k != "edge" and (not isinstance(v, str) or not v.strip()):
             return {"ok": False, "reason": f"the way out of {e['from']!r} to {e['to']!r}: `when.{k}` is a pattern — the words to look for"}
+    for n in nodes:                               # slice 3: a route step does no work, so it must always have somewhere to go
+        if n.get("kind") == "route" and n["id"] not in defaults:
+            return {"ok": False, "reason": f"node {n['id']!r}: a route step picks a way and does nothing else — it needs one way out with no `when`, taken when no other holds"}
     rounds = g.get("rounds")                      # 0.3.0 B1: a graph may come back to a step only when it says how often
     if rounds is not None and (isinstance(rounds, bool) or not isinstance(rounds, int) or not 1 <= rounds <= ROUNDS_MAX):
         return {"ok": False, "reason": f"`rounds` is how many times one step may run — a whole number from 1 to {ROUNDS_MAX}"}
@@ -818,6 +834,25 @@ def branches(g: dict) -> list[str]:
     return [n["id"] for n in g.get("nodes", []) if counts.get(n.get("id"), 0) > 1]
 
 
+def carries_refusal(v) -> str | None:
+    """Why a `when.carries` does not read, or None: it names one thing a job carries and the values that take the way."""
+    if not isinstance(v, dict) or len(v) != 1 or next(iter(v)) not in CARRIES_LISTS:
+        return f"`when.carries` names one of {', '.join(CARRIES_LISTS)} and the values that take this way"
+    key, vals = next(iter(v.items()))
+    if not isinstance(vals, list) or not vals or not all(isinstance(x, str) and x in CARRIES_LISTS[key] for x in vals):
+        return f"`when.carries.{key}` is a list of one or more of {', '.join(CARRIES_LISTS[key])}"
+    return None
+
+
+def carries_hit(v, carries) -> bool:
+    """Does what the job carries take this way? A list of tags hits when any of them is named."""
+    if carries_refusal(v) or not isinstance(carries, dict):
+        return False
+    key, vals = next(iter(v.items()))
+    have = carries.get(key)
+    return any(x in vals for x in have) if isinstance(have, list) else have in vals
+
+
 def when_words(e: dict) -> str:
     """A way out, in words (rule 13): `when the ask took the chat edge` · `when the ask says
     /weather/` · `when the reply says /HOLD/` · `otherwise`."""
@@ -829,6 +864,9 @@ def when_words(e: dict) -> str:
         return f"when the ask took the {v} edge"
     if k == "verdict":                            # 0.3.0 B1
         return f"when the judgement is /{v}/"
+    if k == "carries":                            # slice 3
+        key, vals = next(iter(v.items())) if isinstance(v, dict) and len(v) == 1 else ("?", [])
+        return f"when the job carries {key} {' or '.join(str(x) for x in vals) if isinstance(vals, list) else vals}"
     return f"when the {'ask' if k == 'ask' else 'reply'} says /{v}/"
 
 
@@ -850,6 +888,8 @@ def next_node(g: dict, node_id: str, ctx: dict) -> tuple[str | None, str | None]
         k, v = next(iter(w.items()))
         if k == "edge":
             hit = (ctx.get("edge") or "chat") == v
+        elif k == "carries":                      # slice 3: what the job being served carries (nothing carried: never)
+            hit = carries_hit(v, ctx.get("carries"))
         elif k == "verdict":                      # 0.3.0 B1: the WHOLE judgement, in the kernel's own word (never a part of it)
             try:
                 hit = re.fullmatch(str(v), str(ctx.get("verdict") or ""), re.I) is not None

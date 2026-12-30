@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1 (JB's decisions 2 · 3 · 5 · 8 of 2026-12-30; docs/rearch/0.3.0-how-it-works-today.md §5 · §8 · §10) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — `propose`: a draft becomes the plan proposed to its owner · 2026-12-30
 """THE PLAN IS A RECORD.
 
 Before this, a plan was one sentence the planner gave, used and forgotten. A
@@ -42,6 +43,9 @@ _KEY = re.compile(r"[a-z][a-z0-9-]{0,31}")
 NOT_A_PLAN = "A plan is a list of objectives. I could not read one here."
 NO_INTENTION = "I cannot find that intention here, so I cannot keep a plan for it."
 STOPPED = "That intention is stopped. A stopped intention takes no new plan."
+PLAN_PROPOSED = "orreth.plan.proposed.v1"
+NO_PLAN = "There is no such plan here."
+NOT_A_DRAFT = "Only a draft can be proposed. This plan has moved on."
 CAUSE_WRITTEN = "the plan was written"
 CAUSE_NEWER = "a newer version of the plan was written"
 
@@ -264,6 +268,37 @@ def put(conn, intention_id: str, body: dict, *, by: str) -> dict:
         cur.execute(f"SELECT {_COLS} FROM spine_plans WHERE plan_id = %s", (pid,))
         out.update(_row(cur.fetchone()), same=False)
     return out
+
+
+def propose(conn, plan_id: str, *, cause: str = "the plan is ready for a person to read") -> dict:
+    """A draft becomes the plan proposed to its owner (slice 3). Only a draft can be proposed; a plan
+    already proposed is returned as it stands. The state is written to the history and is a fact."""
+    from . import intent, outbox
+    ensure_schema(conn)
+    with conn.transaction():
+        cur = conn.cursor()
+        cur.execute(f"SELECT {_COLS} FROM spine_plans WHERE plan_id = %s AND scope = %s FOR UPDATE", (plan_id, ev.universe()))
+        r = cur.fetchone()
+        if r is None:
+            raise PlanRefused(NO_PLAN)
+        row = _row(r)
+        if row["state"] == "proposed":
+            return row
+        if row["state"] != "draft":
+            raise PlanRefused(NOT_A_DRAFT)
+        cur.execute("UPDATE spine_plans SET state = 'proposed', state_at = now() WHERE plan_id = %s", (plan_id,))
+        cur.execute("INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe)"
+                    " VALUES ('plan', %s, 'proposed', now(), %s, %s)", (plan_id, cause, ev.universe()))
+        it = intent.get(conn, row["intention_id"]) or {}
+        e = ev.make_envelope(
+            kind="event", type=PLAN_PROPOSED, universe_id=ev.universe(), scope_path=ev.universe(),
+            payload={"ref": plan_id, "intention": row["intention_id"], "version": row["version"], "hash": row["pin"]},
+            correlation_id=row["intention_id"], authority_chain=[row["by"]] if row.get("by") else [],
+            aggregate={"type": "plan", "id": plan_id, "sequence": 2},
+            marker={"kind": "intention", "id": it.get("marker"), "parent": None, "by": it.get("added_by")})
+        outbox.add_row(cur, ev.encode(e), e["message_id"])
+        cur.execute(f"SELECT {_COLS} FROM spine_plans WHERE plan_id = %s", (plan_id,))
+        return _row(cur.fetchone())
 
 
 def get(conn, plan_id: str) -> dict | None:

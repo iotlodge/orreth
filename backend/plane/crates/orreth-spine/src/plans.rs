@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1 (JB's decisions 2 · 5 · 8 of 2026-12-30; docs/rearch/0.3.0-how-it-works-today.md §5 · §8 · §10) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the words and the fact of a plan proposed · 2026-12-30
 //! THE PLAN IS A RECORD — the pure half, the twin of `orreth_spine.plans`,
 //! held to the fixture `plans-v0.json`.
 //!
@@ -26,6 +27,9 @@ pub const OBJECTIVES_MAX: usize = 40;
 pub const LINES_MAX: usize = 20;
 pub const WORDS_MAX: usize = 600;
 pub const PLAN_DRAFTED: &str = "orreth.plan.drafted.v1";
+pub const PLAN_PROPOSED: &str = "orreth.plan.proposed.v1"; // slice 3: a draft checked and reviewed, put in front of its owner
+pub const NO_PLAN: &str = "There is no such plan here.";
+pub const NOT_A_DRAFT: &str = "Only a draft can be proposed. This plan has moved on.";
 pub const NOT_A_PLAN: &str = "A plan is a list of objectives. I could not read one here.";
 pub const NO_INTENTION: &str = "I cannot find that intention here, so I cannot keep a plan for it.";
 pub const STOPPED: &str = "That intention is stopped. A stopped intention takes no new plan.";

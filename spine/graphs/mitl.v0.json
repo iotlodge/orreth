@@ -1,0 +1,66 @@
+{
+  "format": "orreth-graph/1",
+  "name": "mitl.v0",
+  "version": "0.1.0",
+  "words": "mitl's flows: asked by the kernel to review a job's plan, it says what the plan touches and what a person must decide, with a stricter look for critical work; anything else is one metered thought, as before",
+  "entry": "route",
+  "nodes": [
+    {
+      "id": "route",
+      "kind": "route",
+      "words": "which flow this ask takes, by how it opens"
+    },
+    {
+      "id": "by-weight",
+      "kind": "route",
+      "words": "which review this plan gets, by how much depends on the job"
+    },
+    {
+      "id": "critical",
+      "kind": "think",
+      "judge": "assess",
+      "words": "review a plan for critical work",
+      "charge": "This job is critical. For each objective say what stops working if it goes wrong, and whether the plan says how that would be noticed and put right. An objective with no way back is a concern. A grave act with no observation after it is a reason to say `stop`."
+    },
+    {
+      "id": "review",
+      "kind": "think",
+      "judge": "assess",
+      "words": "review a plan for what a person must decide",
+      "charge": "Say what this plan touches that the person approving it should know before they decide: what changes, what could not be put back, and what they would have to do themselves if it failed half way."
+    },
+    {
+      "id": "think",
+      "kind": "think",
+      "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+    }
+  ],
+  "edges": [
+    {
+      "from": "route",
+      "to": "by-weight",
+      "when": {
+        "ask": "^REVIEW THIS PLAN"
+      }
+    },
+    {
+      "from": "route",
+      "to": "think"
+    },
+    {
+      "from": "by-weight",
+      "to": "critical",
+      "when": {
+        "carries": {
+          "criticality": [
+            "critical"
+          ]
+        }
+      }
+    },
+    {
+      "from": "by-weight",
+      "to": "review"
+    }
+  ]
+}

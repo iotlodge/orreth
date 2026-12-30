@@ -1,0 +1,585 @@
+# PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30: "Please move onto Slice 3"; docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10) · 2026-12-30
+"""THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
+
+Slice 2 ended with a job opened and its form answered. This module takes the
+job from there to a whole plan a person can read. Nothing here approves a plan
+or acts on one (slices 4 and 5).
+
+The kernel moves the job from agent to agent with fixed code. No model decides
+who is asked next.
+
+1. **What exists today** (`known`). Before anyone is asked, the kernel reads
+   its own record: the agents that have joined this world and the tools on
+   record. The planner may name only these.
+2. **The planner writes the whole plan** as typed fields through the reply
+   tool (`reply.PLAN`). The kernel reads it clean (`plans.read`), keeps it as
+   the next version (`plans.put`), and checks every agent and tool it names
+   against the record (`check`).
+3. **The critic checks it** and answers `good` or `revise` with its points
+   (`reply` head `critique`). On `revise`, or when the kernel's own check found
+   something, the plan goes back to the planner with the points. The planner
+   writes at most `ROUNDS_MAX` times.
+4. **Reviewers are chosen by what the job carries and what the plan does**
+   (`reviewers`, fixed rules): security for confidential or restricted data,
+   regulated data, or a grave act; mitl for high or critical work, or a grave
+   act. Each answers `clear`, `concerns` or `stop` with its points (`assess`).
+   Who was not asked is said, with the reason.
+5. **The plan is proposed** and the person is told it is ready to read. The
+   page (`view`) holds the plan, what in it needs a yes, the critic's and the
+   reviewers' words, what the kernel's check found, and what cannot be done.
+
+Silence is never waited on for ever: an agent that does not answer in time is
+named on the page, and the job goes on without it where it can. A planner that
+does not answer leaves the job stuck, said plainly, with a way to try again.
+
+The pure rules are held by the fixture `planning-v0.json` on both kernels.
+"""
+from __future__ import annotations
+
+import json
+
+from . import character
+from . import envelope as ev
+from . import ids
+from . import plans
+
+PLANNER = "planner"
+CRITIC = "critic"
+REVIEWERS = ("security", "mitl")
+ROUNDS_MAX = 3                       # the planner writes the plan at most this many times for one job
+PLAN_WAIT_S = 300
+CRITIC_WAIT_S = 240
+REVIEW_WAIT_S = 240
+STATES = ("planning", "checking", "review", "proposed", "stuck", "stopped")
+MOVING = ("planning", "checking", "review")
+PLAN_HEAD = "WRITE THE PLAN"         # the words each of the kernel's asks opens with; an agent's own flow routes on them
+CRITIC_HEAD = "CHECK THIS PLAN"
+REVIEW_HEAD = "REVIEW THIS PLAN"
+PLAN_PROPOSED = "orreth.plan.proposed.v1"
+CAUSE_PROPOSED = "the plan was checked and reviewed, and is ready for a person to read"
+
+SAYS = {
+    "planning": "The planner is writing the plan.",
+    "checking": "The critic is checking the plan.",
+    "review": "The plan is with its reviewers.",
+    "proposed": "The plan is ready to read. Approving a plan is the next piece to be built, so nothing runs yet.",
+    "stuck": "The plan could not be written.",
+    "stopped": "The job was stopped.",
+}
+AGAIN = "The planner is writing the plan again, with the points raised."
+READY = "The plan for your job is ready to read. Say: my plans"
+PLANNER_AWAY = "The planner did not answer, so there is no plan. You can ask for the plan to be written again."
+PLANNER_UNREAD = "The planner's reply could not be kept as a plan."
+CRITIC_AWAY = "The critic did not answer, so this plan was not checked by it."
+CRITIC_UNREAD = "The critic's reply was neither `good` nor `revise`, so this plan was not checked by it."
+ROUNDS_SPENT = f"The planner has written this plan {ROUNDS_MAX} times, which is the limit. The points still open are shown as they stand."
+NO_MAKING = "There is no plan being made for that job."
+NOT_YOURS = "Only the person who owns the job may read its plan or ask for it again."
+NOT_STUCK = "The plan can be asked for again only when it could not be written."
+STOP_SAID = "says this plan must not go on"
+
+
+class PlanningRefused(ValueError):
+    """Why the kernel would not do what was asked of a plan in the making, in plain words."""
+
+
+def _line(v) -> str:
+    return " ".join(str(v).split()) if isinstance(v, str) else ""
+
+
+# ---- what exists today ---------------------------------------------------------------------------
+
+def known_clean(agents, tools) -> dict:
+    """The kernel's record, as the planner is shown it: `agents` (name, kind, what it does) and
+    `tools` (name, what using it does), each once, by name."""
+    seen: dict[str, dict] = {}
+    for a in agents or []:
+        name = _line((a or {}).get("name")).lower()
+        if name and name not in seen:
+            seen[name] = {"name": name, "kind": _line(a.get("kind")) or "agent", "does": _line(a.get("does"))[:200]}
+    got: dict[str, dict] = {}
+    for t in tools or []:
+        name = _line((t or {}).get("name")).lower()
+        if name and name not in got:
+            got[name] = {"name": name, "does": _line(t.get("does"))[:200]}
+    return {"agents": [seen[k] for k in sorted(seen)], "tools": [got[k] for k in sorted(got)]}
+
+
+def known_words(known: dict) -> str:
+    agents = "\n".join(f"- {a['name']} ({a['kind']})" + (f": {a['does']}" if a["does"] else "") for a in known["agents"])
+    tools = "\n".join(f"- {t['name']}" + (f": {t['does']}" if t["does"] else "") for t in known["tools"])
+    return ("AGENTS ON RECORD:\n" + (agents or "- none") + "\nTOOLS ON RECORD:\n" + (tools or "- none"))
+
+
+def carried_words(chars: dict) -> str:
+    c = character.effective(chars)
+    tags = ", ".join(c["regulation"]) or "none"
+    return (f"criticality {c['criticality']} ({c['criticality_of']}) · data {c['classification']} · "
+            f"regulated data {tags} · reasoning depth {c['reasoning_depth']}")
+
+
+def plan_words(body: dict) -> str:
+    """A clean plan in plain lines, as the critic and the reviewers are shown it."""
+    out = []
+    for n, o in enumerate(body.get("objectives") or [], 1):
+        out.append(f"{n}. [{o['key']}] {o['words']} — done by {o['by']}"
+                   + (f", after {', '.join(o['depends'])}" if o.get("depends") else ""))
+        out.append(f"   counts as done when: {o['accept']}")
+        for b in o.get("observations") or []:
+            out.append(f"   must be seen true: {b['statement']}")
+        for a in o.get("acts") or []:
+            out.append(f"   act ({a['kind']}): {plans.line_words(a)}")
+    gaps = body.get("gaps") or []
+    out.append("CANNOT BE DONE TODAY:" if gaps else "CANNOT BE DONE TODAY: nothing was named.")
+    for g in gaps:
+        out.append(f"- {g['words']}" + (f" (objective {g['objective']})" if g.get("objective") else ""))
+    return "\n".join(out)
+
+
+def answers_words(answered) -> str:
+    rows = [f"- {_line(a.get('ask'))} — {_line(a.get('answer'))}" for a in (answered or []) if isinstance(a, dict) and _line(a.get("ask"))]
+    return "\n".join(rows) or "- nothing was asked"
+
+
+def plan_ask(words: str, answered, chars: dict, known: dict, again: dict | None = None) -> str:
+    """The words the planner is handed. `again` holds why it is asked once more: `why` (one line),
+    `points` (each thing to change) and `last` (the plan as it stood, in plain lines)."""
+    out = [f"{PLAN_HEAD} for this job. Write the whole plan, not one step. People do not read this ask; the kernel does.",
+           "", "THE JOB:", _line(words), "", "WHAT THE PERSON ANSWERED:", answers_words(answered), "",
+           "WHAT THE JOB CARRIES: " + carried_words(chars), "",
+           "WHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.", known_words(known), "",
+           "If part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. "
+           "Do not leave it out and do not invent an agent or a tool."]
+    if again:
+        out += ["", "YOU ARE ASKED AGAIN. " + _line(again.get("why"))]
+        out += [f"- {_line(p)}" for p in (again.get("points") or []) if _line(p)]
+        if again.get("last"):
+            out += ["", "THE PLAN AS IT STOOD:", str(again["last"])]
+    return "\n".join(out)
+
+
+def found_words(found) -> str:
+    return "\n".join(f"- {f}" for f in (found or [])) or "- nothing"
+
+
+def critic_ask(words: str, chars: dict, body: dict, found, round_no: int) -> str:
+    return "\n".join([
+        f"{CRITIC_HEAD}. It is version {round_no} of the plan for this job. Say `good` when a careful person could approve it "
+        "as it stands, or `revise` with each thing the planner must change. Look for: a step that is missing, an objective "
+        "nobody could see was done, an act with no exact target, an act marked as only reading that changes something, and "
+        "anything the job asked for that the plan neither does nor names as not possible today.",
+        "", "THE JOB:", _line(words), "", "WHAT THE JOB CARRIES: " + carried_words(chars), "", "THE PLAN:", plan_words(body), "",
+        "WHAT THE KERNEL'S OWN CHECK OF THE RECORD FOUND:", found_words(found)])
+
+
+def review_ask(name: str, why: str, words: str, chars: dict, body: dict, found, critique: dict | None) -> str:
+    c = critique or {}
+    said = (f"{c.get('verdict')}" + (f" — {c.get('why')}" if c.get("why") else "")) if c.get("verdict") else "the critic gave no judgement"
+    return "\n".join([
+        f"{REVIEW_HEAD} as {name}. You are asked because {_line(why)} Say `clear` when you have nothing to add, `concerns` "
+        "with each thing the person should know before approving, or `stop` when the plan must not go on as it stands.",
+        "", "THE JOB:", _line(words), "", "WHAT THE JOB CARRIES: " + carried_words(chars), "", "THE PLAN:", plan_words(body), "",
+        "WHAT THE KERNEL'S OWN CHECK OF THE RECORD FOUND:", found_words(found), "", "THE CRITIC SAID: " + said])
+
+
+# ---- the kernel's own reads ------------------------------------------------------------------------
+
+def check(body: dict, known: dict) -> list[str]:
+    """What the kernel finds when it holds a plan against its own record: each agent and each tool
+    the plan names that is not on record, once each, in the plan's order."""
+    agents = {a["name"] for a in known.get("agents") or []}
+    tools = {t["name"] for t in known.get("tools") or []}
+    out: list[str] = []
+    for o in body.get("objectives") or []:
+        by = str(o.get("by") or "").lower()
+        line = f"The plan gives work to an agent called '{o.get('by')}'. No agent of that name is on record."
+        if by not in agents and line not in out:
+            out.append(line)
+        for a in o.get("acts") or []:
+            line = f"The plan uses a tool called '{a.get('tool')}'. No tool of that name is on record."
+            if str(a.get("tool") or "").lower() not in tools and line not in out:
+                out.append(line)
+    return out
+
+
+def reviewers(chars: dict, body: dict) -> list[dict]:
+    """Who reviews this plan, by fixed rules, each with the reason; who is not asked, with the reason."""
+    c = character.effective(chars)
+    grave = any(a.get("kind") == "grave" for o in body.get("objectives") or [] for a in o.get("acts") or [])
+    out = []
+    why = []
+    if c["classification"] in ("confidential", "restricted"):
+        why.append(f"the job touches {c['classification']} data")
+    if c["regulation"]:
+        why.append("the job touches regulated data (" + ", ".join(c["regulation"]) + ")")
+    if grave:
+        why.append("the plan holds a grave act")
+    out.append({"name": "security", "asked": bool(why),
+                "why": (" and ".join(why) + ".") if why else "the job's data is not confidential, restricted or regulated, and no act is grave."})
+    why = []
+    if c["criticality"] in ("high", "critical"):
+        why.append(f"the job is of {c['criticality']} criticality")
+    if grave:
+        why.append("the plan holds a grave act")
+    out.append({"name": "mitl", "asked": bool(why),
+                "why": (" and ".join(why) + ".") if why else "the job is not of high or critical criticality, and no act is grave."})
+    return out
+
+
+def read_plan(shape) -> tuple[dict | None, str, str | None]:
+    """A planner's typed reply read back: the plan's fields (or None), its summary, and why it could not be read."""
+    from . import reply as _reply
+    got = _reply.read_blocks(shape)
+    if got["plan"] is None:
+        return None, got["summary"], plans.NOT_A_PLAN
+    clean, no = plans.read(got["plan"])
+    if no:
+        return None, got["summary"], no
+    return got["plan"], got["summary"], None
+
+
+def read_judgement(head: str, shape) -> dict | None:
+    """A typed judgement read back: `verdict`, `why` and `points`; None when it is not one of the kernel's words."""
+    from . import reply as _reply
+    got = _reply.read_blocks(shape)
+    j = _reply.judged(head, got["answer"])
+    return None if j is None else {"verdict": j[0], "why": j[1], "points": got["points"]}
+
+
+def after_critique(verdict: str | None, found, round_no: int) -> str:
+    """Where the job goes once the critic has spoken (or has not): `again` to the planner, or `review`."""
+    wants = verdict == "revise" or bool(found)
+    return "again" if wants and round_no < ROUNDS_MAX else "review"
+
+
+def again_why(verdict: str | None, found) -> str:
+    if verdict == "revise" and found:
+        return "The critic asks for changes, and the kernel's check of its record found something. Each is listed."
+    if verdict == "revise":
+        return "The critic asks for changes. Each is listed."
+    return "The kernel's check of its record found something. Each is listed."
+
+
+def says(state: str, round_no: int = 1, note: str | None = None, names=()) -> str:
+    """What the person is told about a plan in the making."""
+    if state == "planning" and round_no > 1:
+        return AGAIN
+    if state == "review" and names:
+        return "The plan is with its reviewers: " + ", ".join(names) + "."
+    if state == "stuck":
+        return note or SAYS["stuck"]
+    return SAYS.get(state, "")
+
+
+def headline(reviews) -> list[str]:
+    """The lines a person must not miss at the top of the page: each reviewer that said the plan must not go on."""
+    return [f"{r['name']} {STOP_SAID}" + (f": {r['why_said']}" if r.get("why_said") else ".")
+            for r in (reviews or []) if r.get("verdict") == "stop"]
+
+
+def proposed_payload(plan_id: str, intention_id: str, version: int, the_pin: str) -> dict:
+    return {"ref": plan_id, "intention": intention_id, "version": version, "hash": the_pin}
+
+
+def names() -> dict:
+    return {"planner": PLANNER, "critic": CRITIC, "reviewers": list(REVIEWERS), "rounds_max": ROUNDS_MAX,
+            "plan_wait_s": PLAN_WAIT_S, "critic_wait_s": CRITIC_WAIT_S, "review_wait_s": REVIEW_WAIT_S,
+            "states": list(STATES), "moving": list(MOVING), "plan_head": PLAN_HEAD, "critic_head": CRITIC_HEAD,
+            "review_head": REVIEW_HEAD, "proposed": PLAN_PROPOSED, "cause_proposed": CAUSE_PROPOSED,
+            "words": dict(SAYS, again=AGAIN, ready=READY, planner_away=PLANNER_AWAY, planner_unread=PLANNER_UNREAD,
+                          critic_away=CRITIC_AWAY, critic_unread=CRITIC_UNREAD, rounds_spent=ROUNDS_SPENT,
+                          no_making=NO_MAKING, not_yours=NOT_YOURS, not_stuck=NOT_STUCK, stop_said=STOP_SAID)}
+
+
+# ---- the ground ------------------------------------------------------------------------------------
+
+def ensure_schema(conn) -> None:
+    from .outbox import once
+    if not once(conn, "planning"):
+        return
+    from . import intake, outbox
+    for m in (outbox, plans, intake):
+        m.ensure_schema(conn)
+    with conn.transaction():
+        cur = conn.cursor()
+        cur.execute("SELECT pg_advisory_xact_lock(742200)")  # DDL race guard
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS spine_plan_makings ("
+            " making_id text PRIMARY KEY, scope text NOT NULL, intention_id text NOT NULL UNIQUE, intake_id text,"
+            " person text NOT NULL, session text, words text NOT NULL, answered text, state text NOT NULL,"
+            " round integer NOT NULL DEFAULT 1, plan_ask text, critic_ask text, plan_id text, summary text,"
+            " critique text, reviews text, found text, notes text, known text, said_ask text,"
+            " at timestamptz NOT NULL DEFAULT now(), state_at timestamptz NOT NULL DEFAULT now())")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_plan_makings_state ON spine_plan_makings (scope, state)")
+
+
+_COLS = ("making_id, intention_id, intake_id, person, session, words, answered, state, round, plan_ask, critic_ask,"
+         " plan_id, summary, critique, reviews, found, notes, known, said_ask, at, state_at")
+
+
+def _j(v, default):
+    return json.loads(v) if v else default
+
+
+def _row(r) -> dict:
+    reviews = _j(r[14], [])
+    state, round_no, notes = r[7], r[8], _j(r[16], [])
+    return {"making_id": r[0], "intention_id": r[1], "intake_id": r[2], "person": r[3], "session": r[4], "words": r[5],
+            "answered": _j(r[6], []), "state": state, "round": round_no, "rounds_max": ROUNDS_MAX, "plan_ask": r[9],
+            "critic_ask": r[10], "plan_id": r[11], "summary": r[12] or "", "critique": _j(r[13], None), "reviews": reviews,
+            "found": _j(r[15], []), "notes": notes, "known": _j(r[17], {"agents": [], "tools": []}), "said_ask": r[18],
+            "at": r[19].isoformat(), "state_at": r[20].isoformat(),
+            "says": says(state, round_no, notes[-1] if notes else None, [x["name"] for x in reviews if x.get("asked")])}
+
+
+def get(conn, intention_id: str) -> dict | None:
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute(f"SELECT {_COLS} FROM spine_plan_makings WHERE intention_id = %s AND scope = %s", (intention_id, ev.universe()))
+    r = cur.fetchone()
+    return _row(r) if r else None
+
+
+def mine(conn, person: str) -> list[dict]:
+    """A person's plans in the making and made, the newest first."""
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute(f"SELECT {_COLS} FROM spine_plan_makings WHERE person = %s AND scope = %s ORDER BY at DESC LIMIT 20",
+                (person, ev.universe()))
+    return [_row(r) for r in cur.fetchall()]
+
+
+def _set(conn, making_id: str, state: str, **cols) -> None:
+    sets, vals = ["state = %s", "state_at = now()"], [state]
+    for k, v in cols.items():
+        sets.append(f"{k} = %s")
+        vals.append(json.dumps(v) if isinstance(v, (dict, list)) else v)
+    conn.cursor().execute(f"UPDATE spine_plan_makings SET {', '.join(sets)} WHERE making_id = %s", (*vals, making_id))
+
+
+def _one(x):
+    return x if isinstance(x, str) else (x[0] if x else None)
+
+
+def _ask_state(conn, ask_id: str | None):
+    if not ask_id:
+        return None
+    cur = conn.cursor()
+    cur.execute("SELECT status, reply, reply_shape FROM spine_asks WHERE ask_id = %s", (ask_id,))
+    return cur.fetchone()
+
+
+def _late(since_iso: str, seconds: int) -> bool:
+    from datetime import datetime, timezone
+    return (datetime.now(timezone.utc) - datetime.fromisoformat(since_iso)).total_seconds() > seconds
+
+
+def known(conn) -> dict:
+    """The kernel's own record of who and what exists in this world, read fresh."""
+    from . import tools as _tools
+    cur = conn.cursor()
+    cur.execute(f"SELECT DISTINCT ON (name) name, kind, nature FROM spine_joins WHERE {ev.WITHIN} ORDER BY name, joined_at DESC",
+                ev.within_params(ev.universe()))
+    agents = [{"name": r[0], "kind": r[1], "does": r[2] or ""} for r in cur.fetchall()]
+    tools = [{"name": t.get("name"), "does": t.get("description") or ""} for t in _tools.declarations()]
+    cur.execute("SELECT name, kind FROM spine_services WHERE scope = %s AND kind IN ('tool', 'mcp') AND state <> 'retired' ORDER BY name",
+                (ev.universe(),))
+    tools += [{"name": r[0], "does": "a tool server on record" if r[1] == "mcp" else ""} for r in cur.fetchall()]
+    return known_clean(agents, tools)
+
+
+def _file(conn, to: str, text: str, row: dict, marker: str | None) -> str | None:
+    from . import dispatch
+    return _one(dispatch.submit_ask(conn, text, person=row["person"], to=[to], parent_marker=marker, kind="thought"))
+
+
+def open_for(conn, intake_row: dict) -> dict | None:
+    """Start the making of a plan for a job whose form is answered: read what exists, ask the planner."""
+    from . import intent, services
+    ensure_schema(conn)
+    services.ensure_schema(conn)
+    it = intent.get(conn, intake_row["intention_id"])
+    if it is None or not it["active"] or get(conn, it["intention_id"]) is not None:
+        return None
+    answered = [{"key": q["key"], "ask": q["ask"], "answer": (intake_row.get("answers") or {}).get(q["key"], "")}
+                for q in intake_row.get("questions") or []]
+    kn = known(conn)
+    mid = ids.mint("mkg", 6)
+    row = {"person": intake_row["person"]}
+    ask = _file(conn, PLANNER, plan_ask(intake_row["words"], answered, it["characteristics"], kn), row, it["marker"])
+    conn.cursor().execute(
+        "INSERT INTO spine_plan_makings (making_id, scope, intention_id, intake_id, person, session, words, answered, state,"
+        " round, plan_ask, known) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'planning', 1, %s, %s) ON CONFLICT (intention_id) DO NOTHING",
+        (mid, ev.universe(), it["intention_id"], intake_row["intake_id"], intake_row["person"], intake_row["session"],
+         intake_row["words"], json.dumps(answered), ask, json.dumps(kn)))
+    return get(conn, it["intention_id"])
+
+
+def _replan(conn, row: dict, it: dict, why: str, points, last: dict | None) -> None:
+    kn = known(conn)
+    again = {"why": why, "points": list(points or []), "last": plan_words(last) if last else None}
+    ask = _file(conn, PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn, again), row, it["marker"])
+    _set(conn, row["making_id"], "planning", round=row["round"] + 1, plan_ask=ask, known=kn)
+
+
+def _stuck(conn, row: dict, note: str) -> None:
+    _set(conn, row["making_id"], "stuck", notes=row["notes"] + [note])
+
+
+def _to_review(conn, row: dict, it: dict, body: dict, critique: dict | None, notes: list) -> None:
+    rs = reviewers(it["characteristics"], body)
+    for r in rs:
+        if r["asked"]:
+            r["ask"] = _file(conn, r["name"], review_ask(r["name"], r["why"], row["words"], it["characteristics"], body,
+                                                         row["found"], critique), row, it["marker"])
+    if any(r["asked"] for r in rs):
+        _set(conn, row["making_id"], "review", reviews=rs, critique=critique, notes=notes)
+    else:
+        _propose(conn, dict(row, critique=critique, notes=notes), it, rs)
+
+
+def _propose(conn, row: dict, it: dict, rs: list) -> None:
+    from . import levers
+    plans.propose(conn, row["plan_id"], cause=CAUSE_PROPOSED)
+    said = levers.kernel_row(conn, person=row["person"], session=row["session"], text=row["words"], reply=READY,
+                             parent_marker=it["marker"])
+    _set(conn, row["making_id"], "proposed", reviews=rs, critique=row.get("critique"), notes=row.get("notes") or [], said_ask=said)
+
+
+def turn(conn) -> dict:
+    """The kernel's beat for plans in the making."""
+    from . import intake, intent
+    from . import reply as _reply
+    ensure_schema(conn)
+    moved = {"opened": 0, "kept": 0, "again": 0, "review": 0, "proposed": 0, "stuck": 0, "stopped": 0}
+    cur = conn.cursor()
+    cur.execute("SELECT i.intake_id FROM spine_intakes i WHERE i.scope = %s AND i.state = 'answered' AND i.intention_id IS NOT NULL"
+                " AND NOT EXISTS (SELECT 1 FROM spine_plan_makings m WHERE m.intention_id = i.intention_id) ORDER BY i.at LIMIT 50",
+                (ev.universe(),))
+    for (iid,) in cur.fetchall():
+        if open_for(conn, intake.get(conn, iid)) is not None:
+            moved["opened"] += 1
+    cur.execute(f"SELECT {_COLS} FROM spine_plan_makings WHERE scope = %s AND state IN ('planning', 'checking', 'review')"
+                " ORDER BY at LIMIT 200", (ev.universe(),))
+    for row in [_row(r) for r in cur.fetchall()]:
+        it = intent.get(conn, row["intention_id"])
+        if it is None or not it["active"]:
+            _set(conn, row["making_id"], "stopped")
+            moved["stopped"] += 1
+            continue
+        if row["state"] == "planning":
+            a = _ask_state(conn, row["plan_ask"])
+            if a is None or (a[0] not in ("replied", "refused") and not _late(row["state_at"], PLAN_WAIT_S)):
+                continue
+            if a[0] != "replied":
+                _stuck(conn, row, PLANNER_AWAY)
+                moved["stuck"] += 1
+                continue
+            fields, summary, no = read_plan(_reply.loads(a[2], "replied"))
+            kept = None
+            if not no:
+                try:
+                    kept = plans.put(conn, row["intention_id"], fields, by=PLANNER)
+                except plans.PlanRefused as e:
+                    no = str(e)
+            if no:
+                if row["round"] < ROUNDS_MAX:
+                    _replan(conn, row, it, f"{PLANNER_UNREAD} {no}", [], None)
+                    moved["again"] += 1
+                else:
+                    _stuck(conn, row, f"{PLANNER_UNREAD} {no}")
+                    moved["stuck"] += 1
+                continue
+            found = check(kept["body"], row["known"])
+            ask = _file(conn, CRITIC, critic_ask(row["words"], it["characteristics"], kept["body"], found, row["round"]), row, it["marker"])
+            _set(conn, row["making_id"], "checking", plan_id=kept["plan_id"], summary=summary, found=found, critic_ask=ask)
+            moved["kept"] += 1
+            continue
+        plan = plans.get(conn, row["plan_id"]) if row["plan_id"] else None
+        if plan is None:
+            _stuck(conn, row, PLANNER_UNREAD)
+            moved["stuck"] += 1
+            continue
+        if row["state"] == "checking":
+            a = _ask_state(conn, row["critic_ask"])
+            if a is None or (a[0] not in ("replied", "refused") and not _late(row["state_at"], CRITIC_WAIT_S)):
+                continue
+            notes = list(row["notes"])
+            critique = None
+            if a[0] == "replied":
+                critique = read_judgement("critique", _reply.loads(a[2], "replied"))
+                if critique is None:
+                    notes.append(CRITIC_UNREAD)
+            else:
+                notes.append(CRITIC_AWAY)
+            verdict = (critique or {}).get("verdict")
+            if after_critique(verdict, row["found"], row["round"]) == "again":
+                _set(conn, row["making_id"], "checking", critique=critique, notes=notes)
+                _replan(conn, row, it, again_why(verdict, row["found"]), list((critique or {}).get("points") or []) + row["found"], plan["body"])
+                moved["again"] += 1
+                continue
+            if verdict == "revise" or row["found"]:
+                notes.append(ROUNDS_SPENT)
+            _to_review(conn, row, it, plan["body"], critique, notes)
+            moved["review"] += 1
+            continue
+        rs, waiting = row["reviews"], False
+        for r in rs:
+            if not r.get("asked") or r.get("settled"):
+                continue
+            a = _ask_state(conn, r.get("ask"))
+            if a is not None and a[0] == "replied":
+                j = read_judgement("assess", _reply.loads(a[2], "replied"))
+                if j is None:
+                    r.update(settled=True, note=f"{r['name']}'s reply was not one of `clear`, `concerns` or `stop`, so it gave no review.")
+                else:
+                    r.update(settled=True, verdict=j["verdict"], why_said=j["why"], points=j["points"])
+            elif a is None or a[0] == "refused" or _late(row["state_at"], REVIEW_WAIT_S):
+                r.update(settled=True, note=f"{r['name']} did not answer, so it gave no review.")
+            else:
+                waiting = True
+        if waiting:
+            conn.cursor().execute("UPDATE spine_plan_makings SET reviews = %s WHERE making_id = %s", (json.dumps(rs), row["making_id"]))
+            continue
+        _propose(conn, row, it, rs)
+        moved["proposed"] += 1
+    return moved
+
+
+def again(conn, intention_id: str, *, person: str) -> dict:
+    """The owner asks for a plan that could not be written to be written again."""
+    from . import intent
+    row = get(conn, intention_id)
+    if row is None:
+        raise PlanningRefused(NO_MAKING)
+    if row["person"] != person:
+        raise PlanningRefused(NOT_YOURS)
+    if row["state"] != "stuck":
+        raise PlanningRefused(NOT_STUCK)
+    it = intent.get(conn, intention_id)
+    if it is None or not it["active"]:
+        raise PlanningRefused(plans.STOPPED)
+    kn = known(conn)
+    ask = _file(conn, PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn), row, it["marker"])
+    _set(conn, row["making_id"], "planning", round=1, plan_ask=ask, known=kn, critique=None, reviews=[], found=[])
+    return view(conn, intention_id, person=person)
+
+
+def view(conn, intention_id: str, *, person: str) -> dict:
+    """The plan page: everything a person reads before deciding. Its owner's alone."""
+    from . import intent
+    row = get(conn, intention_id)
+    if row is None:
+        raise PlanningRefused(NO_MAKING)
+    if row["person"] != person:
+        raise PlanningRefused(NOT_YOURS)
+    it = intent.get(conn, intention_id) or {}
+    plan = plans.get(conn, row["plan_id"]) if row["plan_id"] else None
+    page = {k: row[k] for k in ("making_id", "intention_id", "words", "state", "says", "round", "rounds_max", "summary",
+                                "critique", "found", "notes", "answered", "at", "state_at")}
+    page["characteristics"] = character.effective(it.get("characteristics"))
+    page["reviews"] = [{k: r.get(k) for k in ("name", "asked", "why", "verdict", "why_said", "points", "note")} for r in row["reviews"]]
+    page["headline"] = headline(row["reviews"])
+    page["plan"] = None if plan is None else {k: plan[k] for k in ("plan_id", "version", "pin", "state", "body")}
+    page["asks"] = plans.asks(plan["body"]) if plan else None
+    return page

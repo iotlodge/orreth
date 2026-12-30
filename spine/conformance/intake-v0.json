@@ -1966,7 +1966,7 @@
     "note": null
    },
    "expect": {
-    "says": "Your answers are kept with the job. Planning the job is the next piece to be built, so nothing more happens to it yet.",
+    "says": "Your answers are kept with the job. The planner is writing the plan now. Say: my plans",
     "form_words": "IntentOps needs 2 answers from you before this job can be planned."
    }
   },
@@ -2152,7 +2152,7 @@
     "words": {
      "opened": "This is bigger than one answer, so I opened it as a job. IntentOps, the built-in agent that runs jobs, is working out what is missing. You will get one form.",
      "sizing": "I am checking whether this needs one answer or a job with a plan.",
-     "answered": "Your answers are kept with the job. Planning the job is the next piece to be built, so nothing more happens to it yet.",
+     "answered": "Your answers are kept with the job. The planner is writing the plan now. Say: my plans",
      "no_chat": "You do not chat with IntentOps. Type your request to nobody in particular; when it is a job, the kernel hands it to IntentOps and you get its questions as one form.",
      "desk_away": "The front desk did not answer, so this went on as a request for one answer.",
      "desk_unread": "The front desk's answer was neither `one` nor `job`, so this went on as a request for one answer.",

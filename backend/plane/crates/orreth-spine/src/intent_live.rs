@@ -8,6 +8,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c, THE REMEDIATION RAIL: the forensic turn · the lever road · the attributed outcome · 2026-09-27
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W92 THE LOOP ON A FAILED THOUGHT: a failed thought is parked with a note, never filed · 2026-10-02
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — `carry` and `withdraw` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — `carried_under`: what the intention with a marker carries · 2026-12-30
 //! Intentions on the ground — the row half of `orreth_spine.intent` (0007):
 //! an intention declared at the door lands as its row, its ROOT marker, its
 //! own session (where its objectives show) and its fact, in one transaction;
@@ -63,6 +64,17 @@ fn dict(r: &tokio_postgres::Row) -> Value {
         "owner": r.get::<_, Option<String>>(25).unwrap_or_else(|| r.get::<_, String>(12)),   // … who owns it (whoever declared it, when none was named)
         "characteristics": json_text(r.get::<_, Option<String>>(26).as_deref()).unwrap_or_else(|| json!({})),   // … and what it carries
     })
+}
+
+/// Slice 3: what the intention with this marker carries, every one of the five filled in; nothing
+/// when the marker is no intention's. An ask filed under a job's marker is served with this in hand.
+pub async fn carried_under(g: &Ground, scope: &str, marker_id: &str) -> Result<Option<Value>, RoadError> {
+    let r = g.client().query_opt("SELECT kind, attrs FROM spine_intentions WHERE marker = $1 AND scope = $2", &[&marker_id, &scope]).await?;
+    Ok(r.map(|r| {
+        let attrs: Option<String> = r.get(1);
+        let chars = attrs.and_then(|a| serde_json::from_str::<Value>(&a).ok()).unwrap_or_else(|| json!({}));
+        crate::character::effective(&chars, r.get::<_, Option<String>>(0).as_deref())
+    }))
 }
 
 pub async fn get(g: &Ground, scope: &str, intention_id: &str) -> Result<Option<Value>, RoadError> {

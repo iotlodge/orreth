@@ -23,6 +23,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the kinds `pace_every` · `pace_words` · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — what a policy version weakens is carried, said and proven · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: the `character_*` kinds (character-v0) and the `plan_*` kinds (plans-v0) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review — the `planning_*` kinds (planning-v0); `hull_run` takes `carries`; `hull_judge_of` · `reply_read_blocks` · `reply_judged` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the `intake_*` kinds; `hull_judging` takes `sizing` · 2026-12-30
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
@@ -36,7 +37,7 @@
 use orreth_spine::{
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
-    stable, tools, watch, levels, crafts, character, plans, intake, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
+    stable, tools, watch, levels, crafts, character, plans, planning, intake, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -49,6 +50,7 @@ const HULL_KINDS: &[&str] = &[
     "hull_silent", "hull_hold", "hull_chain", "hull_may_ask", "hull_fill", "hull_run",
     "reply_tool_names", "reply_tool_verdict_spec", "reply_verdict", "reply_offered", "reply_sayable", "reply_with_words",
     "reply_from_tool", "reply_did_line", "graph_next", "graph_when_words", "graph_rounds",
+    "hull_judge_of", "reply_read_blocks", "reply_judged", // slice 3
 ];
 
 const PORTED_KINDS: &[&str] = &[
@@ -56,6 +58,7 @@ const PORTED_KINDS: &[&str] = &[
     "hull_silent", "hull_hold", "hull_chain", "hull_may_ask", "hull_fill", "hull_run",
     "reply_tool_names", "reply_tool_verdict_spec", "reply_verdict", "reply_offered", "reply_sayable", "reply_with_words",
     "reply_from_tool", "reply_did_line", "graph_next", "graph_when_words", "graph_rounds",
+    "hull_judge_of", "reply_read_blocks", "reply_judged", // slice 3
     // 0.3.0 A3 (canon 0012 §4.3): THE STAMP (chain-v0)
     "objectives_state",
     "objectives_state_words",
@@ -90,6 +93,10 @@ const PORTED_KINDS: &[&str] = &[
     "plan_names",
     "intake_size", "intake_fronted", "intake_propose", "intake_size_ask", "intake_sized_of", "intake_read_form", "intake_merge",
     "intake_answers", "intake_says", "intake_stopped_words", "intake_answered", "intake_names",
+    // 0.3.0 THE INTENTION ENGINE, slice 3 (planning-v0): planner, critic, reviewers, the plan page
+    "planning_known", "planning_words", "planning_plan_ask", "planning_critic_ask", "planning_review_ask", "planning_check",
+    "planning_reviewers", "planning_read_plan", "planning_read_judgement", "planning_after", "planning_says", "planning_headline",
+    "planning_proposed", "planning_names",
     "chain_yes_kind",
     "chain_what_of",
     "chain_stamp_reason",
@@ -2095,6 +2102,55 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             same!(intake::answered_payload(s(&inp["intake_id"]), s(&inp["intention_id"]), s(&inp["person"]), &keys), exp["payload"].clone(), "payload");
         }
         "intake_names" => same!(intake::names(), exp.clone(), "names"),
+        "planning_known" => {
+            let k = planning::known_clean(&inp["agents"], &inp["tools"]);
+            same!(json!({"words": planning::known_words(&k), "known": k}), exp.clone(), "the record as the planner is shown it");
+        }
+        "planning_words" => same!(
+            json!({"plan": planning::plan_words(&inp["body"]), "carried": planning::carried_words(&inp["characteristics"]),
+                   "answers": planning::answers_words(&inp["answered"]), "found": planning::found_words(&inp["found"])}),
+            exp.clone(),
+            "the plain lines"
+        ),
+        "planning_plan_ask" => same!(
+            json!(planning::plan_ask(&inp["words"], &inp["answered"], &inp["characteristics"], &inp["known"], &inp["again"])),
+            exp["words"].clone(),
+            "what the planner is handed"
+        ),
+        "planning_critic_ask" => same!(
+            json!(planning::critic_ask(&inp["words"], &inp["characteristics"], &inp["body"], &inp["found"], inp["round"].as_i64().unwrap())),
+            exp["words"].clone(),
+            "what the critic is handed"
+        ),
+        "planning_review_ask" => same!(
+            json!(planning::review_ask(s(&inp["name"]), s(&inp["why"]), &inp["words"], &inp["characteristics"], &inp["body"], &inp["found"], &inp["critique"])),
+            exp["words"].clone(),
+            "what a reviewer is handed"
+        ),
+        "planning_check" => same!(json!(planning::check(&inp["body"], &inp["known"])), exp["found"].clone(), "what the kernel's own check found"),
+        "planning_reviewers" => same!(planning::reviewers(&inp["characteristics"], &inp["body"]), exp["reviewers"].clone(), "who reviews, and why"),
+        "planning_read_plan" => {
+            let (fields, summary, no) = planning::read_plan(&inp["shape"]);
+            same!(json!({"fields": fields, "summary": summary, "refusal": no}), exp.clone(), "the plan read back");
+        }
+        "planning_read_judgement" => same!(planning::read_judgement(s(&inp["head"]), &inp["shape"]), exp["judgement"].clone(), "the judgement read back"),
+        "planning_after" => same!(
+            json!({"next": planning::after_critique(inp["verdict"].as_str(), &inp["found"], inp["round"].as_i64().unwrap()),
+                   "why": planning::again_why(inp["verdict"].as_str(), &inp["found"])}),
+            exp.clone(),
+            "where the job goes after the critic"
+        ),
+        "planning_says" => {
+            let names: Vec<String> = inp["names"].as_array().map(|a| a.iter().map(|n| s(n).to_string()).collect()).unwrap_or_default();
+            same!(json!(planning::says(s(&inp["state"]), inp["round"].as_i64().unwrap(), inp["note"].as_str(), &names)), exp["says"].clone(), "what the person is told");
+        }
+        "planning_headline" => same!(json!(planning::headline(&inp["reviews"])), exp["lines"].clone(), "the lines not to miss"),
+        "planning_proposed" => same!(
+            planning::proposed_payload(s(&inp["plan_id"]), s(&inp["intention_id"]), inp["version"].as_i64().unwrap(), s(&inp["pin"])),
+            exp["payload"].clone(),
+            "the fact's payload"
+        ),
+        "planning_names" => same!(planning::names(), exp.clone(), "names"),
         "chain_rule" => {
             same!(chain::rule_of(s(&inp["by"])), s(&exp["rule"]), "rule");
             same!(chain::is_person(s(&inp["by"])), exp["person"].as_bool().unwrap(), "person");
@@ -3557,7 +3613,7 @@ fn check_hull(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "hull_fill" => same!(hull::fill(&inp["template"], &inp["state"]), exp["value"], "the filled words"),
         "hull_run" => {
             let g = &inp["graph"];
-            let mut run = hull::start(g, &st(&inp["text"]), &st(&inp["edge"]), &list(&inp["notes"]), &list(&inp["steps"]), &list(&inp["read"]));
+            let mut run = hull::start(g, &st(&inp["text"]), &st(&inp["edge"]), &list(&inp["notes"]), &list(&inp["steps"]), &list(&inp["read"]), &inp["carries"]);
             let mut trace: Vec<Value> = Vec::new();
             let mut script: std::collections::VecDeque<Value> = inp["script"].as_array().cloned().unwrap_or_default().into();
             loop {
@@ -3576,13 +3632,17 @@ fn check_hull(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             same!(json!(hull::hop_ok(&run)), exp["ok"], "ended well");
             same!(json!(hull::opening_step(g)), exp["opening"], "the opening line");
         }
+        "hull_judge_of" => same!(json!(hull::judge_of(&inp["graph"], &st(&inp["text"]), &st(&inp["edge"]), &inp["carries"])), exp["judge"], "the judgement the first working step ends in"),
+        "reply_read_blocks" => same!(reply::read_blocks(&inp["shape"]), exp["blocks"], "what the kernel reads back"),
+        "reply_judged" => same!(json!(reply::judged(&st(&inp["head"]), &inp["answer"]).map(|(w, y)| vec![w, y])), exp["judged"], "the judgement read from its line"),
         "reply_tool_names" => {
             let verdicts: serde_json::Map<String, Value> =
-                ["security", "identity", "review", "grade", "risk", "size"].iter().map(|h| (h.to_string(), json!(reply::verdicts(h)))).collect();
+                ["security", "identity", "review", "grade", "risk", "size", "critique", "assess"].iter().map(|h| (h.to_string(), json!(reply::verdicts(h)))).collect();
             same!(
                 json!({"tool": reply::TOOL, "capability": reply::CAPABILITY, "dial": reply::DIAL, "dial_default": reply::DIAL_DEFAULT,
                        "recorded": reply::RECORDED, "no_answer": reply::NO_ANSWER, "compare": reply::COMPARE, "intake": reply::INTAKE,
-                       "system_words": reply::SYSTEM_WORDS, "spec": reply::tool_spec(), "verdicts": verdicts}),
+                       "plan": reply::PLAN, "pointed": reply::POINTED, "points_max": reply::POINTS_MAX, "plan_block": reply::PLAN_BLOCK,
+                       "summary_block": reply::SUMMARY_BLOCK, "system_words": reply::SYSTEM_WORDS, "spec": reply::tool_spec(), "verdicts": verdicts}),
                 exp.clone(),
                 "the reply tool's fixed words"
             );

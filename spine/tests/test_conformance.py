@@ -31,6 +31,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the `mitl_system` kind (mitl-v0) · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the kinds `purge_key` · `nothing_held` · `weather_words` (tools-v0) · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: the `character_*` kinds (character-v0) and the `plan_*` kinds (plans-v0) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review — the `planning_*` kinds (planning-v0); `hull_run` takes `carries`; `hull_judge_of` · `reply_read_blocks` · `reply_judged` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the `intake_*` kinds; `hull_judging` takes `sizing` · 2026-12-30
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
@@ -43,7 +44,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, chain, character, plans, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, chain, character, plans, planning, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -130,7 +131,7 @@ def _hull_case(kind, inp, exp):
         assert hull.fill(inp["template"], inp["state"]) == exp["value"]
     elif kind == "hull_run":                     # THE RUN: start, then step and feed by the script; the trace and the last run are the law
         g = inp["graph"]
-        run = hull.start(g, inp["text"], edge=inp["edge"], notes=inp["notes"], steps=inp["steps"], read=inp["read"])
+        run = hull.start(g, inp["text"], edge=inp["edge"], notes=inp["notes"], steps=inp["steps"], read=inp["read"], carries=inp.get("carries"))
         trace, script = [], list(inp["script"])
         while True:
             st = hull.step(g, run)
@@ -143,9 +144,17 @@ def _hull_case(kind, inp, exp):
             assert json.loads(json.dumps(fed)) == fed, "a run is plain data: it is the checkpoint"
             run = fed
         assert (trace, run, hull.hop_ok(run), hull.opening_step(g)) == (exp["trace"], exp["run"], exp["ok"], exp["opening"])
+    elif kind == "hull_judge_of":                # slice 3: the judgement the first working step of a run would end in, read from the graph alone
+        assert hull.judge_of(inp["graph"], inp["text"], edge=inp["edge"], carries=inp["carries"]) == exp["judge"]
+    elif kind == "reply_read_blocks":            # slice 3: what the kernel reads back out of a typed reply
+        assert reply.read_blocks(inp["shape"]) == exp["blocks"]
+    elif kind == "reply_judged":
+        got = reply.judged(inp["head"], inp["answer"])
+        assert (list(got) if got else None) == exp["judged"]
     elif kind == "reply_tool_names":
         assert {"tool": reply.TOOL, "capability": reply.CAPABILITY, "dial": reply.DIAL, "dial_default": reply.DIAL_DEFAULT,
-                "recorded": reply.RECORDED, "no_answer": reply.NO_ANSWER, "compare": reply.COMPARE, "intake": reply.INTAKE, "system_words": reply.SYSTEM_WORDS,
+                "recorded": reply.RECORDED, "no_answer": reply.NO_ANSWER, "compare": reply.COMPARE, "intake": reply.INTAKE, "plan": reply.PLAN, "pointed": list(reply.POINTED),
+                "points_max": reply.POINTS_MAX, "plan_block": reply.PLAN_BLOCK, "summary_block": reply.SUMMARY_BLOCK, "system_words": reply.SYSTEM_WORDS,
                 "spec": reply.TOOL_SPEC, "verdicts": {k: list(v) for k, v in reply.VERDICTS.items()}} == exp
     elif kind == "reply_tool_verdict_spec":
         assert (reply.verdict_spec(inp["head"]), reply.verdict_words(inp["head"])) == (exp["spec"], exp["words"])
@@ -842,7 +851,8 @@ def test_fixture(contract, case):
         assert reply.shape(inp["answer"], inp["details"], inp["did"], inp["next"], inp["cannot"]) == exp["shape"]
     # ---- orreth.hull/1 (0.3.0 Phase B, B1): the hull's pure laws, shared with the Rust firmware hull ----
     elif kind.startswith("hull_") or kind in ("reply_tool_names", "reply_tool_verdict_spec", "reply_verdict", "reply_offered", "reply_sayable",
-                                             "reply_with_words", "reply_from_tool", "reply_did_line", "graph_next", "graph_when_words", "graph_rounds"):
+                                             "reply_with_words", "reply_from_tool", "reply_did_line", "graph_next", "graph_when_words", "graph_rounds",
+                                             "hull_judge_of", "reply_read_blocks", "reply_judged"):
         _hull_case(kind, inp, exp)
     elif kind == "reply_plain":                  # ... and written as plain text
         from orreth_spine import reply
@@ -1394,6 +1404,38 @@ def test_fixture(contract, case):
         assert intake.answered_payload(inp["intake_id"], inp["intention_id"], inp["person"], inp["keys"]) == exp["payload"]
     elif kind == "intake_names":
         assert intake.names() == exp
+    elif kind == "planning_known":               # 0.3.0 THE INTENTION ENGINE, slice 3 (planning-v0): planner, critic, reviewers, the plan page
+        k = planning.known_clean(inp["agents"], inp["tools"])
+        assert {"known": k, "words": planning.known_words(k)} == exp
+    elif kind == "planning_words":
+        assert {"plan": planning.plan_words(inp["body"]), "carried": planning.carried_words(inp["characteristics"]),
+                "answers": planning.answers_words(inp["answered"]), "found": planning.found_words(inp["found"])} == exp
+    elif kind == "planning_plan_ask":
+        assert planning.plan_ask(inp["words"], inp["answered"], inp["characteristics"], inp["known"], inp["again"]) == exp["words"]
+    elif kind == "planning_critic_ask":
+        assert planning.critic_ask(inp["words"], inp["characteristics"], inp["body"], inp["found"], inp["round"]) == exp["words"]
+    elif kind == "planning_review_ask":
+        assert planning.review_ask(inp["name"], inp["why"], inp["words"], inp["characteristics"], inp["body"], inp["found"], inp["critique"]) == exp["words"]
+    elif kind == "planning_check":
+        assert planning.check(inp["body"], inp["known"]) == exp["found"]
+    elif kind == "planning_reviewers":
+        assert planning.reviewers(inp["characteristics"], inp["body"]) == exp["reviewers"]
+    elif kind == "planning_read_plan":
+        fields, summary, no = planning.read_plan(inp["shape"])
+        assert {"fields": fields, "summary": summary, "refusal": no} == exp
+    elif kind == "planning_read_judgement":
+        assert planning.read_judgement(inp["head"], inp["shape"]) == exp["judgement"]
+    elif kind == "planning_after":
+        assert {"next": planning.after_critique(inp["verdict"], inp["found"], inp["round"]),
+                "why": planning.again_why(inp["verdict"], inp["found"])} == exp
+    elif kind == "planning_says":
+        assert planning.says(inp["state"], inp["round"], inp["note"], inp["names"]) == exp["says"]
+    elif kind == "planning_headline":
+        assert planning.headline(inp["reviews"]) == exp["lines"]
+    elif kind == "planning_proposed":
+        assert planning.proposed_payload(inp["plan_id"], inp["intention_id"], inp["version"], inp["pin"]) == exp["payload"]
+    elif kind == "planning_names":
+        assert planning.names() == exp
     elif kind == "chain_rule":                   # 0.3.0 A3 THE STAMP (chain-v0)
         assert {"rule": chain.rule_of(inp["by"]), "person": chain.is_person(inp["by"])} == exp
     elif kind == "chain_yes_kind":

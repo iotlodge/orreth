@@ -3839,6 +3839,88 @@ keeps the librarian's earlier label. Not walked by JB.
 
 *Next:* slice 3, the plan, its critique and review, and the plan page.
 
+### The intention engine, slice 3: plan, critique, review, the plan page (2026-12-30, on JB's word: “Please move onto Slice 3. I am remote for several hours. Commit and Push when ready”)
+
+JB agreed decisions 149–160 as they stand (“In agreement with your decisions here. May change down
+road but right now, they're good to move forward”). He was away for this slice, so nothing was
+asked of him; every decision below was made alone and is his to overturn. The plain account for JB
+is “Slice 3 as built” in `docs/rearch/0.3.0-how-it-works-today.md`. This is the record.
+
+**What is built, on both kernels (schema 39).**
+
+- **The rules** (`planning.py` · `planning.rs`, pure): `known_clean` · `known_words` (the kernel's
+  record of agents and tools as the planner is shown it), `plan_ask` · `critic_ask` · `review_ask`
+  (what each is handed, word for word), `check` (each agent and tool a plan names that is not on
+  record), `reviewers` (who reviews, by fixed rules, each with the reason), `read_plan` ·
+  `read_judgement` (the typed replies read back), `after_critique` · `again_why`, `says`,
+  `headline`.
+- **The ground** (`planning.py` · `planning_live.rs`, table `spine_plan_makings`): `open_for` (a job
+  whose form is answered), `turn` on the kernel's own beat, `again` (the owner asks for a plan that
+  could not be written), `view` (the page). States: `planning` · `checking` · `review` ·
+  `proposed` · `stuck` · `stopped`.
+- **On the plan** (`plans.py` · `plans_live.rs`): `propose`, a draft becomes `proposed`, the state
+  kept in `spine_states` and the fact `orreth.plan.proposed.v1` on the record. `contracts/v1` is
+  untouched: `proposed` was already one of a plan's states.
+- **The doors:** `GET /plans` (the seated person's plans in the making and made),
+  `GET /plans?intention=` (the page, its owner's alone), `POST /plans/again` `{intention_id}`.
+- **The typed replies** (`reply.py` · `reply.rs`): `plan` (summary, objectives, gaps; the fields
+  are kept in the reply as one block of canonical JSON), `critique` (`good` · `revise`) and
+  `assess` (`clear` · `concerns` · `stop`), the last two with up to six points; `read_blocks` and
+  `judged` read them back.
+- **The flow language** (`crafts.py` · `crafts.rs`, `hull.py` · `hull.rs`): the step kind `route`
+  (does no work; a run passes through it at once; it must have a way out that always holds); the
+  `when` key `carries` (one thing a job carries and the values that take the way, checked against
+  the kernel's own lists); a think step's own `charge` (at most 1,200 characters); the judgements
+  `plan` · `critique` · `assess`; `hull.start` takes what the job carries; `hull.judge_of`.
+- **The agents' side** (`resident.py` · `firmware.rs`, `intent.carried_under`): an ask filed under a
+  job's marker is served with what that job carries in hand; a step's `charge` is read with the
+  agent's own words at that step; a step that names its own judgement is always offered the reply
+  tool.
+- **Four flows and four templates** (shipped files): `planner.v0` · `critic.v0` · `security.v0` ·
+  `mitl.v0`, new, and each agent's template now names its own. Each flow opens with a route on the
+  fixed opening words of the kernel's ask and otherwise takes the one thought it took before.
+  Security's review branches on regulated and on restricted data; mitl's on critical work.
+- **The Console and the guide:** the plan page in the chat, `my plans`, the guide's section
+  `front-desk`.
+
+**Proven.** `spine/tests/test_planning.py` (three tests) and `tests/planning.rs` (one Rust kernel
+lit alone, through its own doors and on its own beat), both on JB's Tavily sentence. Shared cases:
+`planning-v0.json` (77), new; `reply-v0.json` (+46), `crafts-v0.json` (+27), `hull-v0.json` (+18);
+`intake-v0.json` (the words said once a form is answered); `schema-v0.json` at 39 with 75 tables.
+
+**Decisions made alone, for JB to overturn.**
+
+| # | Decided |
+|---|---|
+| 161 | The kernel's fixed code moves a job from agent to agent. IntentOps's model is not asked who is next. JB's decision 2 (fixed rules first) read onto the workflow; IntentOps keeps the form. |
+| 162 | The planner writes the plan at most three times for one job (`ROUNDS_MAX`). After that the plan goes on to review with the open points shown. |
+| 163 | A reply the kernel cannot read as a plan goes back to the planner with the reason and counts as a writing; at the limit the job is `stuck`. |
+| 164 | The kernel's check of a plan is of names only (agent, tool) against its record. Findings are kept on the making's row, beside the plan, never in the plan's body. |
+| 165 | “What exists” is the agents joined in this world, the tools the kernel declares, and the tool servers on the shelf that are not retired. Skills and models are not shown to the planner yet. |
+| 166 | Reviewers by fixed rules: security for confidential, restricted or regulated data, or a grave act; mitl for high or critical criticality, or a grave act. No other reviewer in this slice. |
+| 167 | A reviewer's `stop` is shown at the top of the page and blocks nothing until slice 4 gives approval a meaning. |
+| 168 | Silence: the planner 300 s (the job is `stuck`, with a way to ask again), the critic 240 s and a reviewer 240 s (the plan goes on, and the page names who did not answer). |
+| 169 | An agent's flow picks its way by the fixed opening words of the kernel's ask (`WRITE THE PLAN` · `CHECK THIS PLAN` · `REVIEW THIS PLAN`). |
+| 170 | A step with its own `judge` is always offered the reply tool, whatever the dial says of that agent. The planner's and mitl's other replies are unchanged. |
+| 171 | The stricter review steps and their words: security on `pci` · `pii`, security on restricted data, mitl on critical work. A first cut, kept as files in the inventory. |
+| 172 | A job answered before this build is planned at the first beat after the restart. A stopped job stops the making of its plan; the plan's own record is left as it stood. |
+
+**The test of “one hull”.** No program code was written for any one of the four roles: each role's
+plan work is a flow in the inventory. Still written per role, and older than this slice: mitl's
+standing words (`mitl::SYSTEM`), `hull.judging_for` (a judgement picked by an agent's function
+when its step names none), and each duty check's reader.
+
+**Said plainly, what is not built or not proven.** Nothing approves a plan and nothing runs from
+one. No model was involved: the planner's, the critic's and the reviewers' typed replies were
+written by the proofs, so whether a real model fills the plan's shape is unknown. The plan page was
+not seen in a browser. An act marked “read” is still believed, and whether the named agent may use
+the named tool is not checked (slice 4). Reasoning depth is carried and does not yet choose a model.
+The page shows no cost. A proposed plan cannot be sent back by its owner. The flow language cannot
+ask several agents at once; the kernel asks the reviewers together itself. The Python reference
+agent still runs only think · echo · import steps. Not walked by JB.
+
+*Next:* slice 4, one approval, and the door reads the plan.
+
 ---
 
 ## 18. Questions for JB — each with why it is asked

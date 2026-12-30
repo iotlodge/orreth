@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp3, THE WORKSHOP v0 · 2026-10-06
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE WIZARD held to the kernel's laws and to W118's (JB's lock 2026-10-12) · 2026-10-12
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE STUDIO sp11 THE AGENT MAKES IT ALL: the maker's proof (canon 0011 §6) · 2026-10-16
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): the step kind `route` joins the kinds the kernel reads and the canvas knows · 2026-12-30
 """THE WORKSHOP v0 on the reference (canon 0010 lock 6 · lock 8 · 0005 Phase 8 sp3): the graph declaration
 BRANCHES (a way out wears `when`: the hull's edge · the ask's words · the last reply; one default at most;
 forward only) and the hull picks the way out as the run goes, saying each pick in the journey; a node's refs
@@ -206,9 +207,10 @@ def test_the_wizards_drafts_are_ordinary_drafts_the_kernel_cuts():
     # the inspector offers every kind the hull runs, and only those
     html = GLASS.read_text("utf-8")
     assert 'const NODE_KINDS = ["think", "echo", "import"]' in html, "the kinds the Workshop offers a person drifted"
-    # 0.3.0 B1: the kernel reads three more (tool · ask · wait, run by its own firmware agents); the canvas knows all six, offers three
-    assert 'const KNOWN_KINDS = ["think", "echo", "import", "tool", "ask", "wait"]' in html, "the glass's known step kinds drifted from the kernel's"
-    assert tuple(crafts.NODE_KINDS) == ("think", "echo", "import", "tool", "ask", "wait")
+    # 0.3.0 B1: the kernel reads three more (tool · ask · wait, run by its own firmware agents); slice 3: and `route`, which only picks the way.
+    # The canvas knows all seven, offers three
+    assert 'const KNOWN_KINDS = ["think", "echo", "import", "tool", "ask", "wait", "route"]' in html, "the glass's known step kinds drifted from the kernel's"
+    assert tuple(crafts.NODE_KINDS) == ("think", "echo", "import", "tool", "ask", "wait", "route")
 
 
 def test_the_wizard_stands_on_the_first_screen_and_goes_through_the_chats_own_doors():

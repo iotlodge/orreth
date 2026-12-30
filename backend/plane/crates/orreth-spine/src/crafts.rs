@@ -13,6 +13,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — a check may name its slowest pace (`slowest_s`), `pace_every`, and the words of the owner's act · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — `policy_weakens`; a version that slows a duty, lets it be slowed further or drops it is the owner's alone; the mint's words say what weakens · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the duty check `jobs-asked` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the flow language: the `route` step, the `when` on what a job `carries`, a think step's own `charge`, the judgements `plan` · `critique` · `assess` · 2026-12-30
 //! THE SHELF WIDENED (canon 0010 lock 3 · lock 6 · 0004 AG-9), PURE — the laws
 //! `orreth_spine.crafts` keeps, word for word (fixture `crafts-v0.json`): the craft
 //! kinds a body is made of (`template · prompt · skill · policy · graph · binding ·
@@ -28,16 +29,26 @@ use serde_json::{json, Value};
 
 pub const CONTRACT: &str = "orreth.crafts/1";
 pub const CRAFT_KINDS: [&str; 7] = ["template", "prompt", "skill", "policy", "graph", "binding", "golden"];
-pub const NODE_KINDS: [&str; 6] = ["think", "echo", "import", "tool", "ask", "wait"]; // 0.3.0 B1: `tool` · `ask` · `wait`
+pub const NODE_KINDS: [&str; 7] = ["think", "echo", "import", "tool", "ask", "wait", "route"]; // 0.3.0 B1: `tool` · `ask` · `wait`
 /// 0.3.0 B1: the judgements a think step may be told to end in.
-pub const JUDGES: [&str; 6] = ["security", "identity", "review", "grade", "risk", "compare"];
+pub const JUDGES: [&str; 9] = ["security", "identity", "review", "grade", "risk", "compare", "plan", "critique", "assess"];
+/// Slice 3: the kernel's own lists (`character`), by the name a `when.carries` reads.
+pub const CARRIES_LISTS: [(&str, &[&str]); 5] = [
+    ("criticality", &["low", "medium", "high", "critical"]),
+    ("criticality_of", &["business", "kernel"]),
+    ("classification", &["public", "internal", "confidential", "restricted"]),
+    ("regulation", &["pci", "pii"]),
+    ("reasoning_depth", &["very-high", "high", "medium", "low", "auto"]),
+];
+/// Slice 3: a think step's own words (`charge`), at most this long.
+pub const CHARGE_MAX: usize = 1200;
 /// 0.3.0 B1: the most a graph may declare for `rounds` (how often one step may run).
 pub const ROUNDS_MAX: i64 = 12;
 /// 0.3.0 B1: a wait step rests a day at most.
 pub const WAIT_MAX_S: i64 = 86400;
 // // Phase 8 sp5: `import` runs a repo'd graph inside the hull
 /// Phase 8 sp3: what a way out may be conditioned on — the hull's edge · the ask's words · the last reply.
-pub const WHEN_KEYS: [&str; 4] = ["edge", "ask", "reply", "verdict"]; // 0.3.0 B1: `verdict`, the last judgement
+pub const WHEN_KEYS: [&str; 5] = ["edge", "ask", "reply", "verdict", "carries"]; // 0.3.0 B1: `verdict`, the last judgement
 pub const EDGES: [&str; 3] = ["chat", "work", "event"];
 pub const STRUCTURAL: [&str; 5] = ["objective", "intention", "thought", "action", "observation"];
 pub const TEMPLATE_KINDS: [&str; 3] = ["resident", "firmware", "agent"];
@@ -969,6 +980,15 @@ pub fn validate_graph(g: &Value) -> Value {
         if kind == "wait" && !whole_in(n.get("seconds"), 1, WAIT_MAX_S) {
             return no(format!("node {}: a wait step names `seconds` — a whole number from 1 to {WAIT_MAX_S}", repr_str(&id)));
         }
+        if let Some(c) = n.get("charge").filter(|c| !c.is_null()) {
+            // slice 3: a think step's own words, read with the agent's own at that step
+            if kind != "think" || !c.as_str().is_some_and(|x| !x.trim().is_empty() && x.chars().count() <= CHARGE_MAX) {
+                return no(format!(
+                    "node {}: `charge` is for a think step — the words it reads at that step, {CHARGE_MAX} characters at most",
+                    repr_str(&id)
+                ));
+            }
+        }
         if let Some(j) = n.get("judge").filter(|j| !j.is_null()) {
             if kind != "think" || !j.as_str().is_some_and(|x| JUDGES.contains(&x)) {
                 return no(format!("node {}: `judge` is for a think step, and is one of {}", repr_str(&id), JUDGES.join(", ")));
@@ -1005,11 +1025,18 @@ pub fn validate_graph(g: &Value) -> Value {
             continue;
         };
         let Some(wm) = w.as_object().filter(|m| m.len() == 1) else {
-            return no(format!("the way out of {} to {}: `when` is one of {{edge}}, {{ask}}, {{reply}} or {{verdict}}", repr_str(&from), repr_str(&to)));
+            return no(format!("the way out of {} to {}: `when` is one of {{edge}}, {{ask}}, {{reply}}, {{verdict}} or {{carries}}", repr_str(&from), repr_str(&to)));
         };
         let (k, v) = wm.iter().next().unwrap();
         if !WHEN_KEYS.contains(&k.as_str()) {
-            return no(format!("the way out of {} to {}: `when` is one of {{edge}}, {{ask}}, {{reply}} or {{verdict}}", repr_str(&from), repr_str(&to)));
+            return no(format!("the way out of {} to {}: `when` is one of {{edge}}, {{ask}}, {{reply}}, {{verdict}} or {{carries}}", repr_str(&from), repr_str(&to)));
+        }
+        if k == "carries" {
+            // slice 3: one thing the job carries, and the values that take this way
+            if let Some(why) = carries_refusal(v) {
+                return no(format!("the way out of {} to {}: {why}", repr_str(&from), repr_str(&to)));
+            }
+            continue;
         }
         if k == "edge" && !v.as_str().is_some_and(|x| EDGES.contains(&x)) {
             return no(format!(
@@ -1022,6 +1049,16 @@ pub fn validate_graph(g: &Value) -> Value {
         }
         if k != "edge" && !v.as_str().is_some_and(|x| !x.trim().is_empty()) {
             return no(format!("the way out of {} to {}: `when.{k}` is a pattern — the words to look for", repr_str(&from), repr_str(&to)));
+        }
+    }
+    // slice 3: a route step does no work, so it must always have somewhere to go
+    for n in nodes {
+        let id = n.get("id").and_then(Value::as_str).unwrap_or_default();
+        if n.get("kind").and_then(Value::as_str) == Some("route") && !defaults.iter().any(|d| d == id) {
+            return no(format!(
+                "node {}: a route step picks a way and does nothing else — it needs one way out with no `when`, taken when no other holds",
+                repr_str(id)
+            ));
         }
     }
     // 0.3.0 B1: a graph may come back to a step only when it says how often
@@ -1060,10 +1097,46 @@ pub fn node<'a>(g: &'a Value, node_id: &str) -> Option<&'a Value> {
 
 /// A way out, in words (rule 13): `when the ask took the chat edge` · `when the ask says
 /// /weather/` · `when the reply says /HOLD/` · `when the judgement is /D|E|F/` · `otherwise`.
+/// Why a `when.carries` does not read, or nothing: it names one thing a job carries and the values that take the way.
+pub fn carries_refusal(v: &Value) -> Option<String> {
+    let names: Vec<&str> = CARRIES_LISTS.iter().map(|(k, _)| *k).collect();
+    let one = v.as_object().filter(|m| m.len() == 1).and_then(|m| m.iter().next());
+    let Some((key, vals)) = one.filter(|(k, _)| names.contains(&k.as_str())) else {
+        return Some(format!("`when.carries` names one of {} and the values that take this way", names.join(", ")));
+    };
+    let list = CARRIES_LISTS.iter().find(|(k, _)| k == key).map(|(_, l)| *l).unwrap_or(&[]);
+    let good = vals.as_array().is_some_and(|a| !a.is_empty() && a.iter().all(|x| x.as_str().is_some_and(|s| list.contains(&s))));
+    (!good).then(|| format!("`when.carries.{key}` is a list of one or more of {}", list.join(", ")))
+}
+
+/// Does what the job carries take this way? A list of tags hits when any of them is named.
+pub fn carries_hit(v: &Value, carries: &Value) -> bool {
+    if carries_refusal(v).is_some() || !carries.is_object() {
+        return false;
+    }
+    let (key, vals) = v.as_object().and_then(|m| m.iter().next()).unwrap();
+    let vals = vals.as_array().cloned().unwrap_or_default();
+    match &carries[key] {
+        Value::Array(have) => have.iter().any(|x| vals.contains(x)),
+        have => vals.contains(have),
+    }
+}
+
 pub fn when_words(e: &Value) -> String {
     let Some((k, v)) = e.get("when").and_then(Value::as_object).and_then(|m| m.iter().next()) else {
         return "otherwise".into();
     };
+    if k == "carries" {
+        // slice 3
+        let one = v.as_object().filter(|m| m.len() == 1).and_then(|m| m.iter().next());
+        return match one {
+            Some((key, Value::Array(vals))) => {
+                format!("when the job carries {key} {}", vals.iter().map(crate::py::python_str).collect::<Vec<_>>().join(" or "))
+            }
+            Some((key, vals)) => format!("when the job carries {key} {}", crate::py::python_str(vals)),
+            None => "when the job carries ? ".trim_end().to_string(),
+        };
+    }
     let v = crate::py::python_str(v);
     match k.as_str() {
         "edge" => format!("when the ask took the {v} edge"),
@@ -1094,7 +1167,9 @@ pub fn next_node(g: &Value, node_id: &str, ctx: &Value) -> (Option<String>, Opti
             continue;
         };
         let pat = crate::py::python_str(v);
-        let hit = if k == "edge" {
+        let hit = if k == "carries" {
+            carries_hit(v, &ctx["carries"]) // slice 3: what the job being served carries (nothing carried: never)
+        } else if k == "edge" {
             let edge = text_of("edge");
             (if edge.is_empty() { "chat" } else { edge.as_str() }) == pat
         } else {

@@ -33,6 +33,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `GET /pace` · `POST /pace` · 2026-12-27
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — what a policy version weakens is carried, said and proven · 2026-12-27
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the ask door's front desk, `GET /intakes`, `POST /intakes/answer`, the beat's turn · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — `GET /plans` (the plan page) · `POST /plans/again`; plans in the making move on the kernel's beat · 2026-12-30
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -903,6 +904,19 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                             return self._json(404, {"error": intake.NO_INTAKE})
                         return self._json(200, {"intake": got})
                     return self._json(200, {"intakes": intake.waiting(conn, person) if person else []})
+            if path == "/plans":                         # slice 3 THE PLAN PAGE: my plans in the making and made (?intention= one, whole)
+                from . import planning
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    from urllib.parse import parse_qs
+                    one = (parse_qs(self.path.partition("?")[2]).get("intention") or [""])[0]
+                    if one:
+                        try:
+                            return self._json(200, {"page": planning.view(conn, one, person=person or "")})
+                        except planning.PlanningRefused as e:
+                            return self._json(404, {"error": str(e)})
+                    rows = planning.mine(conn, person) if person else []
+                    return self._json(200, {"plans": [{k: r[k] for k in ("making_id", "intention_id", "words", "state", "says", "round", "at", "state_at")}
+                                                      for r in rows]})
             if path == "/pace":                          # 0.3.0 B4 THE PACE LEVER: the pace of the built-in agents' checks, for anyone seated
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, proof.pace_view(conn))
@@ -1266,6 +1280,15 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     except levels.LevelRefused as e:
                         return self._json(400, {"error": str(e)})
                 return self._json(202, made)
+            if path == "/plans/again":                    # slice 3: the owner asks for a plan that could not be written to be written again
+                if not person:
+                    return self._json(401, {"error": "this is a person's word — knock with your seat"})
+                from . import planning
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    try:
+                        return self._json(200, {"page": planning.again(conn, str(p.get("intention_id") or ""), person=person)})
+                    except planning.PlanningRefused as e:
+                        return self._json(400, {"error": str(e)})
             if path == "/intakes/answer":                 # slice 2: the person answers IntentOps's form, once
                 if not person:
                     return self._json(401, {"error": "this is a person's word — knock with your seat"})
@@ -2182,6 +2205,11 @@ class BridgeRig:
                 try:                               # slice 2: requests at the front desk move on the same beat
                     from . import intake
                     intake.turn(conn)
+                except Exception:
+                    pass
+                try:                               # slice 3: plans in the making move on the same beat
+                    from . import planning
+                    planning.turn(conn)
                 except Exception:
                     pass
                 self._nap(3)

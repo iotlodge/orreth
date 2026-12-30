@@ -1,0 +1,39 @@
+{
+  "format": "orreth-graph/1",
+  "name": "planner.v0",
+  "version": "0.1.0",
+  "words": "the planner's flows: asked by the kernel to write a job's plan, it writes the whole plan as typed fields; anything else is one metered thought, as before",
+  "entry": "route",
+  "nodes": [
+    {
+      "id": "route",
+      "kind": "route",
+      "words": "which flow this ask takes, by how it opens"
+    },
+    {
+      "id": "plan",
+      "kind": "think",
+      "judge": "plan",
+      "words": "write the whole plan for the job, as typed fields",
+      "charge": "You are writing the whole plan for one job. Put the objectives in the order they are done. Give each to one agent on the kernel's list, say what must be seen true for it to count as done, and list every act it needs with its exact target. Mark an act as read only when it changes nothing. Whatever cannot be done with what exists today goes under what cannot be done, in plain words. A plan that hides a gap is worse than a plan with one."
+    },
+    {
+      "id": "think",
+      "kind": "think",
+      "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+    }
+  ],
+  "edges": [
+    {
+      "from": "route",
+      "to": "plan",
+      "when": {
+        "ask": "^WRITE THE PLAN"
+      }
+    },
+    {
+      "from": "route",
+      "to": "think"
+    }
+  ]
+}

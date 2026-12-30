@@ -52,6 +52,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (W86 · W87): `POST /watches/rest` · `POST /peers/forget` — the governing word checked INSIDE the handler (`seat.rs`'s door table untouched, rule 9); `/asks/stop` reaches a local ask · 2026-09-29
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `GET /pace` · `POST /pace` · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the ask door's front desk, `GET /intakes`, `POST /intakes/answer`, the beat's turn · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — `GET /plans` (the plan page) · `POST /plans/again`; plans in the making move on the kernel's beat · 2026-12-30
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -900,6 +901,10 @@ pub async fn light(cfg: Config) -> Result<Lit, RoadError> {
                         if let Err(e) = crate::intake_live::turn(&mut g, &w).await {
                             eprintln!("the front desk's turn stumbled: {e}");
                         }
+                        // slice 3: plans in the making move on the same beat
+                        if let Err(e) = crate::planning_live::turn(&mut g, &w).await {
+                            eprintln!("the plan-making turn stumbled: {e}");
+                        }
                     }
                     Err(e) => eprintln!("the intent rail could not reach the ground: {e}"),
                 }
@@ -1122,6 +1127,8 @@ fn router(app: Arc<App>) -> Router {
         .route("/identities/approve", post(identities_approve_post)) // THE ONE YES — the owner's, held for the code
         .route("/identities/probation", post(identities_probation_post)) // 0.3.0 A5b PROBATION: a governing person's word
         .route("/intakes", get(intakes_door)) // slice 2 THE FRONT DESK: my requests still being sized, opened, or waiting on my form
+        .route("/plans", get(plans_door)) // slice 3 THE PLAN PAGE: my plans in the making and made (`?intention=` one, whole)
+        .route("/plans/again", post(plans_again_post)) // … the owner asks for a plan that could not be written to be written again
         .route("/intakes/answer", post(intakes_answer_post)) // … the person answers IntentOps's form, once
         .route("/pace", get(pace_door).post(seconds_post)) // 0.3.0 B4: the pace of the built-in agents' checks (the owner changes it, held for the code)
         .route("/council", get(council_door).post(seconds_post)) // 0.3.0 A5d LEVEL 5: the council (the owner names it, held for the code)
@@ -3361,6 +3368,51 @@ async fn intakes_door(State(app): State<Arc<App>>, Extension(seated): Extension<
     .await;
     match out {
         Ok((code, v)) => answer(code, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `GET /plans` — slice 3 THE PLAN PAGE: the seated person's plans in the making and made; `?intention=` one, whole, its owner's alone.
+async fn plans_door(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, Query(q): Query<HashMap<String, String>>) -> Response {
+    let out = async {
+        let g = ground(&app).await?;
+        if let Some(id) = q.get("intention").filter(|s| !s.is_empty()) {
+            return match crate::planning_live::view(&g, scope(&app), id, &seated.person).await {
+                Ok(page) => Ok::<_, RoadError>((200, json!({"page": page}))),
+                Err(RoadError::Refused(why)) => Ok((404, json!({"error": why}))),
+                Err(e) => Err(e),
+            };
+        }
+        let rows = crate::planning_live::mine(&g, scope(&app), &seated.person).await?;
+        let plans: Vec<Value> = rows
+            .iter()
+            .map(|r| {
+                let mut o = json!({});
+                for k in ["making_id", "intention_id", "words", "state", "says", "round", "at", "state_at"] {
+                    o[k] = r[k].clone();
+                }
+                o
+            })
+            .collect();
+        Ok((200, json!({"plans": plans})))
+    }
+    .await;
+    match out {
+        Ok((code, v)) => answer(code, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /plans/again` — the owner asks for a plan that could not be written to be written again: `{intention_id}`.
+async fn plans_again_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::planning_live::again(&mut g, &app.cfg.world, &s_or(&p, "intention_id", ""), &seated.person).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, json!({"page": v})),
         Err(e) => refuse(e),
     }
 }

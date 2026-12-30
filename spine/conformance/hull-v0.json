@@ -3433,6 +3433,1928 @@
    "expect": {
     "words": "You are the intentops \u2014 a firmware agent of Orreth, named by your function, wearing no persona. Your charge: INTAKE: work out what is missing. You work over what the residents brought into this session \u2014 your recalled notes \u2014 and nothing else. Laws: attribute every point to the resident who said it, by name; never present another's words as your own; plain words anyone can understand; complete, never a teaser."
    }
+  },
+  {
+   "name": "hull_run: a route at the entry is taken at once; the job's regulated data picks security's stricter review (slice 3)",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "security.v0",
+     "version": "0.1.0",
+     "words": "the security agent's flows: asked by the kernel to review a job's plan, it takes a stricter look when the job carries regulated or restricted data; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "by-data",
+       "kind": "route",
+       "words": "which review this plan gets, by the data the job carries"
+      },
+      {
+       "id": "regulated",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches regulated data",
+       "charge": "This job carries regulated data. Go through the plan act by act. For each place card data or data about people is read, kept, sent or shown, say whether the plan names exactly where it goes and who can see it. Anything it does not say is a concern. An act that would send regulated data outside this world, or keep a card number, is a reason to say `stop`."
+      },
+      {
+       "id": "restricted",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches restricted data",
+       "charge": "This job carries restricted data. Go through the plan act by act. For each act say who and what would see that data. An act that shows it to an agent or a tool that does not need it is a concern. An act that sends it outside this world is a reason to say `stop`."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it exposes",
+       "charge": "Review this plan for what it exposes: secrets, outside servers, and who gains the use of what. A secret must be named by its key name and never written out. A new outside server is a concern to state plainly, with what it will be able to see."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "by-data",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      },
+      {
+       "from": "by-data",
+       "to": "regulated",
+       "when": {
+        "carries": {
+         "regulation": [
+          "pci",
+          "pii"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "restricted",
+       "when": {
+        "carries": {
+         "classification": [
+          "restricted"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "review"
+      }
+     ]
+    },
+    "text": "REVIEW THIS PLAN as security. You are asked because the job touches confidential data.",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "assess: concerns \u2014 one thing",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": "concerns"
+     }
+    ],
+    "carries": {
+     "classification": "restricted",
+     "regulation": [
+      "pci"
+     ]
+    }
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "regulated",
+      "declared": {
+       "id": "regulated",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches regulated data",
+       "charge": "This job carries regulated data. Go through the plan act by act. For each place card data or data about people is read, kept, sent or shown, say whether the plan names exactly where it goes and who can see it. Anything it does not say is a concern. An act that would send regulated data outside this world, or keep a card number, is a reason to say `stop`."
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "security.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "route": 1,
+      "by-data": 1,
+      "regulated": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "REVIEW THIS PLAN as security. You are asked because the job touches confidential data.",
+      "reply": "assess: concerns \u2014 one thing",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "regulated": "assess: concerns \u2014 one thing"
+      },
+      "verdict": "concerns",
+      "carries": {
+       "classification": "restricted",
+       "regulation": [
+        "pci"
+       ]
+      }
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph security.v0: route \u2192 think \u00b7 branches at route, by-data \u2014 the way out picked as the run goes"
+   }
+  },
+  {
+   "name": "hull_run: the same flow, a restricted job with no regulated data (slice 3)",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "security.v0",
+     "version": "0.1.0",
+     "words": "the security agent's flows: asked by the kernel to review a job's plan, it takes a stricter look when the job carries regulated or restricted data; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "by-data",
+       "kind": "route",
+       "words": "which review this plan gets, by the data the job carries"
+      },
+      {
+       "id": "regulated",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches regulated data",
+       "charge": "This job carries regulated data. Go through the plan act by act. For each place card data or data about people is read, kept, sent or shown, say whether the plan names exactly where it goes and who can see it. Anything it does not say is a concern. An act that would send regulated data outside this world, or keep a card number, is a reason to say `stop`."
+      },
+      {
+       "id": "restricted",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches restricted data",
+       "charge": "This job carries restricted data. Go through the plan act by act. For each act say who and what would see that data. An act that shows it to an agent or a tool that does not need it is a concern. An act that sends it outside this world is a reason to say `stop`."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it exposes",
+       "charge": "Review this plan for what it exposes: secrets, outside servers, and who gains the use of what. A secret must be named by its key name and never written out. A new outside server is a concern to state plainly, with what it will be able to see."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "by-data",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      },
+      {
+       "from": "by-data",
+       "to": "regulated",
+       "when": {
+        "carries": {
+         "regulation": [
+          "pci",
+          "pii"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "restricted",
+       "when": {
+        "carries": {
+         "classification": [
+          "restricted"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "review"
+      }
+     ]
+    },
+    "text": "REVIEW THIS PLAN as security. You are asked because the job touches confidential data.",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "assess: clear",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": "clear"
+     }
+    ],
+    "carries": {
+     "classification": "restricted",
+     "regulation": []
+    }
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "restricted",
+      "declared": {
+       "id": "restricted",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches restricted data",
+       "charge": "This job carries restricted data. Go through the plan act by act. For each act say who and what would see that data. An act that shows it to an agent or a tool that does not need it is a concern. An act that sends it outside this world is a reason to say `stop`."
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "security.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "route": 1,
+      "by-data": 1,
+      "restricted": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "REVIEW THIS PLAN as security. You are asked because the job touches confidential data.",
+      "reply": "assess: clear",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "restricted": "assess: clear"
+      },
+      "verdict": "clear",
+      "carries": {
+       "classification": "restricted",
+       "regulation": []
+      }
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph security.v0: route \u2192 think \u00b7 branches at route, by-data \u2014 the way out picked as the run goes"
+   }
+  },
+  {
+   "name": "hull_run: the same flow, a job that carries nothing special: the plain review (slice 3)",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "security.v0",
+     "version": "0.1.0",
+     "words": "the security agent's flows: asked by the kernel to review a job's plan, it takes a stricter look when the job carries regulated or restricted data; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "by-data",
+       "kind": "route",
+       "words": "which review this plan gets, by the data the job carries"
+      },
+      {
+       "id": "regulated",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches regulated data",
+       "charge": "This job carries regulated data. Go through the plan act by act. For each place card data or data about people is read, kept, sent or shown, say whether the plan names exactly where it goes and who can see it. Anything it does not say is a concern. An act that would send regulated data outside this world, or keep a card number, is a reason to say `stop`."
+      },
+      {
+       "id": "restricted",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches restricted data",
+       "charge": "This job carries restricted data. Go through the plan act by act. For each act say who and what would see that data. An act that shows it to an agent or a tool that does not need it is a concern. An act that sends it outside this world is a reason to say `stop`."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it exposes",
+       "charge": "Review this plan for what it exposes: secrets, outside servers, and who gains the use of what. A secret must be named by its key name and never written out. A new outside server is a concern to state plainly, with what it will be able to see."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "by-data",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      },
+      {
+       "from": "by-data",
+       "to": "regulated",
+       "when": {
+        "carries": {
+         "regulation": [
+          "pci",
+          "pii"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "restricted",
+       "when": {
+        "carries": {
+         "classification": [
+          "restricted"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "review"
+      }
+     ]
+    },
+    "text": "REVIEW THIS PLAN as security. You are asked because the job touches confidential data.",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "assess: clear",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": "clear"
+     }
+    ],
+    "carries": {
+     "classification": "confidential",
+     "regulation": []
+    }
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "review",
+      "declared": {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it exposes",
+       "charge": "Review this plan for what it exposes: secrets, outside servers, and who gains the use of what. A secret must be named by its key name and never written out. A new outside server is a concern to state plainly, with what it will be able to see."
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "security.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "route": 1,
+      "by-data": 1,
+      "review": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "REVIEW THIS PLAN as security. You are asked because the job touches confidential data.",
+      "reply": "assess: clear",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "review": "assess: clear"
+      },
+      "verdict": "clear",
+      "carries": {
+       "classification": "confidential",
+       "regulation": []
+      }
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph security.v0: route \u2192 think \u00b7 branches at route, by-data \u2014 the way out picked as the run goes"
+   }
+  },
+  {
+   "name": "hull_run: the same flow with nothing carried at all: the plain review (slice 3)",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "security.v0",
+     "version": "0.1.0",
+     "words": "the security agent's flows: asked by the kernel to review a job's plan, it takes a stricter look when the job carries regulated or restricted data; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "by-data",
+       "kind": "route",
+       "words": "which review this plan gets, by the data the job carries"
+      },
+      {
+       "id": "regulated",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches regulated data",
+       "charge": "This job carries regulated data. Go through the plan act by act. For each place card data or data about people is read, kept, sent or shown, say whether the plan names exactly where it goes and who can see it. Anything it does not say is a concern. An act that would send regulated data outside this world, or keep a card number, is a reason to say `stop`."
+      },
+      {
+       "id": "restricted",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches restricted data",
+       "charge": "This job carries restricted data. Go through the plan act by act. For each act say who and what would see that data. An act that shows it to an agent or a tool that does not need it is a concern. An act that sends it outside this world is a reason to say `stop`."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it exposes",
+       "charge": "Review this plan for what it exposes: secrets, outside servers, and who gains the use of what. A secret must be named by its key name and never written out. A new outside server is a concern to state plainly, with what it will be able to see."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "by-data",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      },
+      {
+       "from": "by-data",
+       "to": "regulated",
+       "when": {
+        "carries": {
+         "regulation": [
+          "pci",
+          "pii"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "restricted",
+       "when": {
+        "carries": {
+         "classification": [
+          "restricted"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "review"
+      }
+     ]
+    },
+    "text": "REVIEW THIS PLAN as security. You are asked because the job touches confidential data.",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "assess: clear",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": "clear"
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "review",
+      "declared": {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it exposes",
+       "charge": "Review this plan for what it exposes: secrets, outside servers, and who gains the use of what. A secret must be named by its key name and never written out. A new outside server is a concern to state plainly, with what it will be able to see."
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "security.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "route": 1,
+      "by-data": 1,
+      "review": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "REVIEW THIS PLAN as security. You are asked because the job touches confidential data.",
+      "reply": "assess: clear",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "review": "assess: clear"
+      },
+      "verdict": "clear"
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph security.v0: route \u2192 think \u00b7 branches at route, by-data \u2014 the way out picked as the run goes"
+   }
+  },
+  {
+   "name": "hull_run: an ask that is not a review takes security's one plain thought, as before (slice 3)",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "security.v0",
+     "version": "0.1.0",
+     "words": "the security agent's flows: asked by the kernel to review a job's plan, it takes a stricter look when the job carries regulated or restricted data; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "by-data",
+       "kind": "route",
+       "words": "which review this plan gets, by the data the job carries"
+      },
+      {
+       "id": "regulated",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches regulated data",
+       "charge": "This job carries regulated data. Go through the plan act by act. For each place card data or data about people is read, kept, sent or shown, say whether the plan names exactly where it goes and who can see it. Anything it does not say is a concern. An act that would send regulated data outside this world, or keep a card number, is a reason to say `stop`."
+      },
+      {
+       "id": "restricted",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches restricted data",
+       "charge": "This job carries restricted data. Go through the plan act by act. For each act say who and what would see that data. An act that shows it to an agent or a tool that does not need it is a concern. An act that sends it outside this world is a reason to say `stop`."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it exposes",
+       "charge": "Review this plan for what it exposes: secrets, outside servers, and who gains the use of what. A secret must be named by its key name and never written out. A new outside server is a concern to state plainly, with what it will be able to see."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "by-data",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      },
+      {
+       "from": "by-data",
+       "to": "regulated",
+       "when": {
+        "carries": {
+         "regulation": [
+          "pci",
+          "pii"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "restricted",
+       "when": {
+        "carries": {
+         "classification": [
+          "restricted"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "review"
+      }
+     ]
+    },
+    "text": "is this server safe to add?",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "security: clear \u2014 it is on the list",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": "clear"
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "think",
+      "declared": {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "security.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "route": 1,
+      "think": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "is this server safe to add?",
+      "reply": "security: clear \u2014 it is on the list",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "think": "security: clear \u2014 it is on the list"
+      },
+      "verdict": "clear"
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph security.v0: route \u2192 think \u00b7 branches at route, by-data \u2014 the way out picked as the run goes"
+   }
+  },
+  {
+   "name": "hull_run: the planner asked for a plan takes its plan step (slice 3)",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "planner.v0",
+     "version": "0.1.0",
+     "words": "the planner's flows: asked by the kernel to write a job's plan, it writes the whole plan as typed fields; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "plan",
+       "kind": "think",
+       "judge": "plan",
+       "words": "write the whole plan for the job, as typed fields",
+       "charge": "You are writing the whole plan for one job. Put the objectives in the order they are done. Give each to one agent on the kernel's list, say what must be seen true for it to count as done, and list every act it needs with its exact target. Mark an act as read only when it changes nothing. Whatever cannot be done with what exists today goes under what cannot be done, in plain words. A plan that hides a gap is worse than a plan with one."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "plan",
+       "when": {
+        "ask": "^WRITE THE PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      }
+     ]
+    },
+    "text": "WRITE THE PLAN for this job.",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "plan: 2 objectives, 1 gap",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": null
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "plan",
+      "declared": {
+       "id": "plan",
+       "kind": "think",
+       "judge": "plan",
+       "words": "write the whole plan for the job, as typed fields",
+       "charge": "You are writing the whole plan for one job. Put the objectives in the order they are done. Give each to one agent on the kernel's list, say what must be seen true for it to count as done, and list every act it needs with its exact target. Mark an act as read only when it changes nothing. Whatever cannot be done with what exists today goes under what cannot be done, in plain words. A plan that hides a gap is worse than a plan with one."
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "planner.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "route": 1,
+      "plan": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "WRITE THE PLAN for this job.",
+      "reply": "plan: 2 objectives, 1 gap",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "plan": "plan: 2 objectives, 1 gap"
+      },
+      "verdict": null
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph planner.v0: route \u2192 think \u00b7 branches at route \u2014 the way out picked as the run goes"
+   }
+  },
+  {
+   "name": "hull_run: mitl's review of critical work (slice 3)",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "mitl.v0",
+     "version": "0.1.0",
+     "words": "mitl's flows: asked by the kernel to review a job's plan, it says what the plan touches and what a person must decide, with a stricter look for critical work; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "by-weight",
+       "kind": "route",
+       "words": "which review this plan gets, by how much depends on the job"
+      },
+      {
+       "id": "critical",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for critical work",
+       "charge": "This job is critical. For each objective say what stops working if it goes wrong, and whether the plan says how that would be noticed and put right. An objective with no way back is a concern. A grave act with no observation after it is a reason to say `stop`."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what a person must decide",
+       "charge": "Say what this plan touches that the person approving it should know before they decide: what changes, what could not be put back, and what they would have to do themselves if it failed half way."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "by-weight",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      },
+      {
+       "from": "by-weight",
+       "to": "critical",
+       "when": {
+        "carries": {
+         "criticality": [
+          "critical"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-weight",
+       "to": "review"
+      }
+     ]
+    },
+    "text": "REVIEW THIS PLAN as mitl.",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "assess: stop \u2014 no way back",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": "stop"
+     }
+    ],
+    "carries": {
+     "criticality": "critical"
+    }
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "critical",
+      "declared": {
+       "id": "critical",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for critical work",
+       "charge": "This job is critical. For each objective say what stops working if it goes wrong, and whether the plan says how that would be noticed and put right. An objective with no way back is a concern. A grave act with no observation after it is a reason to say `stop`."
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "mitl.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "route": 1,
+      "by-weight": 1,
+      "critical": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "REVIEW THIS PLAN as mitl.",
+      "reply": "assess: stop \u2014 no way back",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "critical": "assess: stop \u2014 no way back"
+      },
+      "verdict": "stop",
+      "carries": {
+       "criticality": "critical"
+      }
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph mitl.v0: route \u2192 think \u00b7 branches at route, by-weight \u2014 the way out picked as the run goes"
+   }
+  },
+  {
+   "name": "hull_run: a route a run comes back to is bounded by the graph's rounds like any step (slice 3)",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "loop.v0",
+     "version": "0.1.0",
+     "words": "a route a run comes back to",
+     "entry": "r",
+     "rounds": 2,
+     "nodes": [
+      {
+       "id": "r",
+       "kind": "route"
+      },
+      {
+       "id": "t",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "r",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "r"
+      }
+     ]
+    },
+    "text": "go",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "one",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": null
+     },
+     {
+      "reply": "two",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": null
+     },
+     {
+      "reply": "three",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": null
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "t",
+      "declared": {
+       "id": "t",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "think",
+      "node": "t",
+      "declared": {
+       "id": "t",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "loop.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "r": 2,
+      "t": 2
+     },
+     "waiting": null,
+     "state": {
+      "text": "go",
+      "reply": "two",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "thought it through the metered gateway",
+       "step 'r' has already run 2 time(s), this graph's limit \u2014 the line ends here"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "t": "two"
+      },
+      "verdict": null
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph loop.v0: r \u2192 t \u00b7 may come back to a step, 2 times at most"
+   }
+  },
+  {
+   "name": "hull_run: a route in the middle of a run reads the judgement just given (slice 3)",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "mid.v0",
+     "version": "0.1.0",
+     "words": "a route in the middle",
+     "entry": "t",
+     "nodes": [
+      {
+       "id": "t",
+       "kind": "think"
+      },
+      {
+       "id": "r",
+       "kind": "route"
+      },
+      {
+       "id": "a",
+       "kind": "think"
+      },
+      {
+       "id": "b",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "t",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "a",
+       "when": {
+        "verdict": "hold"
+       }
+      },
+      {
+       "from": "r",
+       "to": "b"
+      }
+     ]
+    },
+    "text": "go",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "review: hold \u2014 thin",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": "hold"
+     },
+     {
+      "reply": "fixed",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": null
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "t",
+      "declared": {
+       "id": "t",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "think",
+      "node": "a",
+      "declared": {
+       "id": "a",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "mid.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "t": 1,
+      "r": 1,
+      "a": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "go",
+      "reply": "fixed",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "t": "review: hold \u2014 thin",
+       "a": "fixed"
+      },
+      "verdict": null
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph mid.v0: t \u2192 r \u2192 b \u00b7 branches at r \u2014 the way out picked as the run goes"
+   }
+  },
+  {
+   "name": "hull_run: ... and takes the default when it does not hold (slice 3)",
+   "kind": "hull_run",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "mid.v0",
+     "version": "0.1.0",
+     "words": "a route in the middle",
+     "entry": "t",
+     "nodes": [
+      {
+       "id": "t",
+       "kind": "think"
+      },
+      {
+       "id": "r",
+       "kind": "route"
+      },
+      {
+       "id": "a",
+       "kind": "think"
+      },
+      {
+       "id": "b",
+       "kind": "think"
+      }
+     ],
+     "edges": [
+      {
+       "from": "t",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "a",
+       "when": {
+        "verdict": "hold"
+       }
+      },
+      {
+       "from": "r",
+       "to": "b"
+      }
+     ]
+    },
+    "text": "go",
+    "edge": "chat",
+    "notes": [],
+    "steps": [],
+    "read": [],
+    "script": [
+     {
+      "reply": "review: pass",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": "pass"
+     },
+     {
+      "reply": "fine",
+      "shape": null,
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "verdict": null
+     }
+    ]
+   },
+   "expect": {
+    "trace": [
+     {
+      "do": "think",
+      "node": "t",
+      "declared": {
+       "id": "t",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "think",
+      "node": "b",
+      "declared": {
+       "id": "b",
+       "kind": "think"
+      }
+     },
+     {
+      "do": "done"
+     }
+    ],
+    "run": {
+     "v": 1,
+     "graph": "mid.v0",
+     "at": null,
+     "status": "done",
+     "visits": {
+      "t": 1,
+      "r": 1,
+      "b": 1
+     },
+     "waiting": null,
+     "state": {
+      "text": "go",
+      "reply": "fine",
+      "shape": null,
+      "hold": null,
+      "notes": [],
+      "steps": [
+       "thought it through the metered gateway"
+      ],
+      "read": [],
+      "edge": "chat",
+      "outs": {
+       "t": "review: pass",
+       "b": "fine"
+      },
+      "verdict": null
+     }
+    },
+    "ok": true,
+    "opening": "the work node runs graph mid.v0: t \u2192 r \u2192 b \u00b7 branches at r \u2014 the way out picked as the run goes"
+   }
+  },
+  {
+   "name": "hull_judge_of: the planner asked for a plan",
+   "kind": "hull_judge_of",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "planner.v0",
+     "version": "0.1.0",
+     "words": "the planner's flows: asked by the kernel to write a job's plan, it writes the whole plan as typed fields; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "plan",
+       "kind": "think",
+       "judge": "plan",
+       "words": "write the whole plan for the job, as typed fields",
+       "charge": "You are writing the whole plan for one job. Put the objectives in the order they are done. Give each to one agent on the kernel's list, say what must be seen true for it to count as done, and list every act it needs with its exact target. Mark an act as read only when it changes nothing. Whatever cannot be done with what exists today goes under what cannot be done, in plain words. A plan that hides a gap is worse than a plan with one."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "plan",
+       "when": {
+        "ask": "^WRITE THE PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      }
+     ]
+    },
+    "text": "WRITE THE PLAN for this job.",
+    "edge": "chat",
+    "carries": null
+   },
+   "expect": {
+    "judge": "plan"
+   }
+  },
+  {
+   "name": "hull_judge_of: the planner asked anything else",
+   "kind": "hull_judge_of",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "planner.v0",
+     "version": "0.1.0",
+     "words": "the planner's flows: asked by the kernel to write a job's plan, it writes the whole plan as typed fields; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "plan",
+       "kind": "think",
+       "judge": "plan",
+       "words": "write the whole plan for the job, as typed fields",
+       "charge": "You are writing the whole plan for one job. Put the objectives in the order they are done. Give each to one agent on the kernel's list, say what must be seen true for it to count as done, and list every act it needs with its exact target. Mark an act as read only when it changes nothing. Whatever cannot be done with what exists today goes under what cannot be done, in plain words. A plan that hides a gap is worse than a plan with one."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "plan",
+       "when": {
+        "ask": "^WRITE THE PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      }
+     ]
+    },
+    "text": "how would you plan a migration?",
+    "edge": "chat",
+    "carries": null
+   },
+   "expect": {
+    "judge": null
+   }
+  },
+  {
+   "name": "hull_judge_of: the critic asked to check a plan",
+   "kind": "hull_judge_of",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "critic.v0",
+     "version": "0.1.0",
+     "words": "the critic's flows: asked by the kernel to check a job's plan, it answers good or revise with its points; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "check",
+       "kind": "think",
+       "judge": "critique",
+       "words": "check the plan: good, or back to the planner with each point",
+       "charge": "You are checking a plan another agent wrote. You did not write it and you do not rewrite it. Say `good` only when a careful person could approve it as it stands. Otherwise say `revise` and list each thing to change, one line each, the most important first. Be exact: name the objective and what is wrong with it."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "check",
+       "when": {
+        "ask": "^CHECK THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      }
+     ]
+    },
+    "text": "CHECK THIS PLAN. It is version 1",
+    "edge": "chat",
+    "carries": null
+   },
+   "expect": {
+    "judge": "critique"
+   }
+  },
+  {
+   "name": "hull_judge_of: the critic asked anything else",
+   "kind": "hull_judge_of",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "critic.v0",
+     "version": "0.1.0",
+     "words": "the critic's flows: asked by the kernel to check a job's plan, it answers good or revise with its points; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "check",
+       "kind": "think",
+       "judge": "critique",
+       "words": "check the plan: good, or back to the planner with each point",
+       "charge": "You are checking a plan another agent wrote. You did not write it and you do not rewrite it. Say `good` only when a careful person could approve it as it stands. Otherwise say `revise` and list each thing to change, one line each, the most important first. Be exact: name the objective and what is wrong with it."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "check",
+       "when": {
+        "ask": "^CHECK THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      }
+     ]
+    },
+    "text": "check this plan",
+    "edge": "chat",
+    "carries": null
+   },
+   "expect": {
+    "judge": "critique"
+   }
+  },
+  {
+   "name": "hull_judge_of: security asked to review, whatever the job carries",
+   "kind": "hull_judge_of",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "security.v0",
+     "version": "0.1.0",
+     "words": "the security agent's flows: asked by the kernel to review a job's plan, it takes a stricter look when the job carries regulated or restricted data; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "by-data",
+       "kind": "route",
+       "words": "which review this plan gets, by the data the job carries"
+      },
+      {
+       "id": "regulated",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches regulated data",
+       "charge": "This job carries regulated data. Go through the plan act by act. For each place card data or data about people is read, kept, sent or shown, say whether the plan names exactly where it goes and who can see it. Anything it does not say is a concern. An act that would send regulated data outside this world, or keep a card number, is a reason to say `stop`."
+      },
+      {
+       "id": "restricted",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches restricted data",
+       "charge": "This job carries restricted data. Go through the plan act by act. For each act say who and what would see that data. An act that shows it to an agent or a tool that does not need it is a concern. An act that sends it outside this world is a reason to say `stop`."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it exposes",
+       "charge": "Review this plan for what it exposes: secrets, outside servers, and who gains the use of what. A secret must be named by its key name and never written out. A new outside server is a concern to state plainly, with what it will be able to see."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "by-data",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      },
+      {
+       "from": "by-data",
+       "to": "regulated",
+       "when": {
+        "carries": {
+         "regulation": [
+          "pci",
+          "pii"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "restricted",
+       "when": {
+        "carries": {
+         "classification": [
+          "restricted"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "review"
+      }
+     ]
+    },
+    "text": "REVIEW THIS PLAN as security. You are asked because the job touches confidential data.",
+    "edge": "chat",
+    "carries": {
+     "regulation": [
+      "pii"
+     ]
+    }
+   },
+   "expect": {
+    "judge": "assess"
+   }
+  },
+  {
+   "name": "hull_judge_of: security asked anything else",
+   "kind": "hull_judge_of",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "security.v0",
+     "version": "0.1.0",
+     "words": "the security agent's flows: asked by the kernel to review a job's plan, it takes a stricter look when the job carries regulated or restricted data; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "by-data",
+       "kind": "route",
+       "words": "which review this plan gets, by the data the job carries"
+      },
+      {
+       "id": "regulated",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches regulated data",
+       "charge": "This job carries regulated data. Go through the plan act by act. For each place card data or data about people is read, kept, sent or shown, say whether the plan names exactly where it goes and who can see it. Anything it does not say is a concern. An act that would send regulated data outside this world, or keep a card number, is a reason to say `stop`."
+      },
+      {
+       "id": "restricted",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan that touches restricted data",
+       "charge": "This job carries restricted data. Go through the plan act by act. For each act say who and what would see that data. An act that shows it to an agent or a tool that does not need it is a concern. An act that sends it outside this world is a reason to say `stop`."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it exposes",
+       "charge": "Review this plan for what it exposes: secrets, outside servers, and who gains the use of what. A secret must be named by its key name and never written out. A new outside server is a concern to state plainly, with what it will be able to see."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "by-data",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      },
+      {
+       "from": "by-data",
+       "to": "regulated",
+       "when": {
+        "carries": {
+         "regulation": [
+          "pci",
+          "pii"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "restricted",
+       "when": {
+        "carries": {
+         "classification": [
+          "restricted"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-data",
+       "to": "review"
+      }
+     ]
+    },
+    "text": "is this safe?",
+    "edge": "chat",
+    "carries": {
+     "regulation": [
+      "pii"
+     ]
+    }
+   },
+   "expect": {
+    "judge": null
+   }
+  },
+  {
+   "name": "hull_judge_of: mitl asked to review",
+   "kind": "hull_judge_of",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "mitl.v0",
+     "version": "0.1.0",
+     "words": "mitl's flows: asked by the kernel to review a job's plan, it says what the plan touches and what a person must decide, with a stricter look for critical work; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "by-weight",
+       "kind": "route",
+       "words": "which review this plan gets, by how much depends on the job"
+      },
+      {
+       "id": "critical",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for critical work",
+       "charge": "This job is critical. For each objective say what stops working if it goes wrong, and whether the plan says how that would be noticed and put right. An objective with no way back is a concern. A grave act with no observation after it is a reason to say `stop`."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what a person must decide",
+       "charge": "Say what this plan touches that the person approving it should know before they decide: what changes, what could not be put back, and what they would have to do themselves if it failed half way."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "by-weight",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      },
+      {
+       "from": "by-weight",
+       "to": "critical",
+       "when": {
+        "carries": {
+         "criticality": [
+          "critical"
+         ]
+        }
+       }
+      },
+      {
+       "from": "by-weight",
+       "to": "review"
+      }
+     ]
+    },
+    "text": "REVIEW THIS PLAN as mitl.",
+    "edge": "chat",
+    "carries": null
+   },
+   "expect": {
+    "judge": "assess"
+   }
+  },
+  {
+   "name": "hull_judge_of: a graph with no route: the entry's own judgement, or none",
+   "kind": "hull_judge_of",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "mind.v0",
+     "version": "0.1.0",
+     "words": "the one metered thought \u2014 the body's recalled notes and the ask through the gateway, its tools at the door; today's think, as a component on the shelf (Phase 8 sp2)",
+     "entry": "think",
+     "nodes": [
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": []
+    },
+    "text": "hello",
+    "edge": "chat",
+    "carries": null
+   },
+   "expect": {
+    "judge": null
+   }
   }
  ]
 }

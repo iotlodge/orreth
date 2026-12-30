@@ -9,6 +9,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the hull carries the `impact` function: the canon read at birth, the canon recall, MITL's own words, the canon check at its own door · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the hull carries an agent with no special function, and offers the tools that come from a tool server on the shelf (`served`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — an ask that is the front desk's yes-or-no is answered as a typed judgement; the function `intake` is carried · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — an ask filed under a job is served with what the job carries in hand; a step's own `charge` is read at that step; a step with its own `judge` is always offered the reply tool · 2026-12-30
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -950,6 +951,11 @@ impl Agent {
                 _ => worn.push(format!("prompt {p} (not on the shelf \u{2014} not read)")),
             }
         }
+        if let Some(c) = node["charge"].as_str().filter(|c| !c.is_empty()) {
+            // slice 3: the step's own words, read with the agent's own at this step
+            system.push_str(&format!("\n\nAT THIS STEP: {c}"));
+            worn.push("its own words for this step".to_string());
+        }
         if let Some(s) = node["skill"].as_str().filter(|s| !s.is_empty()) {
             match crafts_live::get(g.client(), &u, s, "skill").await? {
                 Some(sk) if sk["state"] != json!("retired") => {
@@ -1004,7 +1010,9 @@ impl Agent {
             .filter(|j| !j.is_empty())
             .map(str::to_string)
             .or_else(|| hull::judging_for(self.function.as_deref(), sv.experiment.is_some(), false, sv.grading.is_some(), sv.sizing).map(str::to_string));
-        let shaped = reply::offered(Some(&self.name), dial(reply::DIAL).as_deref()) && self.lane.acting() && sv.require.is_none();
+        // slice 3: a step that must end in a judgement of its own is always offered the tool
+        let own_judge = node["judge"].as_str().is_some_and(|j| !j.is_empty());
+        let shaped = (reply::offered(Some(&self.name), dial(reply::DIAL).as_deref()) || own_judge) && self.lane.acting() && sv.require.is_none();
         let judging = judging.filter(|_| shaped);
         let mut door = Door::shut();
         if shaped {
@@ -1202,7 +1210,12 @@ impl Agent {
             }));
         };
         steps.push(hull::opening_step(&graph));
-        let run = hull::start(&graph, text, edge, &notes, &steps, &read);
+        // slice 3: what the job this ask belongs to carries, when it belongs to one: an agent's flow may take a different way for different work
+        let carries = match mk["parent"].as_str() {
+            Some(p) => crate::intent_live::carried_under(g, &self.universe.scope, p).await.ok().flatten().unwrap_or(Value::Null),
+            None => Value::Null,
+        };
+        let run = hull::start(&graph, text, edge, &notes, &steps, &read, &carries);
         let walk = self.walk_on(g, sv, &graph, run, Vec::new()).await?;
         Ok(match (walk, proposal) {
             // the model was asked about the concern: its view rides with the question the person is asked

@@ -1,0 +1,403 @@
+// PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30: "Please move onto Slice 3"; docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10) · 2026-12-30
+//! THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS — the
+//! pure rules, the twin of `orreth_spine.planning` (the reference), held to it by the
+//! fixture `planning-v0.json`.
+//!
+//! The kernel moves a job from agent to agent with fixed code; no model decides who is
+//! asked next. Here: what the planner, the critic and each reviewer are handed, word for
+//! word; the kernel's own check of a plan against its record of who and what exists;
+//! the fixed rules that choose a plan's reviewers; where a job goes after the critic
+//! has spoken; and what a person is told. The ground half is `planning_live`.
+
+use crate::py::{cut_chars, fold_ws};
+use crate::{character, plans, reply};
+use serde_json::{json, Value};
+
+pub const PLANNER: &str = "planner";
+pub const CRITIC: &str = "critic";
+pub const REVIEWERS: [&str; 2] = ["security", "mitl"];
+/// The planner writes the plan at most this many times for one job.
+pub const ROUNDS_MAX: i64 = 3;
+pub const PLAN_WAIT_S: i64 = 300;
+pub const CRITIC_WAIT_S: i64 = 240;
+pub const REVIEW_WAIT_S: i64 = 240;
+pub const STATES: [&str; 6] = ["planning", "checking", "review", "proposed", "stuck", "stopped"];
+pub const MOVING: [&str; 3] = ["planning", "checking", "review"];
+/// The words each of the kernel's asks opens with; an agent's own flow routes on them.
+pub const PLAN_HEAD: &str = "WRITE THE PLAN";
+pub const CRITIC_HEAD: &str = "CHECK THIS PLAN";
+pub const REVIEW_HEAD: &str = "REVIEW THIS PLAN";
+pub const PLAN_PROPOSED: &str = "orreth.plan.proposed.v1";
+pub const CAUSE_PROPOSED: &str = "the plan was checked and reviewed, and is ready for a person to read";
+
+pub const SAY_PLANNING: &str = "The planner is writing the plan.";
+pub const SAY_CHECKING: &str = "The critic is checking the plan.";
+pub const SAY_REVIEW: &str = "The plan is with its reviewers.";
+pub const SAY_PROPOSED: &str = "The plan is ready to read. Approving a plan is the next piece to be built, so nothing runs yet.";
+pub const SAY_STUCK: &str = "The plan could not be written.";
+pub const SAY_STOPPED: &str = "The job was stopped.";
+pub const AGAIN: &str = "The planner is writing the plan again, with the points raised.";
+pub const READY: &str = "The plan for your job is ready to read. Say: my plans";
+pub const PLANNER_AWAY: &str = "The planner did not answer, so there is no plan. You can ask for the plan to be written again.";
+pub const PLANNER_UNREAD: &str = "The planner's reply could not be kept as a plan.";
+pub const CRITIC_AWAY: &str = "The critic did not answer, so this plan was not checked by it.";
+pub const CRITIC_UNREAD: &str = "The critic's reply was neither `good` nor `revise`, so this plan was not checked by it.";
+pub const ROUNDS_SPENT: &str = "The planner has written this plan 3 times, which is the limit. The points still open are shown as they stand.";
+pub const NO_MAKING: &str = "There is no plan being made for that job.";
+pub const NOT_YOURS: &str = "Only the person who owns the job may read its plan or ask for it again.";
+pub const NOT_STUCK: &str = "The plan can be asked for again only when it could not be written.";
+pub const STOP_SAID: &str = "says this plan must not go on";
+
+fn line(v: &Value) -> String {
+    v.as_str().map(fold_ws).unwrap_or_default()
+}
+
+fn items(v: &Value) -> Vec<Value> {
+    v.as_array().cloned().unwrap_or_default()
+}
+
+fn truthy(v: &Value) -> bool {
+    match v {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::String(s) => !s.is_empty(),
+        Value::Array(a) => !a.is_empty(),
+        Value::Object(m) => !m.is_empty(),
+        Value::Number(n) => n.as_f64() != Some(0.0),
+    }
+}
+
+// ---- what exists today ---------------------------------------------------------------------------
+
+/// The kernel's record, as the planner is shown it: `agents` (name, kind, what it does) and
+/// `tools` (name, what using it does), each once, by name.
+pub fn known_clean(agents: &Value, tools: &Value) -> Value {
+    let mut seen: std::collections::BTreeMap<String, Value> = Default::default();
+    for a in items(agents) {
+        let name = line(&a["name"]).to_lowercase();
+        if !name.is_empty() && !seen.contains_key(&name) {
+            let kind = line(&a["kind"]);
+            let row = json!({"name": name, "kind": if kind.is_empty() { "agent".to_string() } else { kind }, "does": cut_chars(&line(&a["does"]), 200)});
+            seen.insert(name, row);
+        }
+    }
+    let mut got: std::collections::BTreeMap<String, Value> = Default::default();
+    for t in items(tools) {
+        let name = line(&t["name"]).to_lowercase();
+        if !name.is_empty() && !got.contains_key(&name) {
+            let row = json!({"name": name, "does": cut_chars(&line(&t["does"]), 200)});
+            got.insert(name, row);
+        }
+    }
+    json!({"agents": seen.into_values().collect::<Vec<_>>(), "tools": got.into_values().collect::<Vec<_>>()})
+}
+
+fn s(v: &Value) -> &str {
+    v.as_str().unwrap_or_default()
+}
+
+pub fn known_words(known: &Value) -> String {
+    let does = |d: &Value| if s(d).is_empty() { String::new() } else { format!(": {}", s(d)) };
+    let agents: Vec<String> = items(&known["agents"]).iter().map(|a| format!("- {} ({}){}", s(&a["name"]), s(&a["kind"]), does(&a["does"]))).collect();
+    let tools: Vec<String> = items(&known["tools"]).iter().map(|t| format!("- {}{}", s(&t["name"]), does(&t["does"]))).collect();
+    let or_none = |v: Vec<String>| if v.is_empty() { "- none".to_string() } else { v.join("\n") };
+    format!("AGENTS ON RECORD:\n{}\nTOOLS ON RECORD:\n{}", or_none(agents), or_none(tools))
+}
+
+fn strs(v: &Value) -> Vec<String> {
+    items(v).iter().map(|x| s(x).to_string()).collect()
+}
+
+pub fn carried_words(chars: &Value) -> String {
+    let c = character::effective(chars, None);
+    let tags = strs(&c["regulation"]).join(", ");
+    format!(
+        "criticality {} ({}) \u{b7} data {} \u{b7} regulated data {} \u{b7} reasoning depth {}",
+        s(&c["criticality"]),
+        s(&c["criticality_of"]),
+        s(&c["classification"]),
+        if tags.is_empty() { "none" } else { &tags },
+        s(&c["reasoning_depth"])
+    )
+}
+
+/// A clean plan in plain lines, as the critic and the reviewers are shown it.
+pub fn plan_words(body: &Value) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for (n, o) in items(&body["objectives"]).iter().enumerate() {
+        let deps = strs(&o["depends"]);
+        out.push(format!(
+            "{}. [{}] {} \u{2014} done by {}{}",
+            n + 1,
+            s(&o["key"]),
+            s(&o["words"]),
+            s(&o["by"]),
+            if deps.is_empty() { String::new() } else { format!(", after {}", deps.join(", ")) }
+        ));
+        out.push(format!("   counts as done when: {}", s(&o["accept"])));
+        for b in items(&o["observations"]) {
+            out.push(format!("   must be seen true: {}", s(&b["statement"])));
+        }
+        for a in items(&o["acts"]) {
+            out.push(format!("   act ({}): {}", s(&a["kind"]), plans::line_words(&a)));
+        }
+    }
+    let gaps = items(&body["gaps"]);
+    out.push(if gaps.is_empty() { "CANNOT BE DONE TODAY: nothing was named.".into() } else { "CANNOT BE DONE TODAY:".into() });
+    for g in gaps {
+        let of = if truthy(&g["objective"]) { format!(" (objective {})", s(&g["objective"])) } else { String::new() };
+        out.push(format!("- {}{of}", s(&g["words"])));
+    }
+    out.join("\n")
+}
+
+pub fn answers_words(answered: &Value) -> String {
+    let rows: Vec<String> = items(answered)
+        .iter()
+        .filter(|a| a.is_object() && !line(&a["ask"]).is_empty())
+        .map(|a| format!("- {} \u{2014} {}", line(&a["ask"]), line(&a["answer"])))
+        .collect();
+    if rows.is_empty() {
+        "- nothing was asked".into()
+    } else {
+        rows.join("\n")
+    }
+}
+
+/// The words the planner is handed. `again` holds why it is asked once more: `why` (one line),
+/// `points` (each thing to change) and `last` (the plan as it stood, in plain lines).
+pub fn plan_ask(words: &Value, answered: &Value, chars: &Value, known: &Value, again: &Value) -> String {
+    let mut out: Vec<String> = vec![
+        format!("{PLAN_HEAD} for this job. Write the whole plan, not one step. People do not read this ask; the kernel does."),
+        String::new(),
+        "THE JOB:".into(),
+        line(words),
+        String::new(),
+        "WHAT THE PERSON ANSWERED:".into(),
+        answers_words(answered),
+        String::new(),
+        format!("WHAT THE JOB CARRIES: {}", carried_words(chars)),
+        String::new(),
+        "WHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.".into(),
+        known_words(known),
+        String::new(),
+        "If part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. \
+         Do not leave it out and do not invent an agent or a tool."
+            .into(),
+    ];
+    if truthy(again) {
+        out.push(String::new());
+        out.push(format!("YOU ARE ASKED AGAIN. {}", line(&again["why"])));
+        out.extend(items(&again["points"]).iter().map(line).filter(|p| !p.is_empty()).map(|p| format!("- {p}")));
+        if truthy(&again["last"]) {
+            out.push(String::new());
+            out.push("THE PLAN AS IT STOOD:".into());
+            out.push(s(&again["last"]).to_string());
+        }
+    }
+    out.join("\n")
+}
+
+pub fn found_words(found: &Value) -> String {
+    let rows: Vec<String> = items(found).iter().map(|f| format!("- {}", s(f))).collect();
+    if rows.is_empty() {
+        "- nothing".into()
+    } else {
+        rows.join("\n")
+    }
+}
+
+pub fn critic_ask(words: &Value, chars: &Value, body: &Value, found: &Value, round_no: i64) -> String {
+    [
+        format!(
+            "{CRITIC_HEAD}. It is version {round_no} of the plan for this job. Say `good` when a careful person could approve it \
+             as it stands, or `revise` with each thing the planner must change. Look for: a step that is missing, an objective \
+             nobody could see was done, an act with no exact target, an act marked as only reading that changes something, and \
+             anything the job asked for that the plan neither does nor names as not possible today."
+        ),
+        String::new(),
+        "THE JOB:".into(),
+        line(words),
+        String::new(),
+        format!("WHAT THE JOB CARRIES: {}", carried_words(chars)),
+        String::new(),
+        "THE PLAN:".into(),
+        plan_words(body),
+        String::new(),
+        "WHAT THE KERNEL'S OWN CHECK OF THE RECORD FOUND:".into(),
+        found_words(found),
+    ]
+    .join("\n")
+}
+
+pub fn review_ask(name: &str, why: &str, words: &Value, chars: &Value, body: &Value, found: &Value, critique: &Value) -> String {
+    let said = if truthy(&critique["verdict"]) {
+        let w = if truthy(&critique["why"]) { format!(" \u{2014} {}", s(&critique["why"])) } else { String::new() };
+        format!("{}{w}", s(&critique["verdict"]))
+    } else {
+        "the critic gave no judgement".to_string()
+    };
+    [
+        format!(
+            "{REVIEW_HEAD} as {name}. You are asked because {} Say `clear` when you have nothing to add, `concerns` \
+             with each thing the person should know before approving, or `stop` when the plan must not go on as it stands.",
+            fold_ws(why)
+        ),
+        String::new(),
+        "THE JOB:".into(),
+        line(words),
+        String::new(),
+        format!("WHAT THE JOB CARRIES: {}", carried_words(chars)),
+        String::new(),
+        "THE PLAN:".into(),
+        plan_words(body),
+        String::new(),
+        "WHAT THE KERNEL'S OWN CHECK OF THE RECORD FOUND:".into(),
+        found_words(found),
+        String::new(),
+        format!("THE CRITIC SAID: {said}"),
+    ]
+    .join("\n")
+}
+
+// ---- the kernel's own reads ------------------------------------------------------------------------
+
+/// What the kernel finds when it holds a plan against its own record: each agent and each tool
+/// the plan names that is not on record, once each, in the plan's order.
+pub fn check(body: &Value, known: &Value) -> Vec<String> {
+    let names = |k: &str| -> Vec<String> { items(&known[k]).iter().map(|x| s(&x["name"]).to_string()).collect() };
+    let (agents, tools) = (names("agents"), names("tools"));
+    let mut out: Vec<String> = Vec::new();
+    for o in items(&body["objectives"]) {
+        let by = s(&o["by"]);
+        let l = format!("The plan gives work to an agent called '{by}'. No agent of that name is on record.");
+        if !agents.contains(&by.to_lowercase()) && !out.contains(&l) {
+            out.push(l);
+        }
+        for a in items(&o["acts"]) {
+            let tool = s(&a["tool"]);
+            let l = format!("The plan uses a tool called '{tool}'. No tool of that name is on record.");
+            if !tools.contains(&tool.to_lowercase()) && !out.contains(&l) {
+                out.push(l);
+            }
+        }
+    }
+    out
+}
+
+/// Who reviews this plan, by fixed rules, each with the reason; who is not asked, with the reason.
+pub fn reviewers(chars: &Value, body: &Value) -> Value {
+    let c = character::effective(chars, None);
+    let grave = items(&body["objectives"]).iter().any(|o| items(&o["acts"]).iter().any(|a| a["kind"] == json!("grave")));
+    let said = |why: Vec<String>, not: &str| if why.is_empty() { not.to_string() } else { format!("{}.", why.join(" and ")) };
+    let mut why: Vec<String> = Vec::new();
+    if ["confidential", "restricted"].contains(&s(&c["classification"])) {
+        why.push(format!("the job touches {} data", s(&c["classification"])));
+    }
+    let tags = strs(&c["regulation"]);
+    if !tags.is_empty() {
+        why.push(format!("the job touches regulated data ({})", tags.join(", ")));
+    }
+    if grave {
+        why.push("the plan holds a grave act".into());
+    }
+    let security = json!({"name": "security", "asked": !why.is_empty(),
+                          "why": said(why, "the job's data is not confidential, restricted or regulated, and no act is grave.")});
+    let mut why: Vec<String> = Vec::new();
+    if ["high", "critical"].contains(&s(&c["criticality"])) {
+        why.push(format!("the job is of {} criticality", s(&c["criticality"])));
+    }
+    if grave {
+        why.push("the plan holds a grave act".into());
+    }
+    let mitl = json!({"name": "mitl", "asked": !why.is_empty(),
+                      "why": said(why, "the job is not of high or critical criticality, and no act is grave.")});
+    json!([security, mitl])
+}
+
+/// A planner's typed reply read back: the plan's fields (or null), its summary, and why it could not be read.
+pub fn read_plan(shape: &Value) -> (Value, String, Option<String>) {
+    let got = reply::read_blocks(shape);
+    let summary = s(&got["summary"]).to_string();
+    if got["plan"].is_null() {
+        return (Value::Null, summary, Some(plans::NOT_A_PLAN.to_string()));
+    }
+    match plans::read(&got["plan"]) {
+        Err(no) => (Value::Null, summary, Some(no)),
+        Ok(_) => (got["plan"].clone(), summary, None),
+    }
+}
+
+/// A typed judgement read back: `verdict`, `why` and `points`; null when it is not one of the kernel's words.
+pub fn read_judgement(head: &str, shape: &Value) -> Value {
+    let got = reply::read_blocks(shape);
+    match reply::judged(head, &got["answer"]) {
+        Some((verdict, why)) => json!({"verdict": verdict, "why": why, "points": got["points"]}),
+        None => Value::Null,
+    }
+}
+
+/// Where the job goes once the critic has spoken (or has not): `again` to the planner, or `review`.
+pub fn after_critique(verdict: Option<&str>, found: &Value, round_no: i64) -> &'static str {
+    let wants = verdict == Some("revise") || truthy(found);
+    if wants && round_no < ROUNDS_MAX {
+        "again"
+    } else {
+        "review"
+    }
+}
+
+pub fn again_why(verdict: Option<&str>, found: &Value) -> &'static str {
+    match (verdict == Some("revise"), truthy(found)) {
+        (true, true) => "The critic asks for changes, and the kernel's check of its record found something. Each is listed.",
+        (true, false) => "The critic asks for changes. Each is listed.",
+        _ => "The kernel's check of its record found something. Each is listed.",
+    }
+}
+
+/// What the person is told about a plan in the making.
+pub fn says(state: &str, round_no: i64, note: Option<&str>, names: &[String]) -> String {
+    if state == "planning" && round_no > 1 {
+        return AGAIN.into();
+    }
+    if state == "review" && !names.is_empty() {
+        return format!("The plan is with its reviewers: {}.", names.join(", "));
+    }
+    match state {
+        "planning" => SAY_PLANNING.into(),
+        "checking" => SAY_CHECKING.into(),
+        "review" => SAY_REVIEW.into(),
+        "proposed" => SAY_PROPOSED.into(),
+        "stuck" => note.filter(|n| !n.is_empty()).unwrap_or(SAY_STUCK).to_string(),
+        "stopped" => SAY_STOPPED.into(),
+        _ => String::new(),
+    }
+}
+
+/// The lines a person must not miss at the top of the page: each reviewer that said the plan must not go on.
+pub fn headline(reviews: &Value) -> Vec<String> {
+    items(reviews)
+        .iter()
+        .filter(|r| r["verdict"] == json!("stop"))
+        .map(|r| {
+            let why = if truthy(&r["why_said"]) { format!(": {}", s(&r["why_said"])) } else { ".".to_string() };
+            format!("{} {STOP_SAID}{why}", s(&r["name"]))
+        })
+        .collect()
+}
+
+pub fn proposed_payload(plan_id: &str, intention_id: &str, version: i64, the_pin: &str) -> Value {
+    json!({"ref": plan_id, "intention": intention_id, "version": version, "hash": the_pin})
+}
+
+pub fn names() -> Value {
+    json!({"planner": PLANNER, "critic": CRITIC, "reviewers": REVIEWERS, "rounds_max": ROUNDS_MAX,
+           "plan_wait_s": PLAN_WAIT_S, "critic_wait_s": CRITIC_WAIT_S, "review_wait_s": REVIEW_WAIT_S,
+           "states": STATES, "moving": MOVING, "plan_head": PLAN_HEAD, "critic_head": CRITIC_HEAD,
+           "review_head": REVIEW_HEAD, "proposed": PLAN_PROPOSED, "cause_proposed": CAUSE_PROPOSED,
+           "words": {"planning": SAY_PLANNING, "checking": SAY_CHECKING, "review": SAY_REVIEW, "proposed": SAY_PROPOSED,
+                     "stuck": SAY_STUCK, "stopped": SAY_STOPPED, "again": AGAIN, "ready": READY, "planner_away": PLANNER_AWAY,
+                     "planner_unread": PLANNER_UNREAD, "critic_away": CRITIC_AWAY, "critic_unread": CRITIC_UNREAD,
+                     "rounds_spent": ROUNDS_SPENT, "no_making": NO_MAKING, "not_yours": NOT_YOURS, "not_stuck": NOT_STUCK,
+                     "stop_said": STOP_SAID}})
+}

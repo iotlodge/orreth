@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — the identity agent is offered the reply tool by default (JB 2026-12-25: "add identity to the reply tool") · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the reply tool's laws ported for the Rust firmware hull (the tool as offered, a judgement's typed fields and the kernel's line, W203's kept words, what was done) · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the judgement heads `size` and `intake`; IntentOps is offered the tool by default · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the typed replies `plan` · `critique` · `assess`; `read_blocks` · `judged` · 2026-12-30
 //! THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel
 //! (the twin of `orreth_spine/reply.py`; held to `conformance/reply-v0.json`).
 //!
@@ -203,8 +204,70 @@ pub fn verdicts(head: &str) -> &'static [&'static str] {
         "grade" => &GRADES,
         "risk" => &["low", "medium", "high"],
         "size" => &["one", "job"],
+        "critique" => &["good", "revise"],
+        "assess" => &["clear", "concerns", "stop"],
         _ => &[],
     }
+}
+
+/// Judgements that also carry `points`: each one thing to change or to know, in one line.
+pub const POINTED: [&str; 2] = ["critique", "assess"];
+pub const POINTS_MAX: usize = 6;
+/// The planner on a job: the whole plan as typed fields.
+pub const PLAN: &str = "plan";
+/// The title of the text block that holds the plan's fields, as canonical JSON, for the kernel to read.
+pub const PLAN_BLOCK: &str = "plan";
+pub const SUMMARY_BLOCK: &str = "summary";
+
+/// The points of a judgement that carries them: one line each, the empty ones dropped, at most six.
+pub fn points_of(args: &Value) -> Vec<String> {
+    items_of(&args["points"]).iter().map(line).filter(|p| !p.is_empty()).take(POINTS_MAX).collect()
+}
+
+/// A plan's typed fields as the kernel keeps them to read: the objectives and the gaps that are objects, as given.
+pub fn plan_fields(args: &Value) -> Value {
+    json!({"objectives": objects(&args["objectives"]), "gaps": objects(&args["gaps"])})
+}
+
+/// A plan's fields as the reply keeps them: the summary in words, and the fields as one line of canonical JSON.
+pub fn plan_blocks(args: &Value) -> Vec<Value> {
+    let mut out = vec![json!({"kind": "text", "title": PLAN_BLOCK, "text": crate::canonical::canonical_string(&plan_fields(args))})];
+    if !line(&args["summary"]).is_empty() {
+        out.insert(0, json!({"kind": "text", "title": SUMMARY_BLOCK, "text": line(&args["summary"])}));
+    }
+    out
+}
+
+/// What the kernel reads back out of a typed reply's shape: `answer`, `points`, `summary`, and `plan`
+/// (the fields, or null when the block is missing or does not parse).
+pub fn read_blocks(shape: &Value) -> Value {
+    let mut out = json!({"answer": line(&shape["answer"]), "points": [], "summary": "", "plan": null});
+    for d in items_of(&shape["details"]) {
+        if !d.is_object() {
+            continue;
+        }
+        let (kind, title) = (d["kind"].as_str().unwrap_or_default(), d["title"].as_str().unwrap_or_default());
+        if kind == "list" && title == "points" {
+            out["points"] = json!(items_of(&d["items"]).iter().map(line).filter(|p| !p.is_empty()).take(POINTS_MAX).collect::<Vec<_>>());
+        } else if kind == "text" && title == SUMMARY_BLOCK {
+            out["summary"] = json!(line(&d["text"]));
+        } else if kind == "text" && title == PLAN_BLOCK {
+            out["plan"] = serde_json::from_str::<Value>(d["text"].as_str().unwrap_or_default()).ok().filter(Value::is_object).unwrap_or(Value::Null);
+        }
+    }
+    out
+}
+
+/// A judgement read back from its line `<head>: <word> — <reason>`: the kernel's word and the reason.
+pub fn judged(head: &str, answer: &Value) -> Option<(String, String)> {
+    let l = line(answer);
+    let pre = format!("{head}: ");
+    if !l.to_lowercase().starts_with(&pre) {
+        return None;
+    }
+    let rest = &l[pre.len()..];
+    let (w, why) = rest.split_once(" \u{2014} ").unwrap_or((rest, ""));
+    word(&json!(w), verdicts(head)).map(|v| (v.to_string(), why.trim().to_string()))
 }
 
 /// IntentOps on a job just opened: the questions only the person can answer, and what the job carries.
@@ -334,6 +397,32 @@ lines `current: \u{2026}`, `candidate: \u{2026}` and `verdict: \u{2026}` from th
         spec["input_schema"]["required"] = json!(["questions", "criticality", "classification", "reasoning_depth"]);
         return spec;
     }
+    if head == PLAN {
+        spec["description"] = json!("How you hand in the plan. Call it once, as the last thing you do. In `objectives`, list the objectives in the order they are done. Each has a short `key`, its `words`, what counts as done in `accept`, the one agent that does it in `by`, the keys it waits for in `depends`, at least one observation (a `statement` that must be seen true), and every act it needs: the `tool`, the `act`, the exact `target`, and `kind` (read when it only reads, change when it creates, changes or deletes, grave when it deletes something for good or stops something others depend on). Name only agents and tools from the kernel's list. Put anything that cannot be done today in `gaps`, in plain words; never leave it out and never pretend. The kernel keeps the plan from these fields.");
+        let l = |d: &str| json!({"type": "string", "description": d});
+        spec["input_schema"]["properties"] = json!({
+            "summary": l("The plan in two or three plain sentences, for the person who will read it."),
+            "objectives": {"type": "array", "minItems": 1, "items": {"type": "object", "properties": {
+                "key": l("A short name in lower case with dashes: add-server."),
+                "words": l("What this objective is, in plain words."),
+                "accept": l("What counts as done."),
+                "by": l("The one agent that does it, by its name on the kernel's list."),
+                "depends": {"type": "array", "items": {"type": "string"}, "description": "Keys of objectives listed before this one that must be done first."},
+                "observations": {"type": "array", "minItems": 1, "items": {"type": "object", "properties": {
+                    "statement": l("What must be seen true."),
+                    "how": l("How it is checked, when you know.")}, "required": ["statement"]}},
+                "acts": {"type": "array", "items": {"type": "object", "properties": {
+                    "tool": l("The tool, by its name on the kernel's list."),
+                    "act": l("What is done with it: add, list, draft."),
+                    "target": l("Exactly what it is done to."),
+                    "kind": {"type": "string", "enum": ["read", "change", "grave"]}}, "required": ["tool", "target", "kind"]}}},
+                "required": ["key", "words", "accept", "by", "observations"]}},
+            "gaps": {"type": "array", "items": {"type": "object", "properties": {
+                "words": l("What cannot be done today, and why, in plain words."),
+                "objective": l("The key of the objective it belongs to, when it belongs to one.")}, "required": ["words"]}}});
+        spec["input_schema"]["required"] = json!(["summary", "objectives", "gaps"]);
+        return spec;
+    }
     let words = verdicts(head);
     spec["description"] = json!(format!(
         "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` \
@@ -350,6 +439,15 @@ unsure, choose the more careful word. `details` is optional, for anything longer
         "verdict": {"type": "string", "enum": words, "description": "Your judgement, one of the listed words."},
         "details": old["details"],
         "answer": answer});
+    if POINTED.contains(&head) {
+        let d = format!(
+            "{} In `points`, list each thing to change or to know, one line each, at most {POINTS_MAX}; leave it empty when there is nothing.",
+            spec["description"].as_str().unwrap_or_default()
+        );
+        spec["description"] = json!(d);
+        spec["input_schema"]["properties"]["points"] = json!({"type": "array", "maxItems": POINTS_MAX, "items": {"type": "string"},
+            "description": "Each thing to change or to know, in one line. Write these first."});
+    }
     spec["input_schema"]["required"] = json!(["reason", "verdict"]);
     spec
 }
@@ -365,6 +463,16 @@ and `verdict:` lines from them; where your instructions ask you to answer in tho
     if head == INTAKE {
         return "HOW YOU HAND IN THE FORM: through the `reply` tool, once, as the last thing you do. Fill `questions` (an empty list when nothing is missing), then `criticality`, `classification`, `regulation` and `reasoning_depth`, each with its reason. The kernel builds the form the person sees from these fields."
             .into();
+    }
+    if head == PLAN {
+        return "HOW YOU HAND IN THE PLAN: through the `reply` tool, once, as the last thing you do. Fill `summary`, `objectives` (in order, each with its agent, its observations and its acts) and `gaps` (an empty list when everything can be done today). The kernel keeps the plan from these fields and shows it to the person."
+            .into();
+    }
+    if POINTED.contains(&head) {
+        return format!(
+            "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `points` (each thing to change or to know, one line each; empty when there is nothing), then `reason` with one line, then `verdict` with exactly one of: {}. The kernel writes the line `{head}: <verdict> \u{2014} <reason>` from them.",
+            verdicts(head).join(", ")
+        );
     }
     format!(
         "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `verdict` with \
@@ -395,6 +503,14 @@ pub fn verdict_parts(head: &str, args: &Value) -> Option<(String, String)> {
         }
         let n = intake_questions(args).len();
         return Some((format!("intake: {n} question{}", if n == 1 { "" } else { "s" }), String::new()));
+    }
+    if head == PLAN {
+        let body = plan_fields(args);
+        let (n, m) = (body["objectives"].as_array().map_or(0, Vec::len), body["gaps"].as_array().map_or(0, Vec::len));
+        if n == 0 && m == 0 {
+            return None;
+        }
+        return Some((format!("plan: {n} objective{}, {m} gap{}", if n == 1 { "" } else { "s" }, if m == 1 { "" } else { "s" }), String::new()));
     }
     let v = word(&args["verdict"], verdicts(head))?;
     Some((format!("{head}: {v}{}", why(&args["reason"])), String::new()))
@@ -471,6 +587,15 @@ pub fn from_tool(args: &Value, did: &Value, verdict: Option<&str>) -> Value {
         if verdict == Some(INTAKE) {
             // an intake's fields: the two tables the kernel reads the form from, and nothing else
             a["details"] = json!(intake_blocks(&a));
+        }
+        if verdict == Some(PLAN) {
+            // a plan's fields: the summary, and the block the kernel reads the plan from
+            a["details"] = json!(plan_blocks(&a));
+        }
+        if verdict.is_some_and(|h| POINTED.contains(&h)) {
+            // the points, as the one list the kernel reads them from
+            let pts = points_of(&a);
+            a["details"] = if pts.is_empty() { json!([]) } else { json!([{"kind": "list", "title": "points", "items": pts}]) };
         }
     }
     let details: Vec<Value> = objects(&a["details"]).into_iter().filter(|d| d["kind"] != json!("notes")).collect();

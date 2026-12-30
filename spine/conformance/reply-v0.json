@@ -962,6 +962,14 @@
     "no_answer": "the agent handed in a reply with no answer in it",
     "compare": "compare",
     "intake": "intake",
+    "plan": "plan",
+    "pointed": [
+     "critique",
+     "assess"
+    ],
+    "points_max": 6,
+    "plan_block": "plan",
+    "summary_block": "summary",
     "system_words": "HOW YOU DELIVER A REPLY: hand your finished reply to the `reply` tool, once, as the last thing you do. The tool is only the envelope. It never changes what you say: do exactly what the person asked, in the form they asked for it, and put that in `answer`. A request for one word gets that one word. Longer lists, steps and tables go in `details`. Do not say which tools you used; the kernel shows that itself. Using the `reply` tool is never a reason to refuse or to add anything the person did not ask for.",
     "spec": {
      "name": "reply",
@@ -1082,6 +1090,15 @@
      "size": [
       "one",
       "job"
+     ],
+     "critique": [
+      "good",
+      "revise"
+     ],
+     "assess": [
+      "clear",
+      "concerns",
+      "stop"
      ]
     }
    }
@@ -3137,6 +3154,1508 @@
    },
    "expect": {
     "offered": true
+   }
+  },
+  {
+   "name": "reply_tool_verdict_spec: plan (slice 3)",
+   "kind": "reply_tool_verdict_spec",
+   "input": {
+    "head": "plan"
+   },
+   "expect": {
+    "spec": {
+     "name": "reply",
+     "description": "How you hand in the plan. Call it once, as the last thing you do. In `objectives`, list the objectives in the order they are done. Each has a short `key`, its `words`, what counts as done in `accept`, the one agent that does it in `by`, the keys it waits for in `depends`, at least one observation (a `statement` that must be seen true), and every act it needs: the `tool`, the `act`, the exact `target`, and `kind` (read when it only reads, change when it creates, changes or deletes, grave when it deletes something for good or stops something others depend on). Name only agents and tools from the kernel's list. Put anything that cannot be done today in `gaps`, in plain words; never leave it out and never pretend. The kernel keeps the plan from these fields.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "summary": {
+        "type": "string",
+        "description": "The plan in two or three plain sentences, for the person who will read it."
+       },
+       "objectives": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "object",
+         "properties": {
+          "key": {
+           "type": "string",
+           "description": "A short name in lower case with dashes: add-server."
+          },
+          "words": {
+           "type": "string",
+           "description": "What this objective is, in plain words."
+          },
+          "accept": {
+           "type": "string",
+           "description": "What counts as done."
+          },
+          "by": {
+           "type": "string",
+           "description": "The one agent that does it, by its name on the kernel's list."
+          },
+          "depends": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "Keys of objectives listed before this one that must be done first."
+          },
+          "observations": {
+           "type": "array",
+           "minItems": 1,
+           "items": {
+            "type": "object",
+            "properties": {
+             "statement": {
+              "type": "string",
+              "description": "What must be seen true."
+             },
+             "how": {
+              "type": "string",
+              "description": "How it is checked, when you know."
+             }
+            },
+            "required": [
+             "statement"
+            ]
+           }
+          },
+          "acts": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "tool": {
+              "type": "string",
+              "description": "The tool, by its name on the kernel's list."
+             },
+             "act": {
+              "type": "string",
+              "description": "What is done with it: add, list, draft."
+             },
+             "target": {
+              "type": "string",
+              "description": "Exactly what it is done to."
+             },
+             "kind": {
+              "type": "string",
+              "enum": [
+               "read",
+               "change",
+               "grave"
+              ]
+             }
+            },
+            "required": [
+             "tool",
+             "target",
+             "kind"
+            ]
+           }
+          }
+         },
+         "required": [
+          "key",
+          "words",
+          "accept",
+          "by",
+          "observations"
+         ]
+        }
+       },
+       "gaps": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "words": {
+           "type": "string",
+           "description": "What cannot be done today, and why, in plain words."
+          },
+          "objective": {
+           "type": "string",
+           "description": "The key of the objective it belongs to, when it belongs to one."
+          }
+         },
+         "required": [
+          "words"
+         ]
+        }
+       }
+      },
+      "required": [
+       "summary",
+       "objectives",
+       "gaps"
+      ]
+     }
+    },
+    "words": "HOW YOU HAND IN THE PLAN: through the `reply` tool, once, as the last thing you do. Fill `summary`, `objectives` (in order, each with its agent, its observations and its acts) and `gaps` (an empty list when everything can be done today). The kernel keeps the plan from these fields and shows it to the person."
+   }
+  },
+  {
+   "name": "reply_tool_verdict_spec: critique (slice 3)",
+   "kind": "reply_tool_verdict_spec",
+   "input": {
+    "head": "critique"
+   },
+   "expect": {
+    "spec": {
+     "name": "reply",
+     "description": "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` (exactly one of: good, revise) and one line of reason in `reason`. The kernel writes the line `critique: <verdict> \u2014 <reason>` from those two fields, so do not write that line yourself. If you are unsure, choose the more careful word. `details` is optional, for anything longer you want kept with it. In `points`, list each thing to change or to know, one line each, at most 6; leave it empty when there is nothing.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "points": {
+        "type": "array",
+        "maxItems": 6,
+        "items": {
+         "type": "string"
+        },
+        "description": "Each thing to change or to know, in one line. Write these first."
+       },
+       "reason": {
+        "type": "string",
+        "description": "Why, in one line. Write this first, then the judgement it leads to."
+       },
+       "verdict": {
+        "type": "string",
+        "enum": [
+         "good",
+         "revise"
+        ],
+        "description": "Your judgement, one of the listed words."
+       },
+       "details": {
+        "type": "array",
+        "description": "Optional. Longer material, each block one kind.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "enum": [
+            "list",
+            "steps",
+            "table",
+            "text"
+           ]
+          },
+          "title": {
+           "type": "string"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For list and steps."
+          },
+          "columns": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For table."
+          },
+          "rows": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "description": "For table."
+          },
+          "text": {
+           "type": "string",
+           "description": "For text."
+          }
+         },
+         "required": [
+          "kind"
+         ]
+        }
+       },
+       "answer": {
+        "type": "string",
+        "description": "Leave empty; the kernel writes the answer from `verdict` and `reason`."
+       }
+      },
+      "required": [
+       "reason",
+       "verdict"
+      ]
+     }
+    },
+    "words": "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `points` (each thing to change or to know, one line each; empty when there is nothing), then `reason` with one line, then `verdict` with exactly one of: good, revise. The kernel writes the line `critique: <verdict> \u2014 <reason>` from them."
+   }
+  },
+  {
+   "name": "reply_tool_verdict_spec: assess (slice 3)",
+   "kind": "reply_tool_verdict_spec",
+   "input": {
+    "head": "assess"
+   },
+   "expect": {
+    "spec": {
+     "name": "reply",
+     "description": "How you hand in your judgement. Call it once, as the last thing you do. Put your judgement in `verdict` (exactly one of: clear, concerns, stop) and one line of reason in `reason`. The kernel writes the line `assess: <verdict> \u2014 <reason>` from those two fields, so do not write that line yourself. If you are unsure, choose the more careful word. `details` is optional, for anything longer you want kept with it. In `points`, list each thing to change or to know, one line each, at most 6; leave it empty when there is nothing.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "points": {
+        "type": "array",
+        "maxItems": 6,
+        "items": {
+         "type": "string"
+        },
+        "description": "Each thing to change or to know, in one line. Write these first."
+       },
+       "reason": {
+        "type": "string",
+        "description": "Why, in one line. Write this first, then the judgement it leads to."
+       },
+       "verdict": {
+        "type": "string",
+        "enum": [
+         "clear",
+         "concerns",
+         "stop"
+        ],
+        "description": "Your judgement, one of the listed words."
+       },
+       "details": {
+        "type": "array",
+        "description": "Optional. Longer material, each block one kind.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "enum": [
+            "list",
+            "steps",
+            "table",
+            "text"
+           ]
+          },
+          "title": {
+           "type": "string"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For list and steps."
+          },
+          "columns": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "For table."
+          },
+          "rows": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "description": "For table."
+          },
+          "text": {
+           "type": "string",
+           "description": "For text."
+          }
+         },
+         "required": [
+          "kind"
+         ]
+        }
+       },
+       "answer": {
+        "type": "string",
+        "description": "Leave empty; the kernel writes the answer from `verdict` and `reason`."
+       }
+      },
+      "required": [
+       "reason",
+       "verdict"
+      ]
+     }
+    },
+    "words": "HOW YOU GIVE THIS JUDGEMENT: through the `reply` tool, once, as the last thing you do. Fill `points` (each thing to change or to know, one line each; empty when there is nothing), then `reason` with one line, then `verdict` with exactly one of: clear, concerns, stop. The kernel writes the line `assess: <verdict> \u2014 <reason>` from them."
+   }
+  },
+  {
+   "name": "reply_verdict: plan, the Tavily plan (slice 3)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "plan",
+    "args": {
+     "summary": "  Add the Tavily server,   draft a skill, publish it. ",
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "words": "No agent holds a web search, so the instructions cannot be looked up.",
+       "objective": "add-server"
+      },
+      "not a gap",
+      {
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    }
+   },
+   "expect": {
+    "line": "plan: 3 objectives, 2 gaps",
+    "word": null
+   }
+  },
+  {
+   "name": "reply_from_tool: plan, the Tavily plan (slice 3)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "summary": "  Add the Tavily server,   draft a skill, publish it. ",
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "words": "No agent holds a web search, so the instructions cannot be looked up.",
+       "objective": "add-server"
+      },
+      "not a gap",
+      {
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    },
+    "did": [],
+    "verdict": "plan"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "plan: 3 objectives, 2 gaps",
+     "details": [
+      {
+       "kind": "text",
+       "title": "summary",
+       "text": "Add the Tavily server, draft a skill, publish it."
+      },
+      {
+       "kind": "text",
+       "title": "plan",
+       "text": "{\"gaps\":[{\"objective\":\"add-server\",\"words\":\"No agent holds a web search, so the instructions cannot be looked up.\"},{\"words\":\"Nothing publishes a skill without a person.\"}],\"objectives\":[{\"accept\":\"The server is on the shelf and its health check passes\",\"acts\":[{\"act\":\"add\",\"kind\":\"change\",\"target\":\"the MCP server tavily, key name TAVILY_API_KEY\",\"tool\":\"services\"}],\"by\":\"toolkeeper\",\"key\":\"add-server\",\"observations\":[{\"statement\":\"The Tool Farm lists the server tavily and its last check passed\"}],\"words\":\"Add the Tavily tool server to the Tool Farm\"},{\"accept\":\"A draft skill names only tools that exist\",\"acts\":[{\"act\":\"list\",\"kind\":\"read\",\"target\":\"the tools of the server tavily\",\"tool\":\"services\"},{\"act\":\"draft\",\"kind\":\"change\",\"target\":\"the skill tavily-search\",\"tool\":\"crafts\"}],\"by\":\"Toolkeeper\",\"depends\":[\"add-server\"],\"key\":\"draft-skill\",\"observations\":[{\"statement\":\"Every tool the draft names is on the shelf\"}],\"words\":\"Draft a skill from the Tavily tools' own descriptions\"},{\"accept\":\"The old server is gone\",\"acts\":[{\"act\":\"delete\",\"kind\":\"grave\",\"target\":\"the MCP server oldsearch\",\"tool\":\"services\"}],\"by\":\"ghost\",\"depends\":[\"draft-skill\"],\"key\":\"retire-old\",\"observations\":[{\"statement\":\"The Tool Farm no longer lists the server oldsearch\"}],\"words\":\"Remove the old search server for good\"}]}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: plan, the Tavily plan (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "plan: 3 objectives, 2 gaps",
+     "details": [
+      {
+       "kind": "text",
+       "title": "summary",
+       "text": "Add the Tavily server, draft a skill, publish it."
+      },
+      {
+       "kind": "text",
+       "title": "plan",
+       "text": "{\"gaps\":[{\"objective\":\"add-server\",\"words\":\"No agent holds a web search, so the instructions cannot be looked up.\"},{\"words\":\"Nothing publishes a skill without a person.\"}],\"objectives\":[{\"accept\":\"The server is on the shelf and its health check passes\",\"acts\":[{\"act\":\"add\",\"kind\":\"change\",\"target\":\"the MCP server tavily, key name TAVILY_API_KEY\",\"tool\":\"services\"}],\"by\":\"toolkeeper\",\"key\":\"add-server\",\"observations\":[{\"statement\":\"The Tool Farm lists the server tavily and its last check passed\"}],\"words\":\"Add the Tavily tool server to the Tool Farm\"},{\"accept\":\"A draft skill names only tools that exist\",\"acts\":[{\"act\":\"list\",\"kind\":\"read\",\"target\":\"the tools of the server tavily\",\"tool\":\"services\"},{\"act\":\"draft\",\"kind\":\"change\",\"target\":\"the skill tavily-search\",\"tool\":\"crafts\"}],\"by\":\"Toolkeeper\",\"depends\":[\"add-server\"],\"key\":\"draft-skill\",\"observations\":[{\"statement\":\"Every tool the draft names is on the shelf\"}],\"words\":\"Draft a skill from the Tavily tools' own descriptions\"},{\"accept\":\"The old server is gone\",\"acts\":[{\"act\":\"delete\",\"kind\":\"grave\",\"target\":\"the MCP server oldsearch\",\"tool\":\"services\"}],\"by\":\"ghost\",\"depends\":[\"draft-skill\"],\"key\":\"retire-old\",\"observations\":[{\"statement\":\"The Tool Farm no longer lists the server oldsearch\"}],\"words\":\"Remove the old search server for good\"}]}"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "plan: 3 objectives, 2 gaps",
+     "points": [],
+     "summary": "Add the Tavily server, draft a skill, publish it.",
+     "plan": {
+      "gaps": [
+       {
+        "objective": "add-server",
+        "words": "No agent holds a web search, so the instructions cannot be looked up."
+       },
+       {
+        "words": "Nothing publishes a skill without a person."
+       }
+      ],
+      "objectives": [
+       {
+        "accept": "The server is on the shelf and its health check passes",
+        "acts": [
+         {
+          "act": "add",
+          "kind": "change",
+          "target": "the MCP server tavily, key name TAVILY_API_KEY",
+          "tool": "services"
+         }
+        ],
+        "by": "toolkeeper",
+        "key": "add-server",
+        "observations": [
+         {
+          "statement": "The Tool Farm lists the server tavily and its last check passed"
+         }
+        ],
+        "words": "Add the Tavily tool server to the Tool Farm"
+       },
+       {
+        "accept": "A draft skill names only tools that exist",
+        "acts": [
+         {
+          "act": "list",
+          "kind": "read",
+          "target": "the tools of the server tavily",
+          "tool": "services"
+         },
+         {
+          "act": "draft",
+          "kind": "change",
+          "target": "the skill tavily-search",
+          "tool": "crafts"
+         }
+        ],
+        "by": "Toolkeeper",
+        "depends": [
+         "add-server"
+        ],
+        "key": "draft-skill",
+        "observations": [
+         {
+          "statement": "Every tool the draft names is on the shelf"
+         }
+        ],
+        "words": "Draft a skill from the Tavily tools' own descriptions"
+       },
+       {
+        "accept": "The old server is gone",
+        "acts": [
+         {
+          "act": "delete",
+          "kind": "grave",
+          "target": "the MCP server oldsearch",
+          "tool": "services"
+         }
+        ],
+        "by": "ghost",
+        "depends": [
+         "draft-skill"
+        ],
+        "key": "retire-old",
+        "observations": [
+         {
+          "statement": "The Tool Farm no longer lists the server oldsearch"
+         }
+        ],
+        "words": "Remove the old search server for good"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "reply_verdict: plan, a plan with nothing in it is no plan (slice 3)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "plan",
+    "args": {
+     "summary": "nothing",
+     "objectives": [],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "line": null,
+    "word": null
+   }
+  },
+  {
+   "name": "reply_from_tool: plan, a plan with nothing in it is no plan (slice 3)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "summary": "nothing",
+     "objectives": [],
+     "gaps": []
+    },
+    "did": [],
+    "verdict": "plan"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "",
+     "cannot": "the agent handed in a reply with no answer in it"
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: plan, a plan with nothing in it is no plan (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "",
+     "cannot": "the agent handed in a reply with no answer in it"
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "",
+     "points": [],
+     "summary": "",
+     "plan": null
+    }
+   }
+  },
+  {
+   "name": "reply_verdict: plan, a plan that is all gap (slice 3)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "plan",
+    "args": {
+     "objectives": "soon",
+     "gaps": [
+      {
+       "words": "It cannot be done."
+      }
+     ]
+    }
+   },
+   "expect": {
+    "line": "plan: 0 objectives, 1 gap",
+    "word": null
+   }
+  },
+  {
+   "name": "reply_from_tool: plan, a plan that is all gap (slice 3)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "objectives": "soon",
+     "gaps": [
+      {
+       "words": "It cannot be done."
+      }
+     ]
+    },
+    "did": [],
+    "verdict": "plan"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "plan: 0 objectives, 1 gap",
+     "details": [
+      {
+       "kind": "text",
+       "title": "plan",
+       "text": "{\"gaps\":[{\"words\":\"It cannot be done.\"}],\"objectives\":[]}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: plan, a plan that is all gap (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "plan: 0 objectives, 1 gap",
+     "details": [
+      {
+       "kind": "text",
+       "title": "plan",
+       "text": "{\"gaps\":[{\"words\":\"It cannot be done.\"}],\"objectives\":[]}"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "plan: 0 objectives, 1 gap",
+     "points": [],
+     "summary": "",
+     "plan": {
+      "gaps": [
+       {
+        "words": "It cannot be done."
+       }
+      ],
+      "objectives": []
+     }
+    }
+   }
+  },
+  {
+   "name": "reply_verdict: plan, one objective, no gaps (slice 3)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "plan",
+    "args": {
+     "objectives": [
+      {
+       "key": "a"
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "line": "plan: 1 objective, 0 gaps",
+    "word": null
+   }
+  },
+  {
+   "name": "reply_from_tool: plan, one objective, no gaps (slice 3)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "objectives": [
+      {
+       "key": "a"
+      }
+     ],
+     "gaps": []
+    },
+    "did": [],
+    "verdict": "plan"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "plan: 1 objective, 0 gaps",
+     "details": [
+      {
+       "kind": "text",
+       "title": "plan",
+       "text": "{\"gaps\":[],\"objectives\":[{\"key\":\"a\"}]}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: plan, one objective, no gaps (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "plan: 1 objective, 0 gaps",
+     "details": [
+      {
+       "kind": "text",
+       "title": "plan",
+       "text": "{\"gaps\":[],\"objectives\":[{\"key\":\"a\"}]}"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "plan: 1 objective, 0 gaps",
+     "points": [],
+     "summary": "",
+     "plan": {
+      "gaps": [],
+      "objectives": [
+       {
+        "key": "a"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "reply_verdict: critique, revise with points (slice 3)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "critique",
+    "args": {
+     "points": [
+      " the  skill is never published ",
+      "",
+      7,
+      "who checks it?"
+     ],
+     "reason": "one step is missing",
+     "verdict": "revise"
+    }
+   },
+   "expect": {
+    "line": "critique: revise \u2014 one step is missing",
+    "word": "revise"
+   }
+  },
+  {
+   "name": "reply_from_tool: critique, revise with points (slice 3)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "points": [
+      " the  skill is never published ",
+      "",
+      7,
+      "who checks it?"
+     ],
+     "reason": "one step is missing",
+     "verdict": "revise"
+    },
+    "did": [],
+    "verdict": "critique"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "critique: revise \u2014 one step is missing",
+     "details": [
+      {
+       "kind": "list",
+       "title": "points",
+       "items": [
+        "the skill is never published",
+        "7",
+        "who checks it?"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: critique, revise with points (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "critique: revise \u2014 one step is missing",
+     "details": [
+      {
+       "kind": "list",
+       "title": "points",
+       "items": [
+        "the skill is never published",
+        "7",
+        "who checks it?"
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "critique: revise \u2014 one step is missing",
+     "points": [
+      "the skill is never published",
+      "7",
+      "who checks it?"
+     ],
+     "summary": "",
+     "plan": null
+    }
+   }
+  },
+  {
+   "name": "reply_verdict: critique, good, any case (slice 3)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "critique",
+    "args": {
+     "points": [],
+     "reason": "each step can be seen done",
+     "verdict": "GOOD"
+    }
+   },
+   "expect": {
+    "line": "critique: good \u2014 each step can be seen done",
+    "word": "good"
+   }
+  },
+  {
+   "name": "reply_from_tool: critique, good, any case (slice 3)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "points": [],
+     "reason": "each step can be seen done",
+     "verdict": "GOOD"
+    },
+    "did": [],
+    "verdict": "critique"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "critique: good \u2014 each step can be seen done"
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: critique, good, any case (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "critique: good \u2014 each step can be seen done"
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "critique: good \u2014 each step can be seen done",
+     "points": [],
+     "summary": "",
+     "plan": null
+    }
+   }
+  },
+  {
+   "name": "reply_verdict: critique, a word that is not the critic's (slice 3)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "critique",
+    "args": {
+     "reason": "fine",
+     "verdict": "pass"
+    }
+   },
+   "expect": {
+    "line": null,
+    "word": null
+   }
+  },
+  {
+   "name": "reply_from_tool: critique, a word that is not the critic's (slice 3)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "reason": "fine",
+     "verdict": "pass"
+    },
+    "did": [],
+    "verdict": "critique"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "",
+     "cannot": "the agent handed in a reply with no answer in it"
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: critique, a word that is not the critic's (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "",
+     "cannot": "the agent handed in a reply with no answer in it"
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "",
+     "points": [],
+     "summary": "",
+     "plan": null
+    }
+   }
+  },
+  {
+   "name": "reply_verdict: assess, concerns, seven points given, six kept (slice 3)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "assess",
+    "args": {
+     "points": [
+      "p1",
+      "p2",
+      "p3",
+      "p4",
+      "p5",
+      "p6",
+      "p7"
+     ],
+     "reason": "an outside server gains a view",
+     "verdict": "concerns"
+    }
+   },
+   "expect": {
+    "line": "assess: concerns \u2014 an outside server gains a view",
+    "word": "concerns"
+   }
+  },
+  {
+   "name": "reply_from_tool: assess, concerns, seven points given, six kept (slice 3)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "points": [
+      "p1",
+      "p2",
+      "p3",
+      "p4",
+      "p5",
+      "p6",
+      "p7"
+     ],
+     "reason": "an outside server gains a view",
+     "verdict": "concerns"
+    },
+    "did": [],
+    "verdict": "assess"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "assess: concerns \u2014 an outside server gains a view",
+     "details": [
+      {
+       "kind": "list",
+       "title": "points",
+       "items": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: assess, concerns, seven points given, six kept (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "assess: concerns \u2014 an outside server gains a view",
+     "details": [
+      {
+       "kind": "list",
+       "title": "points",
+       "items": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "assess: concerns \u2014 an outside server gains a view",
+     "points": [
+      "p1",
+      "p2",
+      "p3",
+      "p4",
+      "p5",
+      "p6"
+     ],
+     "summary": "",
+     "plan": null
+    }
+   }
+  },
+  {
+   "name": "reply_verdict: assess, clear, no reason, points not a list (slice 3)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "assess",
+    "args": {
+     "points": "none",
+     "reason": "",
+     "verdict": "clear"
+    }
+   },
+   "expect": {
+    "line": "assess: clear",
+    "word": "clear"
+   }
+  },
+  {
+   "name": "reply_from_tool: assess, clear, no reason, points not a list (slice 3)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "points": "none",
+     "reason": "",
+     "verdict": "clear"
+    },
+    "did": [],
+    "verdict": "assess"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "assess: clear"
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: assess, clear, no reason, points not a list (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "assess: clear"
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "assess: clear",
+     "points": [],
+     "summary": "",
+     "plan": null
+    }
+   }
+  },
+  {
+   "name": "reply_verdict: assess, stop (slice 3)",
+   "kind": "reply_verdict",
+   "input": {
+    "head": "assess",
+    "args": {
+     "points": [
+      "no way back"
+     ],
+     "reason": "a grave act with nothing after it",
+     "verdict": "stop"
+    }
+   },
+   "expect": {
+    "line": "assess: stop \u2014 a grave act with nothing after it",
+    "word": "stop"
+   }
+  },
+  {
+   "name": "reply_from_tool: assess, stop (slice 3)",
+   "kind": "reply_from_tool",
+   "input": {
+    "args": {
+     "points": [
+      "no way back"
+     ],
+     "reason": "a grave act with nothing after it",
+     "verdict": "stop"
+    },
+    "did": [],
+    "verdict": "assess"
+   },
+   "expect": {
+    "shape": {
+     "v": 1,
+     "answer": "assess: stop \u2014 a grave act with nothing after it",
+     "details": [
+      {
+       "kind": "list",
+       "title": "points",
+       "items": [
+        "no way back"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: assess, stop (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "assess: stop \u2014 a grave act with nothing after it",
+     "details": [
+      {
+       "kind": "list",
+       "title": "points",
+       "items": [
+        "no way back"
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "assess: stop \u2014 a grave act with nothing after it",
+     "points": [
+      "no way back"
+     ],
+     "summary": "",
+     "plan": null
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: a shape with no blocks (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "hello"
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "hello",
+     "points": [],
+     "summary": "",
+     "plan": null
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: no shape at all (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": null
+   },
+   "expect": {
+    "blocks": {
+     "answer": "",
+     "points": [],
+     "summary": "",
+     "plan": null
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: a plan block that is not JSON (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "plan: 1 objective, 0 gaps",
+     "details": [
+      {
+       "kind": "text",
+       "title": "plan",
+       "text": "{not json"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "plan: 1 objective, 0 gaps",
+     "points": [],
+     "summary": "",
+     "plan": null
+    }
+   }
+  },
+  {
+   "name": "reply_read_blocks: a plan block that is a list (slice 3)",
+   "kind": "reply_read_blocks",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "x",
+     "details": [
+      {
+       "kind": "text",
+       "title": "plan",
+       "text": "[1]"
+      },
+      "junk",
+      {
+       "kind": "list",
+       "title": "points",
+       "items": [
+        "a",
+        " ",
+        "b"
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "blocks": {
+     "answer": "x",
+     "points": [
+      "a",
+      "b"
+     ],
+     "summary": "",
+     "plan": null
+    }
+   }
+  },
+  {
+   "name": "reply_judged: critique from \"critique: revise \\u2014 one step is missing\" (slice 3)",
+   "kind": "reply_judged",
+   "input": {
+    "head": "critique",
+    "answer": "critique: revise \u2014 one step is missing"
+   },
+   "expect": {
+    "judged": [
+     "revise",
+     "one step is missing"
+    ]
+   }
+  },
+  {
+   "name": "reply_judged: critique from \"Critique: GOOD\" (slice 3)",
+   "kind": "reply_judged",
+   "input": {
+    "head": "critique",
+    "answer": "Critique: GOOD"
+   },
+   "expect": {
+    "judged": [
+     "good",
+     ""
+    ]
+   }
+  },
+  {
+   "name": "reply_judged: critique from \"critique: pass \\u2014 fine\" (slice 3)",
+   "kind": "reply_judged",
+   "input": {
+    "head": "critique",
+    "answer": "critique: pass \u2014 fine"
+   },
+   "expect": {
+    "judged": null
+   }
+  },
+  {
+   "name": "reply_judged: assess from \"assess: stop \\u2014 a grave act \\u2014 with nothing after it\" (slice 3)",
+   "kind": "reply_judged",
+   "input": {
+    "head": "assess",
+    "answer": "assess: stop \u2014 a grave act \u2014 with nothing after it"
+   },
+   "expect": {
+    "judged": [
+     "stop",
+     "a grave act \u2014 with nothing after it"
+    ]
+   }
+  },
+  {
+   "name": "reply_judged: assess from \"security: clear\" (slice 3)",
+   "kind": "reply_judged",
+   "input": {
+    "head": "assess",
+    "answer": "security: clear"
+   },
+   "expect": {
+    "judged": null
+   }
+  },
+  {
+   "name": "reply_judged: assess from \"\" (slice 3)",
+   "kind": "reply_judged",
+   "input": {
+    "head": "assess",
+    "answer": ""
+   },
+   "expect": {
+    "judged": null
+   }
+  },
+  {
+   "name": "reply_judged: assess from null (slice 3)",
+   "kind": "reply_judged",
+   "input": {
+    "head": "assess",
+    "answer": null
+   },
+   "expect": {
+    "judged": null
+   }
+  },
+  {
+   "name": "reply_judged: assess from \"assess: concerns \\u2014 \" (slice 3)",
+   "kind": "reply_judged",
+   "input": {
+    "head": "assess",
+    "answer": "assess: concerns \u2014 "
+   },
+   "expect": {
+    "judged": null
+   }
+  },
+  {
+   "name": "reply_judged: plan from \"plan: 2 objectives, 1 gap\" (slice 3)",
+   "kind": "reply_judged",
+   "input": {
+    "head": "plan",
+    "answer": "plan: 2 objectives, 1 gap"
+   },
+   "expect": {
+    "judged": null
    }
   }
  ]

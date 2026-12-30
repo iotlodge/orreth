@@ -1,0 +1,3299 @@
+{
+ "contract": "orreth.planning/1",
+ "version": 0,
+ "generated_by": "orreth_spine.planning (the Python reference) - 0.3.0 THE INTENTION ENGINE, slice 3: plan, critique, review, the plan page",
+ "generated_at": "2026-12-30",
+ "cases": [
+  {
+   "name": "planning_known: agents and tools, each once, by name",
+   "kind": "planning_known",
+   "input": {
+    "agents": [
+     {
+      "name": "Toolkeeper",
+      "kind": "firmware",
+      "does": "keeps the  Tool Farm"
+     },
+     {
+      "name": "planner",
+      "kind": "firmware",
+      "does": ""
+     },
+     {
+      "name": "toolkeeper",
+      "kind": "agent",
+      "does": "a later row of the same name"
+     },
+     {
+      "name": "critic",
+      "kind": "",
+      "does": null
+     },
+     {
+      "name": "",
+      "kind": "x"
+     },
+     {
+      "name": "bob",
+      "does": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+     }
+    ],
+    "tools": [
+     {
+      "name": "services",
+      "does": "The Tool Farm: list, add, check."
+     },
+     {
+      "name": "Draft",
+      "does": ""
+     },
+     {
+      "name": "services",
+      "does": "twice"
+     },
+     {
+      "name": null
+     },
+     {
+      "name": "tavily",
+      "does": "a tool server on record"
+     }
+    ]
+   },
+   "expect": {
+    "known": {
+     "agents": [
+      {
+       "name": "bob",
+       "kind": "agent",
+       "does": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      {
+       "name": "critic",
+       "kind": "agent",
+       "does": ""
+      },
+      {
+       "name": "planner",
+       "kind": "firmware",
+       "does": ""
+      },
+      {
+       "name": "toolkeeper",
+       "kind": "firmware",
+       "does": "keeps the Tool Farm"
+      }
+     ],
+     "tools": [
+      {
+       "name": "draft",
+       "does": ""
+      },
+      {
+       "name": "services",
+       "does": "The Tool Farm: list, add, check."
+      },
+      {
+       "name": "tavily",
+       "does": "a tool server on record"
+      }
+     ]
+    },
+    "words": "AGENTS ON RECORD:\n- bob (agent): dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n- critic (agent)\n- planner (firmware)\n- toolkeeper (firmware): keeps the Tool Farm\nTOOLS ON RECORD:\n- draft\n- services: The Tool Farm: list, add, check.\n- tavily: a tool server on record"
+   }
+  },
+  {
+   "name": "planning_known: an empty record says none",
+   "kind": "planning_known",
+   "input": {
+    "agents": [],
+    "tools": null
+   },
+   "expect": {
+    "known": {
+     "agents": [],
+     "tools": []
+    },
+    "words": "AGENTS ON RECORD:\n- none\nTOOLS ON RECORD:\n- none"
+   }
+  },
+  {
+   "name": "planning_words: the Tavily plan",
+   "kind": "planning_words",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    },
+    "characteristics": {
+     "classification": "confidential"
+    },
+    "answered": [
+     {
+      "key": "key-name",
+      "ask": "Under which name is the  Tavily key kept?",
+      "answer": " TAVILY_API_KEY "
+     },
+     {
+      "key": "x",
+      "ask": "",
+      "answer": "dropped"
+     },
+     "junk",
+     {
+      "key": "limit",
+      "ask": "The most this may spend each day?",
+      "answer": ""
+     }
+    ],
+    "found": [
+     "The plan uses a tool called 'crafts'. No tool of that name is on record."
+    ]
+   },
+   "expect": {
+    "plan": "1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (change): services: add on the MCP server tavily, key name TAVILY_API_KEY\n2. [draft-skill] Draft a skill from the Tavily tools' own descriptions \u2014 done by Toolkeeper, after add-server\n   counts as done when: A draft skill names only tools that exist\n   must be seen true: Every tool the draft names is on the shelf\n   act (read): services: list on the tools of the server tavily\n   act (change): crafts: draft on the skill tavily-search\n3. [retire-old] Remove the old search server for good \u2014 done by ghost, after draft-skill\n   counts as done when: The old server is gone\n   must be seen true: The Tool Farm no longer lists the server oldsearch\n   act (grave): services: delete on the MCP server oldsearch\nCANNOT BE DONE TODAY:\n- No agent holds a web search, so the instructions cannot be looked up. (objective add-server)\n- Nothing publishes a skill without a person.",
+    "carried": "criticality medium (business) \u00b7 data confidential \u00b7 regulated data none \u00b7 reasoning depth auto",
+    "answers": "- Under which name is the Tavily key kept? \u2014 TAVILY_API_KEY\n- The most this may spend each day? \u2014 ",
+    "found": "- The plan uses a tool called 'crafts'. No tool of that name is on record."
+   }
+  },
+  {
+   "name": "planning_words: a plan with no gaps, nothing asked, nothing found",
+   "kind": "planning_words",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "characteristics": {},
+    "answered": [],
+    "found": []
+   },
+   "expect": {
+    "plan": "1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (read): services: add on the MCP server tavily, key name TAVILY_API_KEY\nCANNOT BE DONE TODAY: nothing was named.",
+    "carried": "criticality medium (business) \u00b7 data internal \u00b7 regulated data none \u00b7 reasoning depth auto",
+    "answers": "- nothing was asked",
+    "found": "- nothing"
+   }
+  },
+  {
+   "name": "planning_words: regulated, critical work",
+   "kind": "planning_words",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "characteristics": {
+     "criticality": "critical",
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ],
+     "reasoning_depth": "very-high"
+    },
+    "answered": null,
+    "found": null
+   },
+   "expect": {
+    "plan": "1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (read): services: add on the MCP server tavily, key name TAVILY_API_KEY\nCANNOT BE DONE TODAY: nothing was named.",
+    "carried": "criticality critical (business) \u00b7 data restricted \u00b7 regulated data pci, pii \u00b7 reasoning depth very-high",
+    "answers": "- nothing was asked",
+    "found": "- nothing"
+   }
+  },
+  {
+   "name": "planning_plan_ask: the first time",
+   "kind": "planning_plan_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory",
+    "answered": [
+     {
+      "key": "key-name",
+      "ask": "Under which name is the  Tavily key kept?",
+      "answer": " TAVILY_API_KEY "
+     },
+     {
+      "key": "x",
+      "ask": "",
+      "answer": "dropped"
+     },
+     "junk",
+     {
+      "key": "limit",
+      "ask": "The most this may spend each day?",
+      "answer": ""
+     }
+    ],
+    "characteristics": {
+     "classification": "confidential"
+    },
+    "known": {
+     "agents": [
+      {
+       "name": "bob",
+       "kind": "agent",
+       "does": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      {
+       "name": "critic",
+       "kind": "agent",
+       "does": ""
+      },
+      {
+       "name": "planner",
+       "kind": "firmware",
+       "does": ""
+      },
+      {
+       "name": "toolkeeper",
+       "kind": "firmware",
+       "does": "keeps the Tool Farm"
+      }
+     ],
+     "tools": [
+      {
+       "name": "draft",
+       "does": ""
+      },
+      {
+       "name": "services",
+       "does": "The Tool Farm: list, add, check."
+      },
+      {
+       "name": "tavily",
+       "does": "a tool server on record"
+      }
+     ]
+    },
+    "again": null
+   },
+   "expect": {
+    "words": "WRITE THE PLAN for this job. Write the whole plan, not one step. People do not read this ask; the kernel does.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE PERSON ANSWERED:\n- Under which name is the Tavily key kept? \u2014 TAVILY_API_KEY\n- The most this may spend each day? \u2014 \n\nWHAT THE JOB CARRIES: criticality medium (business) \u00b7 data confidential \u00b7 regulated data none \u00b7 reasoning depth auto\n\nWHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.\nAGENTS ON RECORD:\n- bob (agent): dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n- critic (agent)\n- planner (firmware)\n- toolkeeper (firmware): keeps the Tool Farm\nTOOLS ON RECORD:\n- draft\n- services: The Tool Farm: list, add, check.\n- tavily: a tool server on record\n\nIf part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. Do not leave it out and do not invent an agent or a tool."
+   }
+  },
+  {
+   "name": "planning_plan_ask: again, with the critic's points and the plan as it stood",
+   "kind": "planning_plan_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory",
+    "answered": [
+     {
+      "key": "key-name",
+      "ask": "Under which name is the  Tavily key kept?",
+      "answer": " TAVILY_API_KEY "
+     },
+     {
+      "key": "x",
+      "ask": "",
+      "answer": "dropped"
+     },
+     "junk",
+     {
+      "key": "limit",
+      "ask": "The most this may spend each day?",
+      "answer": ""
+     }
+    ],
+    "characteristics": {
+     "classification": "confidential"
+    },
+    "known": {
+     "agents": [
+      {
+       "name": "bob",
+       "kind": "agent",
+       "does": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      {
+       "name": "critic",
+       "kind": "agent",
+       "does": ""
+      },
+      {
+       "name": "planner",
+       "kind": "firmware",
+       "does": ""
+      },
+      {
+       "name": "toolkeeper",
+       "kind": "firmware",
+       "does": "keeps the Tool Farm"
+      }
+     ],
+     "tools": [
+      {
+       "name": "draft",
+       "does": ""
+      },
+      {
+       "name": "services",
+       "does": "The Tool Farm: list, add, check."
+      },
+      {
+       "name": "tavily",
+       "does": "a tool server on record"
+      }
+     ]
+    },
+    "again": {
+     "why": "The critic asks for changes, and the kernel's check of its record found something. Each is listed.",
+     "points": [
+      "draft-skill never says who publishes the skill",
+      "",
+      " The plan uses a tool called 'crafts'. "
+     ],
+     "last": "1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (change): services: add on the MCP server tavily, key name TAVILY_API_KEY\n2. [draft-skill] Draft a skill from the Tavily tools' own descriptions \u2014 done by Toolkeeper, after add-server\n   counts as done when: A draft skill names only tools that exist\n   must be seen true: Every tool the draft names is on the shelf\n   act (read): services: list on the tools of the server tavily\n   act (change): crafts: draft on the skill tavily-search\n3. [retire-old] Remove the old search server for good \u2014 done by ghost, after draft-skill\n   counts as done when: The old server is gone\n   must be seen true: The Tool Farm no longer lists the server oldsearch\n   act (grave): services: delete on the MCP server oldsearch\nCANNOT BE DONE TODAY:\n- No agent holds a web search, so the instructions cannot be looked up. (objective add-server)\n- Nothing publishes a skill without a person."
+    }
+   },
+   "expect": {
+    "words": "WRITE THE PLAN for this job. Write the whole plan, not one step. People do not read this ask; the kernel does.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE PERSON ANSWERED:\n- Under which name is the Tavily key kept? \u2014 TAVILY_API_KEY\n- The most this may spend each day? \u2014 \n\nWHAT THE JOB CARRIES: criticality medium (business) \u00b7 data confidential \u00b7 regulated data none \u00b7 reasoning depth auto\n\nWHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.\nAGENTS ON RECORD:\n- bob (agent): dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n- critic (agent)\n- planner (firmware)\n- toolkeeper (firmware): keeps the Tool Farm\nTOOLS ON RECORD:\n- draft\n- services: The Tool Farm: list, add, check.\n- tavily: a tool server on record\n\nIf part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. Do not leave it out and do not invent an agent or a tool.\n\nYOU ARE ASKED AGAIN. The critic asks for changes, and the kernel's check of its record found something. Each is listed.\n- draft-skill never says who publishes the skill\n- The plan uses a tool called 'crafts'.\n\nTHE PLAN AS IT STOOD:\n1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (change): services: add on the MCP server tavily, key name TAVILY_API_KEY\n2. [draft-skill] Draft a skill from the Tavily tools' own descriptions \u2014 done by Toolkeeper, after add-server\n   counts as done when: A draft skill names only tools that exist\n   must be seen true: Every tool the draft names is on the shelf\n   act (read): services: list on the tools of the server tavily\n   act (change): crafts: draft on the skill tavily-search\n3. [retire-old] Remove the old search server for good \u2014 done by ghost, after draft-skill\n   counts as done when: The old server is gone\n   must be seen true: The Tool Farm no longer lists the server oldsearch\n   act (grave): services: delete on the MCP server oldsearch\nCANNOT BE DONE TODAY:\n- No agent holds a web search, so the instructions cannot be looked up. (objective add-server)\n- Nothing publishes a skill without a person."
+   }
+  },
+  {
+   "name": "planning_plan_ask: again, because the reply was no plan",
+   "kind": "planning_plan_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory",
+    "answered": [
+     {
+      "key": "key-name",
+      "ask": "Under which name is the  Tavily key kept?",
+      "answer": " TAVILY_API_KEY "
+     },
+     {
+      "key": "x",
+      "ask": "",
+      "answer": "dropped"
+     },
+     "junk",
+     {
+      "key": "limit",
+      "ask": "The most this may spend each day?",
+      "answer": ""
+     }
+    ],
+    "characteristics": {
+     "classification": "confidential"
+    },
+    "known": {
+     "agents": [
+      {
+       "name": "bob",
+       "kind": "agent",
+       "does": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      {
+       "name": "critic",
+       "kind": "agent",
+       "does": ""
+      },
+      {
+       "name": "planner",
+       "kind": "firmware",
+       "does": ""
+      },
+      {
+       "name": "toolkeeper",
+       "kind": "firmware",
+       "does": "keeps the Tool Farm"
+      }
+     ],
+     "tools": [
+      {
+       "name": "draft",
+       "does": ""
+      },
+      {
+       "name": "services",
+       "does": "The Tool Farm: list, add, check."
+      },
+      {
+       "name": "tavily",
+       "does": "a tool server on record"
+      }
+     ]
+    },
+    "again": {
+     "why": "The planner's reply could not be kept as a plan. A plan is a list of objectives. I could not read one here.",
+     "points": [],
+     "last": null
+    }
+   },
+   "expect": {
+    "words": "WRITE THE PLAN for this job. Write the whole plan, not one step. People do not read this ask; the kernel does.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE PERSON ANSWERED:\n- Under which name is the Tavily key kept? \u2014 TAVILY_API_KEY\n- The most this may spend each day? \u2014 \n\nWHAT THE JOB CARRIES: criticality medium (business) \u00b7 data confidential \u00b7 regulated data none \u00b7 reasoning depth auto\n\nWHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.\nAGENTS ON RECORD:\n- bob (agent): dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n- critic (agent)\n- planner (firmware)\n- toolkeeper (firmware): keeps the Tool Farm\nTOOLS ON RECORD:\n- draft\n- services: The Tool Farm: list, add, check.\n- tavily: a tool server on record\n\nIf part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. Do not leave it out and do not invent an agent or a tool.\n\nYOU ARE ASKED AGAIN. The planner's reply could not be kept as a plan. A plan is a list of objectives. I could not read one here."
+   }
+  },
+  {
+   "name": "planning_critic_ask: version 1, with what the kernel found",
+   "kind": "planning_critic_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory",
+    "characteristics": {
+     "classification": "confidential"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    },
+    "found": [
+     "The plan uses a tool called 'crafts'. No tool of that name is on record.",
+     "The plan gives work to an agent called 'ghost'. No agent of that name is on record."
+    ],
+    "round": 1
+   },
+   "expect": {
+    "words": "CHECK THIS PLAN. It is version 1 of the plan for this job. Say `good` when a careful person could approve it as it stands, or `revise` with each thing the planner must change. Look for: a step that is missing, an objective nobody could see was done, an act with no exact target, an act marked as only reading that changes something, and anything the job asked for that the plan neither does nor names as not possible today.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE JOB CARRIES: criticality medium (business) \u00b7 data confidential \u00b7 regulated data none \u00b7 reasoning depth auto\n\nTHE PLAN:\n1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (change): services: add on the MCP server tavily, key name TAVILY_API_KEY\n2. [draft-skill] Draft a skill from the Tavily tools' own descriptions \u2014 done by Toolkeeper, after add-server\n   counts as done when: A draft skill names only tools that exist\n   must be seen true: Every tool the draft names is on the shelf\n   act (read): services: list on the tools of the server tavily\n   act (change): crafts: draft on the skill tavily-search\n3. [retire-old] Remove the old search server for good \u2014 done by ghost, after draft-skill\n   counts as done when: The old server is gone\n   must be seen true: The Tool Farm no longer lists the server oldsearch\n   act (grave): services: delete on the MCP server oldsearch\nCANNOT BE DONE TODAY:\n- No agent holds a web search, so the instructions cannot be looked up. (objective add-server)\n- Nothing publishes a skill without a person.\n\nWHAT THE KERNEL'S OWN CHECK OF THE RECORD FOUND:\n- The plan uses a tool called 'crafts'. No tool of that name is on record.\n- The plan gives work to an agent called 'ghost'. No agent of that name is on record."
+   }
+  },
+  {
+   "name": "planning_critic_ask: version 3, nothing found",
+   "kind": "planning_critic_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory",
+    "characteristics": {
+     "classification": "confidential"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "found": [],
+    "round": 3
+   },
+   "expect": {
+    "words": "CHECK THIS PLAN. It is version 3 of the plan for this job. Say `good` when a careful person could approve it as it stands, or `revise` with each thing the planner must change. Look for: a step that is missing, an objective nobody could see was done, an act with no exact target, an act marked as only reading that changes something, and anything the job asked for that the plan neither does nor names as not possible today.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE JOB CARRIES: criticality medium (business) \u00b7 data confidential \u00b7 regulated data none \u00b7 reasoning depth auto\n\nTHE PLAN:\n1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (read): services: add on the MCP server tavily, key name TAVILY_API_KEY\nCANNOT BE DONE TODAY: nothing was named.\n\nWHAT THE KERNEL'S OWN CHECK OF THE RECORD FOUND:\n- nothing"
+   }
+  },
+  {
+   "name": "planning_review_ask: security, after the critic said revise",
+   "kind": "planning_review_ask",
+   "input": {
+    "name": "security",
+    "why": "the job touches restricted data and the job touches regulated data (pci, pii) and the plan holds a grave act.",
+    "words": "ASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory",
+    "characteristics": {
+     "criticality": "critical",
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ],
+     "reasoning_depth": "very-high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    },
+    "found": [],
+    "critique": {
+     "verdict": "revise",
+     "why": "one step is missing",
+     "points": [
+      "draft-skill never says who publishes the skill"
+     ]
+    }
+   },
+   "expect": {
+    "words": "REVIEW THIS PLAN as security. You are asked because the job touches restricted data and the job touches regulated data (pci, pii) and the plan holds a grave act. Say `clear` when you have nothing to add, `concerns` with each thing the person should know before approving, or `stop` when the plan must not go on as it stands.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE JOB CARRIES: criticality critical (business) \u00b7 data restricted \u00b7 regulated data pci, pii \u00b7 reasoning depth very-high\n\nTHE PLAN:\n1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (change): services: add on the MCP server tavily, key name TAVILY_API_KEY\n2. [draft-skill] Draft a skill from the Tavily tools' own descriptions \u2014 done by Toolkeeper, after add-server\n   counts as done when: A draft skill names only tools that exist\n   must be seen true: Every tool the draft names is on the shelf\n   act (read): services: list on the tools of the server tavily\n   act (change): crafts: draft on the skill tavily-search\n3. [retire-old] Remove the old search server for good \u2014 done by ghost, after draft-skill\n   counts as done when: The old server is gone\n   must be seen true: The Tool Farm no longer lists the server oldsearch\n   act (grave): services: delete on the MCP server oldsearch\nCANNOT BE DONE TODAY:\n- No agent holds a web search, so the instructions cannot be looked up. (objective add-server)\n- Nothing publishes a skill without a person.\n\nWHAT THE KERNEL'S OWN CHECK OF THE RECORD FOUND:\n- nothing\n\nTHE CRITIC SAID: revise \u2014 one step is missing"
+   }
+  },
+  {
+   "name": "planning_review_ask: mitl, the critic said good with no reason",
+   "kind": "planning_review_ask",
+   "input": {
+    "name": "mitl",
+    "why": "the job is of critical criticality and the plan holds a grave act.",
+    "words": "ASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory",
+    "characteristics": {
+     "criticality": "critical",
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ],
+     "reasoning_depth": "very-high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    },
+    "found": [],
+    "critique": {
+     "verdict": "good",
+     "why": "",
+     "points": []
+    }
+   },
+   "expect": {
+    "words": "REVIEW THIS PLAN as mitl. You are asked because the job is of critical criticality and the plan holds a grave act. Say `clear` when you have nothing to add, `concerns` with each thing the person should know before approving, or `stop` when the plan must not go on as it stands.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE JOB CARRIES: criticality critical (business) \u00b7 data restricted \u00b7 regulated data pci, pii \u00b7 reasoning depth very-high\n\nTHE PLAN:\n1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (change): services: add on the MCP server tavily, key name TAVILY_API_KEY\n2. [draft-skill] Draft a skill from the Tavily tools' own descriptions \u2014 done by Toolkeeper, after add-server\n   counts as done when: A draft skill names only tools that exist\n   must be seen true: Every tool the draft names is on the shelf\n   act (read): services: list on the tools of the server tavily\n   act (change): crafts: draft on the skill tavily-search\n3. [retire-old] Remove the old search server for good \u2014 done by ghost, after draft-skill\n   counts as done when: The old server is gone\n   must be seen true: The Tool Farm no longer lists the server oldsearch\n   act (grave): services: delete on the MCP server oldsearch\nCANNOT BE DONE TODAY:\n- No agent holds a web search, so the instructions cannot be looked up. (objective add-server)\n- Nothing publishes a skill without a person.\n\nWHAT THE KERNEL'S OWN CHECK OF THE RECORD FOUND:\n- nothing\n\nTHE CRITIC SAID: good"
+   }
+  },
+  {
+   "name": "planning_review_ask: security, the critic gave no judgement",
+   "kind": "planning_review_ask",
+   "input": {
+    "name": "security",
+    "why": "the job touches restricted data and the job touches regulated data (pci, pii) and the plan holds a grave act.",
+    "words": "ASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory",
+    "characteristics": {
+     "criticality": "critical",
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ],
+     "reasoning_depth": "very-high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    },
+    "found": [],
+    "critique": null
+   },
+   "expect": {
+    "words": "REVIEW THIS PLAN as security. You are asked because the job touches restricted data and the job touches regulated data (pci, pii) and the plan holds a grave act. Say `clear` when you have nothing to add, `concerns` with each thing the person should know before approving, or `stop` when the plan must not go on as it stands.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE JOB CARRIES: criticality critical (business) \u00b7 data restricted \u00b7 regulated data pci, pii \u00b7 reasoning depth very-high\n\nTHE PLAN:\n1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (change): services: add on the MCP server tavily, key name TAVILY_API_KEY\n2. [draft-skill] Draft a skill from the Tavily tools' own descriptions \u2014 done by Toolkeeper, after add-server\n   counts as done when: A draft skill names only tools that exist\n   must be seen true: Every tool the draft names is on the shelf\n   act (read): services: list on the tools of the server tavily\n   act (change): crafts: draft on the skill tavily-search\n3. [retire-old] Remove the old search server for good \u2014 done by ghost, after draft-skill\n   counts as done when: The old server is gone\n   must be seen true: The Tool Farm no longer lists the server oldsearch\n   act (grave): services: delete on the MCP server oldsearch\nCANNOT BE DONE TODAY:\n- No agent holds a web search, so the instructions cannot be looked up. (objective add-server)\n- Nothing publishes a skill without a person.\n\nWHAT THE KERNEL'S OWN CHECK OF THE RECORD FOUND:\n- nothing\n\nTHE CRITIC SAID: the critic gave no judgement"
+   }
+  },
+  {
+   "name": "planning_check: an agent and a tool not on record, each once; names in any case",
+   "kind": "planning_check",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    },
+    "known": {
+     "agents": [
+      {
+       "name": "bob",
+       "kind": "agent",
+       "does": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      {
+       "name": "critic",
+       "kind": "agent",
+       "does": ""
+      },
+      {
+       "name": "planner",
+       "kind": "firmware",
+       "does": ""
+      },
+      {
+       "name": "toolkeeper",
+       "kind": "firmware",
+       "does": "keeps the Tool Farm"
+      }
+     ],
+     "tools": [
+      {
+       "name": "draft",
+       "does": ""
+      },
+      {
+       "name": "services",
+       "does": "The Tool Farm: list, add, check."
+      },
+      {
+       "name": "tavily",
+       "does": "a tool server on record"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "found": [
+     "The plan uses a tool called 'crafts'. No tool of that name is on record.",
+     "The plan gives work to an agent called 'ghost'. No agent of that name is on record."
+    ]
+   }
+  },
+  {
+   "name": "planning_check: everything on record",
+   "kind": "planning_check",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "known": {
+     "agents": [
+      {
+       "name": "bob",
+       "kind": "agent",
+       "does": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      {
+       "name": "critic",
+       "kind": "agent",
+       "does": ""
+      },
+      {
+       "name": "planner",
+       "kind": "firmware",
+       "does": ""
+      },
+      {
+       "name": "toolkeeper",
+       "kind": "firmware",
+       "does": "keeps the Tool Farm"
+      }
+     ],
+     "tools": [
+      {
+       "name": "draft",
+       "does": ""
+      },
+      {
+       "name": "services",
+       "does": "The Tool Farm: list, add, check."
+      },
+      {
+       "name": "tavily",
+       "does": "a tool server on record"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "found": []
+   }
+  },
+  {
+   "name": "planning_check: an empty record finds every name",
+   "kind": "planning_check",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "known": {
+     "agents": [],
+     "tools": []
+    }
+   },
+   "expect": {
+    "found": [
+     "The plan gives work to an agent called 'toolkeeper'. No agent of that name is on record.",
+     "The plan uses a tool called 'services'. No tool of that name is on record."
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: {\"classification\": \"confidential\"}, a plan with a grave act",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "classification": "confidential"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job touches confidential data and the plan holds a grave act."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the plan holds a grave act."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: {\"classification\": \"confidential\"}, a plan that only reads",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "classification": "confidential"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job touches confidential data."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: {}, a plan with a grave act",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the plan holds a grave act."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the plan holds a grave act."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: {}, a plan that only reads",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": false,
+      "why": "the job's data is not confidential, restricted or regulated, and no act is grave."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: {\"criticality\": \"critical\", \"classification\": \"restricted\", \"regulation\": [\"pci\", \"pii\"], \"reasoning_depth\": \"very-high\"}, a plan with a grave act",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "criticality": "critical",
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ],
+     "reasoning_depth": "very-high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job touches restricted data and the job touches regulated data (pci, pii) and the plan holds a grave act."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the job is of critical criticality and the plan holds a grave act."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: {\"criticality\": \"critical\", \"classification\": \"restricted\", \"regulation\": [\"pci\", \"pii\"], \"reasoning_depth\": \"very-high\"}, a plan that only reads",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "criticality": "critical",
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ],
+     "reasoning_depth": "very-high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job touches restricted data and the job touches regulated data (pci, pii)."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the job is of critical criticality."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: {\"criticality\": \"high\"}, a plan with a grave act",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "criticality": "high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the plan holds a grave act."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the job is of high criticality and the plan holds a grave act."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: {\"criticality\": \"high\"}, a plan that only reads",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "criticality": "high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": false,
+      "why": "the job's data is not confidential, restricted or regulated, and no act is grave."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the job is of high criticality."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: {\"regulation\": [\"pii\"]}, a plan with a grave act",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "regulation": [
+      "pii"
+     ]
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job touches regulated data (pii) and the plan holds a grave act."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the plan holds a grave act."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: {\"regulation\": [\"pii\"]}, a plan that only reads",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "regulation": [
+      "pii"
+     ]
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job touches regulated data (pii)."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: null, a plan with a grave act",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": null,
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the plan holds a grave act."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the plan holds a grave act."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: null, a plan that only reads",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": null,
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": false,
+      "why": "the job's data is not confidential, restricted or regulated, and no act is grave."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_read_plan: the Tavily plan",
+   "kind": "planning_read_plan",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "plan: 3 objectives, 2 gaps",
+     "details": [
+      {
+       "kind": "text",
+       "title": "summary",
+       "text": "Add the Tavily server, draft a skill, publish it."
+      },
+      {
+       "kind": "text",
+       "title": "plan",
+       "text": "{\"gaps\":[{\"objective\":\"add-server\",\"words\":\"No agent holds a web search, so the instructions cannot be looked up.\"},{\"words\":\"Nothing publishes a skill without a person.\"}],\"objectives\":[{\"accept\":\"The server is on the shelf and its health check passes\",\"acts\":[{\"act\":\"add\",\"kind\":\"change\",\"target\":\"the MCP server tavily, key name TAVILY_API_KEY\",\"tool\":\"services\"}],\"by\":\"toolkeeper\",\"key\":\"add-server\",\"observations\":[{\"statement\":\"The Tool Farm lists the server tavily and its last check passed\"}],\"words\":\"Add the Tavily tool server to the Tool Farm\"},{\"accept\":\"A draft skill names only tools that exist\",\"acts\":[{\"act\":\"list\",\"kind\":\"read\",\"target\":\"the tools of the server tavily\",\"tool\":\"services\"},{\"act\":\"draft\",\"kind\":\"change\",\"target\":\"the skill tavily-search\",\"tool\":\"crafts\"}],\"by\":\"Toolkeeper\",\"depends\":[\"add-server\"],\"key\":\"draft-skill\",\"observations\":[{\"statement\":\"Every tool the draft names is on the shelf\"}],\"words\":\"Draft a skill from the Tavily tools' own descriptions\"},{\"accept\":\"The old server is gone\",\"acts\":[{\"act\":\"delete\",\"kind\":\"grave\",\"target\":\"the MCP server oldsearch\",\"tool\":\"services\"}],\"by\":\"ghost\",\"depends\":[\"draft-skill\"],\"key\":\"retire-old\",\"observations\":[{\"statement\":\"The Tool Farm no longer lists the server oldsearch\"}],\"words\":\"Remove the old search server for good\"}]}"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "fields": {
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "words": "Nothing publishes a skill without a person."
+      }
+     ],
+     "objectives": [
+      {
+       "accept": "The server is on the shelf and its health check passes",
+       "acts": [
+        {
+         "act": "add",
+         "kind": "change",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "tool": "services"
+        }
+       ],
+       "by": "toolkeeper",
+       "key": "add-server",
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed"
+        }
+       ],
+       "words": "Add the Tavily tool server to the Tool Farm"
+      },
+      {
+       "accept": "A draft skill names only tools that exist",
+       "acts": [
+        {
+         "act": "list",
+         "kind": "read",
+         "target": "the tools of the server tavily",
+         "tool": "services"
+        },
+        {
+         "act": "draft",
+         "kind": "change",
+         "target": "the skill tavily-search",
+         "tool": "crafts"
+        }
+       ],
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "key": "draft-skill",
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf"
+        }
+       ],
+       "words": "Draft a skill from the Tavily tools' own descriptions"
+      },
+      {
+       "accept": "The old server is gone",
+       "acts": [
+        {
+         "act": "delete",
+         "kind": "grave",
+         "target": "the MCP server oldsearch",
+         "tool": "services"
+        }
+       ],
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "key": "retire-old",
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch"
+        }
+       ],
+       "words": "Remove the old search server for good"
+      }
+     ]
+    },
+    "summary": "Add the Tavily server, draft a skill, publish it.",
+    "refusal": null
+   }
+  },
+  {
+   "name": "planning_read_plan: a plan with nothing in it is no plan",
+   "kind": "planning_read_plan",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "",
+     "cannot": "the agent handed in a reply with no answer in it"
+    }
+   },
+   "expect": {
+    "fields": null,
+    "summary": "",
+    "refusal": "A plan is a list of objectives. I could not read one here."
+   }
+  },
+  {
+   "name": "planning_read_plan: a plan that is all gap",
+   "kind": "planning_read_plan",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "plan: 0 objectives, 1 gap",
+     "details": [
+      {
+       "kind": "text",
+       "title": "plan",
+       "text": "{\"gaps\":[{\"words\":\"It cannot be done.\"}],\"objectives\":[]}"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "fields": null,
+    "summary": "",
+    "refusal": "A plan is a list of objectives. I could not read one here."
+   }
+  },
+  {
+   "name": "planning_read_plan: one objective, no gaps",
+   "kind": "planning_read_plan",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "plan: 1 objective, 0 gaps",
+     "details": [
+      {
+       "kind": "text",
+       "title": "plan",
+       "text": "{\"gaps\":[],\"objectives\":[{\"key\":\"a\"}]}"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "fields": null,
+    "summary": "",
+    "refusal": "Objective 'a' needs its words."
+   }
+  },
+  {
+   "name": "planning_read_plan: a reply in words, with no plan in it",
+   "kind": "planning_read_plan",
+   "input": {
+    "shape": {
+     "v": 1,
+     "answer": "I will think about it."
+    }
+   },
+   "expect": {
+    "fields": null,
+    "summary": "",
+    "refusal": "A plan is a list of objectives. I could not read one here."
+   }
+  },
+  {
+   "name": "planning_read_judgement: critique, revise with points",
+   "kind": "planning_read_judgement",
+   "input": {
+    "head": "critique",
+    "shape": {
+     "v": 1,
+     "answer": "critique: revise \u2014 one step is missing",
+     "details": [
+      {
+       "kind": "list",
+       "title": "points",
+       "items": [
+        "the skill is never published",
+        "7",
+        "who checks it?"
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "judgement": {
+     "verdict": "revise",
+     "why": "one step is missing",
+     "points": [
+      "the skill is never published",
+      "7",
+      "who checks it?"
+     ]
+    }
+   }
+  },
+  {
+   "name": "planning_read_judgement: critique, good, any case",
+   "kind": "planning_read_judgement",
+   "input": {
+    "head": "critique",
+    "shape": {
+     "v": 1,
+     "answer": "critique: good \u2014 each step can be seen done"
+    }
+   },
+   "expect": {
+    "judgement": {
+     "verdict": "good",
+     "why": "each step can be seen done",
+     "points": []
+    }
+   }
+  },
+  {
+   "name": "planning_read_judgement: critique, a word that is not the critic's",
+   "kind": "planning_read_judgement",
+   "input": {
+    "head": "critique",
+    "shape": {
+     "v": 1,
+     "answer": "",
+     "cannot": "the agent handed in a reply with no answer in it"
+    }
+   },
+   "expect": {
+    "judgement": null
+   }
+  },
+  {
+   "name": "planning_read_judgement: assess, concerns, seven points given, six kept",
+   "kind": "planning_read_judgement",
+   "input": {
+    "head": "assess",
+    "shape": {
+     "v": 1,
+     "answer": "assess: concerns \u2014 an outside server gains a view",
+     "details": [
+      {
+       "kind": "list",
+       "title": "points",
+       "items": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "judgement": {
+     "verdict": "concerns",
+     "why": "an outside server gains a view",
+     "points": [
+      "p1",
+      "p2",
+      "p3",
+      "p4",
+      "p5",
+      "p6"
+     ]
+    }
+   }
+  },
+  {
+   "name": "planning_read_judgement: assess, clear, no reason, points not a list",
+   "kind": "planning_read_judgement",
+   "input": {
+    "head": "assess",
+    "shape": {
+     "v": 1,
+     "answer": "assess: clear"
+    }
+   },
+   "expect": {
+    "judgement": {
+     "verdict": "clear",
+     "why": "",
+     "points": []
+    }
+   }
+  },
+  {
+   "name": "planning_read_judgement: assess, stop",
+   "kind": "planning_read_judgement",
+   "input": {
+    "head": "assess",
+    "shape": {
+     "v": 1,
+     "answer": "assess: stop \u2014 a grave act with nothing after it",
+     "details": [
+      {
+       "kind": "list",
+       "title": "points",
+       "items": [
+        "no way back"
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "judgement": {
+     "verdict": "stop",
+     "why": "a grave act with nothing after it",
+     "points": [
+      "no way back"
+     ]
+    }
+   }
+  },
+  {
+   "name": "planning_read_judgement: a critique read as a review is none",
+   "kind": "planning_read_judgement",
+   "input": {
+    "head": "assess",
+    "shape": {
+     "v": 1,
+     "answer": "critique: revise \u2014 one step is missing",
+     "details": [
+      {
+       "kind": "list",
+       "title": "points",
+       "items": [
+        "the skill is never published",
+        "7",
+        "who checks it?"
+       ]
+      }
+     ]
+    }
+   },
+   "expect": {
+    "judgement": null
+   }
+  },
+  {
+   "name": "planning_after: critic revise, 0 found, round 1",
+   "kind": "planning_after",
+   "input": {
+    "verdict": "revise",
+    "found": [],
+    "round": 1
+   },
+   "expect": {
+    "next": "again",
+    "why": "The critic asks for changes. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic revise, 0 found, round 2",
+   "kind": "planning_after",
+   "input": {
+    "verdict": "revise",
+    "found": [],
+    "round": 2
+   },
+   "expect": {
+    "next": "again",
+    "why": "The critic asks for changes. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic revise, 0 found, round 3",
+   "kind": "planning_after",
+   "input": {
+    "verdict": "revise",
+    "found": [],
+    "round": 3
+   },
+   "expect": {
+    "next": "review",
+    "why": "The critic asks for changes. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic revise, 1 found, round 1",
+   "kind": "planning_after",
+   "input": {
+    "verdict": "revise",
+    "found": [
+     "The plan uses a tool called 'crafts'. No tool of that name is on record."
+    ],
+    "round": 1
+   },
+   "expect": {
+    "next": "again",
+    "why": "The critic asks for changes, and the kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic revise, 1 found, round 2",
+   "kind": "planning_after",
+   "input": {
+    "verdict": "revise",
+    "found": [
+     "The plan uses a tool called 'crafts'. No tool of that name is on record."
+    ],
+    "round": 2
+   },
+   "expect": {
+    "next": "again",
+    "why": "The critic asks for changes, and the kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic revise, 1 found, round 3",
+   "kind": "planning_after",
+   "input": {
+    "verdict": "revise",
+    "found": [
+     "The plan uses a tool called 'crafts'. No tool of that name is on record."
+    ],
+    "round": 3
+   },
+   "expect": {
+    "next": "review",
+    "why": "The critic asks for changes, and the kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic good, 0 found, round 1",
+   "kind": "planning_after",
+   "input": {
+    "verdict": "good",
+    "found": [],
+    "round": 1
+   },
+   "expect": {
+    "next": "review",
+    "why": "The kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic good, 0 found, round 2",
+   "kind": "planning_after",
+   "input": {
+    "verdict": "good",
+    "found": [],
+    "round": 2
+   },
+   "expect": {
+    "next": "review",
+    "why": "The kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic good, 0 found, round 3",
+   "kind": "planning_after",
+   "input": {
+    "verdict": "good",
+    "found": [],
+    "round": 3
+   },
+   "expect": {
+    "next": "review",
+    "why": "The kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic good, 1 found, round 1",
+   "kind": "planning_after",
+   "input": {
+    "verdict": "good",
+    "found": [
+     "The plan uses a tool called 'crafts'. No tool of that name is on record."
+    ],
+    "round": 1
+   },
+   "expect": {
+    "next": "again",
+    "why": "The kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic good, 1 found, round 2",
+   "kind": "planning_after",
+   "input": {
+    "verdict": "good",
+    "found": [
+     "The plan uses a tool called 'crafts'. No tool of that name is on record."
+    ],
+    "round": 2
+   },
+   "expect": {
+    "next": "again",
+    "why": "The kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic good, 1 found, round 3",
+   "kind": "planning_after",
+   "input": {
+    "verdict": "good",
+    "found": [
+     "The plan uses a tool called 'crafts'. No tool of that name is on record."
+    ],
+    "round": 3
+   },
+   "expect": {
+    "next": "review",
+    "why": "The kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic None, 0 found, round 1",
+   "kind": "planning_after",
+   "input": {
+    "verdict": null,
+    "found": [],
+    "round": 1
+   },
+   "expect": {
+    "next": "review",
+    "why": "The kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic None, 0 found, round 2",
+   "kind": "planning_after",
+   "input": {
+    "verdict": null,
+    "found": [],
+    "round": 2
+   },
+   "expect": {
+    "next": "review",
+    "why": "The kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic None, 0 found, round 3",
+   "kind": "planning_after",
+   "input": {
+    "verdict": null,
+    "found": [],
+    "round": 3
+   },
+   "expect": {
+    "next": "review",
+    "why": "The kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic None, 1 found, round 1",
+   "kind": "planning_after",
+   "input": {
+    "verdict": null,
+    "found": [
+     "The plan uses a tool called 'crafts'. No tool of that name is on record."
+    ],
+    "round": 1
+   },
+   "expect": {
+    "next": "again",
+    "why": "The kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic None, 1 found, round 2",
+   "kind": "planning_after",
+   "input": {
+    "verdict": null,
+    "found": [
+     "The plan uses a tool called 'crafts'. No tool of that name is on record."
+    ],
+    "round": 2
+   },
+   "expect": {
+    "next": "again",
+    "why": "The kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_after: critic None, 1 found, round 3",
+   "kind": "planning_after",
+   "input": {
+    "verdict": null,
+    "found": [
+     "The plan uses a tool called 'crafts'. No tool of that name is on record."
+    ],
+    "round": 3
+   },
+   "expect": {
+    "next": "review",
+    "why": "The kernel's check of its record found something. Each is listed."
+   }
+  },
+  {
+   "name": "planning_says: planning, round 1, note no, 0 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "planning",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "The planner is writing the plan."
+   }
+  },
+  {
+   "name": "planning_says: planning, round 2, note yes, 2 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "planning",
+    "round": 2,
+    "note": "The planner did not answer, so there is no plan. You can ask for the plan to be written again.",
+    "names": [
+     "security",
+     "mitl"
+    ]
+   },
+   "expect": {
+    "says": "The planner is writing the plan again, with the points raised."
+   }
+  },
+  {
+   "name": "planning_says: checking, round 1, note no, 0 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "checking",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "The critic is checking the plan."
+   }
+  },
+  {
+   "name": "planning_says: checking, round 2, note yes, 2 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "checking",
+    "round": 2,
+    "note": "The planner did not answer, so there is no plan. You can ask for the plan to be written again.",
+    "names": [
+     "security",
+     "mitl"
+    ]
+   },
+   "expect": {
+    "says": "The critic is checking the plan."
+   }
+  },
+  {
+   "name": "planning_says: review, round 1, note no, 0 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "review",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "The plan is with its reviewers."
+   }
+  },
+  {
+   "name": "planning_says: review, round 2, note yes, 2 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "review",
+    "round": 2,
+    "note": "The planner did not answer, so there is no plan. You can ask for the plan to be written again.",
+    "names": [
+     "security",
+     "mitl"
+    ]
+   },
+   "expect": {
+    "says": "The plan is with its reviewers: security, mitl."
+   }
+  },
+  {
+   "name": "planning_says: proposed, round 1, note no, 0 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "proposed",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "The plan is ready to read. Approving a plan is the next piece to be built, so nothing runs yet."
+   }
+  },
+  {
+   "name": "planning_says: proposed, round 2, note yes, 2 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "proposed",
+    "round": 2,
+    "note": "The planner did not answer, so there is no plan. You can ask for the plan to be written again.",
+    "names": [
+     "security",
+     "mitl"
+    ]
+   },
+   "expect": {
+    "says": "The plan is ready to read. Approving a plan is the next piece to be built, so nothing runs yet."
+   }
+  },
+  {
+   "name": "planning_says: stuck, round 1, note no, 0 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "stuck",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "The plan could not be written."
+   }
+  },
+  {
+   "name": "planning_says: stuck, round 2, note yes, 2 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "stuck",
+    "round": 2,
+    "note": "The planner did not answer, so there is no plan. You can ask for the plan to be written again.",
+    "names": [
+     "security",
+     "mitl"
+    ]
+   },
+   "expect": {
+    "says": "The planner did not answer, so there is no plan. You can ask for the plan to be written again."
+   }
+  },
+  {
+   "name": "planning_says: stopped, round 1, note no, 0 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "stopped",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "The job was stopped."
+   }
+  },
+  {
+   "name": "planning_says: stopped, round 2, note yes, 2 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "stopped",
+    "round": 2,
+    "note": "The planner did not answer, so there is no plan. You can ask for the plan to be written again.",
+    "names": [
+     "security",
+     "mitl"
+    ]
+   },
+   "expect": {
+    "says": "The job was stopped."
+   }
+  },
+  {
+   "name": "planning_says: nowhere, round 1, note no, 0 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "nowhere",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": ""
+   }
+  },
+  {
+   "name": "planning_says: nowhere, round 2, note yes, 2 reviewers",
+   "kind": "planning_says",
+   "input": {
+    "state": "nowhere",
+    "round": 2,
+    "note": "The planner did not answer, so there is no plan. You can ask for the plan to be written again.",
+    "names": [
+     "security",
+     "mitl"
+    ]
+   },
+   "expect": {
+    "says": ""
+   }
+  },
+  {
+   "name": "planning_headline: each reviewer that said stop, with its reason when it gave one",
+   "kind": "planning_headline",
+   "input": {
+    "reviews": [
+     {
+      "name": "security",
+      "asked": true,
+      "verdict": "concerns",
+      "why_said": "an outside server"
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "verdict": "stop",
+      "why_said": "no way back"
+     },
+     {
+      "name": "identity",
+      "asked": true,
+      "verdict": "stop",
+      "why_said": ""
+     },
+     {
+      "name": "x",
+      "asked": false
+     }
+    ]
+   },
+   "expect": {
+    "lines": [
+     "mitl says this plan must not go on: no way back",
+     "identity says this plan must not go on."
+    ]
+   }
+  },
+  {
+   "name": "planning_headline: nobody said stop",
+   "kind": "planning_headline",
+   "input": {
+    "reviews": [
+     {
+      "name": "security",
+      "asked": true,
+      "verdict": "concerns",
+      "why_said": "an outside server"
+     }
+    ]
+   },
+   "expect": {
+    "lines": []
+   }
+  },
+  {
+   "name": "planning_headline: no reviews",
+   "kind": "planning_headline",
+   "input": {
+    "reviews": null
+   },
+   "expect": {
+    "lines": []
+   }
+  },
+  {
+   "name": "planning_proposed: the fact's payload",
+   "kind": "planning_proposed",
+   "input": {
+    "plan_id": "pln_abc",
+    "intention_id": "int_abc",
+    "version": 2,
+    "pin": "sha256:ab"
+   },
+   "expect": {
+    "payload": {
+     "ref": "pln_abc",
+     "intention": "int_abc",
+     "version": 2,
+     "hash": "sha256:ab"
+    }
+   }
+  },
+  {
+   "name": "planning_names: the fixed words",
+   "kind": "planning_names",
+   "input": {},
+   "expect": {
+    "planner": "planner",
+    "critic": "critic",
+    "reviewers": [
+     "security",
+     "mitl"
+    ],
+    "rounds_max": 3,
+    "plan_wait_s": 300,
+    "critic_wait_s": 240,
+    "review_wait_s": 240,
+    "states": [
+     "planning",
+     "checking",
+     "review",
+     "proposed",
+     "stuck",
+     "stopped"
+    ],
+    "moving": [
+     "planning",
+     "checking",
+     "review"
+    ],
+    "plan_head": "WRITE THE PLAN",
+    "critic_head": "CHECK THIS PLAN",
+    "review_head": "REVIEW THIS PLAN",
+    "proposed": "orreth.plan.proposed.v1",
+    "cause_proposed": "the plan was checked and reviewed, and is ready for a person to read",
+    "words": {
+     "planning": "The planner is writing the plan.",
+     "checking": "The critic is checking the plan.",
+     "review": "The plan is with its reviewers.",
+     "proposed": "The plan is ready to read. Approving a plan is the next piece to be built, so nothing runs yet.",
+     "stuck": "The plan could not be written.",
+     "stopped": "The job was stopped.",
+     "again": "The planner is writing the plan again, with the points raised.",
+     "ready": "The plan for your job is ready to read. Say: my plans",
+     "planner_away": "The planner did not answer, so there is no plan. You can ask for the plan to be written again.",
+     "planner_unread": "The planner's reply could not be kept as a plan.",
+     "critic_away": "The critic did not answer, so this plan was not checked by it.",
+     "critic_unread": "The critic's reply was neither `good` nor `revise`, so this plan was not checked by it.",
+     "rounds_spent": "The planner has written this plan 3 times, which is the limit. The points still open are shown as they stand.",
+     "no_making": "There is no plan being made for that job.",
+     "not_yours": "Only the person who owns the job may read its plan or ask for it again.",
+     "not_stuck": "The plan can be asked for again only when it could not be written.",
+     "stop_said": "says this plan must not go on"
+    }
+   }
+  }
+ ]
+}

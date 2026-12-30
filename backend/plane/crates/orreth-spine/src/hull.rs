@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 THE HULL'S PURE LAWS (JB's word 2026-12-25: "let's start Phase B1") · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — a built-in agent with no charge keeps its own voice; `judging_for` knows the front desk's yes-or-no and IntentOps's form · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — a run passes through a `route` step at once; `start` takes what the job `carries`; `judge_of` · 2026-12-30
 //! THE HULL'S PURE LAWS (canon 0012 §9.2, Phase B spoonful B1) — the twin of
 //! `orreth_spine/hull.py`, held to it case for case by `conformance/hull-v0.json`.
 //!
@@ -471,8 +472,10 @@ pub fn fill(template: &Value, state: &Value) -> Value {
 
 /// A new run at the graph's entry. `notes`, `steps` and `read` are what the frame already
 /// gathered (the recall) before the graph is walked.
-pub fn start(g: &Value, text: &str, edge: &str, notes: &[String], steps: &[String], read: &[String]) -> Value {
-    json!({
+/// `carries` is what the job being served carries (slice 3), when the ask belongs to one. A route
+/// step at the entry is taken at once.
+pub fn start(g: &Value, text: &str, edge: &str, notes: &[String], steps: &[String], read: &[String], carries: &Value) -> Value {
+    let mut run = json!({
         "v": RUN_VERSION,
         "graph": g["name"].as_str().unwrap_or_default(),
         "at": g["entry"],
@@ -481,7 +484,52 @@ pub fn start(g: &Value, text: &str, edge: &str, notes: &[String], steps: &[Strin
         "waiting": null,
         "state": {"text": text, "reply": "", "shape": null, "hold": null, "notes": notes, "steps": steps, "read": read,
                   "edge": if edge.is_empty() { "chat" } else { edge }, "outs": {}, "verdict": null},
-    })
+    });
+    if carries.as_object().is_some_and(|m| !m.is_empty()) {
+        run["state"]["carries"] = carries.clone();
+    }
+    route(g, &mut run);
+    run
+}
+
+fn ctx_of(st: &Value) -> Value {
+    json!({"edge": st["edge"], "ask": st["text"], "reply": st["reply"], "verdict": st["verdict"], "carries": st["carries"]})
+}
+
+/// Slice 3: a route step does no work. The run passes through it at once, by its ways out, and the
+/// journey says which way was taken and why. The frame never sees a route step.
+fn route(g: &Value, run: &mut Value) {
+    while let Some(at) = at_of(run) {
+        let Some(n) = crafts::node(g, &at).cloned().filter(|n| n["kind"] == json!("route")) else {
+            return;
+        };
+        let nid = n["id"].as_str().unwrap_or_default().to_string();
+        let seen = run["visits"][&nid].as_i64().unwrap_or(0);
+        if seen >= crafts::rounds_of(g) {
+            push_step(run, format!("step {} has already run {seen} time(s), this graph's limit \u{2014} the line ends here", repr_str(&nid)));
+            run["at"] = Value::Null;
+            run["status"] = json!(DONE);
+            return;
+        }
+        run["visits"][&nid] = json!(seen + 1);
+        let (nxt, why) = crafts::next_node(g, &nid, &ctx_of(&run["state"]));
+        let said = why.unwrap_or_else(|| format!("took the only way out to {}", nxt.as_deref().map(repr_str).unwrap_or_else(|| "None".into())));
+        push_step(run, format!("route {nid}: {said}"));
+        match nxt {
+            Some(x) => run["at"] = json!(x),
+            None => {
+                run["at"] = Value::Null;
+                run["status"] = json!(DONE);
+            }
+        }
+    }
+}
+
+/// The judgement the first working step of a run would end in, read from the graph alone: the
+/// routes are taken as a run would take them, and the step reached says its own `judge` or none.
+pub fn judge_of(g: &Value, text: &str, edge: &str, carries: &Value) -> Option<String> {
+    let run = start(g, text, edge, &[], &[], &[], carries);
+    at_of(&run).and_then(|at| crafts::node(g, &at).and_then(|n| n["judge"].as_str().filter(|j| !j.is_empty()).map(str::to_string)))
 }
 
 fn at_of(run: &Value) -> Option<String> {
@@ -531,9 +579,8 @@ fn push_note(run: &mut Value, words: String) {
 /// Move the run to the next step, by the graph's ways out; a step the graph has already run as
 /// often as it allows ends the line, in words.
 fn advance(g: &Value, run: &mut Value) {
-    let st = &run["state"];
     let cur = at_of(run).unwrap_or_default();
-    let ctx = json!({"edge": st["edge"], "ask": st["text"], "reply": st["reply"], "verdict": st["verdict"]});
+    let ctx = ctx_of(&run["state"]);
     let (mut nxt, why) = crafts::next_node(g, &cur, &ctx);
     if let Some(w) = why {
         push_step(run, w);
@@ -546,7 +593,10 @@ fn advance(g: &Value, run: &mut Value) {
         }
     }
     match nxt {
-        Some(n) => run["at"] = json!(n),
+        Some(n) => {
+            run["at"] = json!(n);
+            route(g, run);
+        }
         None => {
             run["at"] = Value::Null;
             run["status"] = json!(DONE);

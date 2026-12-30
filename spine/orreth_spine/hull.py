@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 THE HULL'S PURE LAWS (JB's word 2026-12-25: "let's start Phase B1") · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — a built-in agent with no charge keeps its own voice; `judging_for` knows the front desk's yes-or-no and IntentOps's form · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — a run passes through a `route` step at once; `start` takes what the job `carries`; `judge_of` · 2026-12-30
 """The hull's pure laws (canon 0012 §9.2, Phase B spoonful B1).
 
 The hull is what stands between any agent and the kernel: the words every agent is
@@ -408,14 +409,54 @@ def rounds_of(g: dict) -> int:
     return r if isinstance(r, int) and not isinstance(r, bool) and 1 <= r <= ROUNDS_MAX else 1
 
 
-def start(g: dict, text: str, *, edge: str = "chat", notes=(), steps=(), read=()) -> dict:
+def start(g: dict, text: str, *, edge: str = "chat", notes=(), steps=(), read=(), carries=None) -> dict:
     """A new run at the graph's entry. `notes`, `steps` and `read` are what the frame already
-    gathered (the recall) before the graph is walked."""
-    return {"v": RUN_VERSION, "graph": str(g.get("name") or ""), "at": g.get("entry"), "status": RUNNING,
-            "visits": {}, "waiting": None,
-            "state": {"text": text, "reply": "", "shape": None, "hold": None, "notes": list(notes or ()),
-                      "steps": list(steps or ()), "read": list(read or ()), "edge": edge or "chat",
-                      "outs": {}, "verdict": None}}
+    gathered (the recall) before the graph is walked. `carries` is what the job being served
+    carries (slice 3), when the ask belongs to one. A route step at the entry is taken at once."""
+    run = {"v": RUN_VERSION, "graph": str(g.get("name") or ""), "at": g.get("entry"), "status": RUNNING,
+           "visits": {}, "waiting": None,
+           "state": {"text": text, "reply": "", "shape": None, "hold": None, "notes": list(notes or ()),
+                     "steps": list(steps or ()), "read": list(read or ()), "edge": edge or "chat",
+                     "outs": {}, "verdict": None}}
+    if isinstance(carries, dict) and carries:
+        run["state"]["carries"] = carries
+    _route(g, run)
+    return run
+
+
+def _ctx(st: dict) -> dict:
+    return {"edge": st.get("edge"), "ask": st.get("text"), "reply": st.get("reply"), "verdict": st.get("verdict"),
+            "carries": st.get("carries")}
+
+
+def _route(g: dict, run: dict) -> None:
+    """Slice 3: a route step does no work. The run passes through it at once, by its ways out, and
+    the journey says which way was taken and why. The frame never sees a route step."""
+    from . import crafts
+    st = run["state"]
+    while run.get("at") is not None:
+        n = _node(g, run["at"])
+        if n is None or n.get("kind") != "route":
+            return
+        nid = n["id"]
+        if run["visits"].get(nid, 0) >= rounds_of(g):
+            st["steps"].append(f"step {nid!r} has already run {run['visits'][nid]} time(s), this graph's limit — the line ends here")
+            run["at"], run["status"] = None, DONE
+            return
+        run["visits"][nid] = run["visits"].get(nid, 0) + 1
+        nxt, why = crafts.next_node(g, nid, _ctx(st))
+        st["steps"].append(f"route {nid}: {why or 'took the only way out to ' + repr(nxt)}")
+        run["at"] = nxt
+        if nxt is None:
+            run["status"] = DONE
+
+
+def judge_of(g: dict, text: str, *, edge: str = "chat", carries=None) -> str | None:
+    """The judgement the first working step of a run would end in, read from the graph alone: the
+    routes are taken as a run would take them, and the step reached says its own `judge` or none."""
+    run = start(g, text, edge=edge, carries=carries)
+    n = _node(g, run.get("at")) if run.get("at") is not None else None
+    return (n or {}).get("judge") or None
 
 
 def step(g: dict, run: dict) -> dict:
@@ -447,8 +488,7 @@ def _next(g: dict, run: dict) -> None:
     from . import crafts
     st = run["state"]
     cur = run["at"]
-    nxt, why = crafts.next_node(g, cur, {"edge": st.get("edge"), "ask": st.get("text"), "reply": st.get("reply"),
-                                         "verdict": st.get("verdict")})
+    nxt, why = crafts.next_node(g, cur, _ctx(st))
     if why:
         st["steps"].append(why)
     if nxt is not None and run["visits"].get(nxt, 0) >= rounds_of(g):
@@ -457,6 +497,8 @@ def _next(g: dict, run: dict) -> None:
     run["at"] = nxt
     if nxt is None:
         run["status"] = DONE
+    else:
+        _route(g, run)
 
 
 def feed(g: dict, run: dict, outcome: dict) -> dict:
