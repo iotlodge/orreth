@@ -4278,6 +4278,8 @@ ask: more building per test run. Both are in the Console only; neither kernel ch
 | 220 | The box on the right of the chat is TALKING TO: the agents the next message goes to. Everyone else is folded under “call someone”. (JB's idea of a summoned area.) |
 | 221 | “summon a, b, c” names the whole group; one name adds to it; “dismiss a” drops one and one always stays; “a, b: words” is those agents for one message. A built-in agent's recorded summon through the kernel is unchanged. Mine. |
 | 222 | The group and the drawer are kept in the page, not by the kernel, so a reload loses both and nothing is recorded. Chosen to keep this change out of both kernels. Kernel-kept groups belong with the 0.3.0 Console rework, or sooner on JB's word. Mine. |
+| 223 | The planner's check counts answers that could not be used as a plan as a concern only when they are one in three or more of what the kernel asked for. Fewer is said in the check's words. The line is one in three because the planner's shipped known cases hold one in three to be a concern. (JB's yes to the change; the line is mine.) |
+| 224 | Both kernels send the Console page with an instruction that a browser must not keep it. (JB's yes.) |
 
 ---
 

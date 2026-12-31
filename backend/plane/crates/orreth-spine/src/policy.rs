@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent on duty under its own policy · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — THE QUIET GRADER (JB's word 2026-12-31: "yes, build steps 1 and 2, commit and push when complete"): the grader's check tells a grading that ended with no verdict from one still waiting, and says a finished failure once in its words, not as an alarm every five minutes · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — THE QUIET PLANNER (JB's word 2026-12-31 (“yes, build those two”)): a few answers that could not be used as a plan are said in the check's words and are a concern only when they are one in three or more of what was asked · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: the daily review of the identity records (`identity-records`) · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — `observe_cloud`, each declared role read through the shelf tool at the agent's own tool door · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — `observe_estate` · `propose_estate` · `approve_estate`; every cloud read names the reader's own role (`cloud_args`) · 2026-12-26
@@ -398,8 +399,10 @@ pub fn judge_intakes(opened: i64, waiting: i64, late: i64, unread: i64) -> (bool
 /// THE PLANS THE KERNEL ASKED FOR, judged (the planner, 0.3.0 B3). In the last `PLANS_WINDOW_H` hours: how
 /// many plans the kernel asked the planner for, how many it answered, how many have no answer after
 /// `PLANS_LATE_MIN` minutes, how many answers could not be used as a plan; and the intentions that cannot
-/// move because the agent that would do the work said it cannot. A concern is a late plan, an answer that
-/// could not be used, or an intention that cannot move.
+/// move because the agent that would do the work said it cannot. A concern is a late plan, an intention that
+/// cannot move, or answers that could not be used when they are one in three or more of what was asked. Fewer
+/// than that is said in the words and is not a concern (JB 2026-12-31): each is finished, nothing waits on it,
+/// and a person can do nothing to bring it back, so it must not raise the same alarm every five minutes for a day.
 pub fn judge_plans(asked: i64, answered: i64, late: i64, unusable: i64, blocked: &[String]) -> (bool, String) {
     let plans = |n: i64| if n == 1 { "plan" } else { "plans" };
     let mut parts: Vec<String> = Vec::new();
@@ -421,8 +424,9 @@ pub fn judge_plans(asked: i64, answered: i64, late: i64, unusable: i64, blocked:
     }
     if unusable > 0 {
         parts.push(format!(
-            "{unusable} of my answers could not be used as a plan (a failed thought, a refusal, or no plan in it), so nothing was started for {}.",
-            if unusable == 1 { "it" } else { "them" }
+            "{unusable} of my answers could not be used as a plan (a failed thought, a refusal, or no plan in it), so nothing was started for {}.{}",
+            if unusable == 1 { "it" } else { "them" },
+            if unusable * 3 >= asked { " That is one in three or more of what the kernel asked for. A person should check that my AI model is answering." } else { "" }
         ));
     }
     if !blocked.is_empty() {
@@ -434,9 +438,9 @@ pub fn judge_plans(asked: i64, answered: i64, late: i64, unusable: i64, blocked:
             if n == 1 { "it" } else { "them" }
         ));
     }
-    let concern = late > 0 || unusable > 0 || !blocked.is_empty();
+    let concern = late > 0 || (unusable > 0 && unusable * 3 >= asked) || !blocked.is_empty();
     if !concern {
-        parts.push(if asked == 0 { "There is nothing to report.".into() } else { "Nothing needs a person.".into() });
+        parts.push(if asked == 0 { "There is nothing to report.".into() } else if unusable > 0 { "Nothing is waiting, and nothing needs a person.".into() } else { "Nothing needs a person.".into() });
     }
     (concern, parts.join(" "))
 }
@@ -1793,11 +1797,22 @@ mod tests {
             (
                 true,
                 "1 of the 3 plans the kernel asked me for in the last 24 hours has no answer after more than 10 minutes. The intention it belongs to does nothing until its plan arrives. A person should check that my AI model is answering. \
-                 1 of my answers could not be used as a plan (a failed thought, a refusal, or no plan in it), so nothing was started for it. \
+                 1 of my answers could not be used as a plan (a failed thought, a refusal, or no plan in it), so nothing was started for it. That is one in three or more of what the kernel asked for. A person should check that my AI model is answering. \
                  1 intention cannot move because the agent that would do the work said it cannot: \u{201c}keep the shelf healthy\u{201d}. Nothing more is planned for it until the crew changes."
                     .to_string()
             )
         );
+    }
+
+    #[test]
+    fn the_planners_check_does_not_alarm_over_a_few_finished_failures() {
+        // JB 2026-12-31: his running kernel said "3 of my answers could not be used" as a concern every five minutes
+        assert_eq!(
+            judge_plans(99, 99, 0, 3, &[]),
+            (false, "I answered 99 of the 99 plans the kernel asked me for in the last 24 hours, and none has waited more than 10 minutes. 3 of my answers could not be used as a plan (a failed thought, a refusal, or no plan in it), so nothing was started for them. Nothing is waiting, and nothing needs a person.".to_string())
+        );
+        assert!(judge_plans(3, 3, 0, 1, &[]).0, "one in three is a concern (the policy's own known case)");
+        assert!(judge_plans(9, 9, 0, 3, &[]).0 && !judge_plans(10, 10, 0, 3, &[]).0);
     }
 
     #[test]

@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2: step 9 — the farm's values over HTTP · the roster folded one row per name · a watch RESTED · a waiting ask STOPPED · a peer LET GO · the proof's world pruned · 2026-09-29
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W89: the stop names its ask · 2026-10-02
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — the Console page is sent with cache-control: no-store (JB's word 2026-12-31 (“yes, build those two”)) · 2026-12-31
 //! THE FOUR DOORS (re-base sp1): `GET/POST /mitl` · `POST /impact` · `POST /mark` ·
 //! `POST /markers/kinds` — until now the reference's alone — knocked on the Rust
 //! kernel lit alone, through the gate (a seated person), each answer's shape the
@@ -156,6 +157,16 @@ async fn the_four_doors_answer_on_the_rust_kernel_alone() {
     .expect("the Rust kernel lights alone");
     let port = lit.port;
     assert!(lit.wait_ready(Duration::from_secs(60)).await);
+
+    // ---- the Console page is never kept by a browser (JB 2026-12-31: an old copy hid a whole change from him)
+    {
+        let mut s = TcpStream::connect(("127.0.0.1", port)).await.expect("the door answers");
+        s.write_all(format!("GET / HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n").as_bytes()).await.unwrap();
+        let mut raw = Vec::new();
+        let _ = tokio::time::timeout(Duration::from_secs(10), s.read_to_end(&mut raw)).await;
+        let head = String::from_utf8_lossy(&raw[..raw.len().min(600)]).to_lowercase();
+        assert!(head.starts_with("http/1.1 200") && head.contains("cache-control: no-store"), "{head}");
+    }
 
     // ---- the seat: the ceremony's first prover is the owner (the gate's law)
     let jb = "did:orreth:person:jb";

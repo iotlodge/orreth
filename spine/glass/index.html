@@ -159,6 +159,7 @@
   #activity .act-item{display:flex;flex-direction:column;gap:4px}
   #activity .act-item[hidden]{display:none}
   #activity .msg{max-width:none}
+  #rail .chip .nat{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   #rail .rail-say{color:var(--dim);font-size:10px;line-height:1.35;margin:0 0 8px}
   #focus .hint{margin-left:auto;color:var(--dim)}
   #chat header a{cursor:pointer;color:var(--dim);text-decoration:none}
@@ -1457,7 +1458,7 @@ function drawChips(){                           // JB 2026-12-31 (the One Chat c
     b.innerHTML = esc(head) + `<span class="nat">${res.refused ? "refused — not here" + (res.why ? " · " + esc(res.why) : "")
                                                               : esc(res.nature || "")}</span>`;
     if (res.refused){ b.disabled = true; b.title = `${res.name} is refused here — ${res.why} · fix its template to seat it`; }
-    else { b.title = lit ? (SELECTED.size > 1 ? `You are talking to ${res.name}. Click to stop talking to it.` : `You are talking to ${res.name}. It is the only one, so it stays until you call another.`)
+    else { b.title = lit ? (SELECTED.size > 1 ? `You are talking to ${res.name}. Click to stop talking to it.` : `You are talking to ${res.name}. It is the only one, so it stays until you call another.`) + (res.nature ? " · " + res.nature : "")
                          : `${res.name} — ${res.nature || "an agent"} · click to talk to it as well`;
            b.onclick = () => { if (lit){ if (SELECTED.size > 1) SELECTED.delete(res.name); } else SELECTED.add(res.name); drawChips(); }; }
     box.appendChild(b);

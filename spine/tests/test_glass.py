@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W203 (2026-12-24): words beside an empty reply-tool call are kept; a suggestion with a blank is dropped · 2026-12-24
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — the Console page is sent with cache-control: no-store (JB's word 2026-12-31 (“yes, build those two”)) · 2026-12-31
 """The glass's laws (canon 0001): the human path runs over HTTP alone —
 ask through the door, journey readable, the full reply in place; the
 interlock renders with cancel as the default and a cancel over HTTP
@@ -29,6 +30,8 @@ rails = pytest.mark.skipif(
 def _get(port, path):
     with seats.urlopen(f"http://127.0.0.1:{port}{path}",
                                 timeout=10) as r:
+        if path == "/":
+            assert r.headers.get("cache-control") == "no-store"   # JB 2026-12-31: a browser never keeps an old copy of the Console
         return r.status, r.read()
 
 

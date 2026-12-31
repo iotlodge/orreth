@@ -38,6 +38,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the beat hands out and follows objectives (`delivery.turn`); `GET /plans/picture` · `POST /plans/objective/again` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the beat follows gaps (`gaps.turn`); `GET /gaps` · `POST /gaps/send`; words on `POST /plans/objective/again` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the beat closes finished jobs (`closing.turn`); `GET /closes` · `GET /saved` · `POST /saved/keep` · `POST /saved/drop`; a form says which kept plan it could start from · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — THE PAGE IS ALWAYS FETCHED FRESH (JB's word 2026-12-31 (“yes, build those two”)): the Console page is sent with cache-control: no-store · 2026-12-31
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -757,6 +758,7 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 html = (GLASS_DIR / "index.html").read_bytes()
                 self.send_response(200)
                 self.send_header("content-type", "text/html; charset=utf-8")
+                self.send_header("cache-control", "no-store")     # JB 2026-12-31: a browser never keeps an old copy of the Console
                 self.end_headers()
                 self.wfile.write(html)
                 return
