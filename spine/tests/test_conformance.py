@@ -34,6 +34,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review — the `planning_*` kinds (planning-v0); `hull_run` takes `carries`; `hull_judge_of` · `reply_read_blocks` · `reply_judged` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the `intake_*` kinds; `hull_judging` takes `sizing` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the arms for a plan read against the record, what covers a tool call, and the approval's words · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): each objective to its agent, and the live picture — the `delivery_*` kinds (delivery-v0) and the `drawing` kinds (drawing-v0) · 2026-12-30
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -45,7 +46,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, chain, character, plans, planning, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, chain, character, plans, planning, delivery, drawing, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -1396,6 +1397,30 @@ def test_fixture(contract, case):
         assert plans.held_why(inp["reason"], inp["words"]) == exp["why"]
     elif kind == "plan_approved":
         assert plans.approved_payload(inp["plan_id"], inp["intention_id"], inp["version"], inp["pin"], inp["by"], inp["covered"], inp["moment"]) == exp["payload"]
+    elif kind == "drawing":                      # slice 5 (drawing-v0): one way to draw a flow
+        assert {"clean": drawing.clean(inp["graph"]), "layers": drawing.layers(inp["graph"]), "mermaid": drawing.mermaid(inp["graph"]),
+                "legend": drawing.legend(inp["graph"])} == exp
+    elif kind == "drawing_names":
+        assert drawing.names() == exp
+    elif kind == "delivery_objectives":          # slice 5 (delivery-v0): each objective to its agent, and the live picture
+        assert delivery.objectives(inp["body"]) == exp["objectives"]
+    elif kind == "delivery_ready":
+        b, st = inp["body"], inp["states"]
+        where = delivery.overall(b, st, inp["active"])
+        keys = [o["key"] for o in delivery.objectives(b)]
+        assert {"ready": delivery.ready(b, st), "overall": where, "says": delivery.says(where, b, st),
+                "waits_on": {k: delivery.waits_on(b, st, k) for k in keys},
+                "cannot_start": {k: delivery.cannot_start(b, st, k) for k in keys}} == exp
+    elif kind == "delivery_picture":
+        assert delivery.picture(inp["words"], inp["body"], inp["states"], inp["notes"], inp["lines"], inp["active"], inp["at"]) == exp
+    elif kind == "delivery_ask":
+        assert delivery.objective_ask(inp["words"], inp["body"], inp["key"], inp["lines"], inp["answered_words"], inp["earlier"]) == exp["text"]
+    elif kind == "delivery_outcome":
+        assert delivery.outcome(inp["by"], inp["status"], inp["reply"], inp["shape"], inp["late"]) == exp
+    elif kind == "delivery_at":
+        assert {"states": delivery.states_at(inp["history"], inp["at"]), "moments": delivery.moments(inp["history"])} == exp
+    elif kind == "delivery_names":
+        assert delivery.names() == exp
     elif kind == "intake_size":                  # 0.3.0 THE INTENTION ENGINE, slice 2 (intake-v0): the front desk and IntentOps
         assert intake.size(inp["words"]) == exp
     elif kind == "intake_fronted":

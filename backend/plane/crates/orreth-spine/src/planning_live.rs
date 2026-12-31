@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — `approve` (the owner's one yes, held like any of the kernel's own acts) · `send_back` · a plan that only reads approved by rule · the page shows what the record says needs a yes, the approval's lines and what waits on the job · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the page carries the work's picture (`work`); `COLS` · `row` · `set` · `file` shared with `delivery_live` · 2026-12-30
 //! THE MAKING OF A PLAN ON THE GROUND — the twin of the ground half of `orreth_spine.planning`.
 //! Once a job's form is answered the kernel reads what exists, asks the planner for the
 //! whole plan, keeps it, checks it against its own record, asks the critic, sends it back
@@ -19,14 +20,14 @@ use crate::{character, intake_live, intent_live, levers_live, plans, plans_live}
 use serde_json::{json, Value};
 use std::time::SystemTime;
 
-const COLS: &str = "making_id, intention_id, intake_id, person, session, words, answered, state, round, plan_ask, critic_ask, \
+pub(crate) const COLS: &str = "making_id, intention_id, intake_id, person, session, words, answered, state, round, plan_ask, critic_ask, \
                     plan_id, summary, critique, reviews, found, notes, known, said_ask, at, state_at";
 
 fn j(v: Option<String>, default: Value) -> Value {
     v.filter(|s| !s.is_empty()).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(default)
 }
 
-fn row(r: &tokio_postgres::Row) -> Value {
+pub(crate) fn row(r: &tokio_postgres::Row) -> Value {
     let (reviews, notes) = (j(r.get(14), json!([])), j(r.get(16), json!([])));
     let (state, round): (String, i32) = (r.get(7), r.get(8));
     let asked: Vec<String> = reviews
@@ -65,7 +66,7 @@ pub async fn mine(g: &Ground, scope: &str, person: &str) -> Result<Vec<Value>, R
 }
 
 /// The state, and each named column as its text (JSON as its text; None clears it). `round`: the new round, when it changes.
-async fn set(g: &Ground, making_id: &str, state: &str, cols: &[(&str, Option<String>)], round: Option<i32>) -> Result<(), RoadError> {
+pub(crate) async fn set(g: &Ground, making_id: &str, state: &str, cols: &[(&str, Option<String>)], round: Option<i32>) -> Result<(), RoadError> {
     let mut sql = String::from("UPDATE spine_plan_makings SET state = $1, state_at = now()");
     let mut params: Vec<&(dyn tokio_postgres::types::ToSql + Sync)> = vec![&state];
     for (name, value) in cols {
@@ -130,7 +131,7 @@ pub async fn known(g: &Ground, scope: &str) -> Result<Value, RoadError> {
     Ok(known_clean(&json!(agents), &json!(tools)))
 }
 
-async fn file(g: &mut Ground, w: &World, to: &str, words: String, person: &str, marker: Option<String>) -> Result<Option<String>, RoadError> {
+pub(crate) async fn file(g: &mut Ground, w: &World, to: &str, words: String, person: &str, marker: Option<String>) -> Result<Option<String>, RoadError> {
     let out = asks::submit_ask(
         g,
         w,
@@ -544,6 +545,16 @@ pub async fn view(g: &Ground, scope: &str, intention_id: &str, person: &str) -> 
         _ => json!([]),
     };
     page["waiting"] = json!(plans_live::waiting(g, scope, intention_id).await?);
+    // slice 5: the work on the plan, as its picture, once the kernel has laid it out
+    page["work"] = Value::Null;
+    if plan.is_some() && matches!(m["state"].as_str(), Some("approved" | "running" | "done" | "blocked" | "stopped")) {
+        if let Ok(work) = crate::delivery_live::view(g, scope, intention_id, person, None).await {
+            if matches!(m["state"].as_str(), Some("running" | "done" | "blocked")) {
+                page["says"] = work["says"].clone();
+            }
+            page["work"] = work;
+        }
+    }
     page["plan"] = plan
         .map(|p| json!({"plan_id": p["plan_id"], "version": p["version"], "pin": p["pin"], "state": p["state"], "body": p["body"]}))
         .unwrap_or(Value::Null);

@@ -54,6 +54,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the ask door's front desk, `GET /intakes`, `POST /intakes/answer`, the beat's turn · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — `GET /plans` (the plan page) · `POST /plans/again`; plans in the making move on the kernel's beat · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — `POST /plans/approve` · `POST /plans/refuse` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the beat hands out and follows objectives (`delivery_live::turn`); `GET /plans/picture` · `POST /plans/objective/again` · 2026-12-30
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -906,6 +907,10 @@ pub async fn light(cfg: Config) -> Result<Lit, RoadError> {
                         if let Err(e) = crate::planning_live::turn(&mut g, &w).await {
                             eprintln!("the plan-making turn stumbled: {e}");
                         }
+                        // slice 5: the objectives of approved plans are handed out and followed on the same beat
+                        if let Err(e) = crate::delivery_live::turn(&mut g, &w).await {
+                            eprintln!("the hand-out turn stumbled: {e}");
+                        }
                     }
                     Err(e) => eprintln!("the intent rail could not reach the ground: {e}"),
                 }
@@ -1130,6 +1135,8 @@ fn router(app: Arc<App>) -> Router {
         .route("/intakes", get(intakes_door)) // slice 2 THE FRONT DESK: my requests still being sized, opened, or waiting on my form
         .route("/plans", get(plans_door)) // slice 3 THE PLAN PAGE: my plans in the making and made (`?intention=` one, whole)
         .route("/plans/again", post(plans_again_post)) // … the owner asks for a plan that could not be written to be written again
+        .route("/plans/picture", get(plans_picture_door)) // slice 5 THE LIVE PICTURE: a job's work as it stands, or as it stood (`?intention=` · `?at=`)
+        .route("/plans/objective/again", post(plans_objective_again_post)) // … an objective that ended without being done is handed out again
         .route("/plans/approve", post(plans_approve_post)) // slice 4: the owner's one yes to a plan, held like any of the kernel's own acts
         .route("/plans/refuse", post(plans_refuse_post)) // … or the plan sent back, with words for the planner or with none
         .route("/intakes/answer", post(intakes_answer_post)) // … the person answers IntentOps's form, once
@@ -3432,6 +3439,36 @@ async fn plans_approve_post(State(app): State<Arc<App>>, Extension(seated): Exte
     .await;
     match out {
         Ok(v) => answer(202, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `GET /plans/picture?intention=&at=` — the work on a job as boxes and arrows: now, or as it stood at a past moment. Its owner's alone.
+async fn plans_picture_door(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, Query(q): Query<HashMap<String, String>>) -> Response {
+    let one = q.get("intention").cloned().unwrap_or_default();
+    let at = q.get("at").cloned().filter(|a| !a.is_empty());
+    let out = async {
+        let g = ground(&app).await?;
+        crate::delivery_live::view(&g, &app.cfg.world.scope, &one, &seated.person, at.as_deref()).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, json!({"picture": v})),
+        Err(RoadError::Refused(e)) => answer(404, json!({"error": e})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /plans/objective/again` — `{intention_id, key}`: an objective that ended without being done goes back to not started.
+async fn plans_objective_again_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::delivery_live::again(&mut g, &app.cfg.world.scope, &s_or(&p, "intention_id", ""), &s_or(&p, "key", ""), &seated.person).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, json!({"picture": v})),
         Err(e) => refuse(e),
     }
 }

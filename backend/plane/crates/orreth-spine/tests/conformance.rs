@@ -26,6 +26,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review — the `planning_*` kinds (planning-v0); `hull_run` takes `carries`; `hull_judge_of` · `reply_read_blocks` · `reply_judged` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the `intake_*` kinds; `hull_judging` takes `sizing` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the arms for a plan read against the record, what covers a tool call, and the approval's words · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): each objective to its agent, and the live picture — the `delivery_*` kinds (delivery-v0) and the `drawing` kinds (drawing-v0) · 2026-12-30
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -35,7 +36,7 @@
 //! The one test fails on any ported kind's mismatch, and on a ported kind the
 //! runner has no arm for (the list and the dispatch must agree).
 
-use orreth_spine::{
+use orreth_spine::{delivery, drawing, 
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
     stable, tools, watch, levels, crafts, character, plans, planning, intake, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
@@ -92,6 +93,8 @@ const PORTED_KINDS: &[&str] = &[
     "plan_read",
     "plan_drafted",
     "plan_names",
+    "drawing", "drawing_names",
+    "delivery_objectives", "delivery_ready", "delivery_picture", "delivery_ask", "delivery_outcome", "delivery_at", "delivery_names",
     "plan_record_of", "plan_call", "plan_class_of", "plan_lines", "plan_pick", "plan_strength", "plan_approve_words", "plan_held_why", "plan_approved",
     "intake_size", "intake_fronted", "intake_propose", "intake_size_ask", "intake_sized_of", "intake_read_form", "intake_merge",
     "intake_answers", "intake_says", "intake_stopped_words", "intake_answered", "intake_names",
@@ -2104,6 +2107,48 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             exp["payload"].clone(),
             "payload"
         ),
+        // slice 5 (drawing-v0): one way to draw a flow
+        "drawing" => same!(
+            json!({"clean": drawing::clean(&inp["graph"]), "layers": drawing::layers(&inp["graph"]), "mermaid": drawing::mermaid(&inp["graph"]), "legend": drawing::legend(&inp["graph"])}),
+            exp.clone(),
+            "the drawing"
+        ),
+        "drawing_names" => same!(drawing::names(), exp.clone(), "names"),
+        // slice 5 (delivery-v0): each objective to its agent, and the live picture
+        "delivery_objectives" => same!(json!(delivery::objectives(&inp["body"])), exp["objectives"].clone(), "the objectives"),
+        "delivery_ready" => {
+            let (b, st) = (&inp["body"], &inp["states"]);
+            let place = delivery::overall(b, st, inp["active"].as_bool().unwrap());
+            let keys: Vec<String> = delivery::objectives(b).iter().map(|o| s(&o["key"]).to_string()).collect();
+            let waits: serde_json::Map<String, Value> = keys.iter().map(|k| (k.clone(), json!(delivery::waits_on(b, st, k)))).collect();
+            let never: serde_json::Map<String, Value> = keys.iter().map(|k| (k.clone(), json!(delivery::cannot_start(b, st, k)))).collect();
+            same!(
+                json!({"ready": delivery::ready(b, st), "overall": place, "says": delivery::says(place, b, st), "waits_on": waits, "cannot_start": never}),
+                exp.clone(),
+                "what is ready and where the job stands"
+            );
+        }
+        "delivery_picture" => same!(
+            delivery::picture(s(&inp["words"]), &inp["body"], &inp["states"], &inp["notes"], &inp["lines"], inp["active"].as_bool().unwrap(), inp["at"].as_str()),
+            exp.clone(),
+            "the picture"
+        ),
+        "delivery_ask" => same!(
+            json!(delivery::objective_ask(s(&inp["words"]), &inp["body"], s(&inp["key"]), &inp["lines"], s(&inp["answered_words"]), &inp["earlier"])),
+            exp["text"].clone(),
+            "what the agent is handed"
+        ),
+        "delivery_outcome" => same!(
+            delivery::outcome(s(&inp["by"]), inp["status"].as_str(), inp["reply"].as_str(), &inp["shape"], inp["late"].as_bool().unwrap()),
+            exp.clone(),
+            "the outcome"
+        ),
+        "delivery_at" => same!(
+            json!({"states": delivery::states_at(&inp["history"], inp["at"].as_str()), "moments": delivery::moments(&inp["history"])}),
+            exp.clone(),
+            "the states at a moment"
+        ),
+        "delivery_names" => same!(delivery::names(), exp.clone(), "names"),
         // 0.3.0 THE INTENTION ENGINE, slice 2 (intake-v0): the front desk and IntentOps
         "intake_size" => same!(intake::size(&inp["words"]), exp.clone(), "the request sized"),
         "intake_fronted" => {

@@ -3251,7 +3251,7 @@
     "names": []
    },
    "expect": {
-    "says": "You approved this plan. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet."
+    "says": "You approved this plan. The kernel hands each objective to its agent on its next beat."
    }
   },
   {
@@ -3260,11 +3260,11 @@
    "input": {
     "state": "approved",
     "round": 1,
-    "note": "This plan only reads, so it needed no approval. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet.",
+    "note": "This plan only reads, so it needed no approval. The kernel hands each objective to its agent on its next beat.",
     "names": []
    },
    "expect": {
-    "says": "This plan only reads, so it needed no approval. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet."
+    "says": "This plan only reads, so it needed no approval. The kernel hands each objective to its agent on its next beat."
    }
   },
   {
@@ -3277,7 +3277,7 @@
     "names": []
    },
    "expect": {
-    "says": "You approved this plan. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet."
+    "says": "You approved this plan. The kernel hands each objective to its agent on its next beat."
    }
   },
   {
@@ -3307,6 +3307,45 @@
    }
   },
   {
+   "name": "planning_says: running, no note",
+   "kind": "planning_says",
+   "input": {
+    "state": "running",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "The work on this plan is under way."
+   }
+  },
+  {
+   "name": "planning_says: done, no note",
+   "kind": "planning_says",
+   "input": {
+    "state": "done",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "The work on this plan is finished: every objective is reported done."
+   }
+  },
+  {
+   "name": "planning_says: blocked, no note",
+   "kind": "planning_says",
+   "input": {
+    "state": "blocked",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "The work on this plan has stopped before the end."
+   }
+  },
+  {
    "name": "planning_names: the lists, the limits and the fixed words",
    "kind": "planning_names",
    "input": {},
@@ -3329,7 +3368,10 @@
      "stuck",
      "stopped",
      "approved",
-     "refused"
+     "refused",
+     "running",
+     "done",
+     "blocked"
     ],
     "moving": [
      "planning",
@@ -3346,7 +3388,10 @@
      "checking": "The critic is checking the plan.",
      "review": "The plan is with its reviewers.",
      "proposed": "The plan is ready to read. It waits for your yes. Nothing runs until you approve it.",
-     "approved": "You approved this plan. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet.",
+     "approved": "You approved this plan. The kernel hands each objective to its agent on its next beat.",
+     "running": "The work on this plan is under way.",
+     "done": "The work on this plan is finished: every objective is reported done.",
+     "blocked": "The work on this plan has stopped before the end.",
      "refused": "You sent this plan back. Nothing on it will run. You can ask for it to be written again.",
      "stuck": "The plan could not be written.",
      "stopped": "The job was stopped.",
@@ -3362,7 +3407,7 @@
      "not_stuck": "The plan can be asked for again only when it could not be written, or after you sent it back.",
      "stop_said": "says this plan must not go on",
      "ready_reads": "The plan for your job only reads, so it needs no approval. Say: my plans",
-     "approved_by_rule": "This plan only reads, so it needed no approval. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet.",
+     "approved_by_rule": "This plan only reads, so it needed no approval. The kernel hands each objective to its agent on its next beat.",
      "sent_back": "The owner sent the plan back, with these words. Write it again with them in mind.",
      "sent_back_note": "You sent the plan back with these words: "
     }

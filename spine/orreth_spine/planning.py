@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30: "Please move onto Slice 3"; docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"): one approval — `approve` (the owner's one yes, held like any of the kernel's own acts), `send_back`, a plan that only reads approved by rule, and the page shows what the kernel's record says needs a yes, the approval's lines and what waits on the job · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the states `running` · `done` · `blocked`; the page carries the work's picture (`work`) · 2026-12-30
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -59,7 +60,7 @@ ROUNDS_MAX = 3                       # the planner writes the plan at most this 
 PLAN_WAIT_S = 300
 CRITIC_WAIT_S = 240
 REVIEW_WAIT_S = 240
-STATES = ("planning", "checking", "review", "proposed", "stuck", "stopped", "approved", "refused")
+STATES = ("planning", "checking", "review", "proposed", "stuck", "stopped", "approved", "refused", "running", "done", "blocked")
 MOVING = ("planning", "checking", "review")
 PLAN_HEAD = "WRITE THE PLAN"         # the words each of the kernel's asks opens with; an agent's own flow routes on them
 CRITIC_HEAD = "CHECK THIS PLAN"
@@ -72,7 +73,10 @@ SAYS = {
     "checking": "The critic is checking the plan.",
     "review": "The plan is with its reviewers.",
     "proposed": "The plan is ready to read. It waits for your yes. Nothing runs until you approve it.",
-    "approved": "You approved this plan. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet.",
+    "approved": "You approved this plan. The kernel hands each objective to its agent on its next beat.",
+    "running": "The work on this plan is under way.",
+    "done": "The work on this plan is finished: every objective is reported done.",
+    "blocked": "The work on this plan has stopped before the end.",
     "refused": "You sent this plan back. Nothing on it will run. You can ask for it to be written again.",
     "stuck": "The plan could not be written.",
     "stopped": "The job was stopped.",
@@ -80,7 +84,7 @@ SAYS = {
 AGAIN = "The planner is writing the plan again, with the points raised."
 READY = "The plan for your job is ready to read. Say: my plans"
 READY_READS = "The plan for your job only reads, so it needs no approval. Say: my plans"
-APPROVED_BY_RULE = "This plan only reads, so it needed no approval. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet."
+APPROVED_BY_RULE = "This plan only reads, so it needed no approval. The kernel hands each objective to its agent on its next beat."
 SENT_BACK = "The owner sent the plan back, with these words. Write it again with them in mind."
 SENT_BACK_NOTE = "You sent the plan back with these words: "
 PLANNER_AWAY = "The planner did not answer, so there is no plan. You can ask for the plan to be written again."
@@ -662,4 +666,13 @@ def view(conn, intention_id: str, *, person: str) -> dict:
     page["level"] = plans.strength(row["reviews"]) if plan and plan["state"] == "proposed" else None
     page["lines"] = plans.lines_of(conn, plan["plan_id"]) if plan and plan["state"] == "approved" else []
     page["waiting"] = plans.waiting(conn, intention_id)
+    page["work"] = None                              # slice 5: the work on the plan, as its picture, once the kernel has laid it out
+    if plan and row["state"] in ("approved", "running", "done", "blocked", "stopped"):
+        from . import delivery
+        try:
+            page["work"] = delivery.view(conn, intention_id, person=person)
+            if row["state"] in ("running", "done", "blocked"):
+                page["says"] = page["work"]["says"]
+        except delivery.DeliveryRefused:
+            pass
     return page

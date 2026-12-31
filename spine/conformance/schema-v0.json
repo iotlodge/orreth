@@ -9,7 +9,7 @@
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 40
+    "version": 41
    }
   },
   {
@@ -72,6 +72,7 @@
      "spine_peers",
      "spine_plan_lines",
      "spine_plan_makings",
+     "spine_plan_objectives",
      "spine_plans",
      "spine_profile",
      "spine_proof_attempts",
@@ -95,7 +96,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 76
+    "count": 77
    }
   }
  ]

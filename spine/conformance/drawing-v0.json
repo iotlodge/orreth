@@ -1,0 +1,1531 @@
+{
+ "contract": "orreth.drawing/1",
+ "version": 0,
+ "generated_by": "orreth_spine.drawing (the Python reference) - 0.3.0 THE INTENTION ENGINE, slice 5: one way to draw a flow",
+ "generated_at": "2026-12-30",
+ "cases": [
+  {
+   "name": "drawing: empty",
+   "kind": "drawing",
+   "input": {
+    "graph": {}
+   },
+   "expect": {
+    "clean": {
+     "title": "",
+     "nodes": [],
+     "edges": []
+    },
+    "layers": [],
+    "mermaid": "flowchart LR",
+    "legend": []
+   }
+  },
+  {
+   "name": "drawing: not a graph",
+   "kind": "drawing",
+   "input": {
+    "graph": null
+   },
+   "expect": {
+    "clean": {
+     "title": "",
+     "nodes": [],
+     "edges": []
+    },
+    "layers": [],
+    "mermaid": "flowchart LR",
+    "legend": []
+   }
+  },
+  {
+   "name": "drawing: nodes only",
+   "kind": "drawing",
+   "input": {
+    "graph": {
+     "nodes": [
+      {
+       "id": "a"
+      },
+      {
+       "id": "b",
+       "label": "B",
+       "sub": "s",
+       "tone": "good"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "clean": {
+     "title": "",
+     "nodes": [
+      {
+       "id": "a",
+       "label": "a",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "b",
+       "label": "B",
+       "sub": "s",
+       "tone": "good"
+      }
+     ],
+     "edges": []
+    },
+    "layers": [
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"a\"]:::waiting\n    n2[\"B<br>s\"]:::good\n    classDef good fill:#d5f5d5,stroke:#2e7d32,color:#000\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000",
+    "legend": [
+     {
+      "tone": "good",
+      "words": "done",
+      "fill": "#d5f5d5",
+      "line": "#2e7d32"
+     },
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     }
+    ]
+   }
+  },
+  {
+   "name": "drawing: unsafe text",
+   "kind": "drawing",
+   "input": {
+    "graph": {
+     "title": "a   job\nhere",
+     "nodes": [
+      {
+       "id": "a",
+       "label": "Add \"it\" [now] {x} <y> | `z`",
+       "sub": "x \u00b7 done",
+       "tone": "good"
+      },
+      {
+       "id": "b",
+       "label": "",
+       "tone": "purple"
+      },
+      {
+       "id": "a",
+       "label": "twice"
+      },
+      {
+       "label": "no id"
+      },
+      "text",
+      {
+       "id": "c",
+       "label": "C",
+       "tone": "bad"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "zz"
+      },
+      {
+       "from": "a",
+       "to": "c",
+       "label": "then"
+      },
+      "x"
+     ]
+    }
+   },
+   "expect": {
+    "clean": {
+     "title": "a job here",
+     "nodes": [
+      {
+       "id": "a",
+       "label": "Add \"it\" [now] {x} <y> | `z`",
+       "sub": "x \u00b7 done",
+       "tone": "good"
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "c",
+       "label": "C",
+       "sub": "",
+       "tone": "bad"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b",
+       "label": ""
+      },
+      {
+       "from": "a",
+       "to": "c",
+       "label": "then"
+      }
+     ]
+    },
+    "layers": [
+     [
+      "a"
+     ],
+     [
+      "b",
+      "c"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"Add 'it' (now) (x) (y) / 'z'<br>x \u00b7 done\"]:::good\n    n2[\"b\"]:::waiting\n    n3[\"C\"]:::bad\n    n1 --> n2\n    n1 -->|\"then\"| n3\n    classDef good fill:#d5f5d5,stroke:#2e7d32,color:#000\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000\n    classDef bad fill:#f8d7da,stroke:#b02a37,color:#000",
+    "legend": [
+     {
+      "tone": "good",
+      "words": "done",
+      "fill": "#d5f5d5",
+      "line": "#2e7d32"
+     },
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     },
+     {
+      "tone": "bad",
+      "words": "could not be done",
+      "fill": "#f8d7da",
+      "line": "#b02a37"
+     }
+    ]
+   }
+  },
+  {
+   "name": "drawing: every tone",
+   "kind": "drawing",
+   "input": {
+    "graph": {
+     "nodes": [
+      {
+       "id": "good",
+       "label": "good",
+       "tone": "good"
+      },
+      {
+       "id": "moving",
+       "label": "moving",
+       "tone": "moving"
+      },
+      {
+       "id": "asking",
+       "label": "asking",
+       "tone": "asking"
+      },
+      {
+       "id": "waiting",
+       "label": "waiting",
+       "tone": "waiting"
+      },
+      {
+       "id": "bad",
+       "label": "bad",
+       "tone": "bad"
+      },
+      {
+       "id": "off",
+       "label": "off",
+       "tone": "off"
+      }
+     ],
+     "edges": [
+      {
+       "from": "good",
+       "to": "moving"
+      },
+      {
+       "from": "moving",
+       "to": "asking"
+      },
+      {
+       "from": "asking",
+       "to": "waiting"
+      },
+      {
+       "from": "waiting",
+       "to": "bad"
+      },
+      {
+       "from": "bad",
+       "to": "off"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "clean": {
+     "title": "",
+     "nodes": [
+      {
+       "id": "good",
+       "label": "good",
+       "sub": "",
+       "tone": "good"
+      },
+      {
+       "id": "moving",
+       "label": "moving",
+       "sub": "",
+       "tone": "moving"
+      },
+      {
+       "id": "asking",
+       "label": "asking",
+       "sub": "",
+       "tone": "asking"
+      },
+      {
+       "id": "waiting",
+       "label": "waiting",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "bad",
+       "label": "bad",
+       "sub": "",
+       "tone": "bad"
+      },
+      {
+       "id": "off",
+       "label": "off",
+       "sub": "",
+       "tone": "off"
+      }
+     ],
+     "edges": [
+      {
+       "from": "good",
+       "to": "moving",
+       "label": ""
+      },
+      {
+       "from": "moving",
+       "to": "asking",
+       "label": ""
+      },
+      {
+       "from": "asking",
+       "to": "waiting",
+       "label": ""
+      },
+      {
+       "from": "waiting",
+       "to": "bad",
+       "label": ""
+      },
+      {
+       "from": "bad",
+       "to": "off",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "good"
+     ],
+     [
+      "moving"
+     ],
+     [
+      "asking"
+     ],
+     [
+      "waiting"
+     ],
+     [
+      "bad"
+     ],
+     [
+      "off"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"good\"]:::good\n    n2[\"moving\"]:::moving\n    n3[\"asking\"]:::asking\n    n4[\"waiting\"]:::waiting\n    n5[\"bad\"]:::bad\n    n6[\"off\"]:::off\n    n1 --> n2\n    n2 --> n3\n    n3 --> n4\n    n4 --> n5\n    n5 --> n6\n    classDef good fill:#d5f5d5,stroke:#2e7d32,color:#000\n    classDef moving fill:#d6e9ff,stroke:#1565c0,color:#000\n    classDef asking fill:#fff3cd,stroke:#b8860b,color:#000\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000\n    classDef bad fill:#f8d7da,stroke:#b02a37,color:#000\n    classDef off fill:#e0e0e0,stroke:#424242,color:#000",
+    "legend": [
+     {
+      "tone": "good",
+      "words": "done",
+      "fill": "#d5f5d5",
+      "line": "#2e7d32"
+     },
+     {
+      "tone": "moving",
+      "words": "being worked on",
+      "fill": "#d6e9ff",
+      "line": "#1565c0"
+     },
+     {
+      "tone": "asking",
+      "words": "waiting for a person",
+      "fill": "#fff3cd",
+      "line": "#b8860b"
+     },
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     },
+     {
+      "tone": "bad",
+      "words": "could not be done",
+      "fill": "#f8d7da",
+      "line": "#b02a37"
+     },
+     {
+      "tone": "off",
+      "words": "stopped",
+      "fill": "#e0e0e0",
+      "line": "#424242"
+     }
+    ]
+   }
+  },
+  {
+   "name": "drawing: a diamond",
+   "kind": "drawing",
+   "input": {
+    "graph": {
+     "nodes": [
+      {
+       "id": "a"
+      },
+      {
+       "id": "b"
+      },
+      {
+       "id": "c"
+      },
+      {
+       "id": "d"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "a",
+       "to": "c"
+      },
+      {
+       "from": "b",
+       "to": "d"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "clean": {
+     "title": "",
+     "nodes": [
+      {
+       "id": "a",
+       "label": "a",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "c",
+       "label": "c",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "d",
+       "label": "d",
+       "sub": "",
+       "tone": "waiting"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b",
+       "label": ""
+      },
+      {
+       "from": "a",
+       "to": "c",
+       "label": ""
+      },
+      {
+       "from": "b",
+       "to": "d",
+       "label": ""
+      },
+      {
+       "from": "c",
+       "to": "d",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "a"
+     ],
+     [
+      "b",
+      "c"
+     ],
+     [
+      "d"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"a\"]:::waiting\n    n2[\"b\"]:::waiting\n    n3[\"c\"]:::waiting\n    n4[\"d\"]:::waiting\n    n1 --> n2\n    n1 --> n3\n    n2 --> n4\n    n3 --> n4\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000",
+    "legend": [
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     }
+    ]
+   }
+  },
+  {
+   "name": "drawing: a loop",
+   "kind": "drawing",
+   "input": {
+    "graph": {
+     "nodes": [
+      {
+       "id": "a"
+      },
+      {
+       "id": "b"
+      },
+      {
+       "id": "c"
+      }
+     ],
+     "edges": [
+      {
+       "from": "b",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "b"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "clean": {
+     "title": "",
+     "nodes": [
+      {
+       "id": "a",
+       "label": "a",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "c",
+       "label": "c",
+       "sub": "",
+       "tone": "waiting"
+      }
+     ],
+     "edges": [
+      {
+       "from": "b",
+       "to": "c",
+       "label": ""
+      },
+      {
+       "from": "c",
+       "to": "b",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "a"
+     ],
+     [
+      "b",
+      "c"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"a\"]:::waiting\n    n2[\"b\"]:::waiting\n    n3[\"c\"]:::waiting\n    n2 --> n3\n    n3 --> n2\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000",
+    "legend": [
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     }
+    ]
+   }
+  },
+  {
+   "name": "drawing: all a loop",
+   "kind": "drawing",
+   "input": {
+    "graph": {
+     "nodes": [
+      {
+       "id": "a"
+      },
+      {
+       "id": "b"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "a"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "clean": {
+     "title": "",
+     "nodes": [
+      {
+       "id": "a",
+       "label": "a",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "sub": "",
+       "tone": "waiting"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b",
+       "label": ""
+      },
+      {
+       "from": "b",
+       "to": "a",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"a\"]:::waiting\n    n2[\"b\"]:::waiting\n    n1 --> n2\n    n2 --> n1\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000",
+    "legend": [
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     }
+    ]
+   }
+  },
+  {
+   "name": "drawing: long words",
+   "kind": "drawing",
+   "input": {
+    "graph": {
+     "nodes": [
+      {
+       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "label": "w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w ",
+       "sub": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "clean": {
+     "title": "",
+     "nodes": [
+      {
+       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "label": "w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w ",
+       "sub": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+       "tone": "waiting"
+      }
+     ],
+     "edges": []
+    },
+    "layers": [
+     [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w <br>ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss\"]:::waiting\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000",
+    "legend": [
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     }
+    ]
+   }
+  },
+  {
+   "name": "drawing: too many",
+   "kind": "drawing",
+   "input": {
+    "graph": {
+     "nodes": [
+      {
+       "id": "n0"
+      },
+      {
+       "id": "n1"
+      },
+      {
+       "id": "n2"
+      },
+      {
+       "id": "n3"
+      },
+      {
+       "id": "n4"
+      },
+      {
+       "id": "n5"
+      },
+      {
+       "id": "n6"
+      },
+      {
+       "id": "n7"
+      },
+      {
+       "id": "n8"
+      },
+      {
+       "id": "n9"
+      },
+      {
+       "id": "n10"
+      },
+      {
+       "id": "n11"
+      },
+      {
+       "id": "n12"
+      },
+      {
+       "id": "n13"
+      },
+      {
+       "id": "n14"
+      },
+      {
+       "id": "n15"
+      },
+      {
+       "id": "n16"
+      },
+      {
+       "id": "n17"
+      },
+      {
+       "id": "n18"
+      },
+      {
+       "id": "n19"
+      },
+      {
+       "id": "n20"
+      },
+      {
+       "id": "n21"
+      },
+      {
+       "id": "n22"
+      },
+      {
+       "id": "n23"
+      },
+      {
+       "id": "n24"
+      },
+      {
+       "id": "n25"
+      },
+      {
+       "id": "n26"
+      },
+      {
+       "id": "n27"
+      },
+      {
+       "id": "n28"
+      },
+      {
+       "id": "n29"
+      },
+      {
+       "id": "n30"
+      },
+      {
+       "id": "n31"
+      },
+      {
+       "id": "n32"
+      },
+      {
+       "id": "n33"
+      },
+      {
+       "id": "n34"
+      },
+      {
+       "id": "n35"
+      },
+      {
+       "id": "n36"
+      },
+      {
+       "id": "n37"
+      },
+      {
+       "id": "n38"
+      },
+      {
+       "id": "n39"
+      },
+      {
+       "id": "n40"
+      },
+      {
+       "id": "n41"
+      },
+      {
+       "id": "n42"
+      },
+      {
+       "id": "n43"
+      },
+      {
+       "id": "n44"
+      },
+      {
+       "id": "n45"
+      },
+      {
+       "id": "n46"
+      },
+      {
+       "id": "n47"
+      },
+      {
+       "id": "n48"
+      },
+      {
+       "id": "n49"
+      },
+      {
+       "id": "n50"
+      },
+      {
+       "id": "n51"
+      },
+      {
+       "id": "n52"
+      },
+      {
+       "id": "n53"
+      },
+      {
+       "id": "n54"
+      },
+      {
+       "id": "n55"
+      },
+      {
+       "id": "n56"
+      },
+      {
+       "id": "n57"
+      },
+      {
+       "id": "n58"
+      },
+      {
+       "id": "n59"
+      },
+      {
+       "id": "n60"
+      },
+      {
+       "id": "n61"
+      },
+      {
+       "id": "n62"
+      },
+      {
+       "id": "n63"
+      },
+      {
+       "id": "n64"
+      },
+      {
+       "id": "n65"
+      },
+      {
+       "id": "n66"
+      },
+      {
+       "id": "n67"
+      },
+      {
+       "id": "n68"
+      },
+      {
+       "id": "n69"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "clean": {
+     "title": "",
+     "nodes": [
+      {
+       "id": "n0",
+       "label": "n0",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n1",
+       "label": "n1",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n2",
+       "label": "n2",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n3",
+       "label": "n3",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n4",
+       "label": "n4",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n5",
+       "label": "n5",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n6",
+       "label": "n6",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n7",
+       "label": "n7",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n8",
+       "label": "n8",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n9",
+       "label": "n9",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n10",
+       "label": "n10",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n11",
+       "label": "n11",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n12",
+       "label": "n12",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n13",
+       "label": "n13",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n14",
+       "label": "n14",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n15",
+       "label": "n15",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n16",
+       "label": "n16",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n17",
+       "label": "n17",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n18",
+       "label": "n18",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n19",
+       "label": "n19",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n20",
+       "label": "n20",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n21",
+       "label": "n21",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n22",
+       "label": "n22",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n23",
+       "label": "n23",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n24",
+       "label": "n24",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n25",
+       "label": "n25",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n26",
+       "label": "n26",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n27",
+       "label": "n27",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n28",
+       "label": "n28",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n29",
+       "label": "n29",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n30",
+       "label": "n30",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n31",
+       "label": "n31",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n32",
+       "label": "n32",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n33",
+       "label": "n33",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n34",
+       "label": "n34",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n35",
+       "label": "n35",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n36",
+       "label": "n36",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n37",
+       "label": "n37",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n38",
+       "label": "n38",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n39",
+       "label": "n39",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n40",
+       "label": "n40",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n41",
+       "label": "n41",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n42",
+       "label": "n42",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n43",
+       "label": "n43",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n44",
+       "label": "n44",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n45",
+       "label": "n45",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n46",
+       "label": "n46",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n47",
+       "label": "n47",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n48",
+       "label": "n48",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n49",
+       "label": "n49",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n50",
+       "label": "n50",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n51",
+       "label": "n51",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n52",
+       "label": "n52",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n53",
+       "label": "n53",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n54",
+       "label": "n54",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n55",
+       "label": "n55",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n56",
+       "label": "n56",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n57",
+       "label": "n57",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n58",
+       "label": "n58",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "n59",
+       "label": "n59",
+       "sub": "",
+       "tone": "waiting"
+      }
+     ],
+     "edges": []
+    },
+    "layers": [
+     [
+      "n0",
+      "n1",
+      "n2",
+      "n3",
+      "n4",
+      "n5",
+      "n6",
+      "n7",
+      "n8",
+      "n9",
+      "n10",
+      "n11",
+      "n12",
+      "n13",
+      "n14",
+      "n15",
+      "n16",
+      "n17",
+      "n18",
+      "n19",
+      "n20",
+      "n21",
+      "n22",
+      "n23",
+      "n24",
+      "n25",
+      "n26",
+      "n27",
+      "n28",
+      "n29",
+      "n30",
+      "n31",
+      "n32",
+      "n33",
+      "n34",
+      "n35",
+      "n36",
+      "n37",
+      "n38",
+      "n39",
+      "n40",
+      "n41",
+      "n42",
+      "n43",
+      "n44",
+      "n45",
+      "n46",
+      "n47",
+      "n48",
+      "n49",
+      "n50",
+      "n51",
+      "n52",
+      "n53",
+      "n54",
+      "n55",
+      "n56",
+      "n57",
+      "n58",
+      "n59"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"n0\"]:::waiting\n    n2[\"n1\"]:::waiting\n    n3[\"n2\"]:::waiting\n    n4[\"n3\"]:::waiting\n    n5[\"n4\"]:::waiting\n    n6[\"n5\"]:::waiting\n    n7[\"n6\"]:::waiting\n    n8[\"n7\"]:::waiting\n    n9[\"n8\"]:::waiting\n    n10[\"n9\"]:::waiting\n    n11[\"n10\"]:::waiting\n    n12[\"n11\"]:::waiting\n    n13[\"n12\"]:::waiting\n    n14[\"n13\"]:::waiting\n    n15[\"n14\"]:::waiting\n    n16[\"n15\"]:::waiting\n    n17[\"n16\"]:::waiting\n    n18[\"n17\"]:::waiting\n    n19[\"n18\"]:::waiting\n    n20[\"n19\"]:::waiting\n    n21[\"n20\"]:::waiting\n    n22[\"n21\"]:::waiting\n    n23[\"n22\"]:::waiting\n    n24[\"n23\"]:::waiting\n    n25[\"n24\"]:::waiting\n    n26[\"n25\"]:::waiting\n    n27[\"n26\"]:::waiting\n    n28[\"n27\"]:::waiting\n    n29[\"n28\"]:::waiting\n    n30[\"n29\"]:::waiting\n    n31[\"n30\"]:::waiting\n    n32[\"n31\"]:::waiting\n    n33[\"n32\"]:::waiting\n    n34[\"n33\"]:::waiting\n    n35[\"n34\"]:::waiting\n    n36[\"n35\"]:::waiting\n    n37[\"n36\"]:::waiting\n    n38[\"n37\"]:::waiting\n    n39[\"n38\"]:::waiting\n    n40[\"n39\"]:::waiting\n    n41[\"n40\"]:::waiting\n    n42[\"n41\"]:::waiting\n    n43[\"n42\"]:::waiting\n    n44[\"n43\"]:::waiting\n    n45[\"n44\"]:::waiting\n    n46[\"n45\"]:::waiting\n    n47[\"n46\"]:::waiting\n    n48[\"n47\"]:::waiting\n    n49[\"n48\"]:::waiting\n    n50[\"n49\"]:::waiting\n    n51[\"n50\"]:::waiting\n    n52[\"n51\"]:::waiting\n    n53[\"n52\"]:::waiting\n    n54[\"n53\"]:::waiting\n    n55[\"n54\"]:::waiting\n    n56[\"n55\"]:::waiting\n    n57[\"n56\"]:::waiting\n    n58[\"n57\"]:::waiting\n    n59[\"n58\"]:::waiting\n    n60[\"n59\"]:::waiting\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000",
+    "legend": [
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     }
+    ]
+   }
+  },
+  {
+   "name": "drawing: out of order",
+   "kind": "drawing",
+   "input": {
+    "graph": {
+     "nodes": [
+      {
+       "id": "z"
+      },
+      {
+       "id": "y"
+      },
+      {
+       "id": "x"
+      }
+     ],
+     "edges": [
+      {
+       "from": "x",
+       "to": "y"
+      },
+      {
+       "from": "y",
+       "to": "z"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "clean": {
+     "title": "",
+     "nodes": [
+      {
+       "id": "z",
+       "label": "z",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "y",
+       "label": "y",
+       "sub": "",
+       "tone": "waiting"
+      },
+      {
+       "id": "x",
+       "label": "x",
+       "sub": "",
+       "tone": "waiting"
+      }
+     ],
+     "edges": [
+      {
+       "from": "x",
+       "to": "y",
+       "label": ""
+      },
+      {
+       "from": "y",
+       "to": "z",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "x"
+     ],
+     [
+      "y"
+     ],
+     [
+      "z"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"z\"]:::waiting\n    n2[\"y\"]:::waiting\n    n3[\"x\"]:::waiting\n    n3 --> n2\n    n2 --> n1\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000",
+    "legend": [
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     }
+    ]
+   }
+  },
+  {
+   "name": "drawing_names: the tones, their words and their colours",
+   "kind": "drawing_names",
+   "input": {},
+   "expect": {
+    "tones": [
+     "good",
+     "moving",
+     "asking",
+     "waiting",
+     "bad",
+     "off"
+    ],
+    "tone_words": {
+     "good": "done",
+     "moving": "being worked on",
+     "asking": "waiting for a person",
+     "waiting": "not started",
+     "bad": "could not be done",
+     "off": "stopped"
+    },
+    "colours": {
+     "good": [
+      "#d5f5d5",
+      "#2e7d32"
+     ],
+     "moving": [
+      "#d6e9ff",
+      "#1565c0"
+     ],
+     "asking": [
+      "#fff3cd",
+      "#b8860b"
+     ],
+     "waiting": [
+      "#eeeeee",
+      "#757575"
+     ],
+     "bad": [
+      "#f8d7da",
+      "#b02a37"
+     ],
+     "off": [
+      "#e0e0e0",
+      "#424242"
+     ]
+    },
+    "nodes_max": 60,
+    "label_max": 90,
+    "sub_max": 120
+   }
+  }
+ ]
+}

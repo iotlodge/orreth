@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §5 · §10), the Rust kernel's proof on the rig · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): an approved plan's work now starts on the kernel's beat, so the page may already say `running` where this proof waited for `approved` · 2026-12-30
 //! SLICE 4 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test approval -- --nocapture
@@ -127,7 +128,9 @@ async fn page_at(port: u16, who: &[(&str, &str)], intention: &str, state: &str, 
     for _ in 0..60 {
         let (_, got) = knock(port, "GET", &format!("/plans?intention={intention}"), None, who).await;
         seen = got["page"].clone();
-        if seen["state"] == state && seen["round"] == json!(round) {
+        // slice 5: once a plan is approved the kernel's beat starts handing its objectives out, so the page may already say the work is under way
+        let there = seen["state"] == state || (state == "approved" && seen["state"] == "running");
+        if there && seen["round"] == json!(round) {
             return seen;
         }
         tokio::time::sleep(Duration::from_millis(500)).await;
@@ -359,7 +362,8 @@ async fn one_approval_and_the_door_reads_the_plan() {
     );
     let (_, got) = knock(port, "GET", &format!("/plans?intention={job}"), None, &jb).await;
     let page = got["page"].clone();
-    assert_eq!((&page["state"], &page["says"], &page["level"], &page["plan"]["state"]), (&json!("approved"), &json!(planning::SAY_APPROVED), &Value::Null, &json!("approved")), "{page}");
+    assert!(page["state"] == "approved" && page["says"] == json!(planning::SAY_APPROVED) || page["state"] == "running" && page["says"] == page["work"]["says"], "{page}");
+    assert_eq!((&page["level"], &page["plan"]["state"]), (&Value::Null, &json!("approved")), "{page}");
     let stands: Option<String> = g.client().query_one("SELECT approval FROM spine_plans WHERE intention_id = $1 ORDER BY version DESC LIMIT 1", &[&job]).await.unwrap().get(0);
     assert_eq!(stands.as_deref(), out["approval"].as_str(), "the plan stands on the yes");
     assert!(stands.is_some());
@@ -420,7 +424,7 @@ async fn one_approval_and_the_door_reads_the_plan() {
     let report = proposed(port, &g, &jb, "create a report and publish it to the team", &plain, &reads, None, "approved").await;
     let (_, got) = knock(port, "GET", &format!("/plans?intention={report}"), None, &jb).await;
     let page = got["page"].clone();
-    assert_eq!((&page["says"], &page["asks"]["reads_only"], &page["lines"]), (&json!(planning::APPROVED_BY_RULE), &json!(true), &json!([])), "{page}");
+    assert_eq!((page["notes"].as_array().and_then(|n| n.last()), &page["asks"]["reads_only"], &page["lines"]), (Some(&json!(planning::APPROVED_BY_RULE)), &json!(true), &json!([])), "{page}");
     let cause: Option<String> = g.client().query_one("SELECT cause FROM spine_states WHERE thing_id = $1 AND state = 'approved'", &[&s(&page["plan"]["plan_id"])]).await.unwrap().get(0);
     assert_eq!(cause.as_deref(), Some(plans::CAUSE_READS));
     let said: Option<String> = g.client().query_one("SELECT a.reply FROM spine_asks a JOIN spine_plan_makings m ON m.said_ask = a.ask_id WHERE m.intention_id = $1", &[&report]).await.unwrap().get(0);

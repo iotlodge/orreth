@@ -1,4 +1,5 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): THE LIVE PICTURE — the plan card draws the work on an approved plan as boxes and arrows from the kernel's own picture (`drawFlow`, one drawer for any such picture), follows it as it moves, steps back through every moment it changed, and offers “hand it to its agent again” for an objective that ended without being done · 2026-12-30
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): ONE APPROVAL — the plan card has “approve this plan” (the kernel asks in the chat, like any other yes) and “send it back” (with words for the planner, or none); an approved plan shows each act the yes covers and whether it has been used, and what on the job stopped and waits; a plan sent back can be asked for again · 2026-12-30
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): `replyCard` draws a reply that carries the kernel's shape (answer · details · what was done · what you can say next · could not); a reply with no shape draws as before · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W201 (JB's walk, 2026-12-23): `rest <an agent in the crew list>` is the agent's word, promoted or not; a council card's own words follow the count; the grey line under it shows local time · 2026-12-23
@@ -2300,6 +2301,75 @@ async function intakeWords(text){              // "my requests" · "what is wait
    Slice 4, ONE APPROVAL: the page says what one yes would cover, by the kernel's own record of its tools. The owner
    approves once (the kernel asks them in the chat, like any other yes) or sends the plan back. After the yes the card
    shows each approved act and whether it has been used, and anything on the job that stopped and waits for them. */
+/* Slice 5, THE LIVE PICTURE: once a plan is approved the kernel hands each objective to its agent, and the card
+   draws the work as boxes and arrows from the kernel's own picture (GET /plans/picture): one box for each objective,
+   coloured by where it stands, an arrow from each objective to the ones that wait for it. Under the drawing each
+   objective says who has it, what its agent reported, and which approved acts were used. The owner can step back
+   through every moment the picture changed, and can have an objective that ended without being done handed to its
+   agent again. drawFlow is one drawer for any such picture: it takes the kernel's shape, columns and colours as given. */
+function drawFlow(graph, layers, legend){
+  const W = 196, H = 62, GX = 54, GY = 14, P = 6;
+  const tone = {}; (legend || []).forEach(t => tone[t.tone] = t);
+  const at = {}; let rows = 1;
+  (layers || []).forEach((col, c) => { rows = Math.max(rows, col.length); col.forEach((id, r) => at[id] = {x: P + c * (W + GX), y: P + r * (H + GY)}); });
+  const width = P * 2 + Math.max(1, (layers || []).length) * (W + GX) - GX, height = P * 2 + rows * (H + GY) - GY;
+  const arrows = (graph.edges || []).filter(e => at[e.from] && at[e.to]).map(e => {
+    const a = at[e.from], b = at[e.to], x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x - 7, y2 = b.y + H / 2, mid = (x1 + x2) / 2;
+    return `<path d="M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#flowtip)"/>`;
+  }).join("");
+  const boxes = (graph.nodes || []).filter(n => at[n.id]).map(n => {
+    const t = tone[n.tone] || {fill: "#eeeeee", line: "#757575"};
+    return `<div title="${esc(n.label)}${n.sub ? " · " + esc(n.sub) : ""}" style="position:absolute;left:${at[n.id].x}px;top:${at[n.id].y}px;width:${W}px;height:${H}px;` +
+      `box-sizing:border-box;padding:5px 8px;border-radius:7px;border:2px solid ${t.line};background:${t.fill};color:#000;overflow:hidden;font-size:12px;line-height:1.25">` +
+      `<div style="font-weight:600;max-height:30px;overflow:hidden">${esc(n.label)}</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(n.sub || "")}</div></div>`;
+  }).join("");
+  const key = (legend || []).map(t => `<span style="display:inline-block;margin:0 10px 0 0"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;` +
+    `border:2px solid ${t.line};background:${t.fill};vertical-align:middle"></span> ${esc(t.words)}</span>`).join("");
+  return `<div style="overflow-x:auto;margin:8px 0 4px"><div style="position:relative;width:${width}px;height:${height}px">` +
+    `<svg width="${width}" height="${height}" style="position:absolute;left:0;top:0"><defs><marker id="flowtip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">` +
+    `<path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker></defs>${arrows}</svg>${boxes}</div></div><div class="meta">${key}</div>`;
+}
+function planWork(d, p, w, past){              // the work on an approved plan: `w` the picture, `past` the moment shown when it is not now
+  const ms = w.moments || [], n = d._at == null ? ms.length - 1 : d._at;
+  const when = t => esc(String(t || "").slice(0, 19).replace("T", " "));
+  const step = ms.length < 2 ? "" : `<div class="meta" style="margin:4px 0">` +
+    `<button class="copybtn" data-step="-1" style="float:none;margin:0"${n <= 0 ? " disabled" : ""}>earlier</button> ` +
+    `<button class="copybtn" data-step="1" style="float:none;margin:0"${past ? "" : " disabled"}>later</button> ` +
+    (past ? `<button class="copybtn" data-step="0" style="float:none;margin:0">back to now</button> As it stood at ${when(past.at)}, change ${n + 1} of ${ms.length}: ` +
+              `<b>${esc(past.words)}</b>, because ${esc(past.why)}.`
+          : `This is the work as it stands now. It has changed ${ms.length} times; step back to see any earlier moment.`) + `</div>`;
+  const each = (w.objectives || []).map(o =>
+    `<div style="margin:8px 0 2px">${esc(o.n)}. <b>${esc(o.words)}</b></div>` +
+    `<div style="margin-left:12px">${esc(o.by)} · <b>${esc(o.state_words)}</b></div>` +
+    (o.note ? `<div style="margin-left:12px">${o.state === "held" ? "Its agent asks: " : o.state === "done" ? "Its agent reported: " : ""}${esc(o.note)}</div>` : "") +
+    (o.acts || []).map(a => `<div style="margin-left:12px">Approved act: ${esc(a.words)} <span class="meta">(${a.used ? "used" : "not used yet"})</span></div>`).join("") +
+    (!past && ["cannot", "failed"].includes(o.state) ? `<div style="margin-left:12px"><button class="copybtn" data-redo="${esc(o.key)}" style="float:none;margin:0">hand it to its agent again</button></div>` : "")).join("");
+  return `<div style="margin:10px 0 2px"><b>The work</b></div><div>${esc(w.says)}</div>` + drawFlow(w.graph || {}, w.layers || [], w.legend || []) + step + each +
+    `<div class="meta" data-workout="1"></div>`;
+}
+function planWorkWire(d, p, w){
+  const ms = w.moments || [];
+  const show = async i => {
+    if (i == null){ d._at = null; d._since = Date.now(); return planFollow(d, p.intention_id, 0); }
+    const r = await fetch("/plans/picture?intention=" + encodeURIComponent(p.intention_id) + "&at=" + encodeURIComponent(ms[i].at)).then(x=>x.json()).catch(()=>null);
+    if (!r || !r.picture) return;
+    d._at = i; clearTimeout(d._poll); r.picture.moments = ms;
+    drawPlan(d, p, {picture: r.picture, moment: ms[i]});
+  };
+  d.querySelectorAll("[data-step]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const by = Number(b.dataset.step), now = d._at == null ? ms.length - 1 : d._at, to = now + by;
+    show(by === 0 || to >= ms.length - 1 ? null : Math.max(0, to));
+  });
+  d.querySelectorAll("[data-redo]").forEach(b => b.onclick = async e => {
+    e.stopPropagation();
+    const out = d.querySelector("[data-workout]"); out.textContent = "asking…";
+    const r = await fetch("/plans/objective/again", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({intention_id: p.intention_id, key: b.dataset.redo})}).then(x=>x.json()).catch(()=>null);
+    if (r && r.picture){ d._since = Date.now(); planFollow(d, p.intention_id, 0); }
+    else out.textContent = (r && r.error) || "the kernel did not answer; try again.";
+  });
+}
 const PLAN_CARDS = {};                         // intention id → its plan card in the chat
 const PLAN_KIND = {read: "only reads", change: "changes something", grave: "grave: you are asked at the moment, every time"};
 function planCard(intention){
@@ -2319,7 +2389,7 @@ function planFollow(d, intention, wait){
 function planList(title, rows){
   return rows.length ? `<div style="margin:10px 0 2px"><b>${esc(title)}</b></div>` + rows.map(x => `<div style="margin-left:12px">${x}</div>`).join("") : "";
 }
-function drawPlan(d, p){
+function drawPlan(d, p, then){                 // `then`: a past moment's picture, when the owner stepped back to one
   const who = `<div class="who">the kernel</div>`;
   const job = `<div class="meta">job ${esc(p.intention_id)} · you own it · ${esc(p.words)}</div>`;
   const notes = (p.notes || []).map(n => `<div class="meta">${esc(n)}</div>`).join("");
@@ -2347,7 +2417,7 @@ function drawPlan(d, p){
     d.querySelector("[data-again]").onclick = e => { e.stopPropagation(); planSend(d, p, "/plans/again", {}); };
     return;
   }
-  if (!["proposed", "approved"].includes(p.state) || !p.plan){ d.innerHTML = who + esc(p.says) + job + notes; return; }
+  if (!["proposed", "approved", "running", "done", "blocked"].includes(p.state) && !(p.state === "stopped" && p.work) || !p.plan){ d.innerHTML = who + esc(p.says) + job + notes; return; }
   const body = p.plan.body || {}, asks = p.asks || {}, c = p.characteristics || {};
   const stop = (p.headline || []).map(h => `<div style="margin:6px 0;padding:4px 8px;border-left:3px solid #c0392b"><b>${esc(h)}</b></div>`).join("");
   const objectives = (body.objectives || []).map((o, i) =>
@@ -2357,7 +2427,9 @@ function drawPlan(d, p){
     (o.observations || []).map(b => `<div style="margin-left:12px">Must be seen true: ${esc(b.statement)}</div>`).join("") +
     (o.acts || []).map(a => `<div style="margin-left:12px">Act: ${esc(a.tool)}` + (a.act ? `, ${esc(a.act)}` : "") + ` on ${esc(a.target)} <span class="meta">(${esc(PLAN_KIND[a.kind] || a.kind)})</span></div>`).join("")).join("");
   const gaps = planList("What cannot be done today", (body.gaps || []).map(g => esc(g.words) + (g.objective ? ` <span class="meta">(part of ${esc(g.objective)})</span>` : "")));
-  const done = p.state === "approved";
+  const done = p.state !== "proposed";
+  const w = then ? then.picture : p.work;
+  const work = w ? planWork(d, p, w, then && then.moment) : "";
   const noted = a => esc(a.words);
   const line = x => `${esc(x.tool)}` + (x.act ? `: ${esc(x.act)}` : "") + ` on ${esc(x.target)}, by ${esc(x.by)} <span class="meta">(` +
     (x.used_at ? `used ${esc(String(x.used_at).slice(0, 16).replace("T", " "))}` : "not used yet") + `)</span>`;
@@ -2380,7 +2452,7 @@ function drawPlan(d, p){
   const carries = `<div class="meta" style="margin-top:10px">This job carries: how much depends on it ${esc(c.criticality)} · data ${esc(c.classification)} · rules ` +
     `${esc(((c.regulation || []).join(", ") || "none").toUpperCase())} · thought ${esc(c.reasoning_depth)}</div>`;
   d.innerHTML = who + `<b>The plan for your job, version ${esc(p.plan.version)}.</b>` + job + stop +
-    (p.summary ? `<div style="margin:8px 0">${esc(p.summary)}</div>` : "") + objectives + gaps + yes + waiting + critic + reviews + found + notes + carries +
+    (p.summary ? `<div style="margin:8px 0">${esc(p.summary)}</div>` : "") + work + (work ? `<div style="margin:12px 0 2px"><b>The plan as you approved it</b></div>` : "") + objectives + gaps + yes + waiting + critic + reviews + found + notes + carries +
     `<div style="margin-top:10px">${esc(p.says)}</div><div class="meta">plan ${esc(p.plan.plan_id)} · ${esc(String(p.plan.pin || "").slice(0, 19))}…</div>` +
     (done ? "" : `<div style="margin-top:8px"><button class="copybtn" data-approve="1" style="float:none;margin:0">approve this plan</button> ` +
       `<button class="copybtn" data-back="1" style="float:none;margin:0">send it back</button> <span class="meta" data-out="1"></span></div>` +
@@ -2388,7 +2460,11 @@ function drawPlan(d, p){
       `<button class="copybtn" data-send="1" style="float:none;margin:0">send</button></div>` +
       (p.level === "L3-code" ? `<div class="meta">A reviewer said this plan must not go on. You can still approve it, with the six digits from your authenticator.</div>` : ""));
   if (done){                                     // the lines' use and what waits change as the work goes on: the card follows, slowly
-    if ((p.lines || []).some(x => !x.used_at) || (p.waiting || []).length) planFollow(d, p.intention_id, 10000);
+    if (w) planWorkWire(d, p, w);
+    if (then) return;                            // a past moment stays on the card until the owner steps on
+    const live = p.state === "approved" || (p.work && ["running", "waiting-on-you"].includes(p.work.where));
+    if (live){ if (p.work && (p.work.moments || []).length !== d._seen){ d._seen = (p.work.moments || []).length; d._since = Date.now(); } planFollow(d, p.intention_id, 4000); }
+    else if ((p.waiting || []).length) planFollow(d, p.intention_id, 10000);
     return;
   }
   const out = d.querySelector("[data-out]");

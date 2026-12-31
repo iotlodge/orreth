@@ -3987,6 +3987,68 @@ closed. No model was involved. The new buttons were not seen in a browser. Not w
 
 *Next:* slice 5, each objective to its agent, and the live picture.
 
+### The intention engine, slice 5: each objective to its agent, and the live picture (2026-12-30, on JB's word: “slice 5 friend, commit and push when complete … reusable graphing tool might be super handy for the firmware to share as a skill”)
+
+The plain account, with its drawings, is `docs/rearch/0.3.0-how-it-works-today.md` §10, “Slice 5 as
+built”. This is the record.
+
+**Built, on both kernels.**
+
+- **The hand-out** (`delivery.py` · `delivery.rs` pure; `delivery_live.rs` on the ground): the table
+  `spine_plan_objectives` (schema 41), one row for each objective of an approved plan. On the
+  kernel's beat, after the plan-making turn: `open_for` lays the rows out; each handed-out
+  objective's outcome is read off its ask (`outcome`); every objective that is `waiting` with all
+  its `depends` done is handed to the agent the plan names (`objective_ask`, text opening
+  `DO THIS OBJECTIVE`, filed under the intention's marker, the row claimed first so it is never
+  handed twice); the making moves `approved` → `running` → `done` or `blocked`, and the owner is
+  told once in chat. States of an objective: `waiting` · `asked` · `held` · `done` · `cannot` ·
+  `failed` · `stopped`. Every change is also written to `spine_states` (`objective`,
+  `plan#key`), with its cause.
+- **The agent's side** (`resident.py` · `firmware.rs`): an agent serving an objective's ask is
+  offered the reply tool, so “could not” is the typed `cannot`.
+- **The picture** (`picture` · `states_at` · `moments`; `view`): `GET /plans/picture?intention=&at=`
+  → where the job stands, one sentence, each objective (agent, state, note, approved acts and
+  their use), the graph, its columns, its Mermaid text, its key, every moment it changed, and what
+  waits for the owner. With `at`, the states are rebuilt from `spine_states`. The plan page carries
+  it as `work`.
+- **The owner's lever:** `POST /plans/objective/again` `{intention_id, key}` puts an objective in
+  `cannot` or `failed` back to `waiting`.
+- **One way to draw a flow** (`drawing.py` · `drawing.rs`, pure): a plain shape of boxes and arrows,
+  `clean`, `layers`, `mermaid`, `legend`; six tones with their words and colours fixed once. It
+  knows nothing about jobs.
+- **The Console and the guide:** the plan card draws the work (`drawFlow`, one drawer for the
+  shape), follows it, steps through past moments, and offers “hand it to its agent again”; the
+  guide's section `front-desk`, version 0.54.0.
+
+**Proven.** `spine/tests/test_delivery.py` (three tests) and `tests/delivery.rs` (one Rust kernel
+lit alone, moved only by its own beat and its own doors), both on JB's Tavily sentence: the order
+of hand-out, a covered act, an act that stops and shows as waiting for the person, “could not”
+blocking what depends on it, again, the end, fourteen moments read back with their reasons, the
+picture at two past moments, a stopped job. Shared cases: `delivery-v0.json` (95),
+`drawing-v0.json` (12), `planning-v0.json` (85), `schema-v0.json` at 41 with 77 tables.
+
+**Decisions made alone, for JB to overturn.**
+
+| # | Decided |
+|---|---|
+| 181 | The kernel's fixed code hands objectives out on its beat, in the order the plan's `depends` allow; objectives that do not wait on each other are handed out on the same beat. No agent chooses the order. |
+| 182 | `done` means the objective's agent reported it done. The kernel does not check the observations for itself; the page and the guide say “reported done”. |
+| 183 | “Could not” is read only from the typed `cannot` of a shaped reply, and every agent serving an objective is offered the reply tool. A refusal, a cancel, a failure, an absent agent, or 20 minutes of silence is `failed` (“no usable answer”). |
+| 184 | An objective that cannot be done blocks only what depends on it. The job is `blocked` when nothing is with an agent and nothing can start. The owner is told in chat once at `done` and once at `blocked`. |
+| 185 | Again: the same agent, a new ask, the row back to `waiting`. A used approval line stays used (decision 177), so a repeated act asks the person. |
+| 186 | A stopped intention: every open objective becomes `stopped` on the next beat and the making `stopped`. Asks already with agents are not cancelled. |
+| 187 | Objective states are kept in `spine_states`, the record every other thing's states use; the picture of a past moment is rebuilt from it, and an approval line counts as used there only if it was by then. |
+| 188 | The drawing is its own pure part (`drawing`), apart from jobs, with tones and one palette. The tool and skill that would let a built-in agent call it are not built: a new shipped built-in file, and no request needs it yet (JB's hint, kept). |
+| 189 | A plan approved before this build is handed out at the first beat after the kernel restarts. |
+
+**Said plainly, what is not built or not proven.** An objective its agent cannot do goes nowhere:
+the job stops and says so (slice 6). The kernel does not check that done is true. Stopping a job
+does not pull back work already with an agent. The drawing shows objectives, not acts or evidence,
+and is polled, not pushed. No cost is shown. No model was involved: the agents' replies were
+written by the proofs. The drawing was not seen in a browser. Not walked by JB.
+
+*Next:* slice 6, the gap road.
+
 ---
 
 ## 18. Questions for JB — each with why it is asked

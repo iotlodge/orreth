@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.53.0",
+  "version": "0.54.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -269,7 +269,19 @@
         },
         {
           "say": "(approve this plan)",
-          "does": "A button on the plan's page. The kernel asks you once in the chat, and the question lists every act your yes covers. After your yes, each of those acts runs without asking you again: once, by the agent the plan names, on the exact thing the plan names. An act that is not on the plan stops and asks you, and says it is not on the plan. A grave act is never covered ahead of time; you are asked at the moment, every time. The kernel decides what needs your yes from its own record of its tools, not from what the planner wrote, and the page shows where the two differ. If a reviewer said the plan must not go on, you can still approve it, with the six digits from your authenticator. A plan that only reads needs no approval. After your yes the page shows each approved act and whether it has been used. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet."
+          "does": "A button on the plan's page. The kernel asks you once in the chat, and the question lists every act your yes covers. After your yes, each of those acts runs without asking you again: once, by the agent the plan names, on the exact thing the plan names. An act that is not on the plan stops and asks you, and says it is not on the plan. A grave act is never covered ahead of time; you are asked at the moment, every time. The kernel decides what needs your yes from its own record of its tools, not from what the planner wrote, and the page shows where the two differ. If a reviewer said the plan must not go on, you can still approve it, with the six digits from your authenticator. A plan that only reads needs no approval. After your yes the kernel hands each objective to the agent the plan names, and the page draws the work as it moves."
+        },
+        {
+          "say": "(the work, on the plan's page)",
+          "does": "After you approve a plan, the kernel hands each objective to the agent the plan names. An objective is handed out only when every objective it depends on is done. The page draws this as boxes and arrows: one box for each objective, coloured by where it stands (not started, with its agent, waiting for your yes, done, could not be done, stopped), and an arrow to each objective that waits for it. Under the drawing each objective says who has it, what its agent reported, and which approved acts were used. The drawing follows the work as it moves. Done means its agent reported it done; the kernel does not yet check that for itself. When the work ends, the chat tells you once."
+        },
+        {
+          "say": "(earlier · later · back to now)",
+          "does": "Buttons under the drawing. Every change in the work is kept with its time and its reason. Step back to see the work exactly as it stood at any earlier moment, and what changed at that moment and why."
+        },
+        {
+          "say": "(hand it to its agent again)",
+          "does": "A button on an objective that ended without being done: its agent said it could not, or gave no usable answer. The objective goes back to not started and the kernel hands it to the same agent again. An approved act that was already used is not approved a second time, so if the agent needs it again you are asked. What cannot be done today is not yet sent on to be built; that is the next piece."
         },
         {
           "say": "(send it back)",

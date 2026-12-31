@@ -11,6 +11,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — an ask that is the front desk's yes-or-no is answered as a typed judgement; the function `intake` is carried · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — an ask filed under a job is served with what the job carries in hand; a step's own `charge` is read at that step; a step with its own `judge` is always offered the reply tool · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — a held tool's question says why the job's plan does not cover it (`hold.job`) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): each objective to its agent — an agent serving one objective of an approved plan is offered the reply tool, so its “could not” is typed (`Serve.delivering`) · 2026-12-30
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -266,13 +267,15 @@ struct Serving {
     require: Option<String>,
     /// Slice 2: this serve is the front desk's yes-or-no on a person's request; it must answer `one` or `job`.
     sizing: bool,
+    /// slice 5: this serve is one objective of an approved plan (the reply tool is offered, so "could not" is typed)
+    delivering: bool,
 }
 
 impl Serving {
     /// As a saved run keeps it, so a later life of this agent can go on with the same serve.
     fn to_value(&self) -> Value {
         json!({"ask": self.ask, "text": self.text, "person": self.person, "session": self.session, "window": self.window, "state": self.state,
-               "marker": self.marker, "chain": self.chain, "grading": self.grading, "experiment": self.experiment, "pin": self.pin, "case": self.case, "require": self.require, "sizing": self.sizing})
+               "marker": self.marker, "chain": self.chain, "grading": self.grading, "experiment": self.experiment, "pin": self.pin, "case": self.case, "require": self.require, "sizing": self.sizing, "delivering": self.delivering})
     }
 
     fn from_value(v: &Value) -> Serving {
@@ -293,6 +296,7 @@ impl Serving {
             case: v["case"].as_bool().unwrap_or(false),
             require: opt("require"),
             sizing: v["sizing"].as_bool().unwrap_or(false),
+            delivering: v["delivering"].as_bool().unwrap_or(false),
         }
     }
 }
@@ -753,6 +757,8 @@ impl Agent {
         if self.function.is_none() {
             sv.sizing = c.query_opt("SELECT 1 FROM spine_intakes WHERE size_ask = $1", &[&sv.ask]).await?.is_some();
         }
+        // slice 5: one objective of an approved plan — "I could not" must come back as a typed field
+        sv.delivering = c.query_opt("SELECT 1 FROM spine_plan_objectives WHERE ask = $1", &[&sv.ask]).await?.is_some();
         // a live reply handed to the grader: the reply IS the evidence, another agent's words
         if self.function.as_deref() == Some("grade") {
             let gid: Option<String> = c.query_opt("SELECT ask_id FROM spine_grading WHERE grade_ask = $1", &[&sv.ask]).await?.map(|r| r.get(0));
@@ -1013,7 +1019,7 @@ impl Agent {
             .or_else(|| hull::judging_for(self.function.as_deref(), sv.experiment.is_some(), false, sv.grading.is_some(), sv.sizing).map(str::to_string));
         // slice 3: a step that must end in a judgement of its own is always offered the tool
         let own_judge = node["judge"].as_str().is_some_and(|j| !j.is_empty());
-        let shaped = (reply::offered(Some(&self.name), dial(reply::DIAL).as_deref()) || own_judge) && self.lane.acting() && sv.require.is_none();
+        let shaped = (reply::offered(Some(&self.name), dial(reply::DIAL).as_deref()) || own_judge || sv.delivering) && self.lane.acting() && sv.require.is_none();
         let judging = judging.filter(|_| shaped);
         let mut door = Door::shut();
         if shaped {
@@ -1836,6 +1842,7 @@ impl Agent {
             chain: if chain.is_empty() { vec![person] } else { chain },
             grading: None,
             sizing: false,
+            delivering: false,
             experiment: None,
             pin: None,
             case: false,
@@ -2145,6 +2152,7 @@ impl Agent {
                 chain: vec![],
                 grading: None,
             sizing: false,
+            delivering: false,
                 experiment: None,
                 pin: arm.clone(),
                 case: true,
@@ -2687,6 +2695,7 @@ mod tests {
             chain: vec!["did:orreth:person:jb".into()],
             grading: Some("ask_0@local".into()),
             sizing: false,
+            delivering: false,
             experiment: None,
             pin: Some("stall-a".into()),
             case: false,

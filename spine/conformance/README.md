@@ -524,3 +524,13 @@ the same files, unchanged — before any module earns the word "ported".
     `plan_names` gains the approval's lists and fixed words. `planning-v0.json` (82): `planning_says` for
     `approved` · `refused`; `planning_names` gains those states and words. `reply-v0.json` (+1): `reply_done_what`
     for `plan.approve`. `schema-v0.json`: version 40, 76 tables (`spine_plan_lines`).
+  - EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE (0.3.0 the intention engine, slice 5; 2026-12-30) —
+    `delivery-v0.json` (95 cases): `delivery_objectives` (`input.body` → `expect.objectives`), `delivery_ready`
+    (`input.body` · `states` · `active` → `expect.ready` · `overall` · `says` · `waits_on` · `cannot_start`),
+    `delivery_picture` (`input.words` · `body` · `states` · `notes` · `lines` · `active` · `at` → the whole picture),
+    `delivery_ask` (`input.words` · `body` · `key` · `lines` · `answered_words` · `earlier` → `expect.text`),
+    `delivery_outcome` (`input.by` · `status` · `reply` · `shape` · `late` → `expect.state` · `note`), `delivery_at`
+    (`input.history` · `at` → `expect.states` · `moments`), `delivery_names`. `drawing-v0.json` (12): `drawing`
+    (`input.graph` → `expect.clean` · `layers` · `mermaid` · `legend`), `drawing_names`. `planning-v0.json` (85):
+    `planning_says` for `running` · `done` · `blocked`; `planning_names` gains those states and words.
+    `schema-v0.json`: version 41, 77 tables (`spine_plan_objectives`).

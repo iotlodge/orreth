@@ -28,6 +28,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — an ask that is the front desk's yes-or-no is answered as a typed judgement · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the work node passes through `route` steps, branches on what the job carries, reads a step's own `charge`, and always offers the reply tool to a step with its own `judge` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — a held tool's question says why the job's plan does not cover it (`hold.job`) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — an agent serving one objective of an approved plan is offered the reply tool, so its “could not” is typed · 2026-12-30
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -365,6 +366,7 @@ class Resident:
         self._current_marker = None  # the ask's marker: WHY this serve (0006)
         self._experiment = None      # Phase 8 sp4: the Experiment this serve reviews, when it does
         self._grading = None
+        self._delivering = False     # slice 5: this serve is one objective of an approved plan
         self._sizing = False         # slice 2: this serve is the front desk's yes-or-no on a person's request
         self._reviewing = None       # W184: the review ask this serve answers, when it does         # Phase 8 sp5: the live reply this serve grades, when it does
         self._current_chain = None   # the chain the serve command arrived with (AG-7)
@@ -609,6 +611,9 @@ class Resident:
                 if self._current_ask and not self.function:   # slice 2: the front desk asked to size a request answers `one` or `job`
                     from . import intake as _intake
                     self._sizing = _intake.sizing_ask(conn, self._current_ask)
+                if self._current_ask:                         # slice 5: one objective of an approved plan — "I could not" must come back as a typed field
+                    from . import delivery as _delivery
+                    self._delivering = _delivery.objective_ask_p(conn, self._current_ask)
                 # W184: the security agent asked to review a person's words with a thumb — the words are DATA
                 if self.function == "secure" and self._current_ask:
                     from . import operating as _op
@@ -1020,7 +1025,7 @@ class Resident:
                     self.function, experiment=bool(self._experiment),
                     reviewing=bool(self._reviewing and self._reviewing == self._current_ask), grading=bool(self._grading),
                     sizing=bool(self._sizing))
-                shaped = ((_reply.offered(self.name, os.environ.get(_reply.DIAL)) or bool(node.get("judge")))   # slice 3: a step that must end in a judgement is always offered the tool
+                shaped = ((_reply.offered(self.name, os.environ.get(_reply.DIAL)) or bool(node.get("judge")) or bool(self._delivering))   # slice 3: a step that must end in a judgement is always offered the tool
                           and hasattr(self.gateway, "think_acting")
                           and not self._require_tool)                   # an agent the setting names is offered the tool, with tools of its own or none
                 judging = judging if shaped else None
@@ -1326,6 +1331,7 @@ class Resident:
         self._experiment = None
         self._grading = None
         self._sizing = False
+        self._delivering = False
         self._reviewing = None
         initial = {"text": text, "reply": "", "steps": [], "notes": [],
                    "hold": None, "shape": None, "read": [], "edge": "", "verdict": None}
