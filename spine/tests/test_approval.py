@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §5 · §10) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): a plan that brings in a tool server is read by security and the toolkeeper before it is proposed · 2026-12-30
 """Slice 4's laws, proven on JB's Tavily sentence: the page says what needs a
 yes by the kernel's own record of its tools, whatever the planner marked; the
 owner approves once, through the same held act every other yes uses; each act
@@ -229,6 +230,10 @@ def test_a_plan_that_only_reads_needs_no_approval_and_a_stopped_plan_needs_the_c
     _replies(pg, planning.get(pg, iid)["plan_ask"], _plan(acts=[{"tool": "seal-record", "target": "tavily-notes", "kind": "change"}]), reply.PLAN)
     planning.turn(pg)
     _replies(pg, planning.get(pg, iid)["critic_ask"], GOOD, "critique")
+    planning.turn(pg)
+    for r in planning.get(pg, iid)["reviews"]:             # slice 6: the plan still brings in a tool server, so security and the toolkeeper read it
+        if r.get("asked"):
+            _replies(pg, r["ask"], {"points": [], "reason": "nothing to add", "verdict": "clear"}, "assess")
     planning.turn(pg)
     assert plans.latest(pg, iid)["version"] == 2 and planning.get(pg, iid)["state"] == "proposed"
     # sent back with no words: the job rests as refused until the owner asks for the plan again

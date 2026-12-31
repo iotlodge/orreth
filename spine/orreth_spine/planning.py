@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30: "Please move onto Slice 3"; docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"): one approval — `approve` (the owner's one yes, held like any of the kernel's own acts), `send_back`, a plan that only reads approved by rule, and the page shows what the kernel's record says needs a yes, the approval's lines and what waits on the job · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the states `running` · `done` · `blocked`; the page carries the work's picture (`work`) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the toolkeeper reviews a plan that changes the shelf of tools, and security a plan that brings in a tool server; the page says which job a job builds for (`builds`) · 2026-12-30
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -55,7 +56,8 @@ from . import plans
 
 PLANNER = "planner"
 CRITIC = "critic"
-REVIEWERS = ("security", "mitl")
+REVIEWERS = ("security", "mitl", "toolkeeper")
+SHELF_ACTS = ("register", "version", "retire", "restore")     # slice 6: the acts of the services tool that change the shelf of tools
 ROUNDS_MAX = 3                       # the planner writes the plan at most this many times for one job
 PLAN_WAIT_S = 300
 CRITIC_WAIT_S = 240
@@ -224,7 +226,11 @@ def check(body: dict, known: dict) -> list[str]:
 def reviewers(chars: dict, body: dict) -> list[dict]:
     """Who reviews this plan, by fixed rules, each with the reason; who is not asked, with the reason."""
     c = character.effective(chars)
-    grave = any(a.get("kind") == "grave" for o in body.get("objectives") or [] for a in o.get("acts") or [])
+    acts = [a for o in body.get("objectives") or [] for a in o.get("acts") or []]
+    grave = any(a.get("kind") == "grave" for a in acts)
+    # slice 6: a plan that changes what stands on the shelf of tools. `register` brings in a server from outside.
+    shelf = [a for a in acts if a.get("tool") == "services" and a.get("act") in SHELF_ACTS]
+    outside = any(a.get("act") == "register" for a in shelf)
     out = []
     why = []
     if c["classification"] in ("confidential", "restricted"):
@@ -233,8 +239,11 @@ def reviewers(chars: dict, body: dict) -> list[dict]:
         why.append("the job touches regulated data (" + ", ".join(c["regulation"]) + ")")
     if grave:
         why.append("the plan holds a grave act")
+    if outside:
+        why.append("the plan brings in a tool server from outside")
     out.append({"name": "security", "asked": bool(why),
-                "why": (" and ".join(why) + ".") if why else "the job's data is not confidential, restricted or regulated, and no act is grave."})
+                "why": (" and ".join(why) + ".") if why
+                else "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."})
     why = []
     if c["criticality"] in ("high", "critical"):
         why.append(f"the job is of {c['criticality']} criticality")
@@ -242,6 +251,8 @@ def reviewers(chars: dict, body: dict) -> list[dict]:
         why.append("the plan holds a grave act")
     out.append({"name": "mitl", "asked": bool(why),
                 "why": (" and ".join(why) + ".") if why else "the job is not of high or critical criticality, and no act is grave."})
+    out.append({"name": "toolkeeper", "asked": bool(shelf),
+                "why": "the plan changes what stands on the shelf of tools." if shelf else "the plan changes nothing on the shelf of tools."})
     return out
 
 
@@ -303,7 +314,7 @@ def proposed_payload(plan_id: str, intention_id: str, version: int, the_pin: str
 
 
 def names() -> dict:
-    return {"planner": PLANNER, "critic": CRITIC, "reviewers": list(REVIEWERS), "rounds_max": ROUNDS_MAX,
+    return {"planner": PLANNER, "critic": CRITIC, "reviewers": list(REVIEWERS), "shelf_acts": list(SHELF_ACTS), "rounds_max": ROUNDS_MAX,
             "plan_wait_s": PLAN_WAIT_S, "critic_wait_s": CRITIC_WAIT_S, "review_wait_s": REVIEW_WAIT_S,
             "states": list(STATES), "moving": list(MOVING), "plan_head": PLAN_HEAD, "critic_head": CRITIC_HEAD,
             "review_head": REVIEW_HEAD, "proposed": PLAN_PROPOSED, "cause_proposed": CAUSE_PROPOSED,
@@ -675,4 +686,6 @@ def view(conn, intention_id: str, *, person: str) -> dict:
                 page["says"] = page["work"]["says"]
         except delivery.DeliveryRefused:
             pass
+    from . import gaps
+    page["builds"] = gaps.builds(conn, intention_id)   # slice 6: when this job exists to build what another job lacks, which one and what
     return page

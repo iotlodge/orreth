@@ -9,7 +9,7 @@
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 41
+    "version": 42
    }
   },
   {
@@ -37,6 +37,7 @@
      "spine_evidence",
      "spine_experiments",
      "spine_feedback",
+     "spine_gaps",
      "spine_grading",
      "spine_harness_runs",
      "spine_heartbeat",
@@ -96,7 +97,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 77
+    "count": 78
    }
   }
  ]

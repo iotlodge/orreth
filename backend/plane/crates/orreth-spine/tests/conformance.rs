@@ -27,6 +27,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the `intake_*` kinds; `hull_judging` takes `sizing` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the arms for a plan read against the record, what covers a tool call, and the approval's words · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): each objective to its agent, and the live picture — the `delivery_*` kinds (delivery-v0) and the `drawing` kinds (drawing-v0) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): the gap road — the `gap_*` kinds (gaps-v0); `delivery_ask` carries what was built and what the person added · 2026-12-30
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -36,7 +37,7 @@
 //! The one test fails on any ported kind's mismatch, and on a ported kind the
 //! runner has no arm for (the list and the dispatch must agree).
 
-use orreth_spine::{delivery, drawing, 
+use orreth_spine::{delivery, drawing, gaps, 
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
     stable, tools, watch, levels, crafts, character, plans, planning, intake, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
@@ -95,6 +96,7 @@ const PORTED_KINDS: &[&str] = &[
     "plan_names",
     "drawing", "drawing_names",
     "delivery_objectives", "delivery_ready", "delivery_picture", "delivery_ask", "delivery_outcome", "delivery_at", "delivery_names",
+    "gap_job_words", "gap_follow", "gap_may_open", "gap_not_built", "gap_names", // slice 6 (gaps-v0): the gap road
     "plan_record_of", "plan_call", "plan_class_of", "plan_lines", "plan_pick", "plan_strength", "plan_approve_words", "plan_held_why", "plan_approved",
     "intake_size", "intake_fronted", "intake_propose", "intake_size_ask", "intake_sized_of", "intake_read_form", "intake_merge",
     "intake_answers", "intake_says", "intake_stopped_words", "intake_answered", "intake_names",
@@ -2134,7 +2136,7 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "the picture"
         ),
         "delivery_ask" => same!(
-            json!(delivery::objective_ask(s(&inp["words"]), &inp["body"], s(&inp["key"]), &inp["lines"], s(&inp["answered_words"]), &inp["earlier"])),
+            json!(delivery::objective_ask(s(&inp["words"]), &inp["body"], s(&inp["key"]), &inp["lines"], s(&inp["answered_words"]), &inp["earlier"], &inp["built"], inp["added"].as_str())),
             exp["text"].clone(),
             "what the agent is handed"
         ),
@@ -2149,6 +2151,20 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "the states at a moment"
         ),
         "delivery_names" => same!(delivery::names(), exp.clone(), "names"),
+        // 0.3.0 THE INTENTION ENGINE, slice 6 (gaps-v0): the gap road
+        "gap_job_words" => same!(
+            json!(gaps::job_words(s(&inp["source"]), s(&inp["job"]), s(&inp["what"]), inp["by"].as_str(), inp["why"].as_str())),
+            exp["words"].clone(),
+            "the words of the job that builds it"
+        ),
+        "gap_follow" => same!(gaps::follow(inp["state"].as_str()), exp.clone(), "the gap follows the job under it"),
+        "gap_may_open" => same!(
+            json!(gaps::may_open(inp["on_job"].as_i64().unwrap(), inp["tried"].as_i64().unwrap(), inp["by_owner"].as_bool().unwrap())),
+            exp["refusal"].clone(),
+            "the limits"
+        ),
+        "gap_not_built" => same!(json!(gaps::not_built_note(s(&inp["reason"]), inp["said"].as_str())), exp["note"].clone(), "the note when it could not be built"),
+        "gap_names" => same!(gaps::names(), exp.clone(), "names"),
         // 0.3.0 THE INTENTION ENGINE, slice 2 (intake-v0): the front desk and IntentOps
         "intake_size" => same!(intake::size(&inp["words"]), exp.clone(), "the request sized"),
         "intake_fronted" => {

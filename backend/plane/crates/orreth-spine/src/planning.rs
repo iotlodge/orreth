@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30: "Please move onto Slice 3"; docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the states `approved` and `refused`, and their words · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the states `running` · `done` · `blocked`, and their words · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the toolkeeper reviews a plan that changes the shelf of tools, and security a plan that brings in a tool server · 2026-12-30
 //! THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS — the
 //! pure rules, the twin of `orreth_spine.planning` (the reference), held to it by the
 //! fixture `planning-v0.json`.
@@ -17,7 +18,9 @@ use serde_json::{json, Value};
 
 pub const PLANNER: &str = "planner";
 pub const CRITIC: &str = "critic";
-pub const REVIEWERS: [&str; 2] = ["security", "mitl"];
+pub const REVIEWERS: [&str; 3] = ["security", "mitl", "toolkeeper"];
+/// Slice 6: the acts of the services tool that change the shelf of tools.
+pub const SHELF_ACTS: [&str; 4] = ["register", "version", "retire", "restore"];
 /// The planner writes the plan at most this many times for one job.
 pub const ROUNDS_MAX: i64 = 3;
 pub const PLAN_WAIT_S: i64 = 300;
@@ -299,7 +302,11 @@ pub fn check(body: &Value, known: &Value) -> Vec<String> {
 /// Who reviews this plan, by fixed rules, each with the reason; who is not asked, with the reason.
 pub fn reviewers(chars: &Value, body: &Value) -> Value {
     let c = character::effective(chars, None);
-    let grave = items(&body["objectives"]).iter().any(|o| items(&o["acts"]).iter().any(|a| a["kind"] == json!("grave")));
+    let acts: Vec<Value> = items(&body["objectives"]).iter().flat_map(|o| items(&o["acts"])).collect();
+    let grave = acts.iter().any(|a| a["kind"] == json!("grave"));
+    // slice 6: a plan that changes what stands on the shelf of tools. `register` brings in a server from outside.
+    let shelf: Vec<&Value> = acts.iter().filter(|a| a["tool"] == json!("services") && SHELF_ACTS.contains(&s(&a["act"]))).collect();
+    let outside = shelf.iter().any(|a| a["act"] == json!("register"));
     let said = |why: Vec<String>, not: &str| if why.is_empty() { not.to_string() } else { format!("{}.", why.join(" and ")) };
     let mut why: Vec<String> = Vec::new();
     if ["confidential", "restricted"].contains(&s(&c["classification"])) {
@@ -312,8 +319,11 @@ pub fn reviewers(chars: &Value, body: &Value) -> Value {
     if grave {
         why.push("the plan holds a grave act".into());
     }
+    if outside {
+        why.push("the plan brings in a tool server from outside".into());
+    }
     let security = json!({"name": "security", "asked": !why.is_empty(),
-                          "why": said(why, "the job's data is not confidential, restricted or regulated, and no act is grave.")});
+                          "why": said(why, "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in.")});
     let mut why: Vec<String> = Vec::new();
     if ["high", "critical"].contains(&s(&c["criticality"])) {
         why.push(format!("the job is of {} criticality", s(&c["criticality"])));
@@ -323,7 +333,9 @@ pub fn reviewers(chars: &Value, body: &Value) -> Value {
     }
     let mitl = json!({"name": "mitl", "asked": !why.is_empty(),
                       "why": said(why, "the job is not of high or critical criticality, and no act is grave.")});
-    json!([security, mitl])
+    let toolkeeper = json!({"name": "toolkeeper", "asked": !shelf.is_empty(),
+                            "why": if shelf.is_empty() { "the plan changes nothing on the shelf of tools." } else { "the plan changes what stands on the shelf of tools." }});
+    json!([security, mitl, toolkeeper])
 }
 
 /// A planner's typed reply read back: the plan's fields (or null), its summary, and why it could not be read.
@@ -408,6 +420,12 @@ pub fn proposed_payload(plan_id: &str, intention_id: &str, version: i64, the_pin
 }
 
 pub fn names() -> Value {
+    let mut out = names_base();
+    out["shelf_acts"] = json!(SHELF_ACTS); // slice 6 (set apart: the one literal was at the macro's depth limit)
+    out
+}
+
+fn names_base() -> Value {
     json!({"planner": PLANNER, "critic": CRITIC, "reviewers": REVIEWERS, "rounds_max": ROUNDS_MAX,
            "plan_wait_s": PLAN_WAIT_S, "critic_wait_s": CRITIC_WAIT_S, "review_wait_s": REVIEW_WAIT_S,
            "states": STATES, "moving": MOVING, "plan_head": PLAN_HEAD, "critic_head": CRITIC_HEAD,

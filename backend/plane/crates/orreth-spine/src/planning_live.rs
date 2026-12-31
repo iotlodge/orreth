@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — `approve` (the owner's one yes, held like any of the kernel's own acts) · `send_back` · a plan that only reads approved by rule · the page shows what the record says needs a yes, the approval's lines and what waits on the job · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the page carries the work's picture (`work`); `COLS` · `row` · `set` · `file` shared with `delivery_live` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the page says which job a job builds for (`builds`) · 2026-12-30
 //! THE MAKING OF A PLAN ON THE GROUND — the twin of the ground half of `orreth_spine.planning`.
 //! Once a job's form is answered the kernel reads what exists, asks the planner for the
 //! whole plan, keeps it, checks it against its own record, asks the critic, sends it back
@@ -545,6 +546,7 @@ pub async fn view(g: &Ground, scope: &str, intention_id: &str, person: &str) -> 
         _ => json!([]),
     };
     page["waiting"] = json!(plans_live::waiting(g, scope, intention_id).await?);
+    page["builds"] = crate::gaps_live::builds(g, scope, intention_id).await?; // slice 6: when this job builds what another job lacks, which one and what
     // slice 5: the work on the plan, as its picture, once the kernel has laid it out
     page["work"] = Value::Null;
     if plan.is_some() && matches!(m["state"].as_str(), Some("approved" | "running" | "done" | "blocked" | "stopped")) {

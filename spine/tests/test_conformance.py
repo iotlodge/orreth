@@ -35,6 +35,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the `intake_*` kinds; `hull_judging` takes `sizing` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the arms for a plan read against the record, what covers a tool call, and the approval's words · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): each objective to its agent, and the live picture — the `delivery_*` kinds (delivery-v0) and the `drawing` kinds (drawing-v0) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): the gap road — the `gap_*` kinds (gaps-v0); `delivery_ask` carries what was built and what the person added · 2026-12-30
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -46,7 +47,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, chain, character, plans, planning, delivery, drawing, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, chain, character, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -1414,7 +1415,18 @@ def test_fixture(contract, case):
     elif kind == "delivery_picture":
         assert delivery.picture(inp["words"], inp["body"], inp["states"], inp["notes"], inp["lines"], inp["active"], inp["at"]) == exp
     elif kind == "delivery_ask":
-        assert delivery.objective_ask(inp["words"], inp["body"], inp["key"], inp["lines"], inp["answered_words"], inp["earlier"]) == exp["text"]
+        assert delivery.objective_ask(inp["words"], inp["body"], inp["key"], inp["lines"], inp["answered_words"], inp["earlier"],
+                                      built=inp.get("built"), added=inp.get("added")) == exp["text"]
+    elif kind == "gap_job_words":                # 0.3.0 THE INTENTION ENGINE, slice 6 (gaps-v0): the gap road
+        assert gaps.job_words(inp["source"], inp["job"], inp["what"], inp["by"], inp["why"]) == exp["words"]
+    elif kind == "gap_follow":
+        assert gaps.follow(inp["state"]) == exp
+    elif kind == "gap_may_open":
+        assert gaps.may_open(inp["on_job"], inp["tried"], inp["by_owner"]) == exp["refusal"]
+    elif kind == "gap_not_built":
+        assert gaps.not_built_note(inp["reason"], inp["said"]) == exp["note"]
+    elif kind == "gap_names":
+        assert gaps.names() == exp
     elif kind == "delivery_outcome":
         assert delivery.outcome(inp["by"], inp["status"], inp["reply"], inp["shape"], inp["late"]) == exp
     elif kind == "delivery_at":

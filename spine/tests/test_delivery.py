@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): an agent that says it could not is now the gap road's (`test_gaps.py`); this proof blocks on an agent that refuses the work · 2026-12-30
 """Slice 5's laws, proven on JB's Tavily sentence: once a plan is approved the
 kernel hands each objective to the agent the plan names, in the order the plan's
 dependencies allow, on its own beat; the agent's work runs through the tool door,
@@ -122,22 +123,21 @@ def test_each_objective_goes_to_its_agent_and_the_picture_follows(pg, world):
     held_box = pic["objectives"][1]
     assert (held_box["state"], held_box["tone"], held_box["acts"]) == ("held", "asking", [{"words": "seal-record on tavily-notes", "used": True}])
     assert held_box["note"].startswith("This is part of your job") and [w["ask"] for w in pic["waiting"]] == [second["ask"]]
-    # … the person answers and the agent goes on, then says it could not finish
+    # … the person answers and the agent goes on, then refuses the work (an agent that says it COULD NOT is the gap road's: test_gaps.py)
     pg.execute("UPDATE spine_asks SET status = 'received', reply = NULL, held = NULL WHERE ask_id = %s", (second["ask"],))
     delivery.turn(pg)
     assert _states(pg, iid)["keep-notes"] == "asked"
-    _says(pg, second["ask"], cannot="The second note has no text to seal.")
+    pg.execute("UPDATE spine_asks SET status = 'refused', reply = 'the librarian is at rest' WHERE ask_id = %s", (second["ask"],))
     moved = delivery.turn(pg)
-    assert (moved["cannot"], moved["ended"]) == (1, 1)
+    assert (moved["failed"], moved["ended"]) == (1, 1)
 
-    # 5. an objective that could not be done blocks what depends on it, and the picture and the chat say so
+    # 5. an objective that ended without being done blocks what depends on it, and the picture and the chat say so
     pic = delivery.view(pg, iid, person=me)
     assert pic["where"] == "blocked" and pic["says"] == (
-        "The work has stopped before the end. 1 of 3 objectives done. Not done: keep-notes."
-        " Sending what cannot be done down the road that builds it is the next piece to be made.")
+        "The work has stopped before the end. 1 of 3 objectives done. Not done: keep-notes.")
     assert [(n["key"], n["state_words"], n["tone"]) for n in pic["objectives"][1:]] == [
-        ("keep-notes", "its agent could not do it", "bad"), ("tell-team", "cannot start: keep-notes", "off")]
-    assert pic["objectives"][1]["note"] == "The second note has no text to seal."
+        ("keep-notes", "no usable answer", "bad"), ("tell-team", "cannot start: keep-notes", "off")]
+    assert pic["objectives"][1]["note"] == "librarian refused the work: the librarian is at rest"
     assert planning.get(pg, iid)["state"] == "blocked"
     told = pg.execute("SELECT reply FROM spine_asks WHERE person = %s AND served_by = 'the kernel' ORDER BY asked_at DESC LIMIT 1", (me,)).fetchone()[0]
     assert told == delivery.SAID_BLOCKED
@@ -172,11 +172,11 @@ def test_each_objective_goes_to_its_agent_and_the_picture_follows(pg, world):
     ms = pic["moments"]
     assert [(m["key"], m["state"]) for m in ms] == [
         ("add-server", "waiting"), ("keep-notes", "waiting"), ("tell-team", "waiting"), ("add-server", "asked"), ("add-server", "done"),
-        ("keep-notes", "asked"), ("keep-notes", "held"), ("keep-notes", "asked"), ("keep-notes", "cannot"), ("keep-notes", "waiting"),
+        ("keep-notes", "asked"), ("keep-notes", "held"), ("keep-notes", "asked"), ("keep-notes", "failed"), ("keep-notes", "waiting"),
         ("keep-notes", "asked"), ("keep-notes", "done"), ("tell-team", "asked"), ("tell-team", "done")]
     assert ms[3]["why"] == delivery.CAUSE_ASKED and ms[6]["why"] == delivery.CAUSE_HELD and ms[9]["why"] == delivery.CAUSE_AGAIN
     then = delivery.view(pg, iid, person=me, at=ms[8]["at"])                # the moment the librarian said it could not
-    assert then["where"] == "blocked" and [n["state"] for n in then["objectives"]] == ["done", "cannot", "waiting"]
+    assert then["where"] == "blocked" and [n["state"] for n in then["objectives"]] == ["done", "failed", "waiting"]
     assert then["objectives"][2]["state_words"] == "cannot start: keep-notes" and then["at"] == ms[8]["at"]
     early = delivery.view(pg, iid, person=me, at=ms[3]["at"])               # the moment the first objective was handed out
     assert [n["state"] for n in early["objectives"]] == ["asked", "waiting", "waiting"] and early["objectives"][1]["acts"][0]["used"] is False

@@ -1446,6 +1446,11 @@
       "name": "mitl",
       "asked": true,
       "why": "the plan holds a grave act."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
      }
     ]
    }
@@ -1498,6 +1503,11 @@
       "name": "mitl",
       "asked": false,
       "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
      }
     ]
    }
@@ -1611,6 +1621,11 @@
       "name": "mitl",
       "asked": true,
       "why": "the plan holds a grave act."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
      }
     ]
    }
@@ -1655,12 +1670,17 @@
      {
       "name": "security",
       "asked": false,
-      "why": "the job's data is not confidential, restricted or regulated, and no act is grave."
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
      },
      {
       "name": "mitl",
       "asked": false,
       "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
      }
     ]
    }
@@ -1782,6 +1802,11 @@
       "name": "mitl",
       "asked": true,
       "why": "the job is of critical criticality and the plan holds a grave act."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
      }
     ]
    }
@@ -1840,6 +1865,11 @@
       "name": "mitl",
       "asked": true,
       "why": "the job is of critical criticality."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
      }
     ]
    }
@@ -1955,6 +1985,11 @@
       "name": "mitl",
       "asked": true,
       "why": "the job is of high criticality and the plan holds a grave act."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
      }
     ]
    }
@@ -2001,12 +2036,17 @@
      {
       "name": "security",
       "asked": false,
-      "why": "the job's data is not confidential, restricted or regulated, and no act is grave."
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
      },
      {
       "name": "mitl",
       "asked": true,
       "why": "the job is of high criticality."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
      }
     ]
    }
@@ -2124,6 +2164,11 @@
       "name": "mitl",
       "asked": true,
       "why": "the plan holds a grave act."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
      }
     ]
    }
@@ -2178,6 +2223,11 @@
       "name": "mitl",
       "asked": false,
       "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
      }
     ]
    }
@@ -2291,6 +2341,11 @@
       "name": "mitl",
       "asked": true,
       "why": "the plan holds a grave act."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
      }
     ]
    }
@@ -2335,12 +2390,750 @@
      {
       "name": "security",
       "asked": false,
-      "why": "the job's data is not confidential, restricted or regulated, and no act is grave."
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
      },
      {
       "name": "mitl",
       "asked": false,
       "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that registers a tool server, carrying {}",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "shelf",
+       "words": "Change the shelf",
+       "accept": "shelf is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "shelf is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the plan brings in a tool server from outside."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": true,
+      "why": "the plan changes what stands on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that registers a tool server, carrying {\"classification\": \"confidential\", \"criticality\": \"high\"}",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "classification": "confidential",
+     "criticality": "high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "shelf",
+       "words": "Change the shelf",
+       "accept": "shelf is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "shelf is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job touches confidential data and the plan brings in a tool server from outside."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the job is of high criticality."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": true,
+      "why": "the plan changes what stands on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that retires a tool, carrying {}",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "shelf",
+       "words": "Change the shelf",
+       "accept": "shelf is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "shelf is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "retire",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": false,
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": true,
+      "why": "the plan changes what stands on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that retires a tool, carrying {\"classification\": \"confidential\", \"criticality\": \"high\"}",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "classification": "confidential",
+     "criticality": "high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "shelf",
+       "words": "Change the shelf",
+       "accept": "shelf is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "shelf is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "retire",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job touches confidential data."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the job is of high criticality."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": true,
+      "why": "the plan changes what stands on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that makes a new version of a tool, carrying {}",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "shelf",
+       "words": "Change the shelf",
+       "accept": "shelf is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "shelf is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "version",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": false,
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": true,
+      "why": "the plan changes what stands on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that makes a new version of a tool, carrying {\"classification\": \"confidential\", \"criticality\": \"high\"}",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "classification": "confidential",
+     "criticality": "high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "shelf",
+       "words": "Change the shelf",
+       "accept": "shelf is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "shelf is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "version",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job touches confidential data."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the job is of high criticality."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": true,
+      "why": "the plan changes what stands on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that restores a tool, carrying {}",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "shelf",
+       "words": "Change the shelf",
+       "accept": "shelf is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "shelf is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "restore",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": false,
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": true,
+      "why": "the plan changes what stands on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that restores a tool, carrying {\"classification\": \"confidential\", \"criticality\": \"high\"}",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "classification": "confidential",
+     "criticality": "high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "shelf",
+       "words": "Change the shelf",
+       "accept": "shelf is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "shelf is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "restore",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job touches confidential data."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the job is of high criticality."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": true,
+      "why": "the plan changes what stands on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that only lists the shelf, carrying {}",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "shelf",
+       "words": "Change the shelf",
+       "accept": "shelf is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "shelf is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": false,
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that only lists the shelf, carrying {\"classification\": \"confidential\", \"criticality\": \"high\"}",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "classification": "confidential",
+     "criticality": "high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "shelf",
+       "words": "Change the shelf",
+       "accept": "shelf is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "shelf is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job touches confidential data."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the job is of high criticality."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that names no act of the services tool, carrying {}",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "shelf",
+       "words": "Change the shelf",
+       "accept": "shelf is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "shelf is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": null,
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": false,
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that names no act of the services tool, carrying {\"classification\": \"confidential\", \"criticality\": \"high\"}",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {
+     "classification": "confidential",
+     "criticality": "high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "shelf",
+       "words": "Change the shelf",
+       "accept": "shelf is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "shelf is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": null,
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job touches confidential data."
+     },
+     {
+      "name": "mitl",
+      "asked": true,
+      "why": "the job is of high criticality."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: the same act name on another tool asks nobody",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "other",
+       "words": "Use another tool with the same act name",
+       "accept": "other is seen done",
+       "by": "librarian",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "other is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "minds",
+         "act": "register",
+         "target": "haiku",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": false,
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
      }
     ]
    }
@@ -3354,7 +4147,14 @@
     "critic": "critic",
     "reviewers": [
      "security",
-     "mitl"
+     "mitl",
+     "toolkeeper"
+    ],
+    "shelf_acts": [
+     "register",
+     "version",
+     "retire",
+     "restore"
     ],
     "rounds_max": 3,
     "plan_wait_s": 300,

@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.54.0",
+  "version": "0.55.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -276,12 +276,24 @@
           "does": "After you approve a plan, the kernel hands each objective to the agent the plan names. An objective is handed out only when every objective it depends on is done. The page draws this as boxes and arrows: one box for each objective, coloured by where it stands (not started, with its agent, waiting for your yes, done, could not be done, stopped), and an arrow to each objective that waits for it. Under the drawing each objective says who has it, what its agent reported, and which approved acts were used. The drawing follows the work as it moves. Done means its agent reported it done; the kernel does not yet check that for itself. When the work ends, the chat tells you once."
         },
         {
-          "say": "(earlier · later · back to now)",
+          "say": "(earlier \u00b7 later \u00b7 back to now)",
           "does": "Buttons under the drawing. Every change in the work is kept with its time and its reason. Step back to see the work exactly as it stood at any earlier moment, and what changed at that moment and why."
         },
         {
           "say": "(hand it to its agent again)",
-          "does": "A button on an objective that ended without being done: its agent said it could not, or gave no usable answer. The objective goes back to not started and the kernel hands it to the same agent again. An approved act that was already used is not approved a second time, so if the agent needs it again you are asked. What cannot be done today is not yet sent on to be built; that is the next piece."
+          "does": "A button on an objective that ended without being done: its agent gave no usable answer, or what it lacked could not be built. You may type something its agent should know this time, such as the detail that was missing; your words are handed to the agent with the objective. The objective goes back to not started and the kernel hands it to the same agent again. An approved act that was already used is not approved a second time, so if the agent needs it again you are asked."
+        },
+        {
+          "say": "(what it lacks is being built)",
+          "does": "When an agent says it could not do its objective, the kernel does not stop the job and does not build anything by itself. It opens a job under yours, which you own, whose purpose is to build what is missing. The chat tells you. That job is planned, checked and reviewed like any job, and nothing in it changes anything until you approve its plan. While it runs, the objective's box says what it lacks is being built, and the objectives that wait for it keep waiting. When that job is done, the objective is handed to its agent again, with what was built. If it cannot be built, the objective shows as not done and says why. The kernel sends an objective to be built once, and at most three things from one job; after that it stops and tells you, and you decide."
+        },
+        {
+          "say": "(open the plan to build it)",
+          "does": "A button beside anything a job lacks that is being built. It brings the page of the job that builds it into the chat. That page says which job it builds for. Typing my plans shows it too."
+        },
+        {
+          "say": "(have this built)",
+          "does": "A button beside something the plan itself said cannot be done today, and beside something that could not be built the first time. The kernel builds nothing the plan only named until you press this. It opens a job under yours to build it, planned and approved like any job."
         },
         {
           "say": "(send it back)",

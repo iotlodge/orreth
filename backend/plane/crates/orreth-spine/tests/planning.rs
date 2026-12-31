@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10), the Rust kernel's proof on the rig · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): the page says what needs a yes by the kernel's record of its tools; the plan here names a real act of the services tool · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): the toolkeeper reads a plan that changes the shelf of tools, and security a plan that brings in a tool server · 2026-12-30
 //! SLICE 3 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test planning -- --nocapture
@@ -247,8 +248,16 @@ async fn the_tavily_job_is_planned_checked_reviewed_and_put_in_front_of_its_owne
     page_at(port, &jb, &report, "checking", 1).await;
     let (_, critic_ask, _) = asks_of(&g, &report).await;
     replies(&g, &critic_ask, &json!({"points": [], "reason": "each step can be seen done", "verdict": "good"}), "critique").await;
+    // slice 6: this plan brings in a tool server, so security and the toolkeeper read it, whatever the job carries
+    page_at(port, &jb, &report, "review", 1).await;
+    let (_, _, reviews) = asks_of(&g, &report).await;
+    for r in reviews.as_array().unwrap().iter().filter(|r| r["asked"] == json!(true)) {
+        replies(&g, &s(&r["ask"]), &json!({"points": [], "reason": "nothing to add", "verdict": "clear"}), "assess").await;
+    }
     let page = page_at(port, &jb, &report, "proposed", 1).await;
-    assert!(page["reviews"].as_array().unwrap().iter().all(|r| r["asked"] == json!(false) && r["why"].as_str().is_some_and(|w| !w.is_empty())), "internal data, medium work, nothing grave: nobody else is asked, and each is told why: {page}");
+    let asked: Vec<Value> = page["reviews"].as_array().unwrap().iter().filter(|r| r["asked"] == json!(true)).map(|r| r["name"].clone()).collect();
+    assert_eq!(json!(asked), json!(["security", "toolkeeper"]), "internal data, medium work, nothing grave: asked only because a tool server is brought in: {page}");
+    assert!(page["reviews"].as_array().unwrap().iter().all(|r| r["why"].as_str().is_some_and(|w| !w.is_empty())), "each is told why: {page}");
     assert_eq!((&page["plan"]["state"], &page["found"], &page["headline"]), (&json!("proposed"), &json!([]), &json!([])), "{page}");
 
     // 1. the Tavily job: the kernel reads what exists and asks the planner for the whole plan
@@ -288,9 +297,10 @@ async fn the_tavily_job_is_planned_checked_reviewed_and_put_in_front_of_its_owne
     let (_, critic_ask, _) = asks_of(&g, &job).await;
     replies(&g, &critic_ask, &json!({"points": [], "reason": "each step can be seen done", "verdict": "good"}), "critique").await;
     let review = page_at(port, &jb, &job, "review", 2).await;
-    assert_eq!(review["says"], json!("The plan is with its reviewers: security."));
+    assert_eq!(review["says"], json!("The plan is with its reviewers: security, toolkeeper."));
     let by = |name: &str| review["reviews"].as_array().unwrap().iter().find(|r| r["name"] == name).cloned().unwrap();
-    assert_eq!((&by("security")["asked"], &by("security")["why"]), (&json!(true), &json!("the job touches confidential data.")));
+    assert_eq!((&by("security")["asked"], &by("security")["why"]), (&json!(true), &json!("the job touches confidential data and the plan brings in a tool server from outside.")));
+    assert_eq!((&by("toolkeeper")["asked"], &by("toolkeeper")["why"]), (&json!(true), &json!("the plan changes what stands on the shelf of tools.")));
     assert_eq!((&by("mitl")["asked"], &by("mitl")["why"]), (&json!(false), &json!("the job is not of high or critical criticality, and no act is grave.")));
     let (_, _, reviews) = asks_of(&g, &job).await;
     let sec_ask = s(&reviews.as_array().unwrap().iter().find(|r| r["name"] == "security").unwrap()["ask"]);
@@ -300,6 +310,9 @@ async fn the_tavily_job_is_planned_checked_reviewed_and_put_in_front_of_its_owne
 
     // 5. the review lands; the plan is proposed; its owner is told in their chat and reads one page, a reviewer's `stop` at the top
     replies(&g, &sec_ask, &json!({"points": ["The server at mcp.tavily.com will see every search the agents make"], "reason": "an outside server gains a view of what is searched", "verdict": "stop"}), "assess").await;
+    let tk_ask = s(&reviews.as_array().unwrap().iter().find(|r| r["name"] == "toolkeeper").unwrap()["ask"]);
+    assert_eq!(ask_row(&g, &tk_ask).await.3.as_deref(), Some("toolkeeper"));
+    replies(&g, &tk_ask, &json!({"points": [], "reason": "nothing to add", "verdict": "clear"}), "assess").await;
     let page = page_at(port, &jb, &job, "proposed", 2).await;
     assert_eq!(page["says"], json!(planning::SAY_PROPOSED));
     assert_eq!(page["headline"], json!(["security says this plan must not go on: an outside server gains a view of what is searched"]), "{page}");

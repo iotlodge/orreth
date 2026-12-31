@@ -36,6 +36,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — `GET /plans` (the plan page) · `POST /plans/again`; plans in the making move on the kernel's beat · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — `POST /plans/approve` (the owner's one yes, held) · `POST /plans/refuse` (the plan sent back) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the beat hands out and follows objectives (`delivery.turn`); `GET /plans/picture` · `POST /plans/objective/again` · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the beat follows gaps (`gaps.turn`); `GET /gaps` · `POST /gaps/send`; words on `POST /plans/objective/again` · 2026-12-30
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -929,6 +930,15 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                                                           at=(q.get("at") or [""])[0] or None)})
                     except delivery.DeliveryRefused as e:
                         return self._json(404, {"error": str(e)})
+            if path == "/gaps":                          # slice 6 THE GAP ROAD: what a job lacks and where each stands (?intention=), its owner's alone
+                from . import gaps, planning
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    from urllib.parse import parse_qs
+                    one = (parse_qs(self.path.partition("?")[2]).get("intention") or [""])[0]
+                    making = planning.get(conn, one)
+                    if making is None or making["person"] != (person or ""):
+                        return self._json(404, {"error": gaps.NO_GAP if making is None else gaps.NOT_YOURS})
+                    return self._json(200, {"gaps": gaps.listing(conn, one)})
             if path == "/pace":                          # 0.3.0 B4 THE PACE LEVER: the pace of the built-in agents' checks, for anyone seated
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, proof.pace_view(conn))
@@ -1307,8 +1317,18 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 from . import delivery, plans
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     try:
-                        return self._json(200, {"picture": delivery.again(conn, str(p.get("intention_id") or ""), str(p.get("key") or ""), person=person)})
+                        return self._json(200, {"picture": delivery.again(conn, str(p.get("intention_id") or ""), str(p.get("key") or ""), person=person,
+                                                                           words=str(p.get("words") or "") or None)})
                     except (delivery.DeliveryRefused, plans.PlanRefused) as e:
+                        return self._json(400, {"error": str(e)})
+            if path == "/gaps/send":                      # slice 6: the owner asks for something a job lacks to be built
+                if not person:
+                    return self._json(401, {"error": "this is a person's word — knock with your seat"})
+                from . import gaps
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    try:
+                        return self._json(200, {"gap": gaps.send(conn, str(p.get("gap_id") or ""), person=person)})
+                    except gaps.GapRefused as e:
                         return self._json(400, {"error": str(e)})
             if path in ("/plans/approve", "/plans/refuse"):   # slice 4: the owner's one yes to a plan (held, like any of the kernel's own acts), or the plan sent back
                 if not person:
@@ -2244,6 +2264,11 @@ class BridgeRig:
                 try:                               # slice 3: plans in the making move on the same beat
                     from . import planning
                     planning.turn(conn)
+                except Exception:
+                    pass
+                try:                               # slice 6: what a job lacks is followed on its way to being built, before the hand-out reads it
+                    from . import gaps
+                    gaps.turn(conn)
                 except Exception:
                     pass
                 try:                               # slice 5: the objectives of approved plans are handed out and followed on the same beat

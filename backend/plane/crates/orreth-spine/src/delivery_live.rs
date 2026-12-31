@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the ground half of `spine/orreth_spine/delivery.py` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — an objective its agent could not do is sent to be built (`gaps_live::raise_for`) and handed out again with what was built; the picture carries the gaps; the owner may add words when asking again · 2026-12-30
 //! EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE — on the ground.
 //!
 //! `open_for` lays an approved plan's objectives out, all not started. `turn` is the kernel's beat:
@@ -25,7 +26,7 @@ const STATE_SQL: &str = "INSERT INTO spine_states (thing_kind, thing_id, state, 
 /// One objective changes state: the row, and the change kept for the picture of any past moment.
 /// With `only_from`, the change is made only if the row is still in one of those states.
 #[allow(clippy::too_many_arguments)]
-async fn move_to(g: &mut Ground, scope: &str, plan_id: &str, key: &str, state: &str, cause: &str, note: Option<&str>, only_from: &[&str]) -> Result<bool, RoadError> {
+pub(crate) async fn move_to(g: &mut Ground, scope: &str, plan_id: &str, key: &str, state: &str, cause: &str, note: Option<&str>, only_from: &[&str]) -> Result<bool, RoadError> {
     let tx = g.client_mut().transaction().await?;
     let from: Vec<String> = only_from.iter().map(|s| s.to_string()).collect();
     let n = tx
@@ -45,14 +46,15 @@ async fn move_to(g: &mut Ground, scope: &str, plan_id: &str, key: &str, state: &
 pub async fn rows(g: &Ground, scope: &str, plan_id: &str) -> Result<Vec<Value>, RoadError> {
     let got = g
         .client()
-        .query("SELECT key, n, by_agent, state, ask, note, at, state_at FROM spine_plan_objectives WHERE plan_id = $1 AND scope = $2 ORDER BY n", &[&plan_id, &scope])
+        .query("SELECT key, n, by_agent, state, ask, note, at, state_at, said FROM spine_plan_objectives WHERE plan_id = $1 AND scope = $2 ORDER BY n", &[&plan_id, &scope])
         .await?;
     Ok(got
         .iter()
         .map(|r| {
             json!({"key": r.get::<_, String>(0), "n": r.get::<_, i32>(1), "by": r.get::<_, String>(2), "state": r.get::<_, String>(3),
                    "ask": r.get::<_, Option<String>>(4), "note": r.get::<_, Option<String>>(5).unwrap_or_default(),
-                   "at": isoformat(r.get::<_, SystemTime>(6)), "state_at": isoformat(r.get::<_, SystemTime>(7))})
+                   "at": isoformat(r.get::<_, SystemTime>(6)), "state_at": isoformat(r.get::<_, SystemTime>(7)),
+                   "said": r.get::<_, Option<String>>(8).unwrap_or_default()})
         })
         .collect())
 }
@@ -125,7 +127,9 @@ async fn hand(g: &mut Ground, w: &World, m: &Value, it: &Value, plan: &Value, ke
     }
     let earlier: Vec<Value> = got.iter().filter(|r| o["depends"].as_array().is_some_and(|d| d.contains(&r["key"]))).map(|r| json!({"key": r["key"], "said": r["note"]})).collect();
     let lines = json!(plans_live::lines_of(g, &w.scope, plan_id).await?);
-    let text = objective_ask(m["words"].as_str().unwrap_or_default(), &plan["body"], key, &lines, &crate::planning::answers_words(&m["answered"]), &json!(earlier));
+    let built = json!(crate::gaps_live::built_for(g, &w.scope, plan_id, key).await?); // slice 6: handed out again after what it lacked was built
+    let added = got.iter().find(|r| r["key"] == json!(key)).and_then(|r| r["said"].as_str()).unwrap_or_default().to_string();
+    let text = objective_ask(m["words"].as_str().unwrap_or_default(), &plan["body"], key, &lines, &crate::planning::answers_words(&m["answered"]), &json!(earlier), &built, Some(&added));
     let ask = making::file(g, w, by, text, m["person"].as_str().unwrap_or_default(), it["marker"].as_str().map(str::to_string)).await.ok().flatten();
     match ask {
         Some(a) => {
@@ -165,6 +169,7 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
                 continue;
             }
             bump("opened", open_for(g, &w.scope, &plan).await?);
+            crate::gaps_live::name_for(g, &w.scope, &plan).await?; // slice 6: what the plan itself says cannot be done today goes on record
         }
         let mut got = rows(g, &w.scope, plan_id).await?;
         if !active {
@@ -207,6 +212,15 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
             };
             if move_to(g, &w.scope, plan_id, key, to, cause, out["note"].as_str(), &[s]).await? {
                 bump(to, 1);
+                // slice 6, THE GAP ROAD: an objective its agent could not do is sent to be built, within the limits
+                if to == "cannot" {
+                    let mut as_it_is = r.clone();
+                    as_it_is["state"] = json!("cannot");
+                    as_it_is["note"] = out["note"].clone();
+                    if crate::gaps_live::raise_for(g, w, &m, &it, &plan, &as_it_is).await? {
+                        move_to(g, &w.scope, plan_id, key, "mending", crate::gaps::CAUSE_MENDING, out["note"].as_str(), &["cannot"]).await?;
+                    }
+                }
             }
         }
         got = rows(g, &w.scope, plan_id).await?;
@@ -285,12 +299,20 @@ pub async fn view(g: &Ground, scope: &str, intention_id: &str, person: &str, at:
             n["ask"] = got.iter().find(|r| r["key"] == n["key"]).map(|r| r["ask"].clone()).unwrap_or(Value::Null);
         }
     }
+    // slice 6: what the job lacks, and where each stands
+    let gaps = if at.is_none() { crate::gaps_live::listing(g, scope, intention_id).await? } else { Vec::new() };
+    if let Some(nodes) = out["objectives"].as_array_mut() {
+        for n in nodes {
+            n["gap"] = gaps.iter().rev().find(|x| x["source"] == "objective" && x["objective"] == n["key"]).cloned().unwrap_or(Value::Null);
+        }
+    }
+    out["gaps"] = json!(gaps);
     Ok(out)
 }
 
 /// `POST /plans/objective/again`: the owner asks for an objective that ended without being done to be
 /// handed to its agent again. It goes back to not started, and the next beat hands it out.
-pub async fn again(g: &mut Ground, scope: &str, intention_id: &str, key: &str, person: &str) -> Result<Value, RoadError> {
+pub async fn again(g: &mut Ground, scope: &str, intention_id: &str, key: &str, person: &str, words: Option<&str>) -> Result<Value, RoadError> {
     let (m, plan) = mine(g, scope, intention_id, person).await?;
     if intent_live::get(g, scope, intention_id).await?.is_none_or(|it| it["active"] != json!(true)) {
         return Err(refused(plans::STOPPED));
@@ -303,7 +325,9 @@ pub async fn again(g: &mut Ground, scope: &str, intention_id: &str, key: &str, p
     if r["state"] != "cannot" && r["state"] != "failed" {
         return Err(refused(NOT_ENDED));
     }
-    g.client().execute("UPDATE spine_plan_objectives SET ask = NULL WHERE plan_id = $1 AND key = $2", &[&plan_id, &key]).await?;
+    // slice 6: what its owner adds is handed to its agent
+    let said: Option<String> = words.map(|x| crate::gaps::line(x, SAID_MAX)).filter(|x| !x.is_empty());
+    g.client().execute("UPDATE spine_plan_objectives SET ask = NULL, said = $3 WHERE plan_id = $1 AND key = $2", &[&plan_id, &key, &said]).await?;
     move_to(g, scope, plan_id, key, "waiting", CAUSE_AGAIN, None, &["cannot", "failed"]).await?;
     if m["state"] == "blocked" || m["state"] == "done" {
         making::set(g, m["making_id"].as_str().unwrap_or_default(), "running", &[], None).await?;

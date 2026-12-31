@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the pure half of `spine/orreth_spine/delivery.py` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the state `mending`; the hand-out text carries what was built and what the owner added · 2026-12-30
 //! EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE — the pure rules.
 //!
 //! Once a plan is approved the kernel hands each objective to the agent the plan names, in the
@@ -17,10 +18,12 @@ use crate::py::fold_ws;
 use serde_json::{json, Value};
 
 pub const DO_HEAD: &str = "DO THIS OBJECTIVE";
-pub const STATES: [&str; 7] = ["waiting", "asked", "held", "done", "cannot", "failed", "stopped"];
-pub const OPEN: [&str; 3] = ["waiting", "asked", "held"];
+pub const STATES: [&str; 8] = ["waiting", "asked", "held", "mending", "done", "cannot", "failed", "stopped"];
+pub const OPEN: [&str; 4] = ["waiting", "asked", "held", "mending"]; // `mending`, slice 6: what it lacks is being built
 pub const ENDED_SHORT: [&str; 3] = ["cannot", "failed", "stopped"];
-pub const OVERALL: [&str; 5] = ["running", "waiting-on-you", "done", "blocked", "stopped"];
+pub const OVERALL: [&str; 6] = ["running", "waiting-on-you", "mending", "done", "blocked", "stopped"];
+/// Slice 6: what an owner may add when asking for an objective to be handed out again.
+pub const SAID_MAX: usize = 600;
 pub const WAIT_S: u64 = 1200;
 pub const NOTE_MAX: usize = 400;
 
@@ -51,7 +54,7 @@ pub const SAID_BLOCKED: &str = "The work on your job has stopped before the end.
 
 pub fn tone(state: &str) -> &'static str {
     match state {
-        "asked" => "moving",
+        "asked" | "mending" => "moving",
         "held" => "asking",
         "done" => "good",
         "cannot" | "failed" => "bad",
@@ -65,6 +68,7 @@ pub fn state_words(state: &str) -> Option<&'static str> {
         "waiting" => "not started",
         "asked" => "with its agent",
         "held" => "waiting for your yes",
+        "mending" => "what it lacks is being built",
         "done" => "done",
         "cannot" => "its agent could not do it",
         "failed" => "no usable answer",
@@ -163,6 +167,8 @@ pub fn overall(body: &Value, states: &Value, active: bool) -> &'static str {
         "waiting-on-you"
     } else if got.contains(&"asked") || !ready(body, states).is_empty() {
         "running"
+    } else if got.contains(&"mending") {
+        "mending" // slice 6: nothing can move until what an objective lacks is built
     } else {
         "blocked"
     }
@@ -191,10 +197,11 @@ pub fn says(place: &str, body: &Value, states: &Value) -> String {
             let n = n_in("asked");
             format!("The work is under way: {} with {}. {of}.", count(n, "objective is", "objectives are"), if n == 1 { "its agent" } else { "their agents" })
         }
+        "mending" => format!("The work is waiting for what {} to be built. {of}.", count(n_in("mending"), "objective lacks", "objectives lack")),
         _ => {
             let short: Vec<&str> = obs.iter().filter(|o| matches!(st(states, key_of(o)), "cannot" | "failed")).map(key_of).collect();
             format!(
-                "The work has stopped before the end. {of}. Not done: {}. Sending what cannot be done down the road that builds it is the next piece to be made.",
+                "The work has stopped before the end. {of}. Not done: {}.",
                 if short.is_empty() { "nothing named".to_string() } else { short.join(", ") }
             )
         }
@@ -208,7 +215,9 @@ fn act_words(x: &Value) -> String {
 
 /// What the kernel hands an agent with one objective. `lines`: the acts the approval covers
 /// (`plans_live::lines_of` rows). `earlier`: `[{key, said}]` for the objectives it depends on.
-pub fn objective_ask(words: &str, body: &Value, key: &str, lines: &Value, answered_words: &str, earlier: &Value) -> String {
+/// Slice 6, when the objective is handed out again: `built` is what was built so it can be done
+/// (`[{key, said}]`), and `added` is what its owner wrote when asking for it to be handed out again.
+pub fn objective_ask(words: &str, body: &Value, key: &str, lines: &Value, answered_words: &str, earlier: &Value, built: &Value, added: Option<&str>) -> String {
     let obs = objectives(body);
     let Some(o) = obs.iter().find(|o| key_of(o) == key) else {
         return String::new();
@@ -251,6 +260,19 @@ pub fn objective_ask(words: &str, body: &Value, key: &str, lines: &Value, answer
         out.push("- this is a first objective".into());
     }
     out.extend(before);
+    let built = built.as_array().map(Vec::as_slice).unwrap_or_default();
+    if !built.is_empty() {
+        out.push("WHAT WAS BUILT SO THAT THIS CAN BE DONE NOW:".into());
+        out.extend(built.iter().map(|e| {
+            let said = line(&e["said"], NOTE_MAX);
+            format!("- [{}] {}", line(&e["key"], 80), if said.is_empty() { "done".to_string() } else { said })
+        }));
+    }
+    let added = line(&json!(added.unwrap_or_default()), NOTE_MAX);
+    if !added.is_empty() {
+        out.push("WHAT THE PERSON ADDED WHEN ASKING YOU AGAIN:".into());
+        out.push(added);
+    }
     out.push(
         "Reply with what you did and what you saw. If you could not do it, say so plainly and give the reason (in `cannot`, when you have the reply tool). Do not report it done unless it is."
             .into(),

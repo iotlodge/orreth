@@ -2306,7 +2306,16 @@ async function intakeWords(text){              // "my requests" · "what is wait
    coloured by where it stands, an arrow from each objective to the ones that wait for it. Under the drawing each
    objective says who has it, what its agent reported, and which approved acts were used. The owner can step back
    through every moment the picture changed, and can have an objective that ended without being done handed to its
-   agent again. drawFlow is one drawer for any such picture: it takes the kernel's shape, columns and colours as given. */
+   agent again. drawFlow is one drawer for any such picture: it takes the kernel's shape, columns and colours as given.
+   Slice 6, THE GAP ROAD: when an agent says it could not do its objective, the kernel opens a job under this one to
+   build what is missing. The objective's box says "what it lacks is being built", and under it the card says where
+   that job stands, with a button to open its plan (it is planned and approved like any job). What the plan itself
+   named as missing is listed with a button: have this built. The owner may add words when handing an objective out again. */
+function gapLine(g, past){                      // one thing the job lacks: where it stands, the job that builds it, and the owner's button
+  return `<b>${esc(g.state_words)}</b>` + (g.note ? `. ${esc(g.note)}` : "") + (g.child && g.child_says && ["planning", "asking", "building"].includes(g.state) ? ` ${esc(g.child_says)}` : "") +
+    (g.child ? ` <button class="copybtn" data-job="${esc(g.child)}" style="float:none;margin:0">open the plan to build it</button>` : "") +
+    (!past && g.can_send ? ` <button class="copybtn" data-build="${esc(g.gap_id)}" style="float:none;margin:0">have this built</button>` : "");
+}
 function drawFlow(graph, layers, legend){
   const W = 196, H = 62, GX = 54, GY = 14, P = 6;
   const tone = {}; (legend || []).forEach(t => tone[t.tone] = t);
@@ -2343,8 +2352,13 @@ function planWork(d, p, w, past){              // the work on an approved plan: 
     `<div style="margin-left:12px">${esc(o.by)} · <b>${esc(o.state_words)}</b></div>` +
     (o.note ? `<div style="margin-left:12px">${o.state === "held" ? "Its agent asks: " : o.state === "done" ? "Its agent reported: " : ""}${esc(o.note)}</div>` : "") +
     (o.acts || []).map(a => `<div style="margin-left:12px">Approved act: ${esc(a.words)} <span class="meta">(${a.used ? "used" : "not used yet"})</span></div>`).join("") +
-    (!past && ["cannot", "failed"].includes(o.state) ? `<div style="margin-left:12px"><button class="copybtn" data-redo="${esc(o.key)}" style="float:none;margin:0">hand it to its agent again</button></div>` : "")).join("");
-  return `<div style="margin:10px 0 2px"><b>The work</b></div><div>${esc(w.says)}</div>` + drawFlow(w.graph || {}, w.layers || [], w.legend || []) + step + each +
+    (o.gap ? `<div style="margin-left:12px">What it lacks: ${gapLine(o.gap, past)}</div>` : "") +
+    (!past && ["cannot", "failed"].includes(o.state) ? `<div style="margin-left:12px"><input data-redowords="${esc(o.key)}" maxlength="600" style="width:55%" placeholder="Anything its agent should know this time? You may leave this empty."> ` +
+      `<button class="copybtn" data-redo="${esc(o.key)}" style="float:none;margin:0">hand it to its agent again</button></div>` : "")).join("");
+  const named = (w.gaps || []).filter(g => g.source === "plan");
+  const lacks = named.length ? `<div style="margin:10px 0 2px"><b>What the plan said cannot be done today</b></div>` +
+    named.map(g => `<div style="margin-left:12px">${esc(g.words)}: ${gapLine(g, past)}</div>`).join("") : "";
+  return `<div style="margin:10px 0 2px"><b>The work</b></div><div>${esc(w.says)}</div>` + drawFlow(w.graph || {}, w.layers || [], w.legend || []) + step + each + lacks +
     `<div class="meta" data-workout="1"></div>`;
 }
 function planWorkWire(d, p, w){
@@ -2365,8 +2379,18 @@ function planWorkWire(d, p, w){
     e.stopPropagation();
     const out = d.querySelector("[data-workout]"); out.textContent = "asking…";
     const r = await fetch("/plans/objective/again", {method: "POST", headers: {"content-type": "application/json"},
-      body: JSON.stringify({intention_id: p.intention_id, key: b.dataset.redo})}).then(x=>x.json()).catch(()=>null);
+      body: JSON.stringify({intention_id: p.intention_id, key: b.dataset.redo,
+        words: ([...d.querySelectorAll("[data-redowords]")].find(i => i.dataset.redowords === b.dataset.redo) || {}).value || ""})}).then(x=>x.json()).catch(()=>null);
     if (r && r.picture){ d._since = Date.now(); planFollow(d, p.intention_id, 0); }
+    else out.textContent = (r && r.error) || "the kernel did not answer; try again.";
+  });
+  d.querySelectorAll("[data-redowords]").forEach(i => i.onclick = e => e.stopPropagation());
+  d.querySelectorAll("[data-build]").forEach(b => b.onclick = async e => {      // slice 6: the owner asks for something the job lacks to be built
+    e.stopPropagation();
+    const out = d.querySelector("[data-workout]"); out.textContent = "asking…";
+    const r = await fetch("/gaps/send", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({gap_id: b.dataset.build})}).then(x=>x.json()).catch(()=>null);
+    if (r && r.gap){ d._since = Date.now(); planFollow(d, p.intention_id, 0); if (r.gap.child) planCard(r.gap.child); else out.textContent = r.gap.note || ""; }
     else out.textContent = (r && r.error) || "the kernel did not answer; try again.";
   });
 }
@@ -2419,7 +2443,9 @@ function drawPlan(d, p, then){                 // `then`: a past moment's pictur
   }
   if (!["proposed", "approved", "running", "done", "blocked"].includes(p.state) && !(p.state === "stopped" && p.work) || !p.plan){ d.innerHTML = who + esc(p.says) + job + notes; return; }
   const body = p.plan.body || {}, asks = p.asks || {}, c = p.characteristics || {};
-  const stop = (p.headline || []).map(h => `<div style="margin:6px 0;padding:4px 8px;border-left:3px solid #c0392b"><b>${esc(h)}</b></div>`).join("");
+  const stop = (p.headline || []).map(h => `<div style="margin:6px 0;padding:4px 8px;border-left:3px solid #c0392b"><b>${esc(h)}</b></div>`).join("") +
+    (p.builds ? `<div style="margin:6px 0;padding:4px 8px;border-left:3px solid #b8860b">This job builds what another job of yours lacks: <b>${esc(p.builds.what)}</b> ` +
+      `<span class="meta">That job: ${esc(p.builds.words)}</span> <button class="copybtn" data-job="${esc(p.builds.intention_id)}" style="float:none;margin:0">open that job</button></div>` : "");
   const objectives = (body.objectives || []).map((o, i) =>
     `<div style="margin:8px 0 2px">${i + 1}. <b>${esc(o.words)}</b></div>` +
     `<div class="meta" style="margin-left:12px">done by ${esc(o.by)}` + ((o.depends || []).length ? ` · after ${esc(o.depends.join(", "))}` : "") + `</div>` +
@@ -2459,10 +2485,11 @@ function drawPlan(d, p, then){                 // `then`: a past moment's pictur
       `<div data-why="1" style="display:none;margin-top:6px"><input data-words="1" maxlength="600" style="width:70%" placeholder="What should change? Leave empty to only send it back."> ` +
       `<button class="copybtn" data-send="1" style="float:none;margin:0">send</button></div>` +
       (p.level === "L3-code" ? `<div class="meta">A reviewer said this plan must not go on. You can still approve it, with the six digits from your authenticator.</div>` : ""));
+  d.querySelectorAll("[data-job]").forEach(b => b.onclick = e => { e.stopPropagation(); planCard(b.dataset.job); });   // slice 6: open the job that builds what is missing, or the job it builds for
   if (done){                                     // the lines' use and what waits change as the work goes on: the card follows, slowly
     if (w) planWorkWire(d, p, w);
     if (then) return;                            // a past moment stays on the card until the owner steps on
-    const live = p.state === "approved" || (p.work && ["running", "waiting-on-you"].includes(p.work.where));
+    const live = p.state === "approved" || (p.work && ["running", "waiting-on-you", "mending"].includes(p.work.where));
     if (live){ if (p.work && (p.work.moments || []).length !== d._seen){ d._seen = (p.work.moments || []).length; d._since = Date.now(); } planFollow(d, p.intention_id, 4000); }
     else if ((p.waiting || []).length) planFollow(d, p.intention_id, 10000);
     return;

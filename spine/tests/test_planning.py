@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): the page says what needs a yes by the kernel's record of its tools; the plan here names a real act of the services tool · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): the toolkeeper reads a plan that changes the shelf of tools, and security a plan that brings in a tool server · 2026-12-30
 """Slice 3's laws, proven on JB's Tavily sentence: once the form is answered the
 kernel reads what exists today and asks the planner for the whole plan; the
 kernel keeps it, checks every agent and tool it names against its own record,
@@ -110,8 +111,11 @@ def test_the_tavily_job_is_planned_checked_reviewed_and_put_in_front_of_its_owne
     assert planning.turn(pg)["review"] == 1
     m = planning.get(pg, iid)
     by = {r["name"]: r for r in m["reviews"]}
-    assert m["state"] == "review" and m["says"] == "The plan is with its reviewers: security."
-    assert by["security"]["asked"] and by["security"]["why"] == "the job touches confidential data."
+    assert m["state"] == "review" and m["says"] == "The plan is with its reviewers: security, toolkeeper."
+    assert by["security"]["asked"] and by["security"]["why"] == "the job touches confidential data and the plan brings in a tool server from outside."
+    # slice 6: a plan that changes what stands on the shelf of tools is read by the toolkeeper
+    assert by["toolkeeper"]["asked"] and by["toolkeeper"]["why"] == "the plan changes what stands on the shelf of tools."
+    assert _ask(pg, by["toolkeeper"]["ask"])["to"] == "toolkeeper"
     assert not by["mitl"]["asked"] and by["mitl"]["why"] == "the job is not of high or critical criticality, and no act is grave."
     rv = _ask(pg, by["security"]["ask"])
     assert rv["to"] == "security" and rv["text"].startswith(planning.REVIEW_HEAD) and "THE CRITIC SAID: good — each step can be seen done" in rv["text"]
@@ -119,6 +123,8 @@ def test_the_tavily_job_is_planned_checked_reviewed_and_put_in_front_of_its_owne
     # 6. the review lands; the plan is proposed; the owner is told in their chat and reads one page
     _replies(pg, by["security"]["ask"], {"points": ["The server at mcp.tavily.com will see every search the agents make"],
                                         "reason": "an outside server gains a view of what is searched", "verdict": "concerns"}, "assess")
+    assert planning.turn(pg)["proposed"] == 0, "the toolkeeper has not answered yet"
+    _replies(pg, by["toolkeeper"]["ask"], {"points": [], "reason": "the address and the key's name are given", "verdict": "clear"}, "assess")
     assert planning.turn(pg)["proposed"] == 1
     page = planning.view(pg, iid, person=me)
     assert (page["state"], page["says"]) == ("proposed", planning.SAYS["proposed"])
@@ -163,7 +169,7 @@ def test_silence_is_named_the_rounds_are_bounded_and_a_stuck_plan_can_be_asked_f
         assert (moved["again"], moved["review"]) == ((1, 0) if n < 3 else (0, 1))
     assert m["state"] == "review" and planning.ROUNDS_SPENT in m["notes"] and m["critique"]["points"] == ["point 3"]
     by = {r["name"]: r for r in m["reviews"]}
-    assert by["security"]["why"] == "the job touches restricted data and the job touches regulated data (pci)."
+    assert by["security"]["why"] == "the job touches restricted data and the job touches regulated data (pci) and the plan brings in a tool server from outside."
     assert by["mitl"]["asked"] and by["mitl"]["why"] == "the job is of critical criticality."
     _replies(pg, by["mitl"]["ask"], {"points": ["Nothing says how a bad deploy is put right"], "reason": "no way back", "verdict": "stop"}, "assess")
     assert planning.turn(pg)["proposed"] == 0 and planning.get(pg, iid)["state"] == "review"         # security has not answered yet
@@ -189,9 +195,13 @@ def test_silence_is_named_the_rounds_are_bounded_and_a_stuck_plan_can_be_asked_f
     planning.turn(pg)
     monkeypatch.setattr(planning, "CRITIC_WAIT_S", -1)                                              # the critic is silent: on to review, and it says so
     assert planning.turn(pg)["review"] == 1
+    for r in planning.get(pg, iid2)["reviews"]:            # slice 6: this plan brings in a tool server, so security and the toolkeeper read it
+        if r.get("asked"):
+            _replies(pg, r["ask"], {"points": [], "reason": "nothing to add", "verdict": "clear"}, "assess")
+    planning.turn(pg)
     page = planning.view(pg, iid2, person=me)
     assert page["state"] == "proposed" and planning.CRITIC_AWAY in page["notes"] and page["critique"] is None
-    assert all(not r["asked"] for r in page["reviews"])                                             # internal data, medium, nothing grave: nobody else is asked
+    assert [r["name"] for r in page["reviews"] if r["asked"]] == ["security", "toolkeeper"]         # internal data, medium, nothing grave: asked only because a tool server is brought in
 
     # stopping the job stops the making of its plan
     done = _answered(pg, me, words="rename the old notes and move them to the archive", form=dict(FORM, questions=[]), given={})

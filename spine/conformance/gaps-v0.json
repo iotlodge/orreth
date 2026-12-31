@@ -1,0 +1,611 @@
+{
+ "contract": "orreth.gaps/1",
+ "version": 0,
+ "generated_by": "orreth_spine.gaps (the Python reference) - 0.3.0 THE INTENTION ENGINE, slice 6: the gap road",
+ "generated_at": "2026-12-30",
+ "cases": [
+  {
+   "name": "gap_job_words: an objective its agent could not do",
+   "kind": "gap_job_words",
+   "input": {
+    "source": "objective",
+    "job": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "what": "Add the Tavily tool server to the Tool Farm",
+    "by": "toolkeeper",
+    "why": "No address for the  Tavily server\nis on record."
+   },
+   "expect": {
+    "words": "Build what is missing so this can be done: Add the Tavily tool server to the Tool Farm. toolkeeper could not do it and said: No address for the Tavily server is on record. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory."
+   }
+  },
+  {
+   "name": "gap_job_words: an objective, no reason given",
+   "kind": "gap_job_words",
+   "input": {
+    "source": "objective",
+    "job": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "what": "Add the server.",
+    "by": "toolkeeper",
+    "why": null
+   },
+   "expect": {
+    "words": "Build what is missing so this can be done: Add the server. toolkeeper could not do it. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory."
+   }
+  },
+  {
+   "name": "gap_job_words: an objective, an empty reason and no agent",
+   "kind": "gap_job_words",
+   "input": {
+    "source": "objective",
+    "job": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "what": "Add the server",
+    "by": null,
+    "why": "  "
+   },
+   "expect": {
+    "words": "Build what is missing so this can be done: Add the server. Its agent could not do it. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory."
+   }
+  },
+  {
+   "name": "gap_job_words: named in the plan",
+   "kind": "gap_job_words",
+   "input": {
+    "source": "plan",
+    "job": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "what": "No agent holds a web search, so the instructions cannot be looked up",
+    "by": null,
+    "why": null
+   },
+   "expect": {
+    "words": "Build what is missing: No agent holds a web search, so the instructions cannot be looked up. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory."
+   }
+  },
+  {
+   "name": "gap_job_words: named in the plan, ends with a stop",
+   "kind": "gap_job_words",
+   "input": {
+    "source": "plan",
+    "job": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory.",
+    "what": "No agent holds a web search!",
+    "by": "planner",
+    "why": "x"
+   },
+   "expect": {
+    "words": "Build what is missing: No agent holds a web search! This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory."
+   }
+  },
+  {
+   "name": "gap_job_words: long words are cut",
+   "kind": "gap_job_words",
+   "input": {
+    "source": "objective",
+    "job": "job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job ",
+    "what": "what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what ",
+    "by": "toolkeeper",
+    "why": "why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why "
+   },
+   "expect": {
+    "words": "Build what is missing so this can be done: what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what . toolkeeper could not do it and said: why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why . This is part of the job: job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job ."
+   }
+  },
+  {
+   "name": "gap_job_words: an unknown source reads as the plan's",
+   "kind": "gap_job_words",
+   "input": {
+    "source": "else",
+    "job": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "what": "Something is missing",
+    "by": null,
+    "why": null
+   },
+   "expect": {
+    "words": "Build what is missing: Something is missing. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory."
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is planning",
+   "kind": "gap_follow",
+   "input": {
+    "state": "planning"
+   },
+   "expect": {
+    "state": "planning",
+    "note": ""
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is checking",
+   "kind": "gap_follow",
+   "input": {
+    "state": "checking"
+   },
+   "expect": {
+    "state": "planning",
+    "note": ""
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is review",
+   "kind": "gap_follow",
+   "input": {
+    "state": "review"
+   },
+   "expect": {
+    "state": "planning",
+    "note": ""
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is proposed",
+   "kind": "gap_follow",
+   "input": {
+    "state": "proposed"
+   },
+   "expect": {
+    "state": "asking",
+    "note": ""
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is stuck",
+   "kind": "gap_follow",
+   "input": {
+    "state": "stuck"
+   },
+   "expect": {
+    "state": "stuck",
+    "note": "No plan to build it could be written."
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is stopped",
+   "kind": "gap_follow",
+   "input": {
+    "state": "stopped"
+   },
+   "expect": {
+    "state": "stuck",
+    "note": "The job that builds it was stopped."
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is approved",
+   "kind": "gap_follow",
+   "input": {
+    "state": "approved"
+   },
+   "expect": {
+    "state": "building",
+    "note": ""
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is refused",
+   "kind": "gap_follow",
+   "input": {
+    "state": "refused"
+   },
+   "expect": {
+    "state": "stuck",
+    "note": "You set the plan to build it aside."
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is running",
+   "kind": "gap_follow",
+   "input": {
+    "state": "running"
+   },
+   "expect": {
+    "state": "building",
+    "note": ""
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is done",
+   "kind": "gap_follow",
+   "input": {
+    "state": "done"
+   },
+   "expect": {
+    "state": "closed",
+    "note": ""
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is blocked",
+   "kind": "gap_follow",
+   "input": {
+    "state": "blocked"
+   },
+   "expect": {
+    "state": "stuck",
+    "note": "The work to build it stopped before the end."
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is None",
+   "kind": "gap_follow",
+   "input": {
+    "state": null
+   },
+   "expect": {
+    "state": "stuck",
+    "note": "The job that builds it is no longer on record."
+   }
+  },
+  {
+   "name": "gap_follow: the job under it is odd",
+   "kind": "gap_follow",
+   "input": {
+    "state": "odd"
+   },
+   "expect": {
+    "state": "stuck",
+    "note": "No plan to build it could be written."
+   }
+  },
+  {
+   "name": "gap_may_open: 0 on the job, 0 for this objective, by the owner False",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 0,
+    "tried": 0,
+    "by_owner": false
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_may_open: 0 on the job, 0 for this objective, by the owner True",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 0,
+    "tried": 0,
+    "by_owner": true
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_may_open: 0 on the job, 1 for this objective, by the owner False",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 0,
+    "tried": 1,
+    "by_owner": false
+   },
+   "expect": {
+    "refusal": "The kernel already had something built for this objective once, and its agent still could not do it. It will not try again by itself."
+   }
+  },
+  {
+   "name": "gap_may_open: 0 on the job, 1 for this objective, by the owner True",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 0,
+    "tried": 1,
+    "by_owner": true
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_may_open: 1 on the job, 0 for this objective, by the owner False",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 1,
+    "tried": 0,
+    "by_owner": false
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_may_open: 1 on the job, 0 for this objective, by the owner True",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 1,
+    "tried": 0,
+    "by_owner": true
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_may_open: 1 on the job, 1 for this objective, by the owner False",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 1,
+    "tried": 1,
+    "by_owner": false
+   },
+   "expect": {
+    "refusal": "The kernel already had something built for this objective once, and its agent still could not do it. It will not try again by itself."
+   }
+  },
+  {
+   "name": "gap_may_open: 1 on the job, 1 for this objective, by the owner True",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 1,
+    "tried": 1,
+    "by_owner": true
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_may_open: 2 on the job, 0 for this objective, by the owner False",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 2,
+    "tried": 0,
+    "by_owner": false
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_may_open: 2 on the job, 0 for this objective, by the owner True",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 2,
+    "tried": 0,
+    "by_owner": true
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_may_open: 2 on the job, 1 for this objective, by the owner False",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 2,
+    "tried": 1,
+    "by_owner": false
+   },
+   "expect": {
+    "refusal": "The kernel already had something built for this objective once, and its agent still could not do it. It will not try again by itself."
+   }
+  },
+  {
+   "name": "gap_may_open: 2 on the job, 1 for this objective, by the owner True",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 2,
+    "tried": 1,
+    "by_owner": true
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_may_open: 3 on the job, 0 for this objective, by the owner False",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 3,
+    "tried": 0,
+    "by_owner": false
+   },
+   "expect": {
+    "refusal": "The kernel has already sent 3 things from this job to be built, which is the most it does by itself."
+   }
+  },
+  {
+   "name": "gap_may_open: 3 on the job, 0 for this objective, by the owner True",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 3,
+    "tried": 0,
+    "by_owner": true
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_may_open: 3 on the job, 1 for this objective, by the owner False",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 3,
+    "tried": 1,
+    "by_owner": false
+   },
+   "expect": {
+    "refusal": "The kernel already had something built for this objective once, and its agent still could not do it. It will not try again by itself."
+   }
+  },
+  {
+   "name": "gap_may_open: 3 on the job, 1 for this objective, by the owner True",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 3,
+    "tried": 1,
+    "by_owner": true
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_may_open: 4 on the job, 0 for this objective, by the owner False",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 4,
+    "tried": 0,
+    "by_owner": false
+   },
+   "expect": {
+    "refusal": "The kernel has already sent 3 things from this job to be built, which is the most it does by itself."
+   }
+  },
+  {
+   "name": "gap_may_open: 4 on the job, 0 for this objective, by the owner True",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 4,
+    "tried": 0,
+    "by_owner": true
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_may_open: 4 on the job, 1 for this objective, by the owner False",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 4,
+    "tried": 1,
+    "by_owner": false
+   },
+   "expect": {
+    "refusal": "The kernel already had something built for this objective once, and its agent still could not do it. It will not try again by itself."
+   }
+  },
+  {
+   "name": "gap_may_open: 4 on the job, 1 for this objective, by the owner True",
+   "kind": "gap_may_open",
+   "input": {
+    "on_job": 4,
+    "tried": 1,
+    "by_owner": true
+   },
+   "expect": {
+    "refusal": null
+   }
+  },
+  {
+   "name": "gap_not_built: 'No plan to build it could be w', said 'No address for t'",
+   "kind": "gap_not_built",
+   "input": {
+    "reason": "No plan to build it could be written.",
+    "said": "No address for the  Tavily server\nis on record."
+   },
+   "expect": {
+    "note": "What it lacks could not be built. No plan to build it could be written. Its agent had said: No address for the Tavily server is on record."
+   }
+  },
+  {
+   "name": "gap_not_built: 'You set the plan to build it a', said ''",
+   "kind": "gap_not_built",
+   "input": {
+    "reason": "You set the plan to build it aside.",
+    "said": null
+   },
+   "expect": {
+    "note": "What it lacks could not be built. You set the plan to build it aside."
+   }
+  },
+  {
+   "name": "gap_not_built: 'The kernel already had somethi', said ''",
+   "kind": "gap_not_built",
+   "input": {
+    "reason": "The kernel already had something built for this objective once, and its agent still could not do it. It will not try again by itself.",
+    "said": ""
+   },
+   "expect": {
+    "note": "What it lacks could not be built. The kernel already had something built for this objective once, and its agent still could not do it. It will not try again by itself."
+   }
+  },
+  {
+   "name": "gap_not_built: 'a reason a reason a reason a r', said 'said said said s'",
+   "kind": "gap_not_built",
+   "input": {
+    "reason": "a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason ",
+    "said": "said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said said "
+   },
+   "expect": {
+    "note": "What it lacks could not be built. a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a r. Its agent had said: said said said said said said said said said"
+   }
+  },
+  {
+   "name": "gap_not_built: '', said 'x'",
+   "kind": "gap_not_built",
+   "input": {
+    "reason": "",
+    "said": "x"
+   },
+   "expect": {
+    "note": "What it lacks could not be built. Its agent had said: x."
+   }
+  },
+  {
+   "name": "gap_names: the states, the limits and the fixed words",
+   "kind": "gap_names",
+   "input": {},
+   "expect": {
+    "states": [
+     "named",
+     "planning",
+     "asking",
+     "building",
+     "closed",
+     "stuck",
+     "stopped"
+    ],
+    "on_road": [
+     "planning",
+     "asking",
+     "building"
+    ],
+    "sources": [
+     "objective",
+     "plan"
+    ],
+    "per_job": 3,
+    "words_max": 300,
+    "state_words": {
+     "named": "named in the plan; nothing is being built for it",
+     "planning": "a plan to build it is being written",
+     "asking": "the plan to build it waits for your yes",
+     "building": "it is being built",
+     "closed": "built",
+     "stuck": "it could not be built",
+     "stopped": "stopped"
+    },
+    "causes": {
+     "named": "the plan named it as something that cannot be done today",
+     "raised": "an agent said it could not do its objective",
+     "opened": "a job to build what is missing was opened under this one",
+     "asking": "the plan to build it is ready for its owner to read",
+     "building": "its owner approved the plan to build it",
+     "closed": "the job that builds it is done",
+     "stuck": "the job that builds it did not finish",
+     "stopped": "the job it belongs to was stopped",
+     "sent": "its owner asked for it to be built",
+     "mending": "what it lacks is being built, under a job of its own",
+     "built": "what it lacked was built, so it is handed to its agent again",
+     "not_built": "what it lacks could not be built"
+    },
+    "words": {
+     "tried": "The kernel already had something built for this objective once, and its agent still could not do it. It will not try again by itself.",
+     "too_many": "The kernel has already sent 3 things from this job to be built, which is the most it does by itself.",
+     "child_stuck": "No plan to build it could be written.",
+     "child_refused": "You set the plan to build it aside.",
+     "child_blocked": "The work to build it stopped before the end.",
+     "child_stopped": "The job that builds it was stopped.",
+     "child_gone": "The job that builds it is no longer on record.",
+     "withdrawn": "the job above it was stopped",
+     "said_opened": "Part of your job could not be done today: {what} The kernel is having a plan written to build what is missing. Nothing is changed until you approve that plan. Say: my plans",
+     "said_closed": "What was missing for your job is built: {what} The kernel is handing that part to its agent again.",
+     "said_built": "What your job named as missing is built: {what}",
+     "no_gap": "There is no such thing on record as missing from a job.",
+     "not_yours": "Only the person who owns the job may ask for what it lacks to be built.",
+     "not_now": "This is already being built, or is built.",
+     "not_active": "The job is stopped, so nothing is built for it."
+    }
+   }
+  }
+ ]
+}

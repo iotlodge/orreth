@@ -15224,6 +15224,69 @@
    }
   },
   {
+   "name": "craft_manifest: the shipped role flows read whole: toolkeeper (slice 6)",
+   "kind": "craft_manifest",
+   "input": {
+    "kind": "graph",
+    "manifest": {
+     "format": "orreth-graph/1",
+     "name": "toolkeeper.v0",
+     "version": "0.1.0",
+     "words": "the toolkeeper's flows: handed one objective of an approved job, it brings a tool or a tool server onto the shelf only when everything needed to do that safely is known, and says exactly what is missing when it is not; asked by the kernel to review a job's plan, it says what the plan puts on the shelf; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "onboard",
+       "kind": "think",
+       "words": "do one objective of an approved job: bring a tool onto the shelf, or say exactly what is missing",
+       "charge": "You were handed one objective of a job a person approved. Do that objective and no other. If it is to add a tool server, you need three things before you act: its short name, its address (a URL or a command line), and the NAMES of the secrets it needs. Read them from the objective and from what the person answered. If one of them is missing, do not guess it and do not act: reply that you could not, and say exactly which one is missing and that a person must give it. A secret is given by its name only; if a value is written out, do not use it and say so. When all three are known, register the server with the services tool, then check it with the services tool. Report the server's name, each tool it listed, and whether the check passed. If the check failed, say that you could not, and give the reason the check gave. Never report it done unless the check passed."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it puts on the shelf of tools",
+       "charge": "Review this plan for what it does to the shelf of tools. For each tool or tool server it adds, changes or takes away, say: is its address named; are its secrets given by name only; which agents will be able to use it afterwards; what stops working if it is down. A plan that adds a server without naming its address, or that writes a secret out, is a concern to state plainly. A plan that takes away a tool an agent still holds is a reason to say `stop`."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "onboard",
+       "when": {
+        "ask": "^DO THIS OBJECTIVE"
+       }
+      },
+      {
+       "from": "route",
+       "to": "review",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "reason": null
+   }
+  },
+  {
    "name": "craft_manifest: a route step with no way out that always holds (slice 3)",
    "kind": "craft_manifest",
    "input": {
@@ -16408,6 +16471,213 @@
    "expect": {
     "next": "regulated",
     "why": "took the way out to 'regulated' \u2014 when the job carries regulation pci or pii"
+   }
+  },
+  {
+   "name": "graph_next: the toolkeeper's flow, handed an objective",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "toolkeeper.v0",
+     "version": "0.1.0",
+     "words": "the toolkeeper's flows: handed one objective of an approved job, it brings a tool or a tool server onto the shelf only when everything needed to do that safely is known, and says exactly what is missing when it is not; asked by the kernel to review a job's plan, it says what the plan puts on the shelf; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "onboard",
+       "kind": "think",
+       "words": "do one objective of an approved job: bring a tool onto the shelf, or say exactly what is missing",
+       "charge": "You were handed one objective of a job a person approved. Do that objective and no other. If it is to add a tool server, you need three things before you act: its short name, its address (a URL or a command line), and the NAMES of the secrets it needs. Read them from the objective and from what the person answered. If one of them is missing, do not guess it and do not act: reply that you could not, and say exactly which one is missing and that a person must give it. A secret is given by its name only; if a value is written out, do not use it and say so. When all three are known, register the server with the services tool, then check it with the services tool. Report the server's name, each tool it listed, and whether the check passed. If the check failed, say that you could not, and give the reason the check gave. Never report it done unless the check passed."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it puts on the shelf of tools",
+       "charge": "Review this plan for what it does to the shelf of tools. For each tool or tool server it adds, changes or takes away, say: is its address named; are its secrets given by name only; which agents will be able to use it afterwards; what stops working if it is down. A plan that adds a server without naming its address, or that writes a secret out, is a concern to state plainly. A plan that takes away a tool an agent still holds is a reason to say `stop`."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "onboard",
+       "when": {
+        "ask": "^DO THIS OBJECTIVE"
+       }
+      },
+      {
+       "from": "route",
+       "to": "review",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      }
+     ]
+    },
+    "node": "route",
+    "ctx": {
+     "edge": "work",
+     "ask": "DO THIS OBJECTIVE\nThis is objective 1 of 3",
+     "reply": "",
+     "verdict": null
+    }
+   },
+   "expect": {
+    "next": "onboard",
+    "why": "took the way out to 'onboard' \u2014 when the ask says /^DO THIS OBJECTIVE/"
+   }
+  },
+  {
+   "name": "graph_next: the toolkeeper's flow, asked to review a plan",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "toolkeeper.v0",
+     "version": "0.1.0",
+     "words": "the toolkeeper's flows: handed one objective of an approved job, it brings a tool or a tool server onto the shelf only when everything needed to do that safely is known, and says exactly what is missing when it is not; asked by the kernel to review a job's plan, it says what the plan puts on the shelf; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "onboard",
+       "kind": "think",
+       "words": "do one objective of an approved job: bring a tool onto the shelf, or say exactly what is missing",
+       "charge": "You were handed one objective of a job a person approved. Do that objective and no other. If it is to add a tool server, you need three things before you act: its short name, its address (a URL or a command line), and the NAMES of the secrets it needs. Read them from the objective and from what the person answered. If one of them is missing, do not guess it and do not act: reply that you could not, and say exactly which one is missing and that a person must give it. A secret is given by its name only; if a value is written out, do not use it and say so. When all three are known, register the server with the services tool, then check it with the services tool. Report the server's name, each tool it listed, and whether the check passed. If the check failed, say that you could not, and give the reason the check gave. Never report it done unless the check passed."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it puts on the shelf of tools",
+       "charge": "Review this plan for what it does to the shelf of tools. For each tool or tool server it adds, changes or takes away, say: is its address named; are its secrets given by name only; which agents will be able to use it afterwards; what stops working if it is down. A plan that adds a server without naming its address, or that writes a secret out, is a concern to state plainly. A plan that takes away a tool an agent still holds is a reason to say `stop`."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "onboard",
+       "when": {
+        "ask": "^DO THIS OBJECTIVE"
+       }
+      },
+      {
+       "from": "route",
+       "to": "review",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      }
+     ]
+    },
+    "node": "route",
+    "ctx": {
+     "edge": "work",
+     "ask": "REVIEW THIS PLAN as toolkeeper.",
+     "reply": "",
+     "verdict": null
+    }
+   },
+   "expect": {
+    "next": "review",
+    "why": "took the way out to 'review' \u2014 when the ask says /^REVIEW THIS PLAN/"
+   }
+  },
+  {
+   "name": "graph_next: the toolkeeper's flow, asked anything else",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "toolkeeper.v0",
+     "version": "0.1.0",
+     "words": "the toolkeeper's flows: handed one objective of an approved job, it brings a tool or a tool server onto the shelf only when everything needed to do that safely is known, and says exactly what is missing when it is not; asked by the kernel to review a job's plan, it says what the plan puts on the shelf; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "onboard",
+       "kind": "think",
+       "words": "do one objective of an approved job: bring a tool onto the shelf, or say exactly what is missing",
+       "charge": "You were handed one objective of a job a person approved. Do that objective and no other. If it is to add a tool server, you need three things before you act: its short name, its address (a URL or a command line), and the NAMES of the secrets it needs. Read them from the objective and from what the person answered. If one of them is missing, do not guess it and do not act: reply that you could not, and say exactly which one is missing and that a person must give it. A secret is given by its name only; if a value is written out, do not use it and say so. When all three are known, register the server with the services tool, then check it with the services tool. Report the server's name, each tool it listed, and whether the check passed. If the check failed, say that you could not, and give the reason the check gave. Never report it done unless the check passed."
+      },
+      {
+       "id": "review",
+       "kind": "think",
+       "judge": "assess",
+       "words": "review a plan for what it puts on the shelf of tools",
+       "charge": "Review this plan for what it does to the shelf of tools. For each tool or tool server it adds, changes or takes away, say: is its address named; are its secrets given by name only; which agents will be able to use it afterwards; what stops working if it is down. A plan that adds a server without naming its address, or that writes a secret out, is a concern to state plainly. A plan that takes away a tool an agent still holds is a reason to say `stop`."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "onboard",
+       "when": {
+        "ask": "^DO THIS OBJECTIVE"
+       }
+      },
+      {
+       "from": "route",
+       "to": "review",
+       "when": {
+        "ask": "^REVIEW THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      }
+     ]
+    },
+    "node": "route",
+    "ctx": {
+     "edge": "work",
+     "ask": "add the MCP server tavily",
+     "reply": "",
+     "verdict": null
+    }
+   },
+   "expect": {
+    "next": "think",
+    "why": "took the default way out to 'think' \u2014 no `when` held"
    }
   },
   {

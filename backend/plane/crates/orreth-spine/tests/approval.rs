@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §5 · §10), the Rust kernel's proof on the rig · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): an approved plan's work now starts on the kernel's beat, so the page may already say `running` where this proof waited for `approved` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): a plan that brings in a tool server is read by security and the toolkeeper before it is proposed · 2026-12-30
 //! SLICE 4 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test approval -- --nocapture
@@ -208,12 +209,21 @@ async fn proposed(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, &st
     page_at(port, who, &job, "checking", 1).await;
     let (_, critic_ask, _) = asks_of(g, &job).await;
     replies(g, &critic_ask, &json!({"points": [], "reason": "each step can be seen done", "verdict": "good"}), "critique").await;
-    if let Some((name, verdict)) = review {
-        page_at(port, who, &job, "review", 1).await;
-        let (_, _, reviews) = asks_of(g, &job).await;
-        for r in reviews.as_array().unwrap().iter().filter(|r| r["asked"] == json!(true)) {
-            let v = if r["name"] == name { verdict.clone() } else { json!({"points": [], "reason": "nothing to add", "verdict": "clear"}) };
-            replies(g, &s(&r["ask"]), &v, "assess").await;
+    // slice 6: a plan that changes the shelf of tools is read by its reviewers whatever the job carries, so every reviewer asked is answered
+    let (name, verdict) = review.unwrap_or(("", Value::Null));
+    for _ in 0..60 {
+        let (_, got) = knock(port, "GET", &format!("/plans?intention={job}"), None, who).await;
+        match got["page"]["state"].as_str() {
+            Some("checking") => tokio::time::sleep(Duration::from_millis(500)).await,
+            Some("review") => {
+                let (_, _, reviews) = asks_of(g, &job).await;
+                for r in reviews.as_array().unwrap().iter().filter(|r| r["asked"] == json!(true)) {
+                    let v = if r["name"] == name { verdict.clone() } else { json!({"points": [], "reason": "nothing to add", "verdict": "clear"}) };
+                    replies(g, &s(&r["ask"]), &v, "assess").await;
+                }
+                break;
+            }
+            _ => break,
         }
     }
     page_at(port, who, &job, end, 1).await;
@@ -480,6 +490,11 @@ async fn one_approval_and_the_door_reads_the_plan() {
     page_at(port, &jb, &rename, "checking", 1).await;
     let (_, critic_ask, _) = asks_of(&g, &rename).await;
     replies(&g, &critic_ask, &json!({"points": [], "reason": "fine", "verdict": "good"}), "critique").await;
+    page_at(port, &jb, &rename, "review", 1).await; // slice 6: the plan still brings in a tool server, so security and the toolkeeper read it
+    let (_, _, reviews) = asks_of(&g, &rename).await;
+    for r in reviews.as_array().unwrap().iter().filter(|r| r["asked"] == json!(true)) {
+        replies(&g, &s(&r["ask"]), &json!({"points": [], "reason": "nothing to add", "verdict": "clear"}), "assess").await;
+    }
     let second = page_at(port, &jb, &rename, "proposed", 1).await;
     assert_eq!(second["plan"]["version"], json!(2));
     let (st, back) = knock(port, "POST", "/plans/refuse", Some(&json!({"intention_id": rename})), &jb).await;

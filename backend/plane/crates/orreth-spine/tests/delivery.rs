@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the Rust kernel's proof on the rig · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): an agent that says it could not is now the gap road's (`tests/gaps.rs`); this proof blocks on an agent that refuses the work · 2026-12-30
 //! SLICE 5 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test delivery -- --nocapture
@@ -206,12 +207,21 @@ async fn proposed(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, &st
     page_at(port, who, &job, "checking", 1).await;
     let (_, critic_ask, _) = asks_of(g, &job).await;
     replies(g, &critic_ask, &json!({"points": [], "reason": "each step can be seen done", "verdict": "good"}), "critique").await;
-    if let Some((name, verdict)) = review {
-        page_at(port, who, &job, "review", 1).await;
-        let (_, _, reviews) = asks_of(g, &job).await;
-        for r in reviews.as_array().unwrap().iter().filter(|r| r["asked"] == json!(true)) {
-            let v = if r["name"] == name { verdict.clone() } else { json!({"points": [], "reason": "nothing to add", "verdict": "clear"}) };
-            replies(g, &s(&r["ask"]), &v, "assess").await;
+    // slice 6: a plan that changes the shelf of tools is read by its reviewers whatever the job carries, so every reviewer asked is answered
+    let (name, verdict) = review.unwrap_or(("", Value::Null));
+    for _ in 0..60 {
+        let (_, got) = knock(port, "GET", &format!("/plans?intention={job}"), None, who).await;
+        match got["page"]["state"].as_str() {
+            Some("checking") => tokio::time::sleep(Duration::from_millis(500)).await,
+            Some("review") => {
+                let (_, _, reviews) = asks_of(g, &job).await;
+                for r in reviews.as_array().unwrap().iter().filter(|r| r["asked"] == json!(true)) {
+                    let v = if r["name"] == name { verdict.clone() } else { json!({"points": [], "reason": "nothing to add", "verdict": "clear"}) };
+                    replies(g, &s(&r["ask"]), &v, "assess").await;
+                }
+                break;
+            }
+            _ => break,
         }
     }
     page_at(port, who, &job, end, 1).await;
@@ -293,7 +303,8 @@ async fn pic_at(port: u16, who: &[(&str, &str)], job: &str, key: &str, state: &s
         let (_, got) = knock(port, "GET", &format!("/plans/picture?intention={job}"), None, who).await;
         seen = got.clone();
         let p = &got["picture"];
-        if p["objectives"].as_array().is_some_and(|a| a.iter().any(|n| n["key"] == key && n["state"] == state)) {
+        // an objective shows as with its agent a moment before the piece of work is filed: wait for the work itself
+        if p["objectives"].as_array().is_some_and(|a| a.iter().any(|n| n["key"] == key && n["state"] == state && (state != "asked" || n["ask"].is_string()))) {
             return p.clone();
         }
         tokio::time::sleep(Duration::from_millis(500)).await;
@@ -411,16 +422,16 @@ async fn each_objective_goes_to_its_agent_and_the_picture_follows() {
     let held = node(&pic, "keep-notes");
     assert_eq!((&held["tone"], &held["acts"]), (&json!("asking"), &json!([{"words": "seal-record on tavily-notes", "used": true}])));
     assert!(s(&held["note"]).starts_with("This is part of your job") && pic["waiting"][0]["ask"] == json!(second), "{pic}");
-    // … the person answers and the agent goes on, then says it could not finish
+    // … the person answers and the agent goes on, then refuses the work (an agent that says it COULD NOT is the gap road's: tests/gaps.rs)
     g.client().execute("UPDATE spine_asks SET status = 'received', reply = NULL, held = NULL WHERE ask_id = $1", &[&second]).await.unwrap();
     pic_at(port, &jb, &job, "keep-notes", "asked").await;
-    says(&g, &second, json!({"answer": "", "cannot": "The second note has no text to seal."})).await;
+    g.client().execute("UPDATE spine_asks SET status = 'refused', reply = 'the librarian is at rest' WHERE ask_id = $1", &[&second]).await.unwrap();
 
-    // 4. an objective that could not be done blocks what depends on it, and the picture and the chat say so
-    let pic = pic_at(port, &jb, &job, "keep-notes", "cannot").await;
+    // 4. an objective that ended without being done blocks what depends on it, and the picture and the chat say so
+    let pic = pic_at(port, &jb, &job, "keep-notes", "failed").await;
     assert_eq!(pic["where"], json!("blocked"));
-    assert_eq!(pic["says"], json!("The work has stopped before the end. 1 of 3 objectives done. Not done: keep-notes. Sending what cannot be done down the road that builds it is the next piece to be made."));
-    assert_eq!(node(&pic, "keep-notes")["note"], json!("The second note has no text to seal."));
+    assert_eq!(pic["says"], json!("The work has stopped before the end. 1 of 3 objectives done. Not done: keep-notes."));
+    assert_eq!(node(&pic, "keep-notes")["note"], json!("librarian refused the work: the librarian is at rest"));
     assert_eq!((&node(&pic, "tell-team")["state_words"], &node(&pic, "tell-team")["tone"]), (&json!("cannot start: keep-notes"), &json!("off")));
     page_at(port, &jb, &job, "blocked", 1).await;
     assert_eq!(told(&g, &me).await, delivery::SAID_BLOCKED);
@@ -453,14 +464,14 @@ async fn each_objective_goes_to_its_agent_and_the_picture_follows() {
     let ms = got["picture"]["moments"].as_array().unwrap().clone();
     let trail: Vec<Value> = ms.iter().map(|m| json!([m["key"], m["state"]])).collect();
     assert_eq!(json!(trail), json!([["add-server", "waiting"], ["keep-notes", "waiting"], ["tell-team", "waiting"], ["add-server", "asked"], ["add-server", "done"],
-        ["keep-notes", "asked"], ["keep-notes", "held"], ["keep-notes", "asked"], ["keep-notes", "cannot"], ["keep-notes", "waiting"],
+        ["keep-notes", "asked"], ["keep-notes", "held"], ["keep-notes", "asked"], ["keep-notes", "failed"], ["keep-notes", "waiting"],
         ["keep-notes", "asked"], ["keep-notes", "done"], ["tell-team", "asked"], ["tell-team", "done"]]));
     assert_eq!((&ms[3]["why"], &ms[6]["why"], &ms[9]["why"]), (&json!(delivery::CAUSE_ASKED), &json!(delivery::CAUSE_HELD), &json!(delivery::CAUSE_AGAIN)));
     let at = s(&ms[8]["at"]).replace('+', "%2B");
     let (_, then) = knock(port, "GET", &format!("/plans/picture?intention={job}&at={at}"), None, &jb).await;
     let then = then["picture"].clone();
     let states: Vec<Value> = then["objectives"].as_array().unwrap().iter().map(|n| n["state"].clone()).collect();
-    assert_eq!((&then["where"], json!(states), &then["at"]), (&json!("blocked"), json!(["done", "cannot", "waiting"]), &ms[8]["at"]), "{then}");
+    assert_eq!((&then["where"], json!(states), &then["at"]), (&json!("blocked"), json!(["done", "failed", "waiting"]), &ms[8]["at"]), "{then}");
     let at = s(&ms[3]["at"]).replace('+', "%2B");
     let (_, early) = knock(port, "GET", &format!("/plans/picture?intention={job}&at={at}"), None, &jb).await;
     let states: Vec<Value> = early["picture"]["objectives"].as_array().unwrap().iter().map(|n| n["state"].clone()).collect();

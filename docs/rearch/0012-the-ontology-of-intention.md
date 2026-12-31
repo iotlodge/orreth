@@ -4042,12 +4042,96 @@ picture at two past moments, a stopped job. Shared cases: `delivery-v0.json` (95
 | 189 | A plan approved before this build is handed out at the first beat after the kernel restarts. |
 
 **Said plainly, what is not built or not proven.** An objective its agent cannot do goes nowhere:
-the job stops and says so (slice 6). The kernel does not check that done is true. Stopping a job
+the job stops and says so (built since, in slice 6). The kernel does not check that done is true. Stopping a job
 does not pull back work already with an agent. The drawing shows objectives, not acts or evidence,
 and is polled, not pushed. No cost is shown. No model was involved: the agents' replies were
 written by the proofs. The drawing was not seen in a browser. Not walked by JB.
 
 *Next:* slice 6, the gap road.
+
+### The intention engine, slice 6: the gap road (2026-12-30, on JB's word: “slice 6 friend, commit and push when complete”)
+
+The plain account, with its drawings, is `docs/rearch/0.3.0-how-it-works-today.md` §10, “Slice 6 as
+built”. This is the record. The rule it was built to is JB's of 2026-12-24: the kernel escalates
+to the right agents to reason, plan, critique and verify, and routes to a person for approval;
+nothing is alive in the kernel unless it is safe and approved.
+
+**Built, on both kernels.**
+
+- **The gap** (`gaps.py` · `gaps.rs` pure; `gaps_live.rs` on the ground): the table `spine_gaps`
+  (schema 42), one row for each thing a job lacks. Two sources: `objective` (its agent's typed
+  `cannot`) and `plan` (an entry of the plan's `gaps`). States: `named` · `planning` · `asking` ·
+  `building` · `closed` · `stuck` · `stopped`; every change is also written to `spine_states`
+  (`gap`, the gap's id), with its cause.
+- **The road is a job under the job** (`_open` · `open`): `intent.declare` with `parent`, the
+  parent's owner and `serves`, `job=True`; it carries never less (slice 1) and is bound by
+  `character.NEST_MAX`. Its plan-making is opened directly (`planning.open_for`, with the parent's
+  answered form and no request of its own), and from there it is any job: planner, critic,
+  reviewers, the owner's one approval, the hand-out. Its words are fixed (`job_words`).
+- **The beat** (`gaps.turn`, before `delivery.turn`): each gap on the road follows its job's
+  plan-making (`follow`). `closed`: the objective goes `mending` → `waiting` with its ask cleared,
+  and is handed out again with what the job under it reported (`built_for`, the text's
+  `WHAT WAS BUILT SO THAT THIS CAN BE DONE NOW`). `stuck`: the objective goes `mending` → `cannot`
+  with the reason (`not_built_note`). A parent no longer active: the job under it is withdrawn and
+  the gap is `stopped`.
+- **The hand-out** (`delivery`): a new objective state `mending` (in `OPEN`, tone `moving`) and a
+  new place for the whole job, `mending`; at lay-out the plan's own gaps are recorded
+  (`name_for`); an objective that becomes `cannot` is offered to the road (`raise_for`), and if a
+  job was opened it moves on to `mending`. The making stays `running` while anything is mending.
+- **The limits** (`may_open`): by itself the kernel sends an objective once (`TRIED`) and at most
+  `PER_JOB` = 3 gaps of one job (`TOO_MANY`). The owner's own `send` is bound by neither, only by
+  the nesting limit.
+- **The owner's levers:** `GET /gaps?intention=`, `POST /gaps/send {gap_id}` (a `named` or `stuck`
+  gap), and `words` on `POST /plans/objective/again` (kept in `spine_plan_objectives.said`, handed
+  to the agent as `WHAT THE PERSON ADDED WHEN ASKING YOU AGAIN`). The picture's nodes carry `gap`,
+  the picture `gaps`, and the page of a job that builds for another says so (`builds`).
+- **The toolkeeper's flow** (`spine/graphs/toolkeeper.v0.json`; the template at 0.2.0 names it):
+  routed by how the ask opens, to `onboard` (an objective: name, address and the names of secrets
+  must be known, or it replies `cannot` and says which; register, then check; never done unless
+  the check passed), `review` (the judge `assess`), or one thought.
+- **Reviewers by the plan's acts** (`planning.reviewers`, `SHELF_ACTS`): the toolkeeper reads a
+  plan with an act of the `services` tool that registers, re-versions, retires or restores;
+  security also reads a plan that registers.
+- **The Console and the guide:** the gap lines under objectives and under the work, “open the plan
+  to build it”, “have this built”, the box for words beside “hand it to its agent again”, the line
+  on a job that builds for another; the guide's section `front-desk`, version 0.55.0.
+
+**Proven.** `spine/tests/test_gaps.py` (four tests) and `tests/gaps.rs` (one Rust kernel lit
+alone, moved only by its own beat and its own doors), both on JB's Tavily sentence: a typed
+`cannot` opens the job under it, that job is planned, approved and done, the objective is handed
+out again with what was built and the first job ends; five states of the gap and seven of the
+objective read back with their reasons; a named gap built only on the owner's word; a plan set
+aside, the words added on again, the once-only limit, the owner's send past it, a stopped job
+stopping the job under it. Python alone also proves no plan written, the limit of three, and the
+nesting limit. Shared cases: `gaps-v0.json` (46, new), `delivery-v0.json` (123), `planning-v0.json`
+(98), `crafts-v0.json` (362), `schema-v0.json` at 42 with 78 tables.
+
+**Decisions made alone, for JB to overturn.**
+
+| # | Decided |
+|---|---|
+| 190 | What a job lacks is built by a job under it, with the same owner, planned and approved like any job. The kernel builds nothing by itself, and there is no second road for planning, approval or the tool door. |
+| 191 | Only the typed `cannot` opens a gap without the owner. `failed` (no usable answer) does not. |
+| 192 | A gap the planner named in the plan is recorded as `named` when the work is laid out and built only on the owner's `send`. |
+| 193 | By itself the kernel sends one objective down the road once, and at most three gaps of one job. The owner's `send` is not counted. Nesting is bound by `NEST_MAX` for both. |
+| 194 | While a gap is on the road its objective is `mending`, the job's place is `mending`, the making stays `running`, and what depends on the objective waits. |
+| 195 | When the job under it is `done`, the objective is handed to the same agent again without asking the owner. The kernel does not judge whether what was built closes the gap; if the agent still cannot, decision 193 ends it. |
+| 196 | A job no longer active withdraws the jobs under it on the next beat. |
+| 197 | The toolkeeper reviews any plan that changes the shelf of tools, and security any plan that registers a tool server: the first reviewer rules that read the plan's acts, not the job's characteristics. |
+| 198 | The toolkeeper's flow reports a new tool `done` only after its check passed, and asks for the names of secrets, never their values. |
+| 199 | The owner may add up to 600 characters when handing an objective out again; they are handed to the agent as written. |
+
+**Said plainly, what is not built or not proven.** A built-in agent's own timed duty check does
+not enter the road: its concern is a counted line in the detections book, not a sentence a
+planner can be handed (the slice's line in the build table named it; it is owed). The kernel does
+not judge whether what was built is enough. Recall by a job does not reach the job under it (owed
+since slice 1). No budget is taken from a job for the job under it; only the depth is limited. No
+cost is shown. No model was involved: the agents' replies were written by the proofs, so whether
+the real toolkeeper follows its flow and the real planner writes a sound plan for a gap is not
+proven. The Console was not seen in a browser. Not walked by JB. Two shipped files changed, so
+the built-in list waits for JB's approval at the next start.
+
+*Next:* slice 7, close and learn.
 
 ---
 

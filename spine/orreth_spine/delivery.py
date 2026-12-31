@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the state `mending`, an objective its agent could not do is sent to be built (`gaps.raise_for`) and handed out again with what was built; the owner may add words when asking again · 2026-12-30
 """EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE.
 
 Slice 4 ended with an approved plan and a tool door that reads it. Nothing
@@ -27,9 +28,13 @@ The kernel hands the work out with fixed code. No model decides who is next.
    moment (`states_at`).
 
 What is NOT here: the kernel does not check for itself that an objective's
-observations are true; `done` means its agent reported it done. An objective
-that could not be done is not sent down the evolution road (slice 6). Nothing
-is scored or closed (slice 7).
+observations are true; `done` means its agent reported it done. Nothing is
+scored or closed (slice 7).
+
+Slice 6: an objective its agent could not do is sent down the gap road
+(`gaps`). While what it lacks is being built it stands as `mending`; when that
+is built it goes back to `waiting` and is handed to its agent again, with what
+was built.
 
 The pure rules are held by the fixture `delivery-v0.json` on both kernels.
 """
@@ -42,13 +47,14 @@ from . import envelope as ev
 from . import plans
 
 DO_HEAD = "DO THIS OBJECTIVE"         # the words the kernel's ask opens with
-STATES = ("waiting", "asked", "held", "done", "cannot", "failed", "stopped")
-OPEN = ("waiting", "asked", "held")   # not ended
+STATES = ("waiting", "asked", "held", "mending", "done", "cannot", "failed", "stopped")
+OPEN = ("waiting", "asked", "held", "mending")   # not ended (`mending`, slice 6: what it lacks is being built)
 ENDED_SHORT = ("cannot", "failed", "stopped")   # ended without being done
-TONE = {"waiting": "waiting", "asked": "moving", "held": "asking", "done": "good", "cannot": "bad", "failed": "bad", "stopped": "off"}
-STATE_WORDS = {"waiting": "not started", "asked": "with its agent", "held": "waiting for your yes", "done": "done",
+TONE = {"waiting": "waiting", "asked": "moving", "held": "asking", "mending": "moving", "done": "good", "cannot": "bad", "failed": "bad", "stopped": "off"}
+STATE_WORDS = {"waiting": "not started", "asked": "with its agent", "held": "waiting for your yes",
+               "mending": "what it lacks is being built", "done": "done",
                "cannot": "its agent could not do it", "failed": "no usable answer", "stopped": "stopped"}
-OVERALL = ("running", "waiting-on-you", "done", "blocked", "stopped")
+OVERALL = ("running", "waiting-on-you", "mending", "done", "blocked", "stopped")
 WAIT_S = 1200                         # an agent that has not answered in this long is not waited on any more
 NOTE_MAX = 400
 
@@ -146,6 +152,8 @@ def overall(body, states: dict, active: bool = True) -> str:
         return "waiting-on-you"
     if any(s == "asked" for s in got) or ready(body, states):
         return "running"
+    if any(s == "mending" for s in got):
+        return "mending"                 # slice 6: nothing can move until what an objective lacks is built
     return "blocked"
 
 
@@ -165,15 +173,19 @@ def says(where: str, body, states: dict) -> str:
     if where == "running":
         n = sum(1 for o in obs if states.get(o["key"]) == "asked")
         return f"The work is under way: {_count(n, 'objective is', 'objectives are')} with {'its agent' if n == 1 else 'their agents'}. {of[0].upper() + of[1:]}."
+    if where == "mending":
+        n = sum(1 for o in obs if states.get(o["key"]) == "mending")
+        return f"The work is waiting for what {_count(n, 'objective lacks', 'objectives lack')} to be built. {of[0].upper() + of[1:]}."
     short = [o["key"] for o in obs if states.get(o["key"]) in ("cannot", "failed")]
-    return (f"The work has stopped before the end. {of[0].upper() + of[1:]}. Not done: {', '.join(short) or 'nothing named'}."
-            " Sending what cannot be done down the road that builds it is the next piece to be made.")
+    return f"The work has stopped before the end. {of[0].upper() + of[1:]}. Not done: {', '.join(short) or 'nothing named'}."
 
 
-def objective_ask(words: str, body, key: str, lines, answered_words: str, earlier) -> str:
+def objective_ask(words: str, body, key: str, lines, answered_words: str, earlier, built=None, added: str | None = None) -> str:
     """What the kernel hands an agent with one objective. `lines`: the acts the approval covers for
     this objective (`plans.lines_of` rows). `earlier`: `[{key, said}]` for the objectives it
-    depends on."""
+    depends on. Slice 6, when the objective is handed out again: `built` is what was built so it
+    can be done (`[{key, said}]`, the objectives of the job that built it), and `added` is what
+    its owner wrote when asking for it to be handed out again."""
     obs = objectives(body)
     o = next((x for x in obs if x["key"] == key), None)
     if o is None:
@@ -182,6 +194,11 @@ def objective_ask(words: str, body, key: str, lines, answered_words: str, earlie
             for x in lines or [] if x.get("objective") == key]
     seen = [f"- {s}" for s in o["observations"]]
     before = [f"- [{_line(e.get('key'), 80)}] {_line(e.get('said')) or 'done'}" for e in earlier or []]
+    more = []
+    if built:
+        more += ["WHAT WAS BUILT SO THAT THIS CAN BE DONE NOW:"] + [f"- [{_line(e.get('key'), 80)}] {_line(e.get('said')) or 'done'}" for e in built]
+    if _line(added):
+        more += ["WHAT THE PERSON ADDED WHEN ASKING YOU AGAIN:", _line(added)]
     return "\n".join([
         DO_HEAD,
         f"This is objective {o['n']} of {len(obs)} in a job a person approved. Do this objective and no other.",
@@ -192,7 +209,7 @@ def objective_ask(words: str, body, key: str, lines, answered_words: str, earlie
         "THE ACTS THE PERSON APPROVED FOR YOU HERE (each runs once without asking them; any other act that changes something stops and asks them):",
         *(acts or ["- none"]),
         "WHAT THE PERSON ANSWERED:", answered_words,
-        "WHAT THE OBJECTIVES BEFORE THIS ONE REPORTED:", *(before or ["- this is a first objective"]),
+        "WHAT THE OBJECTIVES BEFORE THIS ONE REPORTED:", *(before or ["- this is a first objective"]), *more,
         "Reply with what you did and what you saw. If you could not do it, say so plainly and give the reason"
         " (in `cannot`, when you have the reply tool). Do not report it done unless it is.",
     ])
@@ -295,6 +312,10 @@ def ensure_schema(conn) -> None:
             " at timestamptz NOT NULL DEFAULT now(), state_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (plan_id, key))")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_plan_objectives_open ON spine_plan_objectives (scope, state)")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_plan_objectives_ask ON spine_plan_objectives (ask) WHERE ask IS NOT NULL")
+        cur.execute("ALTER TABLE spine_plan_objectives ADD COLUMN IF NOT EXISTS said text")     # slice 6: what its owner added when asking again
+
+
+SAID_MAX = 600                       # what an owner may add when asking for an objective to be handed out again
 
 
 def _thing(plan_id: str, key: str) -> str:
@@ -322,10 +343,10 @@ def _move(conn, plan_id: str, key: str, state: str, cause: str, *, note: str | N
 def rows(conn, plan_id: str) -> list[dict]:
     ensure_schema(conn)
     cur = conn.cursor()
-    cur.execute("SELECT key, n, by_agent, state, ask, note, at, state_at FROM spine_plan_objectives WHERE plan_id = %s AND scope = %s ORDER BY n",
+    cur.execute("SELECT key, n, by_agent, state, ask, note, at, state_at, said FROM spine_plan_objectives WHERE plan_id = %s AND scope = %s ORDER BY n",
                 (plan_id, ev.universe()))
     return [{"key": r[0], "n": r[1], "by": r[2], "state": r[3], "ask": r[4], "note": r[5] or "", "at": r[6].isoformat(),
-             "state_at": r[7].isoformat()} for r in cur.fetchall()]
+             "state_at": r[7].isoformat(), "said": r[8] or ""} for r in cur.fetchall()]
 
 
 def history(conn, plan_id: str) -> list[dict]:
@@ -383,7 +404,7 @@ def _late(since) -> bool:
 
 def _hand(conn, making: dict, it: dict, plan: dict, key: str, got: list[dict]) -> None:
     """One objective to its agent. The row is claimed first, so two beats never hand it out twice."""
-    from . import dispatch, planning
+    from . import dispatch, gaps, planning
     by = next(o["by"] for o in objectives(plan["body"]) if o["key"] == key)
     if not _here(conn, by):
         _move(conn, plan["plan_id"], key, "failed", CAUSE_FAILED, note=NO_AGENT.format(by=by), only_from=("waiting",))
@@ -393,7 +414,9 @@ def _hand(conn, making: dict, it: dict, plan: dict, key: str, got: list[dict]) -
     deps = next(o["depends"] for o in objectives(plan["body"]) if o["key"] == key)
     earlier = [{"key": r["key"], "said": r["note"]} for r in got if r["key"] in deps]
     text = objective_ask(making["words"], plan["body"], key, plans.lines_of(conn, plan["plan_id"]),
-                         planning.answers_words(making["answered"]), earlier)
+                         planning.answers_words(making["answered"]), earlier,
+                         built=gaps.built_for(conn, plan["plan_id"], key),            # slice 6: handed out again after what it lacked was built
+                         added=next((r["said"] for r in got if r["key"] == key), ""))
     try:
         filed = dispatch.submit_ask(conn, text, person=making["person"], to=[by], parent_marker=it["marker"], kind="thought")
         ask = filed if isinstance(filed, str) else (filed[0] if filed else None)
@@ -407,7 +430,7 @@ def _hand(conn, making: dict, it: dict, plan: dict, key: str, got: list[dict]) -
 
 def turn(conn) -> dict:
     """The kernel's beat for work on approved plans."""
-    from . import intent, levers, planning
+    from . import gaps, intent, levers, planning
     from . import reply as _reply
     ensure_schema(conn)
     moved = {"opened": 0, "asked": 0, "held": 0, "done": 0, "cannot": 0, "failed": 0, "stopped": 0, "ended": 0}
@@ -424,6 +447,7 @@ def turn(conn) -> dict:
             if not active:
                 continue
             moved["opened"] += open_for(conn, plan)
+            gaps.name_for(conn, plan)                 # slice 6: what the plan itself says cannot be done today goes on record
         got = rows(conn, plan["plan_id"])
         if not active:
             for r in got:
@@ -442,6 +466,9 @@ def turn(conn) -> dict:
             cause = {"held": CAUSE_HELD, "asked": CAUSE_RESUMED, "done": CAUSE_DONE, "cannot": CAUSE_CANNOT}.get(out["state"], CAUSE_FAILED)
             if _move(conn, plan["plan_id"], r["key"], out["state"], cause, note=out["note"], only_from=(r["state"],)):
                 moved[out["state"] if out["state"] in moved else "asked"] += 1
+                # slice 6, THE GAP ROAD: an objective its agent could not do is sent to be built, within the limits
+                if out["state"] == "cannot" and gaps.raise_for(conn, making, it, plan, dict(r, state="cannot", note=out["note"])):
+                    _move(conn, plan["plan_id"], r["key"], "mending", gaps.CAUSE_MENDING, note=out["note"], only_from=("cannot",))
         got = rows(conn, plan["plan_id"])
         states = {r["key"]: r["state"] for r in got}
         for key in ready(plan["body"], states):
@@ -495,12 +522,15 @@ def view(conn, intention_id: str, *, person: str, at: str | None = None) -> dict
     out = picture(making["words"], plan["body"], states, notes, plans.lines_of(conn, plan["plan_id"]), active, at)
     out.update(intention_id=intention_id, plan_id=plan["plan_id"], version=plan["version"], at=at, moments=moments(hist),
                waiting=plans.waiting(conn, intention_id) if at is None else [])
+    from . import gaps
+    out["gaps"] = gaps.listing(conn, intention_id) if at is None else []     # slice 6: what the job lacks, and where each stands
     for n in out["objectives"]:
         n["ask"] = next((r["ask"] for r in got if r["key"] == n["key"]), None)
+        n["gap"] = next((g for g in reversed(out["gaps"]) if g["source"] == "objective" and g["objective"] == n["key"]), None)
     return out
 
 
-def again(conn, intention_id: str, key: str, *, person: str) -> dict:
+def again(conn, intention_id: str, key: str, *, person: str, words: str | None = None) -> dict:
     """`POST /plans/objective/again`: the owner asks for an objective that ended without being done
     to be handed to its agent again. It goes back to not started, and the next beat hands it out."""
     from . import intent, planning
@@ -515,7 +545,8 @@ def again(conn, intention_id: str, key: str, *, person: str) -> dict:
     if got[key]["state"] not in ("cannot", "failed"):
         raise DeliveryRefused(NOT_ENDED)
     with conn.transaction():
-        conn.cursor().execute("UPDATE spine_plan_objectives SET ask = NULL WHERE plan_id = %s AND key = %s", (plan["plan_id"], key))
+        conn.cursor().execute("UPDATE spine_plan_objectives SET ask = NULL, said = %s WHERE plan_id = %s AND key = %s",
+                              (_line(words, SAID_MAX) or None, plan["plan_id"], key))    # slice 6: what its owner adds is handed to its agent
         _move(conn, plan["plan_id"], key, "waiting", CAUSE_AGAIN, only_from=("cannot", "failed"))
         if making["state"] in ("blocked", "done"):
             planning._set(conn, making["making_id"], "running")

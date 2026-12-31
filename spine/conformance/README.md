@@ -534,3 +534,12 @@ the same files, unchanged — before any module earns the word "ported".
     (`input.graph` → `expect.clean` · `layers` · `mermaid` · `legend`), `drawing_names`. `planning-v0.json` (85):
     `planning_says` for `running` · `done` · `blocked`; `planning_names` gains those states and words.
     `schema-v0.json`: version 41, 77 tables (`spine_plan_objectives`).
+  - THE GAP ROAD (0.3.0 the intention engine, slice 6; 2026-12-30) — `gaps-v0.json` (46 cases, new):
+    `gap_job_words` (`input.source` · `job` · `what` · `by` · `why` → `expect.words`), `gap_follow` (`input.state`, the
+    state of the plan-making of the job under it → `expect.state` · `note`), `gap_may_open` (`input.on_job` · `tried` ·
+    `by_owner` → `expect.refusal`), `gap_not_built` (`input.reason` · `said` → `expect.note`), `gap_names`.
+    `delivery-v0.json` (123): `delivery_ready` and `delivery_picture` with the state `mending`; `delivery_ask` takes
+    `input.built` and `input.added` (both may be absent); `delivery_names` gains the state and the place.
+    `planning-v0.json` (98): `planning_reviewers` gains the toolkeeper, asked by the plan's acts; `planning_names`
+    gains `shelf_acts`. `crafts-v0.json` (362): the toolkeeper's flow read whole, and three `graph_next` cases for where
+    it goes. `schema-v0.json`: version 42, 78 tables (`spine_gaps`).
