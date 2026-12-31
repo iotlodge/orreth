@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.57.0",
+  "version": "0.58.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -67,6 +67,10 @@
           "does": "Start with an agent's name and a comma, and only that agent answers."
         },
         {
+          "say": "echo, librarian: what do you each know about herons?",
+          "does": "Start with several names and a colon, and each of those agents answers this one message on its own. \u201cecho and librarian, \u2026\u201d works too."
+        },
+        {
           "say": "(the FOCUS line at the top of the chat)",
           "does": "When you open the Monitor, the Analyzer or the Studio, the chat talks to that screen's own agent, not the librarian. The FOCUS line says who is answering. Press Esc to close the screen and talk to the librarian again."
         },
@@ -101,6 +105,10 @@
         {
           "say": "(open the details under a reply \u2014 the small arrow on its line)",
           "does": "Shows each step the agent took to answer: it heard the ask, what it recalled, which AI model it used, and which tools."
+        },
+        {
+          "say": "show activity \u00b7 hide activity",
+          "does": "Opens or closes the ACTIVITY line under the chat's heading. What the kernel and the agents do on their own is kept there, out of your conversation: the kernel's own asks, routine checks, and grading. Anything that needs you still comes to the conversation. The line shows how many are new, and you can show one kind at a time."
         }
       ]
     },
@@ -409,8 +417,12 @@
       "when": "chat",
       "group": "ask",
       "title": "Bring a helper into the conversation",
-      "lead": "Some agents join a conversation only when you call them, and leave when you send them away. Both are recorded.",
+      "lead": "The box on the right of the chat, TALKING TO, shows who your next message goes to. Call agents in and they join it; send them away and they leave. Some built-in agents join only when you call them, and that is recorded.",
       "entries": [
+        {
+          "say": "summon echo, librarian and bob \u00b7 dismiss echo",
+          "does": "Names the agents you are talking to. Every message then goes to all of them and each answers on its own, until you change it. \u201cdismiss\u201d drops one; one agent always stays. You can also click a name in the box, or \u201ccall someone\u201d under it to see everyone else who can answer."
+        },
         {
           "say": "summon MITL",
           "does": "Calls in the Master Mind In The Loop. It reads the project's design documents and says what a change would affect. Every \u201cAre you sure?\u201d also offers \u201cexpected impact?\u201d."

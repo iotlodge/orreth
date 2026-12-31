@@ -1,4 +1,5 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — THE ONE CHAT CLEANUP, steps 3 and 4 (JB's word 2026-12-31): THE ACTIVITY DRAWER (the kernel's own asks, routine checks and grading are drawn under ACTIVITY, not in the conversation; “show activity” · “hide activity”) and THE SUMMONED AREA (the box on the right is TALKING TO: who the next message goes to; “summon echo, librarian” · “dismiss echo” · “echo, librarian: …”) · 2026-12-31
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): THE LIVE PICTURE — the plan card draws the work on an approved plan as boxes and arrows from the kernel's own picture (`drawFlow`, one drawer for any such picture), follows it as it moves, steps back through every moment it changed, and offers “hand it to its agent again” for an objective that ended without being done · 2026-12-30
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): ONE APPROVAL — the plan card has “approve this plan” (the kernel asks in the chat, like any other yes) and “send it back” (with words for the planner, or none); an approved plan shows each act the yes covers and whether it has been used, and what on the job stopped and waits; a plan sent back can be asked for again · 2026-12-30
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): `replyCard` draws a reply that carries the kernel's shape (answer · details · what was done · what you can say next · could not); a reply with no shape draws as before · 2026-12-23
@@ -147,6 +148,18 @@
   #includes a{cursor:pointer;color:var(--amber);text-decoration:none;opacity:.85}
   #includes a:hover{opacity:1;text-decoration:underline}
   #includes .hint{margin-left:auto}
+  #activity-bar{display:flex;align-items:center;gap:10px;padding:5px 16px;color:var(--dim);font-size:10.5px;letter-spacing:.12em;border-bottom:1px solid var(--seam)}
+  #activity-bar a{cursor:pointer;color:var(--amber);text-decoration:none;opacity:.85;letter-spacing:0}
+  #activity-bar a:hover,#activity-bar a.on{opacity:1;text-decoration:underline}
+  #activity-bar b{color:var(--ink);font-weight:normal;letter-spacing:0}
+  #activity-bar b.new{color:var(--amber)}
+  #activity-bar .hint{margin-left:auto;letter-spacing:0}
+  #activity{display:none;flex-direction:column;gap:6px;max-height:38%;overflow-y:auto;padding:10px 16px;border-bottom:1px solid var(--seam);background:var(--well)}
+  #activity.open{display:flex}
+  #activity .act-item{display:flex;flex-direction:column;gap:4px}
+  #activity .act-item[hidden]{display:none}
+  #activity .msg{max-width:none}
+  #rail .rail-say{color:var(--dim);font-size:10px;line-height:1.35;margin:0 0 8px}
   #focus .hint{margin-left:auto;color:var(--dim)}
   #chat header a{cursor:pointer;color:var(--dim);text-decoration:none}
   #chat header a:hover{color:var(--amber)}
@@ -956,12 +969,16 @@
   <div id="includes"><span>INCLUDES</span>
     <a data-fn="planner">plan</a> · <a data-fn="critic">critique</a> · <a data-fn="grader">grade</a>
     <span class="hint">one step over what the residents brought into this session</span></div>
+  <div id="activity-bar" title="what the kernel and the agents did on their own: the kernel's own asks, routine checks, grading. It is kept here, out of your conversation. Anything that needs you still comes to the conversation."><span>ACTIVITY</span>
+    <b id="act-count">nothing yet</b> <a id="act-toggle">show</a><span id="act-cats"></span>
+    <span class="hint">the kernel's and the agents' own work</span></div>
+  <div id="activity"></div>
   <div id="clock" class="now"><span>TIME</span>
     <span class="axis"><span class="edge">now</span></span>
     <span class="hint" id="clock-hint">type "between X and Y" or "since …" to set it</span></div>
   <div id="chat-body">
     <div id="log"></div>
-    <div id="rail"><h4>RESIDENTS</h4><div id="chips"></div></div>
+    <div id="rail"><h4>TALKING TO</h4><div class="rail-say">Your next message goes to these. Say “summon echo, librarian” to change them, or “echo, librarian: your words” for one message.</div><div id="chips"></div></div>
   </div>
   <div id="pin" title="a held act waits for your word here — it never scrolls away"></div>
   <div id="composer">
@@ -1429,41 +1446,124 @@ document.getElementById("space").addEventListener("scroll", () => { if (tourOpen
 const NAMES = {};                 // did -> name
 let SELECTED = new Set();
 let ROSTER = [];
-var CHIPS_REST = false, CHIPS_HOUSE = false;   // W136: the trial lives at rest, shown on a click · sp8 (canon 0011 §3): THE HOUSE folded under one chip, the agents you made first
-function drawChips(){
-  const box = document.getElementById("chips"); box.innerHTML = "";
-  let rest = 0, house = 0;
-  for (const res of ROSTER){
-    if (res.kind === "firmware" && !(res.name === "mitl" && MITL_ON)) continue;   // the includes live on
-    if (!CHIPS_REST && !res.alive && /\/r:exp-/.test(res.scope || "")){ rest += 1; continue; }   // W136 (JB, 2026-10-13: "things retired still show up in chat"): an experiment's trial life at rest answers nothing — folded
-    if (!CHIPS_HOUSE && res.kind !== "agent" && !SELECTED.has(res.name) && !res.refused){ house += 1; continue; }   // sp8: the house's residents fold unless lit — an agent you made stands first
-    const b = document.createElement("button");                                  // the top edge; MITL joins
-    b.className = "chip" + (SELECTED.has(res.name) ? " on" : "") + (res.refused ? " refused" : "");   // the rail when summoned
+var CHIPS_REST = false, CHIPS_HOUSE = false;   // W136: the trial lives at rest, shown on a click · JB 2026-12-31: CHIPS_HOUSE now opens EVERYONE who can be called
+function drawChips(){                           // JB 2026-12-31 (the One Chat cleanup, step 4): THE SUMMONED AREA. The agents your next message goes to stand on top;
+  const box = document.getElementById("chips"); box.innerHTML = "";   // everyone else who can be called is folded under one button.
+  const chip = (res, lit) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (lit ? " on" : "") + (res.refused ? " refused" : "");
     const head = res.name === "mitl" ? "mitl · the Master Mind In the Loop" : res.name + (res.refused ? "" : " · life " + res.lives);
     // W7: what it IS, from its template; W18: a refused body says so and is never selectable (rule 7)
     b.innerHTML = esc(head) + `<span class="nat">${res.refused ? "refused — not here" + (res.why ? " · " + esc(res.why) : "")
                                                               : esc(res.nature || "")}</span>`;
     if (res.refused){ b.disabled = true; b.title = `${res.name} is refused here — ${res.why} · fix its template to seat it`; }
-    else { b.title = `${res.name} — ${res.nature || "a resident"} · click to light or unlight`;
-           b.onclick = () => { SELECTED.has(res.name) ? SELECTED.delete(res.name)
-                                                      : SELECTED.add(res.name);
-                               b.classList.toggle("on"); }; }
+    else { b.title = lit ? (SELECTED.size > 1 ? `You are talking to ${res.name}. Click to stop talking to it.` : `You are talking to ${res.name}. It is the only one, so it stays until you call another.`)
+                         : `${res.name} — ${res.nature || "an agent"} · click to talk to it as well`;
+           b.onclick = () => { if (lit){ if (SELECTED.size > 1) SELECTED.delete(res.name); } else SELECTED.add(res.name); drawChips(); }; }
     box.appendChild(b);
+  };
+  let rest = 0, others = 0;
+  for (const res of ROSTER) if (SELECTED.has(res.name) && !res.refused) chip(res, true);
+  for (const res of ROSTER){
+    if (SELECTED.has(res.name) && !res.refused) continue;
+    if (res.kind === "firmware" && !(res.name === "mitl" && MITL_ON)) continue;   // a built-in agent is called by name or by “summon”, and shown below the box when it is
+    if (!CHIPS_REST && !res.alive && /\/r:exp-/.test(res.scope || "")){ rest += 1; continue; }   // W136: an experiment's trial life at rest answers nothing — folded
+    if (!CHIPS_HOUSE && !res.refused){ others += 1; continue; }
+    chip(res, false);
   }
-  if (house || CHIPS_HOUSE){
+  if (others || CHIPS_HOUSE){
     const b = document.createElement("button"); b.className = "chip";
-    b.innerHTML = CHIPS_HOUSE ? `fold the house<span class="nat">the kernel's own residents — the librarian, the keepers, the reviewers</span>` : `the house · ${house}<span class="nat">the kernel's own residents, folded — click to show; a lit one always stands</span>`;
-    b.title = "THE HOUSE: the residents the kernel ships with — librarian · planner · the keepers · the reviewers · echo; the agents you made stand above";
+    b.innerHTML = CHIPS_HOUSE ? `fold the list<span class="nat">show only who you are talking to</span>` : `call someone · ${others}<span class="nat">everyone else here who can answer — click to show, then click a name</span>`;
+    b.title = "Everyone else in this world who can answer you. Click a name to talk to it as well.";
     b.onclick = () => { CHIPS_HOUSE = !CHIPS_HOUSE; drawChips(); };
     box.appendChild(b);
   }
   if (rest || CHIPS_REST){
     const b = document.createElement("button"); b.className = "chip";
-    b.innerHTML = CHIPS_REST ? `hide the trial lives at rest<span class="nat">experiments' bodies that stopped when their trial ended</span>` : `${rest} trial li${rest === 1 ? "fe" : "ves"} at rest<span class="nat">experiments' bodies that stopped when their trial ended — not answering; click to show</span>`;
+    b.innerHTML = CHIPS_REST ? `hide the trial lives at rest<span class="nat">experiments' bodies that stopped when their trial ended</span>` : `${rest} trial li${rest === 1 ? "fe" : "ves"} at rest<span class="nat">experiments' bodies that stopped when their trial ended — click to show</span>`;
     b.title = "a trial life is a body of the agent's own self in an experiment room; it stops when the reviewers are done";
     b.onclick = () => { CHIPS_REST = !CHIPS_REST; drawChips(); };
     box.appendChild(b);
   }
+}
+function rosterNamed(w){ const k = (w || "").replace(/^@/, "").toLowerCase(); return ROSTER.find(x => x.name.toLowerCase() === k && !x.refused) || null; }
+function addressedMany(text){                    // “echo, librarian: your words” · “echo and librarian, your words” · “echo, librarian "your words"” → those agents, this one message
+  let rest = text || ""; const names = [];
+  for (;;){
+    const m = rest.match(/^\s*@?([a-z0-9_-]+)\s*(,|:|&|\+|and\b)?\s*/i);
+    const hit = m && rosterNamed(m[1]);
+    if (!hit || names.includes(hit.name)) break;
+    if (!m[2] && !/^["“']/.test(rest.slice(m[0].length))) break;    // a name is followed by a comma, “and”, a colon, or the quoted message
+    names.push(hit.name); rest = rest.slice(m[0].length);
+    if (m[2] === ":") break;
+  }
+  const words = rest.trim().replace(/^["“']([\s\S]*)["”']$/, "$1").trim();
+  return names.length > 1 && words ? {names, words} : null;
+}
+function summonMany(text){                       // “summon echo, librarian and bob” · “dismiss echo, bob” · one name that is already in the box
+  const m = text.toLowerCase().replace(/[.!?]+$/, "").trim().match(/^(summon|call|invite|dismiss|release|excuse)\s+(?:the\s+)?([a-z0-9_@-]+(?:\s*(?:,|&|\+|\band\b)\s*(?:and\s+)?(?:the\s+)?[a-z0-9_@-]+)*)$/);
+  if (!m) return false;
+  const on = /^(summon|call|invite)$/.test(m[1]);
+  const words = m[2].split(/\s*(?:,|&|\+|\band\b)\s*/).map(w => w.replace(/^the\s+/, "").trim()).filter(Boolean);
+  if (words.length < 2){                         // one name: the kernel's own summon is tried first (see mitlWords); this box only answers for an agent it already holds
+    const one = rosterNamed(words[0]);
+    if (on || !one || !SELECTED.has(one.name) || SUMMONED.includes(one.name) || one.name === "mitl") return false;
+  }
+  el("msg mine", esc(text));
+  const hits = words.map(rosterNamed), unknown = words.filter((w, i) => !hits[i]);
+  const names = [...new Set(hits.filter(Boolean).map(h => h.name))];
+  if (on && names.length) SELECTED = new Set(names);                 // “summon a, b, c” names the whole group: these, and only these
+  if (!on) for (const n of names) SELECTED.delete(n);
+  if (!SELECTED.size){ const first = rosterNamed("librarian") || ROSTER.find(x => !x.refused && x.kind !== "firmware"); if (first) SELECTED.add(first.name); }
+  drawChips();
+  const now = [...SELECTED].join(", ");
+  sysline((names.length ? (on ? `You are now talking to ${esc(now)}.${SELECTED.size > 1 ? " Each message goes to all of them and each answers on its own. Say “dismiss " + esc(names[0]) + "” to drop one." : ""}`
+                              : `Dropped ${esc(names.join(", "))}. You are now talking to ${esc(now)}.${names.includes(now) ? " Someone must be there to answer, so it stays." : ""}`)
+                        : "Nothing changed.") +
+          (unknown.length ? ` Nobody here is called ${esc(unknown.join(", "))}.` : ""));
+  return true;
+}
+
+/* ---- THE ACTIVITY DRAWER (JB, 2026-12-31: "a constant stream of messages from firmware, residents, kernel ... filling the chat"; the One Chat cleanup, step 3).
+   What the kernel and the agents did on their own is drawn HERE, not in the conversation: the kernel's own asks, routine checks, grading.
+   What needs a person is never put here: a question that waits for a yes is pinned above the message box, and a notice that begins "This needs you" stays in the conversation. ---- */
+const ACT_CATS = {kernel: "the kernel's own asks", checks: "routine checks", reviews: "grading"};
+const ACT = {unseen: 0, show: "all"};
+function actIn(cat, cls, html){                  // one item of the drawer; what follows it (its reply) lands inside the same item
+  const box = document.getElementById("activity");
+  const item = document.createElement("div"); item.className = "act-item"; item.dataset.cat = cat;
+  item.hidden = ACT.show !== "all" && ACT.show !== cat;
+  const d = document.createElement("div"); d.className = cls; d.innerHTML = html; item.appendChild(d);
+  box.appendChild(item);
+  while (box.children.length > 300) box.firstChild.remove();        // the drawer keeps the latest 300; the whole record is in the Analyzer
+  if (!box.classList.contains("open")) ACT.unseen += 1;
+  box.scrollTop = box.scrollHeight; drawAct();
+  return d;
+}
+function drawAct(){
+  const box = document.getElementById("activity"), open = box.classList.contains("open"), n = box.children.length;
+  const c = document.getElementById("act-count");
+  c.textContent = !n ? "nothing yet" : open ? `${n} line${n === 1 ? "" : "s"}` : ACT.unseen ? `${ACT.unseen} new` : "nothing new";
+  c.className = !open && ACT.unseen ? "new" : "";
+  document.getElementById("act-toggle").textContent = open ? "hide" : "show";
+  const cats = document.getElementById("act-cats");
+  cats.innerHTML = !open ? "" : " · " + [["all", "all"], ...Object.entries(ACT_CATS)].map(([k, w]) =>
+    `<a data-cat="${k}" class="${ACT.show === k ? "on" : ""}">${esc(w)} ${k === "all" ? n : box.querySelectorAll(`.act-item[data-cat="${k}"]`).length}</a>`).join(" · ");
+  cats.querySelectorAll("a").forEach(a => a.onclick = () => { ACT.show = a.dataset.cat;
+    box.querySelectorAll(".act-item").forEach(i => i.hidden = ACT.show !== "all" && i.dataset.cat !== ACT.show); drawAct(); });
+}
+function toggleAct(open){
+  const box = document.getElementById("activity");
+  box.classList.toggle("open", open ?? !box.classList.contains("open"));
+  if (box.classList.contains("open")){ ACT.unseen = 0; box.scrollTop = box.scrollHeight; }
+  drawAct();
+}
+document.getElementById("act-toggle").onclick = () => toggleAct();
+function activityWords(text){                    // “show activity” · “hide activity”
+  const m = text.toLowerCase().replace(/[.!?]+$/, "").trim().match(/^(show|open|hide|close)\s+(?:the\s+)?activity$/);
+  if (!m) return false;
+  toggleAct(m[1] === "show" || m[1] === "open");
+  return true;
 }
 /* ---- W200 (JB's walk, 2026-12-23): ONE read of a door at a time, per page. After a restart every agent
    reconnects within seconds and each sends a notice; each notice used to start its own read of the crew
@@ -2078,6 +2178,9 @@ async function mitlWords(text){                  // "summon MITL" · "dismiss MI
     const r = await fetch("/summon", {method: "POST", headers: {"content-type": "application/json"},
       body: JSON.stringify({name: sm[2], summon: on, person: PERSON, session: SESSION || undefined})}).then(x=>x.json()).catch(()=>null);
     if (r && r.words){ sysline(esc(r.words)); loadIncludes(); return true; }
+    const here = rosterNamed(sm[2]);              // JB 2026-12-31: an agent that is here needs no summon from the kernel — it joins the people you are talking to
+    if (on && here && here.kind !== "firmware"){ SELECTED.add(here.name); drawChips();
+      sysline(`You are now talking to ${esc([...SELECTED].join(", "))}. Say “dismiss ${esc(here.name)}” to drop it.`); return true; }
     sysline(r && r.error ? esc(r.error) : "the summon door did not answer");
     return true;
   }
@@ -2132,6 +2235,8 @@ async function send(given, label, toOverride, parent){
   if (given == null && await seatWords(text)) return;      // P7 sp8 row 3: "leave my seat" · "my seat"
   if (given == null && await sessionWords(text)) return;   // P20 by words
   if (given == null && await exportWords(text)) return;    // "export compliance …" (P6 sp2)
+  if (given == null && activityWords(text)) return;       // "show activity" · "hide activity" (JB 2026-12-31: the activity drawer)
+  if (given == null && summonMany(text)) return;           // "summon echo, librarian" · "dismiss echo" (JB 2026-12-31: the summoned area)
   if (given == null && await mitlWords(text)) return;      // "summon MITL" · "what does the canon say …" (P6 sp3)
   if (given == null && await deviceWords(text)) return;    // "add this device" · "my devices" · "remove device …" (0.3.0 A0b)
   if (given == null && await identityWords(text)) return;  // "who lives here" · "approve the births" (0.3.0 A1: IDENTITIES BORN OF AN APPROVAL)
@@ -2160,12 +2265,13 @@ async function send(given, label, toOverride, parent){
   const kind = given == null ? (KIND_PIN || proposeKind(text)) : undefined;   // P23
   if (given == null){ KIND_PIN = null; drawKind(); }
   const named = given == null && !toOverride ? addressed(text) : null;   // W7: a name at the head selects that body alone
-  const to = named ? [named] : toOverride ? [...toOverride] : [...SELECTED];
+  const many = given == null && !toOverride ? addressedMany(text) : null;   // JB 2026-12-31: several names at the head — those agents, this one message
+  const to = many ? many.names : named ? [named] : toOverride ? [...toOverride] : [...SELECTED];
   // a synthesis is the human's CHOICE, never the human's words: it wears
   // its own label; the machine's prompt never appears as if typed
   el("msg mine", (label ? `<em>${esc(label)}</em>` : esc(text)) + (to.length > 1 || named
-    ? `<div class="who" style="text-align:right">→ ${esc(to.join(" + "))}${named ? " · by name" : ""}</div>` : ""));
-  const wire = workshopWire(text, to);           // Phase 8 sp3: the open draft's id rides the ask to the Workshop agent
+    ? `<div class="who" style="text-align:right">→ ${esc(to.join(" + "))}${named || many ? " · by name" : ""}</div>` : ""));
+  const wire = workshopWire(many ? many.words : text, to);           // Phase 8 sp3: the open draft's id rides the ask to the Workshop agent
   const r = await fetch("/ask", {method:"POST",
     headers:{"content-type":"application/json"},
     body: JSON.stringify({text: wire, to: to.length ? to : undefined,
@@ -2641,7 +2747,7 @@ async function onNotice(n){
   if (n.kind === "orreth.include.summoned.v1" || n.kind === "orreth.include.dismissed.v1"){ loadIncludes(); return; }
   if (n.kind === "orreth.feedback.given.v1"){ return; }   // the thumb's own line was said at the click
   if (n.kind.startsWith("orreth.experiment.") || n.kind === "orreth.verdict.v1"){   // Phase 8 sp4: THE EXPERIMENT's facts — the ref is the experiment (a verdict's is its own id)
-    if (n.kind === "orreth.verdict.v1"){ sysline("a reviewer wrote its signed verdict on an experiment — the proposal follows when every reviewer is done"); if (typeof wizVerdict === "function") wizVerdict(); return; }
+    if (n.kind === "orreth.verdict.v1"){ actIn("reviews", "journey", "A reviewer wrote a signed verdict. If it was on an experiment, the proposal comes to your conversation when every reviewer is done."); if (typeof wizVerdict === "function") wizVerdict(); return; }
     const r = await fetch("/experiments?id=" + encodeURIComponent(n.ref)).then(x=>x.json()).catch(()=>null);
     const x = r && r.experiment; if (!x) return;
     if (typeof wizExperiment === "function") wizExperiment(n, x);   // THE WIZARD follows its own agent's experiment — the card lands inline
@@ -2667,8 +2773,9 @@ async function onNotice(n){
     const vq = await askRead(n.ref, true);                                           // its clean result stays out of the chat (it is in the schedule's
     delete QUIET_CHECK[n.ref];                                                       // record); a concern, or a question for a person, is drawn whole, now
     if (!vq || vq.quiet) return;
-    el("msg mine", `<em>${esc(vq.target || "an agent")}'s standing check found something</em><div class="meta">${esc(vq.text)}</div>`);
-    PENDING[n.ref] = el("journey", `→ ${esc(vq.target || "the crew")} — checked…`);
+    const head = actIn("checks", "msg mine", `<em>${esc(vq.target || "an agent")}'s standing check found something</em><div class="meta">${esc(vq.text)}</div>`);
+    PENDING[n.ref] = elIn(head.parentElement, "journey", `→ ${esc(vq.target || "the crew")} — checked…`);
+    PENDING[n.ref]._into = head.parentElement;      // JB 2026-12-31: a check's finding is the kernel's to act on first — the drawer; a question for a person is still pinned
     line = PENDING[n.ref];
   }
   if (!line && n.kind.includes("confirm.needed")){   // P6.5 sp2: a hold this chat did not file — the keeper's
@@ -2698,11 +2805,14 @@ async function onNotice(n){
     const vk = await askRead(n.ref, true);          // W97: fresh — the reply is terminal                                              // dossier it handed a person — is an
     if (!vk || vk.served_by !== "the kernel" || vk.status !== "replied" || !vk.origin || vk.origin.kind !== "intention") return;
     const words = `“${esc((vk.origin.words || "").slice(0, 80))}”`;              // ask the kernel served itself: no
-    el("msg mine", `<em>the kernel acts · on the intention's authority · ${words}</em>` +   // ask.received rides the feed,
+    const needsYou = /^\s*This needs you\b/.test(vk.reply || ((vk.shape || {}).answer) || "");   // JB 2026-12-31: only a notice FOR a person stays in the conversation
+    const headK = needsYou ? null : actIn("kernel", "msg mine", `<em>the kernel acts · on the intention's authority · ${words}</em><div class="meta">${esc(vk.text)}</div>`);
+    const putK = (c, h) => headK ? elIn(headK.parentElement, c, h) : el(c, h);
+    if (needsYou) el("msg mine", `<em>the kernel acts · on the intention's authority · ${words}</em>` +   // ask.received rides the feed,
        `<div class="meta">${esc(vk.text)}</div>`);                               // so it is drawn from its reply
-    const bub = el("msg theirs", `<div class="who">the kernel</div>` + (vk.shape ? replyCard(vk.shape) : cite(plain(vk.reply || ""))));   // JB 2026-12-31: the kernel's notice in its own reply shape (the notes fold away), as the other two paths already drew it
+    const bub = putK("msg theirs", `<div class="who">the kernel</div>` + (vk.shape ? replyCard(vk.shape) : cite(plain(vk.reply || ""))));   // JB 2026-12-31: the kernel's notice in its own reply shape (the notes fold away), as the other two paths already drew it
     if (vk.reply) bub.prepend(copyBtn(() => stripMarks(vk.reply)));
-    if (SESSION && vk.session !== SESSION) el("journey", `in the intention's own session · ${hhmm(vk.replied_at || vk.asked_at)}`);
+    if (SESSION && vk.session !== SESSION) putK("journey", `in the intention's own session · ${hhmm(vk.replied_at || vk.asked_at)}`);
     return;
   }
   if (!line){                                     // an ask this chat did not file —
@@ -2713,10 +2823,11 @@ async function onNotice(n){
       const inc = ["planner", "critic", "grader", "mitl"].includes(v0.target);   // the base includes; the chips come by summon (Phase 8 sp6)
       const whose = v0.origin.by === "the kernel" ? "on the kernel's word" : `on ${esc(whoIs(v0.origin.by))}'s word · owned by the kernel`;
       const words = `“${esc((v0.origin.words || "").slice(0, 80))}”`;
-      if (inc){ sysline(`${whose} · ${words} → ${esc(v0.target)}: the next objective?`); return; }
-      el("msg mine", `<em>${whose} · ${words} → ${esc(v0.target || "the crew")}</em>` +   // the objective renders
-         `<div class="meta">${esc(v0.text)}</div>`);                                   // like any ask: its reply
-      PENDING[n.ref] = el("journey", `→ ${esc(v0.target || "the crew")} — on its way…`);   // lands HERE (walk #6)
+      if (inc){ actIn("kernel", "journey", `${whose} · ${words} → ${esc(v0.target)}: the next objective?`); return; }
+      const headI = actIn("kernel", "msg mine", `<em>${whose} · ${words} → ${esc(v0.target || "the crew")}</em>` +   // JB 2026-12-31: the kernel's own ask and its reply
+         `<div class="meta">${esc(v0.text)}</div>`);                                   // are drawn in the activity drawer, not the conversation
+      PENDING[n.ref] = elIn(headI.parentElement, "journey", `→ ${esc(v0.target || "the crew")} — on its way…`);
+      PENDING[n.ref]._into = headI.parentElement;
       PENDING[n.ref]._duty = true;                   // W21: not this session's human — its reply folds to one line
       return; }
     if (!v0 || !SESSION || v0.session !== SESSION) return;   // shown if it is THIS
@@ -2803,7 +2914,7 @@ function renderOutcome(id, v, line){
     }
   }
   const bubble = line._duty && v.status === "replied"
-    ? dutyBubble(name, v)                                                                   // W21: a duty's reply folds to one line
+    ? dutyBubble(name, v, line._into)                                                                   // W21: a duty's reply folds to one line
     : put("msg theirs", who + (v.shape ? replyCard(v.shape) : cite(plain(v.reply || "(no words came back)"))));   // STRUCTURED REPLIES sp1
   if (v.reply && !line._duty) bubble.prepend(copyBtn(() => stripMarks(v.reply)));            // W10
   if (v.reply && !line._duty && v.served_by !== "the kernel") bubble.appendChild(thumbs(id));   // Phase 8 sp5: Experience
@@ -2829,9 +2940,9 @@ function renderOutcome(id, v, line){
        ` · completed ${hhmm(v.replied_at)}` + (line._row || (v.proof && v.proof !== "L1") ? "" : ` (${secs(v.asked_at, v.replied_at)})`));  // when — W162: a held act's seconds were the person's own reading time, so they are not shown
   }
 }
-function dutyBubble(name, v){              // W21: a duty's reply — the body · the note's first line · the stamp; a click opens the whole bubble
+function dutyBubble(name, v, into){              // W21: a duty's reply — the body · the note's first line · the stamp; a click opens the whole bubble
   const first = stripMarks(v.reply || "(no words came back)").split("\n").map(x => x.trim()).find(x => x) || "(no words came back)";
-  const d = el("msg theirs duty-fold",
+  const d = (into ? (c, h) => elIn(into, c, h) : el)("msg theirs duty-fold",
     `<div class="note" title="a duty's reply — click to open it whole">${esc(name)} · ${esc(first.slice(0, 160))}${first.length > 160 ? "…" : ""}` +
     `<span class="meta"> · ${hhmm(v.replied_at || v.asked_at)}</span></div>` +
     `<div class="full" hidden><div class="who">${esc(name)}</div>${cite(plain(v.reply || "(no words came back)"))}</div>`);

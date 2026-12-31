@@ -4267,6 +4267,18 @@ no model had answered and 95 the kernel's own asks to the planner; 636 model cal
 Also: the Console's live path for the kernel's own notice draws the reply shape the kernel already
 built. Not built: the chat's activity drawer and the summoned area (steps 3 and 4, JB's to call).
 
+#### The activity drawer and the summoned area (2026-12-31)
+
+**JB's word:** “is it possible for you to do Step 3 and 4 and the commit and push”, with a second
+ask: more building per test run. Both are in the Console only; neither kernel changed.
+
+| # | Decision |
+|---|---|
+| 219 | The One Chat draws the kernel's and the agents' own work under ACTIVITY, not in the conversation: the kernel's own asks and their replies, a routine check that found something, the line for each grading. A question that waits for a yes is still pinned, and a notice that begins “This needs you” stays in the conversation. (JB's ask; what goes where is mine.) |
+| 220 | The box on the right of the chat is TALKING TO: the agents the next message goes to. Everyone else is folded under “call someone”. (JB's idea of a summoned area.) |
+| 221 | “summon a, b, c” names the whole group; one name adds to it; “dismiss a” drops one and one always stays; “a, b: words” is those agents for one message. A built-in agent's recorded summon through the kernel is unchanged. Mine. |
+| 222 | The group and the drawer are kept in the page, not by the kernel, so a reload loses both and nothing is recorded. Chosen to keep this change out of both kernels. Kernel-kept groups belong with the 0.3.0 Console rework, or sooner on JB's word. Mine. |
+
 ---
 
 ## 18. Questions for JB — each with why it is asked
