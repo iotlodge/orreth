@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp5, THE OPERATING STATE: the ground half · 2026-10-08
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — THE QUIET GRADER (JB's word 2026-12-31: "yes, build steps 1 and 2, commit and push when complete"): a routine check no model answered, and the kernel's own ask on an intention, are not handed to the grader · 2026-12-31
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (2026-10-08): the ground's watch declared at light beside the five · 2026-10-08
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W184 A THUMB'S WORDS ARE REVIEWED (JB's locks 2026-12-22): the fixed rules, the review ask and its form, the review beat, the list for a governing seat · 2026-12-22
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — `owner_of` and `propose`, the critic's proposal, for the Rust agent program's door · 2026-12-26
@@ -396,8 +397,12 @@ pub async fn grade_beat(g: &mut Ground, w: &World) -> Result<Vec<String>, RoadEr
              name FROM spine_joins WHERE did = a.served_by ORDER BY join_id DESC LIMIT 1) j ON true WHERE a.scope = $1 AND a.status = \
              'replied' AND a.reply IS NOT NULL AND a.served_by <> $2 AND NOT (a.served_by = ANY($3)) AND a.replied_at >= now() - \
              make_interval(mins => $4::int) AND a.text NOT LIKE $5 AND a.text NOT LIKE $7 AND a.ask_id NOT IN (SELECT ask_id FROM spine_grading WHERE scope = $1) \
-             AND NOT EXISTS (SELECT 1 FROM spine_verdicts v WHERE v.on_ask = a.ask_id) ORDER BY a.replied_at LIMIT $6",
-            &[&w.scope, &KERNEL, &reviewers, &(operating::GRADE_WINDOW_MIN as i32), &like, &operating::GRADE_PER_BEAT, &format!("{}%", operating::REVIEW_HEAD)],
+             AND NOT EXISTS (SELECT 1 FROM spine_verdicts v WHERE v.on_ask = a.ask_id) \
+             AND a.text NOT LIKE $8 AND NOT (a.text LIKE $9 AND NOT EXISTS (SELECT 1 FROM spine_meter mt WHERE mt.ask = a.ask_id)) \
+             ORDER BY a.replied_at LIMIT $6",
+            // JB 2026-12-31: the kernel's own ask on an intention ($8), and a standing check no AI model answered ($9), are not graded
+            &[&w.scope, &KERNEL, &reviewers, &(operating::GRADE_WINDOW_MIN as i32), &like, &operating::GRADE_PER_BEAT, &format!("{}%", operating::REVIEW_HEAD),
+              &format!("{}%", operating::INTENT_HEAD), &format!("{}%", operating::STANDING_HEAD)],
         )
         .await?;
     let mut asked = Vec::new();

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: an agent on duty under its own policy · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — THE QUIET GRADER (JB's word 2026-12-31: "yes, build steps 1 and 2, commit and push when complete"): the grader's check tells a grading that ended with no verdict from one still waiting, and says a finished failure once in its words, not as an alarm every five minutes · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: the daily review of the identity records (`identity-records`) · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — `observe_cloud`, each declared role read through the shelf tool at the agent's own tool door · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — `observe_estate` · `propose_estate` · `approve_estate`; every cloud read names the reader's own role (`cloud_args`) · 2026-12-26
@@ -310,33 +311,51 @@ pub const GRADING_WINDOW_H: i64 = 24;
 /// A reply handed over this many minutes ago with no verdict is late.
 pub const GRADING_LATE_MIN: i64 = 10;
 
-/// THE GRADING CHECK, judged (the grader, 0.3.0 B3). Of the replies the kernel handed to the grader in the
-/// last `GRADING_WINDOW_H` hours: how many, how many have a verdict, and how many have none after
-/// `GRADING_LATE_MIN` minutes. A concern is any reply left without a verdict that long.
-pub fn judge_grading(handed: i64, graded: i64, late: i64) -> (bool, String) {
+/// THE GRADING CHECK, judged (the grader, 0.3.0 B3; JB 2026-12-31). Of the replies the kernel handed to the
+/// grader in the last `GRADING_WINDOW_H` hours: how many, how many have a verdict, how many are still
+/// waiting after `GRADING_LATE_MIN` minutes (`late`), and how many gradings ENDED with no verdict
+/// (`failed`: the grading came back empty, failed, or was set to rest). A concern is a reply still
+/// waiting that long, or more than half the gradings ending with no verdict. A few that ended with no
+/// verdict are said in the words and are not a concern: nothing a person does brings them back.
+pub fn judge_grading(handed: i64, graded: i64, late: i64, failed: i64) -> (bool, String) {
     if handed == 0 {
         return (false, format!("No reply has been handed to me for grading in the last {GRADING_WINDOW_H} hours, so there is nothing to report."));
     }
-    if late == 0 {
+    let replies = if handed == 1 { "reply" } else { "replies" };
+    if late > 0 {
         return (
-            false,
+            true,
             format!(
-                "{graded} of the {handed} {} handed to me for grading in the last {GRADING_WINDOW_H} hours {} a verdict, and none has waited more than {GRADING_LATE_MIN} minutes. Nothing needs a person.",
-                if handed == 1 { "reply" } else { "replies" },
-                if graded == 1 { "has" } else { "have" }
+                "{late} of the {handed} {replies} handed to me for grading in the last {GRADING_WINDOW_H} hours {} no verdict after more than {GRADING_LATE_MIN} minutes. \
+                 The Trust measurement counts graded replies only, so {} missing from it. A person should check that my AI model is answering.",
+                if late == 1 { "has" } else { "have" },
+                if late == 1 { "it is" } else { "they are" }
             ),
         );
     }
-    (
-        true,
-        format!(
-            "{late} of the {handed} {} handed to me for grading in the last {GRADING_WINDOW_H} hours {} no verdict after more than {GRADING_LATE_MIN} minutes. \
-             The Trust measurement counts graded replies only, so {} missing from it. A person should check that my AI model is answering.",
-            if handed == 1 { "reply" } else { "replies" },
-            if late == 1 { "has" } else { "have" },
-            if late == 1 { "it is" } else { "they are" }
-        ),
-    )
+    if failed * 2 > handed {
+        return (
+            true,
+            format!(
+                "{failed} of the {handed} {replies} handed to me for grading in the last {GRADING_WINDOW_H} hours could not be graded: the grading came back empty, failed, or was set to rest. \
+                 That is more than half. A person should check that my AI model is answering."
+            ),
+        );
+    }
+    let head = format!(
+        "{graded} of the {handed} {replies} handed to me for grading in the last {GRADING_WINDOW_H} hours {} a verdict, and none has waited more than {GRADING_LATE_MIN} minutes.",
+        if graded == 1 { "has" } else { "have" }
+    );
+    if failed > 0 {
+        return (
+            false,
+            format!(
+                "{head} {failed} could not be graded (the grading came back empty, failed, or was set to rest), so {} missing from the Trust measurement. Nothing is waiting, and nothing needs a person.",
+                if failed == 1 { "it is" } else { "they are" }
+            ),
+        );
+    }
+    (false, format!("{head} Nothing needs a person."))
 }
 
 /// How far back the planner's check reads, and how long a plan may be awaited before it is late.
@@ -828,7 +847,7 @@ pub fn judge(observe: &str, given: &Value) -> Option<Judged> {
             done(concern, words, vec![])
         }
         "grading-answered" => {
-            let (concern, words) = judge_grading(given["handed"].as_i64()?, given["graded"].as_i64()?, given["late"].as_i64()?);
+            let (concern, words) = judge_grading(given["handed"].as_i64()?, given["graded"].as_i64()?, given["late"].as_i64()?, given["failed"].as_i64().unwrap_or(0));
             done(concern, words, vec![])
         }
         "improvements-reviewed" => {
@@ -1046,13 +1065,17 @@ pub async fn observe(g: &Ground, scope: &str, objective: &Value) -> Result<Seen,
             let r = g
                 .client()
                 .query_one(
-                    "SELECT count(*), count(*) FILTER (WHERE v.on_ask IS NOT NULL), count(*) FILTER (WHERE v.on_ask IS NULL AND gr.at < now() - make_interval(mins => $3::int)) \
+                    // `late`: no verdict and the grading ask is still open after the wait. `failed`: no verdict and the grading ask has ended. A grading ask that cannot be found counts as waiting: unknown is not ended.
+                    "SELECT count(*), count(*) FILTER (WHERE v.on_ask IS NOT NULL), \
+                     count(*) FILTER (WHERE v.on_ask IS NULL AND (ga.status IS NULL OR ga.status NOT IN ('replied', 'cancelled', 'refused', 'failed')) AND gr.at < now() - make_interval(mins => $3::int)), \
+                     count(*) FILTER (WHERE v.on_ask IS NULL AND ga.status IN ('replied', 'cancelled', 'refused', 'failed')) \
                      FROM spine_grading gr LEFT JOIN LATERAL (SELECT on_ask FROM spine_verdicts WHERE on_ask = gr.ask_id LIMIT 1) v ON true \
+                     LEFT JOIN spine_asks ga ON ga.ask_id = gr.grade_ask \
                      WHERE gr.scope = $1 AND gr.at > now() - make_interval(hours => $2::int)",
                     &[&scope, &(GRADING_WINDOW_H as i32), &(GRADING_LATE_MIN as i32)],
                 )
                 .await?;
-            let (concern, words) = judge_grading(r.get(0), r.get(1), r.get(2));
+            let (concern, words) = judge_grading(r.get(0), r.get(1), r.get(2), r.get(3));
             Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
         }
         Some("improvements-reviewed") => {
@@ -1820,17 +1843,28 @@ mod tests {
 
     #[test]
     fn the_graders_check_says_what_it_found_in_plain_words() {
-        assert_eq!(judge_grading(0, 0, 0), (false, "No reply has been handed to me for grading in the last 24 hours, so there is nothing to report.".to_string()));
+        assert_eq!(judge_grading(0, 0, 0, 0), (false, "No reply has been handed to me for grading in the last 24 hours, so there is nothing to report.".to_string()));
         assert_eq!(
-            judge_grading(7, 6, 0),
+            judge_grading(7, 6, 0, 0),
             (false, "6 of the 7 replies handed to me for grading in the last 24 hours have a verdict, and none has waited more than 10 minutes. Nothing needs a person.".to_string())
         );
-        assert_eq!(judge_grading(1, 1, 0).1, "1 of the 1 reply handed to me for grading in the last 24 hours has a verdict, and none has waited more than 10 minutes. Nothing needs a person.");
+        assert_eq!(judge_grading(1, 1, 0, 0).1, "1 of the 1 reply handed to me for grading in the last 24 hours has a verdict, and none has waited more than 10 minutes. Nothing needs a person.");
         assert_eq!(
-            judge_grading(7, 4, 3),
+            judge_grading(7, 4, 3, 0),
             (true, "3 of the 7 replies handed to me for grading in the last 24 hours have no verdict after more than 10 minutes. The Trust measurement counts graded replies only, so they are missing from it. A person should check that my AI model is answering.".to_string())
         );
-        assert!(judge_grading(2, 1, 1).1.starts_with("1 of the 2 replies handed to me for grading in the last 24 hours has no verdict") && judge_grading(2, 1, 1).1.contains("so it is missing from it"));
+        // JB 2026-12-31: a grading that ENDED with no verdict is said once in the words and is not an alarm; more than half is
+        assert_eq!(
+            judge_grading(619, 607, 0, 12),
+            (false, "607 of the 619 replies handed to me for grading in the last 24 hours have a verdict, and none has waited more than 10 minutes. 12 could not be graded (the grading came back empty, failed, or was set to rest), so they are missing from the Trust measurement. Nothing is waiting, and nothing needs a person.".to_string())
+        );
+        assert!(judge_grading(3, 2, 0, 1).1.contains("1 could not be graded") && judge_grading(3, 2, 0, 1).1.contains("so it is missing from the Trust measurement"));
+        assert_eq!(
+            judge_grading(4, 1, 0, 3),
+            (true, "3 of the 4 replies handed to me for grading in the last 24 hours could not be graded: the grading came back empty, failed, or was set to rest. That is more than half. A person should check that my AI model is answering.".to_string())
+        );
+        assert!(judge_grading(7, 4, 2, 1).0 && judge_grading(7, 4, 2, 1).1.starts_with("2 of the 7 replies"), "a reply still waiting comes first");
+        assert!(judge_grading(2, 1, 1, 0).1.starts_with("1 of the 2 replies handed to me for grading in the last 24 hours has no verdict") && judge_grading(2, 1, 1, 0).1.contains("so it is missing from it"));
     }
 
     #[test]

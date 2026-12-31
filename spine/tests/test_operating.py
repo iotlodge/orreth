@@ -179,6 +179,24 @@ def test_the_grader_hears_live_replies_and_signs_and_the_critic_proposes(pg, mon
     gid2 = a2.split("(")[1].rstrip(")")
     _serve(pg, grader, gid2, "I would rather not say.")
     assert op.live_verdicts(pg, aid2) == [] and op.measure(pg)["trust"]["value"] == 1.0
+    # THE QUIET GRADER (JB, 2026-12-31): a standing check no AI model answered is not graded, and neither is the kernel's
+    # own ask on an intention; a standing check a model did answer is
+    from orreth_spine import scheduler
+    check = scheduler.check_text("echo", "Check that the moon is round.", 300)
+    assert check.startswith(op.STANDING_HEAD) and intent.plan_words("resiliency", "keep it green", "red").startswith(op.INTENT_HEAD)
+    from orreth_spine import levers
+    assert levers.remedy_words("resiliency", "keep it green", "d", "l").startswith(op.INTENT_HEAD)
+    [quiet] = dispatch.submit_ask(pg, check, person=PERSON, to=["echo"])
+    [own] = dispatch.submit_ask(pg, op.INTENT_HEAD + "resiliency): keep it green", person=PERSON, to=["echo"])
+    [thought] = dispatch.submit_ask(pg, scheduler.check_text("echo", "Check the sun.", 300), person=PERSON, to=["echo"])
+    for one in (quiet, own, thought):
+        _serve(pg, echo, one)
+    pg.execute("INSERT INTO spine_meter (did, model, tokens_in, tokens_out, at, service, usd, stall, request_id, ok, scope, ask)"
+               " VALUES (%s, 'haiku', 1, 1, now(), 'minds', 0, NULL, 'req_quiet', true, %s, %s)", (echo.identity.did, u, thought))
+    handed = op.grade_beat(pg)
+    assert len(handed) == 1 and handed[0].startswith(f"{thought} by echo"), handed
+    assert pg.execute("SELECT count(*) FROM spine_grading WHERE ask_id IN (%s, %s)", (quiet, own)).fetchone()[0] == 0
+    _serve(pg, grader, handed[0].split("(")[1].rstrip(")"), "I would rather not say.")
     # THE IMPROVEMENT LOOP: an improvement marked on echo's reply → the critic asked under it → its PROPOSE tool lands a
     # draft under echo's OWNER (the world's owner here — echo holds no seat), marked with the marker
     from orreth_spine import seat

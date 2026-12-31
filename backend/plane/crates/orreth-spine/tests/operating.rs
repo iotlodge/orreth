@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp5, THE OPERATING STATE: the proof on the rig · 2026-10-08
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — THE QUIET GRADER (JB's word 2026-12-31: "yes, build steps 1 and 2"): a standing check no AI model answered, and the kernel's own ask on an intention, are never handed to the grader · 2026-12-31
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (2026-10-08): the kernel's sixth watch beside the five · 2026-10-08
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 //! THE OPERATING STATE'S PROOF (canon 0010 §7 · 0005 Phase 8 sp5), on the dev rig, by name:
@@ -225,6 +226,24 @@ async fn the_operating_state_is_measured_watched_and_the_grader_hears_live_repli
     let (_, m) = knock(port, "GET", "/measurements", None, &jb).await;
     assert!(m["measurements"]["trust"]["value"].is_null(), "unknown, never guessed: {}", m["measurements"]["trust"]);
     println!("graded · the grader was asked under a grading marker; its fake mind kept no form — said");
+
+    // ---- 3b. THE QUIET GRADER (JB, 2026-12-31): a standing check no AI model answered is not handed to the grader, and
+    //          neither is the kernel's own ask on an intention; a later ordinary reply still is, so the beat was alive
+    let check = format!("{}echo (every 5 minutes): \u{201c}Check that the moon is round.\u{201d} Fixed code runs it.", orreth_spine::operating::STANDING_HEAD);
+    let own = format!("{}resiliency): keep this world resilient", orreth_spine::operating::INTENT_HEAD);
+    let mut quiet = Vec::new();
+    for text in [check.as_str(), own.as_str(), "echo, the sun is warm"] {
+        let (s, a) = knock(port, "POST", "/ask", Some(&json!({"text": text, "to": ["echo"], "kind": "thought"})), &jb).await;   // a thought: the door must not read "every 5 minutes" as a new standing intention
+        assert_eq!(s, 201, "{a}");
+        let id = a["id"].as_str().or_else(|| a["ids"][0].as_str()).or_else(|| a["asks"][0]["ask_id"].as_str()).or_else(|| a["asks"][0].as_str()).unwrap_or_else(|| panic!("no id in {a}")).to_string();
+        wait_for(port, &format!("/ask/{id}"), &jb_wire, Duration::from_secs(60), |v| v["status"] == json!("replied")).await;
+        quiet.push(id);
+    }
+    let handed = |v: &Value, id: &str| v["asks"].as_array().is_some_and(|a| a.iter().any(|x| x["text"].as_str().is_some_and(|t| t.starts_with(&format!("grader, grade the reply {id} ")))));
+    let after = wait_for(port, "/asks", &jb_wire, Duration::from_secs(120), |v| handed(v, &quiet[2])).await;
+    assert!(!handed(&after, &quiet[0]), "a standing check no model answered is not graded: {after}");
+    assert!(!handed(&after, &quiet[1]), "the kernel's own ask on an intention is not graded: {after}");
+    println!("quiet · a routine check and the kernel's own ask were not handed to the grader; an ordinary reply was");
 
     // ---- W184 THE REVIEW BEAT: the waiting words are handed to the security agent, once; its fake mind keeps no form,
     //         so the words are HELD (unsure is never a pass) and stay readable by a governing person

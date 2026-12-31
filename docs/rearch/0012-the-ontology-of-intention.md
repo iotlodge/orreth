@@ -4251,6 +4251,22 @@ observation and metering, never governance), so it would not switch a minimum de
 
 *Next:* JB's answer to 8b row 1, and his walk.
 
+#### The quiet grader (2026-12-31)
+
+**JB's word**, after restarting the kernel and finding the chat flooded and a check repeating “12
+of 619 … have no verdict”: “yes, build steps 1 and 2, commit and push when complete.” Read from
+his running kernel: 638 replies handed to the grader in 24 hours, about 530 of them routine checks
+no model had answered and 95 the kernel's own asks to the planner; 636 model calls by the grader.
+
+| # | Decision |
+|---|---|
+| 216 | A standing check that no AI model answered is not handed to the grader: its ask begins “Standing check for” and the meter holds no call for it. One a model answered is graded. (JB's yes; the rule for telling them apart is mine.) |
+| 217 | The kernel's own ask on an intention (“INTENTION (serves …”) is not handed to the grader. (JB's yes.) |
+| 218 | The grader's check counts a grading that ENDED with no verdict apart from a reply still waiting. Waiting past ten minutes is a concern. Ended is said in the check's words and is a concern only when more than half ended so. Ended gradings are not tried again. Mine. |
+
+Also: the Console's live path for the kernel's own notice draws the reply shape the kernel already
+built. Not built: the chat's activity drawer and the summoned area (steps 3 and 4, JB's to call).
+
 ---
 
 ## 18. Questions for JB — each with why it is asked

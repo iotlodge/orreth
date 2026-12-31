@@ -2700,7 +2700,7 @@ async function onNotice(n){
     const words = `“${esc((vk.origin.words || "").slice(0, 80))}”`;              // ask the kernel served itself: no
     el("msg mine", `<em>the kernel acts · on the intention's authority · ${words}</em>` +   // ask.received rides the feed,
        `<div class="meta">${esc(vk.text)}</div>`);                               // so it is drawn from its reply
-    const bub = el("msg theirs", `<div class="who">the kernel</div>` + cite(plain(vk.reply || "")));
+    const bub = el("msg theirs", `<div class="who">the kernel</div>` + (vk.shape ? replyCard(vk.shape) : cite(plain(vk.reply || ""))));   // JB 2026-12-31: the kernel's notice in its own reply shape (the notes fold away), as the other two paths already drew it
     if (vk.reply) bub.prepend(copyBtn(() => stripMarks(vk.reply)));
     if (SESSION && vk.session !== SESSION) el("journey", `in the intention's own session · ${hhmm(vk.replied_at || vk.asked_at)}`);
     return;

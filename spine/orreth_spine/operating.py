@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp5, THE OPERATING STATE · 2026-10-08
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — THE QUIET GRADER (JB's word 2026-12-31: "yes, build steps 1 and 2, commit and push when complete"): a routine check no model answered, and the kernel's own ask on an intention, are not handed to the grader · 2026-12-31
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE GROUND CONNECTIONS CURE (2026-10-08): the kernel's sixth watch at light — `ground_connections >= ceiling − reserve` — beside the five · 2026-10-08
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W184 A THUMB'S WORDS ARE REVIEWED (JB's locks 2026-12-22): the fixed rules, the review ask and its form, the review beat, the list for a governing seat · 2026-12-22
 """THE OPERATING STATE (canon 0010 §7 · 0005 Phase 8 sp5; JB's Kernel Strategic Measurements,
@@ -69,6 +70,8 @@ BASE_INCLUDES = ("planner", "critic", "grader", "mitl")
 GRADE_HEAD = "grader, grade the reply"
 REVIEW_DIAL = "SPINE_FEEDBACK_REVIEW"           # W184: "0" turns the review of a thumb's words off (spend); unreviewed words stay unread
 REVIEW_HEAD = "security, review the words a person wrote with a thumb"
+STANDING_HEAD = "Standing check for "           # how every standing check's ask begins (scheduler.py · ask.rs)
+INTENT_HEAD = "INTENTION (serves "              # how the kernel's own ask on an intention begins (intent.py · levers.py)
 REVIEW_PER_BEAT = 5
 FEEDBACK_WORDS_MAX = 600                        # W184: characters; longer words are kept and held, never cut
 WAITING, PASSED, HELD = "waiting", "passed", "held"
@@ -614,7 +617,12 @@ def includes(conn, session: str | None = None, person: str | None = None) -> lis
 def grade_beat(conn, *, limit: int = GRADE_PER_BEAT) -> list[str]:
     """Under the `grade` beat: a body's reply of the last hour not yet graded is handed to the
     grader under the reply's own marker (an include's thought under a served ask's objective — the
-    hull's event edge), a few per beat, never the reviewers' own words, never a grading ask."""
+    hull's event edge), a few per beat, never the reviewers' own words, never a grading ask.
+
+    Two kinds of reply are not handed over (JB, 2026-12-31). A standing check that no AI model
+    answered: fixed code wrote it, so there is no thought to grade. And the kernel's own ask on an
+    intention ("what is the next objective?"): the kernel reads that answer itself. Grading these
+    was most of a day's grading, and each grading ask pushed the kernel's own checks red."""
     import os
     from . import dispatch
     ensure_schema(conn)
@@ -622,6 +630,8 @@ def grade_beat(conn, *, limit: int = GRADE_PER_BEAT) -> list[str]:
         return []
     if dispatch.absent(conn, "grader"):
         return []
+    from . import gateway
+    gateway.ensure_schema(conn)                  # the meter says whether a model answered
     u = ev.universe()
     cur = conn.cursor()
     cur.execute("SELECT DISTINCT did FROM spine_joins WHERE name IN ('grader', 'critic', 'identity', 'security')"
@@ -634,8 +644,9 @@ def grade_beat(conn, *, limit: int = GRADE_PER_BEAT) -> list[str]:
         " AND NOT (a.served_by = ANY(%s)) AND a.replied_at >= now() - make_interval(mins => %s)"
         " AND a.text NOT LIKE %s AND a.text NOT LIKE %s AND a.ask_id NOT IN (SELECT ask_id FROM spine_grading WHERE scope = %s)"
         " AND NOT EXISTS (SELECT 1 FROM spine_verdicts v WHERE v.on_ask = a.ask_id)"
+        " AND a.text NOT LIKE %s AND NOT (a.text LIKE %s AND NOT EXISTS (SELECT 1 FROM spine_meter mt WHERE mt.ask = a.ask_id))"
         " ORDER BY a.replied_at LIMIT %s",
-        (u, KERNEL, reviewers, GRADE_WINDOW_MIN, GRADE_HEAD + "%", REVIEW_HEAD + "%", u, limit))
+        (u, KERNEL, reviewers, GRADE_WINDOW_MIN, GRADE_HEAD + "%", REVIEW_HEAD + "%", u, INTENT_HEAD + "%", STANDING_HEAD + "%", limit))
     rows = cur.fetchall()
     asked = []
     from . import markers

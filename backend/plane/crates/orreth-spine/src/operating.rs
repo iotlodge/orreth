@@ -102,6 +102,10 @@ pub fn routes_to(intention_watches: Option<&Vec<Value>>, metric: &str) -> bool {
 
 pub const REVIEW_DIAL: &str = "SPINE_FEEDBACK_REVIEW";
 pub const REVIEW_HEAD: &str = "security, review the words a person wrote with a thumb";
+/// How every standing check's ask begins (`ask.rs`).
+pub const STANDING_HEAD: &str = "Standing check for ";
+/// How the kernel's own ask on an intention begins (`intent.rs` · `levers.rs`).
+pub const INTENT_HEAD: &str = "INTENTION (serves ";
 pub const REVIEW_PER_BEAT: i64 = 5;
 pub const FEEDBACK_WORDS_MAX: usize = 600;
 pub const WAITING: &str = "waiting";
