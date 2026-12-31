@@ -568,3 +568,9 @@ the same files, unchanged — before any module earns the word "ported".
     `depth_not_accepted` · `depth_served_words`, `depth_names`. `planning-v0.json` (100): `planning_names` gains the
     state `waiting`, its words and `bound_heads`; two `planning_says` cases for `waiting`. `schema-v0.json`: version 45,
     still 80 tables (new columns: `spine_meter.klass`; `spine_plan_makings.min_depth` · `wait_for` · `waits` · `served`).
+  - KEEPING ASKED, SET ASIDE, WRITTEN AGAIN (0.3.0 section 8b, step D; 2026-12-31) — `closing-v0.json` (202 cases):
+    `closing_keep_asked` (`input.chars` → `expect.asked`), `closing_keep_ask` (`input.name` · `words` · `chars` · `acts`
+    → `expect.words` · `kept`), `closing_worse` (`input.now` · `before` → `expect.why` · `said`), `closing_evolve`
+    (`input.name` · `version` · `words` · `why` · `lessons` → `expect.words` · `note` · `approve` · `said` · `lessons`);
+    two `closing_offer` cases for a plan set aside; `closing_names` gains the new fixed words. `planning-v0.json` (102):
+    the state `kept`. `schema-v0.json`: version 46, still 80 tables (new columns: `spine_saved_plans.aside` · `evolving`).

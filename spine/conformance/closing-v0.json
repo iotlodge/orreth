@@ -3024,14 +3024,26 @@
      "critic_good": "The critic looked back and said to use the same plan again.",
      "critic_revise": "The critic looked back and said to change this next time",
      "nobody_looked": "Nobody looked back on this job.",
-     "choose_no": "Send the form again without starting from that plan."
+     "choose_no": "Send the form again without starting from that plan.",
+     "aside": "This kept plan is set aside, so it is not offered. Put it back, drop it, or send it to be written again.",
+     "not_aside": "This kept plan is not set aside.",
+     "evolving": "A next version of this kept plan is already being written.",
+     "kept_next": "This plan is now the next version of your kept plan. Nothing in it was carried out.",
+     "evolve_by_you": "A plan that becomes a kept plan's next version is approved by its owner, whatever it holds.",
+     "not_kept_now": "the plan was not kept, because this job's plan is already kept or the job is no longer closed"
     },
     "named_depths": [
      "low",
      "medium",
      "high",
      "very-high"
-    ]
+    ],
+    "keep_tool": "plan.keep",
+    "keep_asked": [
+     "high",
+     "critical"
+    ],
+    "cause_kept_next": "its owner approved it as the next version of a kept plan, so it was kept and closed without being carried out"
    }
   },
   {
@@ -3987,6 +3999,1628 @@
      "Nobody looked back on this job.",
      "These numbers are what the agents reported. The kernel has not checked them for itself."
     ]
+   }
+  },
+  {
+   "name": "closing_keep_asked: nothing set",
+   "kind": "closing_keep_asked",
+   "input": {
+    "chars": {}
+   },
+   "expect": {
+    "asked": false
+   }
+  },
+  {
+   "name": "closing_keep_asked: null",
+   "kind": "closing_keep_asked",
+   "input": {
+    "chars": null
+   },
+   "expect": {
+    "asked": false
+   }
+  },
+  {
+   "name": "closing_keep_asked: low",
+   "kind": "closing_keep_asked",
+   "input": {
+    "chars": {
+     "criticality": "low"
+    }
+   },
+   "expect": {
+    "asked": false
+   }
+  },
+  {
+   "name": "closing_keep_asked: medium",
+   "kind": "closing_keep_asked",
+   "input": {
+    "chars": {
+     "criticality": "medium"
+    }
+   },
+   "expect": {
+    "asked": false
+   }
+  },
+  {
+   "name": "closing_keep_asked: high",
+   "kind": "closing_keep_asked",
+   "input": {
+    "chars": {
+     "criticality": "high"
+    }
+   },
+   "expect": {
+    "asked": true
+   }
+  },
+  {
+   "name": "closing_keep_asked: critical",
+   "kind": "closing_keep_asked",
+   "input": {
+    "chars": {
+     "criticality": "critical"
+    }
+   },
+   "expect": {
+    "asked": true
+   }
+  },
+  {
+   "name": "closing_keep_ask: 0 acts, high",
+   "kind": "closing_keep_ask",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "words": "Add the Tavily server and  publish a skill for it",
+    "chars": {
+     "criticality": "high"
+    },
+    "acts": []
+   },
+   "expect": {
+    "words": "Keep the plan of your job \"Add the Tavily server and publish a skill for it\" as onboard-a-tool-server for next time? Much depends on that job (high), so keeping its plan is asked like approving it. The plan holds no act that changes anything. Keeping it carries nothing out. A job that starts from it later is still planned, read and approved by itself.",
+    "kept": "the plan is kept as onboard-a-tool-server, version 3, and the next request like it will offer to start from it"
+   }
+  },
+  {
+   "name": "closing_keep_ask: 0 acts, critical",
+   "kind": "closing_keep_ask",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "words": "Add the Tavily server and  publish a skill for it",
+    "chars": {
+     "criticality": "critical"
+    },
+    "acts": []
+   },
+   "expect": {
+    "words": "Keep the plan of your job \"Add the Tavily server and publish a skill for it\" as onboard-a-tool-server for next time? Much depends on that job (critical), so keeping its plan is asked like approving it. The plan holds no act that changes anything. Keeping it carries nothing out. A job that starts from it later is still planned, read and approved by itself.",
+    "kept": "the plan is kept as onboard-a-tool-server, version 3, and the next request like it will offer to start from it"
+   }
+  },
+  {
+   "name": "closing_keep_ask: 1 acts, high",
+   "kind": "closing_keep_ask",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "words": "Add the Tavily server and  publish a skill for it",
+    "chars": {
+     "criticality": "high"
+    },
+    "acts": [
+     "services: register on tavily"
+    ]
+   },
+   "expect": {
+    "words": "Keep the plan of your job \"Add the Tavily server and publish a skill for it\" as onboard-a-tool-server for next time? Much depends on that job (high), so keeping its plan is asked like approving it. A job that starts from it would be planned from these acts: services: register on tavily. Keeping it carries nothing out. A job that starts from it later is still planned, read and approved by itself.",
+    "kept": "the plan is kept as onboard-a-tool-server, version 3, and the next request like it will offer to start from it"
+   }
+  },
+  {
+   "name": "closing_keep_ask: 1 acts, critical",
+   "kind": "closing_keep_ask",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "words": "Add the Tavily server and  publish a skill for it",
+    "chars": {
+     "criticality": "critical"
+    },
+    "acts": [
+     "services: register on tavily"
+    ]
+   },
+   "expect": {
+    "words": "Keep the plan of your job \"Add the Tavily server and publish a skill for it\" as onboard-a-tool-server for next time? Much depends on that job (critical), so keeping its plan is asked like approving it. A job that starts from it would be planned from these acts: services: register on tavily. Keeping it carries nothing out. A job that starts from it later is still planned, read and approved by itself.",
+    "kept": "the plan is kept as onboard-a-tool-server, version 3, and the next request like it will offer to start from it"
+   }
+  },
+  {
+   "name": "closing_keep_ask: 2 acts, high",
+   "kind": "closing_keep_ask",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "words": "Add the Tavily server and  publish a skill for it",
+    "chars": {
+     "criticality": "high"
+    },
+    "acts": [
+     "services: register on tavily",
+     "draft: draft on the skill tavily-search"
+    ]
+   },
+   "expect": {
+    "words": "Keep the plan of your job \"Add the Tavily server and publish a skill for it\" as onboard-a-tool-server for next time? Much depends on that job (high), so keeping its plan is asked like approving it. A job that starts from it would be planned from these acts: services: register on tavily; draft: draft on the skill tavily-search. Keeping it carries nothing out. A job that starts from it later is still planned, read and approved by itself.",
+    "kept": "the plan is kept as onboard-a-tool-server, version 3, and the next request like it will offer to start from it"
+   }
+  },
+  {
+   "name": "closing_keep_ask: 2 acts, critical",
+   "kind": "closing_keep_ask",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "words": "Add the Tavily server and  publish a skill for it",
+    "chars": {
+     "criticality": "critical"
+    },
+    "acts": [
+     "services: register on tavily",
+     "draft: draft on the skill tavily-search"
+    ]
+   },
+   "expect": {
+    "words": "Keep the plan of your job \"Add the Tavily server and publish a skill for it\" as onboard-a-tool-server for next time? Much depends on that job (critical), so keeping its plan is asked like approving it. A job that starts from it would be planned from these acts: services: register on tavily; draft: draft on the skill tavily-search. Keeping it carries nothing out. A job that starts from it later is still planned, read and approved by itself.",
+    "kept": "the plan is kept as onboard-a-tool-server, version 3, and the next request like it will offer to start from it"
+   }
+  },
+  {
+   "name": "closing_keep_ask: 14 acts, high",
+   "kind": "closing_keep_ask",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "words": "Add the Tavily server and  publish a skill for it",
+    "chars": {
+     "criticality": "high"
+    },
+    "acts": [
+     "tool0: act on thing 0",
+     "tool1: act on thing 1",
+     "tool2: act on thing 2",
+     "tool3: act on thing 3",
+     "tool4: act on thing 4",
+     "tool5: act on thing 5",
+     "tool6: act on thing 6",
+     "tool7: act on thing 7",
+     "tool8: act on thing 8",
+     "tool9: act on thing 9",
+     "tool10: act on thing 10",
+     "tool11: act on thing 11",
+     "tool12: act on thing 12",
+     "tool13: act on thing 13"
+    ]
+   },
+   "expect": {
+    "words": "Keep the plan of your job \"Add the Tavily server and publish a skill for it\" as onboard-a-tool-server for next time? Much depends on that job (high), so keeping its plan is asked like approving it. A job that starts from it would be planned from these acts: tool0: act on thing 0; tool1: act on thing 1; tool2: act on thing 2; tool3: act on thing 3; tool4: act on thing 4; tool5: act on thing 5; tool6: act on thing 6; tool7: act on thing 7; tool8: act on thing 8; tool9: act on thing 9; tool10: act on thing 10; tool11: act on thing 11; and more. Keeping it carries nothing out. A job that starts from it later is still planned, read and approved by itself.",
+    "kept": "the plan is kept as onboard-a-tool-server, version 3, and the next request like it will offer to start from it"
+   }
+  },
+  {
+   "name": "closing_keep_ask: 14 acts, critical",
+   "kind": "closing_keep_ask",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "words": "Add the Tavily server and  publish a skill for it",
+    "chars": {
+     "criticality": "critical"
+    },
+    "acts": [
+     "tool0: act on thing 0",
+     "tool1: act on thing 1",
+     "tool2: act on thing 2",
+     "tool3: act on thing 3",
+     "tool4: act on thing 4",
+     "tool5: act on thing 5",
+     "tool6: act on thing 6",
+     "tool7: act on thing 7",
+     "tool8: act on thing 8",
+     "tool9: act on thing 9",
+     "tool10: act on thing 10",
+     "tool11: act on thing 11",
+     "tool12: act on thing 12",
+     "tool13: act on thing 13"
+    ]
+   },
+   "expect": {
+    "words": "Keep the plan of your job \"Add the Tavily server and publish a skill for it\" as onboard-a-tool-server for next time? Much depends on that job (critical), so keeping its plan is asked like approving it. A job that starts from it would be planned from these acts: tool0: act on thing 0; tool1: act on thing 1; tool2: act on thing 2; tool3: act on thing 3; tool4: act on thing 4; tool5: act on thing 5; tool6: act on thing 6; tool7: act on thing 7; tool8: act on thing 8; tool9: act on thing 9; tool10: act on thing 10; tool11: act on thing 11; and more. Keeping it carries nothing out. A job that starts from it later is still planned, read and approved by itself.",
+    "kept": "the plan is kept as onboard-a-tool-server, version 3, and the next request like it will offer to start from it"
+   }
+  },
+  {
+   "name": "closing_worse: now clean; then clean",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now clean; then two rounds",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now clean; then a retry",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now clean; then a gap and a stop",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now clean; then held and slow",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now clean; then empty",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    },
+    "before": {}
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now clean; then null",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    },
+    "before": null
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now two rounds; then clean",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    }
+   },
+   "expect": {
+    "why": [
+     "The plan had to be written more than once."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: The plan had to be written more than once. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now two rounds; then two rounds",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now two rounds; then a retry",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now two rounds; then a gap and a stop",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now two rounds; then held and slow",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now two rounds; then empty",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    },
+    "before": {}
+   },
+   "expect": {
+    "why": [
+     "The plan had to be written more than once."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: The plan had to be written more than once. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now two rounds; then null",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    },
+    "before": null
+   },
+   "expect": {
+    "why": [
+     "The plan had to be written more than once."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: The plan had to be written more than once. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now a retry; then clean",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    }
+   },
+   "expect": {
+    "why": [
+     "An objective was not done the first time."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: An objective was not done the first time. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now a retry; then two rounds",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now a retry; then a retry",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now a retry; then a gap and a stop",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now a retry; then held and slow",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now a retry; then empty",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    },
+    "before": {}
+   },
+   "expect": {
+    "why": [
+     "An objective was not done the first time."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: An objective was not done the first time. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now a retry; then null",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    },
+    "before": null
+   },
+   "expect": {
+    "why": [
+     "An objective was not done the first time."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: An objective was not done the first time. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now a gap and a stop; then clean",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    }
+   },
+   "expect": {
+    "why": [
+     "Something was missing when the work started.",
+     "A reviewer said the plan must not go on."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: Something was missing when the work started. A reviewer said the plan must not go on. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now a gap and a stop; then two rounds",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    }
+   },
+   "expect": {
+    "why": [
+     "Something was missing when the work started.",
+     "A reviewer said the plan must not go on."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: Something was missing when the work started. A reviewer said the plan must not go on. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now a gap and a stop; then a retry",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    }
+   },
+   "expect": {
+    "why": [
+     "Something was missing when the work started.",
+     "A reviewer said the plan must not go on."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: Something was missing when the work started. A reviewer said the plan must not go on. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now a gap and a stop; then a gap and a stop",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now a gap and a stop; then held and slow",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now a gap and a stop; then empty",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    },
+    "before": {}
+   },
+   "expect": {
+    "why": [
+     "Something was missing when the work started.",
+     "A reviewer said the plan must not go on."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: Something was missing when the work started. A reviewer said the plan must not go on. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now a gap and a stop; then null",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    },
+    "before": null
+   },
+   "expect": {
+    "why": [
+     "Something was missing when the work started.",
+     "A reviewer said the plan must not go on."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: Something was missing when the work started. A reviewer said the plan must not go on. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now held and slow; then clean",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    }
+   },
+   "expect": {
+    "why": [
+     "An act that was not on the plan stopped to ask you.",
+     "More than half the time was spent waiting for you."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: An act that was not on the plan stopped to ask you. More than half the time was spent waiting for you. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now held and slow; then two rounds",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    }
+   },
+   "expect": {
+    "why": [
+     "An act that was not on the plan stopped to ask you.",
+     "More than half the time was spent waiting for you."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: An act that was not on the plan stopped to ask you. More than half the time was spent waiting for you. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now held and slow; then a retry",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    }
+   },
+   "expect": {
+    "why": [
+     "An act that was not on the plan stopped to ask you.",
+     "More than half the time was spent waiting for you."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: An act that was not on the plan stopped to ask you. More than half the time was spent waiting for you. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now held and slow; then a gap and a stop",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now held and slow; then held and slow",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now held and slow; then empty",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    },
+    "before": {}
+   },
+   "expect": {
+    "why": [
+     "An act that was not on the plan stopped to ask you.",
+     "More than half the time was spent waiting for you."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: An act that was not on the plan stopped to ask you. More than half the time was spent waiting for you. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now held and slow; then null",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    },
+    "before": null
+   },
+   "expect": {
+    "why": [
+     "An act that was not on the plan stopped to ask you.",
+     "More than half the time was spent waiting for you."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: An act that was not on the plan stopped to ask you. More than half the time was spent waiting for you. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse: now empty; then clean",
+   "kind": "closing_worse",
+   "input": {
+    "now": {},
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now empty; then two rounds",
+   "kind": "closing_worse",
+   "input": {
+    "now": {},
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now empty; then a retry",
+   "kind": "closing_worse",
+   "input": {
+    "now": {},
+    "before": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now empty; then a gap and a stop",
+   "kind": "closing_worse",
+   "input": {
+    "now": {},
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now empty; then held and slow",
+   "kind": "closing_worse",
+   "input": {
+    "now": {},
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now empty; then empty",
+   "kind": "closing_worse",
+   "input": {
+    "now": {},
+    "before": {}
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now empty; then null",
+   "kind": "closing_worse",
+   "input": {
+    "now": {},
+    "before": null
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now null; then clean",
+   "kind": "closing_worse",
+   "input": {
+    "now": null,
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now null; then two rounds",
+   "kind": "closing_worse",
+   "input": {
+    "now": null,
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 2
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now null; then a retry",
+   "kind": "closing_worse",
+   "input": {
+    "now": null,
+    "before": {
+     "objectives": 3,
+     "first_time": 2,
+     "rounds": 1,
+     "again": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now null; then a gap and a stop",
+   "kind": "closing_worse",
+   "input": {
+    "now": null,
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "gaps_opened": 1,
+     "stops": 1
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now null; then held and slow",
+   "kind": "closing_worse",
+   "input": {
+    "now": null,
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "rounds": 1,
+     "held": 1,
+     "seconds": 200,
+     "waiting_seconds": 150
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now null; then empty",
+   "kind": "closing_worse",
+   "input": {
+    "now": null,
+    "before": {}
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_worse: now null; then null",
+   "kind": "closing_worse",
+   "input": {
+    "now": null,
+    "before": null
+   },
+   "expect": {
+    "why": [],
+    "said": null
+   }
+  },
+  {
+   "name": "closing_evolve: version 1, 1 reasons",
+   "kind": "closing_evolve",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "version": 1,
+    "words": "Add the Tavily server and publish a skill for it",
+    "why": [
+     "The plan had to be written more than once."
+    ],
+    "lessons": [
+     "add-server: ask for the key's name on the form",
+     "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+     "lesson 0",
+     "lesson 1",
+     "lesson 2",
+     "lesson 3",
+     "lesson 4",
+     "lesson 5",
+     "lesson 6",
+     "lesson 7",
+     "lesson 8"
+    ]
+   },
+   "expect": {
+    "words": "Write the next version of the kept plan onboard-a-tool-server (now version 1), which was for: Add the Tavily server and publish a skill for it When it was used again the job went worse than the one it came from: The plan had to be written more than once. Find the cause and change the plan so that does not happen again.",
+    "note": "This job writes version 2 of your kept plan onboard-a-tool-server. When you approve its plan, the plan is kept as that version. Nothing in it is carried out.",
+    "approve": "Approve this plan as version 2 of your kept plan onboard-a-tool-server? Nothing in it is carried out now. A job that starts from it later is still planned, read and approved by itself.",
+    "said": "Version 2 of your kept plan onboard-a-tool-server is kept, and it is offered again. Nothing was carried out. Say: my kept plans.",
+    "lessons": [
+     "When the last version was used again: The plan had to be written more than once.",
+     "add-server: ask for the key's name on the form",
+     "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+     "lesson 0",
+     "lesson 1",
+     "lesson 2",
+     "lesson 3",
+     "lesson 4"
+    ]
+   }
+  },
+  {
+   "name": "closing_evolve: version 4, 1 reasons",
+   "kind": "closing_evolve",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "version": 4,
+    "words": "Add the Tavily server and publish a skill for it",
+    "why": [
+     "The plan had to be written more than once."
+    ],
+    "lessons": [
+     "add-server: ask for the key's name on the form",
+     "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+     "lesson 0",
+     "lesson 1",
+     "lesson 2",
+     "lesson 3",
+     "lesson 4",
+     "lesson 5",
+     "lesson 6",
+     "lesson 7",
+     "lesson 8"
+    ]
+   },
+   "expect": {
+    "words": "Write the next version of the kept plan onboard-a-tool-server (now version 4), which was for: Add the Tavily server and publish a skill for it When it was used again the job went worse than the one it came from: The plan had to be written more than once. Find the cause and change the plan so that does not happen again.",
+    "note": "This job writes version 5 of your kept plan onboard-a-tool-server. When you approve its plan, the plan is kept as that version. Nothing in it is carried out.",
+    "approve": "Approve this plan as version 5 of your kept plan onboard-a-tool-server? Nothing in it is carried out now. A job that starts from it later is still planned, read and approved by itself.",
+    "said": "Version 5 of your kept plan onboard-a-tool-server is kept, and it is offered again. Nothing was carried out. Say: my kept plans.",
+    "lessons": [
+     "When the last version was used again: The plan had to be written more than once.",
+     "add-server: ask for the key's name on the form",
+     "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+     "lesson 0",
+     "lesson 1",
+     "lesson 2",
+     "lesson 3",
+     "lesson 4"
+    ]
+   }
+  },
+  {
+   "name": "closing_evolve: version 1, 2 reasons",
+   "kind": "closing_evolve",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "version": 1,
+    "words": "Add the Tavily server and publish a skill for it",
+    "why": [
+     "An objective was not done the first time.",
+     "Something was missing when the work started."
+    ],
+    "lessons": [
+     "add-server: ask for the key's name on the form",
+     "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+     "lesson 0",
+     "lesson 1",
+     "lesson 2",
+     "lesson 3",
+     "lesson 4",
+     "lesson 5",
+     "lesson 6",
+     "lesson 7",
+     "lesson 8"
+    ]
+   },
+   "expect": {
+    "words": "Write the next version of the kept plan onboard-a-tool-server (now version 1), which was for: Add the Tavily server and publish a skill for it When it was used again the job went worse than the one it came from: An objective was not done the first time. Something was missing when the work started. Find the cause and change the plan so that does not happen again.",
+    "note": "This job writes version 2 of your kept plan onboard-a-tool-server. When you approve its plan, the plan is kept as that version. Nothing in it is carried out.",
+    "approve": "Approve this plan as version 2 of your kept plan onboard-a-tool-server? Nothing in it is carried out now. A job that starts from it later is still planned, read and approved by itself.",
+    "said": "Version 2 of your kept plan onboard-a-tool-server is kept, and it is offered again. Nothing was carried out. Say: my kept plans.",
+    "lessons": [
+     "When the last version was used again: An objective was not done the first time. Something was missing when the work started.",
+     "add-server: ask for the key's name on the form",
+     "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+     "lesson 0",
+     "lesson 1",
+     "lesson 2",
+     "lesson 3",
+     "lesson 4"
+    ]
+   }
+  },
+  {
+   "name": "closing_evolve: version 4, 2 reasons",
+   "kind": "closing_evolve",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "version": 4,
+    "words": "Add the Tavily server and publish a skill for it",
+    "why": [
+     "An objective was not done the first time.",
+     "Something was missing when the work started."
+    ],
+    "lessons": [
+     "add-server: ask for the key's name on the form",
+     "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+     "lesson 0",
+     "lesson 1",
+     "lesson 2",
+     "lesson 3",
+     "lesson 4",
+     "lesson 5",
+     "lesson 6",
+     "lesson 7",
+     "lesson 8"
+    ]
+   },
+   "expect": {
+    "words": "Write the next version of the kept plan onboard-a-tool-server (now version 4), which was for: Add the Tavily server and publish a skill for it When it was used again the job went worse than the one it came from: An objective was not done the first time. Something was missing when the work started. Find the cause and change the plan so that does not happen again.",
+    "note": "This job writes version 5 of your kept plan onboard-a-tool-server. When you approve its plan, the plan is kept as that version. Nothing in it is carried out.",
+    "approve": "Approve this plan as version 5 of your kept plan onboard-a-tool-server? Nothing in it is carried out now. A job that starts from it later is still planned, read and approved by itself.",
+    "said": "Version 5 of your kept plan onboard-a-tool-server is kept, and it is offered again. Nothing was carried out. Say: my kept plans.",
+    "lessons": [
+     "When the last version was used again: An objective was not done the first time. Something was missing when the work started.",
+     "add-server: ask for the key's name on the form",
+     "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+     "lesson 0",
+     "lesson 1",
+     "lesson 2",
+     "lesson 3",
+     "lesson 4"
+    ]
+   }
+  },
+  {
+   "name": "closing_evolve: version 1, 0 reasons",
+   "kind": "closing_evolve",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "version": 1,
+    "words": "Add the Tavily server and publish a skill for it",
+    "why": [],
+    "lessons": [
+     "add-server: ask for the key's name on the form",
+     "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+     "lesson 0",
+     "lesson 1",
+     "lesson 2",
+     "lesson 3",
+     "lesson 4",
+     "lesson 5",
+     "lesson 6",
+     "lesson 7",
+     "lesson 8"
+    ]
+   },
+   "expect": {
+    "words": "Write the next version of the kept plan onboard-a-tool-server (now version 1), which was for: Add the Tavily server and publish a skill for it When it was used again the job went worse than the one it came from: Find the cause and change the plan so that does not happen again.",
+    "note": "This job writes version 2 of your kept plan onboard-a-tool-server. When you approve its plan, the plan is kept as that version. Nothing in it is carried out.",
+    "approve": "Approve this plan as version 2 of your kept plan onboard-a-tool-server? Nothing in it is carried out now. A job that starts from it later is still planned, read and approved by itself.",
+    "said": "Version 2 of your kept plan onboard-a-tool-server is kept, and it is offered again. Nothing was carried out. Say: my kept plans.",
+    "lessons": [
+     "add-server: ask for the key's name on the form",
+     "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+     "lesson 0",
+     "lesson 1",
+     "lesson 2",
+     "lesson 3",
+     "lesson 4",
+     "lesson 5"
+    ]
+   }
+  },
+  {
+   "name": "closing_evolve: version 4, 0 reasons",
+   "kind": "closing_evolve",
+   "input": {
+    "name": "onboard-a-tool-server",
+    "version": 4,
+    "words": "Add the Tavily server and publish a skill for it",
+    "why": [],
+    "lessons": [
+     "add-server: ask for the key's name on the form",
+     "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+     "lesson 0",
+     "lesson 1",
+     "lesson 2",
+     "lesson 3",
+     "lesson 4",
+     "lesson 5",
+     "lesson 6",
+     "lesson 7",
+     "lesson 8"
+    ]
+   },
+   "expect": {
+    "words": "Write the next version of the kept plan onboard-a-tool-server (now version 4), which was for: Add the Tavily server and publish a skill for it When it was used again the job went worse than the one it came from: Find the cause and change the plan so that does not happen again.",
+    "note": "This job writes version 5 of your kept plan onboard-a-tool-server. When you approve its plan, the plan is kept as that version. Nothing in it is carried out.",
+    "approve": "Approve this plan as version 5 of your kept plan onboard-a-tool-server? Nothing in it is carried out now. A job that starts from it later is still planned, read and approved by itself.",
+    "said": "Version 5 of your kept plan onboard-a-tool-server is kept, and it is offered again. Nothing was carried out. Say: my kept plans.",
+    "lessons": [
+     "add-server: ask for the key's name on the form",
+     "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+     "lesson 0",
+     "lesson 1",
+     "lesson 2",
+     "lesson 3",
+     "lesson 4",
+     "lesson 5"
+    ]
+   }
+  },
+  {
+   "name": "closing_offer: every kept plan set aside",
+   "kind": "closing_offer",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [
+     {
+      "saved_id": "svd_med",
+      "name": "onboard-a-tool-server",
+      "version": 2,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+      "carried": {
+       "criticality": "medium",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      },
+      "aside": {
+       "why": [
+        "The plan had to be written more than once."
+       ],
+       "job": "int_x"
+      }
+     },
+     {
+      "saved_id": "svd_hi",
+      "name": "onboard-carefully",
+      "version": 1,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory carefully",
+      "carried": {
+       "criticality": "critical",
+       "criticality_of": "business",
+       "classification": "restricted",
+       "regulation": [
+        "pii"
+       ],
+       "reasoning_depth": "auto"
+      },
+      "aside": {
+       "why": [
+        "The plan had to be written more than once."
+       ],
+       "job": "int_x"
+      }
+     },
+     {
+      "saved_id": "svd_poem",
+      "name": "autumn-report",
+      "version": 1,
+      "words": "look up how the autumn report is filed, create a summary, and place it with the team",
+      "carried": {
+       "criticality": "critical",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      },
+      "aside": {
+       "why": [
+        "The plan had to be written more than once."
+       ],
+       "job": "int_x"
+      }
+     }
+    ],
+    "carry": {
+     "criticality": "medium",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    }
+   },
+   "expect": {
+    "suggested": null,
+    "not_offered": null
+   }
+  },
+  {
+   "name": "closing_offer: every kept plan with a null aside",
+   "kind": "closing_offer",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [
+     {
+      "saved_id": "svd_med",
+      "name": "onboard-a-tool-server",
+      "version": 2,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+      "carried": {
+       "criticality": "medium",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      },
+      "aside": null
+     },
+     {
+      "saved_id": "svd_hi",
+      "name": "onboard-carefully",
+      "version": 1,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory carefully",
+      "carried": {
+       "criticality": "critical",
+       "criticality_of": "business",
+       "classification": "restricted",
+       "regulation": [
+        "pii"
+       ],
+       "reasoning_depth": "auto"
+      },
+      "aside": null
+     },
+     {
+      "saved_id": "svd_poem",
+      "name": "autumn-report",
+      "version": 1,
+      "words": "look up how the autumn report is filed, create a summary, and place it with the team",
+      "carried": {
+       "criticality": "critical",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      },
+      "aside": null
+     }
+    ],
+    "carry": {
+     "criticality": "medium",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    }
+   },
+   "expect": {
+    "suggested": {
+     "saved_id": "svd_med",
+     "name": "onboard-a-tool-server",
+     "version": 2,
+     "alike": 85
+    },
+    "not_offered": null
    }
   }
  ]

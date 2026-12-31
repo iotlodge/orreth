@@ -4,6 +4,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the toolkeeper reviews a plan that changes the shelf of tools, and security a plan that brings in a tool server; the page says which job a job builds for (`builds`) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the planner is handed a kept plan the owner chose to start from; the page carries the job's close · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): THE MINIMUM DEPTH — set when the making opens and raised by a grave act in the plan (written again at the higher depth), no ask filed that no model at the minimum can serve (the job waits and starts again by itself), each answer checked against the meter · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): the state `kept` (a plan that became a kept plan's next version) · such a plan is never approved by rule, and its approval question says nothing is carried out · 2026-12-31
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -65,7 +66,7 @@ ROUNDS_MAX = 3                       # the planner writes the plan at most this 
 PLAN_WAIT_S = 300
 CRITIC_WAIT_S = 240
 REVIEW_WAIT_S = 240
-STATES = ("planning", "checking", "review", "proposed", "stuck", "stopped", "approved", "refused", "running", "done", "blocked", "waiting")
+STATES = ("planning", "checking", "review", "proposed", "stuck", "stopped", "approved", "refused", "running", "done", "blocked", "waiting", "kept")
 MOVING = ("planning", "checking", "review", "waiting")
 PLAN_HEAD = "WRITE THE PLAN"         # the words each of the kernel's asks opens with; an agent's own flow routes on them
 CRITIC_HEAD = "CHECK THIS PLAN"
@@ -87,6 +88,7 @@ SAYS = {
     "refused": "You sent this plan back. Nothing on it will run. You can ask for it to be written again.",
     "stuck": "The plan could not be written.",
     "waiting": "Waiting for an AI model that can think at the depth this job needs. The job starts again by itself when one is there.",
+    "kept": "This plan is now the next version of your kept plan. Nothing in it was carried out.",
     "stopped": "The job was stopped.",
 }
 AGAIN = "The planner is writing the plan again, with the points raised."
@@ -302,7 +304,7 @@ def says(state: str, round_no: int = 1, note: str | None = None, names=()) -> st
         return AGAIN
     if state == "review" and names:
         return "The plan is with its reviewers: " + ", ".join(names) + "."
-    if state in ("stuck", "waiting"):
+    if state in ("stuck", "waiting", "kept"):
         return note or SAYS[state]
     if state == "approved" and note == APPROVED_BY_RULE:
         return APPROVED_BY_RULE
@@ -615,7 +617,9 @@ def _to_review(conn, row: dict, it: dict, body: dict, critique: dict | None, not
 def _propose(conn, row: dict, it: dict, rs: list) -> None:
     from . import levers
     plans.propose(conn, row["plan_id"], cause=CAUSE_PROPOSED)
-    by_rule = plans.approve_by_rule(conn, row["plan_id"]) is not None      # slice 4: a plan that only reads needs no approval (JB's decision 2)
+    from . import closing
+    # slice 4: a plan that only reads needs no approval (JB's decision 2). Step D: a plan that becomes a kept plan's next version always needs its owner's yes.
+    by_rule = closing.evolves(conn, row["intention_id"]) is None and plans.approve_by_rule(conn, row["plan_id"]) is not None
     said = levers.kernel_row(conn, person=row["person"], session=row["session"], text=row["words"],
                              reply=READY_READS if by_rule else READY, parent_marker=it["marker"])
     notes = list(row.get("notes") or []) + ([APPROVED_BY_RULE] if by_rule else [])
@@ -792,8 +796,11 @@ def approve(conn, intention_id: str, *, person: str, session: str | None = None)
                 " AND held IS NOT NULL AND held::jsonb->>'tool' = %s AND held::jsonb->'args'->>'plan_id' = %s ORDER BY asked_at DESC LIMIT 1",
                 (ev.universe(), proof.KERNEL, person, plans.APPROVE_TOOL, plan["plan_id"]))
     r = cur.fetchone()
+    from . import closing
+    ev_ = closing.evolves(conn, intention_id)              # step D: this yes keeps the plan as a kept plan's next version; nothing is carried out
     held = r[0] if r else proof.hold_kernel_act(
-        conn, text=plans.approve_ask_words(it["words"], plan["version"], asks_["covered"], asks_["at_the_moment"], headline(row["reviews"])),
+        conn, text=(closing.evolve_approve_words(ev_["name"], closing.next_version(conn, ev_)) if ev_ else
+                    plans.approve_ask_words(it["words"], plan["version"], asks_["covered"], asks_["at_the_moment"], headline(row["reviews"]))),
         person=person, tool=plans.APPROVE_TOOL, args={"plan_id": plan["plan_id"], "pin": plan["pin"], "intention_id": intention_id},
         level=level, session=session, cls="grave" if level == "L3-code" else "consequential")
     return {"held": held, "level": level, "plan_id": plan["plan_id"], "covered": len(asks_["covered"]),

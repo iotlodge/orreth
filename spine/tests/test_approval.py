@@ -200,7 +200,7 @@ def test_a_plan_that_only_reads_needs_no_approval_and_a_stopped_plan_needs_the_c
 
     # a reviewer said the plan must not go on: the owner may still approve, and it takes the six-digit code
     # 8b: a critical job is planned and judged at very high depth, so a deep AI model must be in the Stable or the job waits
-    stable.register_mind(pg, "deep1", stable.deal("claude-deep-test", "anthropic", klass="deep"), by=me)
+    stable.register_mind(pg, "deep1", stable.deal("claude-deep-test", "anthropic", klass="deep", key=None), by=me)
     stop = {"points": ["Nothing says how a bad change is put right"], "reason": "no way back", "verdict": "stop"}
     iid = _proposed(pg, me, _plan(), words="update the production payment router and deploy it", form=dict(FORM, questions=[]),
                     chars={"criticality": "critical"}, reviews={"mitl": stop})

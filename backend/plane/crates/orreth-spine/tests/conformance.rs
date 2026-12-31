@@ -30,6 +30,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): the gap road — the `gap_*` kinds (gaps-v0); `delivery_ask` carries what was built and what the person added · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30): close and learn — the `closing_*` kinds (closing-v0) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the `depth_*` kinds (depth-v0) · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31): `closing_keep_asked` · `closing_keep_ask` · `closing_worse` · `closing_evolve` · 2026-12-31
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -104,6 +105,7 @@ const PORTED_KINDS: &[&str] = &[
     // 0.3.0 section 8b, steps B and C (depth-v0): depth chooses the model, and the minimum depth
     "depth_minimum", "depth_min_words", "depth_run_at", "depth_runs_words", "depth_need", "depth_meets", "depth_bound", "depth_route",
     "depth_wait_words", "depth_not_accepted", "depth_served_words", "depth_names",
+    "closing_keep_asked", "closing_keep_ask", "closing_worse", "closing_evolve", // 8b step D
     "closing_carried", "closing_fits", "closing_offer", "closing_evidence", // 8b step A: made under · only downward · the evidence at the button // slice 7 (closing-v0): close and learn
     "plan_record_of", "plan_call", "plan_class_of", "plan_lines", "plan_pick", "plan_strength", "plan_approve_words", "plan_held_why", "plan_approved",
     "intake_size", "intake_fronted", "intake_propose", "intake_size_ask", "intake_sized_of", "intake_read_form", "intake_merge",
@@ -2174,6 +2176,28 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "closing_compare" => same!(json!(closing::compare(&inp["now"], &inp["before"], &inp["name"])), exp["lines"].clone(), "beside the first job"),
         "closing_summary" => same!(closing::summary(&inp["closes"]), exp.clone(), "the sum"),
         "closing_names" => same!(closing::names(), exp.clone(), "names"),
+        // 8b step D: rows 13 and 14, and "send through evolution"
+        "closing_keep_asked" => same!(json!(closing::keep_asked(&inp["chars"])), exp["asked"].clone(), "asked"),
+        "closing_keep_ask" => same!(
+            json!({"words": closing::keep_ask_words(&inp["name"], &inp["words"], &inp["chars"], &inp["acts"]), "kept": closing::kept_words(&inp["name"], 3)}),
+            exp.clone(),
+            "the question and the answer"
+        ),
+        "closing_worse" => {
+            let why = closing::worse(&inp["now"], &inp["before"]);
+            let said = if why.is_empty() { Value::Null } else { json!(closing::aside_said(&json!("onboard-a-tool-server"), &json!(why))) };
+            same!(json!({"why": why, "said": said}), exp.clone(), "worse");
+        }
+        "closing_evolve" => {
+            let v = inp["version"].as_i64().unwrap_or(1);
+            same!(
+                json!({"words": closing::evolve_words(&inp["name"], v, &inp["words"], &inp["why"]), "note": closing::evolve_note(&inp["name"], v + 1),
+                       "approve": closing::evolve_approve_words(&inp["name"], v + 1), "said": closing::evolved_said(&inp["name"], v + 1),
+                       "lessons": closing::next_lessons(&inp["lessons"], &inp["why"])}),
+                exp.clone(),
+                "the job that writes the next version"
+            );
+        }
         "closing_carried" => same!(json!({"carried": closing::carried(&inp["chars"]), "words": closing::carried_words(&inp["chars"])}), exp.clone(), "what a kept plan was made under"),
         "closing_fits" => same!(json!(closing::fits(&inp["job"], &inp["kept"])), exp["why"].clone(), "why a kept plan is not offered"),
         "closing_offer" => same!(closing::offer(&inp["words"], &inp["kept"], &inp["carry"]), exp.clone(), "what the form says about kept plans"),

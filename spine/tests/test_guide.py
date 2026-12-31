@@ -6,6 +6,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — `my requests` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): the plan page — `my plans` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30): close and learn — `my kept plans` · `how my jobs went` · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — THE GUIDE'S DRAWINGS (JB's ask 2026-12-31): every drawing a section carries is held whole — its kind, its colours, its arrows, and the same plain words · 2026-12-31
 """THE GUIDE NEVER DRIFTS FROM THE GLASS (JB, 2026-10-06, after the sp2 walk: "ensure that it
 remains updated so it doesn't drift too far from what we know we can do").
 
@@ -121,6 +122,34 @@ def test_the_guide_reads_whole():
         words = s["title"] + " " + s["lead"] + " " + " ".join(e["does"] for e in s["entries"])
         for stale in ("spoonful", "canon 00", "Phase 8", "JB,", "(W1", " sp1", " sp2", " sp9"):
             assert stale not in words, f"section {s['id']}: build history ({stale!r}) is not for the reader"
+    tones = {"person", "kernel", "builtin", "agent", "store", "warn"}
+    drawn = 0
+    for s in g["sections"]:                                    # THE GUIDE'S DRAWINGS (JB's ask 2026-12-31): each is whole, and its words are held to the same plain rule
+        for f in s.get("figures", []):
+            drawn += 1
+            where = f"section {s['id']}, drawing {f.get('id')}"
+            assert f.get("id") and f.get("title") and f.get("kind") in ("layers", "flow", "sequence", "loop", "matrix"), where
+            parts = list(f.get("nodes", [])) + list(f.get("steps", [])) + list(f.get("actors", [])) + [i for b in f.get("bands", []) for i in b.get("items", [])]
+            text = " ".join([f["title"], f.get("caption", ""), f.get("centre", "")] + [x["t"] + " " + x.get("more", "") for x in parts]
+                            + [b["title"] + " " + b.get("note", "") for b in f.get("bands", [])] + [c for r in f.get("rows", []) for c in r["cells"]])
+            for stale in ("spoonful", "canon 00", "Phase 8", "JB,", "(W1", " sp1", " sp2", " sp9"):
+                assert stale not in text, f"{where}: build history ({stale!r}) is not for the reader"
+            assert all(x.get("tone", "kernel") in tones for x in parts + list(f.get("bands", [])) + list(f.get("rows", []))), f"{where}: a colour the page does not have"
+            if f["kind"] == "flow":
+                ids = [n["id"] for n in f["nodes"]]
+                assert len(ids) == len(set(ids)) and len({(n["col"], n["row"]) for n in f["nodes"]}) == len(ids), f"{where}: two boxes share a name or a place"
+                assert all(e["a"] in ids and e["b"] in ids for e in f["edges"]), f"{where}: an arrow joins a box that is not drawn"
+                assert all(len(n["t"]) <= 60 for n in f["nodes"]), f"{where}: a box's words do not fit the box"
+            if f["kind"] == "sequence":
+                ids = {a["id"] for a in f["actors"]}
+                assert all(st["a"] in ids and st.get("b", st["a"]) in ids for st in f["steps"]), f"{where}: a step names nobody drawn"
+            if f["kind"] == "loop":
+                assert 3 <= len(f["steps"]) <= 8 and all(len(st["t"]) <= 60 for st in f["steps"]), f"{where}: a ring holds three to eight steps that fit their boxes"
+            if f["kind"] == "matrix":
+                assert all(len(r["cells"]) == len(f["cols"]) for r in f["rows"]), f"{where}: a row has the wrong number of cells"
+            if f["kind"] == "layers":
+                assert all(b.get("title") and b.get("items") for b in f["bands"]), f"{where}: a band is empty"
+    assert drawn >= 10, "the guide's drawings are gone"
     for s in g["sections"]:
         assert s.get("when") in ("chat", "crew", "monitor", "band", "workshop"), f"section {s['id']}: `when` names the pull it stands in"
         assert s.get("title") and s.get("lead") and s.get("entries"), f"section {s['id']} is whole: title, lead, entries"

@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the state `mending`, an objective its agent could not do is sent to be built (`gaps.raise_for`) and handed out again with what was built; the owner may add words when asking again · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a job that writes a kept plan's next version is never laid out for work · 2026-12-31
 """EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE.
 
 Slice 4 ended with an approved plan and a tool door that reads it. Nothing
@@ -435,7 +436,11 @@ def turn(conn) -> dict:
     ensure_schema(conn)
     moved = {"opened": 0, "asked": 0, "held": 0, "done": 0, "cannot": 0, "failed": 0, "stopped": 0, "ended": 0}
     cur = conn.cursor()
-    cur.execute(f"SELECT {planning._COLS} FROM spine_plan_makings WHERE scope = %s AND state IN ('approved', 'running') ORDER BY at LIMIT 200",
+    from . import closing as _closing
+    _closing.ensure_schema(conn)                     # step D reads the kept plans below
+    cur.execute(f"SELECT {planning._COLS} FROM spine_plan_makings m WHERE scope = %s AND state IN ('approved', 'running')"
+                # step D: a plan that becomes a kept plan's next version is never carried out
+                " AND NOT EXISTS (SELECT 1 FROM spine_saved_plans s WHERE s.evolving = m.intention_id) ORDER BY at LIMIT 200",
                 (ev.universe(),))
     for making in [planning._row(r) for r in cur.fetchall()]:
         plan = plans.get(conn, making["plan_id"]) if making["plan_id"] else None

@@ -39,6 +39,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the beat follows gaps (`gaps.turn`); `GET /gaps` · `POST /gaps/send`; words on `POST /plans/objective/again` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the beat closes finished jobs (`closing.turn`); `GET /closes` · `GET /saved` · `POST /saved/keep` · `POST /saved/drop`; a form says which kept plan it could start from · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — THE PAGE IS ALWAYS FETCHED FRESH (JB's word 2026-12-31 (“yes, build those two”)): the Console page is sent with cache-control: no-store · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): `/saved/back` · `/saved/evolve` · `/saved/keep` answers 202 with the held question when much depends on the job · 2026-12-31
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -1330,17 +1331,22 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                                                            words=str(p.get("words") or "") or None)})
                     except (delivery.DeliveryRefused, plans.PlanRefused) as e:
                         return self._json(400, {"error": str(e)})
-            if path in ("/saved/keep", "/saved/drop"):    # slice 7: the owner keeps a closed job's plan for next time, or stops one being offered
+            if path in ("/saved/keep", "/saved/drop", "/saved/back", "/saved/evolve"):    # 8b step D adds: put a set-aside plan back · send it to be written again    # slice 7: the owner keeps a closed job's plan for next time, or stops one being offered
                 if not person:
                     return self._json(401, {"error": "this is a person's word — knock with your seat"})
                 from . import closing
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     try:
-                        got = (closing.keep(conn, str(p.get("intention_id") or ""), p.get("name"), person=person) if path == "/saved/keep"
-                               else closing.drop(conn, str(p.get("saved_id") or ""), person=person))
+                        sid = str(p.get("saved_id") or "")
+                        got = (closing.keep(conn, str(p.get("intention_id") or ""), p.get("name"), person=person, session=p.get("session")) if path == "/saved/keep"
+                               else closing.back(conn, sid, person=person) if path == "/saved/back"
+                               else closing.evolve(conn, sid, person=person, session=p.get("session")) if path == "/saved/evolve"
+                               else closing.drop(conn, sid, person=person))
                     except closing.ClosingRefused as e:
                         return self._json(400, {"error": str(e)})
-                return self._json(200, {"saved": closing.shown(got)})
+                if "held" in got:                         # row 13: much depends on the job, so the keeping waits for the owner's yes
+                    return self._json(202, got)
+                return self._json(200, {"saved": closing.shown(got), "job": got.get("job")})
             if path == "/gaps/send":                      # slice 6: the owner asks for something a job lacks to be built
                 if not person:
                     return self._json(401, {"error": "this is a person's word — knock with your seat"})

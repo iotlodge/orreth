@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the Rust kernel's proof on the rig · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31): the proof also holds what a kept plan was made under, the offer only downward, and the evidence at the keep button · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a kept plan that does worse is set aside, put back, and sent to be written again; keeping the plan of a job much depends on is asked like its approval · 2026-12-31
 //! SLICE 7 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test closing -- --nocapture
@@ -432,6 +433,11 @@ async fn carried_out(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, 
     }
     page_at(port, who, job, "proposed", 1).await;
     yes(port, g, who, job).await;
+    finished(port, g, who, job).await;
+}
+
+/// Each objective of an approved plan is reported done by its agent.
+async fn finished(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, &str)], job: &str) {
     for (k, key) in ["add-server", "keep-notes", "tell-team"].iter().enumerate() {
         let pic = pic_at(port, who, job, key, "asked").await;
         let ask = s(&node(&pic, key)["ask"]);
@@ -647,6 +653,140 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
         .unwrap()
         .get(0);
     assert_eq!(cause, closing::CAUSE_STOPPED);
+
+    // 10. 8b step D, row 14: a job that starts from a kept plan and goes worse sets that plan aside, and its owner is told
+    g.client().execute("UPDATE spine_saved_plans SET dropped = false WHERE saved_id = $1", &[&s(&k["saved_id"])]).await.unwrap();
+    let (intake3, job3, form_row) = asked(port, &g, &jb, &TAVILY.replace("Tavily", "Exa"), &f).await;
+    assert_eq!(form_row["suggested"]["saved_id"], k["saved_id"], "{form_row}");
+    let (st, done) = knock(port, "POST", "/intakes/answer", Some(&json!({"intake_id": intake3, "answers": given, "saved": k["saved_id"]})), &jb).await;
+    assert_eq!((st, &done["intake"]["state"]), (200, &json!("answered")), "{done}");
+    page_at(port, &jb, &job3, "planning", 1).await;
+    replies(&g, &asks_of(&g, &job3).await.0, &three(), reply::PLAN).await;
+    page_at(port, &jb, &job3, "checking", 1).await;
+    replies(&g, &asks_of(&g, &job3).await.1, &json!({"points": ["Say who checks the server"], "reason": "thin", "verdict": "revise"}), "critique").await;
+    page_at(port, &jb, &job3, "planning", 2).await;
+    replies(&g, &asks_of(&g, &job3).await.0, &three(), reply::PLAN).await;
+    page_at(port, &jb, &job3, "checking", 2).await;
+    replies(&g, &asks_of(&g, &job3).await.1, &json!({"points": [], "reason": "each step can be seen done", "verdict": "good"}), "critique").await;
+    let mut at = Value::Null;
+    for _ in 0..80 {
+        at = knock(port, "GET", &format!("/plans?intention={job3}"), None, &jb).await.1["page"].clone();
+        if at["state"] == "proposed" {
+            break;
+        }
+        if at["state"] == "review" {
+            let (_, _, reviews) = asks_of(&g, &job3).await;
+            for r in reviews.as_array().into_iter().flatten().filter(|r| r["asked"] == json!(true) && r["settled"] != json!(true)) {
+                let n = g.client().query_one("SELECT status FROM spine_asks WHERE ask_id = $1", &[&s(&r["ask"])]).await.unwrap().get::<_, String>(0);
+                if n != "replied" {
+                    replies(&g, &s(&r["ask"]), &json!({"points": [], "reason": "nothing to add", "verdict": "clear"}), "assess").await;
+                }
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    assert_eq!(at["state"], json!("proposed"), "{at}");
+    yes(port, &g, &jb, &job3).await;
+    finished(port, &g, &jb, &job3).await;
+    close_at(port, &jb, &job3, "looking").await;
+    let why = json!(["The plan had to be written more than once."]);
+    let (_, mine) = knock(port, "GET", "/saved", None, &jb).await;
+    assert_eq!((&mine["saved"][0]["saved_id"], &mine["saved"][0]["aside"]), (&k["saved_id"], &json!({"why": why, "job": job3})), "{mine}");
+    let mut said: i64 = 0;
+    for _ in 0..40 {
+        said = g
+            .client()
+            .query_one("SELECT count(*) FROM spine_asks WHERE person = $1 AND served_by = 'the kernel' AND reply = $2 AND scope = $3", &[&me, &closing::aside_said(&json!("onboard-a-tool-server"), &why), &u])
+            .await
+            .unwrap()
+            .get(0);
+        if said > 0 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    assert_eq!(said, 1, "its owner is told once, in their chat");
+    let (intake4, _, form_row) = asked(port, &g, &jb, &TAVILY.replace("Tavily", "Jina"), &f).await;
+    assert_eq!(form_row["suggested"], Value::Null, "a plan set aside is not offered: {form_row}");
+    let (st, no) = knock(port, "POST", "/intakes/answer", Some(&json!({"intake_id": intake4, "answers": given, "saved": k["saved_id"]})), &jb).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(format!("{} {}", closing::ASIDE, closing::CHOOSE_NO).as_str())), "{no}");
+
+    // 11. the owner puts it back, or sends it to be written again ("send through evolution")
+    let sid = json!({"saved_id": k["saved_id"]});
+    let (st, no) = knock(port, "POST", "/saved/back", Some(&sid), &quinn).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(closing::NO_SAVED)));
+    let (st, back) = knock(port, "POST", "/saved/back", Some(&sid), &jb).await;
+    assert_eq!((st, &back["saved"]["aside"]), (200, &Value::Null), "{back}");
+    let (st, no) = knock(port, "POST", "/saved/evolve", Some(&sid), &jb).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(closing::NOT_ASIDE)));
+    g.client().execute("UPDATE spine_saved_plans SET aside = $1 WHERE saved_id = $2", &[&json!({"why": why, "job": job3}).to_string(), &s(&k["saved_id"])]).await.unwrap();
+    let (st, sent) = knock(port, "POST", "/saved/evolve", Some(&json!({"saved_id": k["saved_id"], "session": "ses_chat"})), &jb).await;
+    assert_eq!(st, 200, "{sent}");
+    let next = s(&sent["job"]);
+    let first = page_at(port, &jb, &next, "planning", 1).await;
+    assert_eq!(first["words"], json!(closing::evolve_words(&json!("onboard-a-tool-server"), 1, &json!(TAVILY), &why)), "{first}");
+    assert_eq!(first["notes"][0], json!(closing::evolve_note(&json!("onboard-a-tool-server"), 3)), "version 2 was kept and dropped earlier, so the next is 3: {first}");
+    let text = ask_row(&g, &asks_of(&g, &next).await.0).await.0;
+    assert!(text.contains("A PLAN THE PERSON KEPT, TO START FROM (onboard-a-tool-server, version 1).") && text.contains("The plan had to be written more than once."), "{text}");
+    let (st, no) = knock(port, "POST", "/saved/evolve", Some(&sid), &jb).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(closing::EVOLVING)));
+    // a plan that only reads is still put to its owner here, because their yes is what keeps it
+    planned(port, &g, &jb, &next, &fix("read-address", false), "proposed").await;
+    let (st, held) = knock(port, "POST", "/plans/approve", Some(&json!({"intention_id": next})), &jb).await;
+    assert_eq!(st, 202, "{held}");
+    let q = ask_row(&g, &s(&held["held"])).await.2.unwrap_or_default();
+    assert!(q.starts_with(&closing::evolve_approve_words(&json!("onboard-a-tool-server"), 3)), "{q}");
+    let (st, out) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held["held"], "approve": true})), &jb).await;
+    assert_eq!(st, 202, "{out}");
+    let mut kept_page = Value::Null;
+    for _ in 0..80 {
+        kept_page = knock(port, "GET", &format!("/plans?intention={next}"), None, &jb).await.1["page"].clone();
+        if kept_page["state"] == "kept" {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    assert_eq!((&kept_page["state"], &kept_page["says"], &kept_page["plan"]["state"], &kept_page["work"]), (&json!("kept"), &json!(closing::KEPT_NEXT), &json!("closed"), &Value::Null), "{kept_page}");
+    let laid: i64 = g.client().query_one("SELECT count(*) FROM spine_states WHERE thing_kind = 'objective' AND thing_id LIKE $1", &[&format!("{}#%", s(&kept_page["plan"]["plan_id"]))]).await.unwrap().get(0);
+    assert_eq!(laid, 0, "nothing in it was carried out");
+    let (_, mine) = knock(port, "GET", "/saved", None, &jb).await;
+    let v3 = &mine["saved"][0];
+    assert_eq!((&v3["name"], &v3["version"], &v3["aside"], &v3["evolving"]), (&json!("onboard-a-tool-server"), &json!(3), &Value::Null, &Value::Null), "{mine}");
+    assert_eq!(v3["lessons"][0], json!("When the last version was used again: The plan had to be written more than once."), "{mine}");
+    told_is(&g, &me, &closing::evolved_said(&json!("onboard-a-tool-server"), 3)).await;
+
+    // 12. row 13: keeping the plan of a job much depends on is asked like its approval
+    g.client()
+        .execute(
+            "INSERT INTO spine_services (name, scope, kind, did, manifest, manifest_hash, placement, state, by_did) VALUES ('deep1', $1, 'mind', $2, $3, 'sha256:m', 'cloud', 'healthy', 'did:orreth:person:jb')",
+            &[&u, &format!("did:orreth:service:deep1-{tok}"), &json!({"class": "deep", "model": "test-deep", "provider": "anthropic", "price": {"in": 1.0, "out": 1.0}}).to_string()],
+        )
+        .await
+        .unwrap();
+    let mut high = plain.clone();
+    high["criticality"] = json!("high");
+    let (intake5, big, _) = asked(port, &g, &jb, &TAVILY.replace("Tavily", "Linkup"), &high).await;
+    let (st, done) = knock(port, "POST", "/intakes/answer", Some(&json!({"intake_id": intake5, "answers": {}})), &jb).await;
+    assert_eq!((st, &done["intake"]["state"]), (200, &json!("answered")), "{done}");
+    carried_out(port, &g, &jb, &big, &three()).await;
+    close_at(port, &jb, &big, "looking").await;
+    replies(&g, &look_ask_of(&g, &big).await, &json!({"points": [], "reason": "it went as planned", "verdict": "good"}), "critique").await;
+    let page = close_at(port, &jb, &big, "closed").await;
+    assert_eq!((&page["close"]["can_keep"], &page["close"]["keep_asked"]), (&json!(true), &json!(true)), "{page}");
+    let (st, held) = knock(port, "POST", "/saved/keep", Some(&json!({"intention_id": big, "name": "onboard linkup"})), &jb).await;
+    assert_eq!((st, &held["level"]), (202, &json!("L2")), "{held}");
+    let q = ask_row(&g, &s(&held["held"])).await.2.unwrap_or_default();
+    assert!(q.contains("as onboard-linkup for next time? Much depends on that job (high)") && q.contains("Keeping it carries nothing out."), "{q}");
+    let n: i64 = g.client().query_one("SELECT count(*) FROM spine_saved_plans WHERE intention_id = $1", &[&big]).await.unwrap().get(0);
+    assert_eq!(n, 0, "nothing is kept until the owner says yes");
+    let (st, twice) = knock(port, "POST", "/saved/keep", Some(&json!({"intention_id": big, "name": "onboard linkup"})), &jb).await;
+    assert_eq!((st, &twice["held"]), (202, &held["held"]), "asked once, never twice");
+    let (st, out) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held["held"], "approve": true})), &jb).await;
+    assert_eq!(st, 202, "{out}");
+    assert!(reply_of(&g, &s(&held["held"])).await.contains(&closing::kept_words(&json!("onboard-linkup"), 1)));
+    let r = g.client().query_one("SELECT name, version, carried FROM spine_saved_plans WHERE intention_id = $1", &[&big]).await.unwrap();
+    assert_eq!((r.get::<_, String>(0), r.get::<_, i32>(1)), ("onboard-linkup".to_string(), 1));
+    assert!(r.get::<_, String>(2).contains("\"criticality\": \"high\"") || r.get::<_, String>(2).contains("\"criticality\":\"high\""));
 
     lit.stop().await;
     let _ = std::fs::remove_dir_all(&home);

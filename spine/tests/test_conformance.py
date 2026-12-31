@@ -38,6 +38,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): the gap road — the `gap_*` kinds (gaps-v0); `delivery_ask` carries what was built and what the person added · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30): close and learn — the `closing_*` kinds (closing-v0) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the `depth_*` kinds (depth-v0) · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31): `closing_keep_asked` · `closing_keep_ask` · `closing_worse` · `closing_evolve` · 2026-12-31
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -1445,6 +1446,17 @@ def test_fixture(contract, case):
         assert closing.compare(inp["now"], inp["before"], inp["name"]) == exp["lines"]
     elif kind == "closing_summary":
         assert closing.summary(inp["closes"]) == exp
+    elif kind == "closing_keep_asked":           # 8b step D: rows 13 and 14, and "send through evolution"
+        assert closing.keep_asked(inp["chars"]) == exp["asked"]
+    elif kind == "closing_keep_ask":
+        assert {"words": closing.keep_ask_words(inp["name"], inp["words"], inp["chars"], inp["acts"]), "kept": closing.kept_words(inp["name"], 3)} == exp
+    elif kind == "closing_worse":
+        why = closing.worse(inp["now"], inp["before"])
+        assert {"why": why, "said": closing.aside_said("onboard-a-tool-server", why) if why else None} == exp
+    elif kind == "closing_evolve":
+        assert {"words": closing.evolve_words(inp["name"], inp["version"], inp["words"], inp["why"]), "note": closing.evolve_note(inp["name"], inp["version"] + 1),
+                "approve": closing.evolve_approve_words(inp["name"], inp["version"] + 1), "said": closing.evolved_said(inp["name"], inp["version"] + 1),
+                "lessons": closing.next_lessons(inp["lessons"], inp["why"])} == exp
     elif kind == "closing_names":
         assert closing.names() == exp
     elif kind == "closing_carried":              # 0.3.0 section 8b step A: made under · only downward · the evidence at the button

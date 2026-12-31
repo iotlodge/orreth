@@ -154,7 +154,7 @@ def test_silence_is_named_the_rounds_are_bounded_and_a_stuck_plan_can_be_asked_f
     _here(pg, "librarian", "intentops", "planner", "critic", "security", "mitl", "toolkeeper")
     # critical work with card data: both reviewers, each with its reason. Critical work must be planned at very high depth (8b row 3),
     # so an AI model of the deep class must be on the shelf or the job would wait (see test_depth.py)
-    stable.register_mind(pg, "deep1", stable.deal("claude-deep-test", "anthropic", klass="deep"), by=me)
+    stable.register_mind(pg, "deep1", stable.deal("claude-deep-test", "anthropic", klass="deep", key=None), by=me)
     done = _answered(pg, me, words="update the production payment router and deploy it", form=dict(FORM, questions=[]), given={},
                      chars={"criticality": "critical"})
     iid = done["intention_id"]

@@ -4165,6 +4165,32 @@
    }
   },
   {
+   "name": "planning_says: kept, note no",
+   "kind": "planning_says",
+   "input": {
+    "state": "kept",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "This plan is now the next version of your kept plan. Nothing in it was carried out."
+   }
+  },
+  {
+   "name": "planning_says: kept, note yes",
+   "kind": "planning_says",
+   "input": {
+    "state": "kept",
+    "round": 1,
+    "note": "This plan is now the next version of your kept plan. Nothing in it was carried out.",
+    "names": []
+   },
+   "expect": {
+    "says": "This plan is now the next version of your kept plan. Nothing in it was carried out."
+   }
+  },
+  {
    "name": "planning_names: the lists, the limits and the fixed words",
    "kind": "planning_names",
    "input": {},
@@ -4198,7 +4224,8 @@
      "running",
      "done",
      "blocked",
-     "waiting"
+     "waiting",
+     "kept"
     ],
     "moving": [
      "planning",
@@ -4229,6 +4256,7 @@
      "refused": "You sent this plan back. Nothing on it will run. You can ask for it to be written again.",
      "stuck": "The plan could not be written.",
      "waiting": "Waiting for an AI model that can think at the depth this job needs. The job starts again by itself when one is there.",
+     "kept": "This plan is now the next version of your kept plan. Nothing in it was carried out.",
      "stopped": "The job was stopped.",
      "again": "The planner is writing the plan again, with the points raised.",
      "ready": "The plan for your job is ready to read. Say: my plans",

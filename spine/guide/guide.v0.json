@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.58.0",
+  "version": "0.59.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -8,6 +8,11 @@
       "id": "start",
       "title": "Start here",
       "blurb": "How to ask, and the words this Console uses."
+    },
+    {
+      "id": "kernel",
+      "title": "How the kernel works",
+      "blurb": "What a kernel is, what it does for its agents, and how its loops close."
     },
     {
       "id": "ask",
@@ -109,6 +114,10 @@
         {
           "say": "show activity \u00b7 hide activity",
           "does": "Opens or closes the ACTIVITY line under the chat's heading. What the kernel and the agents do on their own is kept there, out of your conversation: the kernel's own asks, routine checks, and grading. Anything that needs you still comes to the conversation. The line shows how many are new, and you can show one kind at a time."
+        },
+        {
+          "say": "(drawings in this guide)",
+          "does": "Some sections open with a drawing. A box or step that holds more to read shows it under the drawing when you click it. With the keyboard, press Tab to reach it and Enter to open it. The drawings follow the Console's light and dark setting. Start at \u201cWhat a kernel is\u201d."
         }
       ]
     },
@@ -228,6 +237,1201 @@
       "kind": "words"
     },
     {
+      "id": "kernel-what",
+      "when": "chat",
+      "group": "kernel",
+      "kind": "words",
+      "title": "What a kernel is",
+      "lead": "A kernel is the one program every agent here works through. An agent on its own can think and act. A kernel gives many agents the same ground rules: who each one is, what it may use, what it may spend, where its work is written down, and who can stop it. This kernel keeps those rules in one place, so everything any agent does lands on one record, and a person can always stop what the machine manages. People keep the decisions. The drawing shows the parts from top to bottom.",
+      "figures": [
+        {
+          "id": "parts",
+          "kind": "layers",
+          "title": "The parts of one world",
+          "caption": "People at the top, the kernel in the middle, the agents it governs, and what it all rests on. Colour says who does a thing, here and in every drawing in this guide.",
+          "joins": [
+            "you ask, approve and stop; it answers, and asks you before it changes anything important",
+            "the kernel hands out the work, counts the cost and checks the result",
+            "the same rules for every agent, whoever made it",
+            "everything is written down, then sent on"
+          ],
+          "bands": [
+            {
+              "tone": "person",
+              "title": "People",
+              "note": "You keep the decisions.",
+              "items": [
+                {
+                  "t": "Sign in",
+                  "more": "You prove a six-digit code from your authenticator app. The kernel then knows who is asking on every request. The first person to sign in on a new world is its owner."
+                },
+                {
+                  "t": "Ask",
+                  "more": "Type in the chat. A question gets one answer. A bigger request becomes a job that you own."
+                },
+                {
+                  "t": "Say yes or no",
+                  "more": "Anything that changes something important stops and waits for you. The more serious it is, the stronger the proof it asks for."
+                },
+                {
+                  "t": "Stop",
+                  "more": "Anything people made can be rested or stopped, and it says what it left undone. Built-in checks cannot be stopped, only slowed."
+                },
+                {
+                  "t": "Give a thumb",
+                  "more": "A thumb up or down under a reply is counted in the Experience score. It never changes an agent by itself."
+                }
+              ]
+            },
+            {
+              "tone": "kernel",
+              "title": "The kernel",
+              "note": "One program. Everything else goes through it.",
+              "items": [
+                {
+                  "t": "The desk",
+                  "more": "Decides who may come in. People sign in here. Every agent must prove who it is here before it gets a pass."
+                },
+                {
+                  "t": "The record",
+                  "more": "One database holding every ask, reply, approval, cost and step. Nothing is deleted from it; things are stopped, retired or set aside, and that is written down too."
+                },
+                {
+                  "t": "The meter",
+                  "more": "Every thought an agent has goes through one gateway under that agent's own key and budget. The kernel counts the cost and ties it to the ask it was for. It never reads the prompt."
+                },
+                {
+                  "t": "The shelf",
+                  "more": "Every tool, service and AI model, and every part an agent is made of, with its version and who approved it."
+                },
+                {
+                  "t": "The monitor",
+                  "more": "Alarms, health checks and the five scores, live."
+                },
+                {
+                  "t": "The analyzer",
+                  "more": "Everything that was asked, what came of it, and who said yes."
+                },
+                {
+                  "t": "Five standing loops",
+                  "more": "Small loops inside the kernel that never stop: one sends each recorded fact on, one hands each piece of work to the one agent it is for, one runs timers, one keeps track of which agents are awake, and one keeps every standing purpose moving."
+                }
+              ]
+            },
+            {
+              "tone": "builtin",
+              "title": "Built-in agents",
+              "note": "They do the kernel's own jobs. Never stopped, only slowed. The code calls them firmware.",
+              "items": [
+                {
+                  "t": "IntentOps",
+                  "more": "Reads a bigger request, works out what is missing, and asks you in one form."
+                },
+                {
+                  "t": "Planner",
+                  "more": "Writes the plan for a job: the objectives, who does each, and how anyone can see each one is done."
+                },
+                {
+                  "t": "Critic",
+                  "more": "Checks every plan before you see it, looks back on finished jobs, and proposes changes to agents that fall short."
+                },
+                {
+                  "t": "Grader",
+                  "more": "Reads replies and signs a grade on each. No agent grades its own work."
+                },
+                {
+                  "t": "MITL",
+                  "more": "Tells you what an action would affect before you answer \u201cAre you sure?\u201d."
+                },
+                {
+                  "t": "Identity and security",
+                  "more": "Identity asks every agent, every few minutes, to prove it is still who it says. Security reads what a changed agent could do that the current one cannot."
+                },
+                {
+                  "t": "Toolkeeper and stablekeeper",
+                  "more": "Keep the tools and the AI models healthy and say when one is not."
+                }
+              ]
+            },
+            {
+              "tone": "agent",
+              "title": "Other agents",
+              "note": "Hundreds or thousands of these is what a kernel is for.",
+              "items": [
+                {
+                  "t": "Residents",
+                  "more": "Agents with a name that answer you, such as the librarian and echo."
+                },
+                {
+                  "t": "Agents people make",
+                  "more": "Made in the Studio from parts on the shelf, tried against test cases, and approved by a person before they work."
+                },
+                {
+                  "t": "Agents from outside",
+                  "more": "An agent made elsewhere can join. It proves its key at the desk, and a person approves it. It then follows the same rules as every other agent."
+                }
+              ]
+            },
+            {
+              "tone": "store",
+              "title": "Underneath",
+              "note": "Ordinary, well-known software.",
+              "items": [
+                {
+                  "t": "The database",
+                  "more": "Postgres. The one place the truth is kept."
+                },
+                {
+                  "t": "The work queue",
+                  "more": "RabbitMQ. Work waits here for the one agent it is for."
+                },
+                {
+                  "t": "The event log",
+                  "more": "Kafka. Every recorded fact is published here, in order, so it can be read again later."
+                },
+                {
+                  "t": "The model gateway",
+                  "more": "LiteLLM. Every AI model is reached through it, so every cost is counted in one place."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "say": "how the kernel works \u00b7 the map",
+          "does": "Opens the live drawing of this world, with the path one ask takes numbered and live numbers on the boxes. This guide explains the ideas; that drawing shows them running."
+        },
+        {
+          "say": "(what a kernel is for)",
+          "does": "One agent can be watched by one person. A thousand cannot. A kernel is what lets a few people govern many agents: each agent is known, each has a budget, each piece of work is recorded, and each change waits for a yes."
+        },
+        {
+          "say": "(what the kernel does not do)",
+          "does": "It does not do the agents' thinking, and it never reads the prompt an agent sends to its AI model. It allows the thought, counts what it cost, and records the answer."
+        },
+        {
+          "say": "(one record)",
+          "does": "Because every ask, reply, cost and approval is on one record, any answer can be traced back to who asked, which agent answered, what it used, what it cost and who said yes. See \u201cThe Analyzer\u201d."
+        },
+        {
+          "say": "(written twice)",
+          "does": "The kernel is written twice, once in Rust, which runs your world, and once in Python, as a reference. Both must give the same answers to the same shared test cases, so a rule cannot quietly mean two things."
+        }
+      ]
+    },
+    {
+      "id": "kernel-agents",
+      "when": "chat",
+      "group": "kernel",
+      "kind": "words",
+      "title": "What it does for every agent",
+      "lead": "Three kinds of agent work here. Built-in agents do the kernel's own jobs, such as planning, checking and grading. Residents, such as the librarian, are the ones who answer you. The rest are agents people make in the Studio or bring in from outside. The kernel gives every one of them the same things, and trusts none of them until it has proved who it is and a person has approved it.",
+      "figures": [
+        {
+          "id": "gets",
+          "kind": "matrix",
+          "title": "What every agent gets from the kernel",
+          "caption": "The same eight things, whether the agent is built in, a resident, made here or brought from outside.",
+          "cols": [
+            "What",
+            "What the kernel does",
+            "What that means for you"
+          ],
+          "rows": [
+            {
+              "tone": "kernel",
+              "cells": [
+                "A name that lasts",
+                "Each agent holds its own key. The kernel checks that key when the agent arrives, and again every five minutes.",
+                "An agent cannot pass as another. After a restart it comes back as itself, with its history."
+              ]
+            },
+            {
+              "tone": "kernel",
+              "cells": [
+                "A pass that runs out",
+                "After a person approves it, the agent gets a pass for 30 days that says what it may read and write.",
+                "Nothing works here that no person approved."
+              ]
+            },
+            {
+              "tone": "kernel",
+              "cells": [
+                "Work, handed over once",
+                "Each piece of work goes to the one agent it is for. If it arrives twice, the second does nothing.",
+                "Work is not lost when something restarts, and is not done twice."
+              ]
+            },
+            {
+              "tone": "kernel",
+              "cells": [
+                "A budget",
+                "Every thought goes through the model gateway under the agent's own key, with a dollar allowance that renews.",
+                "You see what each agent spent, and on which ask."
+              ]
+            },
+            {
+              "tone": "kernel",
+              "cells": [
+                "Tools",
+                "An agent uses only the tools it was given from the shelf. A tool that changes something waits for a yes.",
+                "A new tool cannot be used until a person approved it."
+              ]
+            },
+            {
+              "tone": "kernel",
+              "cells": [
+                "A place on the record",
+                "Every ask it gets and every reply it gives is written down with the reason it was asked.",
+                "Any answer can be traced afterwards."
+              ]
+            },
+            {
+              "tone": "kernel",
+              "cells": [
+                "A check by someone else",
+                "The grader grades its replies, and reviewers read plans. No agent grades its own work.",
+                "The scores can be trusted."
+              ]
+            },
+            {
+              "tone": "kernel",
+              "cells": [
+                "A stop",
+                "An agent people made can be rested, retired or brought back. A built-in agent's checks can only be slowed.",
+                "You can always stop what the machine manages."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "join",
+          "kind": "sequence",
+          "title": "How an agent joins",
+          "caption": "No agent simply connects. It proves its key, waits for a person if it is new, and goes on proving its key for as long as it works here.",
+          "actors": [
+            {
+              "id": "a",
+              "t": "An agent",
+              "tone": "agent"
+            },
+            {
+              "id": "k",
+              "t": "The kernel's desk",
+              "tone": "kernel"
+            },
+            {
+              "id": "p",
+              "t": "A person who may govern",
+              "tone": "person"
+            }
+          ],
+          "steps": [
+            {
+              "a": "a",
+              "b": "k",
+              "t": "knocks with its name and its public key",
+              "more": "The name is a permanent identifier made from the key. The private half of the key never leaves the agent."
+            },
+            {
+              "a": "k",
+              "b": "a",
+              "t": "sends a one-time challenge",
+              "more": "A random value the kernel makes for this one knock, so an old answer cannot be replayed."
+            },
+            {
+              "a": "a",
+              "b": "k",
+              "t": "signs the challenge with its key",
+              "more": "Only the holder of the private key can do this. The kernel checks the signature against the public key."
+            },
+            {
+              "a": "k",
+              "b": "p",
+              "t": "a newcomer? asks you, with Cancel as the default",
+              "more": "A built-in agent is let in on the kernel's own list. An agent that was let in before comes back as itself. A stranger waits here until a person says yes."
+            },
+            {
+              "a": "p",
+              "b": "k",
+              "t": "yes",
+              "more": "Stored as an approval: who said yes, when, and how they proved it."
+            },
+            {
+              "a": "k",
+              "b": "a",
+              "t": "a pass for 30 days, with a spending allowance",
+              "more": "The pass says what the agent may read and write and how much it may spend before the allowance renews. It can be narrowed, never widened, when passed on."
+            },
+            {
+              "a": "k",
+              "b": "a",
+              "t": "every five minutes: prove it again",
+              "more": "The kernel repeats the challenge to every agent at work. One that stays silent or fails is a failed check, and the Monitor's alarm turns red.",
+              "dash": true
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "say": "who lives here",
+          "does": "Lists every person, agent, tool, service and AI model, and which person approved each."
+        },
+        {
+          "say": "what is built in",
+          "does": "Lists the built-in agents and the files they are made of, and whether the owner has approved the list."
+        },
+        {
+          "say": "(built-in agents)",
+          "does": "The kernel needs them to do its job, so nobody can rest or stop one. The owner can slow their checks. See \u201cThe built-in agents' checks: never stopped, only slowed\u201d."
+        },
+        {
+          "say": "(residents)",
+          "does": "Agents with a name and a manner, such as the librarian. Start a message with a resident's name and a comma and only that one answers."
+        },
+        {
+          "say": "(agents people make, and agents from outside)",
+          "does": "Both are approved by a person, hold a pass and a budget, and can be rested or retired. See \u201cThe Studio: make an agent\u201d."
+        },
+        {
+          "say": "(how many agents)",
+          "does": "An idle agent holds no connection to the database, so a large crew that is mostly waiting costs little. Each kernel says how many agents it can have working at the same moment (35 on a database with stock settings) and refuses one more in plain words instead of slowing everyone. Past that, add a second world: see \u201cA second world, and asking across\u201d. Thousands of agents on one kernel has not been tested yet. That test will be run when a real use needs that many."
+        }
+      ]
+    },
+    {
+      "id": "kernel-ask-road",
+      "when": "chat",
+      "group": "kernel",
+      "kind": "words",
+      "title": "The road one ask takes",
+      "lead": "Every ask takes the same road, whether you typed it, a timer started it, or an alarm did. The kernel writes the ask down first, then hands it to the one agent it is for. The agent thinks through the model gateway, where the cost is counted, and its reply is written down the same way the ask was. Nothing travels off this road, so any ask can be followed afterwards, step by step.",
+      "figures": [
+        {
+          "id": "road",
+          "kind": "sequence",
+          "title": "One ask, from your words to the answer",
+          "caption": "Read down. Each arrow is one hand-over, and every one of them is on the record.",
+          "actors": [
+            {
+              "id": "y",
+              "t": "You",
+              "tone": "person"
+            },
+            {
+              "id": "k",
+              "t": "The kernel",
+              "tone": "kernel"
+            },
+            {
+              "id": "r",
+              "t": "The record",
+              "tone": "store"
+            },
+            {
+              "id": "a",
+              "t": "The agent",
+              "tone": "agent"
+            },
+            {
+              "id": "g",
+              "t": "The model gateway",
+              "tone": "store"
+            }
+          ],
+          "steps": [
+            {
+              "a": "y",
+              "b": "k",
+              "t": "echo, say the word HERON once",
+              "more": "The kernel reads who you are from your sign-in, never from the message."
+            },
+            {
+              "a": "k",
+              "b": "r",
+              "t": "writes the ask, and why it was asked",
+              "more": "The ask and the fact that it happened are written together or not at all. Each ask carries a marker that says what started it and what it belongs to. That marker is how an answer is traced later."
+            },
+            {
+              "a": "k",
+              "b": "a",
+              "t": "hands it to the one agent it is for",
+              "more": "Two of the kernel's standing loops do this: one sends the recorded fact on, the other puts it on that agent's bench. Only an identifier travels; the words stay on the record. If it arrives twice, the second does nothing."
+            },
+            {
+              "a": "a",
+              "b": "g",
+              "t": "thinks, under its own key",
+              "more": "The agent sends its prompt to an AI model through the gateway. The kernel allowed this and set the budget. It does not see the prompt."
+            },
+            {
+              "a": "g",
+              "b": "r",
+              "t": "the cost, tied to this ask",
+              "more": "Every charge names the ask it was for, so spending can be added up by ask, by agent or for the whole world."
+            },
+            {
+              "a": "a",
+              "b": "k",
+              "t": "its reply",
+              "more": "The reply comes back the same way the ask went out."
+            },
+            {
+              "a": "k",
+              "b": "r",
+              "t": "writes the reply under the same ask",
+              "more": "Now the ask, its steps, its cost and its reply sit together on the record."
+            },
+            {
+              "a": "k",
+              "b": "y",
+              "t": "the answer, with its steps underneath",
+              "more": "The soft line under an answer names each step as it happened. Open it to see them."
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "say": "echo, say the word HERON once",
+          "does": "The plainest ask there is. Echo repeats your words without using an AI model, so you can watch the road itself."
+        },
+        {
+          "say": "(three things start an ask)",
+          "does": "A person in the chat, a piece of assigned work, or an event such as an alarm turning red or a timer. Whichever it is, the same road is taken and the same things are recorded."
+        },
+        {
+          "say": "(how long it should take)",
+          "does": "A chat ask should be answered within 30 seconds. Assigned work and events have 180 seconds. The Efficiency score counts how many came in on time."
+        },
+        {
+          "say": "(when an agent is not there)",
+          "does": "The ask waits on the work queue. An agent that stops comes back as itself and takes it up. One that stops three times in five minutes is parked, and comes back only when a person says so."
+        }
+      ]
+    },
+    {
+      "id": "kernel-jobs",
+      "when": "chat",
+      "group": "kernel",
+      "kind": "words",
+      "title": "From a request to finished work",
+      "lead": "A request with several things to change becomes a job that you own. No agent starts on it straight away. The job is asked about, planned, checked by a second agent, read by reviewers, and then put to you once. Only after your yes is the work handed out, one objective at a time, and each objective says how anyone can see that it is done. The drawing follows one job from your words to its close.",
+      "figures": [
+        {
+          "id": "job",
+          "kind": "flow",
+          "gap": 34,
+          "title": "One job, from your words to its close",
+          "caption": "Follow the arrows: across the top, back along the middle, then across the bottom. You appear three times, and the work cannot pass any of them without you.",
+          "nodes": [
+            {
+              "id": "ask",
+              "t": "You type a request",
+              "tone": "person",
+              "col": 0,
+              "row": 0,
+              "more": "For example: look up how to add a tool server, make its tools available, and write a skill for it. A plain question still gets one plain answer."
+            },
+            {
+              "id": "open",
+              "t": "The kernel opens a job that you own",
+              "tone": "kernel",
+              "col": 1,
+              "row": 0,
+              "more": "The job is written on the record with your name as its owner, how critical it is, what kind of data it touches, and any rule tags. Those marks follow everything done for it."
+            },
+            {
+              "id": "form",
+              "t": "IntentOps works out what is missing",
+              "tone": "builtin",
+              "col": 2,
+              "row": 0,
+              "more": "A built-in agent reads your words and lists what the planner will need to know. You never chat with it. Its questions come to you as one form."
+            },
+            {
+              "id": "answer",
+              "t": "You answer one form",
+              "tone": "person",
+              "col": 3,
+              "row": 0,
+              "more": "If you kept a plan for a request like this one, the form says so and fills in the answers you gave last time."
+            },
+            {
+              "id": "plan",
+              "t": "The planner writes the plan",
+              "tone": "builtin",
+              "col": 3,
+              "row": 1,
+              "more": "The plan lists objectives. Each names the agent that does it, how anyone can see it is done, and every act it needs. The kernel first works out the least depth of thought this job may be planned at, and picks an AI model that can think that deeply."
+            },
+            {
+              "id": "check",
+              "t": "The critic checks it",
+              "tone": "builtin",
+              "col": 2,
+              "row": 1,
+              "more": "A second agent reads the plan against your words. If it is thin, the planner writes it again, up to a set number of rounds. Then the job stops and asks for you."
+            },
+            {
+              "id": "review",
+              "t": "Reviewers read it",
+              "tone": "builtin",
+              "col": 1,
+              "row": 1,
+              "more": "The kernel's rules name who must read a plan, by what the plan would do. A reviewer can say the plan must not go on."
+            },
+            {
+              "id": "yes",
+              "t": "You read one page and say yes",
+              "tone": "person",
+              "col": 0,
+              "row": 1,
+              "more": "One page shows the plan, what the critic and reviewers said, and every act that changes something. You approve it once, or send it back with your reason. If a reviewer said stop, overruling it asks for your six-digit code."
+            },
+            {
+              "id": "hand",
+              "t": "The kernel hands out the work",
+              "tone": "kernel",
+              "col": 0,
+              "row": 2,
+              "more": "One objective at a time, to the agent the plan named, in the order the plan needs. A plan that only reads needs no yes and starts by rule."
+            },
+            {
+              "id": "work",
+              "t": "Agents do it and say what they saw",
+              "tone": "agent",
+              "col": 1,
+              "row": 2,
+              "more": "Each agent reports done, or says it cannot and why. \u201cCannot\u201d is not a failure: it starts the loop that builds what is missing."
+            },
+            {
+              "id": "close",
+              "t": "The kernel closes the job and counts how it went",
+              "tone": "kernel",
+              "col": 2,
+              "row": 2,
+              "more": "How many times the plan was written, how many objectives were done the first time, how many things were missing, what it cost. These numbers are what the agents reported; the kernel does not yet check \u201cdone\u201d for itself."
+            },
+            {
+              "id": "look",
+              "t": "The critic looks back, and you keep the plan or not",
+              "tone": "builtin",
+              "col": 3,
+              "row": 2,
+              "more": "The critic says whether to use the same plan again or what to change. You can then keep the plan under a name for next time."
+            }
+          ],
+          "edges": [
+            {
+              "a": "ask",
+              "b": "open"
+            },
+            {
+              "a": "open",
+              "b": "form"
+            },
+            {
+              "a": "form",
+              "b": "answer"
+            },
+            {
+              "a": "answer",
+              "b": "plan"
+            },
+            {
+              "a": "plan",
+              "b": "check"
+            },
+            {
+              "a": "check",
+              "b": "review"
+            },
+            {
+              "a": "review",
+              "b": "yes"
+            },
+            {
+              "a": "check",
+              "b": "plan",
+              "t": "write it again",
+              "via": "under",
+              "dash": true
+            },
+            {
+              "a": "yes",
+              "b": "hand",
+              "t": "your yes"
+            },
+            {
+              "a": "hand",
+              "b": "work"
+            },
+            {
+              "a": "work",
+              "b": "close"
+            },
+            {
+              "a": "close",
+              "b": "look"
+            }
+          ]
+        },
+        {
+          "id": "depth",
+          "kind": "matrix",
+          "title": "The more that depends on a job, the harder it is thought about",
+          "caption": "What a job carries sets the least depth of thought its plan may be written and judged at. The kernel then picks an AI model that can think that deeply. You can ask for more depth, never less.",
+          "cols": [
+            "What the job carries",
+            "Least depth of thought",
+            "AI model class",
+            "Keeping its plan"
+          ],
+          "rows": [
+            {
+              "tone": "store",
+              "cells": [
+                "Nothing special",
+                "None. It runs at the depth you named, or the agent's usual one.",
+                "Any",
+                "One click"
+              ]
+            },
+            {
+              "tone": "kernel",
+              "cells": [
+                "Restricted data, or a rule tag",
+                "High",
+                "Deep",
+                "One click"
+              ]
+            },
+            {
+              "tone": "kernel",
+              "cells": [
+                "A grave act in the plan",
+                "High. The plan is written again at that depth.",
+                "Deep",
+                "By how critical the job is"
+              ]
+            },
+            {
+              "tone": "person",
+              "cells": [
+                "High criticality",
+                "High",
+                "Deep",
+                "Asked like the plan's own approval"
+              ]
+            },
+            {
+              "tone": "warn",
+              "cells": [
+                "Critical",
+                "Very high",
+                "Deep",
+                "Asked like the plan's own approval"
+              ]
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "say": "my requests",
+          "does": "Lists what you asked for that became a job, and where each one stands."
+        },
+        {
+          "say": "my plans",
+          "does": "Lists your jobs' plans. Open one to read it, approve it, or watch its work."
+        },
+        {
+          "say": "(when no AI model can think deeply enough)",
+          "does": "The job waits and says so on its page. It starts again by itself when such a model is there. After three tries it stops and asks for a person. An answer from a model below the least depth is not accepted."
+        },
+        {
+          "say": "(the full walk-through)",
+          "does": "Every button and phrase on a job's page is explained in \u201cWhen your request is bigger than one answer\u201d."
+        }
+      ]
+    },
+    {
+      "id": "kernel-loops",
+      "when": "chat",
+      "group": "kernel",
+      "kind": "words",
+      "title": "The loops that close",
+      "lead": "A kernel that only handed out work would repeat its mistakes. This one closes loops: what happened is measured, what was measured changes what happens next, and a person stands at the point where anything changes. Four loops run today, and each drawing is one of them. In every one, find the step in the colour for people. That is where the loop stops and waits for you.",
+      "figures": [
+        {
+          "id": "scores",
+          "kind": "loop",
+          "title": "The score loop: what agents do improves the agents",
+          "centre": "Measured, then improved, with a person at the gate",
+          "caption": "The kernel does not judge itself by looking inward. It reads five scores off what its agents actually did, and a score that falls short starts work on the agent responsible.",
+          "steps": [
+            {
+              "t": "Agents answer and do their work",
+              "tone": "agent",
+              "more": "In the chat, on assigned work, or in answer to an event. The kernel can tell which from what started the ask."
+            },
+            {
+              "t": "Every reply, cost and step is recorded",
+              "tone": "store",
+              "more": "Nothing here is reported by the agent about itself. It is read from what the agent did."
+            },
+            {
+              "t": "The grader grades replies, and you give thumbs",
+              "tone": "builtin",
+              "more": "The grader reads recent replies nobody has graded and signs a grade on each. Routine checks and the kernel's own asks are not graded. Your thumb is counted too, and the grader weighs it."
+            },
+            {
+              "t": "Five scores are read from the record",
+              "tone": "kernel",
+              "more": "Trust, Recall, Efficiency, Experience and Cost. Each is between 0 and 1, with 1 as the ideal, and reads \u201cunknown\u201d while there is nothing to measure."
+            },
+            {
+              "t": "A score below 1 turns its alarm red",
+              "tone": "kernel",
+              "more": "The kernel keeps one standing purpose, the Operating State, whose only job is to get these alarms green again."
+            },
+            {
+              "t": "The critic proposes a change to the agent",
+              "tone": "builtin",
+              "more": "It reads the reply that fell short and the parts the agent is made of, and writes a draft. The draft belongs to the agent's owner. It changes nothing yet."
+            },
+            {
+              "t": "The owner tries the change and approves it",
+              "tone": "person",
+              "more": "In the Studio the changed agent is run against its test cases, with reviewers at the gate. Raw feedback never reaches an agent: every change goes through a person."
+            },
+            {
+              "t": "The agent's next version starts work",
+              "tone": "agent",
+              "more": "Its replies feed the same five scores, and the loop goes round again."
+            }
+          ]
+        },
+        {
+          "id": "missing",
+          "kind": "flow",
+          "gap": 34,
+          "title": "The missing-thing loop: a job that lacks something gets it built",
+          "caption": "When an agent cannot do its objective, the job does not fail. What is missing becomes a job of its own under yours, and the first job goes on when it is built.",
+          "nodes": [
+            {
+              "id": "cannot",
+              "t": "An agent says it cannot do its objective",
+              "tone": "agent",
+              "col": 0,
+              "row": 0,
+              "more": "It must say what it lacks, in words: a tool, an address, a permission, a skill."
+            },
+            {
+              "id": "gap",
+              "t": "The kernel records what is missing",
+              "tone": "kernel",
+              "col": 1,
+              "row": 0,
+              "more": "The missing thing is written on the job's page. Things the planner or a reviewer said were missing are listed there too."
+            },
+            {
+              "id": "child",
+              "t": "It opens a job to build it, under yours",
+              "tone": "kernel",
+              "col": 2,
+              "row": 0,
+              "more": "The kernel sends up to three missing things of one job to be built by itself, and limits how deep such jobs may nest. Past that, it stops and shows you a button to have the thing built."
+            },
+            {
+              "id": "planned",
+              "t": "That job is planned, checked and reviewed",
+              "tone": "builtin",
+              "col": 3,
+              "row": 0,
+              "more": "Exactly like any other job. Nothing is built by a shortcut."
+            },
+            {
+              "id": "ok",
+              "t": "You approve its plan",
+              "tone": "person",
+              "col": 3,
+              "row": 1,
+              "more": "A plan that only reads needs no yes. A plan that changes something waits for you, like any plan."
+            },
+            {
+              "id": "built",
+              "t": "The missing thing is built",
+              "tone": "agent",
+              "col": 2,
+              "row": 1,
+              "more": "By the agents that plan named, on the record."
+            },
+            {
+              "id": "again",
+              "t": "The kernel hands the objective to its agent again",
+              "tone": "kernel",
+              "col": 1,
+              "row": 1,
+              "more": "The first job was waiting, not stopped. You can also press the button to hand it over again yourself."
+            },
+            {
+              "id": "on",
+              "t": "The first job goes on",
+              "tone": "agent",
+              "col": 0,
+              "row": 1,
+              "more": "When it closes, its page counts how many missing things were sent to be built."
+            }
+          ],
+          "edges": [
+            {
+              "a": "cannot",
+              "b": "gap"
+            },
+            {
+              "a": "gap",
+              "b": "child"
+            },
+            {
+              "a": "child",
+              "b": "planned"
+            },
+            {
+              "a": "planned",
+              "b": "ok"
+            },
+            {
+              "a": "ok",
+              "b": "built",
+              "t": "your yes"
+            },
+            {
+              "a": "built",
+              "b": "again"
+            },
+            {
+              "a": "again",
+              "b": "on"
+            }
+          ]
+        },
+        {
+          "id": "kept",
+          "kind": "loop",
+          "title": "The kept-plan loop: a plan that worked is reused, and corrected when it stops working",
+          "centre": "Kept, reused, and written again when it does worse",
+          "caption": "Good plans are not thrown away, and a kept plan is not trusted for ever. Each time one is used again, the new job's numbers are set beside the first.",
+          "steps": [
+            {
+              "t": "A job closes and the kernel counts how it went",
+              "tone": "kernel",
+              "more": "Times the plan was written, objectives done the first time, things that were missing, and cost."
+            },
+            {
+              "t": "The critic looks back and says what to change",
+              "tone": "builtin",
+              "more": "Its points are kept with the plan as what was learned."
+            },
+            {
+              "t": "You keep the plan under a name",
+              "tone": "person",
+              "more": "Nothing is kept unless you press the button. When much depends on the job (high or critical), the kernel asks you first, the same way it asked before the plan was approved, and lists what a job started from the plan would change."
+            },
+            {
+              "t": "The next request like it is offered the plan",
+              "tone": "kernel",
+              "more": "Only to a job that carries no more than the first one did. A more critical job, or one with more closely held data, is told why the plan is not offered."
+            },
+            {
+              "t": "The planner starts from it",
+              "tone": "builtin",
+              "more": "It is handed the kept plan, your earlier answers and what was learned. The new plan is still checked, reviewed and approved by itself."
+            },
+            {
+              "t": "The new job's numbers are set beside the first",
+              "tone": "kernel",
+              "more": "The closed job's page shows both side by side."
+            },
+            {
+              "t": "If it went worse, the plan is set aside and you are told",
+              "tone": "warn",
+              "more": "Worse means the new job raised more warnings than the job the plan came from. A plan set aside is not offered to anyone."
+            },
+            {
+              "t": "You put it back, drop it, or send it to be written again",
+              "tone": "person",
+              "more": "Sending it to be written again opens a job of yours that finds what went wrong and writes the next version. You approve that plan before it is kept, and nothing in it is carried out."
+            }
+          ]
+        },
+        {
+          "id": "alarm",
+          "kind": "loop",
+          "rx": 250,
+          "ry": 150,
+          "title": "The alarm loop: a red alarm is worked on until it is green",
+          "centre": "Seen, fixed, checked again",
+          "caption": "This is the loop that runs furthest without you. It still stops for a yes when the fix would change something important.",
+          "steps": [
+            {
+              "t": "An alarm turns red",
+              "tone": "kernel",
+              "more": "An alarm watches one number against a limit: a queue filling, an agent that stopped, a failed identity check, a score below 1."
+            },
+            {
+              "t": "The kernel reads what happened",
+              "tone": "kernel",
+              "more": "From the record, around the moment the alarm turned."
+            },
+            {
+              "t": "The planner proposes one fix, and its reason",
+              "tone": "builtin",
+              "more": "One fix at a time, so its effect can be seen."
+            },
+            {
+              "t": "A fix that changes something important waits for your yes",
+              "tone": "person",
+              "more": "Everything else is applied without asking, and you are told."
+            },
+            {
+              "t": "The fix is applied",
+              "tone": "agent",
+              "more": "By the agent that holds the right tool, on the record."
+            },
+            {
+              "t": "The alarm is checked again, and you are told the result",
+              "tone": "kernel",
+              "more": "Still red: the loop goes round again with what it learned."
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "say": "my kept plans",
+          "does": "Shows the kept-plan loop from your side: each plan you kept, how often it was used, what was learned, and any plan the kernel set aside."
+        },
+        {
+          "say": "how my jobs went",
+          "does": "Adds up your closed jobs: how many had every objective done the first time, how many started from a kept plan, how many missing things were sent to be built, and the cost."
+        },
+        {
+          "say": "(how the loops join)",
+          "does": "They feed each other. A job that lacks something starts the missing-thing loop. A closed job feeds the kept-plan loop. Every reply in every loop feeds the scores, and a low score starts work on an agent."
+        },
+        {
+          "say": "(what does not close by itself yet)",
+          "does": "The kernel goes by what agents report when it counts an objective as done. Until it can check that for itself, it does not send a kept plan to be written again on its own: it sets the plan aside and you press the button. The check comes first, then the automatic step."
+        }
+      ]
+    },
+    {
+      "id": "kernel-control",
+      "when": "chat",
+      "group": "kernel",
+      "kind": "words",
+      "title": "Where you stay in control",
+      "lead": "The kernel is built so that the machine does the work and people keep the decisions. You set how far it goes without you, how strong a yes each kind of action needs, and how fast the built-in checks run. Three things are always true: an action that changes something important waits for a yes, anything people made can be stopped, and every yes is stored with who gave it and how they proved it.",
+      "figures": [
+        {
+          "id": "act",
+          "kind": "flow",
+          "box": 152,
+          "gap": 30,
+          "title": "One action, from wanting to do it to done",
+          "caption": "Every action any agent takes goes through this gate. How serious the action is decides which way it goes.",
+          "nodes": [
+            {
+              "id": "want",
+              "t": "An agent wants to act",
+              "tone": "agent",
+              "col": 0,
+              "row": 1,
+              "more": "Use a tool, change a record, start or retire something."
+            },
+            {
+              "id": "how",
+              "t": "The kernel asks: how serious is this?",
+              "tone": "kernel",
+              "col": 1,
+              "row": 1,
+              "more": "By fixed rules, not by the agent's own opinion: what the tool does, what it touches, and how critical the target is marked."
+            },
+            {
+              "id": "free",
+              "t": "Everyday: it just happens",
+              "tone": "kernel",
+              "col": 2,
+              "row": 0,
+              "more": "An answer, a lookup, saving a draft."
+            },
+            {
+              "id": "sure",
+              "t": "Changes something: \u201cAre you sure?\u201d",
+              "tone": "warn",
+              "col": 2,
+              "row": 1,
+              "more": "The action is held. Cancel is the default. Summon MITL to hear what it would affect before you answer."
+            },
+            {
+              "id": "grave",
+              "t": "Serious or grave: stronger proof",
+              "tone": "warn",
+              "col": 2,
+              "row": 2,
+              "more": "Your six-digit code or passkey, then a second person for a grave action, and for a few actions several named people and a waiting period."
+            },
+            {
+              "id": "you",
+              "t": "You say yes or no",
+              "tone": "person",
+              "col": 3,
+              "row": 1,
+              "more": "Until you answer, nothing runs. Cancel is always the default."
+            },
+            {
+              "id": "kept",
+              "t": "The yes is stored with its proof",
+              "tone": "store",
+              "col": 4,
+              "row": 1,
+              "more": "Who, when, for exactly which action, and how they proved it. It never claims a stronger proof than was given."
+            }
+          ],
+          "edges": [
+            {
+              "a": "want",
+              "b": "how"
+            },
+            {
+              "a": "how",
+              "b": "free",
+              "via": "side"
+            },
+            {
+              "a": "how",
+              "b": "sure"
+            },
+            {
+              "a": "how",
+              "b": "grave",
+              "via": "side"
+            },
+            {
+              "a": "sure",
+              "b": "you"
+            },
+            {
+              "a": "grave",
+              "b": "you",
+              "via": "side"
+            },
+            {
+              "a": "you",
+              "b": "kept",
+              "t": "yes"
+            }
+          ]
+        },
+        {
+          "id": "dials",
+          "kind": "matrix",
+          "title": "What you decide, and how",
+          "caption": "Each row is one setting people hold. The kernel follows it and never loosens it by itself.",
+          "cols": [
+            "You decide",
+            "How",
+            "The kernel then"
+          ],
+          "rows": [
+            {
+              "tone": "person",
+              "cells": [
+                "How far it goes without you",
+                "By the kind of ask: one answer, a piece of work, or a standing purpose.",
+                "Works that far and no further."
+              ]
+            },
+            {
+              "tone": "person",
+              "cells": [
+                "How strong a yes",
+                "Five strengths, from no question to several named people.",
+                "Asks for exactly that proof and stores it."
+              ]
+            },
+            {
+              "tone": "person",
+              "cells": [
+                "How much depends on a thing",
+                "Mark what matters most as high or critical.",
+                "Thinks harder about it and asks more before changing it."
+              ]
+            },
+            {
+              "tone": "person",
+              "cells": [
+                "Who may govern",
+                "The owner adds people and says what each may do.",
+                "Reads who you are from your sign-in on every request."
+              ]
+            },
+            {
+              "tone": "person",
+              "cells": [
+                "How fast built-in checks run",
+                "The owner can slow them and put them back.",
+                "Shows every slowed check as slowed."
+              ]
+            },
+            {
+              "tone": "person",
+              "cells": [
+                "What is kept for next time",
+                "Keep a plan, drop it, put it back, or have it written again.",
+                "Offers a kept plan only where it fits."
+              ]
+            },
+            {
+              "tone": "person",
+              "cells": [
+                "When something stops",
+                "Say stop, rest an agent, or retire it.",
+                "Stops at the next safe point and says what was left undone."
+              ]
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "say": "(how far it goes without you)",
+          "does": "See \u201cHow much it does without you\u201d."
+        },
+        {
+          "say": "(how strong a yes)",
+          "does": "See \u201cHow strong a yes is needed\u201d and \u201cWhen it asks \u201cAre you sure?\u201d\u201d."
+        },
+        {
+          "say": "summon MITL \u00b7 expected impact?",
+          "does": "Before you answer an \u201cAre you sure?\u201d, ask what the action would affect."
+        },
+        {
+          "say": "(stopping)",
+          "does": "See \u201cStop something that is running\u201d. For the built-in agents, see \u201cThe built-in agents' checks: never stopped, only slowed\u201d."
+        },
+        {
+          "say": "(how you know it is working)",
+          "does": "See \u201cThe five scores\u201d and \u201cThe Monitor\u201d."
+        }
+      ]
+    },
+    {
       "id": "kinds",
       "when": "chat",
       "group": "ask",
@@ -317,7 +1521,7 @@
         },
         {
           "say": "(keep this plan)",
-          "does": "A button on a closed job's page, with a box for a short name. Nothing is kept unless you press it. A kept plan holds the plan, the answers you gave on the form, and what the critic said to change. Keeping a plan under a name you already used makes the next version of it. Above the button, under 'Before you keep it', the page gathers the evidence: what the critic said when it looked back, what the numbers pointed at, and a reminder that the numbers are what the agents reported, which the kernel has not checked for itself. A kept plan also remembers what its job was made under: how critical it was, its data class, its rule tags and its reasoning depth."
+          "does": "A button on a closed job's page, with a box for a short name. Nothing is kept unless you press it. A kept plan holds the plan, the answers you gave on the form, and what the critic said to change. Keeping a plan under a name you already used makes the next version of it. Above the button, under 'Before you keep it', the page gathers the evidence: what the critic said when it looked back, what the numbers pointed at, and a reminder that the numbers are what the agents reported, which the kernel has not checked for itself. A kept plan also remembers what its job was made under: how critical it was, its data class, its rule tags and its reasoning depth. When much depends on the job (it is marked high or critical), the kernel asks you before it keeps the plan, the same way it asked before the plan was approved. The question lists the acts a job started from the plan would be planned from. Nothing is kept until you say yes."
         },
         {
           "say": "(start from that plan, on the form)",
@@ -325,7 +1529,19 @@
         },
         {
           "say": "my kept plans",
-          "does": "Lists the plans you kept, how often each was used, and what was learned. Each has a button to stop it being offered. A plan you stop offering stays on the record."
+          "does": "Lists the plans you kept, how often each was used, and what was learned. Each has a button to stop it being offered. A plan you stop offering stays on the record. A plan the kernel set aside is shown with the reason and its own buttons."
+        },
+        {
+          "say": "(set aside by the kernel)",
+          "does": "When a job that started from a kept plan raises more warnings than the job the plan came from, the kernel sets the plan aside and tells you in the chat. A plan set aside is not offered. It stays on the record, with what went worse."
+        },
+        {
+          "say": "(put it back)",
+          "does": "A button on a plan that was set aside. The plan is offered again as it is."
+        },
+        {
+          "say": "(send it to be written again)",
+          "does": "A button on a plan that was set aside. The kernel opens a job of yours that starts from the kept plan and from what went worse, finds the cause, and writes the plan's next version. It is planned, checked and reviewed like any job. You always approve it yourself, even when it only reads. When you approve it, the plan is kept as the next version and offered again. Nothing in it is carried out. The kernel does not do this by itself yet: it will once it can check for itself that an objective is done."
         },
         {
           "say": "how my jobs went",
@@ -1279,6 +2495,163 @@
           "say": "(cost)",
           "does": "The share of spending that can be tied to a named ask."
         }
+      ],
+      "figures": [
+        {
+          "id": "five",
+          "kind": "flow",
+          "gap": 44,
+          "title": "Where each score comes from",
+          "caption": "Each score is read from one kind of evidence on the record. None of it is an agent's own report about itself.",
+          "nodes": [
+            {
+              "id": "e1",
+              "t": "The grader's signed grades on replies",
+              "tone": "builtin",
+              "col": 0,
+              "row": 0,
+              "more": "Passed means graded A, B or C."
+            },
+            {
+              "id": "s1",
+              "t": "Trust: graded replies that passed",
+              "tone": "kernel",
+              "col": 1,
+              "row": 0,
+              "more": "Unknown until a reply has been graded."
+            },
+            {
+              "id": "e2",
+              "t": "Each ask, with what started it",
+              "tone": "store",
+              "col": 0,
+              "row": 1,
+              "more": "The marker on every ask."
+            },
+            {
+              "id": "s2",
+              "t": "Recall: answers that can be traced back",
+              "tone": "kernel",
+              "col": 1,
+              "row": 1,
+              "more": "Unknown until an ask has been answered."
+            },
+            {
+              "id": "e3",
+              "t": "When each ask was asked and answered",
+              "tone": "store",
+              "col": 0,
+              "row": 2,
+              "more": "30 seconds for a chat ask, 180 for work and events."
+            },
+            {
+              "id": "s3",
+              "t": "Efficiency: answers that came in time",
+              "tone": "kernel",
+              "col": 1,
+              "row": 2,
+              "more": "Counts the last day."
+            },
+            {
+              "id": "e4",
+              "t": "Thumbs people gave",
+              "tone": "person",
+              "col": 0,
+              "row": 3,
+              "more": "One row for each thumb."
+            },
+            {
+              "id": "s4",
+              "t": "Experience: thumbs up of all thumbs",
+              "tone": "kernel",
+              "col": 1,
+              "row": 3,
+              "more": "Unknown until someone gives a thumb."
+            },
+            {
+              "id": "e5",
+              "t": "Every charge at the model gateway",
+              "tone": "store",
+              "col": 0,
+              "row": 4,
+              "more": "Each charge names the ask it was for."
+            },
+            {
+              "id": "s5",
+              "t": "Cost: spending tied to a named ask",
+              "tone": "kernel",
+              "col": 1,
+              "row": 4,
+              "more": "Unknown until something has been spent."
+            },
+            {
+              "id": "al",
+              "t": "An alarm on each score, red below 1",
+              "tone": "warn",
+              "col": 2,
+              "row": 2,
+              "more": "A score that reads unknown turns no alarm red."
+            },
+            {
+              "id": "op",
+              "t": "The Operating State works on the red ones",
+              "tone": "builtin",
+              "col": 3,
+              "row": 2,
+              "more": "See \u201cThe loops that close\u201d for what happens next."
+            }
+          ],
+          "edges": [
+            {
+              "a": "e1",
+              "b": "s1"
+            },
+            {
+              "a": "e2",
+              "b": "s2"
+            },
+            {
+              "a": "e3",
+              "b": "s3"
+            },
+            {
+              "a": "e4",
+              "b": "s4"
+            },
+            {
+              "a": "e5",
+              "b": "s5"
+            },
+            {
+              "a": "s1",
+              "b": "al",
+              "via": "side"
+            },
+            {
+              "a": "s2",
+              "b": "al",
+              "via": "side"
+            },
+            {
+              "a": "s3",
+              "b": "al"
+            },
+            {
+              "a": "s4",
+              "b": "al",
+              "via": "side"
+            },
+            {
+              "a": "s5",
+              "b": "al",
+              "via": "side"
+            },
+            {
+              "a": "al",
+              "b": "op"
+            }
+          ]
+        }
       ]
     },
     {
@@ -1369,6 +2742,75 @@
         {
           "say": "SPINE_MODE=prod (in the kernel's environment at light)",
           "does": "A kernel setting that makes the whole world production when the kernel starts. A world can go from dev to prod, never back."
+        }
+      ],
+      "figures": [
+        {
+          "id": "tree",
+          "kind": "flow",
+          "gap": 30,
+          "title": "A world, its floors and its rooms",
+          "caption": "Each level sits inside the one above it and can be stricter, never looser. An agent sees what is at its own level and below.",
+          "nodes": [
+            {
+              "id": "w",
+              "t": "The world: one kernel",
+              "tone": "kernel",
+              "col": 1,
+              "row": 0,
+              "more": "A world is dev or prod as a whole when it starts. It can go from dev to prod, never back."
+            },
+            {
+              "id": "f1",
+              "t": "Floor ops",
+              "tone": "store",
+              "col": 0,
+              "row": 1,
+              "more": "Opened by a person who may govern. Work and memory on a floor stay on that floor."
+            },
+            {
+              "id": "f2",
+              "t": "Floor three, prod",
+              "tone": "store",
+              "col": 2,
+              "row": 1,
+              "more": "A production floor. Nothing under it can be a test room."
+            },
+            {
+              "id": "r1",
+              "t": "Room bob on ops, an experiment room",
+              "tone": "agent",
+              "col": 0,
+              "row": 2,
+              "more": "Where a changed agent is tried. Nothing leaves it except by being promoted."
+            },
+            {
+              "id": "r2",
+              "t": "A room on three: prod only",
+              "tone": "warn",
+              "col": 2,
+              "row": 2,
+              "more": "Asking for a dev room here is refused, with the reason."
+            }
+          ],
+          "edges": [
+            {
+              "a": "w",
+              "b": "f1"
+            },
+            {
+              "a": "w",
+              "b": "f2"
+            },
+            {
+              "a": "f1",
+              "b": "r1"
+            },
+            {
+              "a": "f2",
+              "b": "r2"
+            }
+          ]
         }
       ]
     }

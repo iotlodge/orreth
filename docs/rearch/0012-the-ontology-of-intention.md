@@ -4288,6 +4288,13 @@ ask: more building per test run. Both are in the Console only; neither kernel ch
 | 230 | When no model at the minimum is up, or the agent answers that it cannot think, the job waits, says so on its page, and is started again by the kernel's own beat; after three starts where the agent still cannot think it stops and asks for its owner. Nothing is asked while no model at the minimum is up. (Row 8; the count of three and the check before asking are mine.) |
 | 231 | A grave act in a plan written below the new minimum has the plan written again at the higher depth, counted as one of the three writings. (Row 6.) |
 | 232 | "Very high" picks the same class as "high". Asking a model for extended thinking is not built. Mine, and said to JB as a shortfall against what I told him. |
+| 233 | **Step D of 8b (JB's word 2026-12-31: "build step D").** Keeping the plan of a job marked high or critical is one of the kernel's own held acts (`plan.keep`), asked at the strength of the plan's own approval. (JB's row 13.) |
+| 234 | What reusing the plan would touch is listed by fixed code from the plan's acts that change something. It is not a question to the mitl agent. Mine. |
+| 235 | A kept plan is set aside when a job started from it raises more warnings than the job it came from. A plan set aside is not offered, and its owner is told once in the chat. (JB's row 14.) |
+| 236 | The owner puts a plan that was set aside back, drops it, or sends it to be written again. (JB's "send through evolution".) |
+| 237 | Sending it to be written again opens a job of the owner's that starts from the kept plan and from what went worse. Its plan always needs the owner's yes, is never carried out, and is kept as the next version. The old version stays on the record. Mine. |
+| 238 | The kernel does not send a plan to be written again by itself until it can check "done" for itself. Mine, as I answered JB under row 14. |
+| 239 | A critical keep by several named people is held for the council's wider role (0.3.1). JB raised it; he agreed the single yes "for now". |
 
 ---
 

@@ -504,6 +504,50 @@
   #guide-rows .g-foot{display:flex;justify-content:space-between;gap:12px;margin-top:24px;padding-top:14px;border-top:1px solid var(--seam)}
   #guide-rows .g-foot button{font:inherit;font-size:13.5px;color:var(--ink);background:none;border:1px solid var(--seam);border-radius:8px;padding:7px 12px;cursor:pointer;text-align:left}
   #guide-rows .g-foot button:hover{border-color:var(--amber-dim);color:var(--amber)}
+  /* THE GUIDE'S DRAWINGS (JB's ask 2026-12-31): a section may carry `figures`, and the page draws each from the kernel's words alone.
+     Five kinds: layers · flow · sequence · loop · matrix. They follow the Panel's own law: colour is WHO does it. Every colour is a
+     token set once for the dark Console and once for the light one, so a drawing turns with the page. A box that holds more to
+     read is a button: click it, or reach it with Tab and press Enter, and its words appear under the drawing. */
+  #guide{--t-person:#e8a84c;--t-kernel:#6fc3e8;--t-builtin:#a58cf0;--t-agent:#7fd8a8;--t-store:#8b93a8;--t-warn:#e86a5c}
+  [data-theme="light"] #guide{--t-person:#9C721D;--t-kernel:#1F6E92;--t-builtin:#6247B8;--t-agent:#237A50;--t-store:#5D6377;--t-warn:#B0503F}
+  .gf-t-person{--t:var(--t-person)} .gf-t-kernel{--t:var(--t-kernel)} .gf-t-builtin{--t:var(--t-builtin)}
+  .gf-t-agent{--t:var(--t-agent)} .gf-t-store{--t:var(--t-store)} .gf-t-warn{--t:var(--t-warn)}
+  #guide-rows .gf{margin:6px 0 26px;padding:0;border:1px solid var(--seam);border-radius:10px;background:var(--field);overflow:hidden}
+  #guide-rows .gf figcaption{padding:13px 16px 4px}
+  #guide-rows .gf figcaption b{display:block;font-size:15.5px;font-weight:600;color:var(--ink)}
+  #guide-rows .gf figcaption span{display:block;font-size:13.5px;line-height:1.5;color:var(--dim);max-width:76ch;margin-top:2px}
+  #guide-rows .gf-scroll{overflow-x:auto;padding:8px 12px 6px}
+  #guide-rows .gf svg{display:block;margin:0 auto;height:auto;max-width:100%}
+  #guide-rows .gf svg.wide{min-width:640px}
+  .gf-n rect{fill:var(--field);fill:color-mix(in srgb,var(--t) 13%,var(--field));stroke:var(--t);stroke-width:1.2}
+  .gf-n .gf-rail{fill:var(--t);stroke:none}
+  .gf-n[data-more]{cursor:pointer}
+  .gf-n[data-more]:hover rect:first-child,.gf-n.on rect:first-child{stroke-width:2.4}
+  .gf-n:focus-visible{outline:none} .gf-n:focus-visible rect:first-child{stroke-width:2.4;stroke-dasharray:5 3}
+  .gf-nt{font-size:12.5px;fill:var(--ink)} .gf-el{font-size:11.5px;fill:var(--dim);paint-order:stroke;stroke:var(--field);stroke-width:5px;stroke-linejoin:round}
+  .gf-e{fill:none;stroke:var(--dim);stroke-width:1.3} .gf-e.dash{stroke-dasharray:5 4} .gf-ah{fill:var(--dim)}
+  .gf-lane{fill:var(--well);stroke:none} .gf-lt{font-size:12px;fill:var(--dim)} .gf-life{stroke:var(--seam);stroke-width:1.2;stroke-dasharray:3 4}
+  .gf-num circle{fill:var(--field);stroke:var(--dim);stroke-width:1.1} .gf-num text{font-size:10.5px;fill:var(--ink)}
+  .gf-st{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--field);stroke-width:5px;stroke-linejoin:round} g[data-more] .gf-st{cursor:pointer}
+  g.on .gf-st,g[data-more]:hover .gf-st{fill:var(--amber)}
+  .gf-track{fill:none;stroke:var(--seam);stroke-width:1.2} .gf-dot{fill:var(--amber)} .gf-ct{font-size:14px;fill:var(--ink)}
+  @media (prefers-reduced-motion:reduce){ .gf-dot{display:none} }
+  #guide-rows .gf-legend{display:flex;flex-wrap:wrap;gap:4px 16px;padding:2px 16px 10px;font-size:12.5px;color:var(--dim)}
+  #guide-rows .gf-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--t);margin-right:6px;vertical-align:-1px}
+  #guide-rows .gf-more{border-top:1px solid var(--seam-soft);padding:10px 16px 12px;font-size:13.5px;line-height:1.55;color:var(--dim);min-height:1.55em}
+  #guide-rows .gf-more b{color:var(--ink);font-weight:600} #guide-rows .gf-more.set{color:var(--ink)}
+  #guide-rows .gf-band{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;padding:10px 12px;border-left:4px solid var(--t);
+    background:color-mix(in srgb,var(--t) 7%,var(--field));border-radius:6px;margin:6px 4px}
+  #guide-rows .gf-band h5{margin:0;font-size:14px;font-weight:600;color:var(--ink)} #guide-rows .gf-band p{margin:3px 0 0;font-size:12.5px;line-height:1.45;color:var(--dim)}
+  #guide-rows .gf-items{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+  #guide-rows .gf-item{font:inherit;font-size:12.5px;line-height:1.35;color:var(--ink);background:var(--field);border:1px solid var(--t);border-radius:6px;padding:5px 9px;text-align:left}
+  #guide-rows button.gf-item{cursor:pointer} #guide-rows button.gf-item:hover,#guide-rows .gf-item.on{box-shadow:inset 0 0 0 1px var(--t)}
+  #guide-rows .gf-join{text-align:center;font-size:12px;color:var(--dim);margin:-2px 0}
+  #guide-rows table.gf-mx{border-collapse:collapse;width:100%;font-size:13px;line-height:1.45}
+  #guide-rows .gf-mx th,#guide-rows .gf-mx td{text-align:left;vertical-align:top;padding:8px 10px;border-top:1px solid var(--seam-soft);color:var(--ink)}
+  #guide-rows .gf-mx thead th{border-top:none;color:var(--dim);font-weight:500;font-size:12.5px}
+  #guide-rows .gf-mx tbody th{font-weight:600;border-left:4px solid var(--t);white-space:nowrap}
+  @media (max-width:820px){ #guide-rows .gf-band{grid-template-columns:1fr} #guide-rows .gf-mx tbody th{white-space:normal} }
   #guide > footer{font-size:12.5px;color:var(--dim);padding:8px 16px;border-top:1px solid var(--seam)}
   @media (max-width:820px){
     #guide{left:2vw;right:2vw;top:2vh;bottom:2vh}
@@ -1263,7 +1307,140 @@ function guideRow(e, words){
       (c.hint ? `<span class="g-hint">${esc(c.hint)}</span>` : "")).join("") +
     `</div><div class="g-does">${does}</div></div>`;
 }
+/* THE GUIDE'S DRAWINGS (JB's ask 2026-12-31). A section's `figures` are the kernel's words; this only draws them.
+   layers: bands of named parts · flow: boxes on a grid, joined · sequence: who hands what to whom, in order ·
+   loop: steps round a ring · matrix: a table. A part with `more` is a button whose words show under the drawing. */
+const G_TONES = {person: "You and other people", kernel: "The kernel", builtin: "Built-in agents", agent: "Other agents", store: "Where it is kept", warn: "Warnings and holds"};
+function gWrap(t, n){
+  const out = []; let line = "";
+  for (const w of String(t || "").split(/\s+/).filter(Boolean)){
+    if (line && (line + " " + w).length > n){ out.push(line); line = w; } else line = line ? line + " " + w : w;
+  }
+  if (line) out.push(line);
+  return out;
+}
+function gText(x, y, t, n, cls, lh){
+  lh = lh || 15; const L = gWrap(t, n), y0 = y - (L.length - 1) * lh / 2;
+  return `<text class="${cls}" x="${x}" y="${y0}" text-anchor="middle" dominant-baseline="central">` + L.map((s, i) => `<tspan x="${x}" dy="${i ? lh : 0}">${esc(s)}</tspan>`).join("") + `</text>`;
+}
+function gMore(n){ return n.more ? ` tabindex="0" role="button" data-more="${esc(n.more)}" data-name="${esc(n.t)}"` : ""; }
+function gBox(x, y, w, h, n){
+  return `<g class="gf-n gf-t-${esc(n.tone || "kernel")}"${gMore(n)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/><rect class="gf-rail" x="${x}" y="${y}" width="4" height="${h}" rx="2"/>` +
+    gText(x + w / 2 + 2, y + h / 2, n.t, Math.floor((w - 20) / 6.7), "gf-nt") + `</g>`;
+}
+function gClip(cx, cy, w, h, tx, ty){                // where the line from a box's centre toward (tx,ty) leaves the box
+  const dx = tx - cx, dy = ty - cy; if (!dx && !dy) return [cx, cy];
+  const k = Math.min(dx ? (w / 2) / Math.abs(dx) : Infinity, dy ? (h / 2) / Math.abs(dy) : Infinity);
+  return [cx + dx * k, cy + dy * k];
+}
+const G_DEFS = `<defs><marker id="gf-a" viewBox="0 0 9 8" markerWidth="9" markerHeight="8" refX="8.2" refY="4" orient="auto"><path class="gf-ah" d="M0,0 L9,4 L0,8 z"/></marker></defs>`;
+function gSvg(w, h, body, label, wide){
+  return `<svg class="${wide ? "wide" : ""}" viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${esc(label)}" style="font-family:inherit">${G_DEFS}${body}</svg>`;
+}
+function gFlow(f){
+  const BW = f.box || 164, BH = 62, GX = f.gap || 30, GY = f.vgap || 36, LW = f.lanes ? 104 : 0, P = 12;
+  const cols = 1 + Math.max(...f.nodes.map(n => n.col)), rows = 1 + Math.max(...f.nodes.map(n => n.row));
+  const X = c => P + LW + c * (BW + GX), Y = r => P + r * (BH + GY);
+  const W = X(cols) - GX + P, H = Y(rows) - GY + P, at = {};
+  f.nodes.forEach(n => at[n.id] = {x: X(n.col), y: Y(n.row), cx: X(n.col) + BW / 2, cy: Y(n.row) + BH / 2, n});
+  let lanes = "";
+  (f.lanes || []).forEach((l, r) => {
+    lanes += `<rect class="gf-lane" x="${P - 6}" y="${Y(r) - GY / 2 + 2}" width="${W - 2 * P + 12}" height="${BH + GY - 4}" rx="8"/>` +
+      `<g class="gf-t-${esc(l.tone || "store")}"><rect x="${P - 6}" y="${Y(r) - GY / 2 + 2}" width="4" height="${BH + GY - 4}" rx="2" style="fill:var(--t)"/></g>` +
+      gText(P + LW / 2 - 4, Y(r) + BH / 2, l.title, 14, "gf-lt", 14);
+  });
+  let edges = "", labels = "";
+  for (const e of f.edges || []){
+    const a = at[e.a], b = at[e.b]; if (!a || !b) continue;
+    let d, lx, ly, anchor = "middle";
+    if (e.via === "over" || e.via === "under"){        // a long way round: an arc above or below the row
+      const up = e.via === "over" ? -1 : 1, y0 = a.cy + up * BH / 2, y1 = b.cy + up * BH / 2, lift = up * (GY * .9 + Math.abs(a.cx - b.cx) * .06);
+      d = `M${a.cx},${y0} C${a.cx},${y0 + lift} ${b.cx},${y1 + lift} ${b.cx},${y1}`; lx = (a.cx + b.cx) / 2; ly = (y0 + y1) / 2 + lift * .78;
+    } else if (e.via === "side"){                      // out of the side, along the gap between the columns, into the side
+      const dir = b.cx > a.cx ? 1 : -1, x0 = a.cx + dir * BW / 2, x1 = b.cx - dir * BW / 2, mx = x1 - dir * GX / 2;
+      d = `M${x0},${a.cy} L${mx},${a.cy} L${mx},${b.cy} L${x1},${b.cy}`; lx = mx; ly = (a.cy + b.cy) / 2;
+    } else if (a.n.row === b.n.row || a.n.col === b.n.col){
+      const [x0, y0] = gClip(a.cx, a.cy, BW, BH, b.cx, b.cy), [x1, y1] = gClip(b.cx, b.cy, BW, BH, a.cx, a.cy);
+      d = `M${x0},${y0} L${x1},${y1}`; lx = (x0 + x1) / 2; ly = (y0 + y1) / 2;
+      if (a.n.col === b.n.col){ lx += 8; anchor = "start"; } else ly -= 9;
+    } else {                                           // down (or up) into the gap between the rows, across, then in
+      const down = b.cy > a.cy ? 1 : -1, y0 = a.cy + down * BH / 2, y1 = b.cy - down * BH / 2, my = y0 + down * GY / 2;
+      d = Math.abs(b.n.row - a.n.row) === 1 ? `M${a.cx},${y0} L${a.cx},${my} L${b.cx},${my} L${b.cx},${y1}`
+        : `M${a.cx},${y0} L${a.cx},${my} L${b.cx + (a.cx < b.cx ? -1 : 1) * (BW / 2 + GX / 2)},${my} L${b.cx + (a.cx < b.cx ? -1 : 1) * (BW / 2 + GX / 2)},${b.cy} L${b.cx + (a.cx < b.cx ? -1 : 1) * BW / 2},${b.cy}`;
+      lx = (a.cx + b.cx) / 2; ly = my;
+    }
+    edges += `<path class="gf-e${e.dash ? " dash" : ""}" d="${d}" marker-end="url(#gf-a)"/>`;
+    if (e.t) labels += `<text class="gf-el" x="${lx}" y="${ly}" text-anchor="${anchor}" dominant-baseline="central">${esc(e.t)}</text>`;
+  }
+  return gSvg(W, H, lanes + edges + f.nodes.map(n => gBox(at[n.id].x, at[n.id].y, BW, BH, n)).join("") + labels, f.title, cols > 3);
+}
+function gSequence(f){
+  const AW = f.box || 168, P = 12, HH = 46, RH = 50, A = f.actors, ax = {};
+  A.forEach((a, i) => ax[a.id] = P + AW / 2 + i * AW);
+  const W = 2 * P + AW * A.length, H = P + HH + 18 + RH * f.steps.length + 10;
+  let out = A.map(a => `<line class="gf-life" x1="${ax[a.id]}" y1="${P + HH}" x2="${ax[a.id]}" y2="${H - 8}"/>`).join("");
+  f.steps.forEach((st, i) => {
+    const y = P + HH + 18 + RH * i + RH / 2, x0 = ax[st.a], x1 = ax[st.b === undefined ? st.a : st.b], self = x0 === x1;
+    const mid = self ? x0 : (x0 + x1) / 2, n = Math.max(16, Math.floor((self ? AW * 1.25 : Math.abs(x1 - x0) - 34) / 6.3));
+    const lines = gWrap(st.t, n).length, ty = self ? y : y - 8 - (lines - 1) * 7;
+    out += `<g class="${st.more ? "" : "plain"}"${gMore(st)}>` +
+      (self ? `<circle cx="${x0}" cy="${y + 17}" r="3.2" class="gf-ah"/>` : `<path class="gf-e${st.dash ? " dash" : ""}" d="M${x0},${y + 10} L${x1},${y + 10}" marker-end="url(#gf-a)"/>`) +
+      gText(mid, ty, st.t, n, "gf-st", 14) +
+      `<g class="gf-num"><circle cx="${self ? x0 - Math.min(AW * .62, 96) : Math.min(x0, x1) + (x0 < x1 ? 13 : Math.abs(x1 - x0) - 13)}" cy="${self ? y : y + 10}" r="9"/>` +
+      `<text x="${self ? x0 - Math.min(AW * .62, 96) : Math.min(x0, x1) + (x0 < x1 ? 13 : Math.abs(x1 - x0) - 13)}" y="${self ? y : y + 10}" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g></g>`;
+  });
+  out += A.map(a => gBox(ax[a.id] - (AW - 22) / 2, P, AW - 22, HH, a)).join("");
+  return gSvg(W, H, out, f.title, A.length > 3);
+}
+function gLoop(f){
+  const N = f.steps.length, BW = 158, BH = 58, RX = f.rx || 262, RY = f.ry || 168, P = 12;
+  const W = 2 * (RX + BW / 2 + P), H = 2 * (RY + BH / 2 + P), cx = W / 2, cy = H / 2;
+  const pt = i => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [cx + RX * Math.cos(a), cy + RY * Math.sin(a)]; };
+  let out = `<ellipse class="gf-track" cx="${cx}" cy="${cy}" rx="${RX}" ry="${RY}"/>` +
+    `<circle class="gf-dot" r="3.6"><animateMotion dur="${f.turn || 18}s" repeatCount="indefinite" path="M${cx},${cy - RY} A${RX},${RY} 0 1 1 ${cx - .01},${cy - RY}"/></circle>`;
+  for (let i = 0; i < N; i++){
+    const [x0, y0] = pt(i), [x1, y1] = pt((i + 1) % N), a = gClip(x0, y0, BW + 8, BH + 8, x1, y1), b = gClip(x1, y1, BW + 8, BH + 8, x0, y0);
+    out += `<path class="gf-e" d="M${a[0]},${a[1]} L${b[0]},${b[1]}" marker-end="url(#gf-a)"/>`;
+  }
+  out += f.steps.map((st, i) => { const [x, y] = pt(i); return gBox(x - BW / 2, y - BH / 2, BW, BH, st); }).join("");
+  if (f.centre) out += gText(cx, cy, f.centre, 26, "gf-ct", 19);
+  return gSvg(W, H, out, f.title, true);
+}
+function gLayers(f){
+  return f.bands.map((b, i) => (i && f.joins ? `<div class="gf-join">${esc(f.joins[i - 1] || "")}</div>` : "") +
+    `<div class="gf-band gf-t-${esc(b.tone || "kernel")}"><div><h5>${esc(b.title)}</h5>${b.note ? `<p>${esc(b.note)}</p>` : ""}</div><div class="gf-items">` +
+    (b.items || []).map(it => it.more ? `<button type="button" class="gf-item" data-more="${esc(it.more)}" data-name="${esc(it.t)}">${esc(it.t)}</button>` : `<span class="gf-item">${esc(it.t)}</span>`).join("") +
+    `</div></div>`).join("");
+}
+function gMatrix(f){
+  return `<table class="gf-mx"><thead><tr>${f.cols.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
+    f.rows.map(r => `<tr class="gf-t-${esc(r.tone || "store")}"><th scope="row">${esc(r.cells[0])}</th>${r.cells.slice(1).map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+}
+function guideFigure(f){
+  const draw = {layers: gLayers, flow: gFlow, sequence: gSequence, loop: gLoop, matrix: gMatrix}[f.kind];
+  if (!draw) return "";
+  const parts = f.kind === "layers" ? f.bands.concat(...f.bands.map(b => b.items || [])) : f.kind === "matrix" ? f.rows : (f.nodes || f.steps || []).concat(f.actors || [], f.lanes || []);
+  const tones = Object.keys(G_TONES).filter(t => parts.some(x => (x.tone || (f.kind === "matrix" || f.kind === "sequence" && !x.id ? "" : "kernel")) === t));
+  const more = f.kind !== "matrix" && parts.some(x => x.more);
+  return `<figure class="gf"><figcaption><b>${esc(f.title)}</b>${f.caption ? `<span>${esc(f.caption)}</span>` : ""}</figcaption><div class="gf-scroll">${draw(f)}</div>` +
+    (tones.length > 1 && f.kind !== "matrix" ? `<div class="gf-legend">${tones.map(t => `<span class="gf-t-${t}"><i></i>${esc((f.legend || {})[t] || G_TONES[t])}</span>`).join("")}</div>` : "") +
+    (more ? `<div class="gf-more" aria-live="polite">${esc(f.kind === "sequence" ? "Click a step to read more about it." : "Click a box to read more about it.")}</div>` : "") + `</figure>`;
+}
+function guideFigText(s){                     // every word a section's drawings hold, for the search
+  return (s.figures || []).map(f => [f.title, f.caption, f.centre].concat((f.nodes || []).map(n => n.t + " " + (n.more || "")), (f.steps || []).map(n => n.t + " " + (n.more || "")),
+    (f.actors || []).map(n => n.t), (f.bands || []).map(b => b.title + " " + (b.note || "") + " " + (b.items || []).map(i => i.t + " " + (i.more || "")).join(" ")),
+    (f.rows || []).map(r => r.cells.join(" "))).join(" ")).join(" ");
+}
 function guideWire(box){
+  box.querySelectorAll(".gf [data-more]").forEach(x => {                         // a part of a drawing that holds more to read
+    const show = () => {
+      const fig = x.closest(".gf"), out = fig.querySelector(".gf-more");
+      fig.querySelectorAll(".on").forEach(o => o.classList.remove("on")); x.classList.add("on");
+      out.classList.add("set"); out.innerHTML = `<b>${esc(x.dataset.name.charAt(0).toUpperCase() + x.dataset.name.slice(1))}.</b> ${esc(x.dataset.more)}`;
+    };
+    x.addEventListener("click", show);
+    x.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); show(); } });
+  });
   box.querySelectorAll("[data-say]").forEach(x => x.onclick = () => {          // a click puts the words in the chat box, never sends them
     toggleGuide(false); toggleChat(true);
     const ta = document.getElementById("chat-in");
@@ -1289,7 +1466,7 @@ function guideShow(id){
   const g = (GUIDE.groups || []).find(x => x.id === s.group), box = document.getElementById("guide-rows");
   const step = (k, word) => secs[k] ? `<button type="button" data-go="${esc(secs[k].id)}">${word}: ${esc(secs[k].title)}</button>` : `<span></span>`;
   box.innerHTML = `<div class="g-in"><div class="g-crumb">${esc(g ? g.title : "")}</div><h3>${esc(s.title)}</h3>` +
-    `<p class="g-lead">${esc(s.lead || "")}</p>` + (s.entries || []).map(e => guideRow(e, s.kind === "words")).join("") +
+    `<p class="g-lead">${esc(s.lead || "")}</p>` + (s.figures || []).map(guideFigure).join("") + (s.entries || []).map(e => guideRow(e, s.kind === "words")).join("") +
     `<div class="g-foot">${step(i - 1, "Back")}${step(i + 1, "Next")}</div></div>`;
   guideWire(box); guideNav(null); box.scrollTop = 0;
   const on = document.querySelector("#guide-nav a.on"); if (on) on.scrollIntoView({block: "nearest"});
@@ -1300,11 +1477,12 @@ function guideFind(q){
   const has = text => words.every(w => text.toLowerCase().includes(w));
   const hits = new Set(); let n = 0, html = "";
   for (const s of GUIDE.sections){
-    const whole = has(s.title + " " + (s.lead || ""));                       // the section itself is about it: show all of it
+    const whole = has(s.title + " " + (s.lead || "")) || has(guideFigText(s));  // the section itself, or one of its drawings, is about it: show all of it
     const rows = (s.entries || []).filter(e => whole || has(e.say + " " + e.does));
     if (!rows.length) continue;
     hits.add(s.id); n += rows.length;
-    html += `<h4><a class="g-link" data-go="${esc(s.id)}">${esc(s.title)}</a></h4>` + rows.map(e => guideRow(e, s.kind === "words")).join("");
+    html += `<h4><a class="g-link" data-go="${esc(s.id)}">${esc(s.title)}</a></h4>` +
+      ((s.figures || []).length && whole ? `<p class="g-note" style="margin:2px 0 6px">This section has ${s.figures.length === 1 ? "a drawing" : s.figures.length + " drawings"}: ${esc(s.figures.map(f => f.title).join("; "))}. Open the section to see ${s.figures.length === 1 ? "it" : "them"}.</p>` : "") + rows.map(e => guideRow(e, s.kind === "words")).join("");
   }
   box.innerHTML = `<div class="g-in"><div class="g-crumb">Search</div><h3>${n ? `${n} ${n === 1 ? "result" : "results"} for “${esc(q.trim())}”` : `Nothing matches “${esc(q.trim())}”`}</h3>` +
     (n ? html : `<p class="g-none">Try one shorter word, or clear the search to browse the sections on the left.</p>`) + `</div>`;
@@ -2539,7 +2717,8 @@ function planClose(p){                         // slice 7 CLOSE AND LEARN: how t
     : c.can_keep ? ((c.evidence || []).length ? `<div style="margin:10px 0 2px"><b>Before you keep it</b></div>` + c.evidence.map(x => `<div style="margin-left:12px">${esc(x)}</div>`).join("") : "") +
       `<div style="margin:8px 0">Keep this plan for next time? Give it a short name. <input data-keepname="1" maxlength="60" style="width:220px;font:inherit;padding:2px 6px" placeholder="onboard a tool server"> ` +
       `<button class="copybtn" data-keep="1" style="float:none;margin:0">keep this plan</button> <span class="meta" data-keepout="1"></span>` +
-      `<div class="meta">Nothing is kept unless you press this. A kept plan is offered when you next ask for something like it, and only to a job that carries no more than this one did. The planner starts from it.</div></div>` : "";
+      `<div class="meta">Nothing is kept unless you press this. A kept plan is offered when you next ask for something like it, and only to a job that carries no more than this one did. The planner starts from it.</div>` +
+      (c.keep_asked ? `<div class="meta">Much depends on this job, so the kernel asks you before it keeps the plan, the same way it asked before the plan was approved. The question lists what a job that starts from the plan would change.</div>` : "") + `</div>` : "";
   return `<div style="margin:10px 0;padding:6px 10px;border-left:3px solid #2e8b57"><b>This job is closed. How it went:</b>` +
     (c.says || []).map(x => `<div style="margin-left:12px">${esc(x)}</div>`).join("") +
     planList("What the numbers point at", (c.flags || []).map(esc)) + planList("Looking back", look) +
@@ -2553,8 +2732,13 @@ function planCloseWire(d, p){
     e.stopPropagation();
     const out = d.querySelector("[data-keepout]"); out.textContent = "keeping…";
     const r = await fetch("/saved/keep", {method: "POST", headers: {"content-type": "application/json"},
-      body: JSON.stringify({intention_id: p.intention_id, name: i.value})}).then(x=>x.json()).catch(()=>null);
-    if (r && r.saved) planFollow(d, p.intention_id, 0);
+      body: JSON.stringify({intention_id: p.intention_id, name: i.value, session: (typeof SESSION !== "undefined" && SESSION) || undefined})}).then(x=>x.json()).catch(()=>null);
+    if (r && r.held){                             // much depends on the job: the kernel holds the keeping and asks, like the plan's own approval
+      out.textContent = "The kernel is asking you below. Nothing is kept until you answer.";
+      if (!PENDING[r.held]) await onNotice({kind: "orreth.ask.confirm.needed.v1", ref: r.held, _read: true});
+      d._since = Date.now(); planFollow(d, p.intention_id, 2500);
+    }
+    else if (r && r.saved) planFollow(d, p.intention_id, 0);
     else out.textContent = (r && r.error) || "the kernel did not answer. Try again.";
   };
 }
@@ -2700,8 +2884,30 @@ async function keptWords(text){                // "my kept plans" · "how my job
     rows.map(k => `<div style="margin:8px 0 2px"><b>${esc(k.name)}</b>, version ${esc(k.version)} <span class="meta">used ${esc(k.used)} ${k.used === 1 ? "time" : "times"}</span> ` +
       `<button class="copybtn" data-drop="${esc(k.saved_id)}" style="float:none;margin:0">stop offering this</button></div>` +
       `<div class="meta" style="margin-left:12px">It was for: ${esc(k.words)}</div>` +
+      (k.aside ? `<div style="margin:4px 0 4px 12px;padding:4px 8px;border-left:3px solid var(--amber)"><b>Set aside by the kernel, so it is not offered.</b> ` +
+        `A job that started from it went worse than the job it came from: ${esc(((k.aside || {}).why || []).join(" "))}<div style="margin-top:4px">` +
+        (k.evolving ? `<span class="meta">Its next version is being written.</span> <button class="copybtn" data-job="${esc(k.evolving)}" style="float:none;margin:0">open that job</button>`
+          : `<button class="copybtn" data-back="${esc(k.saved_id)}" style="float:none;margin:0">put it back</button> ` +
+            `<button class="copybtn" data-evolve="${esc(k.saved_id)}" style="float:none;margin:0">send it to be written again</button>` +
+            `<div class="meta">Put it back and it is offered as it is. Send it to be written again and the kernel opens a job of yours that finds what went wrong and writes the next version. You approve that plan before it is kept, and nothing in it is carried out.</div>`) +
+        `</div></div>` : "") +
       (k.made_under ? `<div class="meta" style="margin-left:12px">${esc(k.made_under)} It is only offered to a job that carries no more.</div>` : "") +
       (k.lessons || []).map(x => `<div style="margin-left:12px">Learned: ${esc(x)}</div>`).join("")).join("") + `<div class="meta" data-out="1"></div>`);
+  const said = t => { d.querySelector("[data-out]").textContent = t; };
+  d.querySelectorAll("[data-job]").forEach(b => b.onclick = e => { e.stopPropagation(); planCard(b.dataset.job); });
+  d.querySelectorAll("[data-back]").forEach(b => b.onclick = async e => {       // the owner puts a plan the kernel set aside back
+    e.stopPropagation();
+    const x = await fetch("/saved/back", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({saved_id: b.dataset.back})}).then(x=>x.json()).catch(()=>null);
+    if (x && x.saved){ b.parentElement.innerHTML = `<span class="meta">Put back. It is offered again.</span>`; }
+    else said((x && x.error) || "the kernel did not answer. Try again.");
+  });
+  d.querySelectorAll("[data-evolve]").forEach(b => b.onclick = async e => {     // … or sends it to be written again: a job of theirs is opened
+    e.stopPropagation(); b.disabled = true;
+    const x = await fetch("/saved/evolve", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({saved_id: b.dataset.evolve, session: (typeof SESSION !== "undefined" && SESSION) || undefined})}).then(x=>x.json()).catch(()=>null);
+    if (x && x.job){ b.parentElement.innerHTML = `<span class="meta">A job is writing its next version. Its page is below.</span>`; planCard(x.job); }
+    else { b.disabled = false; said((x && x.error) || "the kernel did not answer. Try again."); }
+  });
   d.querySelectorAll("[data-drop]").forEach(b => b.onclick = async e => {
     e.stopPropagation();
     const x = await fetch("/saved/drop", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({saved_id: b.dataset.drop})}).then(x=>x.json()).catch(()=>null);

@@ -14,6 +14,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: `settle_kernel_act` says when the yes was a device's signature (`how`) · 2026-12-20
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `pace_of` · `pace_view` · `hold_pace` (the owner, held for the code) · `pace_in` · 2026-12-27
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the kernel's own held act `plan.approve` (the owner's one yes to a plan), a whole question · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): the held act `plan.keep` is carried out on the owner's yes · 2026-12-31
 """The proof demand rises to meet the consequence (canon 0001 P12 · 0005 P6 sp1).
 
 Every act wears a CONSEQUENCE CLASS — routine · consequential · grave —
@@ -1349,6 +1350,9 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
             elif held["tool"] == "plan.approve":         # 0.3.0 slice 4: the owner's one yes to a plan (`plans.APPROVE_TOOL`)
                 from . import plans
                 result = plans.approve_in(conn, held["args"], by=asker, ask=ask_id)
+            elif held["tool"] == "plan.keep":            # 0.3.0 8b step D: the owner's yes to keeping the plan of a job much depends on (`closing.KEEP_TOOL`)
+                from . import closing
+                result = closing.keep_in(conn, held["args"], by=asker, ask=ask_id)
             elif held["tool"] == "firmware.pace":        # 0.3.0 B4: the owner changes the pace of the built-in agents' checks (`crafts.PACE_TOOL`)
                 result = pace_in(conn, held["args"], by=asker, ask=ask_id)
             elif held["tool"] == COUNCIL_TOOL:           # 0.3.0 A5d: the owner names the council

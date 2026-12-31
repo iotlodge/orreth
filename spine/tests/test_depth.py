@@ -16,7 +16,7 @@ CREW = ("librarian", "intentops", "planner", "critic", "security", "mitl", "tool
 
 
 def _mind(pg, me, name, klass):
-    stable.register_mind(pg, name, stable.deal(f"claude-{name}-test", "anthropic", klass=klass), by=me)
+    stable.register_mind(pg, name, stable.deal(f"claude-{name}-test", "anthropic", klass=klass, key=None), by=me)
 
 
 def _job(pg, me, words, chars=None, classification="internal", named="auto"):

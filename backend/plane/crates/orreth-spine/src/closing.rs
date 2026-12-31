@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the fixed rules in spine/orreth_spine/closing.py · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31: "Agreed"; his word "let's start back up"): a kept plan remembers what it was made under, is offered only to a job that carries no more, and the page shows the evidence before it is kept · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"; rows 13 and 14 with his "send through evolution"): `keep_asked` · `keep_ask_words` · `worse` · `aside_said` · the words of the job that writes a kept plan's next version · a plan set aside is not offered · 2026-12-31
 //! CLOSE AND LEARN — the fixed rules.
 //!
 //! When every objective of a job is reported done, the kernel closes the job: it counts how the
@@ -56,6 +57,18 @@ pub const NOBODY_LOOKED: &str = "Nobody looked back on this job.";
 pub const CHOOSE_NO: &str = "Send the form again without starting from that plan.";
 /// `auto` is not compared until depth chooses the model (8b row 1).
 pub const NAMED_DEPTHS: [&str; 4] = ["low", "medium", "high", "very-high"];
+// 8b step D (rows 13 and 14)
+/// The kernel's own held act: the owner's yes to keeping the plan of a job much depends on.
+pub const KEEP_TOOL: &str = "plan.keep";
+pub const KEEP_ASKED: [&str; 2] = ["high", "critical"];
+pub const ASIDE: &str = "This kept plan is set aside, so it is not offered. Put it back, drop it, or send it to be written again.";
+pub const NOT_ASIDE: &str = "This kept plan is not set aside.";
+pub const EVOLVING: &str = "A next version of this kept plan is already being written.";
+pub const KEPT_NEXT: &str = "This plan is now the next version of your kept plan. Nothing in it was carried out.";
+pub const EVOLVE_BY_YOU: &str = "A plan that becomes a kept plan's next version is approved by its owner, whatever it holds.";
+pub const NOT_KEPT_NOW: &str = "the plan was not kept, because this job's plan is already kept or the job is no longer closed";
+pub const CAUSE_KEPT_NEXT: &str = "its owner approved it as the next version of a kept plan, so it was kept and closed without being carried out";
+pub const EVOLVE_BUSY: [&str; 6] = ["planning", "checking", "review", "waiting", "proposed", "approved"];
 
 fn line(v: &Value, limit: usize) -> String {
     let t = match v {
@@ -382,7 +395,8 @@ pub fn carried_words(c: &Value) -> String {
 /// job may start from (`suggested`), or, when the only ones alike were made under less, the best
 /// of those and why it is not offered (`not_offered`).
 pub fn offer(words: &Value, kept: &Value, carry: &Value) -> Value {
-    let rows: Vec<&Value> = items(kept).iter().filter(|k| k.is_object()).collect();
+    // row 14: a plan set aside is not offered
+    let rows: Vec<&Value> = items(kept).iter().filter(|k| k.is_object() && !crate::py::truthy(&k["aside"])).collect();
     let pick = |ok: bool| Value::Array(rows.iter().filter(|k| fits(carry, &k["carried"]).is_none() == ok).map(|k| (*k).clone()).collect());
     let best = match_kept(words, &pick(true));
     if !best.is_null() {
@@ -493,6 +507,117 @@ pub fn names() -> Value {
            "words": {"under": UNDER, "critic_away": CRITIC_AWAY, "critic_silent": CRITIC_SILENT, "critic_unread": CRITIC_UNREAD,
                      "critic_refused": CRITIC_REFUSED, "said_closed": SAID_CLOSED, "no_close": NO_CLOSE, "not_yours": NOT_YOURS,
                      "no_name": NO_NAME, "no_saved": NO_SAVED, "kept_already": KEPT_ALREADY, "reported": REPORTED,
-                     "critic_good": CRITIC_GOOD, "critic_revise": CRITIC_REVISE, "nobody_looked": NOBODY_LOOKED, "choose_no": CHOOSE_NO},
-           "named_depths": NAMED_DEPTHS})
+                     "critic_good": CRITIC_GOOD, "critic_revise": CRITIC_REVISE, "nobody_looked": NOBODY_LOOKED, "choose_no": CHOOSE_NO,
+                     "aside": ASIDE, "not_aside": NOT_ASIDE, "evolving": EVOLVING, "kept_next": KEPT_NEXT, "evolve_by_you": EVOLVE_BY_YOU,
+                     "not_kept_now": NOT_KEPT_NOW},
+           "named_depths": NAMED_DEPTHS, "keep_tool": KEEP_TOOL, "keep_asked": KEEP_ASKED, "cause_kept_next": CAUSE_KEPT_NEXT})
+}
+
+// ---- 8b step D: rows 13 and 14, and "send through evolution" -------------------------------------------
+
+fn sv(text: String) -> Value {
+    Value::String(text)
+}
+
+fn joined(why: &Value) -> String {
+    items(why).iter().map(|x| line(x, WORDS_MAX)).collect::<Vec<_>>().join(" ")
+}
+
+/// Row 13: is keeping this job's plan asked like the plan's own approval? When much depends on the job.
+pub fn keep_asked(chars: &Value) -> bool {
+    KEEP_ASKED.contains(&carried(chars)["criticality"].as_str().unwrap_or_default())
+}
+
+/// The question the owner answers before the plan of a job much depends on is kept.
+pub fn keep_ask_words(name: &Value, words: &Value, chars: &Value, acts: &Value) -> String {
+    let acts: Vec<String> = items(acts).iter().map(|a| line(a, WORDS_MAX)).filter(|a| !a.is_empty()).collect();
+    let touch = if acts.is_empty() {
+        "The plan holds no act that changes anything.".to_string()
+    } else {
+        format!(
+            "A job that starts from it would be planned from these acts: {}{}.",
+            acts.iter().take(12).cloned().collect::<Vec<_>>().join("; "),
+            if acts.len() > 12 { "; and more" } else { "" }
+        )
+    };
+    format!(
+        "Keep the plan of your job \"{}\" as {} for next time? Much depends on that job ({}), so keeping its plan is asked like approving it. {touch} \
+         Keeping it carries nothing out. A job that starts from it later is still planned, read and approved by itself.",
+        line(words, 160),
+        line(name, NAME_MAX),
+        carried(chars)["criticality"].as_str().unwrap_or_default()
+    )
+}
+
+/// Said after the kernel's own "Done, on your word:".
+pub fn kept_words(name: &Value, version: i64) -> String {
+    format!("the plan is kept as {}, version {version}, and the next request like it will offer to start from it", line(name, NAME_MAX))
+}
+
+/// Row 14: did a job that started from a kept plan go worse than the job that plan came from? What is new this time; empty when not worse.
+pub fn worse(now: &Value, before: &Value) -> Vec<String> {
+    let (a, b) = (flags(now), flags(before));
+    if a.len() <= b.len() {
+        return Vec::new();
+    }
+    let new: Vec<String> = a.iter().filter(|x| !b.contains(x)).map(|x| x.to_string()).collect();
+    if new.is_empty() {
+        a.iter().map(|x| x.to_string()).collect()
+    } else {
+        new
+    }
+}
+
+/// What the person is told in their chat when the kernel sets a kept plan aside.
+pub fn aside_said(name: &Value, why: &Value) -> String {
+    format!(
+        "Your kept plan {} was used again and the job went worse than the one it came from: {} The kernel has set it aside, so it is not offered until you decide. \
+         Say: my kept plans. There you can put it back, drop it, or send it to be written again.",
+        line(name, NAME_MAX),
+        joined(why)
+    )
+}
+
+/// The words of the job that writes a kept plan's next version.
+pub fn evolve_words(name: &Value, version: i64, kept_words_: &Value, why: &Value) -> String {
+    line(
+        &sv(format!(
+            "Write the next version of the kept plan {} (now version {version}), which was for: {} When it was used again the job went worse than the one it came from: {} \
+             Find the cause and change the plan so that does not happen again.",
+            line(name, NAME_MAX),
+            line(kept_words_, 160),
+            joined(why)
+        )),
+        600,
+    )
+}
+
+pub fn evolve_note(name: &Value, version: i64) -> String {
+    format!(
+        "This job writes version {version} of your kept plan {}. When you approve its plan, the plan is kept as that version. Nothing in it is carried out.",
+        line(name, NAME_MAX)
+    )
+}
+
+pub fn evolve_approve_words(name: &Value, version: i64) -> String {
+    format!(
+        "Approve this plan as version {version} of your kept plan {}? Nothing in it is carried out now. \
+         A job that starts from it later is still planned, read and approved by itself.",
+        line(name, NAME_MAX)
+    )
+}
+
+pub fn evolved_said(name: &Value, version: i64) -> String {
+    format!("Version {version} of your kept plan {} is kept, and it is offered again. Nothing was carried out. Say: my kept plans.", line(name, NAME_MAX))
+}
+
+/// What a kept plan's next version carries as learned: what the last one did worse, then what it had.
+pub fn next_lessons(before: &Value, why: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    if !items(why).is_empty() {
+        out.push(line(&sv(format!("When the last version was used again: {}", joined(why))), WORDS_MAX));
+    }
+    out.extend(items(before).iter().map(|x| line(x, WORDS_MAX)).filter(|x| !x.is_empty()));
+    out.truncate(LESSONS_MAX);
+    out
 }

@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the ground half of `spine/orreth_spine/delivery.py` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — an objective its agent could not do is sent to be built (`gaps_live::raise_for`) and handed out again with what was built; the picture carries the gaps; the owner may add words when asking again · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a job that writes a kept plan's next version is never laid out for work · 2026-12-31
 //! EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE — on the ground.
 //!
 //! `open_for` lays an approved plan's objectives out, all not started. `turn` is the kernel's beat:
@@ -152,7 +153,7 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     let mut bump = |k: &str, by: usize| moved[k] = json!(moved[k].as_u64().unwrap_or(0) + by as u64);
     let found = g
         .client()
-        .query(&format!("SELECT {} FROM spine_plan_makings WHERE scope = $1 AND state IN ('approved', 'running') ORDER BY at LIMIT 200", making::COLS), &[&w.scope])
+        .query(&format!("SELECT {} FROM spine_plan_makings m WHERE scope = $1 AND state IN ('approved', 'running') AND NOT EXISTS (SELECT 1 FROM spine_saved_plans s WHERE s.evolving = m.intention_id) ORDER BY at LIMIT 200", making::COLS), &[&w.scope])
         .await?;
     for m in found.iter().map(making::row).collect::<Vec<_>>() {
         let Some(plan_id) = m["plan_id"].as_str() else {

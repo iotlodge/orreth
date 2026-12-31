@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the page says which job a job builds for (`builds`) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the planner is handed a kept plan the owner chose to start from; the page carries the job's close · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): THE MINIMUM DEPTH — set when the making opens and raised by a grave act in the plan (written again at the higher depth), no ask filed that no model at the minimum can serve (the job waits and starts again by itself), each answer checked against the meter · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a plan that becomes a kept plan's next version is never approved by rule, and its approval question says nothing is carried out · 2026-12-31
 //! THE MAKING OF A PLAN ON THE GROUND — the twin of the ground half of `orreth_spine.planning`.
 //! Once a job's form is answered the kernel reads what exists, asks the planner for the
 //! whole plan, keeps it, checks it against its own record, asks the critic, sends it back
@@ -399,7 +400,9 @@ async fn to_review(g: &mut Ground, w: &World, row: &Value, it: &Value, body: &Va
 async fn propose(g: &mut Ground, w: &World, row: &Value, it: &Value, rs: &Value, critique: &Value, notes: &Value) -> Result<(), RoadError> {
     plans_live::propose(g, w, &text(row, "plan_id"), CAUSE_PROPOSED).await?;
     // slice 4: a plan that only reads needs no approval (JB's decision 2)
-    let by_rule = plans_live::approve_by_rule(g, w, &text(row, "plan_id")).await?.is_some();
+    // step D: a plan that becomes a kept plan's next version always needs its owner's yes
+    let evolving = crate::closing_live::evolves(g, &w.scope, &text(row, "intention_id")).await?.is_some();
+    let by_rule = !evolving && plans_live::approve_by_rule(g, w, &text(row, "plan_id")).await?.is_some();
     let ready = if by_rule { crate::planning::READY_READS } else { READY };
     let said =
         levers_live::kernel_row(g, w, &text(row, "person"), row["session"].as_str(), &text(row, "words"), ready, it["marker"].as_str(), None, None).await?;
@@ -724,7 +727,11 @@ pub async fn approve(g: &mut Ground, w: &World, intention_id: &str, person: &str
     let held = match waiting {
         Some(r) => r.get::<_, String>(0),
         None => {
-            let words = plans::approve_ask_words(&text(&it, "words"), plan["version"].as_i64().unwrap_or(0), &covered, &moment, &headline(&m["reviews"]));
+            // step D: this yes keeps the plan as a kept plan's next version; nothing is carried out
+            let words = match crate::closing_live::evolves(g, &w.scope, intention_id).await? {
+                Some(k) => crate::closing::evolve_approve_words(&k["name"], crate::closing_live::next_version(g, &w.scope, &k).await?),
+                None => plans::approve_ask_words(&text(&it, "words"), plan["version"].as_i64().unwrap_or(0), &covered, &moment, &headline(&m["reviews"])),
+            };
             crate::proof_live::hold_kernel_act(
                 g,
                 w,

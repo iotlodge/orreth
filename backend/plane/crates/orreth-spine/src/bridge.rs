@@ -58,6 +58,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the beat hands out and follows objectives (`delivery_live::turn`); `GET /plans/picture` · `POST /plans/objective/again` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the beat follows gaps (`gaps_live::turn`); `GET /gaps` · `POST /gaps/send`; words on `POST /plans/objective/again` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the beat closes finished jobs (`closing_live::turn`); `GET /closes` · `GET /saved` · `POST /saved/keep` · `POST /saved/drop`; a form says which kept plan it could start from · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): `/saved/back` · `/saved/evolve` · `/saved/keep` answers 202 with the held question when much depends on the job · 2026-12-31
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -1153,6 +1154,8 @@ fn router(app: Arc<App>) -> Router {
         .route("/saved", get(saved_door)) // … the plans I kept for next time
         .route("/saved/keep", post(saved_keep_post)) // … the owner keeps a closed job's plan, under a name
         .route("/saved/drop", post(saved_drop_post)) // … or stops a kept plan from being offered
+        .route("/saved/back", post(saved_back_post)) // 8b step D: the owner puts a kept plan the kernel set aside back
+        .route("/saved/evolve", post(saved_evolve_post)) // … or sends it to be written again
         .route("/gaps/send", post(gaps_send_post)) // … the owner asks for something a job lacks to be built
         .route("/plans/approve", post(plans_approve_post)) // slice 4: the owner's one yes to a plan, held like any of the kernel's own acts
         .route("/plans/refuse", post(plans_refuse_post)) // … or the plan sent back, with words for the planner or with none
@@ -3548,11 +3551,40 @@ async fn saved_keep_post(State(app): State<Arc<App>>, Extension(seated): Extensi
     let p = body_json(&body);
     let out = async {
         let mut g = ground(&app).await?;
-        crate::closing_live::keep(&mut g, scope(&app), &s_or(&p, "intention_id", ""), &p["name"], &seated.person).await
+        crate::closing_live::keep(&mut g, &app.cfg.world, &s_or(&p, "intention_id", ""), &p["name"], &seated.person, s_opt(&p, "session").as_deref()).await
+    }
+    .await;
+    match out {
+        Ok(v) if !v["held"].is_null() => answer(202, v), // row 13: much depends on the job, so the keeping waits for the owner's yes
+        Ok(v) => answer(200, json!({"saved": crate::closing_live::shown(&v)})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /saved/back` — `{saved_id}`: the owner puts a kept plan the kernel set aside back, so it is offered again.
+async fn saved_back_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let g = ground(&app).await?;
+        crate::closing_live::back(&g, scope(&app), &s_or(&p, "saved_id", ""), &seated.person).await
     }
     .await;
     match out {
         Ok(v) => answer(200, json!({"saved": crate::closing_live::shown(&v)})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /saved/evolve` — `{saved_id}`: the owner sends a kept plan that was set aside to be written again. A job of theirs is opened.
+async fn saved_evolve_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::closing_live::evolve(&mut g, &app.cfg.world, &s_or(&p, "saved_id", ""), &seated.person, s_opt(&p, "session").as_deref()).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, json!({"saved": crate::closing_live::shown(&v), "job": v["job"]})),
         Err(e) => refuse(e),
     }
 }

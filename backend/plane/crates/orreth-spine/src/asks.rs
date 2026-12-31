@@ -15,6 +15,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: the ask view says whether it is a quiet standing check, and whether its result was clean · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the owner's yes on `firmware.pace` is carried out · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the owner's yes on `plan.approve` is carried out (`plans_live::approve_in`) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): the held act `plan.keep` is carried out on the owner's yes · 2026-12-31
 //! The ask road on the ground — mirrors `orreth_spine.dispatch` (the write
 //! half) and the ask views of `orreth_spine.glass`: ONE write path. A human's
 //! ask lands on `spine_asks` WITH its marker and its `ask.received` fact in
@@ -1127,6 +1128,10 @@ pub async fn settle_kernel_act_how(
             t if t == crate::plans::APPROVE_TOOL => {
                 // 0.3.0 slice 4: the owner's one yes to a plan
                 crate::plans_live::approve_in(&tx, w, &held["args"], &asker, ask_id).await?
+            }
+            t if t == crate::closing::KEEP_TOOL => {
+                // 0.3.0 8b step D: the owner's yes to keeping the plan of a job much depends on
+                crate::closing_live::keep_in(&tx, w, &held["args"]).await?
             }
             t if t == crate::crafts::PACE_TOOL => {
                 // 0.3.0 B4: the owner changes the pace of the built-in agents' checks

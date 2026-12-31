@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31: "Agreed"; his word "let's start back up"): a kept plan remembers what it was made under, is offered only to a job that carries no more, and the page shows the evidence before it is kept · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"; rows 13 and 14 with his "send through evolution"): keeping the plan of a job much depends on is asked like its approval (`plan.keep`) · a kept plan that does worse is set aside and its owner told · `back` · `evolve` opens a job that writes the next version, kept on its owner's approval with nothing carried out · 2026-12-31
 """CLOSE AND LEARN.
 
 When every objective of a job is reported done, the kernel closes the job. It
@@ -63,6 +64,16 @@ CRITIC_GOOD = "The critic looked back and said to use the same plan again."
 CRITIC_REVISE = "The critic looked back and said to change this next time"
 NOBODY_LOOKED = "Nobody looked back on this job."
 CHOOSE_NO = "Send the form again without starting from that plan."
+# 8b step D (rows 13 and 14)
+KEEP_TOOL = "plan.keep"              # the kernel's own held act: the owner's yes to keeping the plan of a job much depends on
+KEEP_ASKED = ("high", "critical")    # how much depends on the job, for keeping to be asked like the plan's own approval
+ASIDE = "This kept plan is set aside, so it is not offered. Put it back, drop it, or send it to be written again."
+NOT_ASIDE = "This kept plan is not set aside."
+EVOLVING = "A next version of this kept plan is already being written."
+KEPT_NEXT = "This plan is now the next version of your kept plan. Nothing in it was carried out."
+EVOLVE_BY_YOU = "A plan that becomes a kept plan's next version is approved by its owner, whatever it holds."
+NOT_KEPT_NOW = "the plan was not kept, because this job's plan is already kept or the job is no longer closed"
+CAUSE_KEPT_NEXT = "its owner approved it as the next version of a kept plan, so it was kept and closed without being carried out"
 NAMED_DEPTHS = ("low", "medium", "high", "very-high")    # `auto` is not compared until depth chooses the model (8b row 1)
 
 
@@ -280,7 +291,7 @@ def offer(words, kept, carry) -> dict:
     """What a form says about the person's kept plans: the one most like the request among those
     this job may start from (`suggested`), or, when the only ones alike were made under less,
     the best of those and why it is not offered (`not_offered`)."""
-    rows = [k for k in kept or [] if isinstance(k, dict)]
+    rows = [k for k in kept or [] if isinstance(k, dict) and not k.get("aside")]      # row 14: a plan set aside is not offered
     ok = [k for k in rows if fits(carry, k.get("carried")) is None]
     best = match(words, ok)
     if best is not None:
@@ -291,6 +302,70 @@ def offer(words, kept, carry) -> dict:
     one = next(k for k in rows if k.get("saved_id") == other["saved_id"])
     return {"suggested": None, "not_offered": {"name": other["name"], "version": other["version"],
                                                "why": not_offered(other["name"], fits(carry, one.get("carried")))}}
+
+
+def keep_asked(chars) -> bool:
+    """Row 13: is keeping this job's plan asked like the plan's own approval? When much depends on the job."""
+    return carried(chars)["criticality"] in KEEP_ASKED
+
+
+def keep_ask_words(name, words, chars, acts) -> str:
+    """The question the owner answers before the plan of a job much depends on is kept. `acts`: what
+    the plan does that changes something, by the kernel's record of its tools, as words."""
+    acts = [_line(a) for a in acts or [] if _line(a)]
+    touch = ("A job that starts from it would be planned from these acts: " + "; ".join(acts[:12]) + ("; and more" if len(acts) > 12 else "") + "."
+             if acts else "The plan holds no act that changes anything.")
+    return (f"Keep the plan of your job \"{_line(words, 160)}\" as {_line(name, NAME_MAX)} for next time? "
+            f"Much depends on that job ({carried(chars)['criticality']}), so keeping its plan is asked like approving it. {touch} "
+            "Keeping it carries nothing out. A job that starts from it later is still planned, read and approved by itself.")
+
+
+def kept_words(name, version) -> str:
+    """Said after the kernel's own "Done, on your word:"."""
+    return f"the plan is kept as {_line(name, NAME_MAX)}, version {version}, and the next request like it will offer to start from it"
+
+
+def worse(now, before) -> list[str]:
+    """Row 14: did a job that started from a kept plan go worse than the job that plan came from?
+    Worse means the numbers point at more things. Returns what is new this time; empty when not worse."""
+    a, b = flags(now if isinstance(now, dict) else {}), flags(before if isinstance(before, dict) else {})
+    if len(a) <= len(b):
+        return []
+    return [x for x in a if x not in b] or a
+
+
+def aside_said(name, why) -> str:
+    """What the person is told in their chat when the kernel sets a kept plan aside."""
+    return (f"Your kept plan {_line(name, NAME_MAX)} was used again and the job went worse than the one it came from: "
+            + " ".join(_line(x) for x in why or []) + " The kernel has set it aside, so it is not offered until you decide. "
+            "Say: my kept plans. There you can put it back, drop it, or send it to be written again.")
+
+
+def evolve_words(name, version, kept_words_, why) -> str:
+    """The words of the job that writes a kept plan's next version."""
+    return _line(f"Write the next version of the kept plan {_line(name, NAME_MAX)} (now version {version}), which was for: {_line(kept_words_, 160)} "
+                 "When it was used again the job went worse than the one it came from: " + " ".join(_line(x) for x in why or [])
+                 + " Find the cause and change the plan so that does not happen again.", 600)
+
+
+def evolve_note(name, version) -> str:
+    return (f"This job writes version {version} of your kept plan {_line(name, NAME_MAX)}. When you approve its plan, "
+            "the plan is kept as that version. Nothing in it is carried out.")
+
+
+def evolve_approve_words(name, version) -> str:
+    return (f"Approve this plan as version {version} of your kept plan {_line(name, NAME_MAX)}? Nothing in it is carried out now. "
+            "A job that starts from it later is still planned, read and approved by itself.")
+
+
+def evolved_said(name, version) -> str:
+    return f"Version {version} of your kept plan {_line(name, NAME_MAX)} is kept, and it is offered again. Nothing was carried out. Say: my kept plans."
+
+
+def next_lessons(before, why) -> list[str]:
+    """What a kept plan's next version carries as learned: what the last one did worse, then what it had."""
+    out = [_line("When the last version was used again: " + " ".join(_line(x) for x in why or []))] if why else []
+    return (out + [_line(x) for x in before or [] if _line(x)])[:LESSONS_MAX]
 
 
 def evidence(numbers, looked, note) -> list[str]:
@@ -352,8 +427,10 @@ def names() -> dict:
             "words": {"under": UNDER, "critic_away": CRITIC_AWAY, "critic_silent": CRITIC_SILENT, "critic_unread": CRITIC_UNREAD,
                       "critic_refused": CRITIC_REFUSED, "said_closed": SAID_CLOSED, "no_close": NO_CLOSE, "not_yours": NOT_YOURS,
                       "no_name": NO_NAME, "no_saved": NO_SAVED, "kept_already": KEPT_ALREADY, "reported": REPORTED,
-                      "critic_good": CRITIC_GOOD, "critic_revise": CRITIC_REVISE, "nobody_looked": NOBODY_LOOKED, "choose_no": CHOOSE_NO},
-            "named_depths": list(NAMED_DEPTHS)}
+                      "critic_good": CRITIC_GOOD, "critic_revise": CRITIC_REVISE, "nobody_looked": NOBODY_LOOKED, "choose_no": CHOOSE_NO,
+                      "aside": ASIDE, "not_aside": NOT_ASIDE, "evolving": EVOLVING, "kept_next": KEPT_NEXT, "evolve_by_you": EVOLVE_BY_YOU,
+                      "not_kept_now": NOT_KEPT_NOW},
+            "named_depths": list(NAMED_DEPTHS), "keep_tool": KEEP_TOOL, "keep_asked": list(KEEP_ASKED), "cause_kept_next": CAUSE_KEPT_NEXT}
 
 
 # ---- the ground -------------------------------------------------------------------------------
@@ -389,9 +466,11 @@ def ensure_schema(conn) -> None:
         cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS spine_saved_plans_job ON spine_saved_plans (intention_id)")
         cur.execute("ALTER TABLE spine_intakes ADD COLUMN IF NOT EXISTS saved text")        # the kept plan the owner chose to start from
         cur.execute("ALTER TABLE spine_saved_plans ADD COLUMN IF NOT EXISTS carried text")   # 8b row 10: what the job it came from was made under
+        cur.execute("ALTER TABLE spine_saved_plans ADD COLUMN IF NOT EXISTS aside text")     # 8b row 14: set aside by the kernel, and why
+        cur.execute("ALTER TABLE spine_saved_plans ADD COLUMN IF NOT EXISTS evolving text")  # … the job that is writing its next version
 
 
-_SAVED = "saved_id, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers, used, dropped, at, carried"
+_SAVED = "saved_id, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers, used, dropped, at, carried, aside, evolving"
 
 
 def _saved_row(r) -> dict:
@@ -399,7 +478,8 @@ def _saved_row(r) -> dict:
             "answered": json.loads(r[7]), "body": json.loads(r[8]), "lessons": json.loads(r[9]), "numbers": json.loads(r[10]),
             "used": r[11], "dropped": r[12], "at": r[13].isoformat(),
             # a plan kept before 8b step A has no record of this; it reads as the values the kernel assumes where none was set
-            "carried": carried(json.loads(r[14]) if r[14] else None)}
+            "carried": carried(json.loads(r[14]) if r[14] else None),
+            "aside": json.loads(r[15]) if r[15] else None, "evolving": r[16]}
 
 
 def get_saved(conn, saved_id: str) -> dict | None:
@@ -422,8 +502,8 @@ def saved(conn, person: str) -> list[dict]:
 
 def shown(one: dict) -> dict:
     """A kept plan as a door shows it: never the whole plan body."""
-    return dict({k: one[k] for k in ("saved_id", "name", "version", "words", "lessons", "numbers", "used", "dropped", "at", "carried")},
-                made_under=carried_words(one["carried"]))
+    return dict({k: one[k] for k in ("saved_id", "name", "version", "words", "lessons", "numbers", "used", "dropped", "at", "carried",
+                                     "aside", "evolving")}, made_under=carried_words(one["carried"]))
 
 
 def offered(conn, person: str, words: str, questions, carry=None) -> dict:
@@ -459,6 +539,8 @@ def choose(conn, intake_id: str, saved_id: str | None, *, person: str, carry=Non
         one = get_saved(conn, saved_id)
         if one is None or one["person"] != person or one["dropped"]:
             raise ClosingRefused(NO_SAVED)
+        if one["aside"]:
+            raise ClosingRefused(f"{ASIDE} {CHOOSE_NO}")
         why = fits(carry, one["carried"]) if carry is not None else None
         if why:
             raise ClosingRefused(f"{not_offered(one['name'], why)} {CHOOSE_NO}")
@@ -470,6 +552,26 @@ def started_from(conn, intention_id: str) -> dict | None:
     ensure_schema(conn)
     cur = conn.cursor()
     cur.execute("SELECT saved FROM spine_intakes WHERE intention_id = %s AND scope = %s AND saved IS NOT NULL", (intention_id, ev.universe()))
+    r = cur.fetchone()
+    if r is None:                                          # step D: a job that writes a kept plan's next version starts from that plan
+        cur.execute("SELECT saved_id FROM spine_saved_plans WHERE evolving = %s AND scope = %s", (intention_id, ev.universe()))
+        r = cur.fetchone()
+    return get_saved(conn, r[0]) if r else None
+
+
+def next_version(conn, one: dict) -> int:
+    """The version a kept plan's next writing will be kept as: one past the highest of its name, dropped ones counted."""
+    cur = conn.cursor()
+    cur.execute("SELECT coalesce(max(version), 0) FROM spine_saved_plans WHERE scope = %s AND person = %s AND name = %s",
+                (ev.universe(), one["person"], one["name"]))
+    return cur.fetchone()[0] + 1
+
+
+def evolves(conn, intention_id: str) -> dict | None:
+    """The kept plan whose next version this job writes, if it is such a job."""
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute("SELECT saved_id FROM spine_saved_plans WHERE evolving = %s AND scope = %s", (intention_id, ev.universe()))
     r = cur.fetchone()
     return get_saved(conn, r[0]) if r else None
 
@@ -544,8 +646,9 @@ def turn(conn) -> dict:
     from . import intent
     from . import reply as _reply
     ensure_schema(conn)
-    moved = {"closed": 0, "looking": 0, "looked": 0, "stopped": 0}
+    moved = {"closed": 0, "looking": 0, "looked": 0, "stopped": 0, "aside": 0, "kept_next": 0}
     cur = conn.cursor()
+    moved["kept_next"] = _keep_next(conn)
     # a stopped job's approved plan is closed too, so the record does not show a plan in force that covers nothing (owed since slice 4)
     cur.execute("UPDATE spine_plans p SET state = 'closed' FROM spine_plan_makings m WHERE m.plan_id = p.plan_id AND m.scope = %s"
                 " AND m.state = 'stopped' AND p.state = 'approved' RETURNING p.plan_id", (ev.universe(),))
@@ -588,6 +691,15 @@ def turn(conn) -> dict:
                           (plan["plan_id"], CAUSE_CLOSED, ev.universe()))
             if kept:
                 c.execute("UPDATE spine_saved_plans SET used = used + 1 WHERE saved_id = %s", (kept["saved_id"],))
+            why = worse(n, kept["numbers"]) if kept and not kept["aside"] else []
+            if why:                                          # row 14: the kernel sets the kept plan aside, and says so
+                c.execute("UPDATE spine_saved_plans SET aside = %s WHERE saved_id = %s AND aside IS NULL",
+                          (json.dumps({"why": why, "job": making["intention_id"]}), kept["saved_id"]))
+        if why:
+            from . import levers
+            levers.kernel_row(conn, person=making["person"], session=making["session"], text=making["words"],
+                              reply=aside_said(kept["name"], why), parent_marker=it["marker"])
+            moved["aside"] += 1
         if ask:
             moved["looking"] += 1
         else:
@@ -629,12 +741,17 @@ def view(conn, intention_id: str) -> dict | None:
     out["kept"] = {"saved_id": k[0], "name": k[1], "version": k[2], "dropped": k[3]} if k else None
     out["evidence"] = evidence(row["numbers"], row["looked"], row["note"])
     out["can_keep"] = row["state"] == "closed" and k is None
+    from . import intent
+    it = intent.get(conn, intention_id)
+    out["keep_asked"] = bool(out["can_keep"] and it and keep_asked(it["characteristics"]))   # row 13
     return out
 
 
-def keep(conn, intention_id: str, name, *, person: str) -> dict:
+def keep(conn, intention_id: str, name, *, person: str, session: str | None = None, held: bool = False) -> dict:
     """`POST /saved/keep`: the owner keeps a closed job's plan for next time, under a name. The same
-    name again is the next version of it."""
+    name again is the next version of it. Row 13: when much depends on the job, the kernel holds the
+    keeping as one of its own acts and asks the owner, like the plan's own approval; the answer is
+    then `{held, level}` and the plan is kept on their yes (`keep_in`). `held`: this is that yes."""
     ensure_schema(conn)
     making = planning.get(conn, intention_id)
     row = get(conn, intention_id)
@@ -649,6 +766,23 @@ def keep(conn, intention_id: str, name, *, person: str) -> dict:
     from . import intent
     it = intent.get(conn, intention_id)
     under = carried(it["characteristics"] if it else None)
+    if not held and keep_asked(under):
+        from . import proof
+        cur = conn.cursor()
+        cur.execute("SELECT 1 FROM spine_saved_plans WHERE intention_id = %s", (intention_id,))
+        if cur.fetchone():
+            raise ClosingRefused(KEPT_ALREADY)
+        level = plans.strength(making["reviews"])
+        cur.execute("SELECT ask_id FROM spine_asks WHERE scope = %s AND status = 'awaiting-confirm' AND served_by = %s AND person = %s"
+                    " AND held IS NOT NULL AND held::jsonb->>'tool' = %s AND held::jsonb->'args'->>'intention_id' = %s ORDER BY asked_at DESC LIMIT 1",
+                    (ev.universe(), proof.KERNEL, person, KEEP_TOOL, intention_id))
+        r = cur.fetchone()
+        acts = [a["words"] for a in plans.asks_by_record(plan["body"], plans.tool_record(conn))["covered"]]
+        ask = r[0] if r else proof.hold_kernel_act(
+            conn, text=keep_ask_words(clean, making["words"], under, acts), person=person, tool=KEEP_TOOL,
+            args={"intention_id": intention_id, "name": clean}, level=level, session=session,
+            cls="grave" if level == "L3-code" else "consequential")
+        return {"held": ask, "level": level}
     sid = ids.mint("svd", 6)
     with conn.transaction():
         cur = conn.cursor()
@@ -662,6 +796,106 @@ def keep(conn, intention_id: str, name, *, person: str) -> dict:
         if cur.rowcount != 1:
             raise ClosingRefused(KEPT_ALREADY)
     return get_saved(conn, sid)
+
+
+def keep_in(conn, args: dict, *, by: str, ask: str) -> str:
+    """The owner's yes to keeping the plan of a job much depends on, carried out."""
+    person = (planning.get(conn, str(args.get("intention_id") or "")) or {}).get("person")
+    try:
+        one = keep(conn, str(args.get("intention_id") or ""), args.get("name"), person=person or "", held=True)
+    except ClosingRefused:
+        return NOT_KEPT_NOW
+    return kept_words(one["name"], one["version"])
+
+
+def back(conn, saved_id: str, *, person: str) -> dict:
+    """`POST /saved/back`: the owner puts a kept plan the kernel set aside back, so it is offered again."""
+    one = get_saved(conn, saved_id)
+    if one is None or one["person"] != person or one["dropped"]:
+        raise ClosingRefused(NO_SAVED)
+    if not one["aside"]:
+        raise ClosingRefused(NOT_ASIDE)
+    conn.cursor().execute("UPDATE spine_saved_plans SET aside = NULL WHERE saved_id = %s", (saved_id,))
+    return get_saved(conn, saved_id)
+
+
+EVOLVE_BUSY = ("planning", "checking", "review", "waiting", "proposed", "approved")
+
+
+def evolve(conn, saved_id: str, *, person: str, session: str | None = None) -> dict:
+    """`POST /saved/evolve` (JB's "send through evolution"): the owner sends a kept plan that was set
+    aside to be written again. The kernel opens a job of theirs that starts from the kept plan and
+    from what went worse. It is planned, checked and read like any job. When its owner approves its
+    plan, that plan is kept as the next version and nothing is carried out (`_keep_next`)."""
+    from . import intent
+    one = get_saved(conn, saved_id)
+    if one is None or one["person"] != person or one["dropped"]:
+        raise ClosingRefused(NO_SAVED)
+    if not one["aside"]:
+        raise ClosingRefused(NOT_ASIDE)
+    if one["evolving"]:
+        m = planning.get(conn, one["evolving"])
+        if m and m["state"] in EVOLVE_BUSY:
+            raise ClosingRefused(EVOLVING)
+    origin = intent.get(conn, one["intention_id"])
+    if origin is None:
+        raise ClosingRefused(NO_SAVED)
+    words = evolve_words(one["name"], one["version"], one["words"], one["aside"].get("why"))
+    try:
+        job = intent.declare(conn, words, serves=origin["serves"], kind="human", by=person, owner=origin["owner"],
+                             characteristics={k: one["carried"][k] for k in ("criticality", "classification", "regulation", "reasoning_depth")
+                                              if one["carried"].get(k) is not None}, job=True)
+    except ValueError as e:
+        raise ClosingRefused(_line(str(e), 400))
+    conn.cursor().execute("UPDATE spine_saved_plans SET evolving = %s WHERE saved_id = %s", (job["intention_id"], saved_id))
+    planning.open_for(conn, {"intention_id": job["intention_id"], "intake_id": None, "person": person, "session": session, "words": words,
+                             "questions": [{"key": a.get("key"), "ask": a.get("ask")} for a in one["answered"]],
+                             "answers": {a.get("key"): a.get("answer") for a in one["answered"]}})
+    m = planning.get(conn, job["intention_id"])
+    if m:
+        conn.cursor().execute("UPDATE spine_plan_makings SET notes = %s WHERE making_id = %s",
+                              (json.dumps([evolve_note(one["name"], next_version(conn, one))] + list(m["notes"])), m["making_id"]))
+    return dict(get_saved(conn, saved_id), job=job["intention_id"])
+
+
+def _keep_next(conn) -> int:
+    """A job that writes a kept plan's next version, once its owner approved the plan: the plan is kept
+    as that version, closed, and nothing is carried out. The old version stays on the record."""
+    from . import intent, levers
+    cur = conn.cursor()
+    cur.execute(f"SELECT s.saved_id, {', '.join('m.' + c.strip() for c in planning._COLS.split(','))} FROM spine_plan_makings m"
+                " JOIN spine_saved_plans s ON s.evolving = m.intention_id AND s.scope = m.scope WHERE m.scope = %s AND m.state = 'approved' LIMIT 50",
+                (ev.universe(),))
+    n = 0
+    for r in cur.fetchall():
+        one, making = get_saved(conn, r[0]), planning._row(r[1:])
+        plan = plans.get(conn, making["plan_id"]) if making["plan_id"] else None
+        it = intent.get(conn, making["intention_id"])
+        if one is None or plan is None:
+            continue
+        sid, version = ids.mint("svd", 6), None
+        with conn.transaction():
+            c = conn.cursor()
+            c.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"saved:{ev.universe()}:{one['person']}:{one['name']}",))
+            c.execute("SELECT coalesce(max(version), 0) FROM spine_saved_plans WHERE scope = %s AND person = %s AND name = %s",
+                      (ev.universe(), one["person"], one["name"]))
+            version = c.fetchone()[0] + 1
+            c.execute("INSERT INTO spine_saved_plans (saved_id, scope, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers, carried)"
+                      " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (intention_id) DO NOTHING",
+                      (sid, ev.universe(), one["person"], one["name"], version, making["intention_id"], plan["plan_id"], one["words"],
+                       json.dumps(one["answered"]), json.dumps(plan["body"]), json.dumps(next_lessons(one["lessons"], (one["aside"] or {}).get("why"))),
+                       json.dumps(one["numbers"]), json.dumps(one["carried"])))
+            c.execute("UPDATE spine_saved_plans SET evolving = NULL WHERE saved_id = %s", (one["saved_id"],))
+            c.execute("UPDATE spine_plans SET state = 'closed' WHERE plan_id = %s AND state = 'approved'", (plan["plan_id"],))
+            c.execute("INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe) VALUES ('plan', %s, 'closed', now(), %s, %s)",
+                      (plan["plan_id"], CAUSE_KEPT_NEXT, ev.universe()))
+            c.execute("UPDATE spine_plan_makings SET state = 'kept', state_at = now(), notes = %s WHERE making_id = %s",
+                      (json.dumps(making["notes"] + [KEPT_NEXT]), making["making_id"]))
+        if it:
+            levers.kernel_row(conn, person=making["person"], session=making["session"], text=making["words"],
+                              reply=evolved_said(one["name"], version), parent_marker=it["marker"])
+        n += 1
+    return n
 
 
 def drop(conn, saved_id: str, *, person: str) -> dict:
