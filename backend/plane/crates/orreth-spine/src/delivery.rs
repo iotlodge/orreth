@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the pure half of `spine/orreth_spine/delivery.py` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the state `mending`; the hand-out text carries what was built and what the owner added · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the states `checking` · `look` · `unseen`, their words, and what a sent-back agent is told · 2026-12-31
 //! EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE — the pure rules.
 //!
 //! Once a plan is approved the kernel hands each objective to the agent the plan names, in the
@@ -18,9 +19,9 @@ use crate::py::fold_ws;
 use serde_json::{json, Value};
 
 pub const DO_HEAD: &str = "DO THIS OBJECTIVE";
-pub const STATES: [&str; 8] = ["waiting", "asked", "held", "mending", "done", "cannot", "failed", "stopped"];
-pub const OPEN: [&str; 4] = ["waiting", "asked", "held", "mending"]; // `mending`, slice 6: what it lacks is being built
-pub const ENDED_SHORT: [&str; 3] = ["cannot", "failed", "stopped"];
+pub const STATES: [&str; 11] = ["waiting", "asked", "held", "mending", "done", "cannot", "failed", "stopped", "checking", "look", "unseen"]; // 8c: the last three
+pub const OPEN: [&str; 6] = ["waiting", "asked", "held", "mending", "checking", "look"]; // `mending`, slice 6: what it lacks is being built
+pub const ENDED_SHORT: [&str; 4] = ["cannot", "failed", "stopped", "unseen"];
 pub const OVERALL: [&str; 6] = ["running", "waiting-on-you", "mending", "done", "blocked", "stopped"];
 /// Slice 6: what an owner may add when asking for an objective to be handed out again.
 pub const SAID_MAX: usize = 600;
@@ -49,15 +50,15 @@ pub const NO_DELIVERY: &str = "No work has been started for that job.";
 pub const NOT_YOURS: &str = "Only the person who owns the job may see its work or change it.";
 pub const NO_OBJECTIVE: &str = "That job has no objective of that name.";
 pub const NOT_ENDED: &str = "An objective can be handed to its agent again only after it ended without being done.";
-pub const SAID_DONE: &str = "The work on your job is finished: every objective is reported done. Say: my plans";
+pub const SAID_DONE: &str = "The work on your job is finished: every objective is done and was checked. Say: my plans";
 pub const SAID_BLOCKED: &str = "The work on your job has stopped before the end. Say: my plans, to see what could not be done.";
 
 pub fn tone(state: &str) -> &'static str {
     match state {
-        "asked" | "mending" => "moving",
-        "held" => "asking",
+        "asked" | "mending" | "checking" => "moving",
+        "held" | "look" => "asking",
         "done" => "good",
-        "cannot" | "failed" => "bad",
+        "cannot" | "failed" | "unseen" => "bad",
         "stopped" => "off",
         _ => "waiting",
     }
@@ -73,6 +74,9 @@ pub fn state_words(state: &str) -> Option<&'static str> {
         "cannot" => "its agent could not do it",
         "failed" => "no usable answer",
         "stopped" => "stopped",
+        "checking" => "reported done, being checked",
+        "look" => "waiting for you to look",
+        "unseen" => "a check did not see it done",
         _ => return None,
     })
 }
@@ -163,9 +167,9 @@ pub fn overall(body: &Value, states: &Value, active: bool) -> &'static str {
         "stopped"
     } else if got.iter().all(|s| *s == "done") {
         "done"
-    } else if got.contains(&"held") {
+    } else if got.contains(&"held") || got.contains(&"look") {
         "waiting-on-you"
-    } else if got.contains(&"asked") || !ready(body, states).is_empty() {
+    } else if got.contains(&"asked") || got.contains(&"checking") || !ready(body, states).is_empty() {
         "running"
     } else if got.contains(&"mending") {
         "mending" // slice 6: nothing can move until what an objective lacks is built
@@ -186,20 +190,20 @@ pub fn says(place: &str, body: &Value, states: &Value) -> String {
     let n_in = |s: &str| obs.iter().filter(|o| states[key_of(o)] == json!(s)).count();
     let of = upper_first(&format!("{} of {} done", n_in("done"), count(total, "objective", "objectives")));
     match place {
-        "done" => format!(
-            "The work is finished: {} reported done by {}.",
-            count(total, "objective is", "objectives are"),
-            if total == 1 { "its agent" } else { "their agents" }
-        ),
+        "done" => format!("The work is finished: {} done, and {} checked.", count(total, "objective is", "objectives are"), if total == 1 { "it was" } else { "each was" }),
         "stopped" => format!("The job was stopped. {of}."),
-        "waiting-on-you" => format!("The work is waiting for your yes on {}. {of}.", count(n_in("held"), "objective", "objectives")),
+        "waiting-on-you" => {
+            let yes = if n_in("look") == 0 { "your yes" } else { "you" };
+            format!("The work is waiting for {yes} on {}. {of}.", count(n_in("held") + n_in("look"), "objective", "objectives"))
+        }
         "running" => {
-            let n = n_in("asked");
-            format!("The work is under way: {} with {}. {of}.", count(n, "objective is", "objectives are"), if n == 1 { "its agent" } else { "their agents" })
+            let (n, k) = (n_in("asked"), n_in("checking"));
+            let checked = if k > 0 { format!(", {k} being checked") } else { String::new() };
+            format!("The work is under way: {} with {}{checked}. {of}.", count(n, "objective is", "objectives are"), if n == 1 { "its agent" } else { "their agents" })
         }
         "mending" => format!("The work is waiting for what {} to be built. {of}.", count(n_in("mending"), "objective lacks", "objectives lack")),
         _ => {
-            let short: Vec<&str> = obs.iter().filter(|o| matches!(st(states, key_of(o)), "cannot" | "failed")).map(key_of).collect();
+            let short: Vec<&str> = obs.iter().filter(|o| matches!(st(states, key_of(o)), "cannot" | "failed" | "unseen")).map(key_of).collect();
             format!(
                 "The work has stopped before the end. {of}. Not done: {}.",
                 if short.is_empty() { "nothing named".to_string() } else { short.join(", ") }
@@ -217,7 +221,7 @@ fn act_words(x: &Value) -> String {
 /// (`plans_live::lines_of` rows). `earlier`: `[{key, said}]` for the objectives it depends on.
 /// Slice 6, when the objective is handed out again: `built` is what was built so it can be done
 /// (`[{key, said}]`), and `added` is what its owner wrote when asking for it to be handed out again.
-pub fn objective_ask(words: &str, body: &Value, key: &str, lines: &Value, answered_words: &str, earlier: &Value, built: &Value, added: Option<&str>) -> String {
+pub fn objective_ask(words: &str, body: &Value, key: &str, lines: &Value, answered_words: &str, earlier: &Value, built: &Value, added: Option<&str>, unseen: Option<&str>) -> String {
     let obs = objectives(body);
     let Some(o) = obs.iter().find(|o| key_of(o) == key) else {
         return String::new();
@@ -272,6 +276,12 @@ pub fn objective_ask(words: &str, body: &Value, key: &str, lines: &Value, answer
     if !added.is_empty() {
         out.push("WHAT THE PERSON ADDED WHEN ASKING YOU AGAIN:".into());
         out.push(added);
+    }
+    let unseen = line(&json!(unseen.unwrap_or_default()), 600); // 8c row 11: handed back once, with what the check did not see
+    if !unseen.is_empty() {
+        out.push("YOU REPORTED THIS DONE, AND A CHECK DID NOT SEE IT. WHAT WAS NOT SEEN:".into());
+        out.push(unseen);
+        out.push("Do what is still needed. If it cannot be done, say so plainly.".into());
     }
     out.push(
         "Reply with what you did and what you saw. If you could not do it, say so plainly and give the reason (in `cannot`, when you have the reply tool). Do not report it done unless it is."
@@ -393,5 +403,6 @@ pub fn names() -> Value {
                       "cannot": CAUSE_CANNOT, "failed": CAUSE_FAILED, "stopped": CAUSE_STOPPED, "again": CAUSE_AGAIN},
            "words": {"no_agent": NO_AGENT, "not_filed": NOT_FILED, "silent": SILENT, "refused": REFUSED, "cancelled": CANCELLED,
                      "broke": BROKE, "gone": GONE, "stopped_note": STOPPED_NOTE, "no_delivery": NO_DELIVERY, "not_yours": NOT_YOURS,
-                     "no_objective": NO_OBJECTIVE, "not_ended": NOT_ENDED, "said_done": SAID_DONE, "said_blocked": SAID_BLOCKED}})
+                     "no_objective": NO_OBJECTIVE, "not_ended": NOT_ENDED, "said_done": SAID_DONE, "said_blocked": SAID_BLOCKED},
+           "checking": crate::checking::names()})
 }

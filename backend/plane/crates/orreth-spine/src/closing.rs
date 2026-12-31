@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the fixed rules in spine/orreth_spine/closing.py · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31: "Agreed"; his word "let's start back up"): a kept plan remembers what it was made under, is offered only to a job that carries no more, and the page shows the evidence before it is kept · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"; rows 13 and 14 with his "send through evolution"): `keep_asked` · `keep_ask_words` · `worse` · `aside_said` · the words of the job that writes a kept plan's next version · a plan set aside is not offered · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): rows 15 to 17: the close counts checked lines, two new warnings, and whether every objective was checked · 2026-12-31
 //! CLOSE AND LEARN — the fixed rules.
 //!
 //! When every objective of a job is reported done, the kernel closes the job: it counts how the
@@ -52,6 +53,14 @@ pub const NO_SAVED: &str = "There is no kept plan of yours by that name.";
 pub const KEPT_ALREADY: &str = "This job's plan is already kept.";
 pub const REPORTED: &str = "These numbers are what the agents reported. The kernel has not checked them for itself.";
 pub const CRITIC_GOOD: &str = "The critic looked back and said to use the same plan again.";
+// 8c THE KERNEL CHECKS "DONE" (rows 15 to 17)
+pub const CHECKED: &str = "Every objective of this job was checked before it counted as done.";
+pub const FLAG_REFUSED: &str = "A check did not see an objective done when its agent first reported it.";
+pub const FLAG_ACCEPTED: &str = "A person accepted an objective that no check had shown.";
+pub const LOOK_MODEL_WAIT_S: u64 = 3600;
+pub const CRITIC_NO_MODEL: &str = "No AI model at the depth this job needs was there for the critic, so nobody looked back on this job.";
+pub const EVOLVE_OPENED: &str = "Every objective of that job was checked, so the kernel has opened a job to write the plan again. \
+                                 You still approve its plan, like any other. Say: my plans";
 pub const CRITIC_REVISE: &str = "The critic looked back and said to change this next time";
 pub const NOBODY_LOOKED: &str = "Nobody looked back on this job.";
 pub const CHOOSE_NO: &str = "Send the form again without starting from that plan.";
@@ -155,6 +164,9 @@ pub fn score(body: &Value, history: &Value, facts: &Value) -> Value {
         "seconds": (n(&facts["done_t"]) - n(&facts["opened_t"])).max(0), "waiting_seconds": waiting,
         "cents": n(&facts["cents"]), "tokens": n(&facts["tokens"]), "thoughts": n(&facts["thoughts"]),
         "started_from": if from.is_empty() { Value::Null } else { json!(from) },
+        // 8c rows 15 and 16: what the checks found. `unchecked`: objectives that counted as done with no line checked
+        "lines_checked": n(&facts["checks"]["lines"]), "lines_refused": n(&facts["checks"]["refused"]), "lines_accepted": n(&facts["checks"]["accepted"]),
+        "unchecked": n(&facts["unchecked"]).min(keys.len() as i64),
     })
 }
 
@@ -169,6 +181,13 @@ pub fn says(m: &Value) -> Vec<String> {
         format!("{first} done the first time and {} needing more than one try.", total - first)
     };
     let mut out = vec![format!("{}, {tail}", count(total, "objective", "objectives"))];
+    if n(&m["lines_refused"]) > 0 || n(&m["lines_accepted"]) > 0 {
+        out.push(format!(
+            "{} not seen by a check, and {} accepted by a person without being shown.",
+            count(n(&m["lines_refused"]), "line was", "lines were"),
+            count(n(&m["lines_accepted"]), "line was", "lines were")
+        ));
+    }
     let who: Vec<String> = items(&m["reviewers"]).iter().filter_map(|x| x.as_str().map(str::to_string)).collect();
     out.push(format!(
         "The plan was written {} and read by {}.",
@@ -221,7 +240,18 @@ pub fn flags(m: &Value) -> Vec<String> {
     if n(&m["seconds"]) >= 120 && n(&m["waiting_seconds"]) * 2 > n(&m["seconds"]) {
         out.push("More than half the time was spent waiting for you.");
     }
+    if n(&m["lines_refused"]) > 0 {
+        out.push(FLAG_REFUSED);
+    }
+    if n(&m["lines_accepted"]) > 0 {
+        out.push(FLAG_ACCEPTED);
+    }
     out.into_iter().map(str::to_string).collect()
+}
+
+/// Row 15: was every objective of the job checked? A close counted before the check existed says nothing of it, so no.
+pub fn all_checked(m: &Value) -> bool {
+    m.is_object() && !m["unchecked"].is_null() && n(&m["unchecked"]) == 0 && n(&m["lines_checked"]) > 0
 }
 
 fn objective_lines(body: &Value) -> Vec<String> {
@@ -427,7 +457,7 @@ pub fn evidence(numbers: &Value, looked: &Value, note: &Value) -> Vec<String> {
         }
     }
     out.extend(flags(numbers).into_iter().map(|f| f.to_string()));
-    out.push(REPORTED.to_string());
+    out.push(if all_checked(numbers) { CHECKED } else { REPORTED }.to_string());
     out
 }
 
@@ -502,6 +532,14 @@ pub fn summary(closes: &Value) -> Value {
 }
 
 pub fn names() -> Value {
+    let mut out = names_base();
+    for (k, v) in [("checked", CHECKED), ("flag_refused", FLAG_REFUSED), ("flag_accepted", FLAG_ACCEPTED), ("critic_no_model", CRITIC_NO_MODEL), ("evolve_opened", EVOLVE_OPENED)] {
+        out["words"][k] = json!(v); // 8c
+    }
+    out
+}
+
+fn names_base() -> Value {
     json!({"states": STATES, "look_head": LOOK_HEAD, "look_wait_s": LOOK_WAIT_S, "name_max": NAME_MAX, "lessons_max": LESSONS_MAX,
            "match_min": MATCH_MIN, "match_word": MATCH_WORD, "cause_closed": CAUSE_CLOSED, "cause_stopped": CAUSE_STOPPED,
            "words": {"under": UNDER, "critic_away": CRITIC_AWAY, "critic_silent": CRITIC_SILENT, "critic_unread": CRITIC_UNREAD,

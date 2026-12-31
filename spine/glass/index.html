@@ -25,6 +25,7 @@
 <!-- Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 walk #17/#18 cures (glass): W61 a cancelled hold wears no proof word · W62 a retired service is at rest · W63 the YOU tag wears the seat's name · W64 a person's hold whose code is right reaches every other seated glass for a declared master's click · W65/W66 the stop grammar takes "stopping" · "start" and ignores state words · W67 the master reads the master's words · W68 a hold the clock ended says so · W69 a seat that only reads and writes is shown a hold and no button · 2026-09-27 -->
 <!-- Amended: Claude Fable 5.1 (claude-fable-5-1) — THE SPECTATOR (the refresh season's step 3, JB 2026-09-30: "on the demo site, as before, we need the github star feature, docs link"): demo.orreth.ai is a PHOTOGRAPH of a kernel that really ran — with `window.ORRETH_DEMO` injected by scripts/snapshot_glass.py, every read comes from a captured fixture, every write is refused with one face, the captured minutes of the feed replay on a loop, the clock reads the photograph's moment, the seat form never opens, and THE TOUR opens itself for a first visit; the sill carries the book (📖 docs.orreth.ai) and the source (★ GitHub) on every kernel · 2026-09-30 -->
 <!-- Amended: Claude Fable 5.1 (claude-fable-5-1) — THE WIZARD (JB's lock 2026-10-12 after THE ONE WALK: "a very difficult process … not a good experience … we're going to have to create a wizard"): the Studio's FIRST SCREEN — "+ new agent" beside "+ new draft" — one flow, no JSON, from a name to the body joined: NAME → GRAPH (echo · think · import, a source picked from the shelf or registered inline) → GOLDEN CASES as a form → SAVE (three ordinary drafts under your seat) → CUT (three cuts held at the interlock in the chat; the agent's opens the Experiment) → THE CARD inline → PROMOTE with where the next life stands → "<name> joined"; the canvas, the inspector and the declaration filled as it goes; `import` a node kind in the inspector with a source picker; the cut, the promotion and a source's registration each ONE door for a typed word and a button · 2026-10-12 -->
+<!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a job's page shows how each line was checked, with the owner's buttons; HOW THE KERNEL WORKS redrawn: roads over the same parts, a table of what changes, wrapped boxes · 2026-12-31 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -655,7 +656,14 @@
   .gstage .gtools{position:absolute;right:10px;top:8px;display:flex;align-items:center;gap:4px;z-index:2} .gstage .gtools button{font:inherit;font-size:10px;letter-spacing:.1em;background:var(--well);color:var(--dim);border:1px solid var(--seam);border-radius:6px;padding:2px 7px;cursor:pointer} .gstage .gtools button:hover{color:var(--amber);border-color:var(--amber-dim)} .gstage .gtools .pct{color:var(--dim);font-size:10px;margin-left:4px}
   #kmap{position:fixed;inset:18px;z-index:15;display:none;flex-direction:column;background:var(--inspector);border:1px solid var(--amber-dim);border-radius:12px;box-shadow:0 12px 50px rgba(0,0,0,.45)} #kmap.open{display:flex}
   #kmap .hd{display:flex;align-items:baseline;gap:14px;padding:12px 18px 8px;border-bottom:1px solid var(--seam-soft)} #kmap .hd b{color:var(--amber);letter-spacing:.16em;font-weight:normal;font-size:11px;white-space:nowrap} #kmap .hd span{color:var(--dim);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #kmap .hd .x{margin-left:auto;background:none;border:0;color:var(--dim);cursor:pointer;font:inherit;font-size:12px;white-space:nowrap} #kmap .hd .x:hover{color:var(--amber)}
-  #kmap .words{padding:8px 18px;color:var(--ink);font-size:12.5px;line-height:1.55;border-bottom:1px dotted var(--seam)} #kmap .gstage{flex:1} #kmap .read{min-height:1.4em;padding:6px 18px;font-size:12px;color:var(--ink);border-top:1px dotted var(--seam)} #kmap .read b{color:var(--amber);font-weight:normal} #kmap .ws-legend{padding-top:4px}
+  #kmap .words{padding:8px 18px;color:var(--ink);font-size:12.5px;line-height:1.55;border-bottom:1px dotted var(--seam)} #kmap .gstage{flex:1} #kmap .read{min-height:1.4em;padding:6px 18px;font-size:12px;color:var(--ink);border-top:1px dotted var(--seam)} #kmap .read b{color:var(--amber);font-weight:normal}
+  #kmap .roads{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px;padding:8px 18px 6px} #kmap .roads .lead{color:var(--dim);font-size:11.5px;margin-right:4px}
+  #kmap .roads button{font:inherit;font-size:12px;background:var(--well);color:var(--ink);border:1px solid var(--seam);border-radius:14px;padding:3px 12px;cursor:pointer} #kmap .roads button:hover{border-color:var(--amber-dim)}
+  #kmap .roads button[aria-selected="true"]{color:var(--amber);border-color:var(--amber);background:transparent} #kmap .roads button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  #kmap .roads .say{flex:0 0 100%;color:var(--ink);font-size:12.5px;line-height:1.55} #kmap .roads .say span{display:block;max-width:118ch}
+  #kmap .who{flex:1;overflow:auto;padding:4px 18px 12px;font-size:12.5px;color:var(--ink)} #kmap .who[hidden],#kmap .gstage[hidden]{display:none}
+  #kmap .who table{border-collapse:collapse;width:100%} #kmap .who th,#kmap .who td{text-align:left;vertical-align:top;padding:5px 12px 5px 0;border-bottom:1px solid var(--seam-soft);line-height:1.45}
+  #kmap .who th{color:var(--dim);font-weight:normal;font-size:11px;position:sticky;top:0;background:var(--inspector)} #kmap .who tr.grp td{color:var(--amber);padding-top:10px;border-bottom:1px solid var(--seam)} #kmap .who td:first-child{white-space:nowrap;padding-right:18px} #kmap .ws-legend{padding-top:4px}
   /* THE WIZARD (JB's lock 2026-10-12): the steps strip, a golden case's row, the card inline, the first screen's door */
   .wz-steps{display:flex;flex-wrap:wrap;gap:4px 6px;margin:8px 0 6px;font-size:10px;letter-spacing:.14em;color:var(--dim)}
   .wz-steps span{padding:2px 7px;border-radius:9px;border:1px solid var(--seam);white-space:nowrap} .wz-steps span.on{color:var(--amber);border-color:var(--amber-dim)} .wz-steps span.done{color:var(--cyan);border-color:transparent;background:var(--well)}
@@ -988,9 +996,11 @@
 <div id="kmap" role="dialog" aria-label="how the kernel works">
   <div class="hd"><b>HOW THE KERNEL WORKS</b><span id="kmap-sub">…</span><button class="x" onclick="mapClose()" title="close · Esc">✕ close</button></div>
   <div class="words" id="kmap-words"></div>
+  <div class="roads" id="kmap-roads" role="tablist" aria-label="pick a road"></div>
   <div class="gstage" id="kmap-stage"></div>
+  <div class="who" id="kmap-who" hidden></div>
   <div class="read" id="kmap-read"></div>
-  <div class="ws-legend">one ask's road is numbered <b>1 → 7</b> across the boxes · each box is a part of the kernel: click its header to fold it, click a block to read it · drag to pan, wheel to zoom, fit on the right · kept by the kernel as a declaration (its map door), the same on every kernel; the guide's "how the kernel works" opens it</div>
+  <div class="ws-legend" id="kmap-legend"></div>
 </div>
 <div id="tour" aria-live="polite">
   <div id="tour-line"></div>
@@ -2647,8 +2657,15 @@ function planWork(d, p, w, past){              // the work on an approved plan: 
     `<div style="margin-left:12px">${esc(o.by)} · <b>${esc(o.state_words)}</b></div>` +
     (o.note ? `<div style="margin-left:12px">${o.state === "held" ? "Its agent asks: " : o.state === "done" ? "Its agent reported: " : ""}${esc(o.note)}</div>` : "") +
     (o.acts || []).map(a => `<div style="margin-left:12px">Approved act: ${esc(a.words)} <span class="meta">(${a.used ? "used" : "not used yet"})</span></div>`).join("") +
+    ((o.checks || []).length ? `<div style="margin:4px 0 0 12px"><b>How it was checked</b></div>` + o.checks.map(c =>      // 8c: each line of "what must be seen true", and what the check saw
+      `<div style="margin-left:24px">${esc(c.words)}` + (!past && c.state === "yours" ?
+        ` <button class="copybtn" data-see="${esc(o.key)}" data-n="${esc(c.n)}" data-shows="1" style="float:none;margin:0">I see it</button> ` +
+        `<button class="copybtn" data-see="${esc(o.key)}" data-n="${esc(c.n)}" data-shows="0" style="float:none;margin:0">I do not see it</button>` : "") + `</div>`).join("") : "") +
     (o.gap ? `<div style="margin-left:12px">What it lacks: ${gapLine(o.gap, past)}</div>` : "") +
-    (!past && ["cannot", "failed"].includes(o.state) ? `<div style="margin-left:12px"><input data-redowords="${esc(o.key)}" maxlength="600" style="width:55%" placeholder="Anything its agent should know this time? You may leave this empty."> ` +
+    (!past && o.state === "unseen" ? `<div style="margin-left:12px">A check did not see this done, twice. You can hand it to its agent again, have what is missing built, or accept it yourself. ` +
+      `<button class="copybtn" data-accept="${esc(o.key)}" style="float:none;margin:0">accept it myself</button> ` +
+      `<span class="meta">The kernel will ask "are you sure?" first, and the record will say a person accepted it, not that it was shown.</span></div>` : "") +
+    (!past && ["cannot", "failed", "unseen"].includes(o.state) ? `<div style="margin-left:12px"><input data-redowords="${esc(o.key)}" maxlength="600" style="width:55%" placeholder="Anything its agent should know this time? You may leave this empty."> ` +
       `<button class="copybtn" data-redo="${esc(o.key)}" style="float:none;margin:0">hand it to its agent again</button></div>` : "")).join("");
   const named = (w.gaps || []).filter(g => g.source === "plan");
   const lacks = named.length ? `<div style="margin:10px 0 2px"><b>What the plan said cannot be done today</b></div>` +
@@ -2680,6 +2697,26 @@ function planWorkWire(d, p, w){
     else out.textContent = (r && r.error) || "the kernel did not answer; try again.";
   });
   d.querySelectorAll("[data-redowords]").forEach(i => i.onclick = e => e.stopPropagation());
+  d.querySelectorAll("[data-see]").forEach(b => b.onclick = async e => {        // 8c: the owner looks at a line only a person can tell
+    e.stopPropagation();
+    const out = d.querySelector("[data-workout]"); out.textContent = "recording…";
+    const r = await fetch("/plans/check", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({intention_id: p.intention_id, key: b.dataset.see, n: Number(b.dataset.n), shows: b.dataset.shows === "1"})}).then(x=>x.json()).catch(()=>null);
+    if (r && r.picture){ d._since = Date.now(); planFollow(d, p.intention_id, 0); }
+    else out.textContent = (r && r.error) || "the kernel did not answer; try again.";
+  });
+  d.querySelectorAll("[data-accept]").forEach(b => b.onclick = async e => {     // 8c: the owner accepts an objective a check did not see done; held for a deliberate yes
+    e.stopPropagation();
+    const out = d.querySelector("[data-workout]"); out.textContent = "asking…";
+    const r = await fetch("/plans/accept", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({intention_id: p.intention_id, key: b.dataset.accept, session: (typeof SESSION !== "undefined" && SESSION) || undefined})}).then(x=>x.json()).catch(()=>null);
+    if (r && r.held){
+      out.textContent = "The kernel is asking you below. Nothing is accepted until you answer.";
+      if (!PENDING[r.held]) await onNotice({kind: "orreth.ask.confirm.needed.v1", ref: r.held, _read: true});
+      d._since = Date.now(); planFollow(d, p.intention_id, 2500);
+    }
+    else out.textContent = (r && r.error) || "the kernel did not answer; try again.";
+  });
   d.querySelectorAll("[data-build]").forEach(b => b.onclick = async e => {      // slice 6: the owner asks for something the job lacks to be built
     e.stopPropagation();
     const out = d.querySelector("[data-workout]"); out.textContent = "asking…";
@@ -2865,9 +2902,9 @@ async function keptWords(text){                // "my kept plans" · "how my job
     const r = await fetch("/closes").then(x => x.ok ? x.json() : null).catch(()=>null);
     if (!r) { sysline("the kernel did not answer"); return true; }
     const m = r.summary || {}, rows = r.closes || [];
-    if (!rows.length) { sysline("None of your jobs is closed yet. A job closes when every objective is reported done."); return true; }
+    if (!rows.length) { sysline("None of your jobs is closed yet. A job closes when every objective is done and was checked."); return true; }
     const d = el("msg theirs", `<div class="who">the kernel</div><b>${esc(m.jobs)} of your jobs ${m.jobs === 1 ? "is" : "are"} closed.</b>` +
-      `<div style="margin-left:12px">${esc(m.all_first_time)} had every objective done the first time.</div>` +
+      `<div style="margin-left:12px">${esc(m.all_first_time)} had every objective done and checked the first time.</div>` +
       `<div style="margin-left:12px">${esc(m.from_kept)} started from a plan you kept.</div>` +
       `<div style="margin-left:12px">${esc(m.gaps_opened)} missing ${m.gaps_opened === 1 ? "thing was" : "things were"} sent to be built.</div>` +
       `<div style="margin-left:12px">Cost on record: $${esc((m.cents / 100).toFixed(2))}.</div>` +
@@ -5186,6 +5223,20 @@ function layoutNested(g, prefix, depth, folded){
   if (!edges.length) for (const id of ids) depthOf[id] = 0;                 // a graph with no ways out is a LIST: its blocks stack in one column (the map's regions)
   const reached = new Set(Object.keys(depthOf));
   for (const id of [...order].reverse()) if (depthOf[id] == null){ const ts = out[id].filter(b => depthOf[b] != null).map(b => depthOf[b]); if (ts.length) depthOf[id] = Math.max(0, Math.min(...ts) - 1); }
+  const tail = () => { const all = edges.map((e, i) => ({from: String(e.from), to: String(e.to), e, i, level: prefix, wrap: Number(g.wrap) > 0, back: back.has(top(e.from) + "→" + top(e.to))}));
+    for (const id in inner) for (const ed of inner[id].edges) all.push(ed);
+    return {all, branching: new Set(edges.map(e => String(e.from)).filter((f, i, a) => a.indexOf(f) !== i).map(f => pathOf(f)))}; };
+  if (Number(g.wrap) > 0){                                                  // a graph that asks to WRAP is read like a page: its blocks in order, N to a row (the map's long parts stay narrow)
+    const N = Number(g.wrap), cw = [], rh = [], gx = 46;
+    ids.forEach((id, i) => { cw[i % N] = Math.max(cw[i % N] || 0, size[id].w); rh[Math.floor(i / N)] = Math.max(rh[Math.floor(i / N)] || 0, size[id].h); });
+    const items = [];
+    ids.forEach((id, i) => { const c = i % N, r = Math.floor(i / N), n = nodes[i], s = size[id], has = !!(n.graph && Array.isArray(n.graph.nodes) && n.graph.nodes.length);
+      const x = cw.slice(0, c).reduce((a, b) => a + b + gx, 0), y = rh.slice(0, r).reduce((a, b) => a + b + GD.GY, 0);
+      items.push({path: pathOf(id), id, node: n, x, y, w: s.w, h: s.h, depth, group: !!inner[id], folded: has && !inner[id], off: false, entry: id === entry, level: prefix});
+      if (inner[id]) for (const it of inner[id].items) items.push(Object.assign({}, it, {x: it.x + x + GD.PX, y: it.y + y + GD.PT})); });
+    const t = tail();
+    return {w: cw.reduce((a, b) => a + b, 0) + (cw.length - 1) * gx, h: rh.reduce((a, b) => a + b, 0) + (rh.length - 1) * GD.GY, items, edges: t.all, branching: t.branching};
+  }
   const maxD = Math.max(0, ...Object.values(depthOf));
   const cols = {};
   for (const id of ids){ const d = depthOf[id] != null ? depthOf[id] : maxD + 1; (cols[d] = cols[d] || []).push(id); }
@@ -5255,7 +5306,11 @@ function drawGraph(stage, root, o){
     const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2, backward = x2 <= x1 + 10;
     const twins = L.edges.filter(x => x.level === ed.level && x.from === ed.from && x.to === ed.to);
     const bow = (twins.indexOf(ed) - (twins.length - 1) / 2) * 48;
-    const P = backward ? [[x1, y1], [x1 + 70, y1 + 90 + bow], [x2 - 70, y2 + 90 + bow], [x2, y2]]
+    const down = ed.wrap && b.y >= a.y + a.h, up = ed.wrap && a.y >= b.y + b.h;                 // in a wrapped graph the next row is reached straight down (or up), not round the side
+    const ax = a.x + a.w / 2, bx = b.x + b.w / 2;
+    const P = down ? [[ax, a.y + a.h], [ax, (a.y + a.h + b.y) / 2], [bx, (a.y + a.h + b.y) / 2], [bx, b.y]]
+            : up ? [[ax, a.y], [ax, (a.y + b.y + b.h) / 2], [bx, (a.y + b.y + b.h) / 2], [bx, b.y + b.h]]
+            : backward ? [[x1, y1], [x1 + 70, y1 + 90 + bow], [x2 - 70, y2 + 90 + bow], [x2, y2]]
                        : [[x1, y1], [(x1 + x2) / 2, y1 + bow], [(x1 + x2) / 2, y2 + bow], [x2, y2]];
     const d = `M ${P[0][0]} ${P[0][1]} C ${P[1][0]} ${P[1][1]}, ${P[2][0]} ${P[2][1]}, ${P[3][0]} ${P[3][1]}`;
     const at = (t) => { const m = 1 - t; return [0, 1].map(i => m*m*m*P[0][i] + 3*m*m*t*P[1][i] + 3*m*t*t*P[2][i] + t*t*t*P[3][i]); };
@@ -5281,7 +5336,8 @@ function drawGraph(stage, root, o){
     const r = document.createElementNS(NS, "rect"); r.setAttribute("width", it.w); r.setAttribute("height", it.h); r.setAttribute("rx", 10); gN.appendChild(r);
     gN.appendChild(T(12, 24, "", (ghost ? (n.words || n.kind) : it.id) + (decl && it.entry ? "  · entry" : "")));
     let l2, l3;
-    if (it.folded){ const c = n.graph.nodes.length; l2 = (KIND_WORDS[n.kind] || (n.kind === "graph" ? "GRAPH · a graph inside" : String(n.kind).toUpperCase())) + (hop >= 0 ? ` · hop ${hop + 1}` : isLit ? " · lit inside" : ""); l3 = `${c} node${c === 1 ? "" : "s"} inside${n.source ? " · " + n.source : ""} · open ▸`; }
+    if (it.folded){ const c = n.graph.nodes.length; l2 = (KIND_WORDS[n.kind] || (n.kind === "graph" ? "GRAPH · a graph inside" : String(n.kind).toUpperCase())) + (hop >= 0 ? ` · hop ${hop + 1}` : isLit ? " · lit inside" : ""); l3 = `${c} node${c === 1 ? "" : "s"} inside${n.source ? " · " + n.source : ""} · open ▸`;
+      if (o.plainFold){ const w = wrapWords(n.words, Math.floor((it.w - 20) / 5.6), 1); l2 = w[0] || ""; l3 = `${c} parts inside · click to open ▸`; } }   // the kernel's map: a folded part says what it is, in its own words
     else if (n.kind === "part" || n.kind === "stage"){ const w = wrapWords(n.words, Math.floor((it.w - 20) / 5.6), 2); l2 = w[0] || ""; l3 = w[1] || ""; const lv = n.live && o.live ? o.live(n, it) : null; if (lv) l3 = lv; if (isLit && n.kind === "stage") l2 = "the ring, taken · " + l2; }
     else if (ghost){ l2 = n.kind === "start" ? "START · the graph's own start" : "END · the graph's own end"; l3 = ""; }
     else { l2 = (KIND_WORDS[n.kind] || `${String(n.kind || "?").toUpperCase()} · not a kind the hull runs`) + (it.off && decl ? " · unreached" : "") + (hop >= 0 ? ` · hop ${hop + 1}` : ""); l3 = decl ? (n.kind === "import" && n.source ? `${refsOf(n)} · its shape is read at the first run` : refsOf(n)) : (n.words || ""); }
@@ -5343,30 +5399,51 @@ addEventListener("resize", () => { for (const st of document.querySelectorAll(".
    graph that loads into a nice window/modal when user enters 'how kernel works' in chat and maybe a supporting human link somewhere at top of Panel"):
    the kernel's own map is a DECLARATION both kernels serve at GET /map, in the one graph model, drawn here by the same drawer and lit by the kernel's
    live numbers (which kernel, its version and schema, how many doors, the feed's topics, the ground's tables; the residents seated now from the crew). ---- */
-let KMAP = null; const MAPFOLD = new Map();
+let KMAP = null, KROAD = 0; const MAPFOLD = new Map();
 function mapIsOpen(){ const b = document.getElementById("kmap"); return !!(b && b.classList.contains("open")); }
 async function mapOpen(){
   const box = document.getElementById("kmap"); if (!box) return; box.classList.add("open");
   const sub = document.getElementById("kmap-sub");
   if (!KMAP){ sub.textContent = "reading the map from the kernel…";
     const m = await fetch("/map").then(x => x.ok ? x.json() : null).catch(() => null);
-    if (!m){ sub.textContent = "the map did not come — the kernel serves it at /map to a seated person; a photograph of a kernel carries none"; return; }
+    if (!m){ sub.textContent = "The map did not come. The kernel serves it to a person who is signed in; a saved copy of the Console carries none."; return; }
     KMAP = m; }
   mapDraw();
 }
 function mapClose(){ const b = document.getElementById("kmap"); if (b) b.classList.remove("open"); }
+function mapRoad(i){ KROAD = i; MAPFOLD.clear(); GV.kmap = {auto: true}; document.getElementById("kmap-read").innerHTML = ""; mapDraw(); }   // a new road: its own folds, fitted again
 function mapDraw(){
   const m = KMAP; if (!m || !mapIsOpen()) return;
   const live = m.live || {}, seated = (typeof ROSTER !== "undefined" ? ROSTER : []).filter(r => r && r.alive).length;
   const liveWords = (n) => ({doors: `${live.doors} doors`, topics: `${live.topics} topics`, tables: `${live.tables} tables · schema ${live.schema}`,
-                             residents: `${seated} resident${seated === 1 ? "" : "s"} seated now`})[n.live] || null;
-  document.getElementById("kmap-sub").textContent = `${m.title} · this kernel: ${live.kernel} ${live.version} · schema ${live.schema} · the numbers on the boxes are its own, read when this window opened`;
+                             residents: `${seated} seated now`})[n.live] || null;
+  // THE ROADS (JB's word 2026-12-31: "kernel kind of works the same but different depending on the interoperability, intention and origin of both humans
+  // and agents"): the parts never change; each road is its own numbered arrows across them. A part of the kernel the road does not touch starts folded.
+  const roads = Array.isArray(m.roads) && m.roads.length ? m.roads : [{id: "ask", title: "One ask", words: "", edges: m.edges || []}];
+  const w = m.who && Array.isArray(m.who.groups) ? m.who : null, table = !!w && KROAD === roads.length;      // the last pick is not a road: the table of what changes
+  const road = roads[Math.min(KROAD, roads.length - 1)], steps = (road.edges || []).filter(e => /^\d/.test(String(e.words || ""))).length;
+  const touched = new Set(); for (const e of road.edges || []) for (const r of [e.from, e.to]) touched.add(String(r).split(":")[0]);
+  document.getElementById("kmap-sub").textContent = `this kernel: ${live.kernel} ${live.version} · schema ${live.schema} · the numbers on the boxes are its own, read when this window opened`;
   document.getElementById("kmap-words").textContent = m.words || "";
-  const stage = document.getElementById("kmap-stage"), read = document.getElementById("kmap-read");
-  drawGraph(stage, m, {key: "kmap", fold: (path) => MAPFOLD.has(path) ? MAPFOLD.get(path) : false,
-    toggleFold: (path, now) => { MAPFOLD.set(path, !now); mapDraw(); }, live: liveWords, lit: [],
-    onNode: (it) => { read.innerHTML = `<b>${esc(String(it.id))}</b> · ${esc(it.node.words || "")}`; },
+  const bar = document.getElementById("kmap-roads");
+  bar.innerHTML = (roads.length > 1 ? `<span class="lead">Follow</span>` + roads.map((r, i) => `<button role="tab" aria-selected="${!table && r === road}" data-road="${i}">${esc(r.title)}</button>`).join("") : "") +
+    (w ? `<span class="lead" style="margin-left:10px">or read</span><button role="tab" aria-selected="${table}" data-road="${roads.length}">${esc(w.title || "What changes")}</button>` : "") +
+    ((table ? w.words : road.words) ? `<div class="say"><span>${esc(table ? w.words : road.words)}</span></div>` : "");
+  bar.querySelectorAll("[data-road]").forEach(b => b.onclick = () => mapRoad(Number(b.dataset.road)));
+  const stage = document.getElementById("kmap-stage"), read = document.getElementById("kmap-read"), who = document.getElementById("kmap-who");
+  stage.hidden = table; who.hidden = !table; read.hidden = table;
+  if (!table) drawGraph(stage, Object.assign({}, m, {edges: road.edges || [], entry: road.entry || m.entry}), {key: "kmap", fold: (path) => MAPFOLD.has(path) ? MAPFOLD.get(path) : !touched.has(path.split(":")[0]),
+    toggleFold: (path, now) => { MAPFOLD.set(path, !now); GV.kmap = {auto: true}; mapDraw(); }, live: liveWords, lit: [], plainFold: true,
+    onNode: (it) => { read.innerHTML = `<b>${esc(String(it.id))}</b> · ${esc(it.node.words || "")}${it.node.more ? ". " + esc(it.node.more) : ""}`; },
     onBlank: () => { read.innerHTML = ""; }});
+  if (table){
+    who.innerHTML = `<table><thead><tr>${(w.cols || []).map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
+      w.groups.map(g => `<tr class="grp"><td colspan="${(w.cols || []).length}">${esc(g.title)}</td></tr>` + (g.rows || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")).join("") + `</tbody></table>`;
+    document.getElementById("kmap-legend").textContent = "Every row takes the same road through the same parts. Pick a road above to see it drawn. The kernel serves this table itself, the same on every kernel.";
+    return;
+  }
+  document.getElementById("kmap-legend").textContent = `This road is numbered 1 to ${steps} across the boxes. Each box is a part of the kernel: click its header to fold or open it, click a block to read it. ` +
+    `A part this road does not touch starts folded. Drag to move, use the wheel to zoom, "fit" on the right. The kernel serves this drawing itself, the same on every kernel.`;
 }
 function defaultLine(g){
   const outs = {}; for (const e of (g.edges || [])) if (e && !e.when && outs[String(e.from)] == null) outs[String(e.from)] = String(e.to);

@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the ground half of spine/orreth_spine/closing.py · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31): the kept plan's `carried`, the offer only downward, the evidence on the page · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): keeping the plan of a job much depends on is held and asked (`keep` · `keep_in`) · a kept plan that does worse is set aside and its owner told · `back` · `evolve` · `keep_next` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): rows 15 to 17: the close reads the checks; a set-aside plan whose job was wholly checked is sent to be written again by the kernel; the critic's look back waits for a model · 2026-12-31
 //! CLOSE AND LEARN — on the ground.
 //!
 //! `turn` is the kernel's beat: a job whose work is done is counted from the record, its plan is
@@ -198,6 +199,9 @@ async fn facts(g: &Ground, scope: &str, m: &Value, plan: &Value, it: &Value, kep
         .await?;
     let reviews = m["reviews"].as_array().map(Vec::as_slice).unwrap_or_default();
     let gaps: Vec<Value> = gaps_live::of_job(g, scope, &s(m, "intention_id")).await?.iter().map(|x| json!({"child": x["child"], "state": x["state"]})).collect();
+    // 8c rows 15 and 16: what the checks found, and how many objectives had no line checked
+    let seen = crate::delivery_live::checks(g, scope, &plan_id, None, false).await?;
+    let unchecked = crate::delivery_live::rows(g, scope, &plan_id).await?.iter().filter(|r| !seen.iter().any(|x| x["key"] == r["key"])).count();
     Ok((
         json!(hist),
         json!({"opened_t": t.get::<_, i64>(0), "done_t": t.get::<_, i64>(1), "proposed_t": state_t(g, &plan_id, "proposed").await?,
@@ -205,7 +209,8 @@ async fn facts(g: &Ground, scope: &str, m: &Value, plan: &Value, it: &Value, kep
                "reviewers": reviews.iter().filter(|r| r["asked"] == json!(true)).map(|r| r["name"].clone()).collect::<Vec<Value>>(),
                "stops": reviews.iter().filter(|r| r["verdict"] == "stop").count(), "gaps": gaps,
                "cents": c.get::<_, i64>(0), "tokens": c.get::<_, i64>(1), "thoughts": c.get::<_, i64>(2),
-               "started_from": kept.map(|k| k["name"].clone()).unwrap_or(Value::Null)}),
+               "started_from": kept.map(|k| k["name"].clone()).unwrap_or(Value::Null),
+               "checks": crate::checking::counts(&json!(seen)), "unchecked": unchecked}),
     ))
 }
 
@@ -221,7 +226,7 @@ async fn here(g: &Ground, scope: &str, name: &str) -> Result<bool, RoadError> {
 /// The kernel's beat for closing: `{closed, looking, looked, stopped}`.
 pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     let scope = w.scope.clone();
-    let (mut closed, mut looking, mut looked_n, mut aside_n) = (0, 0, 0, 0);
+    let (mut closed, mut looking, mut looked_n, mut aside_n, mut evolved) = (0, 0, 0, 0, 0);
     let kept_next = keep_next(g, w).await?;
     // a stopped job's approved plan is closed too, so the record does not show a plan in force that covers nothing (owed since slice 4)
     let stopped = g
@@ -260,15 +265,25 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         let (Some(plan), Some(it)) = (plan, intent_live::get(g, &scope, &intention).await?) else {
             continue;
         };
+        let top = it["parent"].as_str().is_none_or(str::is_empty);
+        // 8c bundle: the look back waits for a model at the job's minimum, for a set time
+        let no_model = top && here(g, &scope, planning::CRITIC).await? && !making::can(g, &scope, planning::CRITIC, m["min_depth"].as_str()).await?;
+        if no_model {
+            let age: f64 = g.client().query_one("SELECT extract(epoch FROM now() - state_at)::float8 FROM spine_plan_makings WHERE making_id = $1", &[&s(&m, "making_id")]).await?.get(0);
+            if age <= LOOK_MODEL_WAIT_S as f64 {
+                continue;
+            }
+        }
         let kept = started_from(g, &scope, &intention).await?;
         let (hist, f) = facts(g, &scope, &m, &plan, &it, kept.as_ref()).await?;
         let numbers = score(&plan["body"], &hist, &f);
-        let top = it["parent"].as_str().is_none_or(str::is_empty);
         let (mut ask, mut note): (Option<String>, Option<&str>) = (None, None);
         if !top {
             note = Some(UNDER);
         } else if !here(g, &scope, planning::CRITIC).await? {
             note = Some(CRITIC_AWAY);
+        } else if no_model {
+            note = Some(CRITIC_NO_MODEL);
         } else {
             let words = look_ask(&m["words"], &plan["body"], &json!(says(&numbers)), &json!(flags(&numbers)));
             ask = making::file(g, w, planning::CRITIC, words, &s(&m, "person"), it["marker"].as_str().map(str::to_string)).await?;
@@ -316,6 +331,11 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         if let (false, Some(k)) = (why.is_empty(), &kept) {
             levers_live::kernel_row(g, w, &s(&m, "person"), m["session"].as_str(), &s(&m, "words"), &aside_said(&k["name"], &json!(why)), it["marker"].as_str(), None, None).await?;
             aside_n += 1;
+            // 8c row 17: every objective was really checked, so the write-it-again job opens by itself. One such job at a time for a plan.
+            if all_checked(&numbers) && evolve(g, w, &s(k, "saved_id"), &s(&m, "person"), m["session"].as_str()).await.is_ok() {
+                levers_live::kernel_row(g, w, &s(&m, "person"), m["session"].as_str(), &s(&m, "words"), EVOLVE_OPENED, it["marker"].as_str(), None, None).await?;
+                evolved += 1;
+            }
         }
         if ask.is_some() {
             looking += 1;
@@ -363,7 +383,7 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         looked_n += 1;
         closed += 1;
     }
-    Ok(json!({"closed": closed, "looking": looking, "looked": looked_n, "stopped": stopped.len(), "aside": aside_n, "kept_next": kept_next}))
+    Ok(json!({"closed": closed, "looking": looking, "looked": looked_n, "stopped": stopped.len(), "aside": aside_n, "kept_next": kept_next, "evolved": evolved}))
 }
 
 /// A job's close as its page shows it; null when the job is not closed.

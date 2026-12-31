@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the Rust kernel's proof on the rig · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check · 2026-12-31
 //! SLICE 6 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test gaps -- --nocapture
@@ -296,6 +297,37 @@ async fn says(g: &orreth_spine::ground::Ground, ask: &str, args: Value) {
     assert_eq!(n, 1, "the ask {ask} is on the record");
 }
 
+/// The agent reports the objective done, and the check sees it (section 8c): its approved acts are on record as carried out, and
+/// the critic sees each line it is shown (with no critic here, the owner looks). Returns once the objective counts as done.
+async fn done(port: u16, who: &[(&str, &str)], g: &orreth_spine::ground::Ground, ask: &str, answer: &str) {
+    let r = g.client().query_one("SELECT plan_id, key, intention_id FROM spine_plan_objectives WHERE ask = $1", &[&ask]).await.unwrap();
+    let (plan, key, job): (String, String, String) = (r.get(0), r.get(1), r.get(2));
+    g.client()
+        .execute("UPDATE spine_plan_lines SET used_at = now(), used_by = 'the proof' WHERE plan_id = $1 AND objective = $2 AND used_at IS NULL", &[&plan, &key])
+        .await
+        .unwrap();
+    says(g, ask, json!({"answer": answer})).await;
+    let mut answered: Option<String> = None;
+    for _ in 0..160 {
+        let r = g.client().query_one("SELECT state, check_ask FROM spine_plan_objectives WHERE plan_id = $1 AND key = $2", &[&plan, &key]).await.unwrap();
+        let (state, check): (String, Option<String>) = (r.get(0), r.get(1));
+        if state == "done" {
+            return;
+        }
+        if let Some(c) = check.filter(|c| answered.as_deref() != Some(c.as_str())) {
+            replies(g, &c, &json!({"verdict": "good", "reason": "each line is plain in what was shown", "points": []}), "critique").await;
+            answered = Some(c);
+        }
+        if state == "look" {
+            for l in g.client().query("SELECT n FROM spine_plan_checks WHERE plan_id = $1 AND key = $2 AND state = 'yours'", &[&plan, &key]).await.unwrap() {
+                knock(port, "POST", "/plans/check", Some(&json!({"intention_id": job, "key": key, "n": l.get::<_, i32>(0), "shows": true})), who).await;
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+    panic!("`{key}` was reported done and its check never passed");
+}
+
 /// The kernel's own beat moves the work: wait until the picture shows this objective in this state.
 async fn pic_at(port: u16, who: &[(&str, &str)], job: &str, key: &str, state: &str) -> Value {
     let mut seen = Value::Null;
@@ -490,7 +522,7 @@ async fn what_a_job_lacks_is_built_under_it_and_the_job_goes_on() {
     let cpic = pic_at(port, &jb, &child, "record-address", "asked").await;
     let fix_ask = s(&node(&cpic, "record-address")["ask"]);
     assert_eq!(ask_row(&g, &fix_ask).await.3.as_deref(), Some("librarian"));
-    says(&g, &fix_ask, json!({"answer": "The address is on record: https://mcp.tavily.com/mcp"})).await;
+    done(port, &jb, &g, &fix_ask, "The address is on record: https://mcp.tavily.com/mcp").await;
 
     // 5. the gap is closed: the objective is handed to its agent again, with what was built
     let closed = gap_at(port, &jb, &job, 1, "closed").await;
@@ -503,10 +535,10 @@ async fn what_a_job_lacks_is_built_under_it_and_the_job_goes_on() {
     told_is(&g, &me, &gaps::SAID_CLOSED.replace("{what}", WHAT)).await;
 
     // 6. this time it is done, and the job runs to its end
-    says(&g, &second, json!({"answer": "Added the server tavily. Its check passed."})).await;
+    done(port, &jb, &g, &second, "Added the server tavily. Its check passed.").await;
     for (key, said) in [("keep-notes", "The notes are sealed."), ("tell-team", "The team note is sealed.")] {
         let pic = pic_at(port, &jb, &job, key, "asked").await;
-        says(&g, &s(&node(&pic, key)["ask"]), json!({"answer": said})).await;
+        done(port, &jb, &g, &s(&node(&pic, key)["ask"]), said).await;
     }
     page_at(port, &jb, &job, "done", 1).await;
     told_is(&g, &me, delivery::SAID_DONE).await;
@@ -522,7 +554,8 @@ async fn what_a_job_lacks_is_built_under_it_and_the_job_goes_on() {
     let (_, got) = knock(port, "GET", &format!("/plans/picture?intention={job}"), None, &jb).await;
     let trail: Vec<Value> = got["picture"]["moments"].as_array().unwrap().iter().filter(|m| m["key"] == "add-server").map(|m| json!([m["state"], m["why"]])).collect();
     assert_eq!(json!(trail), json!([["waiting", delivery::CAUSE_OPENED], ["asked", delivery::CAUSE_ASKED], ["cannot", delivery::CAUSE_CANNOT], ["mending", gaps::CAUSE_MENDING],
-        ["waiting", gaps::CAUSE_BUILT], ["asked", delivery::CAUSE_ASKED], ["done", delivery::CAUSE_DONE]]));
+        ["waiting", gaps::CAUSE_BUILT], ["asked", delivery::CAUSE_ASKED], ["checking", orreth_spine::checking::CAUSE_REPORTED],
+        ["done", orreth_spine::checking::CAUSE_SHOWN]]));
 
     // 8. what the plan named as missing is built only when its owner asks, and only its owner may ask
     let (st, no) = knock(port, "POST", "/gaps/send", Some(&json!({"gap_id": named["gap_id"]})), &quinn).await;
@@ -536,7 +569,7 @@ async fn what_a_job_lacks_is_built_under_it_and_the_job_goes_on() {
     assert_eq!(said, format!("Build what is missing: {MISSING}. This is part of the job: {job_said}."));
     planned(port, &g, &jb, &under, &fix("find-instructions", false), "approved").await; // a plan that only reads needs no approval
     let upic = pic_at(port, &jb, &under, "find-instructions", "asked").await;
-    says(&g, &s(&node(&upic, "find-instructions")["ask"]), json!({"answer": "The notes on record say how."})).await;
+    done(port, &jb, &g, &s(&node(&upic, "find-instructions")["ask"]), "The notes on record say how.").await;
     gap_at(port, &jb, &job, 0, "closed").await;
     told_is(&g, &me, &gaps::SAID_BUILT.replace("{what}", &format!("{MISSING}."))).await;
 

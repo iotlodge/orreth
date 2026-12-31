@@ -38,6 +38,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): the gap road — the `gap_*` kinds (gaps-v0); `delivery_ask` carries what was built and what the person added · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30): close and learn — the `closing_*` kinds (closing-v0) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the `depth_*` kinds (depth-v0) · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8c (JB's word 2026-12-31): the `checking_*` kinds (checking-v0) · `delivery_ask` takes what a check did not see
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31): `closing_keep_asked` · `closing_keep_ask` · `closing_worse` · `closing_evolve` · 2026-12-31
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
@@ -50,7 +51,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, chain, character, closing, depth, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, chain, character, checking, closing, depth, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -1419,7 +1420,25 @@ def test_fixture(contract, case):
         assert delivery.picture(inp["words"], inp["body"], inp["states"], inp["notes"], inp["lines"], inp["active"], inp["at"]) == exp
     elif kind == "delivery_ask":
         assert delivery.objective_ask(inp["words"], inp["body"], inp["key"], inp["lines"], inp["answered_words"], inp["earlier"],
-                                      built=inp.get("built"), added=inp.get("added")) == exp["text"]
+                                      built=inp.get("built"), added=inp.get("added"), unseen=inp.get("unseen")) == exp["text"]
+    elif kind == "checking_way":                 # 0.3.0 section 8c (checking-v0): the kernel checks "done" for itself
+        assert checking.way(inp["how"]) == exp
+    elif kind == "checking_lines":
+        assert checking.lines_for(inp["body"], inp["key"], inp["lines"]) == exp["lines"]
+    elif kind == "checking_misrouted":
+        assert checking.misrouted(inp["body"], inp["known"]) == exp["found"]
+    elif kind == "checking_ask":
+        assert checking.check_ask(inp["words"], inp["objective"], inp["said"], inp["lines"], inp["acts"]) == exp["text"]
+    elif kind == "checking_read":
+        got = checking.read_check(inp["judgement"], inp["ns"])
+        assert {str(k): v for k, v in got.items()} == exp["found"]
+    elif kind == "checking_settle":
+        assert {"to": checking.settle(inp["states"], inp["backs"]), "line_states": [checking.line_state(v) for v in checking.VERDICTS]} == exp
+    elif kind == "checking_words":
+        assert {"back": checking.back_words(inp["rows"]), "lines": [checking.line_words(r) for r in inp["rows"]], "counts": checking.counts(inp["rows"]),
+                "accept": checking.accept_ask_words(inp["job"], inp["objective"], checking.back_words(inp["rows"]))} == exp
+    elif kind == "checking_names":
+        assert checking.names() == exp
     elif kind == "closing_score":                # 0.3.0 THE INTENTION ENGINE, slice 7 (closing-v0): close and learn
         assert closing.score(inp["body"], inp["history"], inp["facts"]) == exp
     elif kind == "closing_says":

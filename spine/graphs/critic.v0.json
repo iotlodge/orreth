@@ -1,8 +1,8 @@
 {
   "format": "orreth-graph/1",
   "name": "critic.v0",
-  "version": "0.2.0",
-  "words": "the critic's flows: asked by the kernel to check a job's plan, it answers good or revise with its points; asked by the kernel to look back on a finished job, it says what should be done differently next time; anything else is one metered thought, as before",
+  "version": "0.3.0",
+  "words": "the critic's flows: asked by the kernel to check a job's plan, it answers good or revise with its points; asked by the kernel to check that an objective another agent reported done can be seen to be done, it answers good or names each line it cannot see; asked by the kernel to look back on a finished job, it says what should be done differently next time; anything else is one metered thought, as before",
   "entry": "route",
   "nodes": [
     {
@@ -16,6 +16,13 @@
       "judge": "critique",
       "words": "check the plan: good, or back to the planner with each point",
       "charge": "You are checking a plan another agent wrote. You did not write it and you do not rewrite it. Say `good` only when a careful person could approve it as it stands. Otherwise say `revise` and list each thing to change, one line each, the most important first. Be exact: name the objective and what is wrong with it."
+    },
+    {
+      "id": "verify",
+      "kind": "think",
+      "judge": "critique",
+      "words": "check an objective another agent reported done: every line seen, or each line that is not",
+      "charge": "Another agent says it did an objective. You did not do the work and you change nothing. You are shown what it reported and what the kernel's own record holds. For each numbered line, decide only from what you are shown whether it can be seen to be true. Say `good` only when every line can be seen to be true. Otherwise say `revise` and give one point for each line that cannot: the line's number, a colon, then why in one line. If you cannot tell for a line, give its number and say: cannot tell. Do not take the other agent's word as proof. Do not praise."
     },
     {
       "id": "lookback",
@@ -36,6 +43,13 @@
       "to": "check",
       "when": {
         "ask": "^CHECK THIS PLAN"
+      }
+    },
+    {
+      "from": "route",
+      "to": "verify",
+      "when": {
+        "ask": "^CHECK THIS OBJECTIVE"
       }
     },
     {

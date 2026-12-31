@@ -184,7 +184,11 @@
     "cents": 7,
     "tokens": 2000,
     "thoughts": 2,
-    "started_from": null
+    "started_from": null,
+    "lines_checked": 0,
+    "lines_refused": 0,
+    "lines_accepted": 0,
+    "unchecked": 0
    }
   },
   {
@@ -437,7 +441,11 @@
     "cents": 12345,
     "tokens": 90000,
     "thoughts": 41,
-    "started_from": "onboard-a-tool-server"
+    "started_from": "onboard-a-tool-server",
+    "lines_checked": 0,
+    "lines_refused": 0,
+    "lines_accepted": 0,
+    "unchecked": 0
    }
   },
   {
@@ -502,7 +510,11 @@
     "cents": 0,
     "tokens": 0,
     "thoughts": 0,
-    "started_from": null
+    "started_from": null,
+    "lines_checked": 0,
+    "lines_refused": 0,
+    "lines_accepted": 0,
+    "unchecked": 0
    }
   },
   {
@@ -610,7 +622,11 @@
     "cents": 0,
     "tokens": 0,
     "thoughts": 0,
-    "started_from": null
+    "started_from": null,
+    "lines_checked": 0,
+    "lines_refused": 0,
+    "lines_accepted": 0,
+    "unchecked": 0
    }
   },
   {
@@ -638,7 +654,11 @@
     "cents": 0,
     "tokens": 0,
     "thoughts": 0,
-    "started_from": null
+    "started_from": null,
+    "lines_checked": 0,
+    "lines_refused": 0,
+    "lines_accepted": 0,
+    "unchecked": 0
    }
   },
   {
@@ -702,7 +722,11 @@
     "cents": 0,
     "tokens": 0,
     "thoughts": 0,
-    "started_from": null
+    "started_from": null,
+    "lines_checked": 0,
+    "lines_refused": 0,
+    "lines_accepted": 0,
+    "unchecked": 0
    }
   },
   {
@@ -771,7 +795,11 @@
     "cents": 0,
     "tokens": 0,
     "thoughts": 1,
-    "started_from": null
+    "started_from": null,
+    "lines_checked": 0,
+    "lines_refused": 0,
+    "lines_accepted": 0,
+    "unchecked": 0
    }
   },
   {
@@ -3021,6 +3049,11 @@
      "no_saved": "There is no kept plan of yours by that name.",
      "kept_already": "This job's plan is already kept.",
      "reported": "These numbers are what the agents reported. The kernel has not checked them for itself.",
+     "checked": "Every objective of this job was checked before it counted as done.",
+     "flag_refused": "A check did not see an objective done when its agent first reported it.",
+     "flag_accepted": "A person accepted an objective that no check had shown.",
+     "critic_no_model": "No AI model at the depth this job needs was there for the critic, so nobody looked back on this job.",
+     "evolve_opened": "Every objective of that job was checked, so the kernel has opened a job to write the plan again. You still approve its plan, like any other. Say: my plans",
      "critic_good": "The critic looked back and said to use the same plan again.",
      "critic_revise": "The critic looked back and said to change this next time",
      "nobody_looked": "Nobody looked back on this job.",
@@ -5621,6 +5654,1869 @@
      "alike": 85
     },
     "not_offered": null
+   }
+  },
+  {
+   "name": "closing_score (8c): every objective checked, nothing refused",
+   "kind": "closing_score",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        },
+        {
+         "tool": "lookup",
+         "act": null,
+         "target": "the team list",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "history": [
+     {
+      "key": "add-server",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "keep-notes",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "tell-team",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "add-server",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 103
+     },
+     {
+      "key": "add-server",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 140
+     },
+     {
+      "key": "keep-notes",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 143
+     },
+     {
+      "key": "keep-notes",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 170
+     },
+     {
+      "key": "tell-team",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 173
+     },
+     {
+      "key": "tell-team",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 200
+     }
+    ],
+    "facts": {
+     "opened_t": 40,
+     "proposed_t": 70,
+     "approved_t": 100,
+     "done_t": 200,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "gaps": [],
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "checks": {
+      "lines": 7,
+      "refused": 0,
+      "accepted": 0
+     },
+     "unchecked": 0
+    }
+   },
+   "expect": {
+    "objectives": 3,
+    "first_time": 3,
+    "again": 0,
+    "held": 0,
+    "gaps_opened": 0,
+    "gaps_built": 0,
+    "gaps_not_built": 0,
+    "rounds": 1,
+    "versions": 1,
+    "reviewers": [
+     "security",
+     "toolkeeper"
+    ],
+    "stops": 0,
+    "seconds": 160,
+    "waiting_seconds": 30,
+    "cents": 7,
+    "tokens": 2000,
+    "thoughts": 2,
+    "started_from": null,
+    "lines_checked": 7,
+    "lines_refused": 0,
+    "lines_accepted": 0,
+    "unchecked": 0
+   }
+  },
+  {
+   "name": "closing_says (8c): every objective checked, nothing refused",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 0
+    }
+   },
+   "expect": {
+    "says": [
+     "3 objectives, all done the first time.",
+     "The plan was written 1 time and read by security, toolkeeper.",
+     "Nothing stopped to ask you during the work.",
+     "It took 2 minutes, 30 seconds of that waiting for you.",
+     "It cost $0.07 across 2 thoughts by its agents."
+    ],
+    "flags": []
+   }
+  },
+  {
+   "name": "closing_evidence (8c): every objective checked, nothing refused, critic silent",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 0
+    },
+    "looked": null,
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "Nobody looked back on this job.",
+     "Every objective of this job was checked before it counted as done."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence (8c): every objective checked, nothing refused, critic good",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 0
+    },
+    "looked": {
+     "verdict": "good",
+     "why": "clean",
+     "points": []
+    },
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "The critic looked back and said to use the same plan again.",
+     "Every objective of this job was checked before it counted as done."
+    ]
+   }
+  },
+  {
+   "name": "closing_score (8c): a check refused two lines",
+   "kind": "closing_score",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        },
+        {
+         "tool": "lookup",
+         "act": null,
+         "target": "the team list",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "history": [
+     {
+      "key": "add-server",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "keep-notes",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "tell-team",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "add-server",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 103
+     },
+     {
+      "key": "add-server",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 140
+     },
+     {
+      "key": "keep-notes",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 143
+     },
+     {
+      "key": "keep-notes",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 170
+     },
+     {
+      "key": "tell-team",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 173
+     },
+     {
+      "key": "tell-team",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 200
+     }
+    ],
+    "facts": {
+     "opened_t": 40,
+     "proposed_t": 70,
+     "approved_t": 100,
+     "done_t": 200,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "gaps": [],
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "checks": {
+      "lines": 10,
+      "refused": 2,
+      "accepted": 0
+     },
+     "unchecked": 0
+    }
+   },
+   "expect": {
+    "objectives": 3,
+    "first_time": 3,
+    "again": 0,
+    "held": 0,
+    "gaps_opened": 0,
+    "gaps_built": 0,
+    "gaps_not_built": 0,
+    "rounds": 1,
+    "versions": 1,
+    "reviewers": [
+     "security",
+     "toolkeeper"
+    ],
+    "stops": 0,
+    "seconds": 160,
+    "waiting_seconds": 30,
+    "cents": 7,
+    "tokens": 2000,
+    "thoughts": 2,
+    "started_from": null,
+    "lines_checked": 10,
+    "lines_refused": 2,
+    "lines_accepted": 0,
+    "unchecked": 0
+   }
+  },
+  {
+   "name": "closing_says (8c): a check refused two lines",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 10,
+     "lines_refused": 2,
+     "lines_accepted": 0,
+     "unchecked": 0
+    }
+   },
+   "expect": {
+    "says": [
+     "3 objectives, all done the first time.",
+     "2 lines were not seen by a check, and 0 lines were accepted by a person without being shown.",
+     "The plan was written 1 time and read by security, toolkeeper.",
+     "Nothing stopped to ask you during the work.",
+     "It took 2 minutes, 30 seconds of that waiting for you.",
+     "It cost $0.07 across 2 thoughts by its agents."
+    ],
+    "flags": [
+     "A check did not see an objective done when its agent first reported it."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence (8c): a check refused two lines, critic silent",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 10,
+     "lines_refused": 2,
+     "lines_accepted": 0,
+     "unchecked": 0
+    },
+    "looked": null,
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "Nobody looked back on this job.",
+     "A check did not see an objective done when its agent first reported it.",
+     "Every objective of this job was checked before it counted as done."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence (8c): a check refused two lines, critic good",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 10,
+     "lines_refused": 2,
+     "lines_accepted": 0,
+     "unchecked": 0
+    },
+    "looked": {
+     "verdict": "good",
+     "why": "clean",
+     "points": []
+    },
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "The critic looked back and said to use the same plan again.",
+     "A check did not see an objective done when its agent first reported it.",
+     "Every objective of this job was checked before it counted as done."
+    ]
+   }
+  },
+  {
+   "name": "closing_score (8c): a person accepted a line",
+   "kind": "closing_score",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        },
+        {
+         "tool": "lookup",
+         "act": null,
+         "target": "the team list",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "history": [
+     {
+      "key": "add-server",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "keep-notes",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "tell-team",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "add-server",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 103
+     },
+     {
+      "key": "add-server",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 140
+     },
+     {
+      "key": "keep-notes",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 143
+     },
+     {
+      "key": "keep-notes",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 170
+     },
+     {
+      "key": "tell-team",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 173
+     },
+     {
+      "key": "tell-team",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 200
+     }
+    ],
+    "facts": {
+     "opened_t": 40,
+     "proposed_t": 70,
+     "approved_t": 100,
+     "done_t": 200,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "gaps": [],
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "checks": {
+      "lines": 7,
+      "refused": 1,
+      "accepted": 1
+     },
+     "unchecked": 0
+    }
+   },
+   "expect": {
+    "objectives": 3,
+    "first_time": 3,
+    "again": 0,
+    "held": 0,
+    "gaps_opened": 0,
+    "gaps_built": 0,
+    "gaps_not_built": 0,
+    "rounds": 1,
+    "versions": 1,
+    "reviewers": [
+     "security",
+     "toolkeeper"
+    ],
+    "stops": 0,
+    "seconds": 160,
+    "waiting_seconds": 30,
+    "cents": 7,
+    "tokens": 2000,
+    "thoughts": 2,
+    "started_from": null,
+    "lines_checked": 7,
+    "lines_refused": 1,
+    "lines_accepted": 1,
+    "unchecked": 0
+   }
+  },
+  {
+   "name": "closing_says (8c): a person accepted a line",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 1,
+     "lines_accepted": 1,
+     "unchecked": 0
+    }
+   },
+   "expect": {
+    "says": [
+     "3 objectives, all done the first time.",
+     "1 line was not seen by a check, and 1 line was accepted by a person without being shown.",
+     "The plan was written 1 time and read by security, toolkeeper.",
+     "Nothing stopped to ask you during the work.",
+     "It took 2 minutes, 30 seconds of that waiting for you.",
+     "It cost $0.07 across 2 thoughts by its agents."
+    ],
+    "flags": [
+     "A check did not see an objective done when its agent first reported it.",
+     "A person accepted an objective that no check had shown."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence (8c): a person accepted a line, critic silent",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 1,
+     "lines_accepted": 1,
+     "unchecked": 0
+    },
+    "looked": null,
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "Nobody looked back on this job.",
+     "A check did not see an objective done when its agent first reported it.",
+     "A person accepted an objective that no check had shown.",
+     "Every objective of this job was checked before it counted as done."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence (8c): a person accepted a line, critic good",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 1,
+     "lines_accepted": 1,
+     "unchecked": 0
+    },
+    "looked": {
+     "verdict": "good",
+     "why": "clean",
+     "points": []
+    },
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "The critic looked back and said to use the same plan again.",
+     "A check did not see an objective done when its agent first reported it.",
+     "A person accepted an objective that no check had shown.",
+     "Every objective of this job was checked before it counted as done."
+    ]
+   }
+  },
+  {
+   "name": "closing_score (8c): one objective counted as done with no line checked",
+   "kind": "closing_score",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        },
+        {
+         "tool": "lookup",
+         "act": null,
+         "target": "the team list",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "history": [
+     {
+      "key": "add-server",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "keep-notes",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "tell-team",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "add-server",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 103
+     },
+     {
+      "key": "add-server",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 140
+     },
+     {
+      "key": "keep-notes",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 143
+     },
+     {
+      "key": "keep-notes",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 170
+     },
+     {
+      "key": "tell-team",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 173
+     },
+     {
+      "key": "tell-team",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 200
+     }
+    ],
+    "facts": {
+     "opened_t": 40,
+     "proposed_t": 70,
+     "approved_t": 100,
+     "done_t": 200,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "gaps": [],
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "checks": {
+      "lines": 4,
+      "refused": 0,
+      "accepted": 0
+     },
+     "unchecked": 1
+    }
+   },
+   "expect": {
+    "objectives": 3,
+    "first_time": 3,
+    "again": 0,
+    "held": 0,
+    "gaps_opened": 0,
+    "gaps_built": 0,
+    "gaps_not_built": 0,
+    "rounds": 1,
+    "versions": 1,
+    "reviewers": [
+     "security",
+     "toolkeeper"
+    ],
+    "stops": 0,
+    "seconds": 160,
+    "waiting_seconds": 30,
+    "cents": 7,
+    "tokens": 2000,
+    "thoughts": 2,
+    "started_from": null,
+    "lines_checked": 4,
+    "lines_refused": 0,
+    "lines_accepted": 0,
+    "unchecked": 1
+   }
+  },
+  {
+   "name": "closing_says (8c): one objective counted as done with no line checked",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 4,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 1
+    }
+   },
+   "expect": {
+    "says": [
+     "3 objectives, all done the first time.",
+     "The plan was written 1 time and read by security, toolkeeper.",
+     "Nothing stopped to ask you during the work.",
+     "It took 2 minutes, 30 seconds of that waiting for you.",
+     "It cost $0.07 across 2 thoughts by its agents."
+    ],
+    "flags": []
+   }
+  },
+  {
+   "name": "closing_evidence (8c): one objective counted as done with no line checked, critic silent",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 4,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 1
+    },
+    "looked": null,
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "Nobody looked back on this job.",
+     "These numbers are what the agents reported. The kernel has not checked them for itself."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence (8c): one objective counted as done with no line checked, critic good",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 4,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 1
+    },
+    "looked": {
+     "verdict": "good",
+     "why": "clean",
+     "points": []
+    },
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "The critic looked back and said to use the same plan again.",
+     "These numbers are what the agents reported. The kernel has not checked them for itself."
+    ]
+   }
+  },
+  {
+   "name": "closing_score (8c): more unchecked than objectives is held to the count",
+   "kind": "closing_score",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        },
+        {
+         "tool": "lookup",
+         "act": null,
+         "target": "the team list",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "history": [
+     {
+      "key": "add-server",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "keep-notes",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "tell-team",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "add-server",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 103
+     },
+     {
+      "key": "add-server",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 140
+     },
+     {
+      "key": "keep-notes",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 143
+     },
+     {
+      "key": "keep-notes",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 170
+     },
+     {
+      "key": "tell-team",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 173
+     },
+     {
+      "key": "tell-team",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 200
+     }
+    ],
+    "facts": {
+     "opened_t": 40,
+     "proposed_t": 70,
+     "approved_t": 100,
+     "done_t": 200,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "gaps": [],
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "checks": {
+      "lines": 0,
+      "refused": 0,
+      "accepted": 0
+     },
+     "unchecked": 9
+    }
+   },
+   "expect": {
+    "objectives": 3,
+    "first_time": 3,
+    "again": 0,
+    "held": 0,
+    "gaps_opened": 0,
+    "gaps_built": 0,
+    "gaps_not_built": 0,
+    "rounds": 1,
+    "versions": 1,
+    "reviewers": [
+     "security",
+     "toolkeeper"
+    ],
+    "stops": 0,
+    "seconds": 160,
+    "waiting_seconds": 30,
+    "cents": 7,
+    "tokens": 2000,
+    "thoughts": 2,
+    "started_from": null,
+    "lines_checked": 0,
+    "lines_refused": 0,
+    "lines_accepted": 0,
+    "unchecked": 3
+   }
+  },
+  {
+   "name": "closing_says (8c): more unchecked than objectives is held to the count",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 0,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 3
+    }
+   },
+   "expect": {
+    "says": [
+     "3 objectives, all done the first time.",
+     "The plan was written 1 time and read by security, toolkeeper.",
+     "Nothing stopped to ask you during the work.",
+     "It took 2 minutes, 30 seconds of that waiting for you.",
+     "It cost $0.07 across 2 thoughts by its agents."
+    ],
+    "flags": []
+   }
+  },
+  {
+   "name": "closing_evidence (8c): more unchecked than objectives is held to the count, critic silent",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 0,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 3
+    },
+    "looked": null,
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "Nobody looked back on this job.",
+     "These numbers are what the agents reported. The kernel has not checked them for itself."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence (8c): more unchecked than objectives is held to the count, critic good",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 0,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 3
+    },
+    "looked": {
+     "verdict": "good",
+     "why": "clean",
+     "points": []
+    },
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "The critic looked back and said to use the same plan again.",
+     "These numbers are what the agents reported. The kernel has not checked them for itself."
+    ]
+   }
+  },
+  {
+   "name": "closing_worse (8c): a refused check is one more warning",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 1,
+     "lines_accepted": 0,
+     "unchecked": 0
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 0
+    }
+   },
+   "expect": {
+    "why": [
+     "A check did not see an objective done when its agent first reported it."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: A check did not see an objective done when its agent first reported it. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse (8c): a person's accept is one more warning",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 0,
+     "lines_accepted": 1,
+     "unchecked": 0
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 0
+    }
+   },
+   "expect": {
+    "why": [
+     "A person accepted an objective that no check had shown."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: A person accepted an objective that no check had shown. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse (8c): both",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 2,
+     "lines_accepted": 1,
+     "unchecked": 0
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 0
+    }
+   },
+   "expect": {
+    "why": [
+     "A check did not see an objective done when its agent first reported it.",
+     "A person accepted an objective that no check had shown."
+    ],
+    "said": "Your kept plan onboard-a-tool-server was used again and the job went worse than the one it came from: A check did not see an objective done when its agent first reported it. A person accepted an objective that no check had shown. The kernel has set it aside, so it is not offered until you decide. Say: my kept plans. There you can put it back, drop it, or send it to be written again."
+   }
+  },
+  {
+   "name": "closing_worse (8c): neither",
+   "kind": "closing_worse",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 0
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null,
+     "lines_checked": 7,
+     "lines_refused": 0,
+     "lines_accepted": 0,
+     "unchecked": 0
+    }
+   },
+   "expect": {
+    "why": [],
+    "said": null
    }
   }
  ]

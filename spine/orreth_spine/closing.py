@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31: "Agreed"; his word "let's start back up"): a kept plan remembers what it was made under, is offered only to a job that carries no more, and the page shows the evidence before it is kept · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"; rows 13 and 14 with his "send through evolution"): keeping the plan of a job much depends on is asked like its approval (`plan.keep`) · a kept plan that does worse is set aside and its owner told · `back` · `evolve` opens a job that writes the next version, kept on its owner's approval with nothing carried out · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): rows 15 to 17: the close counts checked lines, two new warnings; the kernel opens the write-it-again job itself when every objective was checked; the critic's look back waits for a model · 2026-12-31
 """CLOSE AND LEARN.
 
 When every objective of a job is reported done, the kernel closes the job. It
@@ -35,7 +36,7 @@ from __future__ import annotations
 import json
 
 from . import envelope as ev
-from . import character, delivery, ids, intake, planning, plans
+from . import character, checking, delivery, ids, intake, planning, plans
 
 STATES = ("looking", "closed")
 LOOK_HEAD = "LOOK BACK ON THIS JOB"
@@ -60,6 +61,14 @@ NO_NAME = "Give the plan a short name, in letters and numbers."
 NO_SAVED = "There is no kept plan of yours by that name."
 KEPT_ALREADY = "This job's plan is already kept."
 REPORTED = "These numbers are what the agents reported. The kernel has not checked them for itself."
+# 8c THE KERNEL CHECKS "DONE" (rows 15 to 17)
+CHECKED = "Every objective of this job was checked before it counted as done."
+FLAG_REFUSED = "A check did not see an objective done when its agent first reported it."
+FLAG_ACCEPTED = "A person accepted an objective that no check had shown."
+LOOK_MODEL_WAIT_S = 3600             # how long a finished job waits for an AI model at its minimum depth before it is closed with no look back
+CRITIC_NO_MODEL = "No AI model at the depth this job needs was there for the critic, so nobody looked back on this job."
+EVOLVE_OPENED = ("Every objective of that job was checked, so the kernel has opened a job to write the plan again. "
+                 "You still approve its plan, like any other. Say: my plans")
 CRITIC_GOOD = "The critic looked back and said to use the same plan again."
 CRITIC_REVISE = "The critic looked back and said to change this next time"
 NOBODY_LOOKED = "Nobody looked back on this job."
@@ -132,6 +141,7 @@ def score(body, history, facts) -> dict:
             if later is not None:
                 waiting += max(0, _n(later.get("t")) - _n(h.get("t")))
     gaps = [g for g in f.get("gaps") or [] if isinstance(g, dict)]
+    ck = f.get("checks") if isinstance(f.get("checks"), dict) else {}
     waiting += max(0, _n(f.get("approved_t")) - _n(f.get("proposed_t"))) if f.get("proposed_t") and f.get("approved_t") else 0
     return {"objectives": len(keys), "first_time": sum(1 for k in keys if asked[k] <= 1 and short[k] == 0),
             "again": again, "held": held,
@@ -141,7 +151,10 @@ def score(body, history, facts) -> dict:
             "reviewers": [str(x) for x in f.get("reviewers") or []], "stops": _n(f.get("stops")),
             "seconds": max(0, _n(f.get("done_t")) - _n(f.get("opened_t"))), "waiting_seconds": waiting,
             "cents": _n(f.get("cents")), "tokens": _n(f.get("tokens")), "thoughts": _n(f.get("thoughts")),
-            "started_from": _line(f.get("started_from"), NAME_MAX) or None}
+            "started_from": _line(f.get("started_from"), NAME_MAX) or None,
+            # 8c rows 15 and 16: what the checks found. `unchecked`: objectives that counted as done with no line checked
+            "lines_checked": _n(ck.get("lines")), "lines_refused": _n(ck.get("refused")), "lines_accepted": _n(ck.get("accepted")),
+            "unchecked": min(len(keys), _n(f.get("unchecked")))}
 
 
 def says(n: dict) -> list[str]:
@@ -150,6 +163,9 @@ def says(n: dict) -> list[str]:
     out = [f"{_count(total, 'objective', 'objectives')}, "
            + ("done the first time." if total == 1 and first == 1 else "all done the first time." if first == total
               else f"{first} done the first time and {total - first} needing more than one try.")]
+    if _n(n.get("lines_refused")) or _n(n.get("lines_accepted")):
+        out.append(f"{_count(_n(n.get('lines_refused')), 'line was', 'lines were')} not seen by a check, and "
+                   f"{_count(_n(n.get('lines_accepted')), 'line was', 'lines were')} accepted by a person without being shown.")
     who = n.get("reviewers") or []
     out.append(f"The plan was written {_count(max(1, _n(n.get('rounds'))), 'time', 'times')} and read by "
                + (", ".join(who) if who else "no reviewer") + ".")
@@ -181,7 +197,16 @@ def flags(n: dict) -> list[str]:
         out.append("An act that was not on the plan stopped to ask you.")
     if _n(n.get("seconds")) >= 120 and _n(n.get("waiting_seconds")) * 2 > _n(n.get("seconds")):
         out.append("More than half the time was spent waiting for you.")
+    if _n(n.get("lines_refused")):
+        out.append(FLAG_REFUSED)
+    if _n(n.get("lines_accepted")):
+        out.append(FLAG_ACCEPTED)
     return out
+
+
+def all_checked(n) -> bool:
+    """Row 15: was every objective of the job checked? A close counted before the check existed says nothing of it, so no."""
+    return isinstance(n, dict) and "unchecked" in n and _n(n.get("unchecked")) == 0 and _n(n.get("lines_checked")) > 0
 
 
 def _objective_lines(body) -> list[str]:
@@ -379,7 +404,7 @@ def evidence(numbers, looked, note) -> list[str]:
         out.append(CRITIC_GOOD)
     else:
         out.append(_line(note) or NOBODY_LOOKED)
-    return out + flags(numbers if isinstance(numbers, dict) else {}) + [REPORTED]
+    return out + flags(numbers if isinstance(numbers, dict) else {}) + [CHECKED if all_checked(numbers) else REPORTED]
 
 
 def prefill(questions, answered) -> dict:
@@ -426,7 +451,8 @@ def names() -> dict:
             "match_min": MATCH_MIN, "match_word": MATCH_WORD, "cause_closed": CAUSE_CLOSED, "cause_stopped": CAUSE_STOPPED,
             "words": {"under": UNDER, "critic_away": CRITIC_AWAY, "critic_silent": CRITIC_SILENT, "critic_unread": CRITIC_UNREAD,
                       "critic_refused": CRITIC_REFUSED, "said_closed": SAID_CLOSED, "no_close": NO_CLOSE, "not_yours": NOT_YOURS,
-                      "no_name": NO_NAME, "no_saved": NO_SAVED, "kept_already": KEPT_ALREADY, "reported": REPORTED,
+                      "no_name": NO_NAME, "no_saved": NO_SAVED, "kept_already": KEPT_ALREADY, "reported": REPORTED, "checked": CHECKED, "flag_refused": FLAG_REFUSED, "flag_accepted": FLAG_ACCEPTED,
+                      "critic_no_model": CRITIC_NO_MODEL, "evolve_opened": EVOLVE_OPENED,
                       "critic_good": CRITIC_GOOD, "critic_revise": CRITIC_REVISE, "nobody_looked": NOBODY_LOOKED, "choose_no": CHOOSE_NO,
                       "aside": ASIDE, "not_aside": NOT_ASIDE, "evolving": EVOLVING, "kept_next": KEPT_NEXT, "evolve_by_you": EVOLVE_BY_YOU,
                       "not_kept_now": NOT_KEPT_NOW},
@@ -621,12 +647,15 @@ def _facts(conn, making: dict, plan: dict, it: dict) -> tuple[list[dict], dict]:
                 " WHERE coalesce(m.root, m.marker_id) = %s", (it["marker"],))
     cents, tokens, thoughts = [int(x) for x in cur.fetchone()]
     kept = started_from(conn, making["intention_id"])
+    seen = delivery.checks(conn, plan["plan_id"])
     return hist, {"opened_t": opened_t, "done_t": done_t, "proposed_t": _t(cur, state_t, (plan["plan_id"], "proposed")),
                   "approved_t": _t(cur, state_t, (plan["plan_id"], "approved")), "rounds": making["round"], "versions": plan["version"],
                   "reviewers": [r["name"] for r in making["reviews"] if r.get("asked")],
                   "stops": sum(1 for r in making["reviews"] if r.get("verdict") == "stop"),
                   "gaps": [{"child": g["child"], "state": g["state"]} for g in gaps.of_job(conn, making["intention_id"])],
-                  "cents": cents, "tokens": tokens, "thoughts": thoughts, "started_from": kept["name"] if kept else None}
+                  "cents": cents, "tokens": tokens, "thoughts": thoughts, "started_from": kept["name"] if kept else None,
+                  "checks": checking.counts(seen), "unchecked": sum(1 for r in delivery.rows(conn, plan["plan_id"])
+                                                                    if not any(x["key"] == r["key"] for x in seen))}
 
 
 def _tell(conn, making: dict, it: dict) -> None:
@@ -646,7 +675,7 @@ def turn(conn) -> dict:
     from . import intent
     from . import reply as _reply
     ensure_schema(conn)
-    moved = {"closed": 0, "looking": 0, "looked": 0, "stopped": 0, "aside": 0, "kept_next": 0}
+    moved = {"closed": 0, "looking": 0, "looked": 0, "stopped": 0, "aside": 0, "kept_next": 0, "evolved": 0}
     cur = conn.cursor()
     moved["kept_next"] = _keep_next(conn)
     # a stopped job's approved plan is closed too, so the record does not show a plan in force that covers nothing (owed since slice 4)
@@ -663,15 +692,22 @@ def turn(conn) -> dict:
         it = intent.get(conn, making["intention_id"])
         if plan is None or it is None:
             continue
+        top = not it.get("parent")
+        no_model = top and delivery._here(conn, planning.CRITIC) and not planning._can(conn, planning.CRITIC, making.get("min_depth"))
+        if no_model:                                     # 8c bundle: the look back waits for a model at the job's minimum, for a set time
+            cur.execute("SELECT extract(epoch FROM now() - state_at)::float8 FROM spine_plan_makings WHERE making_id = %s", (making["making_id"],))
+            if cur.fetchone()[0] <= LOOK_MODEL_WAIT_S:
+                continue
         hist, facts = _facts(conn, making, plan, it)
         n = score(plan["body"], hist, facts)
         kept = started_from(conn, making["intention_id"])
-        top = not it.get("parent")
         ask = note = None
         if not top:
             note = UNDER
         elif not delivery._here(conn, planning.CRITIC):
             note = CRITIC_AWAY
+        elif no_model:
+            note = CRITIC_NO_MODEL
         else:
             ask = planning._file(conn, planning.CRITIC, look_ask(making["words"], plan["body"], says(n), flags(n)), making, it["marker"])
             note = None if ask else CRITIC_AWAY
@@ -700,6 +736,14 @@ def turn(conn) -> dict:
             levers.kernel_row(conn, person=making["person"], session=making["session"], text=making["words"],
                               reply=aside_said(kept["name"], why), parent_marker=it["marker"])
             moved["aside"] += 1
+            if all_checked(n):                               # 8c row 17: every objective was really checked, so the write-it-again job opens by itself
+                try:
+                    evolve(conn, kept["saved_id"], person=making["person"], session=making["session"])
+                    levers.kernel_row(conn, person=making["person"], session=making["session"], text=making["words"],
+                                      reply=EVOLVE_OPENED, parent_marker=it["marker"])
+                    moved["evolved"] += 1
+                except ClosingRefused:
+                    pass                                     # one such job at a time for a plan; its owner can still send it
         if ask:
             moved["looking"] += 1
         else:

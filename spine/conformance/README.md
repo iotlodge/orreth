@@ -574,3 +574,13 @@ the same files, unchanged — before any module earns the word "ported".
     (`input.name` · `version` · `words` · `why` · `lessons` → `expect.words` · `note` · `approve` · `said` · `lessons`);
     two `closing_offer` cases for a plan set aside; `closing_names` gains the new fixed words. `planning-v0.json` (102):
     the state `kept`. `schema-v0.json`: version 46, still 80 tables (new columns: `spine_saved_plans.aside` · `evolving`).
+  - THE KERNEL CHECKS "DONE" FOR ITSELF (0.3.0 section 8c; 2026-12-31) — `checking-v0.json` (74 cases, new):
+    `checking_way` (`input.how` → the way, the kernel's check and its target), `checking_lines` (`input.body` · `key` ·
+    `lines` → `expect.lines`), `checking_misrouted` (`input.body` · `known` → `expect.found`), `checking_ask`
+    (`input.words` · `objective` · `said` · `lines` · `acts` → `expect.text`), `checking_read` (`input.judgement` · `ns`
+    → `expect.found`, keyed by line number), `checking_settle` (`input.states` · `backs` → `expect.to` · `line_states`),
+    `checking_words` (`input.rows` · `job` · `objective` → `expect.back` · `lines` · `counts` · `accept`),
+    `checking_names`. `delivery-v0.json` (140): the states `checking` · `look` · `unseen`; `delivery_ask` takes
+    `input.unseen`. `closing-v0.json` (226): the checked counts, two new warnings, the evidence line. `planning-v0.json`
+    (102): the planner is told how each line is checked. `crafts-v0.json` (366): the critic's flow asked to check an
+    objective. `schema-v0.json`: version 47, 81 tables (`spine_plan_checks`).

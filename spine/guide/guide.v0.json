@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.59.0",
+  "version": "0.60.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -401,7 +401,7 @@
       "entries": [
         {
           "say": "how the kernel works \u00b7 the map",
-          "does": "Opens the live drawing of this world, with the path one ask takes numbered and live numbers on the boxes. This guide explains the ideas; that drawing shows them running."
+          "does": "Opens the live drawing of this world. The parts of the kernel stay the same; you pick a road and its steps are numbered across them: one ask, a job, a timer or an alarm, an agent joining. A fifth pick is a table of what changes by who starts the work, what is wanted, and who does it. This guide explains the ideas; that drawing shows them on the kernel you are using."
         },
         {
           "say": "(what a kernel is for)",
@@ -802,11 +802,11 @@
             },
             {
               "id": "work",
-              "t": "Agents do it and say what they saw",
+              "t": "Agents do it, and \u201cdone\u201d is checked",
               "tone": "agent",
               "col": 1,
               "row": 2,
-              "more": "Each agent reports done, or says it cannot and why. \u201cCannot\u201d is not a failure: it starts the loop that builds what is missing."
+              "more": "Each agent reports done, or says it cannot and why. A report of done is checked line by line before it counts. Not seen: back to the agent once, then the job stops and tells you. \u201cCannot\u201d is not a failure: it starts the loop that builds what is missing."
             },
             {
               "id": "close",
@@ -814,7 +814,7 @@
               "tone": "kernel",
               "col": 2,
               "row": 2,
-              "more": "How many times the plan was written, how many objectives were done the first time, how many things were missing, what it cost. These numbers are what the agents reported; the kernel does not yet check \u201cdone\u201d for itself."
+              "more": "How many times the plan was written, how many objectives were done and checked the first time, how many lines a check refused or a person accepted, how many things were missing, what it cost."
             },
             {
               "id": "look",
@@ -951,7 +951,11 @@
         },
         {
           "say": "(when no AI model can think deeply enough)",
-          "does": "The job waits and says so on its page. It starts again by itself when such a model is there. After three tries it stops and asks for a person. An answer from a model below the least depth is not accepted."
+          "does": "The job waits and says so on its page. It starts again by itself when such a model is there. After three tries it stops and asks for a person. An answer from a model below the least depth is not accepted. The chat tells you once when a job starts waiting."
+        },
+        {
+          "say": "(when an agent says done)",
+          "does": "Its word only starts a check. Each line of what must be seen true is checked by the kernel's own record, by a second agent, or by you, and the objective counts as done only when every line shows. The next objective waits for that. See \u201cHow done is checked\u201d under \u201cWhen your request is bigger than one answer\u201d."
         },
         {
           "say": "(the full walk-through)",
@@ -1130,7 +1134,7 @@
             {
               "t": "A job closes and the kernel counts how it went",
               "tone": "kernel",
-              "more": "Times the plan was written, objectives done the first time, things that were missing, and cost."
+              "more": "Times the plan was written, objectives done and checked the first time, lines a check refused, things that were missing, and cost."
             },
             {
               "t": "The critic looks back and says what to change",
@@ -1160,12 +1164,12 @@
             {
               "t": "If it went worse, the plan is set aside and you are told",
               "tone": "warn",
-              "more": "Worse means the new job raised more warnings than the job the plan came from. A plan set aside is not offered to anyone."
+              "more": "Worse means the new job raised more warnings than the job the plan came from. A check that refused an objective is a warning, and so is an objective a person accepted without a check showing it. A plan set aside is not offered to anyone."
             },
             {
-              "t": "You put it back, drop it, or send it to be written again",
+              "t": "It is written again, or you put it back or drop it",
               "tone": "person",
-              "more": "Sending it to be written again opens a job of yours that finds what went wrong and writes the next version. You approve that plan before it is kept, and nothing in it is carried out."
+              "more": "When every objective of that job was checked, the kernel opens the job to write the plan again by itself and tells you. Otherwise you press the button. Either way you approve the new plan before it is kept, and nothing in it is carried out."
             }
           ]
         },
@@ -1218,15 +1222,15 @@
         },
         {
           "say": "how my jobs went",
-          "does": "Adds up your closed jobs: how many had every objective done the first time, how many started from a kept plan, how many missing things were sent to be built, and the cost."
+          "does": "Adds up your closed jobs: how many had every objective done and checked the first time, how many started from a kept plan, how many missing things were sent to be built, and the cost."
         },
         {
           "say": "(how the loops join)",
           "does": "They feed each other. A job that lacks something starts the missing-thing loop. A closed job feeds the kept-plan loop. Every reply in every loop feeds the scores, and a low score starts work on an agent."
         },
         {
-          "say": "(what does not close by itself yet)",
-          "does": "The kernel goes by what agents report when it counts an objective as done. Until it can check that for itself, it does not send a kept plan to be written again on its own: it sets the plan aside and you press the button. The check comes first, then the automatic step."
+          "say": "(what closes by itself, and what waits for you)",
+          "does": "When a kept plan does worse and is set aside, the kernel looks at how that job was checked. If every objective was checked, it opens the job to write the plan again by itself and tells you; you still approve the new plan. If a person accepted an objective that no check had shown, or the job closed before checks existed, the plan is only set aside and you press the button. A check that fails does not start building anything by itself: the job stops and tells you."
         }
       ]
     },
@@ -1485,7 +1489,23 @@
         },
         {
           "say": "(the work, on the plan's page)",
-          "does": "After you approve a plan, the kernel hands each objective to the agent the plan names. An objective is handed out only when every objective it depends on is done. The page draws this as boxes and arrows: one box for each objective, coloured by where it stands (not started, with its agent, waiting for your yes, done, could not be done, stopped), and an arrow to each objective that waits for it. Under the drawing each objective says who has it, what its agent reported, and which approved acts were used. The drawing follows the work as it moves. Done means its agent reported it done; the kernel does not yet check that for itself. When the work ends, the chat tells you once."
+          "does": "After you approve a plan, the kernel hands each objective to the agent the plan names. An objective is handed out only when every objective it depends on is done. The page draws this as boxes and arrows: one box for each objective, coloured by where it stands (not started, with its agent, reported done and being checked, waiting for you to look, waiting for your yes, done, a check did not see it done, could not be done, stopped), and an arrow to each objective that waits for it. Under the drawing each objective says who has it, what its agent reported, which approved acts were used, and how each line was checked. The drawing follows the work as it moves. Done means the check saw it. When the work ends, the chat tells you once."
+        },
+        {
+          "say": "(how done is checked)",
+          "does": "An agent saying \u201cdone\u201d only starts a check. Each objective lists what must be seen true, and each line is checked in one of three ways. The kernel reads its own record where it can: that an approved act was carried out, that a tool or service is on the shelf and healthy, that a record is kept, that a skill or policy has a published version, that an agent is here, that another job is closed. A second agent, the critic and never the agent that did the work, reads the report for lines the record cannot show. Lines only a person can tell come to you. For every act that changes something the kernel adds its own line: this act was carried out. The page shows each line with how it was checked and what was seen. The next objective waits until every line shows."
+        },
+        {
+          "say": "(when a check does not see it)",
+          "does": "The objective goes back to its agent once, with the lines that were not seen. If the check still does not see it, the job stops there and the chat tells you. Nothing is built by itself to mend a wrong report. You then choose: hand it to its agent again, have what is missing built, or accept it yourself."
+        },
+        {
+          "say": "(I see it \u00b7 I do not see it)",
+          "does": "Two buttons on a line that waits for you: a line only a person can tell, one the second agent was unsure about, or one nobody else was there to check. Your answer is stored under your name. While a line waits for you the chat says once: \u201cYour job needs you to look at something before it can go on.\u201d"
+        },
+        {
+          "say": "(accept it myself)",
+          "does": "A button on an objective a check did not see done. The kernel asks \u201cAre you sure?\u201d first and lists what was not seen. After your yes the objective counts as done and the job goes on. The record says a person accepted it, not that it was shown, and the closed job counts it as a warning."
         },
         {
           "say": "(earlier \u00b7 later \u00b7 back to now)",
@@ -1493,7 +1513,7 @@
         },
         {
           "say": "(hand it to its agent again)",
-          "does": "A button on an objective that ended without being done: its agent gave no usable answer, or what it lacked could not be built. You may type something its agent should know this time, such as the detail that was missing; your words are handed to the agent with the objective. The objective goes back to not started and the kernel hands it to the same agent again. An approved act that was already used is not approved a second time, so if the agent needs it again you are asked."
+          "does": "A button on an objective that ended without being done: its agent gave no usable answer, what it lacked could not be built, or a check did not see it done. You may type something its agent should know this time, such as the detail that was missing; your words are handed to the agent with the objective. The objective goes back to not started and the kernel hands it to the same agent again. An approved act that was already used is not approved a second time, so if the agent needs it again you are asked."
         },
         {
           "say": "(what it lacks is being built)",
@@ -1517,7 +1537,7 @@
         },
         {
           "say": "(this job is closed, on the plan's page)",
-          "does": "When every objective of a job is reported done, the kernel closes the job on its next beat. The page then says how the job went, counted from the kernel's own record: how many objectives were done the first time, how often the plan was written and who read it, how often the work stopped to ask you, what was missing and sent to be built, how long it took and how much of that was waiting for you, and what it cost. Under that is what the numbers point at, and what the critic said when it looked back on the job once: use the same plan again, or what to change next time. A closed plan covers no more acts."
+          "does": "When every objective of a job is done and was checked, the kernel closes the job on its next beat. The page then says how the job went, counted from the kernel's own record: how many objectives were done and checked the first time, how many lines a check refused and how many a person accepted, how often the plan was written and who read it, how often the work stopped to ask you, what was missing and sent to be built, how long it took and how much of that was waiting for you, and what it cost. Under that is what the numbers point at, and what the critic said when it looked back on the job once: use the same plan again, or what to change next time. If no AI model that can think deeply enough is there for the critic, the look back waits up to an hour; then the job closes and says nobody looked back. A closed plan covers no more acts."
         },
         {
           "say": "(keep this plan)",
@@ -1541,11 +1561,11 @@
         },
         {
           "say": "(send it to be written again)",
-          "does": "A button on a plan that was set aside. The kernel opens a job of yours that starts from the kept plan and from what went worse, finds the cause, and writes the plan's next version. It is planned, checked and reviewed like any job. You always approve it yourself, even when it only reads. When you approve it, the plan is kept as the next version and offered again. Nothing in it is carried out. The kernel does not do this by itself yet: it will once it can check for itself that an objective is done."
+          "does": "A button on a plan that was set aside. The kernel opens a job of yours that starts from the kept plan and from what went worse, finds the cause, and writes the plan's next version. It is planned, checked and reviewed like any job. You always approve it yourself, even when it only reads. When you approve it, the plan is kept as the next version and offered again. Nothing in it is carried out. When every objective of the job that did worse was checked, the kernel has already opened this job by itself and told you, and the button says one is already being written."
         },
         {
           "say": "how my jobs went",
-          "does": "Adds up your closed jobs: how many had every objective done the first time, how many started from a kept plan, how many missing things were sent to be built, and the cost on record. Then lists them, the newest first, each with a button to open its page."
+          "does": "Adds up your closed jobs: how many had every objective done and checked the first time, how many started from a kept plan, how many missing things were sent to be built, and the cost on record. Then lists them, the newest first, each with a button to open its page."
         }
       ]
     },
@@ -1562,7 +1582,7 @@
         },
         {
           "say": "objective: get the weather tool healthy again",
-          "does": "It works, you decide (manual assist). The planner agent writes the steps and the agents run them. When a step would change something, the chat asks \u201cAre you sure?\u201d and waits, with Cancel as the default. A serious step asks for your six-digit code. Say \u201cstop it\u201d at any time and it tells you what was left undone."
+          "does": "It works, you decide (manual assist). Your words are filed as one piece of work and handed to the agent they are for; everything done for it is kept together in the Analyzer. When a step would change something, the chat asks \u201cAre you sure?\u201d and waits, with Cancel as the default. A serious step asks for your six-digit code. Say \u201cstop it\u201d at any time and it tells you what was left undone. No plan is written for it: a plan with objectives is written only for a job, which is a request typed without a prefix that asks for several things to be changed."
         },
         {
           "say": "keep this world resilient: when a watch goes red, get it green",

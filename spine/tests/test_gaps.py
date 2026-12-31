@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check · 2026-12-31
 """Slice 6's laws, proven on JB's Tavily sentence: when an agent says it could
 not do its objective, the kernel does not stop and does not build anything by
 itself. It opens a job under the first, with the same owner, carrying never
@@ -17,9 +18,9 @@ import json
 
 import pytest
 
-from orreth_spine import character, delivery, dispatch, gaps, hull, intent, planning, plans, reply
+from orreth_spine import character, checking, delivery, dispatch, gaps, hull, intent, planning, plans, reply
 from tests.test_approval import GOOD
-from tests.test_delivery import CREW, _approved, _row, _says, _states, _three
+from tests.test_delivery import CREW, _approved, _done, _row, _says, _states, _three
 from tests.test_firstlight import world          # noqa: F401  (a world of this test's own, with an owner)
 from tests.test_intake import _ask, _replies
 from tests.test_planning import SPINE, _here
@@ -123,8 +124,7 @@ def test_what_a_job_lacks_is_built_under_it_and_the_job_goes_on(pg, world):
     assert g["building"] == 1 and d["opened"] == 1
     fix = _row(pg, child["intention_id"], "record-address")
     assert fix["state"] == "asked" and _ask(pg, fix["ask"])["to"] == "librarian"
-    _says(pg, fix["ask"], "The address is on record: https://mcp.tavily.com/mcp")
-    assert delivery.turn(pg)["ended"] == 1 and planning.get(pg, child["intention_id"])["state"] == "done"
+    assert _done(pg, child["intention_id"], "record-address", "The address is on record: https://mcp.tavily.com/mcp")["ended"] == 1 and planning.get(pg, child["intention_id"])["state"] == "done"
 
     # 5. the gap is closed: the objective is handed to its agent again, with what was built
     g, d = _beat(pg)
@@ -137,11 +137,9 @@ def test_what_a_job_lacks_is_built_under_it_and_the_job_goes_on(pg, world):
     assert gaps.listing(pg, iid)[1]["state_words"] == "built"
 
     # 6. this time it is done, and the job runs to its end
-    _says(pg, second["ask"], "Added the server tavily. Its check passed.")
-    delivery.turn(pg)
+    _done(pg, iid, "add-server", "Added the server tavily. Its check passed.")
     for key, said in (("keep-notes", "The notes are sealed."), ("tell-team", "The team note is sealed.")):
-        _says(pg, _row(pg, iid, key)["ask"], said)
-        delivery.turn(pg)
+        _done(pg, iid, key, said)
     assert planning.get(pg, iid)["state"] == "done" and _told(pg, me) == delivery.SAID_DONE
 
     # 7. every step of the road was kept, in order, with its reason
@@ -151,7 +149,8 @@ def test_what_a_job_lacks_is_built_under_it_and_the_job_goes_on(pg, world):
                               ("building", gaps.CAUSE_BUILDING), ("closed", gaps.CAUSE_CLOSED)]
     trail = [(m["state"], m["why"]) for m in delivery.view(pg, iid, person=me)["moments"] if m["key"] == "add-server"]
     assert trail == [("waiting", delivery.CAUSE_OPENED), ("asked", delivery.CAUSE_ASKED), ("cannot", delivery.CAUSE_CANNOT),
-                     ("mending", gaps.CAUSE_MENDING), ("waiting", gaps.CAUSE_BUILT), ("asked", delivery.CAUSE_ASKED), ("done", delivery.CAUSE_DONE)]
+                     ("mending", gaps.CAUSE_MENDING), ("waiting", gaps.CAUSE_BUILT), ("asked", delivery.CAUSE_ASKED), ("checking", checking.CAUSE_REPORTED),
+                     ("done", checking.CAUSE_SHOWN)]
 
     # 8. what the plan named as missing is built only when its owner asks, and only its owner may ask
     with pytest.raises(gaps.GapRefused, match="Only the person who owns the job"):
@@ -166,8 +165,7 @@ def test_what_a_job_lacks_is_built_under_it_and_the_job_goes_on(pg, world):
     assert planning.get(pg, sent["child"])["state"] == "approved"
     g, d = _beat(pg)
     assert g["building"] == 1
-    _says(pg, _row(pg, sent["child"], "find-instructions")["ask"], "The notes on record say how.")
-    delivery.turn(pg)
+    _done(pg, sent["child"], "find-instructions", "The notes on record say how.")
     assert gaps.turn(pg)["closed"] == 1 and _told(pg, me) == gaps.SAID_BUILT.format(what=MISSING + ".")
     assert _states(pg, iid) == {"add-server": "done", "keep-notes": "done", "tell-team": "done"}, "a gap the plan named moves no objective"
     assert plan["plan_id"] == plans.latest(pg, iid)["plan_id"], "the first job's plan was never changed"

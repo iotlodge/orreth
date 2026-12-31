@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the toolkeeper reviews a plan that changes the shelf of tools, and security a plan that brings in a tool server · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): the state `waiting`, the asks the minimum depth binds (`BOUND_HEADS`) · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"; rows 13 and 14 with his "send through evolution"): the state `kept` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the planner is told how each line is checked; the waiting line for the owner · 2026-12-31
 //! THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS — the
 //! pure rules, the twin of `orreth_spine.planning` (the reference), held to it by the
 //! fixture `planning-v0.json`.
@@ -33,7 +34,7 @@ pub const MOVING: [&str; 4] = ["planning", "checking", "review", "waiting"];
 /// `closing.LOOK_HEAD`: the critic's look back is a judgement of the job too.
 pub const LOOK_HEAD: &str = "LOOK BACK ON THIS JOB";
 /// 8b row 4: the asks the minimum depth binds — planning and judging, never the doing.
-pub const BOUND_HEADS: [&str; 4] = [PLAN_HEAD, CRITIC_HEAD, REVIEW_HEAD, LOOK_HEAD];
+pub const BOUND_HEADS: [&str; 5] = [PLAN_HEAD, CRITIC_HEAD, REVIEW_HEAD, LOOK_HEAD, crate::checking::CHECK_HEAD]; // 8c: the second agent's look at an objective reported done is a judgement too
 pub const SAY_WAITING: &str = "Waiting for an AI model that can think at the depth this job needs. The job starts again by itself when one is there.";
 /// The words each of the kernel's asks opens with; an agent's own flow routes on them.
 pub const PLAN_HEAD: &str = "WRITE THE PLAN";
@@ -59,6 +60,7 @@ pub const READY_READS: &str = "The plan for your job only reads, so it needs no 
 pub const APPROVED_BY_RULE: &str = "This plan only reads, so it needed no approval. The kernel hands each objective to its agent on its next beat.";
 pub const SENT_BACK: &str = "The owner sent the plan back, with these words. Write it again with them in mind.";
 pub const SENT_BACK_NOTE: &str = "You sent the plan back with these words: ";
+pub const WAIT_SAID: &str = "Your job is waiting for an AI model that can think at the depth it needs. It starts again by itself when one is there. Say: my plans";
 pub const PLANNER_AWAY: &str = "The planner did not answer, so there is no plan. You can ask for the plan to be written again.";
 pub const PLANNER_UNREAD: &str = "The planner's reply could not be kept as a plan.";
 pub const CRITIC_AWAY: &str = "The critic did not answer, so this plan was not checked by it.";
@@ -205,6 +207,8 @@ pub fn plan_ask(words: &Value, answered: &Value, chars: &Value, known: &Value, a
         "If part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. \
          Do not leave it out and do not invent an agent or a tool."
             .into(),
+        String::new(),
+        crate::checking::HOW_WORDS.into(),
     ];
     if truthy(again) {
         out.push(String::new());
@@ -434,6 +438,7 @@ pub fn names() -> Value {
     out["bound_heads"] = json!(BOUND_HEADS); // 8b row 4
     out["words"]["waiting"] = json!(SAY_WAITING);
     out["words"]["kept"] = json!(crate::closing::KEPT_NEXT); // 8b step D
+    out["words"]["wait_said"] = json!(WAIT_SAID); // 8c bundle
     out
 }
 

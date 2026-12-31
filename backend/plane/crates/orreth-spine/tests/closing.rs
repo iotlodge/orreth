@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the Rust kernel's proof on the rig · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31): the proof also holds what a kept plan was made under, the offer only downward, and the evidence at the keep button · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a kept plan that does worse is set aside, put back, and sent to be written again; keeping the plan of a job much depends on is asked like its approval · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check, and holds the kernel's own write-it-again job · 2026-12-31
 //! SLICE 7 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test closing -- --nocapture
@@ -296,6 +297,37 @@ async fn says(g: &orreth_spine::ground::Ground, ask: &str, args: Value) {
     assert_eq!(n, 1, "the ask {ask} is on the record");
 }
 
+/// The agent reports the objective done, and the check sees it (section 8c): its approved acts are on record as carried out, and
+/// the critic sees each line it is shown (with no critic here, the owner looks). Returns once the objective counts as done.
+async fn done(port: u16, who: &[(&str, &str)], g: &orreth_spine::ground::Ground, ask: &str, answer: &str) {
+    let r = g.client().query_one("SELECT plan_id, key, intention_id FROM spine_plan_objectives WHERE ask = $1", &[&ask]).await.unwrap();
+    let (plan, key, job): (String, String, String) = (r.get(0), r.get(1), r.get(2));
+    g.client()
+        .execute("UPDATE spine_plan_lines SET used_at = now(), used_by = 'the proof' WHERE plan_id = $1 AND objective = $2 AND used_at IS NULL", &[&plan, &key])
+        .await
+        .unwrap();
+    says(g, ask, json!({"answer": answer})).await;
+    let mut answered: Option<String> = None;
+    for _ in 0..160 {
+        let r = g.client().query_one("SELECT state, check_ask FROM spine_plan_objectives WHERE plan_id = $1 AND key = $2", &[&plan, &key]).await.unwrap();
+        let (state, check): (String, Option<String>) = (r.get(0), r.get(1));
+        if state == "done" {
+            return;
+        }
+        if let Some(c) = check.filter(|c| answered.as_deref() != Some(c.as_str())) {
+            replies(g, &c, &json!({"verdict": "good", "reason": "each line is plain in what was shown", "points": []}), "critique").await;
+            answered = Some(c);
+        }
+        if state == "look" {
+            for l in g.client().query("SELECT n FROM spine_plan_checks WHERE plan_id = $1 AND key = $2 AND state = 'yours'", &[&plan, &key]).await.unwrap() {
+                knock(port, "POST", "/plans/check", Some(&json!({"intention_id": job, "key": key, "n": l.get::<_, i32>(0), "shows": true})), who).await;
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+    panic!("`{key}` was reported done and its check never passed");
+}
+
 /// The kernel's own beat moves the work: wait until the picture shows this objective in this state.
 async fn pic_at(port: u16, who: &[(&str, &str)], job: &str, key: &str, state: &str) -> Value {
     let mut seen = Value::Null;
@@ -450,7 +482,7 @@ async fn finished(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, &st
                     .unwrap();
             }
         }
-        says(g, &ask, json!({"answer": format!("{key} is done.")})).await;
+        done(port, who, g, &ask, &format!("{key} is done.")).await;
         pic_at(port, who, job, key, "done").await;
     }
 }
@@ -545,7 +577,7 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
     // 8b row 12: the evidence is gathered at the keep button, before the owner presses it
     let mut ev = vec![json!(format!("{}: two things would save a round", closing::CRITIC_REVISE))];
     ev.extend(page["close"]["flags"].as_array().cloned().unwrap_or_default());
-    ev.push(json!(closing::REPORTED));
+    ev.push(json!(closing::CHECKED)); // 8c row 15: every objective of this job was checked
     assert_eq!(page["close"]["evidence"], json!(ev), "{}", page["close"]);
     let asked_critic: i64 = g.client().query_one("SELECT count(*) FROM spine_asks WHERE target = 'critic' AND text LIKE 'LOOK BACK%' AND scope = $1", &[&u]).await.unwrap().get(0);
     assert_eq!(asked_critic, 1, "the critic is asked to look back once");
@@ -720,9 +752,12 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
     let (st, no) = knock(port, "POST", "/saved/evolve", Some(&sid), &jb).await;
     assert_eq!((st, no["error"].as_str()), (400, Some(closing::NOT_ASIDE)));
     g.client().execute("UPDATE spine_saved_plans SET aside = $1 WHERE saved_id = $2", &[&json!({"why": why, "job": job3}).to_string(), &s(&k["saved_id"])]).await.unwrap();
-    let (st, sent) = knock(port, "POST", "/saved/evolve", Some(&json!({"saved_id": k["saved_id"], "session": "ses_chat"})), &jb).await;
-    assert_eq!(st, 200, "{sent}");
-    let next = s(&sent["job"]);
+    // 8c row 17: every objective of that job was checked, so the kernel had already opened the write-it-again job by itself, and said so
+    let (st, no) = knock(port, "POST", "/saved/evolve", Some(&json!({"saved_id": k["saved_id"], "session": "ses_chat"})), &jb).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(closing::EVOLVING)), "one such job at a time for a plan");
+    let next: String = g.client().query_one("SELECT evolving FROM spine_saved_plans WHERE saved_id = $1", &[&s(&k["saved_id"])]).await.unwrap().get::<_, Option<String>>(0).expect("the kernel opened it");
+    let opened: i64 = g.client().query_one("SELECT count(*) FROM spine_asks WHERE person = $1 AND served_by = 'the kernel' AND reply = $2 AND scope = $3", &[&me, &closing::EVOLVE_OPENED, &u]).await.unwrap().get(0);
+    assert_eq!(opened, 1, "its owner is told the job was opened");
     let first = page_at(port, &jb, &next, "planning", 1).await;
     assert_eq!(first["words"], json!(closing::evolve_words(&json!("onboard-a-tool-server"), 1, &json!(TAVILY), &why)), "{first}");
     assert_eq!(first["notes"][0], json!(closing::evolve_note(&json!("onboard-a-tool-server"), 3)), "version 2 was kept and dropped earlier, so the next is 3: {first}");

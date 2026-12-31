@@ -16,6 +16,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the owner's yes on `firmware.pace` is carried out · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the owner's yes on `plan.approve` is carried out (`plans_live::approve_in`) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): the held act `plan.keep` is carried out on the owner's yes · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the owner's `plan.accept` act is carried out after their yes · 2026-12-31
 //! The ask road on the ground — mirrors `orreth_spine.dispatch` (the write
 //! half) and the ask views of `orreth_spine.glass`: ONE write path. A human's
 //! ask lands on `spine_asks` WITH its marker and its `ask.received` fact in
@@ -1132,6 +1133,10 @@ pub async fn settle_kernel_act_how(
             t if t == crate::closing::KEEP_TOOL => {
                 // 0.3.0 8b step D: the owner's yes to keeping the plan of a job much depends on
                 crate::closing_live::keep_in(&tx, w, &held["args"]).await?
+            }
+            t if t == crate::checking::ACCEPT_TOOL => {
+                // 0.3.0 8c row 13: the owner accepts an objective a check did not see done
+                crate::delivery_live::accept_in(&tx, w, &held["args"], &asker).await?
             }
             t if t == crate::crafts::PACE_TOOL => {
                 // 0.3.0 B4: the owner changes the pace of the built-in agents' checks

@@ -31,6 +31,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30): close and learn — the `closing_*` kinds (closing-v0) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the `depth_*` kinds (depth-v0) · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31): `closing_keep_asked` · `closing_keep_ask` · `closing_worse` · `closing_evolve` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the `checking_*` kinds (checking-v0); `delivery_ask` carries what was not seen · 2026-12-31
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -40,7 +41,7 @@
 //! The one test fails on any ported kind's mismatch, and on a ported kind the
 //! runner has no arm for (the list and the dispatch must agree).
 
-use orreth_spine::{closing, depth, delivery, drawing, gaps, 
+use orreth_spine::{checking, closing, depth, delivery, drawing, gaps, 
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
     stable, tools, watch, levels, crafts, character, plans, planning, intake, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
@@ -106,6 +107,7 @@ const PORTED_KINDS: &[&str] = &[
     "depth_minimum", "depth_min_words", "depth_run_at", "depth_runs_words", "depth_need", "depth_meets", "depth_bound", "depth_route",
     "depth_wait_words", "depth_not_accepted", "depth_served_words", "depth_names",
     "closing_keep_asked", "closing_keep_ask", "closing_worse", "closing_evolve", // 8b step D
+    "checking_way", "checking_lines", "checking_misrouted", "checking_ask", "checking_read", "checking_settle", "checking_words", "checking_names", // 8c (checking-v0): the kernel checks "done" for itself
     "closing_carried", "closing_fits", "closing_offer", "closing_evidence", // 8b step A: made under · only downward · the evidence at the button // slice 7 (closing-v0): close and learn
     "plan_record_of", "plan_call", "plan_class_of", "plan_lines", "plan_pick", "plan_strength", "plan_approve_words", "plan_held_why", "plan_approved",
     "intake_size", "intake_fronted", "intake_propose", "intake_size_ask", "intake_sized_of", "intake_read_form", "intake_merge",
@@ -2146,7 +2148,7 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "the picture"
         ),
         "delivery_ask" => same!(
-            json!(delivery::objective_ask(s(&inp["words"]), &inp["body"], s(&inp["key"]), &inp["lines"], s(&inp["answered_words"]), &inp["earlier"], &inp["built"], inp["added"].as_str())),
+            json!(delivery::objective_ask(s(&inp["words"]), &inp["body"], s(&inp["key"]), &inp["lines"], s(&inp["answered_words"]), &inp["earlier"], &inp["built"], inp["added"].as_str(), inp["unseen"].as_str())),
             exp["text"].clone(),
             "what the agent is handed"
         ),
@@ -2161,6 +2163,37 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "the states at a moment"
         ),
         "delivery_names" => same!(delivery::names(), exp.clone(), "names"),
+        // 0.3.0 section 8c (checking-v0): the kernel checks "done" for itself
+        "checking_way" => same!(checking::way(&inp["how"]), exp.clone(), "how a line is checked"),
+        "checking_lines" => same!(json!(checking::lines_for(&inp["body"], s(&inp["key"]), &inp["lines"])), exp["lines"].clone(), "the lines to check"),
+        "checking_misrouted" => same!(json!(checking::misrouted(&inp["body"], &inp["known"])), exp["found"].clone(), "lines the kernel can read for itself"),
+        "checking_ask" => same!(
+            json!(checking::check_ask(s(&inp["words"]), &inp["objective"], s(&inp["said"]), &inp["lines"], &inp["acts"])),
+            exp["text"].clone(),
+            "what the second agent is handed"
+        ),
+        "checking_read" => {
+            let ns: Vec<i64> = inp["ns"].as_array().unwrap().iter().filter_map(Value::as_i64).collect();
+            same!(checking::read_check(&inp["judgement"], &ns), exp["found"].clone(), "the second agent's answer, line by line")
+        }
+        "checking_settle" => {
+            let states: Vec<&str> = inp["states"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
+            same!(
+                json!({"to": checking::settle(&states, inp["backs"].as_i64().unwrap()), "line_states": checking::VERDICTS.iter().map(|v| checking::line_state(v)).collect::<Vec<_>>()}),
+                exp.clone(),
+                "where the objective goes"
+            )
+        }
+        "checking_words" => {
+            let back = checking::back_words(&inp["rows"]);
+            same!(
+                json!({"back": back, "lines": inp["rows"].as_array().unwrap().iter().map(checking::line_words).collect::<Vec<_>>(), "counts": checking::counts(&inp["rows"]),
+                       "accept": checking::accept_ask_words(s(&inp["job"]), s(&inp["objective"]), &back)}),
+                exp.clone(),
+                "the check in words"
+            )
+        }
+        "checking_names" => same!(checking::names(), exp.clone(), "names"),
         // 0.3.0 THE INTENTION ENGINE, slice 7 (closing-v0): close and learn
         "closing_score" => same!(closing::score(&inp["body"], &inp["history"], &inp["facts"]), exp.clone(), "how the job went"),
         "closing_says" => same!(json!({"says": closing::says(&inp["numbers"]), "flags": closing::flags(&inp["numbers"])}), exp.clone(), "the count in sentences"),

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the ground half of `spine/orreth_spine/gaps.py` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): `new_stuck`: an objective no check saw done is named as something missing, never built by itself · 2026-12-31
 //! THE GAP ROAD — on the ground.
 //!
 //! `name_for` records what an approved plan itself says cannot be done today. `raise_for` records
@@ -76,6 +77,14 @@ async fn new(
     }
     g.client().execute(STATE_SQL, &[&gid, &state, &cause, &scope]).await?;
     Ok(Some(gid))
+}
+
+/// 8c row 11: an objective a check did not see done, twice, goes on record as missing. Nothing is built
+/// for it until its owner asks (row 14).
+#[allow(clippy::too_many_arguments)]
+pub(crate) async fn new_stuck(g: &Ground, scope: &str, plan: &Value, words: &str, cause: &str, objective: &str, why: &str, by: Option<&str>, note: &str) -> Result<(), RoadError> {
+    new(g, scope, plan, "objective", words, "stuck", cause, Some(objective), None, Some(why), by, Some(note)).await?;
+    Ok(())
 }
 
 /// When an approved plan's work is laid out: one row for each thing the plan itself says cannot be

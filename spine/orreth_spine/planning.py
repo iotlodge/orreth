@@ -5,6 +5,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the planner is handed a kept plan the owner chose to start from; the page carries the job's close · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): THE MINIMUM DEPTH — set when the making opens and raised by a grave act in the plan (written again at the higher depth), no ask filed that no model at the minimum can serve (the job waits and starts again by itself), each answer checked against the meter · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): the state `kept` (a plan that became a kept plan's next version) · such a plan is never approved by rule, and its approval question says nothing is carried out · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the planner is told how each line is checked; a line the kernel can read for itself sends the plan back once; a waiting job tells its owner once · 2026-12-31
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -53,6 +54,7 @@ from __future__ import annotations
 import json
 
 from . import character
+from . import checking
 from . import depth
 from . import envelope as ev
 from . import ids
@@ -72,7 +74,8 @@ PLAN_HEAD = "WRITE THE PLAN"         # the words each of the kernel's asks opens
 CRITIC_HEAD = "CHECK THIS PLAN"
 REVIEW_HEAD = "REVIEW THIS PLAN"
 LOOK_HEAD = "LOOK BACK ON THIS JOB"  # `closing.LOOK_HEAD`: the critic's look back is a judgement of the job too
-BOUND_HEADS = (PLAN_HEAD, CRITIC_HEAD, REVIEW_HEAD, LOOK_HEAD)   # 8b row 4: the asks the minimum depth binds — planning and judging, never the doing
+CHECK_HEAD = "CHECK THIS OBJECTIVE"   # `checking.CHECK_HEAD` (8c): the second agent's look at an objective reported done is a judgement too
+BOUND_HEADS = (PLAN_HEAD, CRITIC_HEAD, REVIEW_HEAD, LOOK_HEAD, CHECK_HEAD)   # 8b row 4: the asks the minimum depth binds — planning and judging, never the doing
 PLAN_PROPOSED = "orreth.plan.proposed.v1"
 CAUSE_PROPOSED = "the plan was checked and reviewed, and is ready for a person to read"
 
@@ -97,6 +100,7 @@ READY_READS = "The plan for your job only reads, so it needs no approval. Say: m
 APPROVED_BY_RULE = "This plan only reads, so it needed no approval. The kernel hands each objective to its agent on its next beat."
 SENT_BACK = "The owner sent the plan back, with these words. Write it again with them in mind."
 SENT_BACK_NOTE = "You sent the plan back with these words: "
+WAIT_SAID = "Your job is waiting for an AI model that can think at the depth it needs. It starts again by itself when one is there. Say: my plans"
 PLANNER_AWAY = "The planner did not answer, so there is no plan. You can ask for the plan to be written again."
 PLANNER_UNREAD = "The planner's reply could not be kept as a plan."
 CRITIC_AWAY = "The critic did not answer, so this plan was not checked by it."
@@ -178,7 +182,7 @@ def plan_ask(words: str, answered, chars: dict, known: dict, again: dict | None 
            "WHAT THE JOB CARRIES: " + carried_words(chars), "",
            "WHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.", known_words(known), "",
            "If part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. "
-           "Do not leave it out and do not invent an agent or a tool."]
+           "Do not leave it out and do not invent an agent or a tool.", "", checking.HOW_WORDS]
     if again:
         out += ["", "YOU ARE ASKED AGAIN. " + _line(again.get("why"))]
         out += [f"- {_line(p)}" for p in (again.get("points") or []) if _line(p)]
@@ -330,7 +334,7 @@ def names() -> dict:
                           critic_away=CRITIC_AWAY, critic_unread=CRITIC_UNREAD, rounds_spent=ROUNDS_SPENT,
                           no_making=NO_MAKING, not_yours=NOT_YOURS, not_stuck=NOT_STUCK, stop_said=STOP_SAID,
                           ready_reads=READY_READS, approved_by_rule=APPROVED_BY_RULE, sent_back=SENT_BACK,
-                          sent_back_note=SENT_BACK_NOTE)}
+                          sent_back_note=SENT_BACK_NOTE, wait_said=WAIT_SAID)}
 
 
 # ---- the ground ------------------------------------------------------------------------------------
@@ -353,7 +357,8 @@ def ensure_schema(conn) -> None:
             " critique text, reviews text, found text, notes text, known text, said_ask text,"
             " at timestamptz NOT NULL DEFAULT now(), state_at timestamptz NOT NULL DEFAULT now())")
         # 8b rows 2 to 8: the job's minimum depth as it stands, what it waits to ask again, how often it was started again, who served
-        for col in ("min_depth text", "wait_for text", "waits integer NOT NULL DEFAULT 0", "served text"):
+        for col in ("min_depth text", "wait_for text", "waits integer NOT NULL DEFAULT 0", "served text",
+                    "wait_told timestamptz"):                 # 8c bundle: when its owner was told that it waits for an AI model
             cur.execute(f"ALTER TABLE spine_plan_makings ADD COLUMN IF NOT EXISTS {col}")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_plan_makings_state ON spine_plan_makings (scope, state)")
 
@@ -626,6 +631,18 @@ def _propose(conn, row: dict, it: dict, rs: list) -> None:
     _set(conn, row["making_id"], "approved" if by_rule else "proposed", reviews=rs, critique=row.get("critique"), notes=notes, said_ask=said)
 
 
+def _tell_waiting(conn) -> None:
+    """8c bundle: a job that waits for an AI model says so once in its owner's chat, each time a wait starts."""
+    from . import intent, levers
+    cur = conn.cursor()
+    cur.execute("UPDATE spine_plan_makings SET wait_told = NULL WHERE scope = %s AND state <> 'waiting' AND wait_told IS NOT NULL", (ev.universe(),))
+    cur.execute("UPDATE spine_plan_makings SET wait_told = now() WHERE scope = %s AND state = 'waiting' AND wait_told IS NULL"
+                " RETURNING intention_id, person, session, words", (ev.universe(),))
+    for iid, person, session, words in cur.fetchall():
+        it = intent.get(conn, iid)
+        levers.kernel_row(conn, person=person, session=session, text=words, reply=WAIT_SAID, parent_marker=it["marker"] if it else None)
+
+
 def turn(conn) -> dict:
     """The kernel's beat for plans in the making."""
     from . import intake, intent
@@ -679,6 +696,8 @@ def turn(conn) -> dict:
                     moved["stuck"] += 1
                 continue
             found = check(kept["body"], row["known"])
+            if row["round"] == 1:                    # 8c row 7: sent back once, by fixed code, when a line the kernel can read is given to someone else
+                found = found + checking.misrouted(kept["body"], row["known"])
             conn.cursor().execute("UPDATE spine_plan_makings SET plan_id = %s, summary = %s, found = %s, waits = 0 WHERE making_id = %s",
                                   (kept["plan_id"], summary, json.dumps(found), row["making_id"]))
             row = dict(row, plan_id=kept["plan_id"], summary=summary, found=found, waits=0)
@@ -763,6 +782,7 @@ def turn(conn) -> dict:
             continue
         _propose(conn, row, it, rs)
         moved["proposed"] += 1
+    _tell_waiting(conn)
     return moved
 
 

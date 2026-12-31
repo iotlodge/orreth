@@ -713,7 +713,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -1077,7 +1080,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -1449,7 +1455,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -1717,7 +1726,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -1985,7 +1997,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -2357,7 +2372,10 @@
      "done": 1,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -2735,7 +2753,10 @@
      "done": 1,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -3114,7 +3135,10 @@
      "done": 1,
      "cannot": 1,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -3488,7 +3512,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 1,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -3859,7 +3886,10 @@
      "done": 2,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -3952,7 +3982,7 @@
    "expect": {
     "ready": [],
     "overall": "done",
-    "says": "The work is finished: 3 objectives are reported done by their agents.",
+    "says": "The work is finished: 3 objectives are done, and each was checked.",
     "waits_on": {
      "add-server": [],
      "keep-notes": [],
@@ -4089,7 +4119,7 @@
    },
    "expect": {
     "where": "done",
-    "says": "The work is finished: 3 objectives are reported done by their agents.",
+    "says": "The work is finished: 3 objectives are done, and each was checked.",
     "objectives": [
      {
       "key": "add-server",
@@ -4225,7 +4255,10 @@
      "done": 3,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -4591,7 +4624,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 3
+     "stopped": 3,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -4969,7 +5005,10 @@
      "done": 1,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -5347,7 +5386,10 @@
      "done": 1,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -5774,7 +5816,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -6201,7 +6246,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -6633,7 +6681,10 @@
      "done": 1,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -6937,7 +6988,10 @@
      "done": 1,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -7241,7 +7295,10 @@
      "done": 1,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -7681,7 +7738,10 @@
      "done": 3,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -8122,7 +8182,10 @@
      "done": 3,
      "cannot": 1,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -8566,7 +8629,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 1,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -8998,7 +9064,10 @@
      "done": 3,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -9430,7 +9499,10 @@
      "done": 3,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -9566,7 +9638,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -9702,7 +9777,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -9840,7 +9918,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -9935,7 +10016,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -10030,7 +10114,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -10068,7 +10155,7 @@
    "expect": {
     "ready": [],
     "overall": "done",
-    "says": "The work is finished: 1 objective is reported done by its agent.",
+    "says": "The work is finished: 1 objective is done, and it was checked.",
     "waits_on": {
      "only": []
     },
@@ -10116,7 +10203,7 @@
    },
    "expect": {
     "where": "done",
-    "says": "The work is finished: 1 objective is reported done by its agent.",
+    "says": "The work is finished: 1 objective is done, and it was checked.",
     "objectives": [
      {
       "key": "only",
@@ -10170,7 +10257,10 @@
      "done": 1,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -10310,7 +10400,10 @@
      "done": 0,
      "cannot": 1,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -10450,7 +10543,10 @@
      "done": 0,
      "cannot": 1,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -12360,7 +12456,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -12734,7 +12833,10 @@
      "done": 0,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -13113,7 +13215,10 @@
      "done": 1,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -13492,7 +13597,10 @@
      "done": 1,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -13871,7 +13979,10 @@
      "done": 1,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -14250,7 +14361,10 @@
      "done": 1,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -14692,7 +14806,10 @@
      "done": 2,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -15134,7 +15251,10 @@
      "done": 2,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -15577,7 +15697,10 @@
      "done": 2,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -16020,7 +16143,10 @@
      "done": 2,
      "cannot": 0,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -16469,7 +16595,10 @@
      "done": 2,
      "cannot": 1,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -16918,7 +17047,10 @@
      "done": 2,
      "cannot": 1,
      "failed": 0,
-     "stopped": 0
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
     }
    }
   },
@@ -17430,18 +17562,24 @@
      "done",
      "cannot",
      "failed",
-     "stopped"
+     "stopped",
+     "checking",
+     "look",
+     "unseen"
     ],
     "open": [
      "waiting",
      "asked",
      "held",
-     "mending"
+     "mending",
+     "checking",
+     "look"
     ],
     "ended_short": [
      "cannot",
      "failed",
-     "stopped"
+     "stopped",
+     "unseen"
     ],
     "tone": {
      "waiting": "waiting",
@@ -17451,7 +17589,10 @@
      "done": "good",
      "cannot": "bad",
      "failed": "bad",
-     "stopped": "off"
+     "stopped": "off",
+     "checking": "moving",
+     "look": "asking",
+     "unseen": "bad"
     },
     "state_words": {
      "waiting": "not started",
@@ -17461,7 +17602,10 @@
      "done": "done",
      "cannot": "its agent could not do it",
      "failed": "no usable answer",
-     "stopped": "stopped"
+     "stopped": "stopped",
+     "checking": "reported done, being checked",
+     "look": "waiting for you to look",
+     "unseen": "a check did not see it done"
     },
     "overall": [
      "running",
@@ -17497,9 +17641,3201 @@
      "not_yours": "Only the person who owns the job may see its work or change it.",
      "no_objective": "That job has no objective of that name.",
      "not_ended": "An objective can be handed to its agent again only after it ended without being done.",
-     "said_done": "The work on your job is finished: every objective is reported done. Say: my plans",
+     "said_done": "The work on your job is finished: every objective is done and was checked. Say: my plans",
      "said_blocked": "The work on your job has stopped before the end. Say: my plans, to see what could not be done."
+    },
+    "checking": {
+     "check_head": "CHECK THIS OBJECTIVE",
+     "checker": "critic",
+     "judge": "critique",
+     "ways": [
+      "kernel",
+      "agent",
+      "person"
+     ],
+     "kernel_checks": [
+      "act-used",
+      "on-shelf",
+      "published",
+      "record",
+      "agent",
+      "job-closed"
+     ],
+     "verdicts": [
+      "shows",
+      "does-not-show",
+      "unclear"
+     ],
+     "line_states": [
+      "waiting",
+      "asked",
+      "shows",
+      "refused",
+      "yours",
+      "accepted"
+     ],
+     "back_max": 1,
+     "check_wait_s": 300,
+     "person_words": [
+      "person",
+      "a person",
+      "the person",
+      "the owner",
+      "you"
+     ],
+     "state_says": [
+      "on the shelf",
+      "healthy",
+      "registered",
+      "on record"
+     ],
+     "accept_tool": "plan.accept",
+     "how_words": "FOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:\n- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)\n- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n- kernel:record <key> (a record is kept under that key)\n- kernel:agent <name> (an agent of that name is here)\n- kernel:job-closed <job id> (that job is closed)\n- agent (a second agent reads the work and judges it)\n- person (only the person can tell)\nUse a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes something: that the act was carried out.",
+     "causes": {
+      "reported": "its agent reported it done, so the kernel is checking it",
+      "shown": "every line of what must be seen true was shown",
+      "back": "a check did not see it done, so it was handed to its agent again",
+      "unseen": "a check still did not see it done",
+      "look": "a line could not be checked, so its owner is asked to look",
+      "accepted": "its owner accepted it, though a check did not see it done",
+      "gap": "a check did not see this objective done after it was handed back once"
+     },
+     "words": {
+      "shown_act": "The kernel's record shows this act was carried out.",
+      "not_shown_act": "The kernel's record shows this act was not carried out.",
+      "no_checker": "No agent called 'critic' is here to look at it.",
+      "checker_silent": "The critic did not answer in time.",
+      "checker_unread": "The critic gave no answer the kernel could read.",
+      "checker_could_not": "The critic said it could not tell.",
+      "by_kernel": "the kernel",
+      "gap_note": "A check did not see this objective done, twice. The kernel does not have something built to mend a wrong report by itself. You can hand it to its agent again, have what is missing built, or accept it yourself.",
+      "said_look": "Your job needs you to look at something before it can go on. Say: my plans",
+      "no_line": "That line is not waiting for you.",
+      "not_unseen": "Only an objective a check did not see done can be accepted.",
+      "accepted": "the objective is accepted as done on your word, and the record says a person accepted it",
+      "not_accepted": "nothing was accepted, because the objective is no longer waiting on that"
+     }
     }
+   }
+  },
+  {
+   "name": "delivery_ready (8c): three in a line, {\"add-server\": \"checking\"}",
+   "kind": "delivery_ready",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "checking"
+    },
+    "active": true
+   },
+   "expect": {
+    "ready": [],
+    "overall": "running",
+    "says": "The work is under way: 0 objectives are with their agents, 1 being checked. 0 of 3 objectives done.",
+    "waits_on": {
+     "add-server": [],
+     "keep-notes": [
+      "add-server"
+     ],
+     "tell-team": [
+      "keep-notes"
+     ]
+    },
+    "cannot_start": {
+     "add-server": false,
+     "keep-notes": false,
+     "tell-team": false
+    }
+   }
+  },
+  {
+   "name": "delivery_picture (8c): three in a line, {\"add-server\": \"checking\"}",
+   "kind": "delivery_picture",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "checking"
+    },
+    "notes": {},
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "used_at": "2026-12-30T10:00:05+00:00"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "used_at": null
+     },
+     {
+      "n": 3,
+      "objective": "tell-team",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note",
+      "used_at": null
+     }
+    ],
+    "active": true,
+    "at": null
+   },
+   "expect": {
+    "where": "running",
+    "says": "The work is under way: 0 objectives are with their agents, 1 being checked. 0 of 3 objectives done.",
+    "objectives": [
+     {
+      "key": "add-server",
+      "n": 1,
+      "words": "Add the Tavily tool server to the Tool Farm",
+      "by": "toolkeeper",
+      "state": "checking",
+      "state_words": "reported done, being checked",
+      "tone": "moving",
+      "note": "",
+      "accept": "add-server is seen done",
+      "observations": [
+       "add-server is on record"
+      ],
+      "depends": [],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "services: register on tavily",
+        "used": true
+       }
+      ]
+     },
+     {
+      "key": "keep-notes",
+      "n": 2,
+      "words": "Keep the notes about the server",
+      "by": "librarian",
+      "state": "waiting",
+      "state_words": "waiting on add-server",
+      "tone": "waiting",
+      "note": "",
+      "accept": "keep-notes is seen done",
+      "observations": [
+       "keep-notes is on record"
+      ],
+      "depends": [
+       "add-server"
+      ],
+      "waits_on": [
+       "add-server"
+      ],
+      "acts": [
+       {
+        "words": "seal-record on tavily-notes",
+        "used": false
+       }
+      ]
+     },
+     {
+      "key": "tell-team",
+      "n": 3,
+      "words": "Tell the team the server is ready",
+      "by": "librarian",
+      "state": "waiting",
+      "state_words": "waiting on keep-notes",
+      "tone": "waiting",
+      "note": "",
+      "accept": "tell-team is seen done",
+      "observations": [
+       "tell-team is on record"
+      ],
+      "depends": [
+       "keep-notes"
+      ],
+      "waits_on": [
+       "keep-notes"
+      ],
+      "acts": [
+       {
+        "words": "seal-record on team-note",
+        "used": false
+       }
+      ]
+     }
+    ],
+    "graph": {
+     "title": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the To",
+     "nodes": [
+      {
+       "id": "add-server",
+       "label": "1. Add the Tavily tool server to the Tool Farm",
+       "sub": "toolkeeper \u00b7 reported done, being checked",
+       "tone": "moving"
+      },
+      {
+       "id": "keep-notes",
+       "label": "2. Keep the notes about the server",
+       "sub": "librarian \u00b7 waiting on add-server",
+       "tone": "waiting"
+      },
+      {
+       "id": "tell-team",
+       "label": "3. Tell the team the server is ready",
+       "sub": "librarian \u00b7 waiting on keep-notes",
+       "tone": "waiting"
+      }
+     ],
+     "edges": [
+      {
+       "from": "add-server",
+       "to": "keep-notes",
+       "label": ""
+      },
+      {
+       "from": "keep-notes",
+       "to": "tell-team",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "add-server"
+     ],
+     [
+      "keep-notes"
+     ],
+     [
+      "tell-team"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"1. Add the Tavily tool server to the Tool Farm<br>toolkeeper \u00b7 reported done, being checked\"]:::moving\n    n2[\"2. Keep the notes about the server<br>librarian \u00b7 waiting on add-server\"]:::waiting\n    n3[\"3. Tell the team the server is ready<br>librarian \u00b7 waiting on keep-notes\"]:::waiting\n    n1 --> n2\n    n2 --> n3\n    classDef moving fill:#d6e9ff,stroke:#1565c0,color:#000\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000",
+    "legend": [
+     {
+      "tone": "moving",
+      "words": "being worked on",
+      "fill": "#d6e9ff",
+      "line": "#1565c0"
+     },
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     }
+    ],
+    "counts": {
+     "waiting": 2,
+     "asked": 0,
+     "held": 0,
+     "mending": 0,
+     "done": 0,
+     "cannot": 0,
+     "failed": 0,
+     "stopped": 0,
+     "checking": 1,
+     "look": 0,
+     "unseen": 0
+    }
+   }
+  },
+  {
+   "name": "delivery_ready (8c): three in a line, {\"add-server\": \"look\"}",
+   "kind": "delivery_ready",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "look"
+    },
+    "active": true
+   },
+   "expect": {
+    "ready": [],
+    "overall": "waiting-on-you",
+    "says": "The work is waiting for you on 1 objective. 0 of 3 objectives done.",
+    "waits_on": {
+     "add-server": [],
+     "keep-notes": [
+      "add-server"
+     ],
+     "tell-team": [
+      "keep-notes"
+     ]
+    },
+    "cannot_start": {
+     "add-server": false,
+     "keep-notes": false,
+     "tell-team": false
+    }
+   }
+  },
+  {
+   "name": "delivery_picture (8c): three in a line, {\"add-server\": \"look\"}",
+   "kind": "delivery_picture",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "look"
+    },
+    "notes": {},
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "used_at": "2026-12-30T10:00:05+00:00"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "used_at": null
+     },
+     {
+      "n": 3,
+      "objective": "tell-team",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note",
+      "used_at": null
+     }
+    ],
+    "active": true,
+    "at": null
+   },
+   "expect": {
+    "where": "waiting-on-you",
+    "says": "The work is waiting for you on 1 objective. 0 of 3 objectives done.",
+    "objectives": [
+     {
+      "key": "add-server",
+      "n": 1,
+      "words": "Add the Tavily tool server to the Tool Farm",
+      "by": "toolkeeper",
+      "state": "look",
+      "state_words": "waiting for you to look",
+      "tone": "asking",
+      "note": "",
+      "accept": "add-server is seen done",
+      "observations": [
+       "add-server is on record"
+      ],
+      "depends": [],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "services: register on tavily",
+        "used": true
+       }
+      ]
+     },
+     {
+      "key": "keep-notes",
+      "n": 2,
+      "words": "Keep the notes about the server",
+      "by": "librarian",
+      "state": "waiting",
+      "state_words": "waiting on add-server",
+      "tone": "waiting",
+      "note": "",
+      "accept": "keep-notes is seen done",
+      "observations": [
+       "keep-notes is on record"
+      ],
+      "depends": [
+       "add-server"
+      ],
+      "waits_on": [
+       "add-server"
+      ],
+      "acts": [
+       {
+        "words": "seal-record on tavily-notes",
+        "used": false
+       }
+      ]
+     },
+     {
+      "key": "tell-team",
+      "n": 3,
+      "words": "Tell the team the server is ready",
+      "by": "librarian",
+      "state": "waiting",
+      "state_words": "waiting on keep-notes",
+      "tone": "waiting",
+      "note": "",
+      "accept": "tell-team is seen done",
+      "observations": [
+       "tell-team is on record"
+      ],
+      "depends": [
+       "keep-notes"
+      ],
+      "waits_on": [
+       "keep-notes"
+      ],
+      "acts": [
+       {
+        "words": "seal-record on team-note",
+        "used": false
+       }
+      ]
+     }
+    ],
+    "graph": {
+     "title": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the To",
+     "nodes": [
+      {
+       "id": "add-server",
+       "label": "1. Add the Tavily tool server to the Tool Farm",
+       "sub": "toolkeeper \u00b7 waiting for you to look",
+       "tone": "asking"
+      },
+      {
+       "id": "keep-notes",
+       "label": "2. Keep the notes about the server",
+       "sub": "librarian \u00b7 waiting on add-server",
+       "tone": "waiting"
+      },
+      {
+       "id": "tell-team",
+       "label": "3. Tell the team the server is ready",
+       "sub": "librarian \u00b7 waiting on keep-notes",
+       "tone": "waiting"
+      }
+     ],
+     "edges": [
+      {
+       "from": "add-server",
+       "to": "keep-notes",
+       "label": ""
+      },
+      {
+       "from": "keep-notes",
+       "to": "tell-team",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "add-server"
+     ],
+     [
+      "keep-notes"
+     ],
+     [
+      "tell-team"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"1. Add the Tavily tool server to the Tool Farm<br>toolkeeper \u00b7 waiting for you to look\"]:::asking\n    n2[\"2. Keep the notes about the server<br>librarian \u00b7 waiting on add-server\"]:::waiting\n    n3[\"3. Tell the team the server is ready<br>librarian \u00b7 waiting on keep-notes\"]:::waiting\n    n1 --> n2\n    n2 --> n3\n    classDef asking fill:#fff3cd,stroke:#b8860b,color:#000\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000",
+    "legend": [
+     {
+      "tone": "asking",
+      "words": "waiting for a person",
+      "fill": "#fff3cd",
+      "line": "#b8860b"
+     },
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     }
+    ],
+    "counts": {
+     "waiting": 2,
+     "asked": 0,
+     "held": 0,
+     "mending": 0,
+     "done": 0,
+     "cannot": 0,
+     "failed": 0,
+     "stopped": 0,
+     "checking": 0,
+     "look": 1,
+     "unseen": 0
+    }
+   }
+  },
+  {
+   "name": "delivery_ready (8c): three in a line, {\"add-server\": \"unseen\"}",
+   "kind": "delivery_ready",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "unseen"
+    },
+    "active": true
+   },
+   "expect": {
+    "ready": [],
+    "overall": "blocked",
+    "says": "The work has stopped before the end. 0 of 3 objectives done. Not done: add-server.",
+    "waits_on": {
+     "add-server": [],
+     "keep-notes": [
+      "add-server"
+     ],
+     "tell-team": [
+      "keep-notes"
+     ]
+    },
+    "cannot_start": {
+     "add-server": false,
+     "keep-notes": true,
+     "tell-team": true
+    }
+   }
+  },
+  {
+   "name": "delivery_picture (8c): three in a line, {\"add-server\": \"unseen\"}",
+   "kind": "delivery_picture",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "unseen"
+    },
+    "notes": {},
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "used_at": "2026-12-30T10:00:05+00:00"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "used_at": null
+     },
+     {
+      "n": 3,
+      "objective": "tell-team",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note",
+      "used_at": null
+     }
+    ],
+    "active": true,
+    "at": null
+   },
+   "expect": {
+    "where": "blocked",
+    "says": "The work has stopped before the end. 0 of 3 objectives done. Not done: add-server.",
+    "objectives": [
+     {
+      "key": "add-server",
+      "n": 1,
+      "words": "Add the Tavily tool server to the Tool Farm",
+      "by": "toolkeeper",
+      "state": "unseen",
+      "state_words": "a check did not see it done",
+      "tone": "bad",
+      "note": "",
+      "accept": "add-server is seen done",
+      "observations": [
+       "add-server is on record"
+      ],
+      "depends": [],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "services: register on tavily",
+        "used": true
+       }
+      ]
+     },
+     {
+      "key": "keep-notes",
+      "n": 2,
+      "words": "Keep the notes about the server",
+      "by": "librarian",
+      "state": "waiting",
+      "state_words": "cannot start: add-server",
+      "tone": "off",
+      "note": "",
+      "accept": "keep-notes is seen done",
+      "observations": [
+       "keep-notes is on record"
+      ],
+      "depends": [
+       "add-server"
+      ],
+      "waits_on": [
+       "add-server"
+      ],
+      "acts": [
+       {
+        "words": "seal-record on tavily-notes",
+        "used": false
+       }
+      ]
+     },
+     {
+      "key": "tell-team",
+      "n": 3,
+      "words": "Tell the team the server is ready",
+      "by": "librarian",
+      "state": "waiting",
+      "state_words": "cannot start: keep-notes",
+      "tone": "off",
+      "note": "",
+      "accept": "tell-team is seen done",
+      "observations": [
+       "tell-team is on record"
+      ],
+      "depends": [
+       "keep-notes"
+      ],
+      "waits_on": [
+       "keep-notes"
+      ],
+      "acts": [
+       {
+        "words": "seal-record on team-note",
+        "used": false
+       }
+      ]
+     }
+    ],
+    "graph": {
+     "title": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the To",
+     "nodes": [
+      {
+       "id": "add-server",
+       "label": "1. Add the Tavily tool server to the Tool Farm",
+       "sub": "toolkeeper \u00b7 a check did not see it done",
+       "tone": "bad"
+      },
+      {
+       "id": "keep-notes",
+       "label": "2. Keep the notes about the server",
+       "sub": "librarian \u00b7 cannot start: add-server",
+       "tone": "off"
+      },
+      {
+       "id": "tell-team",
+       "label": "3. Tell the team the server is ready",
+       "sub": "librarian \u00b7 cannot start: keep-notes",
+       "tone": "off"
+      }
+     ],
+     "edges": [
+      {
+       "from": "add-server",
+       "to": "keep-notes",
+       "label": ""
+      },
+      {
+       "from": "keep-notes",
+       "to": "tell-team",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "add-server"
+     ],
+     [
+      "keep-notes"
+     ],
+     [
+      "tell-team"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"1. Add the Tavily tool server to the Tool Farm<br>toolkeeper \u00b7 a check did not see it done\"]:::bad\n    n2[\"2. Keep the notes about the server<br>librarian \u00b7 cannot start: add-server\"]:::off\n    n3[\"3. Tell the team the server is ready<br>librarian \u00b7 cannot start: keep-notes\"]:::off\n    n1 --> n2\n    n2 --> n3\n    classDef bad fill:#f8d7da,stroke:#b02a37,color:#000\n    classDef off fill:#e0e0e0,stroke:#424242,color:#000",
+    "legend": [
+     {
+      "tone": "bad",
+      "words": "could not be done",
+      "fill": "#f8d7da",
+      "line": "#b02a37"
+     },
+     {
+      "tone": "off",
+      "words": "stopped",
+      "fill": "#e0e0e0",
+      "line": "#424242"
+     }
+    ],
+    "counts": {
+     "waiting": 2,
+     "asked": 0,
+     "held": 0,
+     "mending": 0,
+     "done": 0,
+     "cannot": 0,
+     "failed": 0,
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 1
+    }
+   }
+  },
+  {
+   "name": "delivery_ready (8c): three in a line, {\"add-server\": \"done\", \"keep-notes\": \"checking\"}",
+   "kind": "delivery_ready",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "done",
+     "keep-notes": "checking"
+    },
+    "active": true
+   },
+   "expect": {
+    "ready": [],
+    "overall": "running",
+    "says": "The work is under way: 0 objectives are with their agents, 1 being checked. 1 of 3 objectives done.",
+    "waits_on": {
+     "add-server": [],
+     "keep-notes": [],
+     "tell-team": [
+      "keep-notes"
+     ]
+    },
+    "cannot_start": {
+     "add-server": false,
+     "keep-notes": false,
+     "tell-team": false
+    }
+   }
+  },
+  {
+   "name": "delivery_picture (8c): three in a line, {\"add-server\": \"done\", \"keep-notes\": \"checking\"}",
+   "kind": "delivery_picture",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "done",
+     "keep-notes": "checking"
+    },
+    "notes": {},
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "used_at": "2026-12-30T10:00:05+00:00"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "used_at": null
+     },
+     {
+      "n": 3,
+      "objective": "tell-team",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note",
+      "used_at": null
+     }
+    ],
+    "active": true,
+    "at": null
+   },
+   "expect": {
+    "where": "running",
+    "says": "The work is under way: 0 objectives are with their agents, 1 being checked. 1 of 3 objectives done.",
+    "objectives": [
+     {
+      "key": "add-server",
+      "n": 1,
+      "words": "Add the Tavily tool server to the Tool Farm",
+      "by": "toolkeeper",
+      "state": "done",
+      "state_words": "done",
+      "tone": "good",
+      "note": "",
+      "accept": "add-server is seen done",
+      "observations": [
+       "add-server is on record"
+      ],
+      "depends": [],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "services: register on tavily",
+        "used": true
+       }
+      ]
+     },
+     {
+      "key": "keep-notes",
+      "n": 2,
+      "words": "Keep the notes about the server",
+      "by": "librarian",
+      "state": "checking",
+      "state_words": "reported done, being checked",
+      "tone": "moving",
+      "note": "",
+      "accept": "keep-notes is seen done",
+      "observations": [
+       "keep-notes is on record"
+      ],
+      "depends": [
+       "add-server"
+      ],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "seal-record on tavily-notes",
+        "used": false
+       }
+      ]
+     },
+     {
+      "key": "tell-team",
+      "n": 3,
+      "words": "Tell the team the server is ready",
+      "by": "librarian",
+      "state": "waiting",
+      "state_words": "waiting on keep-notes",
+      "tone": "waiting",
+      "note": "",
+      "accept": "tell-team is seen done",
+      "observations": [
+       "tell-team is on record"
+      ],
+      "depends": [
+       "keep-notes"
+      ],
+      "waits_on": [
+       "keep-notes"
+      ],
+      "acts": [
+       {
+        "words": "seal-record on team-note",
+        "used": false
+       }
+      ]
+     }
+    ],
+    "graph": {
+     "title": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the To",
+     "nodes": [
+      {
+       "id": "add-server",
+       "label": "1. Add the Tavily tool server to the Tool Farm",
+       "sub": "toolkeeper \u00b7 done",
+       "tone": "good"
+      },
+      {
+       "id": "keep-notes",
+       "label": "2. Keep the notes about the server",
+       "sub": "librarian \u00b7 reported done, being checked",
+       "tone": "moving"
+      },
+      {
+       "id": "tell-team",
+       "label": "3. Tell the team the server is ready",
+       "sub": "librarian \u00b7 waiting on keep-notes",
+       "tone": "waiting"
+      }
+     ],
+     "edges": [
+      {
+       "from": "add-server",
+       "to": "keep-notes",
+       "label": ""
+      },
+      {
+       "from": "keep-notes",
+       "to": "tell-team",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "add-server"
+     ],
+     [
+      "keep-notes"
+     ],
+     [
+      "tell-team"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"1. Add the Tavily tool server to the Tool Farm<br>toolkeeper \u00b7 done\"]:::good\n    n2[\"2. Keep the notes about the server<br>librarian \u00b7 reported done, being checked\"]:::moving\n    n3[\"3. Tell the team the server is ready<br>librarian \u00b7 waiting on keep-notes\"]:::waiting\n    n1 --> n2\n    n2 --> n3\n    classDef good fill:#d5f5d5,stroke:#2e7d32,color:#000\n    classDef moving fill:#d6e9ff,stroke:#1565c0,color:#000\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000",
+    "legend": [
+     {
+      "tone": "good",
+      "words": "done",
+      "fill": "#d5f5d5",
+      "line": "#2e7d32"
+     },
+     {
+      "tone": "moving",
+      "words": "being worked on",
+      "fill": "#d6e9ff",
+      "line": "#1565c0"
+     },
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     }
+    ],
+    "counts": {
+     "waiting": 1,
+     "asked": 0,
+     "held": 0,
+     "mending": 0,
+     "done": 1,
+     "cannot": 0,
+     "failed": 0,
+     "stopped": 0,
+     "checking": 1,
+     "look": 0,
+     "unseen": 0
+    }
+   }
+  },
+  {
+   "name": "delivery_ready (8c): three in a line, {\"add-server\": \"done\", \"keep-notes\": \"look\", \"tell-team\": \"waiting\"}",
+   "kind": "delivery_ready",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "done",
+     "keep-notes": "look",
+     "tell-team": "waiting"
+    },
+    "active": true
+   },
+   "expect": {
+    "ready": [],
+    "overall": "waiting-on-you",
+    "says": "The work is waiting for you on 1 objective. 1 of 3 objectives done.",
+    "waits_on": {
+     "add-server": [],
+     "keep-notes": [],
+     "tell-team": [
+      "keep-notes"
+     ]
+    },
+    "cannot_start": {
+     "add-server": false,
+     "keep-notes": false,
+     "tell-team": false
+    }
+   }
+  },
+  {
+   "name": "delivery_picture (8c): three in a line, {\"add-server\": \"done\", \"keep-notes\": \"look\", \"tell-team\": \"waiting\"}",
+   "kind": "delivery_picture",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "done",
+     "keep-notes": "look",
+     "tell-team": "waiting"
+    },
+    "notes": {},
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "used_at": "2026-12-30T10:00:05+00:00"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "used_at": null
+     },
+     {
+      "n": 3,
+      "objective": "tell-team",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note",
+      "used_at": null
+     }
+    ],
+    "active": true,
+    "at": null
+   },
+   "expect": {
+    "where": "waiting-on-you",
+    "says": "The work is waiting for you on 1 objective. 1 of 3 objectives done.",
+    "objectives": [
+     {
+      "key": "add-server",
+      "n": 1,
+      "words": "Add the Tavily tool server to the Tool Farm",
+      "by": "toolkeeper",
+      "state": "done",
+      "state_words": "done",
+      "tone": "good",
+      "note": "",
+      "accept": "add-server is seen done",
+      "observations": [
+       "add-server is on record"
+      ],
+      "depends": [],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "services: register on tavily",
+        "used": true
+       }
+      ]
+     },
+     {
+      "key": "keep-notes",
+      "n": 2,
+      "words": "Keep the notes about the server",
+      "by": "librarian",
+      "state": "look",
+      "state_words": "waiting for you to look",
+      "tone": "asking",
+      "note": "",
+      "accept": "keep-notes is seen done",
+      "observations": [
+       "keep-notes is on record"
+      ],
+      "depends": [
+       "add-server"
+      ],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "seal-record on tavily-notes",
+        "used": false
+       }
+      ]
+     },
+     {
+      "key": "tell-team",
+      "n": 3,
+      "words": "Tell the team the server is ready",
+      "by": "librarian",
+      "state": "waiting",
+      "state_words": "waiting on keep-notes",
+      "tone": "waiting",
+      "note": "",
+      "accept": "tell-team is seen done",
+      "observations": [
+       "tell-team is on record"
+      ],
+      "depends": [
+       "keep-notes"
+      ],
+      "waits_on": [
+       "keep-notes"
+      ],
+      "acts": [
+       {
+        "words": "seal-record on team-note",
+        "used": false
+       }
+      ]
+     }
+    ],
+    "graph": {
+     "title": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the To",
+     "nodes": [
+      {
+       "id": "add-server",
+       "label": "1. Add the Tavily tool server to the Tool Farm",
+       "sub": "toolkeeper \u00b7 done",
+       "tone": "good"
+      },
+      {
+       "id": "keep-notes",
+       "label": "2. Keep the notes about the server",
+       "sub": "librarian \u00b7 waiting for you to look",
+       "tone": "asking"
+      },
+      {
+       "id": "tell-team",
+       "label": "3. Tell the team the server is ready",
+       "sub": "librarian \u00b7 waiting on keep-notes",
+       "tone": "waiting"
+      }
+     ],
+     "edges": [
+      {
+       "from": "add-server",
+       "to": "keep-notes",
+       "label": ""
+      },
+      {
+       "from": "keep-notes",
+       "to": "tell-team",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "add-server"
+     ],
+     [
+      "keep-notes"
+     ],
+     [
+      "tell-team"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"1. Add the Tavily tool server to the Tool Farm<br>toolkeeper \u00b7 done\"]:::good\n    n2[\"2. Keep the notes about the server<br>librarian \u00b7 waiting for you to look\"]:::asking\n    n3[\"3. Tell the team the server is ready<br>librarian \u00b7 waiting on keep-notes\"]:::waiting\n    n1 --> n2\n    n2 --> n3\n    classDef good fill:#d5f5d5,stroke:#2e7d32,color:#000\n    classDef asking fill:#fff3cd,stroke:#b8860b,color:#000\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000",
+    "legend": [
+     {
+      "tone": "good",
+      "words": "done",
+      "fill": "#d5f5d5",
+      "line": "#2e7d32"
+     },
+     {
+      "tone": "asking",
+      "words": "waiting for a person",
+      "fill": "#fff3cd",
+      "line": "#b8860b"
+     },
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     }
+    ],
+    "counts": {
+     "waiting": 1,
+     "asked": 0,
+     "held": 0,
+     "mending": 0,
+     "done": 1,
+     "cannot": 0,
+     "failed": 0,
+     "stopped": 0,
+     "checking": 0,
+     "look": 1,
+     "unseen": 0
+    }
+   }
+  },
+  {
+   "name": "delivery_ready (8c): three in a line, {\"add-server\": \"done\", \"keep-notes\": \"held\", \"tell-team\": \"waiting\"}",
+   "kind": "delivery_ready",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "done",
+     "keep-notes": "held",
+     "tell-team": "waiting"
+    },
+    "active": true
+   },
+   "expect": {
+    "ready": [],
+    "overall": "waiting-on-you",
+    "says": "The work is waiting for your yes on 1 objective. 1 of 3 objectives done.",
+    "waits_on": {
+     "add-server": [],
+     "keep-notes": [],
+     "tell-team": [
+      "keep-notes"
+     ]
+    },
+    "cannot_start": {
+     "add-server": false,
+     "keep-notes": false,
+     "tell-team": false
+    }
+   }
+  },
+  {
+   "name": "delivery_picture (8c): three in a line, {\"add-server\": \"done\", \"keep-notes\": \"held\", \"tell-team\": \"waiting\"}",
+   "kind": "delivery_picture",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "done",
+     "keep-notes": "held",
+     "tell-team": "waiting"
+    },
+    "notes": {},
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "used_at": "2026-12-30T10:00:05+00:00"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "used_at": null
+     },
+     {
+      "n": 3,
+      "objective": "tell-team",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note",
+      "used_at": null
+     }
+    ],
+    "active": true,
+    "at": null
+   },
+   "expect": {
+    "where": "waiting-on-you",
+    "says": "The work is waiting for your yes on 1 objective. 1 of 3 objectives done.",
+    "objectives": [
+     {
+      "key": "add-server",
+      "n": 1,
+      "words": "Add the Tavily tool server to the Tool Farm",
+      "by": "toolkeeper",
+      "state": "done",
+      "state_words": "done",
+      "tone": "good",
+      "note": "",
+      "accept": "add-server is seen done",
+      "observations": [
+       "add-server is on record"
+      ],
+      "depends": [],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "services: register on tavily",
+        "used": true
+       }
+      ]
+     },
+     {
+      "key": "keep-notes",
+      "n": 2,
+      "words": "Keep the notes about the server",
+      "by": "librarian",
+      "state": "held",
+      "state_words": "waiting for your yes",
+      "tone": "asking",
+      "note": "",
+      "accept": "keep-notes is seen done",
+      "observations": [
+       "keep-notes is on record"
+      ],
+      "depends": [
+       "add-server"
+      ],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "seal-record on tavily-notes",
+        "used": false
+       }
+      ]
+     },
+     {
+      "key": "tell-team",
+      "n": 3,
+      "words": "Tell the team the server is ready",
+      "by": "librarian",
+      "state": "waiting",
+      "state_words": "waiting on keep-notes",
+      "tone": "waiting",
+      "note": "",
+      "accept": "tell-team is seen done",
+      "observations": [
+       "tell-team is on record"
+      ],
+      "depends": [
+       "keep-notes"
+      ],
+      "waits_on": [
+       "keep-notes"
+      ],
+      "acts": [
+       {
+        "words": "seal-record on team-note",
+        "used": false
+       }
+      ]
+     }
+    ],
+    "graph": {
+     "title": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the To",
+     "nodes": [
+      {
+       "id": "add-server",
+       "label": "1. Add the Tavily tool server to the Tool Farm",
+       "sub": "toolkeeper \u00b7 done",
+       "tone": "good"
+      },
+      {
+       "id": "keep-notes",
+       "label": "2. Keep the notes about the server",
+       "sub": "librarian \u00b7 waiting for your yes",
+       "tone": "asking"
+      },
+      {
+       "id": "tell-team",
+       "label": "3. Tell the team the server is ready",
+       "sub": "librarian \u00b7 waiting on keep-notes",
+       "tone": "waiting"
+      }
+     ],
+     "edges": [
+      {
+       "from": "add-server",
+       "to": "keep-notes",
+       "label": ""
+      },
+      {
+       "from": "keep-notes",
+       "to": "tell-team",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "add-server"
+     ],
+     [
+      "keep-notes"
+     ],
+     [
+      "tell-team"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"1. Add the Tavily tool server to the Tool Farm<br>toolkeeper \u00b7 done\"]:::good\n    n2[\"2. Keep the notes about the server<br>librarian \u00b7 waiting for your yes\"]:::asking\n    n3[\"3. Tell the team the server is ready<br>librarian \u00b7 waiting on keep-notes\"]:::waiting\n    n1 --> n2\n    n2 --> n3\n    classDef good fill:#d5f5d5,stroke:#2e7d32,color:#000\n    classDef asking fill:#fff3cd,stroke:#b8860b,color:#000\n    classDef waiting fill:#eeeeee,stroke:#757575,color:#000",
+    "legend": [
+     {
+      "tone": "good",
+      "words": "done",
+      "fill": "#d5f5d5",
+      "line": "#2e7d32"
+     },
+     {
+      "tone": "asking",
+      "words": "waiting for a person",
+      "fill": "#fff3cd",
+      "line": "#b8860b"
+     },
+     {
+      "tone": "waiting",
+      "words": "not started",
+      "fill": "#eeeeee",
+      "line": "#757575"
+     }
+    ],
+    "counts": {
+     "waiting": 1,
+     "asked": 0,
+     "held": 1,
+     "mending": 0,
+     "done": 1,
+     "cannot": 0,
+     "failed": 0,
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
+    }
+   }
+  },
+  {
+   "name": "delivery_ready (8c): three in a line, {\"add-server\": \"done\", \"keep-notes\": \"done\", \"tell-team\": \"unseen\"}",
+   "kind": "delivery_ready",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "done",
+     "keep-notes": "done",
+     "tell-team": "unseen"
+    },
+    "active": true
+   },
+   "expect": {
+    "ready": [],
+    "overall": "blocked",
+    "says": "The work has stopped before the end. 2 of 3 objectives done. Not done: tell-team.",
+    "waits_on": {
+     "add-server": [],
+     "keep-notes": [],
+     "tell-team": []
+    },
+    "cannot_start": {
+     "add-server": false,
+     "keep-notes": false,
+     "tell-team": false
+    }
+   }
+  },
+  {
+   "name": "delivery_picture (8c): three in a line, {\"add-server\": \"done\", \"keep-notes\": \"done\", \"tell-team\": \"unseen\"}",
+   "kind": "delivery_picture",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "done",
+     "keep-notes": "done",
+     "tell-team": "unseen"
+    },
+    "notes": {},
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "used_at": "2026-12-30T10:00:05+00:00"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "used_at": null
+     },
+     {
+      "n": 3,
+      "objective": "tell-team",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note",
+      "used_at": null
+     }
+    ],
+    "active": true,
+    "at": null
+   },
+   "expect": {
+    "where": "blocked",
+    "says": "The work has stopped before the end. 2 of 3 objectives done. Not done: tell-team.",
+    "objectives": [
+     {
+      "key": "add-server",
+      "n": 1,
+      "words": "Add the Tavily tool server to the Tool Farm",
+      "by": "toolkeeper",
+      "state": "done",
+      "state_words": "done",
+      "tone": "good",
+      "note": "",
+      "accept": "add-server is seen done",
+      "observations": [
+       "add-server is on record"
+      ],
+      "depends": [],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "services: register on tavily",
+        "used": true
+       }
+      ]
+     },
+     {
+      "key": "keep-notes",
+      "n": 2,
+      "words": "Keep the notes about the server",
+      "by": "librarian",
+      "state": "done",
+      "state_words": "done",
+      "tone": "good",
+      "note": "",
+      "accept": "keep-notes is seen done",
+      "observations": [
+       "keep-notes is on record"
+      ],
+      "depends": [
+       "add-server"
+      ],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "seal-record on tavily-notes",
+        "used": false
+       }
+      ]
+     },
+     {
+      "key": "tell-team",
+      "n": 3,
+      "words": "Tell the team the server is ready",
+      "by": "librarian",
+      "state": "unseen",
+      "state_words": "a check did not see it done",
+      "tone": "bad",
+      "note": "",
+      "accept": "tell-team is seen done",
+      "observations": [
+       "tell-team is on record"
+      ],
+      "depends": [
+       "keep-notes"
+      ],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "seal-record on team-note",
+        "used": false
+       }
+      ]
+     }
+    ],
+    "graph": {
+     "title": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the To",
+     "nodes": [
+      {
+       "id": "add-server",
+       "label": "1. Add the Tavily tool server to the Tool Farm",
+       "sub": "toolkeeper \u00b7 done",
+       "tone": "good"
+      },
+      {
+       "id": "keep-notes",
+       "label": "2. Keep the notes about the server",
+       "sub": "librarian \u00b7 done",
+       "tone": "good"
+      },
+      {
+       "id": "tell-team",
+       "label": "3. Tell the team the server is ready",
+       "sub": "librarian \u00b7 a check did not see it done",
+       "tone": "bad"
+      }
+     ],
+     "edges": [
+      {
+       "from": "add-server",
+       "to": "keep-notes",
+       "label": ""
+      },
+      {
+       "from": "keep-notes",
+       "to": "tell-team",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "add-server"
+     ],
+     [
+      "keep-notes"
+     ],
+     [
+      "tell-team"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"1. Add the Tavily tool server to the Tool Farm<br>toolkeeper \u00b7 done\"]:::good\n    n2[\"2. Keep the notes about the server<br>librarian \u00b7 done\"]:::good\n    n3[\"3. Tell the team the server is ready<br>librarian \u00b7 a check did not see it done\"]:::bad\n    n1 --> n2\n    n2 --> n3\n    classDef good fill:#d5f5d5,stroke:#2e7d32,color:#000\n    classDef bad fill:#f8d7da,stroke:#b02a37,color:#000",
+    "legend": [
+     {
+      "tone": "good",
+      "words": "done",
+      "fill": "#d5f5d5",
+      "line": "#2e7d32"
+     },
+     {
+      "tone": "bad",
+      "words": "could not be done",
+      "fill": "#f8d7da",
+      "line": "#b02a37"
+     }
+    ],
+    "counts": {
+     "waiting": 0,
+     "asked": 0,
+     "held": 0,
+     "mending": 0,
+     "done": 2,
+     "cannot": 0,
+     "failed": 0,
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 1
+    }
+   }
+  },
+  {
+   "name": "delivery_ready (8c): three in a line, {\"add-server\": \"done\", \"keep-notes\": \"done\", \"tell-team\": \"done\"}",
+   "kind": "delivery_ready",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "done",
+     "keep-notes": "done",
+     "tell-team": "done"
+    },
+    "active": true
+   },
+   "expect": {
+    "ready": [],
+    "overall": "done",
+    "says": "The work is finished: 3 objectives are done, and each was checked.",
+    "waits_on": {
+     "add-server": [],
+     "keep-notes": [],
+     "tell-team": []
+    },
+    "cannot_start": {
+     "add-server": false,
+     "keep-notes": false,
+     "tell-team": false
+    }
+   }
+  },
+  {
+   "name": "delivery_picture (8c): three in a line, {\"add-server\": \"done\", \"keep-notes\": \"done\", \"tell-team\": \"done\"}",
+   "kind": "delivery_picture",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "states": {
+     "add-server": "done",
+     "keep-notes": "done",
+     "tell-team": "done"
+    },
+    "notes": {},
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "used_at": "2026-12-30T10:00:05+00:00"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "used_at": null
+     },
+     {
+      "n": 3,
+      "objective": "tell-team",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note",
+      "used_at": null
+     }
+    ],
+    "active": true,
+    "at": null
+   },
+   "expect": {
+    "where": "done",
+    "says": "The work is finished: 3 objectives are done, and each was checked.",
+    "objectives": [
+     {
+      "key": "add-server",
+      "n": 1,
+      "words": "Add the Tavily tool server to the Tool Farm",
+      "by": "toolkeeper",
+      "state": "done",
+      "state_words": "done",
+      "tone": "good",
+      "note": "",
+      "accept": "add-server is seen done",
+      "observations": [
+       "add-server is on record"
+      ],
+      "depends": [],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "services: register on tavily",
+        "used": true
+       }
+      ]
+     },
+     {
+      "key": "keep-notes",
+      "n": 2,
+      "words": "Keep the notes about the server",
+      "by": "librarian",
+      "state": "done",
+      "state_words": "done",
+      "tone": "good",
+      "note": "",
+      "accept": "keep-notes is seen done",
+      "observations": [
+       "keep-notes is on record"
+      ],
+      "depends": [
+       "add-server"
+      ],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "seal-record on tavily-notes",
+        "used": false
+       }
+      ]
+     },
+     {
+      "key": "tell-team",
+      "n": 3,
+      "words": "Tell the team the server is ready",
+      "by": "librarian",
+      "state": "done",
+      "state_words": "done",
+      "tone": "good",
+      "note": "",
+      "accept": "tell-team is seen done",
+      "observations": [
+       "tell-team is on record"
+      ],
+      "depends": [
+       "keep-notes"
+      ],
+      "waits_on": [],
+      "acts": [
+       {
+        "words": "seal-record on team-note",
+        "used": false
+       }
+      ]
+     }
+    ],
+    "graph": {
+     "title": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the To",
+     "nodes": [
+      {
+       "id": "add-server",
+       "label": "1. Add the Tavily tool server to the Tool Farm",
+       "sub": "toolkeeper \u00b7 done",
+       "tone": "good"
+      },
+      {
+       "id": "keep-notes",
+       "label": "2. Keep the notes about the server",
+       "sub": "librarian \u00b7 done",
+       "tone": "good"
+      },
+      {
+       "id": "tell-team",
+       "label": "3. Tell the team the server is ready",
+       "sub": "librarian \u00b7 done",
+       "tone": "good"
+      }
+     ],
+     "edges": [
+      {
+       "from": "add-server",
+       "to": "keep-notes",
+       "label": ""
+      },
+      {
+       "from": "keep-notes",
+       "to": "tell-team",
+       "label": ""
+      }
+     ]
+    },
+    "layers": [
+     [
+      "add-server"
+     ],
+     [
+      "keep-notes"
+     ],
+     [
+      "tell-team"
+     ]
+    ],
+    "mermaid": "flowchart LR\n    n1[\"1. Add the Tavily tool server to the Tool Farm<br>toolkeeper \u00b7 done\"]:::good\n    n2[\"2. Keep the notes about the server<br>librarian \u00b7 done\"]:::good\n    n3[\"3. Tell the team the server is ready<br>librarian \u00b7 done\"]:::good\n    n1 --> n2\n    n2 --> n3\n    classDef good fill:#d5f5d5,stroke:#2e7d32,color:#000",
+    "legend": [
+     {
+      "tone": "good",
+      "words": "done",
+      "fill": "#d5f5d5",
+      "line": "#2e7d32"
+     }
+    ],
+    "counts": {
+     "waiting": 0,
+     "asked": 0,
+     "held": 0,
+     "mending": 0,
+     "done": 3,
+     "cannot": 0,
+     "failed": 0,
+     "stopped": 0,
+     "checking": 0,
+     "look": 0,
+     "unseen": 0
+    }
+   }
+  },
+  {
+   "name": "delivery_ask (8c): handed back once, with what a check did not see",
+   "kind": "delivery_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "key": "add-server",
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "used_at": "2026-12-30T10:00:05+00:00"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "used_at": null
+     },
+     {
+      "n": 3,
+      "objective": "tell-team",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note",
+      "used_at": null
+     }
+    ],
+    "answered_words": "- What is the address of the Tavily tool server? \u2014 https://mcp.tavily.com/mcp",
+    "earlier": [],
+    "unseen": "Both notes are sealed (the report names no second note); The approved act was carried out: seal-record on tavily-notes. (The kernel's record shows this act was not carried out.)"
+   },
+   "expect": {
+    "text": "DO THIS OBJECTIVE\nThis is objective 1 of 3 in a job a person approved. Do this objective and no other.\nTHE JOB: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\nTHE OBJECTIVE: Add the Tavily tool server to the Tool Farm\nIT COUNTS AS DONE WHEN: add-server is seen done\nWHAT MUST BE SEEN TRUE:\n- add-server is on record\nTHE ACTS THE PERSON APPROVED FOR YOU HERE (each runs once without asking them; any other act that changes something stops and asks them):\n- services: register on tavily\nWHAT THE PERSON ANSWERED:\n- What is the address of the Tavily tool server? \u2014 https://mcp.tavily.com/mcp\nWHAT THE OBJECTIVES BEFORE THIS ONE REPORTED:\n- this is a first objective\nYOU REPORTED THIS DONE, AND A CHECK DID NOT SEE IT. WHAT WAS NOT SEEN:\nBoth notes are sealed (the report names no second note); The approved act was carried out: seal-record on tavily-notes. (The kernel's record shows this act was not carried out.)\nDo what is still needed. If it cannot be done, say so plainly.\nReply with what you did and what you saw. If you could not do it, say so plainly and give the reason (in `cannot`, when you have the reply tool). Do not report it done unless it is."
    }
   }
  ]

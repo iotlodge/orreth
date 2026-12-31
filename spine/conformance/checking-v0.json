@@ -1,0 +1,2174 @@
+{
+ "contract": "orreth.checking/1",
+ "version": 0,
+ "generated_by": "orreth_spine.checking (the Python reference) - 0.3.0 section 8c: the kernel checks \"done\" for itself",
+ "generated_at": "2026-12-31",
+ "cases": [
+  {
+   "name": "checking_way: null",
+   "kind": "checking_way",
+   "input": {
+    "how": null
+   },
+   "expect": {
+    "way": "agent",
+    "check": null,
+    "target": null
+   }
+  },
+  {
+   "name": "checking_way: \"\"",
+   "kind": "checking_way",
+   "input": {
+    "how": ""
+   },
+   "expect": {
+    "way": "agent",
+    "check": null,
+    "target": null
+   }
+  },
+  {
+   "name": "checking_way: \"agent\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "agent"
+   },
+   "expect": {
+    "way": "agent",
+    "check": null,
+    "target": null
+   }
+  },
+  {
+   "name": "checking_way: \"a second agent reads it\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "a second agent reads it"
+   },
+   "expect": {
+    "way": "agent",
+    "check": null,
+    "target": null
+   }
+  },
+  {
+   "name": "checking_way: \"person\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "person"
+   },
+   "expect": {
+    "way": "person",
+    "check": null,
+    "target": null
+   }
+  },
+  {
+   "name": "checking_way: \"The Owner\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "The Owner"
+   },
+   "expect": {
+    "way": "person",
+    "check": null,
+    "target": null
+   }
+  },
+  {
+   "name": "checking_way: \"you\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "you"
+   },
+   "expect": {
+    "way": "person",
+    "check": null,
+    "target": null
+   }
+  },
+  {
+   "name": "checking_way: \"kernel:on-shelf tavily\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "kernel:on-shelf tavily"
+   },
+   "expect": {
+    "way": "kernel",
+    "check": "on-shelf",
+    "target": "tavily"
+   }
+  },
+  {
+   "name": "checking_way: \"KERNEL:On-Shelf  Tavily\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "KERNEL:On-Shelf  Tavily"
+   },
+   "expect": {
+    "way": "kernel",
+    "check": "on-shelf",
+    "target": "tavily"
+   }
+  },
+  {
+   "name": "checking_way: \"kernel:published tavily-search\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "kernel:published tavily-search"
+   },
+   "expect": {
+    "way": "kernel",
+    "check": "published",
+    "target": "tavily-search"
+   }
+  },
+  {
+   "name": "checking_way: \"kernel:record tavily-notes\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "kernel:record tavily-notes"
+   },
+   "expect": {
+    "way": "kernel",
+    "check": "record",
+    "target": "tavily-notes"
+   }
+  },
+  {
+   "name": "checking_way: \"kernel:agent librarian\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "kernel:agent librarian"
+   },
+   "expect": {
+    "way": "kernel",
+    "check": "agent",
+    "target": "librarian"
+   }
+  },
+  {
+   "name": "checking_way: \"kernel:job-closed int_ab12cd\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "kernel:job-closed int_ab12cd"
+   },
+   "expect": {
+    "way": "kernel",
+    "check": "job-closed",
+    "target": "int_ab12cd"
+   }
+  },
+  {
+   "name": "checking_way: \"kernel:act-used 2\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "kernel:act-used 2"
+   },
+   "expect": {
+    "way": "kernel",
+    "check": "act-used",
+    "target": "2"
+   }
+  },
+  {
+   "name": "checking_way: \"kernel:on-shelf\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "kernel:on-shelf"
+   },
+   "expect": {
+    "way": "agent",
+    "check": null,
+    "target": null
+   }
+  },
+  {
+   "name": "checking_way: \"kernel:made-up thing\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "kernel:made-up thing"
+   },
+   "expect": {
+    "way": "agent",
+    "check": null,
+    "target": null
+   }
+  },
+  {
+   "name": "checking_way: \"kernel: agent librarian\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "kernel: agent librarian"
+   },
+   "expect": {
+    "way": "kernel",
+    "check": "agent",
+    "target": "librarian"
+   }
+  },
+  {
+   "name": "checking_way: \"kernel\"",
+   "kind": "checking_way",
+   "input": {
+    "how": "kernel"
+   },
+   "expect": {
+    "way": "agent",
+    "check": null,
+    "target": null
+   }
+  },
+  {
+   "name": "checking_way: 7",
+   "kind": "checking_way",
+   "input": {
+    "how": 7
+   },
+   "expect": {
+    "way": "agent",
+    "check": null,
+    "target": null
+   }
+  },
+  {
+   "name": "checking_lines: add-server, 3 approved acts",
+   "kind": "checking_lines",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "tavily is on the shelf and healthy",
+         "how": "kernel:on-shelf tavily"
+        },
+        {
+         "statement": "Its tools read well",
+         "how": null
+        },
+        {
+         "statement": "The owner likes the names",
+         "how": "person"
+        },
+        {
+         "statement": "  ",
+         "how": "agent"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes",
+       "accept": "The notes are sealed",
+       "by": "librarian",
+       "observations": [
+        {
+         "statement": "seal-record is on the shelf"
+        },
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": "agent"
+        },
+        {
+         "statement": "lookup is healthy.",
+         "how": "person"
+        },
+        {
+         "statement": "weather is registered",
+         "how": "kernel:on-shelf weather"
+        }
+       ],
+       "acts": []
+      }
+     ]
+    },
+    "key": "add-server",
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes"
+     },
+     {
+      "n": 3,
+      "objective": "keep-notes",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [
+     {
+      "statement": "tavily is on the shelf and healthy",
+      "how": "kernel:on-shelf tavily",
+      "own": false,
+      "way": "kernel",
+      "check": "on-shelf",
+      "target": "tavily",
+      "n": 1
+     },
+     {
+      "statement": "Its tools read well",
+      "how": null,
+      "own": false,
+      "way": "agent",
+      "check": null,
+      "target": null,
+      "n": 2
+     },
+     {
+      "statement": "The owner likes the names",
+      "how": "person",
+      "own": false,
+      "way": "person",
+      "check": null,
+      "target": null,
+      "n": 3
+     },
+     {
+      "statement": "The approved act was carried out: services: register on tavily.",
+      "how": "kernel:act-used 1",
+      "own": true,
+      "way": "kernel",
+      "check": "act-used",
+      "target": "1",
+      "n": 4
+     }
+    ]
+   }
+  },
+  {
+   "name": "checking_lines: keep-notes, 3 approved acts",
+   "kind": "checking_lines",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "tavily is on the shelf and healthy",
+         "how": "kernel:on-shelf tavily"
+        },
+        {
+         "statement": "Its tools read well",
+         "how": null
+        },
+        {
+         "statement": "The owner likes the names",
+         "how": "person"
+        },
+        {
+         "statement": "  ",
+         "how": "agent"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes",
+       "accept": "The notes are sealed",
+       "by": "librarian",
+       "observations": [
+        {
+         "statement": "seal-record is on the shelf"
+        },
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": "agent"
+        },
+        {
+         "statement": "lookup is healthy.",
+         "how": "person"
+        },
+        {
+         "statement": "weather is registered",
+         "how": "kernel:on-shelf weather"
+        }
+       ],
+       "acts": []
+      }
+     ]
+    },
+    "key": "keep-notes",
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes"
+     },
+     {
+      "n": 3,
+      "objective": "keep-notes",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note"
+     }
+    ]
+   },
+   "expect": {
+    "lines": [
+     {
+      "statement": "seal-record is on the shelf",
+      "how": null,
+      "own": false,
+      "way": "agent",
+      "check": null,
+      "target": null,
+      "n": 1
+     },
+     {
+      "statement": "Every tool the draft names is on the shelf",
+      "how": "agent",
+      "own": false,
+      "way": "agent",
+      "check": null,
+      "target": null,
+      "n": 2
+     },
+     {
+      "statement": "lookup is healthy.",
+      "how": "person",
+      "own": false,
+      "way": "person",
+      "check": null,
+      "target": null,
+      "n": 3
+     },
+     {
+      "statement": "weather is registered",
+      "how": "kernel:on-shelf weather",
+      "own": false,
+      "way": "kernel",
+      "check": "on-shelf",
+      "target": "weather",
+      "n": 4
+     },
+     {
+      "statement": "The approved act was carried out: seal-record on tavily-notes.",
+      "how": "kernel:act-used 2",
+      "own": true,
+      "way": "kernel",
+      "check": "act-used",
+      "target": "2",
+      "n": 5
+     },
+     {
+      "statement": "The approved act was carried out: seal-record on team-note.",
+      "how": "kernel:act-used 3",
+      "own": true,
+      "way": "kernel",
+      "check": "act-used",
+      "target": "3",
+      "n": 6
+     }
+    ]
+   }
+  },
+  {
+   "name": "checking_lines: keep-notes, 0 approved acts",
+   "kind": "checking_lines",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "tavily is on the shelf and healthy",
+         "how": "kernel:on-shelf tavily"
+        },
+        {
+         "statement": "Its tools read well",
+         "how": null
+        },
+        {
+         "statement": "The owner likes the names",
+         "how": "person"
+        },
+        {
+         "statement": "  ",
+         "how": "agent"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes",
+       "accept": "The notes are sealed",
+       "by": "librarian",
+       "observations": [
+        {
+         "statement": "seal-record is on the shelf"
+        },
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": "agent"
+        },
+        {
+         "statement": "lookup is healthy.",
+         "how": "person"
+        },
+        {
+         "statement": "weather is registered",
+         "how": "kernel:on-shelf weather"
+        }
+       ],
+       "acts": []
+      }
+     ]
+    },
+    "key": "keep-notes",
+    "lines": []
+   },
+   "expect": {
+    "lines": [
+     {
+      "statement": "seal-record is on the shelf",
+      "how": null,
+      "own": false,
+      "way": "agent",
+      "check": null,
+      "target": null,
+      "n": 1
+     },
+     {
+      "statement": "Every tool the draft names is on the shelf",
+      "how": "agent",
+      "own": false,
+      "way": "agent",
+      "check": null,
+      "target": null,
+      "n": 2
+     },
+     {
+      "statement": "lookup is healthy.",
+      "how": "person",
+      "own": false,
+      "way": "person",
+      "check": null,
+      "target": null,
+      "n": 3
+     },
+     {
+      "statement": "weather is registered",
+      "how": "kernel:on-shelf weather",
+      "own": false,
+      "way": "kernel",
+      "check": "on-shelf",
+      "target": "weather",
+      "n": 4
+     }
+    ]
+   }
+  },
+  {
+   "name": "checking_lines: nothing, 3 approved acts",
+   "kind": "checking_lines",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "tavily is on the shelf and healthy",
+         "how": "kernel:on-shelf tavily"
+        },
+        {
+         "statement": "Its tools read well",
+         "how": null
+        },
+        {
+         "statement": "The owner likes the names",
+         "how": "person"
+        },
+        {
+         "statement": "  ",
+         "how": "agent"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes",
+       "accept": "The notes are sealed",
+       "by": "librarian",
+       "observations": [
+        {
+         "statement": "seal-record is on the shelf"
+        },
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": "agent"
+        },
+        {
+         "statement": "lookup is healthy.",
+         "how": "person"
+        },
+        {
+         "statement": "weather is registered",
+         "how": "kernel:on-shelf weather"
+        }
+       ],
+       "acts": []
+      }
+     ]
+    },
+    "key": "nothing",
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes"
+     },
+     {
+      "n": 3,
+      "objective": "keep-notes",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note"
+     }
+    ]
+   },
+   "expect": {
+    "lines": []
+   }
+  },
+  {
+   "name": "checking_lines: add-server, 0 approved acts",
+   "kind": "checking_lines",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "tavily is on the shelf and healthy",
+         "how": "kernel:on-shelf tavily"
+        },
+        {
+         "statement": "Its tools read well",
+         "how": null
+        },
+        {
+         "statement": "The owner likes the names",
+         "how": "person"
+        },
+        {
+         "statement": "  ",
+         "how": "agent"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes",
+       "accept": "The notes are sealed",
+       "by": "librarian",
+       "observations": [
+        {
+         "statement": "seal-record is on the shelf"
+        },
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": "agent"
+        },
+        {
+         "statement": "lookup is healthy.",
+         "how": "person"
+        },
+        {
+         "statement": "weather is registered",
+         "how": "kernel:on-shelf weather"
+        }
+       ],
+       "acts": []
+      }
+     ]
+    },
+    "key": "add-server",
+    "lines": null
+   },
+   "expect": {
+    "lines": [
+     {
+      "statement": "tavily is on the shelf and healthy",
+      "how": "kernel:on-shelf tavily",
+      "own": false,
+      "way": "kernel",
+      "check": "on-shelf",
+      "target": "tavily",
+      "n": 1
+     },
+     {
+      "statement": "Its tools read well",
+      "how": null,
+      "own": false,
+      "way": "agent",
+      "check": null,
+      "target": null,
+      "n": 2
+     },
+     {
+      "statement": "The owner likes the names",
+      "how": "person",
+      "own": false,
+      "way": "person",
+      "check": null,
+      "target": null,
+      "n": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "checking_lines: no body",
+   "kind": "checking_lines",
+   "input": {
+    "body": null,
+    "key": "x",
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes"
+     },
+     {
+      "n": 3,
+      "objective": "keep-notes",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note"
+     }
+    ]
+   },
+   "expect": {
+    "lines": []
+   }
+  },
+  {
+   "name": "checking_misrouted: two lines the kernel can read, one that only looks like it",
+   "kind": "checking_misrouted",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "tavily is on the shelf and healthy",
+         "how": "kernel:on-shelf tavily"
+        },
+        {
+         "statement": "Its tools read well",
+         "how": null
+        },
+        {
+         "statement": "The owner likes the names",
+         "how": "person"
+        },
+        {
+         "statement": "  ",
+         "how": "agent"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes",
+       "accept": "The notes are sealed",
+       "by": "librarian",
+       "observations": [
+        {
+         "statement": "seal-record is on the shelf"
+        },
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": "agent"
+        },
+        {
+         "statement": "lookup is healthy.",
+         "how": "person"
+        },
+        {
+         "statement": "weather is registered",
+         "how": "kernel:on-shelf weather"
+        }
+       ],
+       "acts": []
+      }
+     ]
+    },
+    "known": {
+     "agents": [
+      {
+       "name": "librarian",
+       "kind": "resident",
+       "does": ""
+      }
+     ],
+     "tools": [
+      {
+       "name": "draft",
+       "does": ""
+      },
+      {
+       "name": "lookup",
+       "does": ""
+      },
+      {
+       "name": "seal-record",
+       "does": ""
+      },
+      {
+       "name": "weather",
+       "does": ""
+      }
+     ]
+    }
+   },
+   "expect": {
+    "found": [
+     "Objective 'keep-notes' asks an agent or a person to check: \"seal-record is on the shelf\" The kernel can read that for itself. Write its `how` as kernel:on-shelf seal-record.",
+     "Objective 'keep-notes' asks an agent or a person to check: \"lookup is healthy.\" The kernel can read that for itself. Write its `how` as kernel:on-shelf lookup."
+    ]
+   }
+  },
+  {
+   "name": "checking_misrouted: no tools on record",
+   "kind": "checking_misrouted",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "tavily is on the shelf and healthy",
+         "how": "kernel:on-shelf tavily"
+        },
+        {
+         "statement": "Its tools read well",
+         "how": null
+        },
+        {
+         "statement": "The owner likes the names",
+         "how": "person"
+        },
+        {
+         "statement": "  ",
+         "how": "agent"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes",
+       "accept": "The notes are sealed",
+       "by": "librarian",
+       "observations": [
+        {
+         "statement": "seal-record is on the shelf"
+        },
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": "agent"
+        },
+        {
+         "statement": "lookup is healthy.",
+         "how": "person"
+        },
+        {
+         "statement": "weather is registered",
+         "how": "kernel:on-shelf weather"
+        }
+       ],
+       "acts": []
+      }
+     ]
+    },
+    "known": {
+     "agents": [],
+     "tools": []
+    }
+   },
+   "expect": {
+    "found": []
+   }
+  },
+  {
+   "name": "checking_misrouted: no body",
+   "kind": "checking_misrouted",
+   "input": {
+    "body": null,
+    "known": {
+     "agents": [
+      {
+       "name": "librarian",
+       "kind": "resident",
+       "does": ""
+      }
+     ],
+     "tools": [
+      {
+       "name": "draft",
+       "does": ""
+      },
+      {
+       "name": "lookup",
+       "does": ""
+      },
+      {
+       "name": "seal-record",
+       "does": ""
+      },
+      {
+       "name": "weather",
+       "does": ""
+      }
+     ]
+    }
+   },
+   "expect": {
+    "found": []
+   }
+  },
+  {
+   "name": "checking_misrouted: no record",
+   "kind": "checking_misrouted",
+   "input": {
+    "body": {
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "tavily is on the shelf and healthy",
+         "how": "kernel:on-shelf tavily"
+        },
+        {
+         "statement": "Its tools read well",
+         "how": null
+        },
+        {
+         "statement": "The owner likes the names",
+         "how": "person"
+        },
+        {
+         "statement": "  ",
+         "how": "agent"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes",
+       "accept": "The notes are sealed",
+       "by": "librarian",
+       "observations": [
+        {
+         "statement": "seal-record is on the shelf"
+        },
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": "agent"
+        },
+        {
+         "statement": "lookup is healthy.",
+         "how": "person"
+        },
+        {
+         "statement": "weather is registered",
+         "how": "kernel:on-shelf weather"
+        }
+       ],
+       "acts": []
+      }
+     ]
+    },
+    "known": null
+   },
+   "expect": {
+    "found": []
+   }
+  },
+  {
+   "name": "checking_ask: two lines, one act carried out",
+   "kind": "checking_ask",
+   "input": {
+    "words": "ASK the kernel to onboard the Tavily server",
+    "objective": {
+     "words": "Keep the notes about the server",
+     "accept": "The notes are sealed"
+    },
+    "said": "Sealed both notes.",
+    "lines": [
+     {
+      "n": 2,
+      "statement": "Both notes are sealed"
+     },
+     {
+      "n": 4,
+      "statement": "The team can read them"
+     }
+    ],
+    "acts": [
+     {
+      "words": "seal-record on tavily-notes",
+      "used": true
+     },
+     {
+      "words": "seal-record on team-note",
+      "used": false
+     }
+    ]
+   },
+   "expect": {
+    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: Sealed both notes.\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- seal-record on tavily-notes: carried out\n- seal-record on team-note: not carried out\nTHE LINES TO CHECK:\n2. Both notes are sealed\n4. The team can read them\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell."
+   }
+  },
+  {
+   "name": "checking_ask: no acts, nothing reported",
+   "kind": "checking_ask",
+   "input": {
+    "words": "ASK the kernel to onboard the Tavily server",
+    "objective": {
+     "words": "Keep the notes about the server",
+     "accept": "The notes are sealed"
+    },
+    "said": "",
+    "lines": [
+     {
+      "n": 2,
+      "statement": "Both notes are sealed"
+     }
+    ],
+    "acts": []
+   },
+   "expect": {
+    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: nothing\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- it had no act that changes anything\nTHE LINES TO CHECK:\n2. Both notes are sealed\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell."
+   }
+  },
+  {
+   "name": "checking_ask: a long report is cut",
+   "kind": "checking_ask",
+   "input": {
+    "words": "ASK the kernel to onboard the Tavily server",
+    "objective": {
+     "words": "Keep the notes about the server",
+     "accept": "The notes are sealed"
+    },
+    "said": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "lines": [
+     {
+      "n": 2,
+      "statement": "Both notes are sealed"
+     },
+     {
+      "n": 4,
+      "statement": "The team can read them"
+     }
+    ],
+    "acts": null
+   },
+   "expect": {
+    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- it had no act that changes anything\nTHE LINES TO CHECK:\n2. Both notes are sealed\n4. The team can read them\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell."
+   }
+  },
+  {
+   "name": "checking_ask: no lines",
+   "kind": "checking_ask",
+   "input": {
+    "words": "ASK the kernel to onboard the Tavily server",
+    "objective": {
+     "words": "Keep the notes about the server",
+     "accept": "The notes are sealed"
+    },
+    "said": "Done.",
+    "lines": [],
+    "acts": []
+   },
+   "expect": {
+    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: Done.\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- it had no act that changes anything\nTHE LINES TO CHECK:\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell."
+   }
+  },
+  {
+   "name": "checking_read: good",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "good",
+     "why": "each line is plain in the report",
+     "points": []
+    },
+    "ns": [
+     2,
+     4
+    ]
+   },
+   "expect": {
+    "found": {
+     "2": {
+      "verdict": "shows",
+      "why": "each line is plain in the report"
+     },
+     "4": {
+      "verdict": "shows",
+      "why": "each line is plain in the report"
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_read: good with no reason",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "good",
+     "why": "",
+     "points": []
+    },
+    "ns": [
+     2
+    ]
+   },
+   "expect": {
+    "found": {
+     "2": {
+      "verdict": "shows",
+      "why": "The critic saw it."
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_read: revise, one line named",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "revise",
+     "why": "one is missing",
+     "points": [
+      "4: the report never says who can read them"
+     ]
+    },
+    "ns": [
+     2,
+     4
+    ]
+   },
+   "expect": {
+    "found": {
+     "2": {
+      "verdict": "shows",
+      "why": "The critic saw it."
+     },
+     "4": {
+      "verdict": "does-not-show",
+      "why": "the report never says who can read them"
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_read: revise, cannot tell",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "revise",
+     "why": "",
+     "points": [
+      "2: cannot tell from this",
+      "4. No reader is named"
+     ]
+    },
+    "ns": [
+     2,
+     4
+    ]
+   },
+   "expect": {
+    "found": {
+     "2": {
+      "verdict": "unclear",
+      "why": "cannot tell from this"
+     },
+     "4": {
+      "verdict": "does-not-show",
+      "why": "No reader is named"
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_read: revise, a number that was not asked",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "revise",
+     "why": "vague",
+     "points": [
+      "9: nothing here",
+      "the whole thing is thin"
+     ]
+    },
+    "ns": [
+     2,
+     4
+    ]
+   },
+   "expect": {
+    "found": {
+     "2": {
+      "verdict": "unclear",
+      "why": "vague"
+     },
+     "4": {
+      "verdict": "unclear",
+      "why": "vague"
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_read: revise, the same line twice",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "revise",
+     "why": "",
+     "points": [
+      "2) first reason",
+      "2: second reason",
+      "4:"
+     ]
+    },
+    "ns": [
+     2,
+     4
+    ]
+   },
+   "expect": {
+    "found": {
+     "2": {
+      "verdict": "does-not-show",
+      "why": "first reason"
+     },
+     "4": {
+      "verdict": "does-not-show",
+      "why": "The critic did not see it."
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_read: revise, no points",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "revise",
+     "why": "",
+     "points": []
+    },
+    "ns": [
+     2
+    ]
+   },
+   "expect": {
+    "found": {
+     "2": {
+      "verdict": "unclear",
+      "why": "The critic gave no answer the kernel could read."
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_read: no usable answer",
+   "kind": "checking_read",
+   "input": {
+    "judgement": null,
+    "ns": [
+     2,
+     4
+    ]
+   },
+   "expect": {
+    "found": {
+     "2": {
+      "verdict": "unclear",
+      "why": "The critic gave no answer the kernel could read."
+     },
+     "4": {
+      "verdict": "unclear",
+      "why": "The critic gave no answer the kernel could read."
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_read: another word",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "clear",
+     "why": "",
+     "points": []
+    },
+    "ns": [
+     2
+    ]
+   },
+   "expect": {
+    "found": {
+     "2": {
+      "verdict": "unclear",
+      "why": "The critic gave no answer the kernel could read."
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_read: nothing asked",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "good"
+    },
+    "ns": []
+   },
+   "expect": {
+    "found": {}
+   }
+  },
+  {
+   "name": "checking_settle: [], sent back 0",
+   "kind": "checking_settle",
+   "input": {
+    "states": [],
+    "backs": 0
+   },
+   "expect": {
+    "to": "done",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [], sent back 1",
+   "kind": "checking_settle",
+   "input": {
+    "states": [],
+    "backs": 1
+   },
+   "expect": {
+    "to": "done",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [], sent back 2",
+   "kind": "checking_settle",
+   "input": {
+    "states": [],
+    "backs": 2
+   },
+   "expect": {
+    "to": "done",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"shows\"], sent back 0",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "shows"
+    ],
+    "backs": 0
+   },
+   "expect": {
+    "to": "done",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"shows\"], sent back 1",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "shows"
+    ],
+    "backs": 1
+   },
+   "expect": {
+    "to": "done",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"shows\"], sent back 2",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "shows"
+    ],
+    "backs": 2
+   },
+   "expect": {
+    "to": "done",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"shows\", \"accepted\"], sent back 0",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "shows",
+     "accepted"
+    ],
+    "backs": 0
+   },
+   "expect": {
+    "to": "done",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"shows\", \"accepted\"], sent back 1",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "shows",
+     "accepted"
+    ],
+    "backs": 1
+   },
+   "expect": {
+    "to": "done",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"shows\", \"accepted\"], sent back 2",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "shows",
+     "accepted"
+    ],
+    "backs": 2
+   },
+   "expect": {
+    "to": "done",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"waiting\"], sent back 0",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "waiting"
+    ],
+    "backs": 0
+   },
+   "expect": {
+    "to": "wait",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"waiting\"], sent back 1",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "waiting"
+    ],
+    "backs": 1
+   },
+   "expect": {
+    "to": "wait",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"waiting\"], sent back 2",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "waiting"
+    ],
+    "backs": 2
+   },
+   "expect": {
+    "to": "wait",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"asked\", \"refused\"], sent back 0",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "asked",
+     "refused"
+    ],
+    "backs": 0
+   },
+   "expect": {
+    "to": "wait",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"asked\", \"refused\"], sent back 1",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "asked",
+     "refused"
+    ],
+    "backs": 1
+   },
+   "expect": {
+    "to": "wait",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"asked\", \"refused\"], sent back 2",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "asked",
+     "refused"
+    ],
+    "backs": 2
+   },
+   "expect": {
+    "to": "wait",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"shows\", \"refused\"], sent back 0",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "shows",
+     "refused"
+    ],
+    "backs": 0
+   },
+   "expect": {
+    "to": "back",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"shows\", \"refused\"], sent back 1",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "shows",
+     "refused"
+    ],
+    "backs": 1
+   },
+   "expect": {
+    "to": "unseen",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"shows\", \"refused\"], sent back 2",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "shows",
+     "refused"
+    ],
+    "backs": 2
+   },
+   "expect": {
+    "to": "unseen",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"refused\", \"yours\"], sent back 0",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "refused",
+     "yours"
+    ],
+    "backs": 0
+   },
+   "expect": {
+    "to": "back",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"refused\", \"yours\"], sent back 1",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "refused",
+     "yours"
+    ],
+    "backs": 1
+   },
+   "expect": {
+    "to": "unseen",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"refused\", \"yours\"], sent back 2",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "refused",
+     "yours"
+    ],
+    "backs": 2
+   },
+   "expect": {
+    "to": "unseen",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"shows\", \"yours\"], sent back 0",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "shows",
+     "yours"
+    ],
+    "backs": 0
+   },
+   "expect": {
+    "to": "look",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"shows\", \"yours\"], sent back 1",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "shows",
+     "yours"
+    ],
+    "backs": 1
+   },
+   "expect": {
+    "to": "look",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"shows\", \"yours\"], sent back 2",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "shows",
+     "yours"
+    ],
+    "backs": 2
+   },
+   "expect": {
+    "to": "look",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"yours\", \"accepted\"], sent back 0",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "yours",
+     "accepted"
+    ],
+    "backs": 0
+   },
+   "expect": {
+    "to": "look",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"yours\", \"accepted\"], sent back 1",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "yours",
+     "accepted"
+    ],
+    "backs": 1
+   },
+   "expect": {
+    "to": "look",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_settle: [\"yours\", \"accepted\"], sent back 2",
+   "kind": "checking_settle",
+   "input": {
+    "states": [
+     "yours",
+     "accepted"
+    ],
+    "backs": 2
+   },
+   "expect": {
+    "to": "look",
+    "line_states": [
+     "shows",
+     "refused",
+     "yours"
+    ]
+   }
+  },
+  {
+   "name": "checking_words: every state",
+   "kind": "checking_words",
+   "input": {
+    "rows": [
+     {
+      "n": 1,
+      "statement": "tavily is on the shelf",
+      "way": "kernel",
+      "state": "shows",
+      "why": "tavily is on the shelf and healthy."
+     },
+     {
+      "n": 2,
+      "statement": "Both notes are sealed",
+      "way": "agent",
+      "state": "refused",
+      "why": "the report names no second note"
+     },
+     {
+      "n": 3,
+      "statement": "The owner likes the names",
+      "way": "person",
+      "state": "yours",
+      "why": ""
+     },
+     {
+      "n": 4,
+      "statement": "The approved act was carried out: seal-record on tavily-notes.",
+      "way": "kernel",
+      "state": "refused",
+      "why": null
+     },
+     {
+      "n": 5,
+      "statement": "Its tools read well",
+      "way": "agent",
+      "state": "accepted",
+      "why": "The critic could not tell."
+     },
+     {
+      "n": 6,
+      "statement": "It is fast",
+      "way": "agent",
+      "state": "asked"
+     },
+     {
+      "n": 7,
+      "statement": "It is kind",
+      "way": "other",
+      "state": "waiting"
+     }
+    ],
+    "job": "ASK the kernel to onboard the Tavily server",
+    "objective": "Keep the notes about the server"
+   },
+   "expect": {
+    "back": "Both notes are sealed (the report names no second note); The approved act was carried out: seal-record on tavily-notes. (not seen)",
+    "lines": [
+     "tavily is on the shelf (the kernel reads its own record): shown. tavily is on the shelf and healthy.",
+     "Both notes are sealed (a second agent looks): not shown. the report names no second note",
+     "The owner likes the names (you look): waiting for you to look",
+     "The approved act was carried out: seal-record on tavily-notes. (the kernel reads its own record): not shown",
+     "Its tools read well (a second agent looks): accepted by a person. The critic could not tell.",
+     "It is fast (a second agent looks): being looked at",
+     "It is kind (a second agent looks): not checked yet"
+    ],
+    "counts": {
+     "lines": 7,
+     "refused": 2,
+     "accepted": 1
+    },
+    "accept": "Accept the objective \"Keep the notes about the server\" of your job \"ASK the kernel to onboard the Tavily server\" as done? A check did not see it done: Both notes are sealed (the report names no second note); The approved act was carried out: seal-record on tavily-notes. (not seen) If you say yes, the record says that a person accepted it, not that it was shown."
+   }
+  },
+  {
+   "name": "checking_words: nothing refused",
+   "kind": "checking_words",
+   "input": {
+    "rows": [
+     {
+      "n": 1,
+      "statement": "tavily is on the shelf",
+      "way": "kernel",
+      "state": "shows",
+      "why": "tavily is on the shelf and healthy."
+     }
+    ],
+    "job": "ASK the kernel to onboard the Tavily server",
+    "objective": "Keep the notes about the server"
+   },
+   "expect": {
+    "back": "",
+    "lines": [
+     "tavily is on the shelf (the kernel reads its own record): shown. tavily is on the shelf and healthy."
+    ],
+    "counts": {
+     "lines": 1,
+     "refused": 0,
+     "accepted": 0
+    },
+    "accept": "Accept the objective \"Keep the notes about the server\" of your job \"ASK the kernel to onboard the Tavily server\" as done? A check did not see it done:  If you say yes, the record says that a person accepted it, not that it was shown."
+   }
+  },
+  {
+   "name": "checking_words: none",
+   "kind": "checking_words",
+   "input": {
+    "rows": [],
+    "job": "ASK the kernel to onboard the Tavily server",
+    "objective": "Keep the notes about the server"
+   },
+   "expect": {
+    "back": "",
+    "lines": [],
+    "counts": {
+     "lines": 0,
+     "refused": 0,
+     "accepted": 0
+    },
+    "accept": "Accept the objective \"Keep the notes about the server\" of your job \"ASK the kernel to onboard the Tavily server\" as done? A check did not see it done:  If you say yes, the record says that a person accepted it, not that it was shown."
+   }
+  },
+  {
+   "name": "checking_names: the kernel's own words for the check",
+   "kind": "checking_names",
+   "input": {},
+   "expect": {
+    "check_head": "CHECK THIS OBJECTIVE",
+    "checker": "critic",
+    "judge": "critique",
+    "ways": [
+     "kernel",
+     "agent",
+     "person"
+    ],
+    "kernel_checks": [
+     "act-used",
+     "on-shelf",
+     "published",
+     "record",
+     "agent",
+     "job-closed"
+    ],
+    "verdicts": [
+     "shows",
+     "does-not-show",
+     "unclear"
+    ],
+    "line_states": [
+     "waiting",
+     "asked",
+     "shows",
+     "refused",
+     "yours",
+     "accepted"
+    ],
+    "back_max": 1,
+    "check_wait_s": 300,
+    "person_words": [
+     "person",
+     "a person",
+     "the person",
+     "the owner",
+     "you"
+    ],
+    "state_says": [
+     "on the shelf",
+     "healthy",
+     "registered",
+     "on record"
+    ],
+    "accept_tool": "plan.accept",
+    "how_words": "FOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:\n- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)\n- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n- kernel:record <key> (a record is kept under that key)\n- kernel:agent <name> (an agent of that name is here)\n- kernel:job-closed <job id> (that job is closed)\n- agent (a second agent reads the work and judges it)\n- person (only the person can tell)\nUse a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes something: that the act was carried out.",
+    "causes": {
+     "reported": "its agent reported it done, so the kernel is checking it",
+     "shown": "every line of what must be seen true was shown",
+     "back": "a check did not see it done, so it was handed to its agent again",
+     "unseen": "a check still did not see it done",
+     "look": "a line could not be checked, so its owner is asked to look",
+     "accepted": "its owner accepted it, though a check did not see it done",
+     "gap": "a check did not see this objective done after it was handed back once"
+    },
+    "words": {
+     "shown_act": "The kernel's record shows this act was carried out.",
+     "not_shown_act": "The kernel's record shows this act was not carried out.",
+     "no_checker": "No agent called 'critic' is here to look at it.",
+     "checker_silent": "The critic did not answer in time.",
+     "checker_unread": "The critic gave no answer the kernel could read.",
+     "checker_could_not": "The critic said it could not tell.",
+     "by_kernel": "the kernel",
+     "gap_note": "A check did not see this objective done, twice. The kernel does not have something built to mend a wrong report by itself. You can hand it to its agent again, have what is missing built, or accept it yourself.",
+     "said_look": "Your job needs you to look at something before it can go on. Say: my plans",
+     "no_line": "That line is not waiting for you.",
+     "not_unseen": "Only an objective a check did not see done can be accepted.",
+     "accepted": "the objective is accepted as done on your word, and the record says a person accepted it",
+     "not_accepted": "nothing was accepted, because the objective is no longer waiting on that"
+    }
+   }
+  }
+ ]
+}

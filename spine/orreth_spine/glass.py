@@ -40,6 +40,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the beat closes finished jobs (`closing.turn`); `GET /closes` · `GET /saved` · `POST /saved/keep` · `POST /saved/drop`; a form says which kept plan it could start from · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — THE PAGE IS ALWAYS FETCHED FRESH (JB's word 2026-12-31 (“yes, build those two”)): the Console page is sent with cache-control: no-store · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): `/saved/back` · `/saved/evolve` · `/saved/keep` answers 202 with the held question when much depends on the job · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the doors `POST /plans/check` and `POST /plans/accept` · 2026-12-31
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -1329,6 +1330,18 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     try:
                         return self._json(200, {"picture": delivery.again(conn, str(p.get("intention_id") or ""), str(p.get("key") or ""), person=person,
                                                                            words=str(p.get("words") or "") or None)})
+                    except (delivery.DeliveryRefused, plans.PlanRefused) as e:
+                        return self._json(400, {"error": str(e)})
+            if path in ("/plans/check", "/plans/accept"):     # 8c: the owner looks at a line that waits for them · accepts an objective a check did not see done
+                if not person:
+                    return self._json(401, {"error": "this is a person's word — knock with your seat"})
+                from . import delivery, plans
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    try:
+                        iid, key = str(p.get("intention_id") or ""), str(p.get("key") or "")
+                        if path == "/plans/accept":       # row 13: held for a deliberate yes
+                            return self._json(202, delivery.accept(conn, iid, key, person=person, session=p.get("session")))
+                        return self._json(200, {"picture": delivery.check_line(conn, iid, key, int(p.get("n") or 0), bool(p.get("shows")), person=person)})
                     except (delivery.DeliveryRefused, plans.PlanRefused) as e:
                         return self._json(400, {"error": str(e)})
             if path in ("/saved/keep", "/saved/drop", "/saved/back", "/saved/evolve"):    # 8b step D adds: put a set-aside plan back · send it to be written again    # slice 7: the owner keeps a closed job's plan for next time, or stops one being offered

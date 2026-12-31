@@ -5,6 +5,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the planner is handed a kept plan the owner chose to start from; the page carries the job's close · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): THE MINIMUM DEPTH — set when the making opens and raised by a grave act in the plan (written again at the higher depth), no ask filed that no model at the minimum can serve (the job waits and starts again by itself), each answer checked against the meter · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a plan that becomes a kept plan's next version is never approved by rule, and its approval question says nothing is carried out · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a line the kernel can read for itself sends the plan back once; a waiting job tells its owner once · 2026-12-31
 //! THE MAKING OF A PLAN ON THE GROUND — the twin of the ground half of `orreth_spine.planning`.
 //! Once a job's form is answered the kernel reads what exists, asks the planner for the
 //! whole plan, keeps it, checks it against its own record, asks the critic, sends it back
@@ -17,7 +18,7 @@ use crate::ground::Ground;
 use crate::planning::{
     after_critique, again_why, check, critic_ask, headline, known_clean, plan_ask, plan_words, read_judgement, read_plan, review_ask, reviewers,
     says, CAUSE_PROPOSED, CRITIC, CRITIC_AWAY, CRITIC_UNREAD, CRITIC_WAIT_S, NOT_STUCK, NOT_YOURS, NO_MAKING, PLANNER, PLANNER_AWAY,
-    PLANNER_UNREAD, PLAN_WAIT_S, READY, REVIEW_WAIT_S, ROUNDS_MAX, ROUNDS_SPENT,
+    PLANNER_UNREAD, PLAN_WAIT_S, READY, REVIEW_WAIT_S, ROUNDS_MAX, ROUNDS_SPENT, WAIT_SAID,
 };
 use crate::world::{isoformat, refused, within_sql, RoadError, World};
 use crate::{character, depth, intake_live, intent_live, levers_live, plans, plans_live};
@@ -155,7 +156,7 @@ pub async fn need_for<C: tokio_postgres::GenericClient>(c: &C, scope: &str, ask:
 }
 
 /// Is an AI model at the minimum there for this agent right now? Asked before the ask is filed (row 8).
-async fn can(g: &Ground, scope: &str, to: &str, least: Option<&str>) -> Result<bool, RoadError> {
+pub(crate) async fn can(g: &Ground, scope: &str, to: &str, least: Option<&str>) -> Result<bool, RoadError> {
     if depth::rank(least) < 0 {
         return Ok(true);
     }
@@ -418,6 +419,24 @@ async fn propose(g: &mut Ground, w: &World, row: &Value, it: &Value, rs: &Value,
 }
 
 /// The kernel's beat for plans in the making. Returns how many moved, by where they went.
+/// 8c bundle: a job that waits for an AI model says so once in its owner's chat, each time a wait starts.
+async fn tell_waiting(g: &mut Ground, w: &World) -> Result<(), RoadError> {
+    g.client().execute("UPDATE spine_plan_makings SET wait_told = NULL WHERE scope = $1 AND state <> 'waiting' AND wait_told IS NOT NULL", &[&w.scope]).await?;
+    let told = g
+        .client()
+        .query(
+            "UPDATE spine_plan_makings SET wait_told = now() WHERE scope = $1 AND state = 'waiting' AND wait_told IS NULL RETURNING intention_id, person, session, words",
+            &[&w.scope],
+        )
+        .await?;
+    for r in told {
+        let (iid, person, session, words): (String, String, Option<String>, String) = (r.get(0), r.get(1), r.get(2), r.get(3));
+        let marker = intent_live::get(g, &w.scope, &iid).await?.and_then(|it| it["marker"].as_str().map(str::to_string));
+        levers_live::kernel_row(g, w, &person, session.as_deref(), &words, WAIT_SAID, marker.as_deref(), None, None).await?;
+    }
+    Ok(())
+}
+
 pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     let (mut opened, mut kept, mut again, mut review, mut proposed, mut stuck_n, mut stopped) = (0, 0, 0, 0, 0, 0, 0);
     let (mut waiting_n, mut resumed) = (0, 0);
@@ -507,7 +526,12 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
                 }
                 continue;
             }
-            let found = json!(check(&made["body"], &m["known"]));
+            let mut found = check(&made["body"], &m["known"]);
+            if m["round"].as_i64().unwrap_or(1) == 1 {
+                // 8c row 7: sent back once, by fixed code, when a line the kernel can read is given to someone else
+                found.extend(crate::checking::misrouted(&made["body"], &m["known"]));
+            }
+            let found = json!(found);
             g.client()
                 .execute(
                     "UPDATE spine_plan_makings SET plan_id = $1, summary = $2, found = $3, waits = 0 WHERE making_id = $4",
@@ -650,6 +674,7 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         propose(g, w, &m, &it, &rs, &m["critique"], &m["notes"]).await?;
         proposed += 1;
     }
+    tell_waiting(g, w).await?;
     Ok(json!({"opened": opened, "kept": kept, "again": again, "review": review, "proposed": proposed, "stuck": stuck_n, "stopped": stopped,
               "waiting": waiting_n, "resumed": resumed}))
 }

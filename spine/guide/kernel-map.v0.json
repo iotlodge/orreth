@@ -1,27 +1,35 @@
 {
   "format": "orreth-map/1",
-  "version": "0.1.0",
-  "title": "HOW THE KERNEL WORKS · one ask, from your words to the record",
-  "kept_by": "the kernel — served the same on every door (GET /map); Fable turns it with every spoonful that changes a part named here, as the guide turns with the glass (canon 0011 §4c, JB's lock 2026-10-14)",
-  "words": "Orreth is a kernel: one process that holds the doors, runs every body through one ring, meters every mind, writes every act to a signed record, and watches the whole. The graph you make runs INSIDE the ring — the kernel's laws never hide in your nodes.",
-  "entry": "you",
+  "version": "0.2.0",
+  "title": "HOW THE KERNEL WORKS \u00b7 the same parts, a different road for each kind of work",
+  "kept_by": "the kernel, served the same on every kernel (GET /map). It is turned with every change to a part named here, as the guide turns with the Console (canon 0011 \u00a74c, JB's lock 2026-10-14; the roads and the table, JB's word 2026-12-31).",
+  "words": "A kernel is the one program every agent here works through. It holds the doors, runs every agent in the same loop, counts every thought, writes every act to one record, and watches the whole. Pick a road to see what one kind of work touches.",
+  "entry": "people",
   "nodes": [
     {
-      "id": "you",
+      "id": "people",
       "kind": "graph",
-      "words": "YOU AND YOUR SEAT — a person at a browser",
+      "words": "you, signed in at a browser",
       "graph": {
-        "entry": "person",
+        "entry": "you",
         "nodes": [
           {
-            "id": "person",
+            "id": "you",
             "kind": "part",
-            "words": "a person — enrolled once, seated by a signed token the kernel minted"
+            "words": "a person, signed in",
+            "more": "You enrol once. After that the kernel knows you by your sign-in on every request, and reads what you may do from it."
           },
           {
-            "id": "glass",
+            "id": "console",
             "kind": "part",
-            "words": "THE PANEL — the kernel drawn live in your browser; the chat is its window"
+            "words": "the kernel, shown live in your browser",
+            "more": "The chat is where you ask, and where the kernel asks you. Everything else on the page is the kernel's own record, drawn as it changes."
+          },
+          {
+            "id": "your yes",
+            "kind": "part",
+            "words": "approvals, and \"are you sure?\"",
+            "more": "Anything that changes something important waits here for you. Every yes is stored with who gave it and how they proved it."
           }
         ],
         "edges": []
@@ -30,72 +38,171 @@
     {
       "id": "doors",
       "kind": "graph",
-      "words": "THE DOORS — every way in, one gate",
-      "live": "doors",
+      "words": "every way in goes through one gate",
       "graph": {
         "entry": "gate",
         "nodes": [
           {
             "id": "gate",
             "kind": "part",
-            "words": "THE GATE — the browser origin closed, a knock ceiling, your seat's grants read at every door; the unseated wear one face"
+            "words": "checks who is knocking, every time",
+            "more": "A person is read from their sign-in and an agent from its pass. Whoever has neither is refused in the same words, whatever they tried."
           },
           {
             "id": "ask",
             "kind": "part",
-            "words": "the ask door — your words become a signed fact under your name"
+            "words": "the ask, written down first",
+            "more": "Your words, or an agent's, or a timer's, become one signed line on the record before anything acts on them."
           },
           {
             "id": "feed",
             "kind": "part",
-            "words": "THE FEED — every fact as it lands, one stream",
+            "words": "every new fact, as it lands",
+            "more": "One stream of what just happened. The Console listens to it, which is why the page moves without being refreshed.",
             "live": "topics"
-          },
-          {
-            "id": "shelf-door",
-            "kind": "part",
-            "words": "the shelf's doors — crafts and their versions, the benches, the hops a run took"
           },
           {
             "id": "guide",
             "kind": "part",
-            "words": "the guide and this map — the same words on every kernel"
+            "words": "the guide and this drawing",
+            "more": "Both are served by the kernel itself, in the same words on every kernel."
           }
         ],
         "edges": []
+      },
+      "live": "doors"
+    },
+    {
+      "id": "jobs",
+      "kind": "graph",
+      "words": "a request bigger than one answer",
+      "graph": {
+        "entry": "size",
+        "nodes": [
+          {
+            "id": "size",
+            "kind": "part",
+            "words": "one answer, or a job?",
+            "more": "A request typed to nobody in particular is sized first. One that asks for several things to be changed becomes a job that you own."
+          },
+          {
+            "id": "questions",
+            "kind": "part",
+            "words": "what must be known first",
+            "more": "The job asks you its questions on one form before any plan is written."
+          },
+          {
+            "id": "plan",
+            "kind": "part",
+            "words": "written, checked, read by reviewers",
+            "more": "The planner writes the plan. The critic checks it. Reviewers such as security read it. Each of them is asked on the same road as any other ask."
+          },
+          {
+            "id": "approve",
+            "kind": "part",
+            "words": "put to you once",
+            "more": "A plan that changes something waits for your yes. A plan that only reads needs none."
+          },
+          {
+            "id": "hand out",
+            "kind": "part",
+            "words": "one objective at a time, to its agent",
+            "more": "An objective goes to its agent when everything it depends on is done."
+          },
+          {
+            "id": "done check",
+            "kind": "part",
+            "words": "a report of done is checked",
+            "more": "Each line of what must be seen true is checked by the kernel's own record, by a second agent, or by you. Not seen: back to its agent once. Still not seen: the job stops and tells you."
+          },
+          {
+            "id": "missing",
+            "kind": "part",
+            "words": "what is missing gets built",
+            "more": "When an agent cannot do its objective, what is missing becomes a job of its own under yours, and yours goes on when it is built."
+          },
+          {
+            "id": "close",
+            "kind": "part",
+            "words": "counted, looked back on, kept",
+            "more": "A finished job is counted, the critic looks back on it, and you may keep its plan for next time. A kept plan that later does worse is set aside and sent to be written again."
+          }
+        ],
+        "edges": [
+          {
+            "from": "size",
+            "to": "questions"
+          },
+          {
+            "from": "questions",
+            "to": "plan"
+          },
+          {
+            "from": "plan",
+            "to": "approve"
+          },
+          {
+            "from": "approve",
+            "to": "hand out"
+          },
+          {
+            "from": "hand out",
+            "to": "done check"
+          },
+          {
+            "from": "done check",
+            "to": "close"
+          },
+          {
+            "from": "done check",
+            "to": "hand out",
+            "words": "not seen: once more"
+          },
+          {
+            "from": "hand out",
+            "to": "missing",
+            "words": "cannot"
+          }
+        ],
+        "wrap": 2
       }
     },
     {
       "id": "hull",
       "kind": "graph",
-      "words": "THE HULL — the one ring every body runs, the crew's residents and the agents you make alike",
+      "words": "the same loop every agent runs",
       "graph": {
         "entry": "hear",
         "nodes": [
           {
             "id": "hear",
             "kind": "part",
-            "words": "hear — the ask read whole, the session it belongs to found"
+            "words": "the ask is read whole",
+            "more": "The agent takes the one ask that is for it, and finds the chat it belongs to. An ask that arrives twice is done once."
           },
           {
             "id": "recall",
             "kind": "part",
-            "words": "recall — what the body remembers of you, the canon it wears, the clock and the world"
+            "words": "what it remembers of you",
+            "more": "Its memories of you, the rules it wears, the time and the world it is in."
           },
           {
             "id": "route",
             "kind": "part",
-            "words": "route — the way picked: chat · work · event"
+            "words": "chat, a piece of work, or an event",
+            "more": "The same loop for all three. Chat should be answered in 30 seconds; work and events have 180."
           },
           {
             "id": "work",
             "kind": "part",
-            "words": "work — the template's graph: YOUR nodes; an import node runs a repository's code, every hop recorded"
+            "words": "the agent's own steps",
+            "more": "The steps a person drew for this agent run here. The kernel's rules live in the loop around them, never inside them."
           },
           {
             "id": "reply",
             "kind": "part",
-            "words": "the reply — signed by the body, whole, with its journey in plain words"
+            "words": "signed by the agent, whole",
+            "more": "The reply is written down the same way the ask was, with the steps it took in plain words."
           }
         ],
         "edges": [
@@ -109,117 +216,190 @@
           },
           {
             "from": "route",
-            "to": "work",
-            "words": "chat · work · event"
+            "to": "work"
           },
           {
             "from": "work",
             "to": "reply"
           }
-        ]
+        ],
+        "wrap": 2
+      }
+    },
+    {
+      "id": "acts",
+      "kind": "graph",
+      "words": "every tool use passes one gate",
+      "graph": {
+        "entry": "tools",
+        "nodes": [
+          {
+            "id": "tools",
+            "kind": "part",
+            "words": "only tools a person approved",
+            "more": "An agent uses only the tools it was given from the shelf. A new tool cannot be used until a person approved it."
+          },
+          {
+            "id": "reads",
+            "kind": "part",
+            "words": "only reads: goes ahead",
+            "more": "An act that changes nothing is not held."
+          },
+          {
+            "id": "changes",
+            "kind": "part",
+            "words": "changes something: waits for a yes",
+            "more": "Unless a plan you approved already covers this exact act. Anything outside the plan stops and asks you."
+          },
+          {
+            "id": "grave",
+            "kind": "part",
+            "words": "grave: you are asked every time",
+            "more": "Even inside an approved plan, at the moment it would happen."
+          }
+        ],
+        "edges": []
       }
     },
     {
       "id": "minds",
       "kind": "graph",
-      "words": "THE MINDS — metered, never inside the kernel",
+      "words": "AI models, counted and never inside the kernel",
       "graph": {
         "entry": "gateway",
         "nodes": [
           {
             "id": "gateway",
             "kind": "part",
-            "words": "THE GATEWAY — one door to every mind; the meter counts every call, every token, every cent, for every body"
+            "words": "every thought is counted",
+            "more": "One door to every AI model. The kernel allows the thought and counts its cost against the agent's own budget. It never reads the prompt."
           },
           {
             "id": "stable",
             "kind": "part",
-            "words": "THE STABLE — the stalls: which model answers for which body, at what price"
+            "words": "which AI model answers for whom",
+            "more": "Each agent has a model and a price. The owner sets them."
+          },
+          {
+            "id": "depth",
+            "kind": "part",
+            "words": "how deeply it must think",
+            "more": "What a job carries sets the least depth of thought for its plan. The kernel picks a model that can think that deeply. With none there, the job waits and says so."
           }
         ],
         "edges": []
       }
     },
     {
-      "id": "house",
+      "id": "agents",
       "kind": "graph",
-      "words": "THE HOUSE — the kernel's own crew",
-      "live": "residents",
+      "words": "everyone who works here, each proved and approved",
       "graph": {
         "entry": "desk",
         "nodes": [
           {
             "id": "desk",
             "kind": "part",
-            "words": "THE DESK — joins, leases, the standing key-check: who a body says it is, proven on a cadence"
+            "words": "keys, passes, a key check every 5 minutes",
+            "more": "No agent simply connects. It proves its key, waits for a person if it is new, gets a pass for 30 days, and goes on proving its key for as long as it works here."
           },
           {
-            "id": "crew",
+            "id": "built-in",
             "kind": "part",
-            "words": "the residents — librarian · planner · echo · grader · critic · the identity and security chips; each a self that outlives its process"
+            "words": "planner, critic, grader and seven more",
+            "more": "architect, critic, grader, identity, intentops, mitl, planner, security, stablekeeper, toolkeeper. They do the kernel's own jobs, so nobody can rest or stop one. The owner can slow their checks."
           },
           {
-            "id": "workshop",
+            "id": "residents",
             "kind": "part",
-            "words": "THE STUDIO — where an agent is made: the bench, the true graph, one word to work, the agent that makes it all; the gate, the promotion (THE WORKSHOP until 2026-10-16)"
+            "words": "librarian, echo: they answer you",
+            "more": "Agents with a name and a manner. Start a message with a resident's name and a comma and only that one answers. A resident can be rested."
+          },
+          {
+            "id": "made",
+            "kind": "part",
+            "words": "agents people make or bring in",
+            "more": "Made in the Studio or brought from outside. Each is approved by a person, holds a pass and a budget, and can be rested or retired."
+          },
+          {
+            "id": "studio",
+            "kind": "part",
+            "words": "where an agent is made and tested",
+            "more": "A bench, the agent's steps as a drawing, test cases, and a gate it must pass before it joins."
           }
         ],
-        "edges": []
-      }
+        "edges": [],
+        "wrap": 2
+      },
+      "live": "residents"
     },
     {
-      "id": "ground",
+      "id": "record",
       "kind": "graph",
-      "words": "THE GROUND — one Postgres, every act a row",
-      "live": "tables",
+      "words": "one database: everything that happens is a row",
       "graph": {
         "entry": "asks",
         "nodes": [
           {
             "id": "asks",
             "kind": "part",
-            "words": "asks and replies — every one, with its journey"
+            "words": "every ask and every reply",
+            "more": "With who asked, which agent answered, what it used and what it cost."
           },
           {
-            "id": "outbox",
+            "id": "facts",
             "kind": "part",
-            "words": "THE OUTBOX — every fact signed and ordered; the feed reads it, nothing is invented"
+            "words": "every fact, signed and in order",
+            "more": "The feed reads from here. Nothing is shown that was not first written down."
+          },
+          {
+            "id": "job record",
+            "kind": "part",
+            "words": "plans, objectives, checks",
+            "more": "Every change of state is kept with its reason, so a job can be shown as it stood at any past moment."
           },
           {
             "id": "shelf",
             "kind": "part",
-            "words": "THE SHELF — crafts by kind and version, addressed never minted; the wear table; the benches"
+            "words": "skills, graphs and agents, by version",
+            "more": "What was approved stays readable at the version that was approved."
           },
           {
-            "id": "hops",
+            "id": "steps",
             "kind": "part",
-            "words": "the hops — every step a compiled graph took: the node, the time, the hashes of what went in and out"
+            "words": "each step an agent's graph took",
+            "more": "The step, the time, and a fingerprint of what went in and what came out."
           }
         ],
-        "edges": []
-      }
+        "edges": [],
+        "wrap": 2
+      },
+      "live": "tables"
     },
     {
       "id": "watches",
       "kind": "graph",
-      "words": "THE WATCHES — the kernel keeps itself",
+      "words": "the kernel keeps itself",
       "graph": {
-        "entry": "beats",
+        "entry": "timers",
         "nodes": [
           {
-            "id": "beats",
+            "id": "timers",
             "kind": "part",
-            "words": "the keeper's beats — heartbeat · key-check · grade · prune · retention, each on a cadence"
+            "words": "the kernel's own checks",
+            "more": "Heartbeat, key check, grading, clean-up. Each runs at its own pace. The owner can slow one and never stop it."
           },
           {
-            "id": "measures",
+            "id": "scores",
             "kind": "part",
-            "words": "the five measurements — trust · recall · efficiency · experience · cost; unknown until measured, never a silent 1.0"
+            "words": "trust, recall, efficiency, experience, cost",
+            "more": "Read off what agents actually did. A score is unknown until it has been measured."
           },
           {
-            "id": "intentions",
+            "id": "alarms",
             "kind": "part",
-            "words": "the intentions — Resiliency and the Operating State; a red watch becomes an objective for the critic"
+            "words": "a red alarm becomes work",
+            "more": "A score that falls short opens work on the agent responsible, and it is worked on until the alarm is green."
           }
         ],
         "edges": []
@@ -228,49 +408,305 @@
   ],
   "edges": [
     {
-      "from": "you:glass",
+      "from": "people:console",
       "to": "doors:ask",
       "words": "1. you ask"
     },
     {
       "from": "doors:ask",
       "to": "hull:hear",
-      "words": "2. a signed fact reaches the body"
+      "words": "2. handed to the one agent it is for"
     },
     {
       "from": "hull:work",
       "to": "minds:gateway",
-      "words": "3. a mind, on the meter"
+      "words": "3. it thinks, and the cost is counted"
     },
     {
       "from": "hull:reply",
-      "to": "ground:asks",
-      "words": "4. recorded"
+      "to": "record:asks",
+      "words": "4. the reply is written down"
     },
     {
-      "from": "ground:outbox",
+      "from": "record:facts",
       "to": "doors:feed",
-      "words": "5. the fact lands on the feed"
+      "words": "5. the new fact goes out"
     },
     {
       "from": "doors:feed",
-      "to": "you:glass",
-      "words": "6. the panel lights"
+      "to": "people:console",
+      "words": "6. your page shows it"
     },
     {
-      "from": "watches:beats",
-      "to": "ground:outbox",
-      "words": "7. the watches read the record"
-    },
-    {
-      "from": "house:desk",
-      "to": "hull:hear",
-      "words": "a body serves under a lease the desk minted"
-    },
-    {
-      "from": "house:crew",
-      "to": "hull:hear",
-      "words": "each resident is a body — it runs the ring too"
+      "from": "watches:timers",
+      "to": "record:facts",
+      "words": "7. the kernel's checks read the record"
     }
-  ]
+  ],
+  "roads": [
+    {
+      "id": "ask",
+      "title": "One ask",
+      "words": "The plainest road. Your words are written down, handed to the one agent they are for, thought about on the meter, answered, and recorded. Every other road below is built out of this one.",
+      "edges": [
+        {
+          "from": "people:console",
+          "to": "doors:ask",
+          "words": "1. you ask"
+        },
+        {
+          "from": "doors:ask",
+          "to": "hull:hear",
+          "words": "2. handed to the one agent it is for"
+        },
+        {
+          "from": "hull:work",
+          "to": "minds:gateway",
+          "words": "3. it thinks, and the cost is counted"
+        },
+        {
+          "from": "hull:reply",
+          "to": "record:asks",
+          "words": "4. the reply is written down"
+        },
+        {
+          "from": "record:facts",
+          "to": "doors:feed",
+          "words": "5. the new fact goes out"
+        },
+        {
+          "from": "doors:feed",
+          "to": "people:console",
+          "words": "6. your page shows it"
+        },
+        {
+          "from": "watches:timers",
+          "to": "record:facts",
+          "words": "7. the kernel's checks read the record"
+        }
+      ],
+      "entry": "people"
+    },
+    {
+      "id": "job",
+      "title": "A job",
+      "words": "A request with several things to change is not answered straight away. It is sized, asked about, planned, checked and put to you once. Only then is the work handed out, and a report of done is checked before it counts.",
+      "edges": [
+        {
+          "from": "people:console",
+          "to": "doors:ask",
+          "words": "1. you ask for several changes"
+        },
+        {
+          "from": "doors:ask",
+          "to": "jobs:size",
+          "words": "2. sized as a job you own"
+        },
+        {
+          "from": "jobs:plan",
+          "to": "hull:hear",
+          "words": "3. planner, critic and reviewers are each asked"
+        },
+        {
+          "from": "jobs:approve",
+          "to": "people:your yes",
+          "words": "4. the plan is put to you once"
+        },
+        {
+          "from": "jobs:hand out",
+          "to": "hull:hear",
+          "words": "5. each objective goes to its agent"
+        },
+        {
+          "from": "hull:work",
+          "to": "acts:changes",
+          "words": "6. its acts pass the gate under your plan"
+        },
+        {
+          "from": "hull:reply",
+          "to": "jobs:done check",
+          "words": "7. it says done, and that is checked"
+        },
+        {
+          "from": "jobs:close",
+          "to": "record:job record",
+          "words": "8. closed, counted, on the record"
+        }
+      ],
+      "entry": "people"
+    },
+    {
+      "id": "event",
+      "title": "A timer or an alarm",
+      "words": "Nobody typed this one. A timer fired, or a score turned red. It takes the same road as your ask, on the agent's own budget, and a change still waits for a person. This is the road that runs furthest without you.",
+      "edges": [
+        {
+          "from": "watches:alarms",
+          "to": "doors:ask",
+          "words": "1. an alarm or a timer starts an ask"
+        },
+        {
+          "from": "doors:ask",
+          "to": "hull:hear",
+          "words": "2. the same road as any ask"
+        },
+        {
+          "from": "hull:work",
+          "to": "minds:gateway",
+          "words": "3. thought on the agent's own budget"
+        },
+        {
+          "from": "hull:work",
+          "to": "acts:changes",
+          "words": "4. a change still stops at the gate"
+        },
+        {
+          "from": "acts:changes",
+          "to": "people:your yes",
+          "words": "5. you are asked"
+        },
+        {
+          "from": "hull:reply",
+          "to": "record:asks",
+          "words": "6. written down"
+        },
+        {
+          "from": "record:facts",
+          "to": "watches:scores",
+          "words": "7. the scores are read again"
+        }
+      ],
+      "entry": "watches"
+    },
+    {
+      "id": "join",
+      "title": "An agent joins",
+      "words": "Where an agent comes from changes how it gets in, and nothing after that. Built in, made in the Studio or brought from outside, it proves its key, a person approves it, and from then on it takes work on the same road as every other agent.",
+      "edges": [
+        {
+          "from": "agents:made",
+          "to": "doors:gate",
+          "words": "1. an agent knocks with its own key"
+        },
+        {
+          "from": "doors:gate",
+          "to": "agents:desk",
+          "words": "2. the desk checks the key"
+        },
+        {
+          "from": "agents:desk",
+          "to": "people:your yes",
+          "words": "3. a new agent waits for a person"
+        },
+        {
+          "from": "agents:desk",
+          "to": "hull:hear",
+          "words": "4. with a pass, it starts taking work"
+        },
+        {
+          "from": "hull:work",
+          "to": "acts:tools",
+          "words": "5. it uses only the tools it was given"
+        },
+        {
+          "from": "hull:reply",
+          "to": "record:asks",
+          "words": "6. its work is on the record like anyone's"
+        },
+        {
+          "from": "watches:timers",
+          "to": "agents:desk",
+          "words": "7. its key is checked again every 5 minutes"
+        }
+      ],
+      "entry": "doors"
+    }
+  ],
+  "who": {
+    "title": "The same road, and what changes",
+    "words": "Every row takes the road drawn above. What differs is how the kernel knows who is asking, what it asks for before it acts, and who can stop it.",
+    "cols": [
+      "Who or what",
+      "How the kernel knows them",
+      "What is different",
+      "Who can stop it, and how"
+    ],
+    "groups": [
+      {
+        "title": "By who starts it",
+        "rows": [
+          [
+            "You, in the chat",
+            "Your sign-in, read on every request.",
+            "Answered by one agent, within 30 seconds.",
+            "You. Say stop."
+          ],
+          [
+            "A timer or an alarm",
+            "The kernel's own watch started it, and the record says so.",
+            "No person typed it. It has 180 seconds, and a change still waits for a person.",
+            "The owner can slow the kernel's checks, never stop them."
+          ],
+          [
+            "Another agent's work",
+            "The work it was handed is named on the ask.",
+            "It is filed under the job or the ask that caused it, so the cost and the reason stay together.",
+            "Whoever owns the job it belongs to."
+          ]
+        ]
+      },
+      {
+        "title": "By what is wanted",
+        "rows": [
+          [
+            "One answer",
+            "Sized at the front desk as one answer.",
+            "Straight to an agent. Nothing is planned.",
+            "You. Say stop."
+          ],
+          [
+            "Several things changed",
+            "Sized as a job that you own.",
+            "Questions, a plan, a check, reviewers, your yes once, then each objective checked when it is reported done.",
+            "You. A stopped job hands out nothing more."
+          ],
+          [
+            "A job where much depends",
+            "You mark it high or critical, or it carries restricted data or a grave act.",
+            "Its plan must be thought about more deeply, by a model that can. Keeping its plan asks you like the plan's own approval.",
+            "You, and the kernel waits when no model can think that deeply."
+          ]
+        ]
+      },
+      {
+        "title": "By who does the work",
+        "rows": [
+          [
+            "A built-in agent",
+            "Its own key, checked every 5 minutes. The owner approves the list of files it is made of.",
+            "Does the kernel's own jobs: planning, checking, grading, keeping tools and models.",
+            "Nobody stops it. The owner can slow its checks."
+          ],
+          [
+            "A resident",
+            "Its own key and a name you can call.",
+            "Answers you by name, in its own manner.",
+            "The owner can rest it."
+          ],
+          [
+            "An agent made in the Studio",
+            "Its own key, and a person's approval at the gate.",
+            "Runs the steps a person drew, inside the same loop, with a pass and a budget.",
+            "It can be rested, retired or brought back."
+          ],
+          [
+            "An agent from outside",
+            "Its own key, proved at the desk, and a person's approval.",
+            "Same pass, same budget, same record. Where it came from changes only how it got in.",
+            "It can be rested, retired or brought back."
+          ]
+        ]
+      }
+    ]
+  }
 }

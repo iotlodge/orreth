@@ -59,6 +59,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the beat follows gaps (`gaps_live::turn`); `GET /gaps` · `POST /gaps/send`; words on `POST /plans/objective/again` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the beat closes finished jobs (`closing_live::turn`); `GET /closes` · `GET /saved` · `POST /saved/keep` · `POST /saved/drop`; a form says which kept plan it could start from · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): `/saved/back` · `/saved/evolve` · `/saved/keep` answers 202 with the held question when much depends on the job · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the doors `POST /plans/check` and `POST /plans/accept` · 2026-12-31
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -1149,6 +1150,8 @@ fn router(app: Arc<App>) -> Router {
         .route("/plans/again", post(plans_again_post)) // … the owner asks for a plan that could not be written to be written again
         .route("/plans/picture", get(plans_picture_door)) // slice 5 THE LIVE PICTURE: a job's work as it stands, or as it stood (`?intention=` · `?at=`)
         .route("/plans/objective/again", post(plans_objective_again_post)) // … an objective that ended without being done is handed out again
+        .route("/plans/check", post(plans_check_post)) // 8c: the owner looks at a line of a check that waits for them
+        .route("/plans/accept", post(plans_accept_post)) // … or accepts an objective a check did not see done (held for a deliberate yes)
         .route("/gaps", get(gaps_door)) // slice 6 THE GAP ROAD: what a job lacks and where each stands (`?intention=`), its owner's alone
         .route("/closes", get(closes_door)) // slice 7 CLOSE AND LEARN: my closed jobs, the newest first, and their sum
         .route("/saved", get(saved_door)) // … the plans I kept for next time
@@ -3496,6 +3499,35 @@ async fn plans_objective_again_post(State(app): State<Arc<App>>, Extension(seate
     .await;
     match out {
         Ok(v) => answer(200, json!({"picture": v})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /plans/check` — `{intention_id, key, n, shows}`: the owner says whether they see one line that waits for them.
+async fn plans_check_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let g = ground(&app).await?;
+        crate::delivery_live::check_line(&g, &app.cfg.world.scope, &s_or(&p, "intention_id", ""), &s_or(&p, "key", ""), p["n"].as_i64().unwrap_or(0), crate::py::truthy(&p["shows"]), &seated.person)
+            .await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, json!({"picture": v})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /plans/accept` — `{intention_id, key}`: the owner accepts an objective a check did not see done. Answers 202 with the held question.
+async fn plans_accept_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::delivery_live::accept(&mut g, &app.cfg.world, &s_or(&p, "intention_id", ""), &s_or(&p, "key", ""), &seated.person, s_opt(&p, "session").as_deref()).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(202, v),
         Err(e) => refuse(e),
     }
 }
