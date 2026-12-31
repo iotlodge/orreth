@@ -29,6 +29,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): each objective to its agent, and the live picture — the `delivery_*` kinds (delivery-v0) and the `drawing` kinds (drawing-v0) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): the gap road — the `gap_*` kinds (gaps-v0); `delivery_ask` carries what was built and what the person added · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30): close and learn — the `closing_*` kinds (closing-v0) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the `depth_*` kinds (depth-v0) · 2026-12-31
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -38,7 +39,7 @@
 //! The one test fails on any ported kind's mismatch, and on a ported kind the
 //! runner has no arm for (the list and the dispatch must agree).
 
-use orreth_spine::{closing, delivery, drawing, gaps, 
+use orreth_spine::{closing, depth, delivery, drawing, gaps, 
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
     stable, tools, watch, levels, crafts, character, plans, planning, intake, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
@@ -100,6 +101,9 @@ const PORTED_KINDS: &[&str] = &[
     "gap_job_words", "gap_follow", "gap_may_open", "gap_not_built", "gap_names", // slice 6 (gaps-v0): the gap road
     "closing_score", "closing_says", "closing_look_ask", "closing_dur", "closing_money", "closing_lessons", "closing_name", "closing_alike",
     "closing_match", "closing_prefill", "closing_start", "closing_compare", "closing_summary", "closing_names",
+    // 0.3.0 section 8b, steps B and C (depth-v0): depth chooses the model, and the minimum depth
+    "depth_minimum", "depth_min_words", "depth_run_at", "depth_runs_words", "depth_need", "depth_meets", "depth_bound", "depth_route",
+    "depth_wait_words", "depth_not_accepted", "depth_served_words", "depth_names",
     "closing_carried", "closing_fits", "closing_offer", "closing_evidence", // 8b step A: made under · only downward · the evidence at the button // slice 7 (closing-v0): close and learn
     "plan_record_of", "plan_call", "plan_class_of", "plan_lines", "plan_pick", "plan_strength", "plan_approve_words", "plan_held_why", "plan_approved",
     "intake_size", "intake_fronted", "intake_propose", "intake_size_ask", "intake_sized_of", "intake_read_form", "intake_merge",
@@ -2268,6 +2272,30 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "the fact's payload"
         ),
         "planning_names" => same!(planning::names(), exp.clone(), "names"),
+        // 0.3.0 section 8b, steps B and C (depth-v0)
+        "depth_minimum" => same!(depth::minimum(&inp["chars"], inp["grave"].as_bool().unwrap_or(false)), exp.clone(), "the minimum"),
+        "depth_min_words" => {
+            let why: Vec<String> = inp["why"].as_array().map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default();
+            same!(json!(depth::min_words(inp["least"].as_str(), &why)), exp["words"].clone(), "words");
+        }
+        "depth_run_at" => same!(json!(depth::run_at(inp["named"].as_str().filter(|d| depth::ORDER.contains(d)), inp["least"].as_str())), exp["depth"].clone(), "the depth"),
+        "depth_runs_words" => same!(json!(depth::runs_words(inp["named"].as_str(), inp["least"].as_str())), exp["words"].clone(), "words"),
+        "depth_need" => same!(depth::need(inp["bound"].as_bool().unwrap_or(false), &inp["chars"], inp["least"].as_str()), exp.clone(), "what the ask needs"),
+        "depth_meets" => same!(json!(depth::meets(inp["served"].as_str(), inp["least"].as_str())), exp["meets"].clone(), "met"),
+        "depth_bound" => {
+            let heads: Vec<&str> = inp["heads"].as_array().map(|a| a.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
+            same!(json!(depth::bound(inp["text"].as_str(), &heads)), exp["bound"].clone(), "bound");
+        }
+        "depth_route" => {
+            let stalls = inp["stalls"].as_array().cloned().unwrap_or_default();
+            let assignments = inp["assignments"].as_array().cloned().unwrap_or_default();
+            let ask = stable::ResolveAsk { subject: inp["subject"].as_str(), klass: inp["klass"].as_str(), pin: inp["pin"].as_str(), model: inp["model"].as_str() };
+            same!(depth::route(&stalls, &assignments, ask, inp["floor"].as_str(), inp["least"].as_str()), exp.clone(), "the routing decision");
+        }
+        "depth_wait_words" => same!(json!(depth::wait_words(s(&inp["who"]), s(&inp["least"]))), exp["words"].clone(), "words"),
+        "depth_not_accepted" => same!(json!(depth::not_accepted_words(s(&inp["who"]), inp["served"].as_str(), s(&inp["least"]))), exp["words"].clone(), "words"),
+        "depth_served_words" => same!(json!(depth::served_words(s(&inp["who"]), inp["stall"].as_str(), inp["served"].as_str())), exp["words"].clone(), "words"),
+        "depth_names" => same!(depth::names(), exp.clone(), "names"),
         "chain_rule" => {
             same!(chain::rule_of(s(&inp["by"])), s(&exp["rule"]), "rule");
             same!(chain::is_person(s(&inp["by"])), exp["person"].as_bool().unwrap(), "person");

@@ -4,6 +4,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W93 THE EMPTY GATEWAY: an empty store's refusal is the empty list · 2026-10-02
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — `act_words`: a model added with its provider or model left empty reads “?”, never “None” · 2026-12-26
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): `resolve_for` takes a floor, the class no lesser AI model may serve (`depth.route`) · 2026-12-31
 """The Stable v0 (canon 0005 P6.5 sp3 · 0009 §2 "the STABLE firmware" · 0019
 the Stable · 0058 the market · JB's lock 2026-09-24: "LiteLLM executes; the
 registry knows and decides").
@@ -610,9 +611,11 @@ def unassign(conn, subject: str, klass: str, *, by: str, ask: str | None = None,
 
 
 def resolve_for(conn, *, subject: str | None, model: str | None = None, klass: str | None = None,
-                pin: str | None = None) -> dict:
-    return resolve(services.listing(conn, kind="mind"), assignments(conn), subject=subject,
-                   klass=klass, pin=pin, model=model)
+                pin: str | None = None, floor: str | None = None, least: str | None = None) -> dict:
+    """`floor` (8b rows 7 and 8): the class no lesser AI model may serve; `least` is the minimum depth it comes from."""
+    from . import depth
+    return depth.route(resolve, services.listing(conn, kind="mind"), assignments(conn), subject=subject,
+                       klass=klass, pin=pin, model=model, floor=floor, least=least)
 
 
 # ---- the fuel clause: a body's lease is its virtual key ------------------------------------------

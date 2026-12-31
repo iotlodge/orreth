@@ -2564,7 +2564,14 @@ function planList(title, rows){
 function drawPlan(d, p, then){                 // `then`: a past moment's picture, when the owner stepped back to one
   const who = `<div class="who">the kernel</div>`;
   const job = `<div class="meta">job ${esc(p.intention_id)} · you own it · ${esc(p.words)}</div>`;
-  const notes = (p.notes || []).map(n => `<div class="meta">${esc(n)}</div>`).join("");
+  const dp = p.depth || {};                     // 8b: the minimum depth this job must be planned and judged at, and which AI model served each answer
+  const depth = (dp.minimum || (dp.served || []).length) ? `<div class="meta" style="margin-top:6px">` + (dp.minimum ? `${esc(dp.says)} ${esc(dp.runs)}` : esc(dp.runs || "")) +
+    (dp.served || []).map(x => `<br>${esc(x)}`).join("") + `</div>` : "";
+  const notes = (p.notes || []).filter(n => n !== p.says).map(n => `<div class="meta">${esc(n)}</div>`).join("") + depth;
+  if (p.state === "waiting"){                    // 8b row 8: no AI model at the minimum is there, so nothing was asked; the kernel starts the job again by itself
+    d.innerHTML = who + `<b>${esc(p.says)}</b>` + job + notes + `<div class="meta">You do not need to do anything. This page follows the job.</div>`;
+    return planFollow(d, p.intention_id, 5000);
+  }
   if (["planning", "checking", "review"].includes(p.state)){
     d.innerHTML = who + esc(p.says) + job + `<div class="meta">writing ${esc(p.round)} of at most ${esc(p.rounds_max)} · waiting…</div>` + notes;
     return planFollow(d, p.intention_id, 2500);

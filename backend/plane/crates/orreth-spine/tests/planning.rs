@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10), the Rust kernel's proof on the rig · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): the page says what needs a yes by the kernel's record of its tools; the plan here names a real act of the services tool · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): the toolkeeper reads a plan that changes the shelf of tools, and security a plan that brings in a tool server · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the minimum depth — a critical job waits for a deep AI model and starts again by itself, an answer the meter says a lesser model served is not accepted, an agent that could not think is asked again · 2026-12-31
 //! SLICE 3 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test planning -- --nocapture
@@ -21,7 +22,7 @@
 
 use orreth_spine::bridge::{glass_path, light, Config};
 use orreth_spine::world::{token_hex, World};
-use orreth_spine::{intake, planning, plans, proof, proof_live, rails, reply};
+use orreth_spine::{depth, intake, planning, plans, proof, proof_live, rails, reply};
 use serde_json::{json, Value};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -341,6 +342,89 @@ async fn the_tavily_job_is_planned_checked_reviewed_and_put_in_front_of_its_owne
     let (_, mine) = knock(port, "GET", "/plans", None, &jb).await;
     let listed: Vec<String> = mine["plans"].as_array().unwrap().iter().map(|p| s(&p["intention_id"])).collect();
     assert_eq!(listed, [job.clone(), report.clone()], "my plans, the newest first");
+
+    // 6. 8b, the minimum depth. A critical job must be planned and judged at very high depth: with no deep AI model in the
+    //    Stable the planner is not asked at all. The job waits, says why, and starts again by itself when one is there.
+    let mut critical = plain_form.clone();
+    critical["criticality"] = json!("critical");
+    let grave_job = answered(port, &g, &jb, "create a report and publish it to the whole company", &critical, &json!({})).await;
+    let waiting = page_at(port, &jb, &grave_job, "waiting", 1).await;
+    assert_eq!(waiting["says"], json!(depth::wait_words("planner", "very-high")), "{waiting}");
+    assert_eq!((&waiting["depth"]["minimum"], &waiting["plan"]), (&json!("very-high"), &Value::Null), "{waiting}");
+    assert_eq!(
+        waiting["depth"]["says"],
+        json!("This job must be planned and judged at very high depth or above, because the job is of critical criticality. No lesser AI model may do that."),
+        "{waiting}"
+    );
+    assert_eq!(asks_of(&g, &grave_job).await.0, "", "no ask was filed that a lesser AI model would have served");
+    for (name, klass) in [("quick1", "fast"), ("deep1", "deep")] {
+        g.client()
+            .execute(
+                "INSERT INTO spine_services (name, scope, kind, did, manifest, manifest_hash, placement, state, by_did) VALUES ($1, $2, 'mind', $3, $4, 'sha256:m', 'cloud', 'healthy', 'did:orreth:person:jb')",
+                &[&name, &u, &format!("did:orreth:service:{name}-{tok}"), &json!({"class": klass, "model": format!("test-{klass}"), "provider": "anthropic", "price": {"in": 1.0, "out": 1.0}}).to_string()],
+            )
+            .await
+            .unwrap();
+    }
+    let started = page_at(port, &jb, &grave_job, "planning", 1).await;
+    assert_eq!(started["says"], json!(planning::SAY_PLANNING), "started again by itself: {started}");
+    let (plan_ask, _, _) = asks_of(&g, &grave_job).await;
+    let need = orreth_spine::planning_live::need_for(g.client(), &u, Some(&plan_ask)).await.unwrap();
+    assert_eq!(need, json!({"depth": "very-high", "klass": "deep", "floor": "deep", "least": "very-high"}), "what the Stable must give the planner's thought");
+    let routed = orreth_spine::stable_live::resolve_for_floor(g.client(), &u, Some("planner"), None, need["klass"].as_str(), None, need["floor"].as_str(), need["least"].as_str()).await.unwrap();
+    assert_eq!((&routed["ok"], &routed["stall"]), (&json!(true), &json!("deep1")), "the cheaper fast model is never offered: {routed}");
+
+    // the kernel checks its own meter: an answer the meter says a lesser AI model served is not accepted, and the job stops
+    let metered = |ask: String, stall: &'static str, klass: &'static str| {
+        let (g, u) = (&g, u.clone());
+        async move {
+            g.client()
+                .execute(
+                    "INSERT INTO spine_meter (did, model, tokens_in, tokens_out, at, ok, scope, ask, stall, klass) VALUES ('did:orreth:agent:x', 'm', 1, 1, clock_timestamp(), true, $1, $2, $3, $4)",
+                    &[&u, &ask, &stall, &klass],
+                )
+                .await
+                .unwrap();
+        }
+    };
+    metered(plan_ask.clone(), "quick1", "fast").await;
+    replies(&g, &plan_ask, &plan("draft"), reply::PLAN).await;
+    let refused = page_at(port, &jb, &grave_job, "stuck", 1).await;
+    assert_eq!(refused["says"], json!(depth::not_accepted_words("planner", Some("fast"), "very-high")), "{refused}");
+    assert_eq!(refused["depth"]["served"], json!(["planner: served by quick1 (fast class)."]), "{refused}");
+    assert_eq!(refused["plan"], Value::Null, "a plan written below the minimum is not kept");
+
+    // its owner asks again; served at the minimum this time, the plan is kept and goes to the critic
+    let (st, again) = knock(port, "POST", "/plans/again", Some(&json!({"intention_id": grave_job})), &jb).await;
+    assert_eq!((st, &again["page"]["state"]), (200, &json!("planning")), "{again}");
+    let (plan_ask, _, _) = asks_of(&g, &grave_job).await;
+    metered(plan_ask.clone(), "deep1", "deep").await;
+    replies(&g, &plan_ask, &plan("draft"), reply::PLAN).await;
+    let checking = page_at(port, &jb, &grave_job, "checking", 1).await;
+    assert_eq!(checking["depth"]["served"], json!(["planner: served by deep1 (deep class)."]), "{checking}");
+    assert_eq!(checking["depth"]["runs"], json!("Planning and judging run at very high depth: AI models of the deep class."), "{checking}");
+
+    // the agent that could not think (its budget is spent, say): the job waits, and is asked again by itself
+    let (_, critic_ask, _) = asks_of(&g, &grave_job).await;
+    g.client()
+        .execute("UPDATE spine_asks SET status = 'replied', reply = $1 WHERE ask_id = $2", &[&format!("{} — the budget for today is spent.", depth::CANNOT_THINK), &critic_ask])
+        .await
+        .unwrap();
+    let mut asked_again = String::new();
+    for _ in 0..60 {
+        asked_again = asks_of(&g, &grave_job).await.1;
+        if asked_again != critic_ask && !asked_again.is_empty() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    assert!(asked_again != critic_ask, "the critic is asked again by the kernel's own beat");
+    let waits: i32 = g.client().query_one("SELECT waits FROM spine_plan_makings WHERE intention_id = $1", &[&grave_job]).await.unwrap().get(0);
+    assert_eq!(waits, 1, "one start after waiting is counted");
+
+    // a job that carries nothing to raise it has no minimum, and says so
+    let (_, plain) = knock(port, "GET", &format!("/plans?intention={report}"), None, &jb).await;
+    assert_eq!((&plain["page"]["depth"]["minimum"], &plain["page"]["depth"]["says"]), (&Value::Null, &json!("Nothing this job carries sets a minimum depth.")), "{plain}");
 
     lit.stop().await;
     let _ = std::fs::remove_dir_all(&home);

@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §5 · §10), the Rust kernel's proof on the rig · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): an approved plan's work now starts on the kernel's beat, so the page may already say `running` where this proof waited for `approved` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): a plan that brings in a tool server is read by security and the toolkeeper before it is proposed · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the critical job's proof puts a deep AI model in the Stable, since the minimum depth lets no lesser one plan it · 2026-12-31
 //! SLICE 4 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test approval -- --nocapture
@@ -441,6 +442,14 @@ async fn one_approval_and_the_door_reads_the_plan() {
     assert_eq!(said.as_deref(), Some(planning::READY_READS));
 
     // 8. a reviewer said the plan must not go on: the owner may still approve, and it takes the six-digit code
+    // 8b: a critical job is planned and judged at very high depth, so a deep AI model must be in the Stable or the job waits
+    g.client()
+        .execute(
+            "INSERT INTO spine_services (name, scope, kind, did, manifest, manifest_hash, placement, state, by_did) VALUES ('deep1', $1, 'mind', $2, $3, 'sha256:m', 'cloud', 'healthy', 'did:orreth:person:jb')",
+            &[&u, &format!("did:orreth:service:deep1-{tok}"), &json!({"class": "deep", "model": "test-deep", "provider": "anthropic", "price": {"in": 1.0, "out": 1.0}}).to_string()],
+        )
+        .await
+        .unwrap();
     let mut hard = form();
     hard["questions"] = json!([]);
     hard["criticality"] = json!("critical");

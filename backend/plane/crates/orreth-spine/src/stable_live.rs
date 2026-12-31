@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W200 (JB's word 2026-12-24: the Monitor stood blank 7 to 10 s after every restart): `reconcile` reads the agents' gateway ledgers side by side, eight at a time · 2026-12-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: the meter wears its world · 2026-09-25
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the perf cure before sp2 (JB's word 2026-09-29): `mind_line_with` over pre-fetched rows — the crew door reads the Stable once, not once per body · 2026-09-29
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): `resolve_for_floor` (no lesser AI model under a minimum) · the meter keeps the class that served · 2026-12-31
 //! THE STABLE on the ground — the live half of `orreth_spine.stable` (P6.5 sp3
 //! · 0009 §2 · 0019 · 0058; JB's lock 2026-09-24: LiteLLM executes, the
 //! registry knows and decides): stalls (services of kind mind, each a model
@@ -143,6 +144,24 @@ pub async fn resolve_for<C: GenericClient>(
             model,
         },
     ))
+}
+
+/// `stable.resolve_for` under a minimum (8b rows 7 and 8): `floor` is the class no lesser AI model may
+/// serve, `least` the minimum depth it comes from (`depth::route`).
+#[allow(clippy::too_many_arguments)]
+pub async fn resolve_for_floor<C: GenericClient>(
+    c: &C,
+    scope: &str,
+    subject: Option<&str>,
+    model: Option<&str>,
+    klass: Option<&str>,
+    pin: Option<&str>,
+    floor: Option<&str>,
+    least: Option<&str>,
+) -> Result<Value, RoadError> {
+    let stalls = services_live::rows(c, scope, Some("mind")).await?;
+    let assigned = assignments(c, scope).await?;
+    Ok(crate::depth::route(&stalls, &assigned, ResolveAsk { subject, klass, pin, model }, floor, least))
 }
 
 // ---- the facts ------------------------------------------------------------------------------------
@@ -619,8 +638,8 @@ pub async fn meter(
     g.client()
         .execute(
             "INSERT INTO spine_meter (did, model, tokens_in, tokens_out, at, service, usd, stall, request_id, ok, \
-             note, scope, marker, root, origin) VALUES ($1, $2, $3, $4, clock_timestamp(), $5, $6, $7, $8, $9, $10, $11, \
-             $12, $13, $14)",
+             note, scope, marker, root, origin, klass) VALUES ($1, $2, $3, $4, clock_timestamp(), $5, $6, $7, $8, $9, $10, $11, \
+             $12, $13, $14, (SELECT manifest::jsonb->>'class' FROM spine_services WHERE scope = $11 AND kind = 'mind' AND name = $7 LIMIT 1))",
             &[&did, &model, &tin, &tout, &service, &usd, &stall, &request_id, &ok, &note, &scope, &marker, &root, &origin],
         )
         .await?;

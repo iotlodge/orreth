@@ -4280,6 +4280,14 @@ ask: more building per test run. Both are in the Console only; neither kernel ch
 | 222 | The group and the drawer are kept in the page, not by the kernel, so a reload loses both and nothing is recorded. Chosen to keep this change out of both kernels. Kernel-kept groups belong with the 0.3.0 Console rework, or sooner on JB's word. Mine. |
 | 223 | The planner's check counts answers that could not be used as a plan as a concern only when they are one in three or more of what the kernel asked for. Fewer is said in the check's words. The line is one in three because the planner's shipped known cases hold one in three to be a concern. (JB's yes to the change; the line is mine.) |
 | 224 | Both kernels send the Console page with an instruction that a browser must not keep it. (JB's yes.) |
+| 225 | Reasoning depth chooses the class of AI model: low is fast, medium is standard, high and very high are deep, auto leaves each agent on the model it is set to unless a minimum applies. A pinned or assigned model still wins when there is no minimum. (JB's yes to 8b row 1, 2026-12-31.) |
+| 226 | A job has a minimum depth worked out by fixed code on both kernels from what it carries: critical is very high; high criticality, restricted data, any rule tag, or a grave act in the plan is high; a job built under another is held to at least that job's minimum; the highest wins. Nothing lowers it. (JB's locks, 8b rows 2, 3, 5.) |
+| 227 | The minimum binds the asks by which the kernel has a plan written, checked, reviewed and looked back on, known by their fixed opening words. It does not bind the agent doing an objective. (JB's lock, row 4.) |
+| 228 | Under a minimum the Stable is shown only models at that class or above, so it cannot fall to a lesser one; an assignment below the minimum is skipped for that job. Mine. |
+| 229 | The meter keeps the class of the model that served each call. An answer the meter shows was served below the minimum is not accepted, its plan is not kept, and the job stops for its owner to ask again. A missing meter line or class is accepted and said on the page. (Row 7; the last two choices are mine.) |
+| 230 | When no model at the minimum is up, or the agent answers that it cannot think, the job waits, says so on its page, and is started again by the kernel's own beat; after three starts where the agent still cannot think it stops and asks for its owner. Nothing is asked while no model at the minimum is up. (Row 8; the count of three and the check before asking are mine.) |
+| 231 | A grave act in a plan written below the new minimum has the plan written again at the higher depth, counted as one of the three writings. (Row 6.) |
+| 232 | "Very high" picks the same class as "high". Asking a model for extended thinking is not built. Mine, and said to JB as a shortfall against what I told him. |
 
 ---
 

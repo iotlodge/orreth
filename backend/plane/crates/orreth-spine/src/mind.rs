@@ -5,6 +5,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the door carries `acquire` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the door carries `weather` · `mark` · `purge-memory` (with the W193 check before the hold) · `seal-record` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the tool door reads the plan before it holds an act for a person (`plans_live::cover`); a hold under a planned job says why · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): the job an ask belongs to names the class of AI model, a minimum lets no lesser model serve, and the meter keeps the class that served · 2026-12-31
 //! THE MIND, FROM RUST (canon 0012 §17, B1b). A firmware agent is the kernel's own program
 //! started in another mode (`orrethd agent …`), a process of its own. This module is that
 //! process's lane to its AI model: the Stable decides which model, the agent's own key pays,
@@ -717,9 +718,9 @@ async fn meter_line(
     g.client()
         .execute(
             "INSERT INTO spine_meter (did, model, tokens_in, tokens_out, at, service, usd, stall, request_id, ok, note, \
-             scope, ask, marker, root, origin, observation_id) VALUES ($1, $2, $3, $4, clock_timestamp(), $5, $6, $7, $8, \
-             $9, $10, $11, $12, $13, $14, $15, $16)",
-            &[&who.did, &model, &tin, &tout, &service, &usd, &stall, &request_id, &ok, &note, &who.scope, &ask, &marker, &root, &origin, &seen],
+             scope, ask, marker, root, origin, observation_id, klass) VALUES ($1, $2, $3, $4, clock_timestamp(), $5, $6, $7, $8, \
+             $9, $10, $11, $12, $13, $14, $15, $16, (SELECT manifest::jsonb->>'class' FROM spine_services WHERE scope = $17 AND kind = 'mind' AND name = $7 LIMIT 1))",
+            &[&who.did, &model, &tin, &tout, &service, &usd, &stall, &request_id, &ok, &note, &who.scope, &ask, &marker, &root, &origin, &seen, u],
         )
         .await?;
     Ok(())
@@ -835,7 +836,10 @@ pub async fn think(
     };
     let u = who.universe.scope.clone();
     // the Stable decides the mind
-    let d = stable_live::resolve_for(g.client(), &u, Some(who.name), mind.model.as_deref(), mind.class.as_deref(), mind.pin.as_deref())
+    // 8b row 1: the job this ask belongs to names the class · rows 7 and 8: under a minimum no lesser model may serve
+    let need = crate::planning_live::need_for(g.client(), &u, who.ask).await?;
+    let klass = need["klass"].as_str().or(mind.class.as_deref());
+    let d = stable_live::resolve_for_floor(g.client(), &u, Some(who.name), mind.model.as_deref(), klass, mind.pin.as_deref(), need["floor"].as_str(), need["least"].as_str())
         .await?;
     if !crate::py::truthy(&d["ok"]) {
         let words = format!("I cannot think right now \u{2014} {}.", d["reason"].as_str().unwrap_or("no mind could serve"));

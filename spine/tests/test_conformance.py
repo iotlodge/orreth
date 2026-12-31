@@ -37,6 +37,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): each objective to its agent, and the live picture — the `delivery_*` kinds (delivery-v0) and the `drawing` kinds (drawing-v0) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): the gap road — the `gap_*` kinds (gaps-v0); `delivery_ask` carries what was built and what the person added · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30): close and learn — the `closing_*` kinds (closing-v0) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the `depth_*` kinds (depth-v0) · 2026-12-31
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -48,7 +49,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, chain, character, closing, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, chain, character, closing, depth, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -1530,6 +1531,31 @@ def test_fixture(contract, case):
         assert planning.proposed_payload(inp["plan_id"], inp["intention_id"], inp["version"], inp["pin"]) == exp["payload"]
     elif kind == "planning_names":
         assert planning.names() == exp
+    elif kind == "depth_minimum":                # 0.3.0 section 8b, steps B and C (depth-v0): depth chooses the model, and the minimum depth
+        assert depth.minimum(inp["chars"], inp["grave"]) == exp
+    elif kind == "depth_min_words":
+        assert depth.min_words(inp["least"], inp["why"]) == exp["words"]
+    elif kind == "depth_run_at":
+        assert depth.run_at(inp["named"] if inp["named"] in depth.ORDER else None, inp["least"]) == exp["depth"]
+    elif kind == "depth_runs_words":
+        assert depth.runs_words(inp["named"], inp["least"]) == exp["words"]
+    elif kind == "depth_need":
+        assert depth.need(inp["bound"], inp["chars"], inp["least"]) == exp
+    elif kind == "depth_meets":
+        assert depth.meets(inp["served"], inp["least"]) == exp["meets"]
+    elif kind == "depth_bound":
+        assert depth.bound(inp["text"], inp["heads"]) == exp["bound"]
+    elif kind == "depth_route":
+        assert depth.route(stable.resolve, inp["stalls"], inp["assignments"], subject=inp["subject"], klass=inp["klass"], pin=inp["pin"],
+                           model=inp["model"], floor=inp["floor"], least=inp["least"]) == exp
+    elif kind == "depth_wait_words":
+        assert depth.wait_words(inp["who"], inp["least"]) == exp["words"]
+    elif kind == "depth_not_accepted":
+        assert depth.not_accepted_words(inp["who"], inp["served"], inp["least"]) == exp["words"]
+    elif kind == "depth_served_words":
+        assert depth.served_words(inp["who"], inp["stall"], inp["served"]) == exp["words"]
+    elif kind == "depth_names":
+        assert depth.names() == exp
     elif kind == "chain_rule":                   # 0.3.0 A3 THE STAMP (chain-v0)
         assert {"rule": chain.rule_of(inp["by"]), "person": chain.is_person(inp["by"])} == exp
     elif kind == "chain_yes_kind":

@@ -5,6 +5,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, THE GATEWAY: every mind through LiteLLM with the body's own key; the meter in dollars · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: the meter wears its world (scope) · 2026-09-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): every lane checks the body and the AI model before a thought (`origin_refusal`) · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): the job an ask belongs to names the class of AI model, a minimum lets no lesser model serve, and the meter keeps the class that served · 2026-12-31
 """The gateway lane v0 (canon 0004): no mind thinks off-meter.
 
 Every model call in the new world goes through here: the thought runs,
@@ -59,6 +60,7 @@ def ensure_schema(conn) -> None:
         # honest failure (ok = false with its reason), and a confessed degrade
         cur.execute("ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS usd double precision")
         cur.execute("ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS stall text")
+        cur.execute("ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS klass text")   # 8b row 7: the class of the AI model that served, as it stood then
         cur.execute("ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS ask text")   # Phase 8 sp5: the ask a thought served (Cost)
         cur.execute("ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS request_id text")
         cur.execute("ALTER TABLE spine_meter ADD COLUMN IF NOT EXISTS ok boolean NOT NULL DEFAULT true")
@@ -87,14 +89,16 @@ def meter(conn, did: str, model: str, tokens_in: int, tokens_out: int, *,
     dollars, the stall, the gateway's request id, the honest failure."""
     from . import services
     service = services.mind_did(conn, model) if stall is None else services.stall_did(conn, stall)
+    served = services.get(conn, stall) if stall else None          # 8b row 7: the meter keeps the class that served, so the minimum can be checked
+    klass = ((served or {}).get("manifest") or {}).get("class")
     from . import chain, objectives              # 0.3.0 A3 THE STAMP · A3b THE RECORDS
     with conn.transaction():
         cur = conn.cursor()
         cur.execute(
             "INSERT INTO spine_meter (did, model, tokens_in, tokens_out, at, service, usd, stall, request_id, ok, note,"
-            " scope, ask, marker, root, origin, observation_id)"
-            " VALUES (%s, %s, %s, %s, clock_timestamp(), %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-            (did, model, tokens_in, tokens_out, service, usd, stall, request_id, ok, note, _scope(), ask,   # Phase 8 sp5: the ask it served
+            " scope, klass, ask, marker, root, origin, observation_id)"
+            " VALUES (%s, %s, %s, %s, clock_timestamp(), %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            (did, model, tokens_in, tokens_out, service, usd, stall, request_id, ok, note, _scope(), klass, ask,   # Phase 8 sp5: the ask it served
              *chain.stamp(cur, ask, did), objectives.observation_of(cur, ask)))
 
 
@@ -141,9 +145,13 @@ class LiteLLMGateway:
 
     # -- the door --------------------------------------------------------------------
     def _decide(self, conn, *, did: str, subject: str | None, model: str | None, klass: str | None,
-                pin: str | None) -> dict:
-        from . import stable
-        d = stable.resolve_for(conn, subject=subject or did, model=model, klass=klass, pin=pin)
+                pin: str | None, ask: str | None = None) -> dict:
+        from . import planning, stable
+        need = planning.need_for(conn, ask)          # 8b row 1: the job's depth names the class · rows 7 and 8: no lesser model under a minimum
+        if need and need["klass"]:
+            klass = need["klass"]
+        d = stable.resolve_for(conn, subject=subject or did, model=model, klass=klass, pin=pin,
+                               floor=(need or {}).get("floor"), least=(need or {}).get("least"))
         if not d["ok"]:
             raise MindUnavailable(d["reason"])
         return d
@@ -260,7 +268,7 @@ class LiteLLMGateway:
         ensure_schema(conn)
         stall = None
         try:
-            d = self._decide(conn, did=did, subject=subject, model=model, klass=klass, pin=pin)
+            d = self._decide(conn, did=did, subject=subject, model=model, klass=klass, pin=pin, ask=ask)
             stall = d["stall"]
             no = origin_refusal(conn, did, subject=subject, stall=stall, ask=ask)     # 0.3.0 A2: THE ORIGIN LAW · A3: THE STAMP
             if no:
@@ -286,7 +294,7 @@ class LiteLLMGateway:
         ensure_schema(conn)
         stall = None
         try:
-            d = self._decide(conn, did=did, subject=subject, model=model, klass=klass, pin=pin)
+            d = self._decide(conn, did=did, subject=subject, model=model, klass=klass, pin=pin, ask=ask)
             stall = d["stall"]
             no = origin_refusal(conn, did, subject=subject, stall=stall, ask=ask)     # 0.3.0 A2: THE ORIGIN LAW · A3: THE STAMP
             if no:

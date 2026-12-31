@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import crafts, gateway, hull, intake, intent, planning, plans, reply, resident
+from orreth_spine import crafts, gateway, hull, intake, intent, planning, plans, reply, resident, stable
 from tests.test_firstlight import world          # noqa: F401  (a world of this test's own, with an owner)
 from tests.test_intake import FORM, TAVILY, _ask, _replies
 from tests.test_proof import _person
@@ -73,7 +73,7 @@ def test_the_tavily_job_is_planned_checked_reviewed_and_put_in_front_of_its_owne
     assert asked["to"] == "planner" and asked["status"] != "refused" and asked["text"].startswith(planning.PLAN_HEAD)
     assert "Under which name is the Tavily key kept? — TAVILY_API_KEY" in asked["text"] and "- toolkeeper (firmware)" in asked["text"]
     assert "data confidential" in asked["text"]
-    assert planning.turn(pg) == {"opened": 0, "kept": 0, "again": 0, "review": 0, "proposed": 0, "stuck": 0, "stopped": 0}
+    assert planning.turn(pg) == {"opened": 0, "kept": 0, "again": 0, "review": 0, "proposed": 0, "stuck": 0, "stopped": 0, "waiting": 0, "resumed": 0}
 
     # 2. a reply that is not a plan goes back to the planner with the reason
     _replies(pg, m["plan_ask"], {"summary": "soon", "objectives": [{"key": "x", "words": "do it"}], "gaps": []}, reply.PLAN)
@@ -152,7 +152,9 @@ def test_the_tavily_job_is_planned_checked_reviewed_and_put_in_front_of_its_owne
 def test_silence_is_named_the_rounds_are_bounded_and_a_stuck_plan_can_be_asked_for_again(pg, world, monkeypatch):
     me = world["me"]
     _here(pg, "librarian", "intentops", "planner", "critic", "security", "mitl", "toolkeeper")
-    # critical work with card data: both reviewers, each with its reason
+    # critical work with card data: both reviewers, each with its reason. Critical work must be planned at very high depth (8b row 3),
+    # so an AI model of the deep class must be on the shelf or the job would wait (see test_depth.py)
+    stable.register_mind(pg, "deep1", stable.deal("claude-deep-test", "anthropic", klass="deep"), by=me)
     done = _answered(pg, me, words="update the production payment router and deploy it", form=dict(FORM, questions=[]), given={},
                      chars={"criticality": "critical"})
     iid = done["intention_id"]

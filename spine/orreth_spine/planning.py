@@ -3,6 +3,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the states `running` · `done` · `blocked`; the page carries the work's picture (`work`) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the toolkeeper reviews a plan that changes the shelf of tools, and security a plan that brings in a tool server; the page says which job a job builds for (`builds`) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the planner is handed a kept plan the owner chose to start from; the page carries the job's close · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): THE MINIMUM DEPTH — set when the making opens and raised by a grave act in the plan (written again at the higher depth), no ask filed that no model at the minimum can serve (the job waits and starts again by itself), each answer checked against the meter · 2026-12-31
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -51,6 +52,7 @@ from __future__ import annotations
 import json
 
 from . import character
+from . import depth
 from . import envelope as ev
 from . import ids
 from . import plans
@@ -63,11 +65,13 @@ ROUNDS_MAX = 3                       # the planner writes the plan at most this 
 PLAN_WAIT_S = 300
 CRITIC_WAIT_S = 240
 REVIEW_WAIT_S = 240
-STATES = ("planning", "checking", "review", "proposed", "stuck", "stopped", "approved", "refused", "running", "done", "blocked")
-MOVING = ("planning", "checking", "review")
+STATES = ("planning", "checking", "review", "proposed", "stuck", "stopped", "approved", "refused", "running", "done", "blocked", "waiting")
+MOVING = ("planning", "checking", "review", "waiting")
 PLAN_HEAD = "WRITE THE PLAN"         # the words each of the kernel's asks opens with; an agent's own flow routes on them
 CRITIC_HEAD = "CHECK THIS PLAN"
 REVIEW_HEAD = "REVIEW THIS PLAN"
+LOOK_HEAD = "LOOK BACK ON THIS JOB"  # `closing.LOOK_HEAD`: the critic's look back is a judgement of the job too
+BOUND_HEADS = (PLAN_HEAD, CRITIC_HEAD, REVIEW_HEAD, LOOK_HEAD)   # 8b row 4: the asks the minimum depth binds — planning and judging, never the doing
 PLAN_PROPOSED = "orreth.plan.proposed.v1"
 CAUSE_PROPOSED = "the plan was checked and reviewed, and is ready for a person to read"
 
@@ -82,6 +86,7 @@ SAYS = {
     "blocked": "The work on this plan has stopped before the end.",
     "refused": "You sent this plan back. Nothing on it will run. You can ask for it to be written again.",
     "stuck": "The plan could not be written.",
+    "waiting": "Waiting for an AI model that can think at the depth this job needs. The job starts again by itself when one is there.",
     "stopped": "The job was stopped.",
 }
 AGAIN = "The planner is writing the plan again, with the points raised."
@@ -297,8 +302,8 @@ def says(state: str, round_no: int = 1, note: str | None = None, names=()) -> st
         return AGAIN
     if state == "review" and names:
         return "The plan is with its reviewers: " + ", ".join(names) + "."
-    if state == "stuck":
-        return note or SAYS["stuck"]
+    if state in ("stuck", "waiting"):
+        return note or SAYS[state]
     if state == "approved" and note == APPROVED_BY_RULE:
         return APPROVED_BY_RULE
     return SAYS.get(state, "")
@@ -318,7 +323,7 @@ def names() -> dict:
     return {"planner": PLANNER, "critic": CRITIC, "reviewers": list(REVIEWERS), "shelf_acts": list(SHELF_ACTS), "rounds_max": ROUNDS_MAX,
             "plan_wait_s": PLAN_WAIT_S, "critic_wait_s": CRITIC_WAIT_S, "review_wait_s": REVIEW_WAIT_S,
             "states": list(STATES), "moving": list(MOVING), "plan_head": PLAN_HEAD, "critic_head": CRITIC_HEAD,
-            "review_head": REVIEW_HEAD, "proposed": PLAN_PROPOSED, "cause_proposed": CAUSE_PROPOSED,
+            "review_head": REVIEW_HEAD, "bound_heads": list(BOUND_HEADS), "proposed": PLAN_PROPOSED, "cause_proposed": CAUSE_PROPOSED,
             "words": dict(SAYS, again=AGAIN, ready=READY, planner_away=PLANNER_AWAY, planner_unread=PLANNER_UNREAD,
                           critic_away=CRITIC_AWAY, critic_unread=CRITIC_UNREAD, rounds_spent=ROUNDS_SPENT,
                           no_making=NO_MAKING, not_yours=NOT_YOURS, not_stuck=NOT_STUCK, stop_said=STOP_SAID,
@@ -345,11 +350,14 @@ def ensure_schema(conn) -> None:
             " round integer NOT NULL DEFAULT 1, plan_ask text, critic_ask text, plan_id text, summary text,"
             " critique text, reviews text, found text, notes text, known text, said_ask text,"
             " at timestamptz NOT NULL DEFAULT now(), state_at timestamptz NOT NULL DEFAULT now())")
+        # 8b rows 2 to 8: the job's minimum depth as it stands, what it waits to ask again, how often it was started again, who served
+        for col in ("min_depth text", "wait_for text", "waits integer NOT NULL DEFAULT 0", "served text"):
+            cur.execute(f"ALTER TABLE spine_plan_makings ADD COLUMN IF NOT EXISTS {col}")
         cur.execute("CREATE INDEX IF NOT EXISTS spine_plan_makings_state ON spine_plan_makings (scope, state)")
 
 
 _COLS = ("making_id, intention_id, intake_id, person, session, words, answered, state, round, plan_ask, critic_ask,"
-         " plan_id, summary, critique, reviews, found, notes, known, said_ask, at, state_at")
+         " plan_id, summary, critique, reviews, found, notes, known, said_ask, at, state_at, min_depth, wait_for, waits, served")
 
 
 def _j(v, default):
@@ -364,6 +372,7 @@ def _row(r) -> dict:
             "critic_ask": r[10], "plan_id": r[11], "summary": r[12] or "", "critique": _j(r[13], None), "reviews": reviews,
             "found": _j(r[15], []), "notes": notes, "known": _j(r[17], {"agents": [], "tools": []}), "said_ask": r[18],
             "at": r[19].isoformat(), "state_at": r[20].isoformat(),
+            "min_depth": r[21], "wait_for": r[22], "waits": r[23] or 0, "served": _j(r[24], {}),
             "says": says(state, round_no, notes[-1] if notes else None, [x["name"] for x in reviews if x.get("asked")])}
 
 
@@ -428,6 +437,116 @@ def _file(conn, to: str, text: str, row: dict, marker: str | None) -> str | None
     return _one(dispatch.submit_ask(conn, text, person=row["person"], to=[to], parent_marker=marker, kind="thought"))
 
 
+# ---- 8b: the minimum depth ---------------------------------------------------------------------------
+
+def _grave(body: dict | None) -> bool:
+    return any(a.get("kind") == "grave" for o in (body or {}).get("objectives") or [] for a in o.get("acts") or [])
+
+
+def _least(conn, it: dict, grave: bool) -> dict:
+    """The job's minimum depth and why: the table over what it carries, and never less than the job it was
+    built under (row 4)."""
+    m = depth.minimum(it.get("characteristics"), grave)
+    up = get(conn, it["parent"]) if it.get("parent") else None
+    if up and depth.rank(up.get("min_depth")) > depth.rank(m["depth"]):
+        m = {"depth": up["min_depth"], "why": m["why"] + [f"the job it was built under is held to {depth.SAID[up['min_depth']]} depth"]}
+    return m
+
+
+def need_for(conn, ask: str | None) -> dict | None:
+    """What the Stable must give this ask (`depth.need`, with `least`): read by the gateway before every
+    thought. None for an ask that belongs to no job."""
+    if not ask:
+        return None
+    cur = conn.cursor()
+    cur.execute("SELECT to_regclass('spine_asks') IS NOT NULL AND to_regclass('spine_markers') IS NOT NULL"
+                " AND to_regclass('spine_intentions') IS NOT NULL AND to_regclass('spine_plan_makings') IS NOT NULL")
+    if not cur.fetchone()[0]:
+        return None
+    cur.execute("SELECT a.text, i.attrs, k.min_depth FROM spine_asks a JOIN spine_markers m ON m.marker_id = a.marker"
+                " JOIN spine_intentions i ON i.marker = coalesce(m.root, m.marker_id) AND i.scope = %s"
+                " LEFT JOIN spine_plan_makings k ON k.intention_id = i.intention_id WHERE a.ask_id = %s", (ev.universe(), ask))
+    r = cur.fetchone()
+    if r is None:
+        return None
+    n = depth.need(depth.bound(r[0], BOUND_HEADS), _j(r[1], {}), r[2])
+    return dict(n, least=r[2] if n["floor"] else None)
+
+
+def _can(conn, to: str, least) -> bool:
+    """Is an AI model at the minimum there for this agent right now? Asked before the ask is filed (row 8)."""
+    if depth.rank(least) < 0:
+        return True
+    from . import stable
+    k = depth.klass(least)
+    return bool(stable.resolve_for(conn, subject=to, klass=k, floor=k, least=least)["ok"])
+
+
+def _wait(conn, row: dict, stage: str, to: str, *, tried: bool = False) -> None:
+    """The job waits for an AI model at its minimum, said plainly. `tried`: an agent was asked and could not think."""
+    notes = list(row["notes"])
+    words = depth.wait_words(to, row["min_depth"])
+    if not notes or notes[-1] != words:
+        notes.append(words)
+    _set(conn, row["making_id"], "waiting", wait_for=stage, notes=notes, waits=row["waits"] + (1 if tried else 0))
+
+
+def _ask(conn, row: dict, it: dict, stage: str, to: str, text: str) -> str | None:
+    """File one of the job's planning or judging asks, or set the job waiting when no model at its minimum
+    can serve it. None means waiting."""
+    if not _can(conn, to, row.get("min_depth")):
+        _wait(conn, row, stage, to)
+        return None
+    return _file(conn, to, text, row, it["marker"])
+
+
+def _answer(conn, row: dict, who: str, stage: str, ask_id: str | None, reply) -> str:
+    """Read one answer against the minimum (rows 7 and 8): `ok`, or `waiting` / `stuck` when the job was moved."""
+    least = row.get("min_depth")
+    cur = conn.cursor()
+    cur.execute("SELECT stall, klass FROM spine_meter WHERE ask = %s AND ok ORDER BY meter_id", (ask_id,))
+    calls = cur.fetchall()
+    lowest = min((k for _, k in calls if depth.class_rank(k) >= 0), key=depth.class_rank, default=None)
+    row["served"] = dict(row["served"], **{who: {"stall": calls[-1][0] if calls else None, "class": lowest}})
+    cur.execute("UPDATE spine_plan_makings SET served = %s WHERE making_id = %s", (json.dumps(row["served"]), row["making_id"]))
+    if depth.rank(least) < 0:
+        return "ok"
+    if isinstance(reply, str) and reply.lstrip().startswith(depth.CANNOT_THINK):
+        if row["waits"] >= depth.WAITS_MAX:
+            _stuck(conn, row, depth.WAITED_OUT)
+            return "stuck"
+        _wait(conn, row, stage, who, tried=True)
+        return "waiting"
+    if depth.meets(lowest, least) is False:
+        _stuck(conn, row, depth.not_accepted_words(who, lowest, least))
+        return "stuck"
+    return "ok"
+
+
+def _resume(conn, row: dict, it: dict) -> bool:
+    """A waiting job is started again where it stopped, when an AI model at its minimum is there."""
+    stage = row["wait_for"] or "planning"
+    plan = plans.get(conn, row["plan_id"]) if row["plan_id"] else None
+    if stage != "planning" and plan is None:
+        stage = "planning"
+    to = PLANNER if stage == "planning" else CRITIC if stage == "checking" else \
+        next((r["name"] for r in row["reviews"] if r.get("asked") and not r.get("settled")), "security")
+    if not _can(conn, to, row["min_depth"]):
+        return False
+    if stage == "planning":
+        kn = known(conn)
+        ask = _ask(conn, row, it, "planning", PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn) + _start(conn, row["intention_id"]))
+        if ask:
+            _set(conn, row["making_id"], "planning", plan_ask=ask, known=kn)
+    elif stage == "checking":
+        ask = _ask(conn, row, it, "checking", CRITIC, critic_ask(row["words"], it["characteristics"], plan["body"], row["found"], row["round"]))
+        if ask:
+            _set(conn, row["making_id"], "checking", critic_ask=ask)
+    else:
+        _to_review(conn, row, it, plan["body"], row["critique"], row["notes"])
+    return True
+
+
 def _start(conn, intention_id: str) -> str:
     """Slice 7: when the owner chose to start this job from a plan they kept, the planner is handed it."""
     from . import closing
@@ -446,21 +565,28 @@ def open_for(conn, intake_row: dict) -> dict | None:
                 for q in intake_row.get("questions") or []]
     kn = known(conn)
     mid = ids.mint("mkg", 6)
-    row = {"person": intake_row["person"]}
-    ask = _file(conn, PLANNER, plan_ask(intake_row["words"], answered, it["characteristics"], kn) + _start(conn, it["intention_id"]), row, it["marker"])
-    conn.cursor().execute(
+    least = _least(conn, it, False)["depth"]             # 8b row 4: the minimum is set here, where the job's planning starts
+    conn.cursor().execute(                               # the row first, so the gateway finds the job's minimum when the planner thinks
         "INSERT INTO spine_plan_makings (making_id, scope, intention_id, intake_id, person, session, words, answered, state,"
-        " round, plan_ask, known) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'planning', 1, %s, %s) ON CONFLICT (intention_id) DO NOTHING",
+        " round, known, min_depth) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'planning', 1, %s, %s) ON CONFLICT (intention_id) DO NOTHING",
         (mid, ev.universe(), it["intention_id"], intake_row["intake_id"], intake_row["person"], intake_row["session"],
-         intake_row["words"], json.dumps(answered), ask, json.dumps(kn)))
+         intake_row["words"], json.dumps(answered), json.dumps(kn), least))
+    row = get(conn, it["intention_id"])
+    if row is None or row["making_id"] != mid:
+        return row
+    ask = _ask(conn, row, it, "planning", PLANNER, plan_ask(intake_row["words"], answered, it["characteristics"], kn) + _start(conn, it["intention_id"]))
+    if ask:
+        conn.cursor().execute("UPDATE spine_plan_makings SET plan_ask = %s WHERE making_id = %s", (ask, mid))
     return get(conn, it["intention_id"])
 
 
 def _replan(conn, row: dict, it: dict, why: str, points, last: dict | None) -> None:
     kn = known(conn)
     again = {"why": why, "points": list(points or []), "last": plan_words(last) if last else None}
-    ask = _file(conn, PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn, again) + _start(conn, row["intention_id"]), row, it["marker"])
-    _set(conn, row["making_id"], "planning", round=row["round"] + 1, plan_ask=ask, known=kn)
+    conn.cursor().execute("UPDATE spine_plan_makings SET round = %s WHERE making_id = %s", (row["round"] + 1, row["making_id"]))
+    ask = _ask(conn, row, it, "planning", PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn, again) + _start(conn, row["intention_id"]))
+    if ask:
+        _set(conn, row["making_id"], "planning", plan_ask=ask, known=kn)
 
 
 def _stuck(conn, row: dict, note: str) -> None:
@@ -469,6 +595,13 @@ def _stuck(conn, row: dict, note: str) -> None:
 
 def _to_review(conn, row: dict, it: dict, body: dict, critique: dict | None, notes: list) -> None:
     rs = reviewers(it["characteristics"], body)
+    conn.cursor().execute("UPDATE spine_plan_makings SET critique = %s, notes = %s, reviews = %s WHERE making_id = %s",
+                          (json.dumps(critique), json.dumps(notes), json.dumps(rs), row["making_id"]))
+    row = dict(row, critique=critique, notes=notes, reviews=rs)
+    for r in rs:
+        if r["asked"] and not _can(conn, r["name"], row.get("min_depth")):     # row 8: every reviewer must be servable before any is asked
+            _wait(conn, row, "review", r["name"])
+            return
     for r in rs:
         if r["asked"]:
             r["ask"] = _file(conn, r["name"], review_ask(r["name"], r["why"], row["words"], it["characteristics"], body,
@@ -494,7 +627,7 @@ def turn(conn) -> dict:
     from . import intake, intent
     from . import reply as _reply
     ensure_schema(conn)
-    moved = {"opened": 0, "kept": 0, "again": 0, "review": 0, "proposed": 0, "stuck": 0, "stopped": 0}
+    moved = {"opened": 0, "kept": 0, "again": 0, "review": 0, "proposed": 0, "stuck": 0, "stopped": 0, "waiting": 0, "resumed": 0}
     cur = conn.cursor()
     cur.execute("SELECT i.intake_id FROM spine_intakes i WHERE i.scope = %s AND i.state = 'answered' AND i.intention_id IS NOT NULL"
                 " AND NOT EXISTS (SELECT 1 FROM spine_plan_makings m WHERE m.intention_id = i.intention_id) ORDER BY i.at LIMIT 50",
@@ -502,13 +635,17 @@ def turn(conn) -> dict:
     for (iid,) in cur.fetchall():
         if open_for(conn, intake.get(conn, iid)) is not None:
             moved["opened"] += 1
-    cur.execute(f"SELECT {_COLS} FROM spine_plan_makings WHERE scope = %s AND state IN ('planning', 'checking', 'review')"
+    cur.execute(f"SELECT {_COLS} FROM spine_plan_makings WHERE scope = %s AND state IN ('planning', 'checking', 'review', 'waiting')"
                 " ORDER BY at LIMIT 200", (ev.universe(),))
     for row in [_row(r) for r in cur.fetchall()]:
         it = intent.get(conn, row["intention_id"])
         if it is None or not it["active"]:
             _set(conn, row["making_id"], "stopped")
             moved["stopped"] += 1
+            continue
+        if row["state"] == "waiting":                    # 8b row 8: started again by itself when a model at the minimum is there
+            if _resume(conn, row, it):
+                moved["resumed"] += 1
             continue
         if row["state"] == "planning":
             a = _ask_state(conn, row["plan_ask"])
@@ -517,6 +654,10 @@ def turn(conn) -> dict:
             if a[0] != "replied":
                 _stuck(conn, row, PLANNER_AWAY)
                 moved["stuck"] += 1
+                continue
+            went = _answer(conn, row, PLANNER, "planning", row["plan_ask"], a[1])
+            if went != "ok":
+                moved[went] += 1
                 continue
             fields, summary, no = read_plan(_reply.loads(a[2], "replied"))
             kept = None
@@ -534,9 +675,31 @@ def turn(conn) -> dict:
                     moved["stuck"] += 1
                 continue
             found = check(kept["body"], row["known"])
-            ask = _file(conn, CRITIC, critic_ask(row["words"], it["characteristics"], kept["body"], found, row["round"]), row, it["marker"])
-            _set(conn, row["making_id"], "checking", plan_id=kept["plan_id"], summary=summary, found=found, critic_ask=ask)
-            moved["kept"] += 1
+            conn.cursor().execute("UPDATE spine_plan_makings SET plan_id = %s, summary = %s, found = %s, waits = 0 WHERE making_id = %s",
+                                  (kept["plan_id"], summary, json.dumps(found), row["making_id"]))
+            row = dict(row, plan_id=kept["plan_id"], summary=summary, found=found, waits=0)
+            raised = _least(conn, it, _grave(kept["body"]))["depth"]         # 8b row 6: a grave act in the plan raises the minimum
+            if depth.rank(raised) > depth.rank(row["min_depth"]):
+                named = (it["characteristics"] or {}).get("reasoning_depth")
+                written_at = depth.run_at(named if named in depth.ORDER else None, row["min_depth"])
+                conn.cursor().execute("UPDATE spine_plan_makings SET min_depth = %s WHERE making_id = %s", (raised, row["making_id"]))
+                row = dict(row, min_depth=raised)
+                if depth.rank(written_at) < depth.rank(raised):              # written by a lesser thought: written again, and that is a round
+                    row = dict(row, notes=row["notes"] + [depth.GRAVE_AGAIN])
+                    if row["round"] < ROUNDS_MAX:
+                        conn.cursor().execute("UPDATE spine_plan_makings SET notes = %s WHERE making_id = %s", (json.dumps(row["notes"]), row["making_id"]))
+                        _replan(conn, row, it, depth.GRAVE_AGAIN, [], kept["body"])
+                        moved["again"] += 1
+                    else:
+                        _stuck(conn, row, f"{depth.GRAVE_AGAIN} {ROUNDS_SPENT}")
+                        moved["stuck"] += 1
+                    continue
+            ask = _ask(conn, row, it, "checking", CRITIC, critic_ask(row["words"], it["characteristics"], kept["body"], found, row["round"]))
+            if ask:
+                _set(conn, row["making_id"], "checking", critic_ask=ask)
+                moved["kept"] += 1
+            else:
+                moved["waiting"] += 1
             continue
         plan = plans.get(conn, row["plan_id"]) if row["plan_id"] else None
         if plan is None:
@@ -550,6 +713,10 @@ def turn(conn) -> dict:
             notes = list(row["notes"])
             critique = None
             if a[0] == "replied":
+                went = _answer(conn, row, CRITIC, "checking", row["critic_ask"], a[1])
+                if went != "ok":
+                    moved[went] += 1
+                    continue
                 critique = read_judgement("critique", _reply.loads(a[2], "replied"))
                 if critique is None:
                     notes.append(CRITIC_UNREAD)
@@ -566,12 +733,15 @@ def turn(conn) -> dict:
             _to_review(conn, row, it, plan["body"], critique, notes)
             moved["review"] += 1
             continue
-        rs, waiting = row["reviews"], False
+        rs, waiting, went = row["reviews"], False, "ok"
         for r in rs:
             if not r.get("asked") or r.get("settled"):
                 continue
             a = _ask_state(conn, r.get("ask"))
             if a is not None and a[0] == "replied":
+                went = _answer(conn, row, r["name"], "review", r.get("ask"), a[1])
+                if went != "ok":
+                    break
                 j = read_judgement("assess", _reply.loads(a[2], "replied"))
                 if j is None:
                     r.update(settled=True, note=f"{r['name']}'s reply was not one of `clear`, `concerns` or `stop`, so it gave no review.")
@@ -581,6 +751,9 @@ def turn(conn) -> dict:
                 r.update(settled=True, note=f"{r['name']} did not answer, so it gave no review.")
             else:
                 waiting = True
+        if went != "ok":                                 # a reviewer could not think at the minimum, or was served below it
+            moved[went] += 1
+            continue
         if waiting:
             conn.cursor().execute("UPDATE spine_plan_makings SET reviews = %s WHERE making_id = %s", (json.dumps(rs), row["making_id"]))
             continue
@@ -659,8 +832,12 @@ def again(conn, intention_id: str, *, person: str) -> dict:
     if it is None or not it["active"]:
         raise PlanningRefused(plans.STOPPED)
     kn = known(conn)
-    ask = _file(conn, PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn) + _start(conn, row["intention_id"]), row, it["marker"])
-    _set(conn, row["making_id"], "planning", round=1, plan_ask=ask, known=kn, critique=None, reviews=[], found=[])
+    conn.cursor().execute("UPDATE spine_plan_makings SET round = 1, waits = 0, critique = NULL, reviews = '[]', found = '[]' WHERE making_id = %s",
+                          (row["making_id"],))
+    row = dict(row, round=1, waits=0, critique=None, reviews=[], found=[])
+    ask = _ask(conn, row, it, "planning", PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn) + _start(conn, row["intention_id"]))
+    if ask:
+        _set(conn, row["making_id"], "planning", plan_ask=ask, known=kn)
     return view(conn, intention_id, person=person)
 
 
@@ -677,6 +854,12 @@ def view(conn, intention_id: str, *, person: str) -> dict:
     page = {k: row[k] for k in ("making_id", "intention_id", "words", "state", "says", "round", "rounds_max", "summary",
                                 "critique", "found", "notes", "answered", "at", "state_at")}
     page["characteristics"] = character.effective(it.get("characteristics"))
+    least = _least(conn, it, _grave(plan["body"]) if plan else False) if it else {"depth": None, "why": []}   # 8b: the minimum depth, why, and who served
+    if depth.rank(row["min_depth"]) >= 0 and depth.rank(least["depth"]) < 0:
+        least = {"depth": row["min_depth"], "why": []}
+    page["depth"] = {"minimum": row["min_depth"], "says": depth.min_words(row["min_depth"], least["why"] or ["of what it carries"]),
+                     "runs": depth.runs_words((it.get("characteristics") or {}).get("reasoning_depth"), row["min_depth"]),
+                     "served": [depth.served_words(w, v.get("stall"), v.get("class")) for w, v in row["served"].items()]}
     page["reviews"] = [{k: r.get(k) for k in ("name", "asked", "why", "verdict", "why_said", "points", "note")} for r in row["reviews"]]
     page["headline"] = headline(row["reviews"])
     page["plan"] = None if plan is None else {k: plan[k] for k in ("plan_id", "version", "pin", "state", "body")}

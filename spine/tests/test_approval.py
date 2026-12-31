@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §5 · §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): a plan that brings in a tool server is read by security and the toolkeeper before it is proposed · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the critical job's proof puts a deep AI model in the Stable, since the minimum depth lets no lesser one plan it · 2026-12-31
 """Slice 4's laws, proven on JB's Tavily sentence: the page says what needs a
 yes by the kernel's own record of its tools, whatever the planner marked; the
 owner approves once, through the same held act every other yes uses; each act
@@ -15,7 +16,7 @@ import json
 
 import pytest
 
-from orreth_spine import dispatch, identities, intent, planning, plans, proof, reply, tools
+from orreth_spine import stable, dispatch, identities, intent, planning, plans, proof, reply, tools
 from tests.test_firstlight import world          # noqa: F401  (a world of this test's own, with an owner)
 from tests.test_intake import FORM, TAVILY, _ask, _replies
 from tests.test_planning import _answered, _here
@@ -198,6 +199,8 @@ def test_a_plan_that_only_reads_needs_no_approval_and_a_stopped_plan_needs_the_c
         planning.approve(pg, iid, person=me)
 
     # a reviewer said the plan must not go on: the owner may still approve, and it takes the six-digit code
+    # 8b: a critical job is planned and judged at very high depth, so a deep AI model must be in the Stable or the job waits
+    stable.register_mind(pg, "deep1", stable.deal("claude-deep-test", "anthropic", klass="deep"), by=me)
     stop = {"points": ["Nothing says how a bad change is put right"], "reason": "no way back", "verdict": "stop"}
     iid = _proposed(pg, me, _plan(), words="update the production payment router and deploy it", form=dict(FORM, questions=[]),
                     chars={"criticality": "critical"}, reviews={"mitl": stop})

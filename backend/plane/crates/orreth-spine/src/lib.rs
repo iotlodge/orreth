@@ -110,6 +110,7 @@ pub mod chips; // Phase 8 sp6
 pub mod identities; // 0.3.0 A1 (canon 0012 §4.3): IDENTITIES BORN OF AN APPROVAL — the pure half
 pub mod origin; // 0.3.0 A2 (canon 0012 §5): THE ORIGIN LAW — the pure half
 pub mod chain; // 0.3.0 A3 (canon 0012 §4.3): THE STAMP — the pure half
+pub mod depth; // 0.3.0 section 8b, steps B and C: depth chooses the model, and the minimum depth (pure)
 pub mod character; // 0.3.0 THE INTENTION ENGINE, slice 1: what an intention carries, what a person is cleared to see (pure)
 pub mod plans; // 0.3.0 THE INTENTION ENGINE, slice 1: THE PLAN IS A RECORD — the pure half
 pub mod query; // 0.3.0 A4b (canon 0012 §7): THE WALK — the lookup language: text → plan → one read-only statement (pure)

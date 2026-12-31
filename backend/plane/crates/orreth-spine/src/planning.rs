@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the states `approved` and `refused`, and their words · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the states `running` · `done` · `blocked`, and their words · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the toolkeeper reviews a plan that changes the shelf of tools, and security a plan that brings in a tool server · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): the state `waiting`, the asks the minimum depth binds (`BOUND_HEADS`) · 2026-12-31
 //! THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS — the
 //! pure rules, the twin of `orreth_spine.planning` (the reference), held to it by the
 //! fixture `planning-v0.json`.
@@ -26,8 +27,13 @@ pub const ROUNDS_MAX: i64 = 3;
 pub const PLAN_WAIT_S: i64 = 300;
 pub const CRITIC_WAIT_S: i64 = 240;
 pub const REVIEW_WAIT_S: i64 = 240;
-pub const STATES: [&str; 11] = ["planning", "checking", "review", "proposed", "stuck", "stopped", "approved", "refused", "running", "done", "blocked"];
-pub const MOVING: [&str; 3] = ["planning", "checking", "review"];
+pub const STATES: [&str; 12] = ["planning", "checking", "review", "proposed", "stuck", "stopped", "approved", "refused", "running", "done", "blocked", "waiting"];
+pub const MOVING: [&str; 4] = ["planning", "checking", "review", "waiting"];
+/// `closing.LOOK_HEAD`: the critic's look back is a judgement of the job too.
+pub const LOOK_HEAD: &str = "LOOK BACK ON THIS JOB";
+/// 8b row 4: the asks the minimum depth binds — planning and judging, never the doing.
+pub const BOUND_HEADS: [&str; 4] = [PLAN_HEAD, CRITIC_HEAD, REVIEW_HEAD, LOOK_HEAD];
+pub const SAY_WAITING: &str = "Waiting for an AI model that can think at the depth this job needs. The job starts again by itself when one is there.";
 /// The words each of the kernel's asks opens with; an agent's own flow routes on them.
 pub const PLAN_HEAD: &str = "WRITE THE PLAN";
 pub const CRITIC_HEAD: &str = "CHECK THIS PLAN";
@@ -392,6 +398,7 @@ pub fn says(state: &str, round_no: i64, note: Option<&str>, names: &[String]) ->
         "review" => SAY_REVIEW.into(),
         "proposed" => SAY_PROPOSED.into(),
         "stuck" => note.filter(|n| !n.is_empty()).unwrap_or(SAY_STUCK).to_string(),
+        "waiting" => note.filter(|n| !n.is_empty()).unwrap_or(SAY_WAITING).to_string(),
         "stopped" => SAY_STOPPED.into(),
         "approved" if note == Some(APPROVED_BY_RULE) => APPROVED_BY_RULE.into(),
         "approved" => SAY_APPROVED.into(),
@@ -422,6 +429,8 @@ pub fn proposed_payload(plan_id: &str, intention_id: &str, version: i64, the_pin
 pub fn names() -> Value {
     let mut out = names_base();
     out["shelf_acts"] = json!(SHELF_ACTS); // slice 6 (set apart: the one literal was at the macro's depth limit)
+    out["bound_heads"] = json!(BOUND_HEADS); // 8b row 4
+    out["words"]["waiting"] = json!(SAY_WAITING);
     out
 }
 

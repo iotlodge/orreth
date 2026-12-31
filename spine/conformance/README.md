@@ -559,3 +559,12 @@ the same files, unchanged — before any module earns the word "ported".
     (`input.words` · `kept` · `carry` → `suggested` · `not_offered`), `closing_evidence` (`input.numbers` · `looked` ·
     `note` → `expect.lines`); `closing_names` gains the new fixed words. `schema-v0.json`: version 44, still 80 tables
     (one new column, `spine_saved_plans.carried`).
+  - DEPTH CHOOSES THE MODEL, AND THE MINIMUM DEPTH (0.3.0 section 8b, steps B and C; 2026-12-31) — `depth-v0.json`
+    (381 cases, new): `depth_minimum` (`input.chars` · `grave` → `{depth, why}`), `depth_min_words` (`input.least` ·
+    `why` → `expect.words`), `depth_run_at` · `depth_runs_words` (`input.named` · `least`), `depth_need` (`input.bound` ·
+    `chars` · `least` → `{depth, klass, floor}`), `depth_meets` (`input.served` · `least` → true, false, or null when the
+    meter cannot say), `depth_bound` (`input.text` · `heads`), `depth_route` (the `resolve` inputs plus `floor` · `least`
+    → the routing decision; with a floor only stalls at that class or above are offered), `depth_wait_words` ·
+    `depth_not_accepted` · `depth_served_words`, `depth_names`. `planning-v0.json` (100): `planning_names` gains the
+    state `waiting`, its words and `bound_heads`; two `planning_says` cases for `waiting`. `schema-v0.json`: version 45,
+    still 80 tables (new columns: `spine_meter.klass`; `spine_plan_makings.min_depth` · `wait_for` · `waits` · `served`).

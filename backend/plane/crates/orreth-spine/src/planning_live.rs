@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the page carries the work's picture (`work`); `COLS` · `row` · `set` · `file` shared with `delivery_live` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the page says which job a job builds for (`builds`) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the planner is handed a kept plan the owner chose to start from; the page carries the job's close · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): THE MINIMUM DEPTH — set when the making opens and raised by a grave act in the plan (written again at the higher depth), no ask filed that no model at the minimum can serve (the job waits and starts again by itself), each answer checked against the meter · 2026-12-31
 //! THE MAKING OF A PLAN ON THE GROUND — the twin of the ground half of `orreth_spine.planning`.
 //! Once a job's form is answered the kernel reads what exists, asks the planner for the
 //! whole plan, keeps it, checks it against its own record, asks the critic, sends it back
@@ -18,12 +19,12 @@ use crate::planning::{
     PLANNER_UNREAD, PLAN_WAIT_S, READY, REVIEW_WAIT_S, ROUNDS_MAX, ROUNDS_SPENT,
 };
 use crate::world::{isoformat, refused, within_sql, RoadError, World};
-use crate::{character, intake_live, intent_live, levers_live, plans, plans_live};
+use crate::{character, depth, intake_live, intent_live, levers_live, plans, plans_live};
 use serde_json::{json, Value};
 use std::time::SystemTime;
 
 pub(crate) const COLS: &str = "making_id, intention_id, intake_id, person, session, words, answered, state, round, plan_ask, critic_ask, \
-                    plan_id, summary, critique, reviews, found, notes, known, said_ask, at, state_at";
+                    plan_id, summary, critique, reviews, found, notes, known, said_ask, at, state_at, min_depth, wait_for, waits, served";
 
 fn j(v: Option<String>, default: Value) -> Value {
     v.filter(|s| !s.is_empty()).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(default)
@@ -47,6 +48,7 @@ pub(crate) fn row(r: &tokio_postgres::Row) -> Value {
         "said_ask": r.get::<_, Option<String>>(18), "at": isoformat(r.get::<_, SystemTime>(19)),
         "state_at": isoformat(r.get::<_, SystemTime>(20)), "says": says(&state, i64::from(round), last.as_deref(), &asked),
         "reviews": reviews, "notes": notes, "state": state,
+        "min_depth": r.get::<_, Option<String>>(21), "wait_for": r.get::<_, Option<String>>(22), "waits": r.get::<_, i32>(23), "served": j(r.get(24), json!({})),
     })
 }
 
@@ -97,12 +99,162 @@ fn js(v: &Value) -> Option<String> {
     (!v.is_null()).then(|| v.to_string())
 }
 
-async fn ask_state(g: &Ground, ask_id: Option<&str>) -> Result<Option<(String, Option<String>)>, RoadError> {
+async fn ask_state(g: &Ground, ask_id: Option<&str>) -> Result<Option<(String, Option<String>, Option<String>)>, RoadError> {
     let Some(id) = ask_id else {
         return Ok(None);
     };
-    let r = g.client().query_opt("SELECT status, reply_shape FROM spine_asks WHERE ask_id = $1", &[&id]).await?;
-    Ok(r.map(|r| (r.get(0), r.get(1))))
+    let r = g.client().query_opt("SELECT status, reply_shape, reply FROM spine_asks WHERE ask_id = $1", &[&id]).await?;
+    Ok(r.map(|r| (r.get(0), r.get(1), r.get(2))))
+}
+
+// ---- 8b: the minimum depth ---------------------------------------------------------------------------
+
+fn grave(body: &Value) -> bool {
+    body["objectives"].as_array().into_iter().flatten().any(|o| o["acts"].as_array().into_iter().flatten().any(|a| a["kind"] == "grave"))
+}
+
+/// The job's minimum depth and why: the table over what it carries, and never less than the job it
+/// was built under (row 4).
+async fn least_of(g: &Ground, scope: &str, it: &Value, is_grave: bool) -> Result<Value, RoadError> {
+    let mut m = depth::minimum(&it["characteristics"], is_grave);
+    if let Some(parent) = it["parent"].as_str() {
+        if let Some(up) = get(g, scope, parent).await? {
+            let above = up["min_depth"].as_str();
+            if depth::rank(above) > depth::rank(m["depth"].as_str()) {
+                let mut why = m["why"].as_array().cloned().unwrap_or_default();
+                why.push(json!(format!("the job it was built under is held to {} depth", depth::said(above.unwrap_or_default()))));
+                m = json!({"depth": above, "why": why});
+            }
+        }
+    }
+    Ok(m)
+}
+
+/// What the Stable must give this ask (`depth::need`, with `least`): read before every thought.
+/// Null for an ask that belongs to no job.
+pub async fn need_for<C: tokio_postgres::GenericClient>(c: &C, scope: &str, ask: Option<&str>) -> Result<Value, RoadError> {
+    let Some(ask) = ask else {
+        return Ok(Value::Null);
+    };
+    let r = c
+        .query_opt(
+            "SELECT a.text, i.attrs, k.min_depth FROM spine_asks a JOIN spine_markers m ON m.marker_id = a.marker JOIN spine_intentions i \
+             ON i.marker = coalesce(m.root, m.marker_id) AND i.scope = $1 LEFT JOIN spine_plan_makings k ON k.intention_id = i.intention_id \
+             WHERE a.ask_id = $2",
+            &[&scope, &ask],
+        )
+        .await?;
+    let Some(r) = r else {
+        return Ok(Value::Null);
+    };
+    let (words, attrs, least): (Option<String>, Option<String>, Option<String>) = (r.get(0), r.get(1), r.get(2));
+    let mut n = depth::need(depth::bound(words.as_deref(), &crate::planning::BOUND_HEADS), &j(attrs, json!({})), least.as_deref());
+    n["least"] = if n["floor"].is_null() { Value::Null } else { json!(least) };
+    Ok(n)
+}
+
+/// Is an AI model at the minimum there for this agent right now? Asked before the ask is filed (row 8).
+async fn can(g: &Ground, scope: &str, to: &str, least: Option<&str>) -> Result<bool, RoadError> {
+    if depth::rank(least) < 0 {
+        return Ok(true);
+    }
+    let k = depth::klass(least);
+    let d = crate::stable_live::resolve_for_floor(g.client(), scope, Some(to), None, k, None, k, least).await?;
+    Ok(crate::py::truthy(&d["ok"]))
+}
+
+/// The job waits for an AI model at its minimum, said plainly. `tried`: an agent was asked and could not think.
+async fn wait(g: &Ground, row: &Value, stage: &str, to: &str, tried: bool) -> Result<(), RoadError> {
+    let words = depth::wait_words(to, row["min_depth"].as_str().unwrap_or_default());
+    let notes = if row["notes"].as_array().and_then(|n| n.last()).and_then(Value::as_str) == Some(words.as_str()) { row["notes"].clone() } else { with_note(&row["notes"], &words) };
+    let waits = row["waits"].as_i64().unwrap_or(0) as i32 + i32::from(tried);
+    g.client()
+        .execute(
+            "UPDATE spine_plan_makings SET state = 'waiting', state_at = now(), wait_for = $1, notes = $2, waits = $3 WHERE making_id = $4",
+            &[&stage, &notes.to_string(), &waits, &text(row, "making_id")],
+        )
+        .await?;
+    Ok(())
+}
+
+/// File one of the job's planning or judging asks, or set the job waiting when no model at its minimum
+/// can serve it. None means waiting.
+async fn ask_or_wait(g: &mut Ground, w: &World, row: &Value, it: &Value, stage: &str, to: &str, words: String) -> Result<Option<String>, RoadError> {
+    if !can(g, &w.scope, to, row["min_depth"].as_str()).await? {
+        wait(g, row, stage, to, false).await?;
+        return Ok(None);
+    }
+    file(g, w, to, words, &text(row, "person"), opt(it, "marker")).await
+}
+
+/// Read one answer against the minimum (rows 7 and 8): `ok`, or `waiting` / `stuck` when the job was moved.
+/// `row` learns who served.
+async fn answer(g: &Ground, row: &mut Value, who: &str, stage: &str, ask_id: Option<&str>, reply: Option<&str>) -> Result<&'static str, RoadError> {
+    let calls = g.client().query("SELECT stall, klass FROM spine_meter WHERE ask = $1 AND ok ORDER BY meter_id", &[&ask_id]).await?;
+    let lowest = calls.iter().filter_map(|r| r.get::<_, Option<String>>(1)).filter(|k| depth::class_rank(Some(k)) >= 0).min_by_key(|k| depth::class_rank(Some(k)));
+    let stall: Option<String> = calls.last().and_then(|r| r.get(0));
+    row["served"][who] = json!({"stall": stall, "class": lowest});
+    g.client().execute("UPDATE spine_plan_makings SET served = $1 WHERE making_id = $2", &[&row["served"].to_string(), &text(row, "making_id")]).await?;
+    let least = row["min_depth"].as_str().map(str::to_string);
+    if depth::rank(least.as_deref()) < 0 {
+        return Ok("ok");
+    }
+    if reply.is_some_and(|r| r.trim_start().starts_with(depth::CANNOT_THINK)) {
+        if row["waits"].as_i64().unwrap_or(0) >= depth::WAITS_MAX {
+            stuck(g, row, depth::WAITED_OUT).await?;
+            return Ok("stuck");
+        }
+        wait(g, row, stage, who, true).await?;
+        return Ok("waiting");
+    }
+    if depth::meets(lowest.as_deref(), least.as_deref()) == Some(false) {
+        stuck(g, row, &depth::not_accepted_words(who, lowest.as_deref(), least.as_deref().unwrap_or_default())).await?;
+        return Ok("stuck");
+    }
+    Ok("ok")
+}
+
+/// A waiting job is started again where it stopped, when an AI model at its minimum is there.
+async fn resume(g: &mut Ground, w: &World, row: &Value, it: &Value) -> Result<bool, RoadError> {
+    let plan = match row["plan_id"].as_str() {
+        Some(p) => plans_live::get(g, &w.scope, p).await?,
+        None => None,
+    };
+    let stage = match row["wait_for"].as_str() {
+        Some(s) if s != "planning" && plan.is_some() => s.to_string(),
+        _ => "planning".to_string(),
+    };
+    let to = match stage.as_str() {
+        "planning" => PLANNER.to_string(),
+        "checking" => CRITIC.to_string(),
+        _ => row["reviews"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|r| r["asked"] == json!(true) && r["settled"] != json!(true))
+            .map_or("security".to_string(), |r| text(r, "name")),
+    };
+    if !can(g, &w.scope, &to, row["min_depth"].as_str()).await? {
+        return Ok(false);
+    }
+    let mid = text(row, "making_id");
+    match (stage.as_str(), plan) {
+        ("checking", Some(plan)) => {
+            let words = critic_ask(&row["words"], &it["characteristics"], &plan["body"], &row["found"], row["round"].as_i64().unwrap_or(1));
+            if let Some(a) = ask_or_wait(g, w, row, it, "checking", CRITIC, words).await? {
+                set(g, &mid, "checking", &[("critic_ask", Some(a))], None).await?;
+            }
+        }
+        ("review", Some(plan)) => to_review(g, w, row, it, &plan["body"], &row["critique"], &row["notes"]).await?,
+        _ => {
+            let kn = known(g, &w.scope).await?;
+            let words = plan_ask(&row["words"], &row["answered"], &it["characteristics"], &kn, &Value::Null) + &start(g, &w.scope, &text(row, "intention_id")).await?;
+            if let Some(a) = ask_or_wait(g, w, row, it, "planning", PLANNER, words).await? {
+                set(g, &mid, "planning", &[("plan_ask", Some(a)), ("known", js(&kn))], None).await?;
+            }
+        }
+    }
+    Ok(true)
 }
 
 /// The kernel's own record of who and what exists in this world, read fresh.
@@ -169,24 +321,36 @@ pub async fn open_for(g: &mut Ground, w: &World, intake_row: &Value) -> Result<O
     let kn = known(g, &w.scope).await?;
     let mid = crate::world::mint_id("mkg", 6);
     let person = text(intake_row, "person");
-    let ask = file(g, w, PLANNER, plan_ask(&intake_row["words"], &answered, &it["characteristics"], &kn, &Value::Null) + &start(g, &w.scope, &intention).await?, &person, opt(&it, "marker")).await?;
+    // 8b row 4: the minimum is set here, where the job's planning starts. The row first, so the thought finds the job's minimum.
+    let least = opt(&least_of(g, &w.scope, &it, false).await?, "depth");
     g.client()
         .execute(
             "INSERT INTO spine_plan_makings (making_id, scope, intention_id, intake_id, person, session, words, answered, state, round, \
-             plan_ask, known) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'planning', 1, $9, $10) ON CONFLICT (intention_id) DO NOTHING",
+             known, min_depth) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'planning', 1, $9, $10) ON CONFLICT (intention_id) DO NOTHING",
             &[&mid, &w.scope, &intention, &opt(intake_row, "intake_id"), &person, &opt(intake_row, "session"), &text(intake_row, "words"),
-              &answered.to_string(), &ask, &kn.to_string()],
+              &answered.to_string(), &kn.to_string(), &least],
         )
         .await?;
+    let Some(m) = get(g, &w.scope, &intention).await?.filter(|m| m["making_id"] == json!(mid)) else {
+        return get(g, &w.scope, &intention).await;
+    };
+    let words = plan_ask(&intake_row["words"], &answered, &it["characteristics"], &kn, &Value::Null) + &start(g, &w.scope, &intention).await?;
+    if let Some(a) = ask_or_wait(g, w, &m, &it, "planning", PLANNER, words).await? {
+        g.client().execute("UPDATE spine_plan_makings SET plan_ask = $1 WHERE making_id = $2", &[&a, &mid]).await?;
+    }
     get(g, &w.scope, &intention).await
 }
 
 async fn replan(g: &mut Ground, w: &World, row: &Value, it: &Value, why: &str, points: Value, last: Option<&Value>) -> Result<(), RoadError> {
     let kn = known(g, &w.scope).await?;
     let again = json!({"why": why, "points": points, "last": last.map(plan_words)});
-    let ask = file(g, w, PLANNER, plan_ask(&row["words"], &row["answered"], &it["characteristics"], &kn, &again) + &start(g, &w.scope, &text(row, "intention_id")).await?, &text(row, "person"), opt(it, "marker")).await?;
     let round = row["round"].as_i64().unwrap_or(1) as i32 + 1;
-    set(g, &text(row, "making_id"), "planning", &[("plan_ask", ask), ("known", js(&kn))], Some(round)).await
+    g.client().execute("UPDATE spine_plan_makings SET round = $1 WHERE making_id = $2", &[&round, &text(row, "making_id")]).await?;
+    let words = plan_ask(&row["words"], &row["answered"], &it["characteristics"], &kn, &again) + &start(g, &w.scope, &text(row, "intention_id")).await?;
+    if let Some(a) = ask_or_wait(g, w, row, it, "planning", PLANNER, words).await? {
+        set(g, &text(row, "making_id"), "planning", &[("plan_ask", Some(a)), ("known", js(&kn))], None).await?;
+    }
+    Ok(())
 }
 
 fn with_note(notes: &Value, note: &str) -> Value {
@@ -202,6 +366,22 @@ async fn stuck(g: &Ground, row: &Value, note: &str) -> Result<(), RoadError> {
 async fn to_review(g: &mut Ground, w: &World, row: &Value, it: &Value, body: &Value, critique: &Value, notes: &Value) -> Result<(), RoadError> {
     let mut rs = reviewers(&it["characteristics"], body);
     let mut any = false;
+    g.client()
+        .execute(
+            "UPDATE spine_plan_makings SET critique = $1, notes = $2, reviews = $3 WHERE making_id = $4",
+            &[&js(critique), &js(notes), &rs.to_string(), &text(row, "making_id")],
+        )
+        .await?;
+    let mut here = row.clone();
+    here["critique"] = critique.clone();
+    here["notes"] = notes.clone();
+    here["reviews"] = rs.clone();
+    for r in rs.as_array().into_iter().flatten() {
+        // row 8: every reviewer must be servable before any is asked
+        if r["asked"] == json!(true) && !can(g, &w.scope, &text(r, "name"), row["min_depth"].as_str()).await? {
+            return wait(g, &here, "review", &text(r, "name"), false).await;
+        }
+    }
     for r in rs.as_array_mut().into_iter().flatten() {
         if r["asked"] == json!(true) {
             any = true;
@@ -237,6 +417,7 @@ async fn propose(g: &mut Ground, w: &World, row: &Value, it: &Value, rs: &Value,
 /// The kernel's beat for plans in the making. Returns how many moved, by where they went.
 pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     let (mut opened, mut kept, mut again, mut review, mut proposed, mut stuck_n, mut stopped) = (0, 0, 0, 0, 0, 0, 0);
+    let (mut waiting_n, mut resumed) = (0, 0);
     let fresh = g
         .client()
         .query(
@@ -257,14 +438,14 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         .query(
             &format!(
                 "SELECT {COLS}, now() - state_at > make_interval(secs => $2), now() - state_at > make_interval(secs => $3), now() - state_at \
-                 > make_interval(secs => $4) FROM spine_plan_makings WHERE scope = $1 AND state IN ('planning', 'checking', 'review') ORDER \
+                 > make_interval(secs => $4) FROM spine_plan_makings WHERE scope = $1 AND state IN ('planning', 'checking', 'review', 'waiting') ORDER \
                  BY at LIMIT 200"
             ),
             &[&w.scope, &(PLAN_WAIT_S as f64), &(CRITIC_WAIT_S as f64), &(REVIEW_WAIT_S as f64)],
         )
         .await?;
-    let found: Vec<(Value, bool, bool, bool)> = rows.iter().map(|r| (row(r), r.get(21), r.get(22), r.get(23))).collect();
-    for (m, late_plan, late_critic, late_review) in found {
+    let found: Vec<(Value, bool, bool, bool)> = rows.iter().map(|r| (row(r), r.get(25), r.get(26), r.get(27))).collect();
+    for (mut m, late_plan, late_critic, late_review) in found {
         let (mid, intention) = (text(&m, "making_id"), text(&m, "intention_id"));
         let Some(it) = intent_live::get(g, &w.scope, &intention).await?.filter(|it| it["active"] == json!(true)) else {
             set(g, &mid, "stopped", &[], None).await?;
@@ -272,8 +453,15 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
             continue;
         };
         let round = m["round"].as_i64().unwrap_or(1);
+        if m["state"] == "waiting" {
+            // 8b row 8: started again by itself when a model at the minimum is there
+            if resume(g, w, &m, &it).await? {
+                resumed += 1;
+            }
+            continue;
+        }
         if m["state"] == "planning" {
-            let Some((status, shape)) = ask_state(g, m["plan_ask"].as_str()).await? else {
+            let Some((status, shape, said)) = ask_state(g, m["plan_ask"].as_str()).await? else {
                 continue;
             };
             if status != "replied" && status != "refused" && !late_plan {
@@ -283,6 +471,18 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
                 stuck(g, &m, PLANNER_AWAY).await?;
                 stuck_n += 1;
                 continue;
+            }
+            let plan_ask_id = opt(&m, "plan_ask");
+            match answer(g, &mut m, PLANNER, "planning", plan_ask_id.as_deref(), said.as_deref()).await? {
+                "waiting" => {
+                    waiting_n += 1;
+                    continue;
+                }
+                "stuck" => {
+                    stuck_n += 1;
+                    continue;
+                }
+                _ => {}
             }
             let (fields, summary, mut no) = read_plan(&crate::reply::loads(shape.as_deref(), "replied"));
             let mut made = Value::Null;
@@ -305,11 +505,44 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
                 continue;
             }
             let found = json!(check(&made["body"], &m["known"]));
-            let words = critic_ask(&m["words"], &it["characteristics"], &made["body"], &found, round);
-            let ask = file(g, w, CRITIC, words, &text(&m, "person"), opt(&it, "marker")).await?;
-            set(g, &mid, "checking", &[("plan_id", opt(&made, "plan_id")), ("summary", Some(summary)), ("found", js(&found)), ("critic_ask", ask)], None)
+            g.client()
+                .execute(
+                    "UPDATE spine_plan_makings SET plan_id = $1, summary = $2, found = $3, waits = 0 WHERE making_id = $4",
+                    &[&opt(&made, "plan_id"), &summary, &found.to_string(), &mid],
+                )
                 .await?;
-            kept += 1;
+            m["plan_id"] = made["plan_id"].clone();
+            m["summary"] = json!(summary);
+            m["found"] = found.clone();
+            m["waits"] = json!(0);
+            // 8b row 6: a grave act in the plan raises the minimum
+            let raised = opt(&least_of(g, &w.scope, &it, grave(&made["body"])).await?, "depth");
+            if depth::rank(raised.as_deref()) > depth::rank(m["min_depth"].as_str()) {
+                let named = it["characteristics"]["reasoning_depth"].as_str().filter(|d| depth::ORDER.contains(d));
+                let written_at = depth::run_at(named, m["min_depth"].as_str()).map(str::to_string);
+                g.client().execute("UPDATE spine_plan_makings SET min_depth = $1 WHERE making_id = $2", &[&raised, &mid]).await?;
+                m["min_depth"] = json!(raised);
+                if depth::rank(written_at.as_deref()) < depth::rank(raised.as_deref()) {
+                    // written by a lesser thought: written again, and that is a round
+                    m["notes"] = with_note(&m["notes"], depth::GRAVE_AGAIN);
+                    if round < ROUNDS_MAX {
+                        g.client().execute("UPDATE spine_plan_makings SET notes = $1 WHERE making_id = $2", &[&m["notes"].to_string(), &mid]).await?;
+                        replan(g, w, &m, &it, depth::GRAVE_AGAIN, json!([]), Some(&made["body"])).await?;
+                        again += 1;
+                    } else {
+                        stuck(g, &m, &format!("{} {ROUNDS_SPENT}", depth::GRAVE_AGAIN)).await?;
+                        stuck_n += 1;
+                    }
+                    continue;
+                }
+            }
+            let words = critic_ask(&m["words"], &it["characteristics"], &made["body"], &found, round);
+            if let Some(a) = ask_or_wait(g, w, &m, &it, "checking", CRITIC, words).await? {
+                set(g, &mid, "checking", &[("critic_ask", Some(a))], None).await?;
+                kept += 1;
+            } else {
+                waiting_n += 1;
+            }
             continue;
         }
         let plan = match m["plan_id"].as_str() {
@@ -322,7 +555,7 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
             continue;
         };
         if m["state"] == "checking" {
-            let Some((status, shape)) = ask_state(g, m["critic_ask"].as_str()).await? else {
+            let Some((status, shape, said)) = ask_state(g, m["critic_ask"].as_str()).await? else {
                 continue;
             };
             if status != "replied" && status != "refused" && !late_critic {
@@ -331,6 +564,18 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
             let mut notes = m["notes"].clone();
             let mut critique = Value::Null;
             if status == "replied" {
+                let critic_ask_id = opt(&m, "critic_ask");
+                match answer(g, &mut m, CRITIC, "checking", critic_ask_id.as_deref(), said.as_deref()).await? {
+                    "waiting" => {
+                        waiting_n += 1;
+                        continue;
+                    }
+                    "stuck" => {
+                        stuck_n += 1;
+                        continue;
+                    }
+                    _ => {}
+                }
                 critique = read_judgement("critique", &crate::reply::loads(shape.as_deref(), "replied"));
                 if critique.is_null() {
                     notes = with_note(&notes, CRITIC_UNREAD);
@@ -356,6 +601,7 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         }
         let mut rs = m["reviews"].clone();
         let mut waiting = false;
+        let mut went = "ok";
         for r in rs.as_array_mut().into_iter().flatten() {
             if r["asked"] != json!(true) || r["settled"] == json!(true) {
                 continue;
@@ -363,7 +609,11 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
             let name = text(r, "name");
             let a = ask_state(g, r["ask"].as_str()).await?;
             match a {
-                Some((status, shape)) if status == "replied" => {
+                Some((status, shape, said)) if status == "replied" => {
+                    went = answer(g, &mut m, &name, "review", r["ask"].as_str(), said.as_deref()).await?;
+                    if went != "ok" {
+                        break;
+                    }
                     let jd = read_judgement("assess", &crate::reply::loads(shape.as_deref(), "replied"));
                     r["settled"] = json!(true);
                     if jd.is_null() {
@@ -374,12 +624,21 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
                         r["points"] = jd["points"].clone();
                     }
                 }
-                Some((status, _)) if status != "refused" && !late_review => waiting = true,
+                Some((status, _, _)) if status != "refused" && !late_review => waiting = true,
                 _ => {
                     r["settled"] = json!(true);
                     r["note"] = json!(format!("{name} did not answer, so it gave no review."));
                 }
             }
+        }
+        if went != "ok" {
+            // a reviewer could not think at the minimum, or was served below it
+            if went == "waiting" {
+                waiting_n += 1;
+            } else {
+                stuck_n += 1;
+            }
+            continue;
         }
         if waiting {
             g.client().execute("UPDATE spine_plan_makings SET reviews = $1 WHERE making_id = $2", &[&rs.to_string(), &mid]).await?;
@@ -388,7 +647,8 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         propose(g, w, &m, &it, &rs, &m["critique"], &m["notes"]).await?;
         proposed += 1;
     }
-    Ok(json!({"opened": opened, "kept": kept, "again": again, "review": review, "proposed": proposed, "stuck": stuck_n, "stopped": stopped}))
+    Ok(json!({"opened": opened, "kept": kept, "again": again, "review": review, "proposed": proposed, "stuck": stuck_n, "stopped": stopped,
+              "waiting": waiting_n, "resumed": resumed}))
 }
 
 /// The owner asks for a plan that could not be written to be written again.
@@ -406,15 +666,20 @@ pub async fn again(g: &mut Ground, w: &World, intention_id: &str, person: &str) 
         return Err(refused(plans::STOPPED));
     };
     let kn = known(g, &w.scope).await?;
-    let ask = file(g, w, PLANNER, plan_ask(&m["words"], &m["answered"], &it["characteristics"], &kn, &Value::Null) + &start(g, &w.scope, intention_id).await?, person, opt(&it, "marker")).await?;
-    set(
-        g,
-        &text(&m, "making_id"),
-        "planning",
-        &[("plan_ask", ask), ("known", js(&kn)), ("critique", None), ("reviews", Some("[]".into())), ("found", Some("[]".into()))],
-        Some(1),
-    )
-    .await?;
+    let mid = text(&m, "making_id");
+    g.client()
+        .execute("UPDATE spine_plan_makings SET round = 1, waits = 0, critique = NULL, reviews = '[]', found = '[]' WHERE making_id = $1", &[&mid])
+        .await?;
+    let mut m = m;
+    m["round"] = json!(1);
+    m["waits"] = json!(0);
+    m["critique"] = Value::Null;
+    m["reviews"] = json!([]);
+    m["found"] = json!([]);
+    let words = plan_ask(&m["words"], &m["answered"], &it["characteristics"], &kn, &Value::Null) + &start(g, &w.scope, intention_id).await?;
+    if let Some(a) = ask_or_wait(g, w, &m, &it, "planning", PLANNER, words).await? {
+        set(g, &mid, "planning", &[("plan_ask", Some(a)), ("known", js(&kn))], None).await?;
+    }
     view(g, &w.scope, intention_id, person).await
 }
 
@@ -522,6 +787,21 @@ pub async fn view(g: &Ground, scope: &str, intention_id: &str, person: &str) -> 
         page[k] = m[k].clone();
     }
     page["characteristics"] = character::effective(&it["characteristics"], None);
+    // 8b: the minimum depth, why, and who served
+    let mut least = if it.is_null() { json!({"depth": null, "why": []}) } else { least_of(g, scope, &it, plan.as_ref().is_some_and(|p| grave(&p["body"]))).await? };
+    if depth::rank(m["min_depth"].as_str()) >= 0 && depth::rank(least["depth"].as_str()) < 0 {
+        least = json!({"depth": m["min_depth"], "why": []});
+    }
+    let mut why: Vec<String> = least["why"].as_array().map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default();
+    if why.is_empty() {
+        why.push("of what it carries".into());
+    }
+    let served: Vec<String> = m["served"]
+        .as_object()
+        .map(|o| o.iter().map(|(who, v)| depth::served_words(who, v["stall"].as_str(), v["class"].as_str())).collect())
+        .unwrap_or_default();
+    page["depth"] = json!({"minimum": m["min_depth"], "says": depth::min_words(m["min_depth"].as_str(), &why),
+                           "runs": depth::runs_words(it["characteristics"]["reasoning_depth"].as_str(), m["min_depth"].as_str()), "served": served});
     let reviews: Vec<Value> = m["reviews"]
         .as_array()
         .map(|a| {

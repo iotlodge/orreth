@@ -4139,6 +4139,32 @@
    }
   },
   {
+   "name": "planning_says: waiting, note no",
+   "kind": "planning_says",
+   "input": {
+    "state": "waiting",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "Waiting for an AI model that can think at the depth this job needs. The job starts again by itself when one is there."
+   }
+  },
+  {
+   "name": "planning_says: waiting, note yes",
+   "kind": "planning_says",
+   "input": {
+    "state": "waiting",
+    "round": 1,
+    "note": "Waiting. No AI model that can think at high depth is available to the planner right now. The job starts again by itself when one is. Nothing was done at a lesser depth.",
+    "names": []
+   },
+   "expect": {
+    "says": "Waiting. No AI model that can think at high depth is available to the planner right now. The job starts again by itself when one is. Nothing was done at a lesser depth."
+   }
+  },
+  {
    "name": "planning_names: the lists, the limits and the fixed words",
    "kind": "planning_names",
    "input": {},
@@ -4171,16 +4197,24 @@
      "refused",
      "running",
      "done",
-     "blocked"
+     "blocked",
+     "waiting"
     ],
     "moving": [
      "planning",
      "checking",
-     "review"
+     "review",
+     "waiting"
     ],
     "plan_head": "WRITE THE PLAN",
     "critic_head": "CHECK THIS PLAN",
     "review_head": "REVIEW THIS PLAN",
+    "bound_heads": [
+     "WRITE THE PLAN",
+     "CHECK THIS PLAN",
+     "REVIEW THIS PLAN",
+     "LOOK BACK ON THIS JOB"
+    ],
     "proposed": "orreth.plan.proposed.v1",
     "cause_proposed": "the plan was checked and reviewed, and is ready for a person to read",
     "words": {
@@ -4194,6 +4228,7 @@
      "blocked": "The work on this plan has stopped before the end.",
      "refused": "You sent this plan back. Nothing on it will run. You can ask for it to be written again.",
      "stuck": "The plan could not be written.",
+     "waiting": "Waiting for an AI model that can think at the depth this job needs. The job starts again by itself when one is there.",
      "stopped": "The job was stopped.",
      "again": "The planner is writing the plan again, with the points raised.",
      "ready": "The plan for your job is ready to read. Say: my plans",
