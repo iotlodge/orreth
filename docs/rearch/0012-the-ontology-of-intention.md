@@ -4216,6 +4216,41 @@ two. Each of these has its “when” or “why not” in the one document.
 
 *Next:* JB's walk of the seven slices.
 
+#### After the seven: section 8b of the one document, step A (2026-12-31)
+
+**JB's word.** After slice 7 he raised two things: that keeping a plan should not let “something
+poor” be “minted/saved due to weaker human insight”, and that critical or grave work should be
+planned and judged only at high or very high depth, “mandated in rust”. They were written up as
+fifteen rows in section 8b of the one document. He answered fourteen in his own words in that
+table on 2026-12-31 (“Agreed”, and more) and left row 1 unanswered; then: “I've completed adding
+comments to Part 1/2 of 8b. If you're good, let's start back up. Commit and push when ready.”
+
+**Built: rows 10, 11 and 12 only**, the three that need no choice of model.
+
+| # | Decision |
+|---|---|
+| 209 | A kept plan remembers what its job was made under: criticality and whose, data class, rule tags, reasoning depth, each with the value the kernel assumes where none was set (`spine_saved_plans.carried`, schema 44). (8b row 10, JB: “Agreed”.) |
+| 210 | A kept plan is offered only to a job that carries no more than the job it came from did. Fixed code on both kernels compares, in order, criticality, data class, rule tags (a tag the first job did not have), and reasoning depth. The first that applies is the reason given. (8b row 11, JB: “Agreed”.) |
+| 211 | Depth `auto` on either side is not compared, because depth chooses nothing until 8b row 1 is answered and built. Whose criticality it is, is remembered and not compared. Both mine. |
+| 212 | A plan alike in words but made under less is named on the form with the reason, and the plan is written from nothing. Mine. |
+| 213 | A form sent with the kept plan chosen, on which the person raised what the job carries above the kept plan's, is refused with the reason and changes nothing. The check is made before the job's marks are changed. Mine. |
+| 214 | Before a plan is kept, its page gathers the evidence in one place: what the critic's look back said (good as well as revise), each thing the numbers pointed at, and always that the numbers are what the agents reported and the kernel has not checked them. (8b row 12, JB: “Agreed”.) |
+| 215 | A plan kept before schema 44 has no record of what it was made under and reads as the assumed values. Mine. |
+
+**Locked by JB and not built:** rows 2 to 9 (the minimum depth: a fixed table on both kernels,
+binding everyone who plans or judges from where the intention starts, raised by a grave act in
+the plan, checked against the meter, waiting and never dropping to a lesser model) wait for his
+answer to row 1 (depth chooses the model); rows 13 and 14 (keeping asked like an approval for
+high and critical jobs; a kept plan that does worse set aside) are step D. **Added by JB in his
+feedback, held:** IntentOps finding gaps and opportunities as a rail (row 2); work that waits for
+a mind and starts again by itself (row 8); a kept plan that does worse sent “through evolution”
+(row 14); a council's approval to keep critical work (row 13). **Corrected in the writing:** the
+lowest allowed reasoning depth is called the minimum depth, never a floor (Floor is the scope
+unit); and Opt Out already exists in the kernel as a state of a session (charter P11: it declines
+observation and metering, never governance), so it would not switch a minimum depth off.
+
+*Next:* JB's answer to 8b row 1, and his walk.
+
 ---
 
 ## 18. Questions for JB — each with why it is asked

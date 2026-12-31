@@ -543,13 +543,8 @@ def answer(conn, intake_id: str, *, person: str, given, characteristics=None, sa
     clean, no = answers(row["questions"], given if given is not None else {})
     if no:
         raise IntakeRefused(no)
-    if saved:                                        # slice 7: the owner starts this job from a plan they kept
-        from . import closing
-        try:
-            closing.choose(conn, intake_id, str(saved), person=person)
-        except closing.ClosingRefused as e:
-            raise IntakeRefused(str(e)) from None
     proposed = row["proposed"]
+    chars = None
     if characteristics is not None:
         chars, no = character.read(characteristics)
         if no:
@@ -558,6 +553,13 @@ def answer(conn, intake_id: str, *, person: str, given, characteristics=None, sa
         for k, v in chars.items():
             if (proposed.get(k) or {}).get("value") != v:
                 proposed[k] = {"value": v, "why": YOU_SET}
+    if saved:                                        # slice 7: the owner starts this job from a plan they kept; 8b row 11: only one made under no less
+        from . import closing
+        try:
+            closing.choose(conn, intake_id, str(saved), person=person, carry=closing.carried(values(proposed)))
+        except closing.ClosingRefused as e:
+            raise IntakeRefused(str(e)) from None
+    if chars is not None:
         try:
             intent.carry(conn, row["intention_id"], values(proposed), replace=True)
         except ValueError as e:

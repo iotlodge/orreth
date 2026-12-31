@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the ground half of spine/orreth_spine/closing.py · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31): the kept plan's `carried`, the offer only downward, the evidence on the page · 2026-12-31
 //! CLOSE AND LEARN — on the ground.
 //!
 //! `turn` is the kernel's beat: a job whose work is done is counted from the record, its plan is
@@ -17,7 +18,7 @@ use crate::{gaps_live, intent_live, levers_live, planning, plans_live, reply};
 use serde_json::{json, Value};
 use std::time::SystemTime;
 
-const SAVED: &str = "saved_id, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers, used, dropped, at";
+const SAVED: &str = "saved_id, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers, used, dropped, at, carried";
 const COLS: &str = "close_id, intention_id, plan_id, person, state, numbers, look_ask, looked, note, started_from, compared, at, state_at";
 
 fn parse(raw: Option<String>, default: Value) -> Value {
@@ -33,7 +34,9 @@ fn saved_row(r: &tokio_postgres::Row) -> Value {
            "intention_id": r.get::<_, String>(4), "plan_id": r.get::<_, String>(5), "words": r.get::<_, String>(6),
            "answered": parse(r.get(7), json!([])), "body": parse(r.get(8), json!({})), "lessons": parse(r.get(9), json!([])),
            "numbers": parse(r.get(10), json!({})), "used": r.get::<_, i32>(11), "dropped": r.get::<_, bool>(12),
-           "at": isoformat(r.get::<_, SystemTime>(13))})
+           "at": isoformat(r.get::<_, SystemTime>(13)),
+           // a plan kept before 8b step A has no record of this; it reads as the values the kernel assumes where none was set
+           "carried": carried(&parse(r.get(14), Value::Null))})
 }
 
 pub async fn get_saved(g: &Ground, scope: &str, saved_id: &str) -> Result<Option<Value>, RoadError> {
@@ -60,39 +63,46 @@ pub async fn saved(g: &Ground, scope: &str, person: &str) -> Result<Vec<Value>, 
 /// A kept plan as a door shows it: never the whole plan body.
 pub fn shown(one: &Value) -> Value {
     let mut out = json!({});
-    for k in ["saved_id", "name", "version", "words", "lessons", "numbers", "used", "dropped", "at"] {
+    for k in ["saved_id", "name", "version", "words", "lessons", "numbers", "used", "dropped", "at", "carried"] {
         out[k] = one[k].clone();
     }
+    out["made_under"] = json!(carried_words(&one["carried"]));
     out
 }
 
-/// For a form: the kept plan most like this request, with the answers given last time.
-pub async fn suggest(g: &Ground, scope: &str, person: &str, words: &Value, questions: &Value) -> Result<Value, RoadError> {
+/// For a form: `{suggested, not_offered}`. The kept plan most like this request that this job may
+/// start from, with the answers given last time; or the one that is alike but was made under less, and why.
+pub async fn offered(g: &Ground, scope: &str, person: &str, words: &Value, questions: &Value, carry: &Value) -> Result<Value, RoadError> {
     let kept = saved(g, scope, person).await?;
-    let mut best = match_kept(words, &json!(kept));
-    if best.is_null() {
-        return Ok(best);
+    let mut got = offer(words, &json!(kept), carry);
+    if let Some(one) = kept.iter().find(|k| !got["suggested"].is_null() && k["saved_id"] == got["suggested"]["saved_id"]) {
+        got["suggested"]["words"] = one["words"].clone();
+        got["suggested"]["answers"] = prefill(questions, &one["answered"]);
+        got["suggested"]["made_under"] = json!(carried_words(&one["carried"]));
     }
-    if let Some(one) = kept.iter().find(|k| k["saved_id"] == best["saved_id"]) {
-        best["words"] = one["words"].clone();
-        best["answers"] = prefill(questions, &one["answered"]);
-    }
-    Ok(best)
+    Ok(got)
 }
 
-/// A request as its owner reads it: a form also says which kept plan it could start from.
+/// A request as its owner reads it: a form also says which kept plan it could start from, or
+/// which one is alike and not offered.
 pub async fn with_suggestion(g: &Ground, scope: &str, mut row: Value) -> Result<Value, RoadError> {
     if row["state"] == "form" {
-        row["suggested"] = suggest(g, scope, &s(&row, "person"), &row["words"], &row["questions"]).await?;
+        let carry = carried(&crate::intake::values(&row["proposed"]));
+        let got = offered(g, scope, &s(&row, "person"), &row["words"], &row["questions"], &carry).await?;
+        row["suggested"] = got["suggested"].clone();
+        row["not_offered"] = got["not_offered"].clone();
     }
     Ok(row)
 }
 
-/// The owner chose, on the form, to start the job from a kept plan.
-pub async fn choose(g: &Ground, scope: &str, intake_id: &str, saved_id: &str, person: &str) -> Result<(), RoadError> {
-    let ok = get_saved(g, scope, saved_id).await?.is_some_and(|one| one["person"] == json!(person) && one["dropped"] != json!(true));
-    if !ok {
+/// The owner chose, on the form, to start the job from a kept plan. `carry` is what the job carries
+/// as the form was sent: a plan made under less is refused, with the reason.
+pub async fn choose(g: &Ground, scope: &str, intake_id: &str, saved_id: &str, person: &str, carry: &Value) -> Result<(), RoadError> {
+    let Some(one) = get_saved(g, scope, saved_id).await?.filter(|one| one["person"] == json!(person) && one["dropped"] != json!(true)) else {
         return Err(refused(NO_SAVED));
+    };
+    if let Some(why) = fits(carry, &one["carried"]) {
+        return Err(refused(&format!("{} {CHOOSE_NO}", not_offered(&one["name"], &why))));
     }
     g.client().execute("UPDATE spine_intakes SET saved = $1 WHERE intake_id = $2 AND person = $3", &[&saved_id, &intake_id, &person]).await?;
     Ok(())
@@ -334,6 +344,7 @@ pub async fn view(g: &Ground, scope: &str, intention_id: &str) -> Result<Value, 
         out[key] = c[key].clone();
     }
     out["can_keep"] = json!(c["state"] == "closed" && k.is_none());
+    out["evidence"] = json!(evidence(&c["numbers"], &c["looked"], &c["note"]));
     out["kept"] = k
         .map(|r| json!({"saved_id": r.get::<_, String>(0), "name": r.get::<_, String>(1), "version": r.get::<_, i32>(2), "dropped": r.get::<_, bool>(3)}))
         .unwrap_or(Value::Null);
@@ -356,6 +367,7 @@ pub async fn keep(g: &mut Ground, scope: &str, intention_id: &str, name: &Value,
     let Some(plan) = plans_live::get(g, scope, &s(&c, "plan_id")).await? else {
         return Err(refused(NO_CLOSE));
     };
+    let under = carried(&crate::intent_live::get(g, scope, intention_id).await?.map(|it| it["characteristics"].clone()).unwrap_or(Value::Null));
     let sid = crate::world::mint_id("svd", 6);
     let tx = g.client_mut().transaction().await?;
     tx.execute("SELECT pg_advisory_xact_lock(hashtext($1))", &[&format!("saved:{scope}:{person}:{clean}")]).await?;
@@ -366,10 +378,10 @@ pub async fn keep(g: &mut Ground, scope: &str, intention_id: &str, name: &Value,
         + 1;
     let made = tx
         .execute(
-            "INSERT INTO spine_saved_plans (saved_id, scope, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT (intention_id) DO NOTHING",
+            "INSERT INTO spine_saved_plans (saved_id, scope, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers, carried) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) ON CONFLICT (intention_id) DO NOTHING",
             &[&sid, &scope, &person, &clean, &version, &intention_id, &s(&plan, "plan_id"), &s(&m, "words"), &m["answered"].to_string(),
-              &plan["body"].to_string(), &json!(lessons(&c["looked"])).to_string(), &c["numbers"].to_string()],
+              &plan["body"].to_string(), &json!(lessons(&c["looked"])).to_string(), &c["numbers"].to_string(), &under.to_string()],
         )
         .await?;
     if made != 1 {

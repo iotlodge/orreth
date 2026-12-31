@@ -109,6 +109,8 @@ def test_a_finished_job_is_counted_closed_looked_back_on_and_its_plan_kept_for_n
     assert close["looked"] == {"verdict": "revise", "why": "two things would save a round",
                                "points": ["add-server: ask for the key's name on the form, not after", "tell-team: say which team"]}
     assert _told(pg, me) == closing.SAID_CLOSED
+    # 8b row 12: the evidence is gathered at the keep button, before the owner presses it
+    assert close["evidence"] == [f"{closing.CRITIC_REVISE}: two things would save a round", *close["flags"], closing.REPORTED] and close["flags"]
 
     # 3. the owner keeps the plan for next time, under a name; nothing kept it by itself
     assert closing.saved(pg, me) == []
@@ -119,6 +121,9 @@ def test_a_finished_job_is_counted_closed_looked_back_on_and_its_plan_kept_for_n
     kept = closing.keep(pg, iid, "Onboard a Tool Server!", person=me)
     assert (kept["name"], kept["version"], kept["words"], kept["used"]) == ("onboard-a-tool-server", 1, TAVILY, 0)
     assert kept["lessons"] == close["looked"]["points"] and kept["body"] == plan["body"] and kept["numbers"] == n
+    # 8b row 10: the kept plan remembers what its job was made under
+    assert kept["carried"] == closing.carried(it["characteristics"]) and kept["carried"]["classification"] == "internal"
+    assert closing.shown(kept)["made_under"] == closing.carried_words(it["characteristics"]) and "body" not in closing.shown(kept)
     with pytest.raises(closing.ClosingRefused, match="already kept"):
         closing.keep(pg, iid, "again", person=me)
     assert planning.view(pg, iid, person=me)["close"]["kept"] == {"saved_id": kept["saved_id"], "name": "onboard-a-tool-server", "version": 1, "dropped": False}
@@ -130,6 +135,18 @@ def test_a_finished_job_is_counted_closed_looked_back_on_and_its_plan_kept_for_n
     assert (s["saved_id"], s["name"], s["version"]) == (kept["saved_id"], "onboard-a-tool-server", 1) and s["alike"] >= closing.MATCH_MIN
     assert s["answers"] == GIVEN, "the same questions, so the answers given last time are offered"
     assert closing.suggest(pg, me, "look up how the autumn report is filed, create a summary, and place it with the team", FORM["questions"]) is None
+    assert form["not_offered"] is None and s["made_under"] == closing.carried_words(kept["carried"])
+    # 8b row 11: a kept plan is offered only to a job that carries no more than the job it came from did
+    more = closing.carried(dict(kept["carried"], classification="restricted"))
+    got = closing.offered(pg, me, BRAVE, FORM["questions"], more)
+    assert got["suggested"] is None and got["not_offered"]["name"] == "onboard-a-tool-server"
+    assert got["not_offered"]["why"] == ("Your kept plan onboard-a-tool-server is like this request, but it is not offered here: "
+                                         "this job's data is more closely held (restricted) than that job's was (internal).")
+    before = intent.get(pg, form["intention_id"])["characteristics"]
+    with pytest.raises(intake.IntakeRefused, match="not offered here: this job's data is more closely held .* Send the form again without"):
+        intake.answer(pg, form["intake_id"], person=me, given=GIVEN, characteristics={"classification": "restricted"}, saved=kept["saved_id"])
+    assert intake.get(pg, form["intake_id"])["state"] == "form" and intent.get(pg, form["intention_id"])["characteristics"] == before, \
+        "a refused form changes nothing: it is still a form, and the job carries what it did"
     with pytest.raises(intake.IntakeRefused, match="no kept plan of yours"):
         intake.answer(pg, form["intake_id"], person=me, given=GIVEN, saved="svd_nothing")
     given = dict(GIVEN, **{"server-address": "https://mcp.brave.com/mcp", "key-name": "BRAVE_API_KEY"})

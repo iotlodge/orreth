@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31: "Agreed"; his word "let's start back up"): a kept plan remembers what it was made under, is offered only to a job that carries no more, and the page shows the evidence before it is kept · 2026-12-31
 """CLOSE AND LEARN.
 
 When every objective of a job is reported done, the kernel closes the job. It
@@ -17,6 +18,14 @@ kept plan's, the form says so, fills in the answers given last time, and, if
 the owner agrees, the planner is handed the kept plan to start from. When
 that job closes, its numbers are set beside the kept plan's.
 
+A kept plan remembers what its job was made under: how critical it was and
+for whom, its data class, its rule tags and its reasoning depth. It is offered
+only to a job that carries no more than that; a plan that is alike in words
+but was made under less is named on the form as not offered, with the reason.
+And before the owner keeps a plan, the page gathers the evidence in one
+place: what the critic said, what the numbers pointed at, and that the
+numbers are what the agents reported (section 8b, rows 10 to 12).
+
 The pure rules are the top half and are held to `closing-v0.json` on both
 kernels. Times reach them as whole seconds and cost as whole cents, so the two
 kernels count alike."""
@@ -25,7 +34,7 @@ from __future__ import annotations
 import json
 
 from . import envelope as ev
-from . import delivery, ids, intake, planning, plans
+from . import character, delivery, ids, intake, planning, plans
 
 STATES = ("looking", "closed")
 LOOK_HEAD = "LOOK BACK ON THIS JOB"
@@ -49,6 +58,12 @@ NOT_YOURS = "Only the person who owns the job may keep its plan."
 NO_NAME = "Give the plan a short name, in letters and numbers."
 NO_SAVED = "There is no kept plan of yours by that name."
 KEPT_ALREADY = "This job's plan is already kept."
+REPORTED = "These numbers are what the agents reported. The kernel has not checked them for itself."
+CRITIC_GOOD = "The critic looked back and said to use the same plan again."
+CRITIC_REVISE = "The critic looked back and said to change this next time"
+NOBODY_LOOKED = "Nobody looked back on this job."
+CHOOSE_NO = "Send the form again without starting from that plan."
+NAMED_DEPTHS = ("low", "medium", "high", "very-high")    # `auto` is not compared until depth chooses the model (8b row 1)
 
 
 def _line(v, limit: int = WORDS_MAX) -> str:
@@ -222,6 +237,76 @@ def match(words, kept) -> dict | None:
     return best
 
 
+def carried(chars) -> dict:
+    """What a job was made under, as a kept plan remembers it: the five marks, with the value the
+    kernel assumes where none was set."""
+    return character.effective(chars if isinstance(chars, dict) else {})
+
+
+def _rank(order, v) -> int:
+    return order.index(v) if v in order else 0
+
+
+def fits(job, kept) -> str | None:
+    """Why a kept plan is NOT offered to this job; `None` when it may be. A kept plan is only offered
+    to a job that carries no more than the job it came from did. The first reason that applies is given."""
+    j, k = carried(job), carried(kept)
+    if _rank(character.CRITICALITY, j["criticality"]) > _rank(character.CRITICALITY, k["criticality"]):
+        return f"this job has more depending on it ({j['criticality']}) than the job that plan came from ({k['criticality']})"
+    if _rank(character.CLASSES, j["classification"]) > _rank(character.CLASSES, k["classification"]):
+        return f"this job's data is more closely held ({j['classification']}) than that job's was ({k['classification']})"
+    more = [t for t in j["regulation"] if t not in k["regulation"]]
+    if more:
+        return f"this job is under rules ({character.tag_words(more)}) that the job that plan came from was not"
+    jd, kd = j["reasoning_depth"], k["reasoning_depth"]
+    if jd in NAMED_DEPTHS and kd in NAMED_DEPTHS and NAMED_DEPTHS.index(jd) > NAMED_DEPTHS.index(kd):
+        return f"this job is to be thought through more deeply ({jd}) than that job was ({kd})"
+    return None
+
+
+def not_offered(name, why) -> str:
+    return f"Your kept plan {_line(name, NAME_MAX)} is like this request, but it is not offered here: {why}."
+
+
+def carried_words(c) -> str:
+    """What a kept plan was made under, in one line."""
+    c = carried(c)
+    tags = character.tag_words(c["regulation"]) if c["regulation"] else "none"
+    return (f"Made under: how critical {c['criticality']} ({c['criticality_of']}), data {c['classification']}, "
+            f"rule tags {tags}, depth {c['reasoning_depth']}.")
+
+
+def offer(words, kept, carry) -> dict:
+    """What a form says about the person's kept plans: the one most like the request among those
+    this job may start from (`suggested`), or, when the only ones alike were made under less,
+    the best of those and why it is not offered (`not_offered`)."""
+    rows = [k for k in kept or [] if isinstance(k, dict)]
+    ok = [k for k in rows if fits(carry, k.get("carried")) is None]
+    best = match(words, ok)
+    if best is not None:
+        return {"suggested": best, "not_offered": None}
+    other = match(words, [k for k in rows if fits(carry, k.get("carried")) is not None])
+    if other is None:
+        return {"suggested": None, "not_offered": None}
+    one = next(k for k in rows if k.get("saved_id") == other["saved_id"])
+    return {"suggested": None, "not_offered": {"name": other["name"], "version": other["version"],
+                                               "why": not_offered(other["name"], fits(carry, one.get("carried")))}}
+
+
+def evidence(numbers, looked, note) -> list[str]:
+    """What the page says at the keep button, before the owner presses it: what the critic said,
+    what the numbers pointed at, and that the numbers are the agents' own report."""
+    out = []
+    if isinstance(looked, dict) and looked.get("verdict") == "revise":
+        why = _line(looked.get("why"))
+        out.append(f"{CRITIC_REVISE}: {why}" if why else f"{CRITIC_REVISE}.")
+    elif isinstance(looked, dict) and looked.get("verdict") == "good":
+        out.append(CRITIC_GOOD)
+    else:
+        out.append(_line(note) or NOBODY_LOOKED)
+    return out + flags(numbers if isinstance(numbers, dict) else {}) + [REPORTED]
+
+
 def prefill(questions, answered) -> dict:
     """The answers given last time, for the questions this form asks again (the same key)."""
     before = {a.get("key"): _line(a.get("answer"), intake.ANSWER_MAX) for a in answered or [] if isinstance(a, dict)}
@@ -266,7 +351,9 @@ def names() -> dict:
             "match_min": MATCH_MIN, "match_word": MATCH_WORD, "cause_closed": CAUSE_CLOSED, "cause_stopped": CAUSE_STOPPED,
             "words": {"under": UNDER, "critic_away": CRITIC_AWAY, "critic_silent": CRITIC_SILENT, "critic_unread": CRITIC_UNREAD,
                       "critic_refused": CRITIC_REFUSED, "said_closed": SAID_CLOSED, "no_close": NO_CLOSE, "not_yours": NOT_YOURS,
-                      "no_name": NO_NAME, "no_saved": NO_SAVED, "kept_already": KEPT_ALREADY}}
+                      "no_name": NO_NAME, "no_saved": NO_SAVED, "kept_already": KEPT_ALREADY, "reported": REPORTED,
+                      "critic_good": CRITIC_GOOD, "critic_revise": CRITIC_REVISE, "nobody_looked": NOBODY_LOOKED, "choose_no": CHOOSE_NO},
+            "named_depths": list(NAMED_DEPTHS)}
 
 
 # ---- the ground -------------------------------------------------------------------------------
@@ -301,15 +388,18 @@ def ensure_schema(conn) -> None:
         cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS spine_saved_plans_name ON spine_saved_plans (scope, person, name, version)")
         cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS spine_saved_plans_job ON spine_saved_plans (intention_id)")
         cur.execute("ALTER TABLE spine_intakes ADD COLUMN IF NOT EXISTS saved text")        # the kept plan the owner chose to start from
+        cur.execute("ALTER TABLE spine_saved_plans ADD COLUMN IF NOT EXISTS carried text")   # 8b row 10: what the job it came from was made under
 
 
-_SAVED = "saved_id, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers, used, dropped, at"
+_SAVED = "saved_id, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers, used, dropped, at, carried"
 
 
 def _saved_row(r) -> dict:
     return {"saved_id": r[0], "person": r[1], "name": r[2], "version": r[3], "intention_id": r[4], "plan_id": r[5], "words": r[6],
             "answered": json.loads(r[7]), "body": json.loads(r[8]), "lessons": json.loads(r[9]), "numbers": json.loads(r[10]),
-            "used": r[11], "dropped": r[12], "at": r[13].isoformat()}
+            "used": r[11], "dropped": r[12], "at": r[13].isoformat(),
+            # a plan kept before 8b step A has no record of this; it reads as the values the kernel assumes where none was set
+            "carried": carried(json.loads(r[14]) if r[14] else None)}
 
 
 def get_saved(conn, saved_id: str) -> dict | None:
@@ -330,30 +420,48 @@ def saved(conn, person: str) -> list[dict]:
     return [_saved_row(r) for r in cur.fetchall()]
 
 
-def suggest(conn, person: str, words: str, questions) -> dict | None:
-    """For a form: the kept plan most like this request, with the answers given last time."""
+def shown(one: dict) -> dict:
+    """A kept plan as a door shows it: never the whole plan body."""
+    return dict({k: one[k] for k in ("saved_id", "name", "version", "words", "lessons", "numbers", "used", "dropped", "at", "carried")},
+                made_under=carried_words(one["carried"]))
+
+
+def offered(conn, person: str, words: str, questions, carry=None) -> dict:
+    """For a form: `{suggested, not_offered}`. The kept plan most like this request that this job may
+    start from, with the answers given last time; or the one that is alike but was made under less, and why."""
     kept = saved(conn, person)
-    best = match(words, kept)
-    if best is None:
-        return None
-    one = next(k for k in kept if k["saved_id"] == best["saved_id"])
-    return dict(best, words=one["words"], answers=prefill(questions, one["answered"]))
+    got = offer(words, kept, carry)
+    best = got["suggested"]
+    if best is not None:
+        one = next(k for k in kept if k["saved_id"] == best["saved_id"])
+        got["suggested"] = dict(best, words=one["words"], answers=prefill(questions, one["answered"]),
+                                made_under=carried_words(one["carried"]))
+    return got
+
+
+def suggest(conn, person: str, words: str, questions, carry=None) -> dict | None:
+    return offered(conn, person, words, questions, carry)["suggested"]
 
 
 def with_suggestion(conn, row: dict) -> dict:
-    """A request as its owner reads it: a form also says which kept plan it could start from."""
+    """A request as its owner reads it: a form also says which kept plan it could start from, or
+    which one is alike and not offered."""
     if row.get("state") != "form":
         return row
-    return dict(row, suggested=suggest(conn, row["person"], row["words"], row.get("questions")))
+    return dict(row, **offered(conn, row["person"], row["words"], row.get("questions"), carried(intake.values(row.get("proposed")))))
 
 
-def choose(conn, intake_id: str, saved_id: str | None, *, person: str) -> None:
-    """The owner chose, on the form, to start the job from a kept plan (or from none)."""
+def choose(conn, intake_id: str, saved_id: str | None, *, person: str, carry=None) -> None:
+    """The owner chose, on the form, to start the job from a kept plan (or from none). `carry` is what
+    the job carries as the form was sent: a plan made under less is refused, with the reason."""
     ensure_schema(conn)
     if saved_id:
         one = get_saved(conn, saved_id)
         if one is None or one["person"] != person or one["dropped"]:
             raise ClosingRefused(NO_SAVED)
+        why = fits(carry, one["carried"]) if carry is not None else None
+        if why:
+            raise ClosingRefused(f"{not_offered(one['name'], why)} {CHOOSE_NO}")
     conn.cursor().execute("UPDATE spine_intakes SET saved = %s WHERE intake_id = %s AND person = %s", (saved_id or None, intake_id, person))
 
 
@@ -519,6 +627,7 @@ def view(conn, intention_id: str) -> dict | None:
     k = cur.fetchone()
     out = {x: row[x] for x in ("state", "numbers", "says", "flags", "looked", "note", "compared", "at", "state_at")}
     out["kept"] = {"saved_id": k[0], "name": k[1], "version": k[2], "dropped": k[3]} if k else None
+    out["evidence"] = evidence(row["numbers"], row["looked"], row["note"])
     out["can_keep"] = row["state"] == "closed" and k is None
     return out
 
@@ -537,16 +646,19 @@ def keep(conn, intention_id: str, name, *, person: str) -> dict:
     if clean is None:
         raise ClosingRefused(NO_NAME)
     plan = plans.get(conn, row["plan_id"])
+    from . import intent
+    it = intent.get(conn, intention_id)
+    under = carried(it["characteristics"] if it else None)
     sid = ids.mint("svd", 6)
     with conn.transaction():
         cur = conn.cursor()
         cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"saved:{ev.universe()}:{person}:{clean}",))
         cur.execute("SELECT coalesce(max(version), 0) FROM spine_saved_plans WHERE scope = %s AND person = %s AND name = %s", (ev.universe(), person, clean))
         version = cur.fetchone()[0] + 1
-        cur.execute("INSERT INTO spine_saved_plans (saved_id, scope, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers)"
-                    " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (intention_id) DO NOTHING",
+        cur.execute("INSERT INTO spine_saved_plans (saved_id, scope, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers, carried)"
+                    " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (intention_id) DO NOTHING",
                     (sid, ev.universe(), person, clean, version, intention_id, plan["plan_id"], making["words"], json.dumps(making["answered"]),
-                     json.dumps(plan["body"]), json.dumps(lessons(row["looked"])), json.dumps(row["numbers"])))
+                     json.dumps(plan["body"]), json.dumps(lessons(row["looked"])), json.dumps(row["numbers"]), json.dumps(under)))
         if cur.rowcount != 1:
             raise ClosingRefused(KEPT_ALREADY)
     return get_saved(conn, sid)

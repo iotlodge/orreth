@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the fixed rules in spine/orreth_spine/closing.py · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31: "Agreed"; his word "let's start back up"): a kept plan remembers what it was made under, is offered only to a job that carries no more, and the page shows the evidence before it is kept · 2026-12-31
 //! CLOSE AND LEARN — the fixed rules.
 //!
 //! When every objective of a job is reported done, the kernel closes the job: it counts how the
@@ -10,10 +11,17 @@
 //! handed it to start from (`start_words`). When that job closes, its numbers are set beside the
 //! first job's (`compare`).
 //!
+//! A kept plan remembers what its job was made under (`carried`). It is offered only to a job that
+//! carries no more (`fits`, `offer`); one that is alike in words but was made under less is named
+//! as not offered, with the reason. Before the owner keeps a plan, the page gathers the evidence
+//! in one place (`evidence`): what the critic said, what the numbers pointed at, and that the
+//! numbers are what the agents reported (section 8b, rows 10 to 12).
+//!
 //! All of it is held to `closing-v0.json` with the Python reference. Times reach these rules as
 //! whole seconds and cost as whole cents, so both kernels count alike. The ground is in
 //! `closing_live`.
 
+use crate::character;
 use crate::delivery;
 use crate::intake;
 use crate::py::fold_ws;
@@ -41,6 +49,13 @@ pub const NOT_YOURS: &str = "Only the person who owns the job may keep its plan.
 pub const NO_NAME: &str = "Give the plan a short name, in letters and numbers.";
 pub const NO_SAVED: &str = "There is no kept plan of yours by that name.";
 pub const KEPT_ALREADY: &str = "This job's plan is already kept.";
+pub const REPORTED: &str = "These numbers are what the agents reported. The kernel has not checked them for itself.";
+pub const CRITIC_GOOD: &str = "The critic looked back and said to use the same plan again.";
+pub const CRITIC_REVISE: &str = "The critic looked back and said to change this next time";
+pub const NOBODY_LOOKED: &str = "Nobody looked back on this job.";
+pub const CHOOSE_NO: &str = "Send the form again without starting from that plan.";
+/// `auto` is not compared until depth chooses the model (8b row 1).
+pub const NAMED_DEPTHS: [&str; 4] = ["low", "medium", "high", "very-high"];
 
 fn line(v: &Value, limit: usize) -> String {
     let t = match v {
@@ -309,6 +324,99 @@ pub fn match_kept(words: &Value, kept: &Value) -> Value {
     best
 }
 
+/// What a job was made under, as a kept plan remembers it: the five marks, with the value the
+/// kernel assumes where none was set.
+pub fn carried(chars: &Value) -> Value {
+    character::effective(chars, None)
+}
+
+fn rank(order: &[&str], v: &Value) -> usize {
+    order.iter().position(|x| Some(*x) == v.as_str()).unwrap_or(0)
+}
+
+/// Why a kept plan is NOT offered to this job; `None` when it may be. A kept plan is only offered
+/// to a job that carries no more than the job it came from did. The first reason that applies is given.
+pub fn fits(job: &Value, kept: &Value) -> Option<String> {
+    let (j, k) = (carried(job), carried(kept));
+    let s = |v: &Value, key: &str| v[key].as_str().unwrap_or("").to_string();
+    if rank(&character::CRITICALITY, &j["criticality"]) > rank(&character::CRITICALITY, &k["criticality"]) {
+        return Some(format!("this job has more depending on it ({}) than the job that plan came from ({})", s(&j, "criticality"), s(&k, "criticality")));
+    }
+    if rank(&character::CLASSES, &j["classification"]) > rank(&character::CLASSES, &k["classification"]) {
+        return Some(format!("this job's data is more closely held ({}) than that job's was ({})", s(&j, "classification"), s(&k, "classification")));
+    }
+    let had: Vec<&str> = items(&k["regulation"]).iter().filter_map(Value::as_str).collect();
+    let more: Vec<String> = items(&j["regulation"]).iter().filter_map(Value::as_str).filter(|t| !had.contains(t)).map(str::to_string).collect();
+    if !more.is_empty() {
+        return Some(format!("this job is under rules ({}) that the job that plan came from was not", character::tag_words(&more)));
+    }
+    let at = |v: &Value| NAMED_DEPTHS.iter().position(|x| Some(*x) == v["reasoning_depth"].as_str());
+    if let (Some(jd), Some(kd)) = (at(&j), at(&k)) {
+        if jd > kd {
+            return Some(format!("this job is to be thought through more deeply ({}) than that job was ({})", s(&j, "reasoning_depth"), s(&k, "reasoning_depth")));
+        }
+    }
+    None
+}
+
+pub fn not_offered(name: &Value, why: &str) -> String {
+    format!("Your kept plan {} is like this request, but it is not offered here: {}.", line(name, NAME_MAX), why)
+}
+
+/// What a kept plan was made under, in one line.
+pub fn carried_words(c: &Value) -> String {
+    let c = carried(c);
+    let tags: Vec<String> = items(&c["regulation"]).iter().filter_map(|t| t.as_str().map(str::to_string)).collect();
+    let said = if tags.is_empty() { "none".to_string() } else { character::tag_words(&tags) };
+    format!(
+        "Made under: how critical {} ({}), data {}, rule tags {}, depth {}.",
+        c["criticality"].as_str().unwrap_or(""),
+        c["criticality_of"].as_str().unwrap_or(""),
+        c["classification"].as_str().unwrap_or(""),
+        said,
+        c["reasoning_depth"].as_str().unwrap_or("")
+    )
+}
+
+/// What a form says about the person's kept plans: the one most like the request among those this
+/// job may start from (`suggested`), or, when the only ones alike were made under less, the best
+/// of those and why it is not offered (`not_offered`).
+pub fn offer(words: &Value, kept: &Value, carry: &Value) -> Value {
+    let rows: Vec<&Value> = items(kept).iter().filter(|k| k.is_object()).collect();
+    let pick = |ok: bool| Value::Array(rows.iter().filter(|k| fits(carry, &k["carried"]).is_none() == ok).map(|k| (*k).clone()).collect());
+    let best = match_kept(words, &pick(true));
+    if !best.is_null() {
+        return json!({"suggested": best, "not_offered": null});
+    }
+    let other = match_kept(words, &pick(false));
+    if other.is_null() {
+        return json!({"suggested": null, "not_offered": null});
+    }
+    let one = rows.iter().find(|k| k["saved_id"] == other["saved_id"]).copied().unwrap_or(&Value::Null);
+    let why = fits(carry, &one["carried"]).unwrap_or_default();
+    json!({"suggested": null, "not_offered": {"name": other["name"], "version": other["version"], "why": not_offered(&other["name"], &why)}})
+}
+
+/// What the page says at the keep button, before the owner presses it: what the critic said, what
+/// the numbers pointed at, and that the numbers are the agents' own report.
+pub fn evidence(numbers: &Value, looked: &Value, note: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    match looked["verdict"].as_str() {
+        Some("revise") => {
+            let why = line(&looked["why"], WORDS_MAX);
+            out.push(if why.is_empty() { format!("{CRITIC_REVISE}.") } else { format!("{CRITIC_REVISE}: {why}") });
+        }
+        Some("good") => out.push(CRITIC_GOOD.to_string()),
+        _ => {
+            let said = line(note, WORDS_MAX);
+            out.push(if said.is_empty() { NOBODY_LOOKED.to_string() } else { said });
+        }
+    }
+    out.extend(flags(numbers).into_iter().map(|f| f.to_string()));
+    out.push(REPORTED.to_string());
+    out
+}
+
 /// The answers given last time, for the questions this form asks again (the same key).
 pub fn prefill(questions: &Value, answered: &Value) -> Value {
     let mut before = serde_json::Map::new();
@@ -384,5 +492,7 @@ pub fn names() -> Value {
            "match_min": MATCH_MIN, "match_word": MATCH_WORD, "cause_closed": CAUSE_CLOSED, "cause_stopped": CAUSE_STOPPED,
            "words": {"under": UNDER, "critic_away": CRITIC_AWAY, "critic_silent": CRITIC_SILENT, "critic_unread": CRITIC_UNREAD,
                      "critic_refused": CRITIC_REFUSED, "said_closed": SAID_CLOSED, "no_close": NO_CLOSE, "not_yours": NOT_YOURS,
-                     "no_name": NO_NAME, "no_saved": NO_SAVED, "kept_already": KEPT_ALREADY}})
+                     "no_name": NO_NAME, "no_saved": NO_SAVED, "kept_already": KEPT_ALREADY, "reported": REPORTED,
+                     "critic_good": CRITIC_GOOD, "critic_revise": CRITIC_REVISE, "nobody_looked": NOBODY_LOOKED, "choose_no": CHOOSE_NO},
+           "named_depths": NAMED_DEPTHS})
 }

@@ -2254,7 +2254,10 @@ function drawIntakeForm(d, row, who, job){
     `<input data-q="${esc(q.key)}" maxlength="500" value="${esc((sg && sg.answers || {})[q.key] || "")}" style="width:min(520px,96%);font:inherit;padding:3px 6px">`).join("");
   const from = sg ? `<div style="margin:8px 0;padding:4px 8px;border-left:3px solid #2e8b57">This looks like a plan you kept: <b>${esc(sg.name)}</b>, version ${esc(sg.version)}. ` +
     `<span class="meta">It was for: ${esc(sg.words)}</span><br><label><input type="checkbox" data-saved="1" checked> Start from that plan</label>` +
-    `<div class="meta">The answers you gave last time are filled in below. Change any that differ this time. Untick the box to have the plan written from nothing.</div></div>` : "";
+    `<div class="meta">The answers you gave last time are filled in below. Change any that differ this time. Untick the box to have the plan written from nothing.</div>` +
+    (sg.made_under ? `<div class="meta">${esc(sg.made_under)} It is offered because this job carries no more than that.</div>` : "") + `</div>`
+    : row.not_offered ? `<div style="margin:8px 0;padding:4px 8px;border-left:3px solid #b45309">${esc(row.not_offered.why)} ` +
+      `<span class="meta">A kept plan is only offered to a job that carries no more than the job it came from did. This plan will be written from nothing.</span></div>` : "";
   const opt = (list, cur) => list.map(v => `<option${v === cur ? " selected" : ""}>${esc(v)}</option>`).join("");
   const p = row.proposed || {};
   const chars = ["criticality", "classification", "regulation", "reasoning_depth"].filter(k => p[k]).map(k => {
@@ -2426,9 +2429,10 @@ function planClose(p){                         // slice 7 CLOSE AND LEARN: how t
     : [esc(c.note || "Nobody looked back on this job.")];
   const kept = c.kept ? `<div style="margin:8px 0">You kept this plan as <b>${esc(c.kept.name)}</b>, version ${esc(c.kept.version)}` +
       (c.kept.dropped ? `. It is no longer offered.` : `. The next request like it will offer to start from it. Say: my kept plans`) + `</div>`
-    : c.can_keep ? `<div style="margin:8px 0">Keep this plan for next time? Give it a short name. <input data-keepname="1" maxlength="60" style="width:220px;font:inherit;padding:2px 6px" placeholder="onboard a tool server"> ` +
+    : c.can_keep ? ((c.evidence || []).length ? `<div style="margin:10px 0 2px"><b>Before you keep it</b></div>` + c.evidence.map(x => `<div style="margin-left:12px">${esc(x)}</div>`).join("") : "") +
+      `<div style="margin:8px 0">Keep this plan for next time? Give it a short name. <input data-keepname="1" maxlength="60" style="width:220px;font:inherit;padding:2px 6px" placeholder="onboard a tool server"> ` +
       `<button class="copybtn" data-keep="1" style="float:none;margin:0">keep this plan</button> <span class="meta" data-keepout="1"></span>` +
-      `<div class="meta">Nothing is kept unless you press this. A kept plan is offered when you next ask for something like it, and the planner starts from it.</div></div>` : "";
+      `<div class="meta">Nothing is kept unless you press this. A kept plan is offered when you next ask for something like it, and only to a job that carries no more than this one did. The planner starts from it.</div></div>` : "";
   return `<div style="margin:10px 0;padding:6px 10px;border-left:3px solid #2e8b57"><b>This job is closed. How it went:</b>` +
     (c.says || []).map(x => `<div style="margin-left:12px">${esc(x)}</div>`).join("") +
     planList("What the numbers point at", (c.flags || []).map(esc)) + planList("Looking back", look) +
@@ -2582,6 +2586,7 @@ async function keptWords(text){                // "my kept plans" · "how my job
     rows.map(k => `<div style="margin:8px 0 2px"><b>${esc(k.name)}</b>, version ${esc(k.version)} <span class="meta">used ${esc(k.used)} ${k.used === 1 ? "time" : "times"}</span> ` +
       `<button class="copybtn" data-drop="${esc(k.saved_id)}" style="float:none;margin:0">stop offering this</button></div>` +
       `<div class="meta" style="margin-left:12px">It was for: ${esc(k.words)}</div>` +
+      (k.made_under ? `<div class="meta" style="margin-left:12px">${esc(k.made_under)} It is only offered to a job that carries no more.</div>` : "") +
       (k.lessons || []).map(x => `<div style="margin-left:12px">Learned: ${esc(x)}</div>`).join("")).join("") + `<div class="meta" data-out="1"></div>`);
   d.querySelectorAll("[data-drop]").forEach(b => b.onclick = async e => {
     e.stopPropagation();

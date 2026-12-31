@@ -902,8 +902,7 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     if path == "/closes":
                         return self._json(200, closing.mine(conn, person) if person else {"closes": [], "summary": closing.summary([])})
-                    return self._json(200, {"saved": [{k: s[k] for k in ("saved_id", "name", "version", "words", "lessons", "numbers", "used", "dropped", "at")}
-                                                      for s in closing.saved(conn, person)] if person else []})
+                    return self._json(200, {"saved": [closing.shown(s) for s in closing.saved(conn, person)] if person else []})
             if path == "/intakes":                       # slice 2 THE FRONT DESK: my requests still being sized, opened, or waiting on my form (?id= one)
                 from . import closing, intake
                 with psycopg.connect(dsn, autocommit=True) as conn:
@@ -1339,7 +1338,7 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                else closing.drop(conn, str(p.get("saved_id") or ""), person=person))
                     except closing.ClosingRefused as e:
                         return self._json(400, {"error": str(e)})
-                return self._json(200, {"saved": {k: got[k] for k in ("saved_id", "name", "version", "words", "lessons", "numbers", "used", "dropped", "at")}})
+                return self._json(200, {"saved": closing.shown(got)})
             if path == "/gaps/send":                      # slice 6: the owner asks for something a job lacks to be built
                 if not person:
                     return self._json(401, {"error": "this is a person's word — knock with your seat"})

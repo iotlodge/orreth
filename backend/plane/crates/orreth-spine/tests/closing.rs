@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the Rust kernel's proof on the rig · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31): the proof also holds what a kept plan was made under, the offer only downward, and the evidence at the keep button · 2026-12-31
 //! SLICE 7 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test closing -- --nocapture
@@ -535,6 +536,11 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
     assert_eq!(page["close"]["looked"], json!({"verdict": "revise", "why": "two things would save a round", "points": points}), "{}", page["close"]);
     assert_eq!((&page["close"]["can_keep"], &page["close"]["note"]), (&json!(true), &json!("")));
     told_is(&g, &me, closing::SAID_CLOSED).await;
+    // 8b row 12: the evidence is gathered at the keep button, before the owner presses it
+    let mut ev = vec![json!(format!("{}: two things would save a round", closing::CRITIC_REVISE))];
+    ev.extend(page["close"]["flags"].as_array().cloned().unwrap_or_default());
+    ev.push(json!(closing::REPORTED));
+    assert_eq!(page["close"]["evidence"], json!(ev), "{}", page["close"]);
     let asked_critic: i64 = g.client().query_one("SELECT count(*) FROM spine_asks WHERE target = 'critic' AND text LIKE 'LOOK BACK%' AND scope = $1", &[&u]).await.unwrap().get(0);
     assert_eq!(asked_critic, 1, "the critic is asked to look back once");
 
@@ -548,6 +554,9 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
     let (st, kept) = knock(port, "POST", "/saved/keep", Some(&json!({"intention_id": job, "name": "Onboard a Tool Server!"})), &jb).await;
     let k = kept["saved"].clone();
     assert_eq!((st, &k["name"], &k["version"], &k["words"], &k["lessons"], &k["used"]), (200, &json!("onboard-a-tool-server"), &json!(1), &json!(TAVILY), &points, &json!(0)), "{kept}");
+    // 8b row 10: the kept plan remembers what its job was made under
+    assert_eq!((&k["carried"]["criticality"], &k["carried"]["classification"], &k["carried"]["reasoning_depth"]), (&json!("medium"), &json!("internal"), &json!("high")), "{k}");
+    assert_eq!(k["made_under"], json!("Made under: how critical medium (business), data internal, rule tags none, depth high."));
     let (st, no) = knock(port, "POST", "/saved/keep", Some(&json!({"intention_id": job, "name": "again"})), &jb).await;
     assert_eq!((st, no["error"].as_str()), (400, Some(closing::KEPT_ALREADY)));
     let (_, page) = knock(port, "GET", &format!("/plans?intention={job}"), None, &jb).await;
@@ -563,6 +572,17 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
     assert!(sg["alike"].as_i64().unwrap() >= closing::MATCH_MIN);
     let mut given2 = given.clone();
     given2["server-address"] = json!("https://mcp.brave.com/mcp");
+    assert_eq!((&form_row["not_offered"], &sg["made_under"]), (&Value::Null, &k["made_under"]), "{form_row}");
+    // 8b row 11: a kept plan is offered only to a job that carries no more than the job it came from did
+    let more = json!({"intake_id": intake2, "answers": given2, "saved": k["saved_id"], "characteristics": {"classification": "restricted"}});
+    let (st, no) = knock(port, "POST", "/intakes/answer", Some(&more), &jb).await;
+    let want = format!(
+        "Your kept plan onboard-a-tool-server is like this request, but it is not offered here: this job's data is more closely held (restricted) than that job's was (internal). {}",
+        closing::CHOOSE_NO
+    );
+    assert_eq!((st, no["error"].as_str()), (400, Some(want.as_str())), "{no}");
+    let (_, still) = knock(port, "GET", &format!("/intakes?id={intake2}"), None, &jb).await;
+    assert_eq!((&still["intake"]["state"], &still["intake"]["proposed"]["classification"]["value"]), (&json!("form"), &json!("internal")), "a refused form changes nothing: {still}");
     let (st, no) = knock(port, "POST", "/intakes/answer", Some(&json!({"intake_id": intake2, "answers": given2, "saved": "svd_nothing"})), &jb).await;
     assert_eq!((st, no["error"].as_str()), (400, Some(closing::NO_SAVED)));
     let (st, done) = knock(port, "POST", "/intakes/answer", Some(&json!({"intake_id": intake2, "answers": given2, "saved": k["saved_id"]})), &jb).await;

@@ -1446,6 +1446,14 @@ def test_fixture(contract, case):
         assert closing.summary(inp["closes"]) == exp
     elif kind == "closing_names":
         assert closing.names() == exp
+    elif kind == "closing_carried":              # 0.3.0 section 8b step A: made under · only downward · the evidence at the button
+        assert {"carried": closing.carried(inp["chars"]), "words": closing.carried_words(inp["chars"])} == exp
+    elif kind == "closing_fits":
+        assert closing.fits(inp["job"], inp["kept"]) == exp["why"]
+    elif kind == "closing_offer":
+        assert closing.offer(inp["words"], inp["kept"], inp["carry"]) == exp
+    elif kind == "closing_evidence":
+        assert closing.evidence(inp["numbers"], inp["looked"], inp["note"]) == exp["lines"]
     elif kind == "gap_job_words":                # 0.3.0 THE INTENTION ENGINE, slice 6 (gaps-v0): the gap road
         assert gaps.job_words(inp["source"], inp["job"], inp["what"], inp["by"], inp["why"]) == exp["words"]
     elif kind == "gap_follow":

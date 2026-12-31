@@ -554,3 +554,8 @@ the same files, unchanged — before any module earns the word "ported".
     `name` → `expect.lines`), `closing_summary` (`input.closes` → the sum), `closing_names`.
     `crafts-v0.json` (365): the critic's flow read whole with its look back, and three `graph_next` cases for where it
     goes. `schema-v0.json`: version 43, 80 tables (`spine_closes` · `spine_saved_plans`).
+    Section 8b step A (2026-12-31) adds 39 cases (131): `closing_carried` (`input.chars` → `expect.carried` · `words`),
+    `closing_fits` (`input.job` · `kept` → `expect.why`, null when the kept plan may be offered), `closing_offer`
+    (`input.words` · `kept` · `carry` → `suggested` · `not_offered`), `closing_evidence` (`input.numbers` · `looked` ·
+    `note` → `expect.lines`); `closing_names` gains the new fixed words. `schema-v0.json`: version 44, still 80 tables
+    (one new column, `spine_saved_plans.carried`).

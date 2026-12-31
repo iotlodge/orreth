@@ -1,7 +1,7 @@
 {
  "contract": "orreth.closing/1",
  "version": 0,
- "generated_by": "orreth_spine.closing (the Python reference) - 0.3.0 THE INTENTION ENGINE, slice 7: close and learn",
+ "generated_by": "orreth_spine.closing (the Python reference) - 0.3.0 THE INTENTION ENGINE, slice 7: close and learn; section 8b step A (2026-12-31): made under, only downward, the evidence",
  "generated_at": "2026-12-30",
  "cases": [
   {
@@ -3019,8 +3019,974 @@
      "not_yours": "Only the person who owns the job may keep its plan.",
      "no_name": "Give the plan a short name, in letters and numbers.",
      "no_saved": "There is no kept plan of yours by that name.",
-     "kept_already": "This job's plan is already kept."
+     "kept_already": "This job's plan is already kept.",
+     "reported": "These numbers are what the agents reported. The kernel has not checked them for itself.",
+     "critic_good": "The critic looked back and said to use the same plan again.",
+     "critic_revise": "The critic looked back and said to change this next time",
+     "nobody_looked": "Nobody looked back on this job.",
+     "choose_no": "Send the form again without starting from that plan."
+    },
+    "named_depths": [
+     "low",
+     "medium",
+     "high",
+     "very-high"
+    ]
+   }
+  },
+  {
+   "name": "closing_carried: nothing set reads as what the kernel assumes",
+   "kind": "closing_carried",
+   "input": {
+    "chars": {}
+   },
+   "expect": {
+    "carried": {
+     "criticality": "medium",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    },
+    "words": "Made under: how critical medium (business), data internal, rule tags none, depth auto."
+   }
+  },
+  {
+   "name": "closing_carried: not a set at all",
+   "kind": "closing_carried",
+   "input": {
+    "chars": null
+   },
+   "expect": {
+    "carried": {
+     "criticality": "medium",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    },
+    "words": "Made under: how critical medium (business), data internal, rule tags none, depth auto."
+   }
+  },
+  {
+   "name": "closing_carried: every mark set",
+   "kind": "closing_carried",
+   "input": {
+    "chars": {
+     "criticality": "critical",
+     "criticality_of": "kernel",
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ],
+     "reasoning_depth": "very-high"
     }
+   },
+   "expect": {
+    "carried": {
+     "criticality": "critical",
+     "criticality_of": "kernel",
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ],
+     "reasoning_depth": "very-high"
+    },
+    "words": "Made under: how critical critical (kernel), data restricted, rule tags PCI and PII, depth very-high."
+   }
+  },
+  {
+   "name": "closing_carried: one tag",
+   "kind": "closing_carried",
+   "input": {
+    "chars": {
+     "criticality": "low",
+     "classification": "public",
+     "regulation": [
+      "pii"
+     ],
+     "reasoning_depth": "low"
+    }
+   },
+   "expect": {
+    "carried": {
+     "criticality": "low",
+     "criticality_of": "business",
+     "classification": "public",
+     "regulation": [
+      "pii"
+     ],
+     "reasoning_depth": "low"
+    },
+    "words": "Made under: how critical low (business), data public, rule tags PII, depth low."
+   }
+  },
+  {
+   "name": "closing_carried: already whole, unchanged",
+   "kind": "closing_carried",
+   "input": {
+    "chars": {
+     "criticality": "high",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    }
+   },
+   "expect": {
+    "carried": {
+     "criticality": "high",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    },
+    "words": "Made under: how critical high (business), data internal, rule tags none, depth auto."
+   }
+  },
+  {
+   "name": "closing_fits: the same marks",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "criticality": "medium",
+     "classification": "internal"
+    },
+    "kept": {
+     "criticality": "medium",
+     "classification": "internal"
+    }
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "closing_fits: nothing set on either side",
+   "kind": "closing_fits",
+   "input": {
+    "job": {},
+    "kept": null
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "closing_fits: a job that matters less is offered a plan made under more",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "criticality": "low"
+    },
+    "kept": {
+     "criticality": "critical"
+    }
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "closing_fits: a medium plan is never offered to a critical job",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "criticality": "critical"
+    },
+    "kept": {
+     "criticality": "medium",
+     "classification": "internal"
+    }
+   },
+   "expect": {
+    "why": "this job has more depending on it (critical) than the job that plan came from (medium)"
+   }
+  },
+  {
+   "name": "closing_fits: high over medium",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "criticality": "high"
+    },
+    "kept": {}
+   },
+   "expect": {
+    "why": "this job has more depending on it (high) than the job that plan came from (medium)"
+   }
+  },
+  {
+   "name": "closing_fits: data more closely held",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "classification": "restricted"
+    },
+    "kept": {
+     "classification": "confidential"
+    }
+   },
+   "expect": {
+    "why": "this job's data is more closely held (restricted) than that job's was (confidential)"
+   }
+  },
+  {
+   "name": "closing_fits: data less closely held is fine",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "classification": "public"
+    },
+    "kept": {
+     "classification": "restricted"
+    }
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "closing_fits: a rule tag the kept plan's job did not have",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "regulation": [
+      "pii"
+     ]
+    },
+    "kept": {}
+   },
+   "expect": {
+    "why": "this job is under rules (PII) that the job that plan came from was not"
+   }
+  },
+  {
+   "name": "closing_fits: two tags, one new",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "regulation": [
+      "pci",
+      "pii"
+     ]
+    },
+    "kept": {
+     "regulation": [
+      "pci"
+     ]
+    }
+   },
+   "expect": {
+    "why": "this job is under rules (PII) that the job that plan came from was not"
+   }
+  },
+  {
+   "name": "closing_fits: two new tags",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "regulation": [
+      "pci",
+      "pii"
+     ]
+    },
+    "kept": {}
+   },
+   "expect": {
+    "why": "this job is under rules (PCI and PII) that the job that plan came from was not"
+   }
+  },
+  {
+   "name": "closing_fits: the same tags",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "regulation": [
+      "pci"
+     ]
+    },
+    "kept": {
+     "regulation": [
+      "pci",
+      "pii"
+     ]
+    }
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "closing_fits: deeper thought asked than the plan was made at",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "reasoning_depth": "very-high"
+    },
+    "kept": {
+     "reasoning_depth": "medium"
+    }
+   },
+   "expect": {
+    "why": "this job is to be thought through more deeply (very-high) than that job was (medium)"
+   }
+  },
+  {
+   "name": "closing_fits: shallower is fine",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "reasoning_depth": "low"
+    },
+    "kept": {
+     "reasoning_depth": "high"
+    }
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "closing_fits: auto on the job is not compared",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "reasoning_depth": "auto"
+    },
+    "kept": {
+     "reasoning_depth": "low"
+    }
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "closing_fits: auto on the kept plan is not compared",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "reasoning_depth": "very-high"
+    },
+    "kept": {}
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "closing_fits: the first reason is the one given",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "criticality": "critical",
+     "classification": "restricted",
+     "regulation": [
+      "pii"
+     ],
+     "reasoning_depth": "very-high"
+    },
+    "kept": {
+     "reasoning_depth": "low"
+    }
+   },
+   "expect": {
+    "why": "this job has more depending on it (critical) than the job that plan came from (medium)"
+   }
+  },
+  {
+   "name": "closing_fits: whose it is does not count",
+   "kind": "closing_fits",
+   "input": {
+    "job": {
+     "criticality_of": "kernel"
+    },
+    "kept": {
+     "criticality_of": "business"
+    }
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "closing_offer: a medium job is offered the plan most alike",
+   "kind": "closing_offer",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [
+     {
+      "saved_id": "svd_med",
+      "name": "onboard-a-tool-server",
+      "version": 2,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+      "carried": {
+       "criticality": "medium",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      }
+     },
+     {
+      "saved_id": "svd_hi",
+      "name": "onboard-carefully",
+      "version": 1,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory carefully",
+      "carried": {
+       "criticality": "critical",
+       "criticality_of": "business",
+       "classification": "restricted",
+       "regulation": [
+        "pii"
+       ],
+       "reasoning_depth": "auto"
+      }
+     },
+     {
+      "saved_id": "svd_poem",
+      "name": "autumn-report",
+      "version": 1,
+      "words": "look up how the autumn report is filed, create a summary, and place it with the team",
+      "carried": {
+       "criticality": "critical",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      }
+     }
+    ],
+    "carry": {
+     "criticality": "medium",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    }
+   },
+   "expect": {
+    "suggested": {
+     "saved_id": "svd_med",
+     "name": "onboard-a-tool-server",
+     "version": 2,
+     "alike": 85
+    },
+    "not_offered": null
+   }
+  },
+  {
+   "name": "closing_offer: a critical job is offered only the plan made under as much",
+   "kind": "closing_offer",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [
+     {
+      "saved_id": "svd_med",
+      "name": "onboard-a-tool-server",
+      "version": 2,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+      "carried": {
+       "criticality": "medium",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      }
+     },
+     {
+      "saved_id": "svd_poem",
+      "name": "autumn-report",
+      "version": 1,
+      "words": "look up how the autumn report is filed, create a summary, and place it with the team",
+      "carried": {
+       "criticality": "critical",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      }
+     },
+     {
+      "saved_id": "svd_hi",
+      "name": "onboard-carefully",
+      "version": 1,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory carefully",
+      "carried": {
+       "criticality": "critical",
+       "criticality_of": "business",
+       "classification": "restricted",
+       "regulation": [
+        "pii"
+       ],
+       "reasoning_depth": "auto"
+      }
+     }
+    ],
+    "carry": {
+     "criticality": "critical",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    }
+   },
+   "expect": {
+    "suggested": {
+     "saved_id": "svd_hi",
+     "name": "onboard-carefully",
+     "version": 1,
+     "alike": 80
+    },
+    "not_offered": null
+   }
+  },
+  {
+   "name": "closing_offer: a critical job with only a medium plan alike: named, not offered",
+   "kind": "closing_offer",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [
+     {
+      "saved_id": "svd_med",
+      "name": "onboard-a-tool-server",
+      "version": 2,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+      "carried": {
+       "criticality": "medium",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      }
+     },
+     {
+      "saved_id": "svd_poem",
+      "name": "autumn-report",
+      "version": 1,
+      "words": "look up how the autumn report is filed, create a summary, and place it with the team",
+      "carried": {
+       "criticality": "critical",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      }
+     }
+    ],
+    "carry": {
+     "criticality": "critical",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    }
+   },
+   "expect": {
+    "suggested": null,
+    "not_offered": {
+     "name": "onboard-a-tool-server",
+     "version": 2,
+     "why": "Your kept plan onboard-a-tool-server is like this request, but it is not offered here: this job has more depending on it (critical) than the job that plan came from (medium)."
+    }
+   }
+  },
+  {
+   "name": "closing_offer: a tagged job with only an untagged plan alike",
+   "kind": "closing_offer",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [
+     {
+      "saved_id": "svd_med",
+      "name": "onboard-a-tool-server",
+      "version": 2,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+      "carried": {
+       "criticality": "medium",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      }
+     }
+    ],
+    "carry": {
+     "criticality": "medium",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [
+      "pci"
+     ],
+     "reasoning_depth": "auto"
+    }
+   },
+   "expect": {
+    "suggested": null,
+    "not_offered": {
+     "name": "onboard-a-tool-server",
+     "version": 2,
+     "why": "Your kept plan onboard-a-tool-server is like this request, but it is not offered here: this job is under rules (PCI) that the job that plan came from was not."
+    }
+   }
+  },
+  {
+   "name": "closing_offer: nothing alike at all",
+   "kind": "closing_offer",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [
+     {
+      "saved_id": "svd_poem",
+      "name": "autumn-report",
+      "version": 1,
+      "words": "look up how the autumn report is filed, create a summary, and place it with the team",
+      "carried": {
+       "criticality": "critical",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      }
+     }
+    ],
+    "carry": {
+     "criticality": "critical",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    }
+   },
+   "expect": {
+    "suggested": null,
+    "not_offered": null
+   }
+  },
+  {
+   "name": "closing_offer: nothing kept",
+   "kind": "closing_offer",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [],
+    "carry": {
+     "criticality": "medium",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    }
+   },
+   "expect": {
+    "suggested": null,
+    "not_offered": null
+   }
+  },
+  {
+   "name": "closing_offer: no carry given reads as what the kernel assumes",
+   "kind": "closing_offer",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [
+     {
+      "saved_id": "svd_med",
+      "name": "onboard-a-tool-server",
+      "version": 2,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+      "carried": {
+       "criticality": "medium",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      }
+     }
+    ],
+    "carry": null
+   },
+   "expect": {
+    "suggested": {
+     "saved_id": "svd_med",
+     "name": "onboard-a-tool-server",
+     "version": 2,
+     "alike": 85
+    },
+    "not_offered": null
+   }
+  },
+  {
+   "name": "closing_offer: a kept plan with no record of what it was made under",
+   "kind": "closing_offer",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [
+     {
+      "saved_id": "svd_old",
+      "name": "old",
+      "version": 1,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory"
+     }
+    ],
+    "carry": {
+     "criticality": "high",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    }
+   },
+   "expect": {
+    "suggested": null,
+    "not_offered": {
+     "name": "old",
+     "version": 1,
+     "why": "Your kept plan old is like this request, but it is not offered here: this job has more depending on it (high) than the job that plan came from (medium)."
+    }
+   }
+  },
+  {
+   "name": "closing_offer: rows that are not records are passed over",
+   "kind": "closing_offer",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [
+     "x",
+     null,
+     {
+      "saved_id": "svd_med",
+      "name": "onboard-a-tool-server",
+      "version": 2,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+      "carried": {
+       "criticality": "medium",
+       "criticality_of": "business",
+       "classification": "internal",
+       "regulation": [],
+       "reasoning_depth": "auto"
+      }
+     }
+    ],
+    "carry": {
+     "criticality": "medium",
+     "criticality_of": "business",
+     "classification": "internal",
+     "regulation": [],
+     "reasoning_depth": "auto"
+    }
+   },
+   "expect": {
+    "suggested": {
+     "saved_id": "svd_med",
+     "name": "onboard-a-tool-server",
+     "version": 2,
+     "alike": 85
+    },
+    "not_offered": null
+   }
+  },
+  {
+   "name": "closing_evidence: the critic said good, nothing stood out",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "rounds": 1,
+     "seconds": 40,
+     "waiting_seconds": 5
+    },
+    "looked": {
+     "verdict": "good",
+     "why": "clean",
+     "points": []
+    },
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "The critic looked back and said to use the same plan again.",
+     "These numbers are what the agents reported. The kernel has not checked them for itself."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence: the critic said revise, with why",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "rounds": 2,
+     "seconds": 40,
+     "waiting_seconds": 5
+    },
+    "looked": {
+     "verdict": "revise",
+     "why": "ask for the  key's name\non the form",
+     "points": [
+      "a"
+     ]
+    },
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "The critic looked back and said to change this next time: ask for the key's name on the form",
+     "The plan had to be written more than once.",
+     "These numbers are what the agents reported. The kernel has not checked them for itself."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence: the critic said revise, no why",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "rounds": 1,
+     "seconds": 40,
+     "waiting_seconds": 5
+    },
+    "looked": {
+     "verdict": "revise",
+     "why": "",
+     "points": []
+    },
+    "note": ""
+   },
+   "expect": {
+    "lines": [
+     "The critic looked back and said to change this next time.",
+     "These numbers are what the agents reported. The kernel has not checked them for itself."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence: nobody looked back, with the note",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 2,
+     "again": 1,
+     "rounds": 1,
+     "seconds": 40,
+     "waiting_seconds": 5,
+     "gaps_opened": 1
+    },
+    "looked": null,
+    "note": "The critic did not answer in time, so nobody looked back on this job."
+   },
+   "expect": {
+    "lines": [
+     "The critic did not answer in time, so nobody looked back on this job.",
+     "An objective was not done the first time.",
+     "Something was missing when the work started.",
+     "These numbers are what the agents reported. The kernel has not checked them for itself."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence: nobody looked back, no note",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "rounds": 1,
+     "seconds": 40,
+     "waiting_seconds": 5
+    },
+    "looked": null,
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "Nobody looked back on this job.",
+     "These numbers are what the agents reported. The kernel has not checked them for itself."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence: a job under another",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "rounds": 1,
+     "seconds": 40,
+     "waiting_seconds": 5
+    },
+    "looked": null,
+    "note": "This job was built for another job, so it was counted and not looked back on."
+   },
+   "expect": {
+    "lines": [
+     "This job was built for another job, so it was counted and not looked back on.",
+     "These numbers are what the agents reported. The kernel has not checked them for itself."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence: everything flagged",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": {
+     "objectives": 2,
+     "first_time": 1,
+     "again": 1,
+     "gaps_opened": 1,
+     "rounds": 3,
+     "stops": 1,
+     "held": 1,
+     "seconds": 600,
+     "waiting_seconds": 400
+    },
+    "looked": {
+     "verdict": "revise",
+     "why": "w",
+     "points": []
+    },
+    "note": null
+   },
+   "expect": {
+    "lines": [
+     "The critic looked back and said to change this next time: w",
+     "An objective was not done the first time.",
+     "Something was missing when the work started.",
+     "The plan had to be written more than once.",
+     "A reviewer said the plan must not go on.",
+     "An act that was not on the plan stopped to ask you.",
+     "More than half the time was spent waiting for you.",
+     "These numbers are what the agents reported. The kernel has not checked them for itself."
+    ]
+   }
+  },
+  {
+   "name": "closing_evidence: numbers that are not a record",
+   "kind": "closing_evidence",
+   "input": {
+    "numbers": null,
+    "looked": {
+     "verdict": "other"
+    },
+    "note": "  "
+   },
+   "expect": {
+    "lines": [
+     "Nobody looked back on this job.",
+     "These numbers are what the agents reported. The kernel has not checked them for itself."
+    ]
    }
   }
  ]

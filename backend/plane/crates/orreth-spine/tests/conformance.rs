@@ -99,7 +99,8 @@ const PORTED_KINDS: &[&str] = &[
     "delivery_objectives", "delivery_ready", "delivery_picture", "delivery_ask", "delivery_outcome", "delivery_at", "delivery_names",
     "gap_job_words", "gap_follow", "gap_may_open", "gap_not_built", "gap_names", // slice 6 (gaps-v0): the gap road
     "closing_score", "closing_says", "closing_look_ask", "closing_dur", "closing_money", "closing_lessons", "closing_name", "closing_alike",
-    "closing_match", "closing_prefill", "closing_start", "closing_compare", "closing_summary", "closing_names", // slice 7 (closing-v0): close and learn
+    "closing_match", "closing_prefill", "closing_start", "closing_compare", "closing_summary", "closing_names",
+    "closing_carried", "closing_fits", "closing_offer", "closing_evidence", // 8b step A: made under · only downward · the evidence at the button // slice 7 (closing-v0): close and learn
     "plan_record_of", "plan_call", "plan_class_of", "plan_lines", "plan_pick", "plan_strength", "plan_approve_words", "plan_held_why", "plan_approved",
     "intake_size", "intake_fronted", "intake_propose", "intake_size_ask", "intake_sized_of", "intake_read_form", "intake_merge",
     "intake_answers", "intake_says", "intake_stopped_words", "intake_answered", "intake_names",
@@ -2169,6 +2170,10 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "closing_compare" => same!(json!(closing::compare(&inp["now"], &inp["before"], &inp["name"])), exp["lines"].clone(), "beside the first job"),
         "closing_summary" => same!(closing::summary(&inp["closes"]), exp.clone(), "the sum"),
         "closing_names" => same!(closing::names(), exp.clone(), "names"),
+        "closing_carried" => same!(json!({"carried": closing::carried(&inp["chars"]), "words": closing::carried_words(&inp["chars"])}), exp.clone(), "what a kept plan was made under"),
+        "closing_fits" => same!(json!(closing::fits(&inp["job"], &inp["kept"])), exp["why"].clone(), "why a kept plan is not offered"),
+        "closing_offer" => same!(closing::offer(&inp["words"], &inp["kept"], &inp["carry"]), exp.clone(), "what the form says about kept plans"),
+        "closing_evidence" => same!(json!(closing::evidence(&inp["numbers"], &inp["looked"], &inp["note"])), exp["lines"].clone(), "the evidence at the keep button"),
         // 0.3.0 THE INTENTION ENGINE, slice 6 (gaps-v0): the gap road
         "gap_job_words" => same!(
             json!(gaps::job_words(s(&inp["source"]), s(&inp["job"]), s(&inp["what"]), inp["by"].as_str(), inp["why"].as_str())),

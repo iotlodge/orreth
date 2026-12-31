@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.56.0",
+  "version": "0.57.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -309,11 +309,11 @@
         },
         {
           "say": "(keep this plan)",
-          "does": "A button on a closed job's page, with a box for a short name. Nothing is kept unless you press it. A kept plan holds the plan, the answers you gave on the form, and what the critic said to change. Keeping a plan under a name you already used makes the next version of it."
+          "does": "A button on a closed job's page, with a box for a short name. Nothing is kept unless you press it. A kept plan holds the plan, the answers you gave on the form, and what the critic said to change. Keeping a plan under a name you already used makes the next version of it. Above the button, under 'Before you keep it', the page gathers the evidence: what the critic said when it looked back, what the numbers pointed at, and a reminder that the numbers are what the agents reported, which the kernel has not checked for itself. A kept plan also remembers what its job was made under: how critical it was, its data class, its rule tags and its reasoning depth."
         },
         {
           "say": "(start from that plan, on the form)",
-          "does": "When you ask for something whose words are like a plan you kept, the form says so, names the plan, and fills in the answers you gave last time. Change any answer that differs. Leave the box ticked and the planner is handed the kept plan and what was learned, and writes this job's plan from it. Untick it and the plan is written from nothing. When that job closes, its page sets its numbers beside the first job's."
+          "does": "When you ask for something whose words are like a plan you kept, the form says so, names the plan, and fills in the answers you gave last time. Change any answer that differs. Leave the box ticked and the planner is handed the kept plan and what was learned, and writes this job's plan from it. Untick it and the plan is written from nothing. When that job closes, its page sets its numbers beside the first job's. A kept plan is only offered to a job that carries no more than the job it came from did. If this job is more critical, holds data more closely, is under a rule tag that job was not, or asks for deeper thought, the form names the plan and says why it is not offered, and the plan is written from nothing. If you raise what the job carries on the form while the box is ticked, the form is not accepted and says the same; untick the box and send it again."
         },
         {
           "say": "my kept plans",

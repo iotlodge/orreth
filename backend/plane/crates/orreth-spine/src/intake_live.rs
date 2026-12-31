@@ -336,10 +336,6 @@ pub async fn answer(g: &mut Ground, w: &World, intake_id: &str, person: &str, gi
     }
     let none = json!({});
     let clean = answers(&it["questions"], if given.is_null() { &none } else { given }).map_err(refused)?;
-    if let Some(id) = saved.filter(|s| !s.is_empty()) {
-        // slice 7: the owner starts this job from a plan they kept
-        crate::closing_live::choose(g, &w.scope, intake_id, id, person).await?;
-    }
     let intention = text(&it, "intention_id");
     let mut proposed = it["proposed"].clone();
     if !characteristics.is_null() {
@@ -349,6 +345,12 @@ pub async fn answer(g: &mut Ground, w: &World, intake_id: &str, person: &str, gi
                 proposed[k] = json!({"value": v, "why": YOU_SET});
             }
         }
+    }
+    if let Some(id) = saved.filter(|s| !s.is_empty()) {
+        // slice 7: the owner starts this job from a plan they kept; 8b row 11: only one made under no less
+        crate::closing_live::choose(g, &w.scope, intake_id, id, person, &crate::closing::carried(&values(&proposed))).await?;
+    }
+    if !characteristics.is_null() {
         intent_live::carry(g, w, &intention, &values(&proposed), true).await?;
     }
     let job = intent_live::get(g, &w.scope, &intention).await?.unwrap_or(Value::Null);
