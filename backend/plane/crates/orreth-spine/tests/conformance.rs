@@ -28,6 +28,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the arms for a plan read against the record, what covers a tool call, and the approval's words · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): each objective to its agent, and the live picture — the `delivery_*` kinds (delivery-v0) and the `drawing` kinds (drawing-v0) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): the gap road — the `gap_*` kinds (gaps-v0); `delivery_ask` carries what was built and what the person added · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30): close and learn — the `closing_*` kinds (closing-v0) · 2026-12-30
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -37,7 +38,7 @@
 //! The one test fails on any ported kind's mismatch, and on a ported kind the
 //! runner has no arm for (the list and the dispatch must agree).
 
-use orreth_spine::{delivery, drawing, gaps, 
+use orreth_spine::{closing, delivery, drawing, gaps, 
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
     stable, tools, watch, levels, crafts, character, plans, planning, intake, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
@@ -97,6 +98,8 @@ const PORTED_KINDS: &[&str] = &[
     "drawing", "drawing_names",
     "delivery_objectives", "delivery_ready", "delivery_picture", "delivery_ask", "delivery_outcome", "delivery_at", "delivery_names",
     "gap_job_words", "gap_follow", "gap_may_open", "gap_not_built", "gap_names", // slice 6 (gaps-v0): the gap road
+    "closing_score", "closing_says", "closing_look_ask", "closing_dur", "closing_money", "closing_lessons", "closing_name", "closing_alike",
+    "closing_match", "closing_prefill", "closing_start", "closing_compare", "closing_summary", "closing_names", // slice 7 (closing-v0): close and learn
     "plan_record_of", "plan_call", "plan_class_of", "plan_lines", "plan_pick", "plan_strength", "plan_approve_words", "plan_held_why", "plan_approved",
     "intake_size", "intake_fronted", "intake_propose", "intake_size_ask", "intake_sized_of", "intake_read_form", "intake_merge",
     "intake_answers", "intake_says", "intake_stopped_words", "intake_answered", "intake_names",
@@ -2151,6 +2154,21 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "the states at a moment"
         ),
         "delivery_names" => same!(delivery::names(), exp.clone(), "names"),
+        // 0.3.0 THE INTENTION ENGINE, slice 7 (closing-v0): close and learn
+        "closing_score" => same!(closing::score(&inp["body"], &inp["history"], &inp["facts"]), exp.clone(), "how the job went"),
+        "closing_says" => same!(json!({"says": closing::says(&inp["numbers"]), "flags": closing::flags(&inp["numbers"])}), exp.clone(), "the count in sentences"),
+        "closing_look_ask" => same!(json!(closing::look_ask(&inp["words"], &inp["body"], &inp["said"], &inp["pointed"])), exp["text"].clone(), "what the critic is handed"),
+        "closing_dur" => same!(json!(closing::dur(&inp["seconds"])), exp["words"].clone(), "a length of time"),
+        "closing_money" => same!(json!(closing::money(&inp["cents"])), exp["words"].clone(), "a cost"),
+        "closing_lessons" => same!(json!(closing::lessons(&inp["looked"])), exp["lessons"].clone(), "what is carried forward"),
+        "closing_name" => same!(json!(closing::name_of(&inp["text"])), exp["name"].clone(), "a kept plan's name"),
+        "closing_alike" => same!(json!(closing::alike(&inp["a"], &inp["b"])), exp["alike"].clone(), "how alike"),
+        "closing_match" => same!(closing::match_kept(&inp["words"], &inp["kept"]), exp["match"].clone(), "the kept plan most alike"),
+        "closing_prefill" => same!(closing::prefill(&inp["questions"], &inp["answered"]), exp["answers"].clone(), "last time's answers"),
+        "closing_start" => same!(json!(closing::start_words(&inp["kept"])), exp["text"].clone(), "what the planner is handed"),
+        "closing_compare" => same!(json!(closing::compare(&inp["now"], &inp["before"], &inp["name"])), exp["lines"].clone(), "beside the first job"),
+        "closing_summary" => same!(closing::summary(&inp["closes"]), exp.clone(), "the sum"),
+        "closing_names" => same!(closing::names(), exp.clone(), "names"),
         // 0.3.0 THE INTENTION ENGINE, slice 6 (gaps-v0): the gap road
         "gap_job_words" => same!(
             json!(gaps::job_words(s(&inp["source"]), s(&inp["job"]), s(&inp["what"]), inp["by"].as_str(), inp["why"].as_str())),

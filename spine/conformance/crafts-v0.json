@@ -15008,8 +15008,8 @@
     "manifest": {
      "format": "orreth-graph/1",
      "name": "critic.v0",
-     "version": "0.1.0",
-     "words": "the critic's flows: asked by the kernel to check a job's plan, it answers good or revise with its points; anything else is one metered thought, as before",
+     "version": "0.2.0",
+     "words": "the critic's flows: asked by the kernel to check a job's plan, it answers good or revise with its points; asked by the kernel to look back on a finished job, it says what should be done differently next time; anything else is one metered thought, as before",
      "entry": "route",
      "nodes": [
       {
@@ -15025,6 +15025,13 @@
        "charge": "You are checking a plan another agent wrote. You did not write it and you do not rewrite it. Say `good` only when a careful person could approve it as it stands. Otherwise say `revise` and list each thing to change, one line each, the most important first. Be exact: name the objective and what is wrong with it."
       },
       {
+       "id": "lookback",
+       "kind": "think",
+       "judge": "critique",
+       "words": "look back on a finished job: use the same plan again, or change it and how",
+       "charge": "A job is finished and the kernel has counted how it went. You did not do the work and you change nothing. Read the objectives and the counts. Say `good` only when the same plan should be used again as it is. Otherwise say `revise` and list each change for next time, one line each, the most useful first. Be exact: name the objective and what should be different. Do not praise and do not repeat the counts back."
+      },
+      {
        "id": "think",
        "kind": "think",
        "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
@@ -15036,6 +15043,13 @@
        "to": "check",
        "when": {
         "ask": "^CHECK THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "lookback",
+       "when": {
+        "ask": "^LOOK BACK ON THIS JOB"
        }
       },
       {
@@ -16671,6 +16685,216 @@
     "ctx": {
      "edge": "work",
      "ask": "add the MCP server tavily",
+     "reply": "",
+     "verdict": null
+    }
+   },
+   "expect": {
+    "next": "think",
+    "why": "took the default way out to 'think' \u2014 no `when` held"
+   }
+  },
+  {
+   "name": "graph_next: the critic's flow, asked to look back on a finished job",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "critic.v0",
+     "version": "0.2.0",
+     "words": "the critic's flows: asked by the kernel to check a job's plan, it answers good or revise with its points; asked by the kernel to look back on a finished job, it says what should be done differently next time; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "check",
+       "kind": "think",
+       "judge": "critique",
+       "words": "check the plan: good, or back to the planner with each point",
+       "charge": "You are checking a plan another agent wrote. You did not write it and you do not rewrite it. Say `good` only when a careful person could approve it as it stands. Otherwise say `revise` and list each thing to change, one line each, the most important first. Be exact: name the objective and what is wrong with it."
+      },
+      {
+       "id": "lookback",
+       "kind": "think",
+       "judge": "critique",
+       "words": "look back on a finished job: use the same plan again, or change it and how",
+       "charge": "A job is finished and the kernel has counted how it went. You did not do the work and you change nothing. Read the objectives and the counts. Say `good` only when the same plan should be used again as it is. Otherwise say `revise` and list each change for next time, one line each, the most useful first. Be exact: name the objective and what should be different. Do not praise and do not repeat the counts back."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "check",
+       "when": {
+        "ask": "^CHECK THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "lookback",
+       "when": {
+        "ask": "^LOOK BACK ON THIS JOB"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      }
+     ]
+    },
+    "node": "route",
+    "ctx": {
+     "edge": "work",
+     "ask": "LOOK BACK ON THIS JOB. The job is finished.",
+     "reply": "",
+     "verdict": null
+    }
+   },
+   "expect": {
+    "next": "lookback",
+    "why": "took the way out to 'lookback' \u2014 when the ask says /^LOOK BACK ON THIS JOB/"
+   }
+  },
+  {
+   "name": "graph_next: the critic's flow, asked to check a plan",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "critic.v0",
+     "version": "0.2.0",
+     "words": "the critic's flows: asked by the kernel to check a job's plan, it answers good or revise with its points; asked by the kernel to look back on a finished job, it says what should be done differently next time; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "check",
+       "kind": "think",
+       "judge": "critique",
+       "words": "check the plan: good, or back to the planner with each point",
+       "charge": "You are checking a plan another agent wrote. You did not write it and you do not rewrite it. Say `good` only when a careful person could approve it as it stands. Otherwise say `revise` and list each thing to change, one line each, the most important first. Be exact: name the objective and what is wrong with it."
+      },
+      {
+       "id": "lookback",
+       "kind": "think",
+       "judge": "critique",
+       "words": "look back on a finished job: use the same plan again, or change it and how",
+       "charge": "A job is finished and the kernel has counted how it went. You did not do the work and you change nothing. Read the objectives and the counts. Say `good` only when the same plan should be used again as it is. Otherwise say `revise` and list each change for next time, one line each, the most useful first. Be exact: name the objective and what should be different. Do not praise and do not repeat the counts back."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "check",
+       "when": {
+        "ask": "^CHECK THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "lookback",
+       "when": {
+        "ask": "^LOOK BACK ON THIS JOB"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      }
+     ]
+    },
+    "node": "route",
+    "ctx": {
+     "edge": "work",
+     "ask": "CHECK THIS PLAN for this job.",
+     "reply": "",
+     "verdict": null
+    }
+   },
+   "expect": {
+    "next": "check",
+    "why": "took the way out to 'check' \u2014 when the ask says /^CHECK THIS PLAN/"
+   }
+  },
+  {
+   "name": "graph_next: the critic's flow, asked anything else",
+   "kind": "graph_next",
+   "input": {
+    "graph": {
+     "format": "orreth-graph/1",
+     "name": "critic.v0",
+     "version": "0.2.0",
+     "words": "the critic's flows: asked by the kernel to check a job's plan, it answers good or revise with its points; asked by the kernel to look back on a finished job, it says what should be done differently next time; anything else is one metered thought, as before",
+     "entry": "route",
+     "nodes": [
+      {
+       "id": "route",
+       "kind": "route",
+       "words": "which flow this ask takes, by how it opens"
+      },
+      {
+       "id": "check",
+       "kind": "think",
+       "judge": "critique",
+       "words": "check the plan: good, or back to the planner with each point",
+       "charge": "You are checking a plan another agent wrote. You did not write it and you do not rewrite it. Say `good` only when a careful person could approve it as it stands. Otherwise say `revise` and list each thing to change, one line each, the most important first. Be exact: name the objective and what is wrong with it."
+      },
+      {
+       "id": "lookback",
+       "kind": "think",
+       "judge": "critique",
+       "words": "look back on a finished job: use the same plan again, or change it and how",
+       "charge": "A job is finished and the kernel has counted how it went. You did not do the work and you change nothing. Read the objectives and the counts. Say `good` only when the same plan should be used again as it is. Otherwise say `revise` and list each change for next time, one line each, the most useful first. Be exact: name the objective and what should be different. Do not praise and do not repeat the counts back."
+      },
+      {
+       "id": "think",
+       "kind": "think",
+       "words": "think it through the metered gateway with the seat words, the covenant slice and the tools the template declares"
+      }
+     ],
+     "edges": [
+      {
+       "from": "route",
+       "to": "check",
+       "when": {
+        "ask": "^CHECK THIS PLAN"
+       }
+      },
+      {
+       "from": "route",
+       "to": "lookback",
+       "when": {
+        "ask": "^LOOK BACK ON THIS JOB"
+       }
+      },
+      {
+       "from": "route",
+       "to": "think"
+      }
+     ]
+    },
+    "node": "route",
+    "ctx": {
+     "edge": "work",
+     "ask": "is this plan good?",
      "reply": "",
      "verdict": null
     }

@@ -36,6 +36,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the arms for a plan read against the record, what covers a tool call, and the approval's words · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): each objective to its agent, and the live picture — the `delivery_*` kinds (delivery-v0) and the `drawing` kinds (drawing-v0) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): the gap road — the `gap_*` kinds (gaps-v0); `delivery_ask` carries what was built and what the person added · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30): close and learn — the `closing_*` kinds (closing-v0) · 2026-12-30
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -47,7 +48,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, chain, character, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, chain, character, closing, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -1417,6 +1418,34 @@ def test_fixture(contract, case):
     elif kind == "delivery_ask":
         assert delivery.objective_ask(inp["words"], inp["body"], inp["key"], inp["lines"], inp["answered_words"], inp["earlier"],
                                       built=inp.get("built"), added=inp.get("added")) == exp["text"]
+    elif kind == "closing_score":                # 0.3.0 THE INTENTION ENGINE, slice 7 (closing-v0): close and learn
+        assert closing.score(inp["body"], inp["history"], inp["facts"]) == exp
+    elif kind == "closing_says":
+        assert {"says": closing.says(inp["numbers"]), "flags": closing.flags(inp["numbers"])} == exp
+    elif kind == "closing_look_ask":
+        assert closing.look_ask(inp["words"], inp["body"], inp["said"], inp["pointed"]) == exp["text"]
+    elif kind == "closing_dur":
+        assert closing.dur(inp["seconds"]) == exp["words"]
+    elif kind == "closing_money":
+        assert closing.money(inp["cents"]) == exp["words"]
+    elif kind == "closing_lessons":
+        assert closing.lessons(inp["looked"]) == exp["lessons"]
+    elif kind == "closing_name":
+        assert closing.name_of(inp["text"]) == exp["name"]
+    elif kind == "closing_alike":
+        assert closing.alike(inp["a"], inp["b"]) == exp["alike"]
+    elif kind == "closing_match":
+        assert closing.match(inp["words"], inp["kept"]) == exp["match"]
+    elif kind == "closing_prefill":
+        assert closing.prefill(inp["questions"], inp["answered"]) == exp["answers"]
+    elif kind == "closing_start":
+        assert closing.start_words(inp["kept"]) == exp["text"]
+    elif kind == "closing_compare":
+        assert closing.compare(inp["now"], inp["before"], inp["name"]) == exp["lines"]
+    elif kind == "closing_summary":
+        assert closing.summary(inp["closes"]) == exp
+    elif kind == "closing_names":
+        assert closing.names() == exp
     elif kind == "gap_job_words":                # 0.3.0 THE INTENTION ENGINE, slice 6 (gaps-v0): the gap road
         assert gaps.job_words(inp["source"], inp["job"], inp["what"], inp["by"], inp["why"]) == exp["words"]
     elif kind == "gap_follow":

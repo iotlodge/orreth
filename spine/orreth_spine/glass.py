@@ -37,6 +37,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — `POST /plans/approve` (the owner's one yes, held) · `POST /plans/refuse` (the plan sent back) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the beat hands out and follows objectives (`delivery.turn`); `GET /plans/picture` · `POST /plans/objective/again` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the beat follows gaps (`gaps.turn`); `GET /gaps` · `POST /gaps/send`; words on `POST /plans/objective/again` · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the beat closes finished jobs (`closing.turn`); `GET /closes` · `GET /saved` · `POST /saved/keep` · `POST /saved/drop`; a form says which kept plan it could start from · 2026-12-30
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -896,8 +897,15 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
             if path == "/bodies":                        # the page asks every kernel; this one governs no processes, and says so (was a 404, seen 2026-12-22)
                 return self._json(200, {"mode": "none", "spine": str(GLASS_DIR.parent), "bodies": [],
                                         "words": "this kernel starts no agents as programs of its own — its agents run inside it, and the crew list shows them"})
+            if path in ("/closes", "/saved"):            # slice 7 CLOSE AND LEARN: my closed jobs and their sum · the plans I kept
+                from . import closing
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    if path == "/closes":
+                        return self._json(200, closing.mine(conn, person) if person else {"closes": [], "summary": closing.summary([])})
+                    return self._json(200, {"saved": [{k: s[k] for k in ("saved_id", "name", "version", "words", "lessons", "numbers", "used", "dropped", "at")}
+                                                      for s in closing.saved(conn, person)] if person else []})
             if path == "/intakes":                       # slice 2 THE FRONT DESK: my requests still being sized, opened, or waiting on my form (?id= one)
-                from . import intake
+                from . import closing, intake
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     from urllib.parse import parse_qs
                     one = (parse_qs(self.path.partition("?")[2]).get("id") or [""])[0]
@@ -905,8 +913,8 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                         got = intake.get(conn, one)
                         if got is None or got["person"] != person:
                             return self._json(404, {"error": intake.NO_INTAKE})
-                        return self._json(200, {"intake": got})
-                    return self._json(200, {"intakes": intake.waiting(conn, person) if person else []})
+                        return self._json(200, {"intake": closing.with_suggestion(conn, got)})
+                    return self._json(200, {"intakes": [closing.with_suggestion(conn, r) for r in intake.waiting(conn, person)] if person else []})
             if path == "/plans":                         # slice 3 THE PLAN PAGE: my plans in the making and made (?intention= one, whole)
                 from . import planning
                 with psycopg.connect(dsn, autocommit=True) as conn:
@@ -1321,6 +1329,17 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                                                            words=str(p.get("words") or "") or None)})
                     except (delivery.DeliveryRefused, plans.PlanRefused) as e:
                         return self._json(400, {"error": str(e)})
+            if path in ("/saved/keep", "/saved/drop"):    # slice 7: the owner keeps a closed job's plan for next time, or stops one being offered
+                if not person:
+                    return self._json(401, {"error": "this is a person's word — knock with your seat"})
+                from . import closing
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    try:
+                        got = (closing.keep(conn, str(p.get("intention_id") or ""), p.get("name"), person=person) if path == "/saved/keep"
+                               else closing.drop(conn, str(p.get("saved_id") or ""), person=person))
+                    except closing.ClosingRefused as e:
+                        return self._json(400, {"error": str(e)})
+                return self._json(200, {"saved": {k: got[k] for k in ("saved_id", "name", "version", "words", "lessons", "numbers", "used", "dropped", "at")}})
             if path == "/gaps/send":                      # slice 6: the owner asks for something a job lacks to be built
                 if not person:
                     return self._json(401, {"error": "this is a person's word — knock with your seat"})
@@ -1350,7 +1369,7 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     try:
                         got = intake.answer(conn, str(p.get("intake_id") or ""), person=person, given=p.get("answers"),
-                                            characteristics=p.get("characteristics"))
+                                            characteristics=p.get("characteristics"), saved=p.get("saved"))
                     except intake.IntakeRefused as e:
                         return self._json(400, {"error": str(e)})
                 return self._json(200, {"intake": got})
@@ -2274,6 +2293,11 @@ class BridgeRig:
                 try:                               # slice 5: the objectives of approved plans are handed out and followed on the same beat
                     from . import delivery
                     delivery.turn(conn)
+                except Exception:
+                    pass
+                try:                               # slice 7: a job whose work is done is counted and closed, and looked back on once
+                    from . import closing
+                    closing.turn(conn)
                 except Exception:
                     pass
                 self._nap(3)

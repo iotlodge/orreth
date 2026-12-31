@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — `approve` (the owner's one yes, held like any of the kernel's own acts) · `send_back` · a plan that only reads approved by rule · the page shows what the record says needs a yes, the approval's lines and what waits on the job · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the page carries the work's picture (`work`); `COLS` · `row` · `set` · `file` shared with `delivery_live` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the page says which job a job builds for (`builds`) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the planner is handed a kept plan the owner chose to start from; the page carries the job's close · 2026-12-30
 //! THE MAKING OF A PLAN ON THE GROUND — the twin of the ground half of `orreth_spine.planning`.
 //! Once a job's form is answered the kernel reads what exists, asks the planner for the
 //! whole plan, keeps it, checks it against its own record, asks the critic, sends it back
@@ -142,6 +143,11 @@ pub(crate) async fn file(g: &mut Ground, w: &World, to: &str, words: String, per
     Ok(out.ids().into_iter().next())
 }
 
+/// Slice 7: when the owner chose to start this job from a plan they kept, the planner is handed it.
+async fn start(g: &Ground, scope: &str, intention_id: &str) -> Result<String, RoadError> {
+    crate::closing_live::start_for(g, scope, intention_id).await
+}
+
 /// Start the making of a plan for a job whose form is answered: read what exists, ask the planner.
 pub async fn open_for(g: &mut Ground, w: &World, intake_row: &Value) -> Result<Option<Value>, RoadError> {
     let intention = text(intake_row, "intention_id");
@@ -163,7 +169,7 @@ pub async fn open_for(g: &mut Ground, w: &World, intake_row: &Value) -> Result<O
     let kn = known(g, &w.scope).await?;
     let mid = crate::world::mint_id("mkg", 6);
     let person = text(intake_row, "person");
-    let ask = file(g, w, PLANNER, plan_ask(&intake_row["words"], &answered, &it["characteristics"], &kn, &Value::Null), &person, opt(&it, "marker")).await?;
+    let ask = file(g, w, PLANNER, plan_ask(&intake_row["words"], &answered, &it["characteristics"], &kn, &Value::Null) + &start(g, &w.scope, &intention).await?, &person, opt(&it, "marker")).await?;
     g.client()
         .execute(
             "INSERT INTO spine_plan_makings (making_id, scope, intention_id, intake_id, person, session, words, answered, state, round, \
@@ -178,7 +184,7 @@ pub async fn open_for(g: &mut Ground, w: &World, intake_row: &Value) -> Result<O
 async fn replan(g: &mut Ground, w: &World, row: &Value, it: &Value, why: &str, points: Value, last: Option<&Value>) -> Result<(), RoadError> {
     let kn = known(g, &w.scope).await?;
     let again = json!({"why": why, "points": points, "last": last.map(plan_words)});
-    let ask = file(g, w, PLANNER, plan_ask(&row["words"], &row["answered"], &it["characteristics"], &kn, &again), &text(row, "person"), opt(it, "marker")).await?;
+    let ask = file(g, w, PLANNER, plan_ask(&row["words"], &row["answered"], &it["characteristics"], &kn, &again) + &start(g, &w.scope, &text(row, "intention_id")).await?, &text(row, "person"), opt(it, "marker")).await?;
     let round = row["round"].as_i64().unwrap_or(1) as i32 + 1;
     set(g, &text(row, "making_id"), "planning", &[("plan_ask", ask), ("known", js(&kn))], Some(round)).await
 }
@@ -400,7 +406,7 @@ pub async fn again(g: &mut Ground, w: &World, intention_id: &str, person: &str) 
         return Err(refused(plans::STOPPED));
     };
     let kn = known(g, &w.scope).await?;
-    let ask = file(g, w, PLANNER, plan_ask(&m["words"], &m["answered"], &it["characteristics"], &kn, &Value::Null), person, opt(&it, "marker")).await?;
+    let ask = file(g, w, PLANNER, plan_ask(&m["words"], &m["answered"], &it["characteristics"], &kn, &Value::Null) + &start(g, &w.scope, intention_id).await?, person, opt(&it, "marker")).await?;
     set(
         g,
         &text(&m, "making_id"),
@@ -484,7 +490,7 @@ pub async fn send_back(g: &mut Ground, w: &World, intention_id: &str, person: &s
     } else {
         let kn = known(g, &w.scope).await?;
         let again = json!({"why": crate::planning::SENT_BACK, "points": [said], "last": plan_words(&plan["body"])});
-        let ask = file(g, w, PLANNER, plan_ask(&m["words"], &m["answered"], &it["characteristics"], &kn, &again), person, opt(&it, "marker")).await?;
+        let ask = file(g, w, PLANNER, plan_ask(&m["words"], &m["answered"], &it["characteristics"], &kn, &again) + &start(g, &w.scope, intention_id).await?, person, opt(&it, "marker")).await?;
         let notes = with_note(&m["notes"], &format!("{}{said}", crate::planning::SENT_BACK_NOTE));
         set(
             g,
@@ -542,10 +548,11 @@ pub async fn view(g: &Ground, scope: &str, intention_id: &str, person: &str) -> 
         _ => Value::Null,
     };
     page["lines"] = match &plan {
-        Some(p) if p["state"] == "approved" => json!(plans_live::lines_of(g, scope, p["plan_id"].as_str().unwrap_or_default()).await?),
+        Some(p) if p["state"] == "approved" || p["state"] == "closed" => json!(plans_live::lines_of(g, scope, p["plan_id"].as_str().unwrap_or_default()).await?),
         _ => json!([]),
     };
     page["waiting"] = json!(plans_live::waiting(g, scope, intention_id).await?);
+    page["close"] = crate::closing_live::view(g, scope, intention_id).await?; // slice 7: how the job went, what the look back said, whether its plan is kept
     page["builds"] = crate::gaps_live::builds(g, scope, intention_id).await?; // slice 6: when this job builds what another job lacks, which one and what
     // slice 5: the work on the plan, as its picture, once the kernel has laid it out
     page["work"] = Value::Null;

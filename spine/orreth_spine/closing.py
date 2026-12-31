@@ -1,0 +1,571 @@
+# PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10) · 2026-12-30
+"""CLOSE AND LEARN.
+
+When every objective of a job is reported done, the kernel closes the job. It
+does three things, all with fixed code. It counts how the job went, from the
+record it already keeps: how many objectives, how many were done the first
+time, how often the plan was written, how often the person was asked, what was
+missing, how long it took and how long of that was waiting for the person,
+and what it cost. It closes the plan, so the plan covers no more acts. And,
+for a job that is not built under another, it asks the critic once to look
+back and say what should be done differently next time (JB's decision 9:
+numbers every time; a model once, at the close).
+
+The owner may then KEEP the plan for next time, under a name. Nothing keeps
+one by itself. When the owner next asks for something whose words are like a
+kept plan's, the form says so, fills in the answers given last time, and, if
+the owner agrees, the planner is handed the kept plan to start from. When
+that job closes, its numbers are set beside the kept plan's.
+
+The pure rules are the top half and are held to `closing-v0.json` on both
+kernels. Times reach them as whole seconds and cost as whole cents, so the two
+kernels count alike."""
+from __future__ import annotations
+
+import json
+
+from . import envelope as ev
+from . import delivery, ids, intake, planning, plans
+
+STATES = ("looking", "closed")
+LOOK_HEAD = "LOOK BACK ON THIS JOB"
+LOOK_WAIT_S = 300                    # how long the critic has to look back before the job is closed without it
+NAME_MAX = 60
+LESSONS_MAX = 8
+MATCH_MIN = 34                       # of 100: how alike two requests' words must be for a kept plan to be offered
+MATCH_WORD = 4                       # only words this long or longer are compared
+WORDS_MAX = 300
+
+CAUSE_CLOSED = "every objective was reported done, so the job was closed"
+CAUSE_STOPPED = "the job was stopped, so its plan was closed"
+UNDER = "This job was built for another job, so it was counted and not looked back on."
+CRITIC_AWAY = "No agent called 'critic' is here, so nobody looked back on this job."
+CRITIC_SILENT = "The critic did not answer in time, so nobody looked back on this job."
+CRITIC_UNREAD = "The critic answered, but not with good or revise, so its look back was not kept."
+CRITIC_REFUSED = "The critic did not take the work, so nobody looked back on this job."
+SAID_CLOSED = "Your job is closed, and how it went is on its page. You can keep its plan for next time there. Say: my plans."
+NO_CLOSE = "This job is not closed yet, so its plan cannot be kept."
+NOT_YOURS = "Only the person who owns the job may keep its plan."
+NO_NAME = "Give the plan a short name, in letters and numbers."
+NO_SAVED = "There is no kept plan of yours by that name."
+KEPT_ALREADY = "This job's plan is already kept."
+
+
+def _line(v, limit: int = WORDS_MAX) -> str:
+    return " ".join(str(v if v is not None else "").split())[:limit]
+
+
+def _n(v) -> int:
+    return v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else 0
+
+
+def _count(n: int, one: str, many: str) -> str:
+    return f"{n} {one if n == 1 else many}"
+
+
+def dur(seconds) -> str:
+    """A length of time in plain words."""
+    s = _n(seconds)
+    if s < 60:
+        return _count(s, "second", "seconds")
+    if s < 3600:
+        return _count(s // 60, "minute", "minutes")
+    h, m = s // 3600, (s % 3600) // 60
+    return _count(h, "hour", "hours") + (f" {_count(m, 'minute', 'minutes')}" if m else "")
+
+
+def money(cents) -> str:
+    c = _n(cents)
+    return f"${c // 100}.{c % 100:02d}"
+
+
+def score(body, history, facts) -> dict:
+    """How the job went, counted from the record. `history`: every change of state of the plan's
+    objectives, oldest first, each `{key, state, cause, t}` with `t` in whole seconds. `facts`: what
+    the rest of the record says (`opened_t` · `proposed_t` · `approved_t` · `done_t` · `rounds` ·
+    `versions` · `reviewers` · `stops` · `gaps` · `cents` · `tokens` · `thoughts` · `started_from`)."""
+    f = facts if isinstance(facts, dict) else {}
+    hist = [h for h in history or [] if isinstance(h, dict)]
+    keys = [o["key"] for o in delivery.objectives(body)]
+    asked = {k: 0 for k in keys}
+    short = {k: 0 for k in keys}
+    held = again = waiting = 0
+    for i, h in enumerate(hist):
+        k, s = h.get("key"), h.get("state")
+        if k not in asked:
+            continue
+        if s == "asked" and h.get("cause") == delivery.CAUSE_ASKED:
+            asked[k] += 1
+        if s in delivery.ENDED_SHORT:
+            short[k] += 1
+        if s == "waiting" and h.get("cause") == delivery.CAUSE_AGAIN:
+            again += 1
+        if s == "held":
+            held += 1
+            later = next((x for x in hist[i + 1:] if x.get("key") == k), None)
+            if later is not None:
+                waiting += max(0, _n(later.get("t")) - _n(h.get("t")))
+    gaps = [g for g in f.get("gaps") or [] if isinstance(g, dict)]
+    waiting += max(0, _n(f.get("approved_t")) - _n(f.get("proposed_t"))) if f.get("proposed_t") and f.get("approved_t") else 0
+    return {"objectives": len(keys), "first_time": sum(1 for k in keys if asked[k] <= 1 and short[k] == 0),
+            "again": again, "held": held,
+            "gaps_opened": sum(1 for g in gaps if g.get("child")), "gaps_built": sum(1 for g in gaps if g.get("state") == "closed"),
+            "gaps_not_built": sum(1 for g in gaps if g.get("state") == "stuck"),
+            "rounds": max(1, _n(f.get("rounds"))), "versions": max(1, _n(f.get("versions"))),
+            "reviewers": [str(x) for x in f.get("reviewers") or []], "stops": _n(f.get("stops")),
+            "seconds": max(0, _n(f.get("done_t")) - _n(f.get("opened_t"))), "waiting_seconds": waiting,
+            "cents": _n(f.get("cents")), "tokens": _n(f.get("tokens")), "thoughts": _n(f.get("thoughts")),
+            "started_from": _line(f.get("started_from"), NAME_MAX) or None}
+
+
+def says(n: dict) -> list[str]:
+    """How the job went, as sentences a person reads."""
+    total, first = _n(n.get("objectives")), _n(n.get("first_time"))
+    out = [f"{_count(total, 'objective', 'objectives')}, "
+           + ("done the first time." if total == 1 and first == 1 else "all done the first time." if first == total
+              else f"{first} done the first time and {total - first} needing more than one try.")]
+    who = n.get("reviewers") or []
+    out.append(f"The plan was written {_count(max(1, _n(n.get('rounds'))), 'time', 'times')} and read by "
+               + (", ".join(who) if who else "no reviewer") + ".")
+    out.append(f"You were asked {_count(_n(n.get('held')), 'time', 'times')} during the work." if _n(n.get("held"))
+               else "Nothing stopped to ask you during the work.")
+    if _n(n.get("gaps_opened")):
+        out.append(f"{_count(_n(n.get('gaps_opened')), 'thing was', 'things were')} missing and sent to be built: "
+                   f"{_n(n.get('gaps_built'))} built, {_n(n.get('gaps_not_built'))} not.")
+    out.append(f"It took {dur(n.get('seconds'))}, {dur(n.get('waiting_seconds'))} of that waiting for you.")
+    out.append(f"It cost {money(n.get('cents'))} across {_count(_n(n.get('thoughts')), 'thought', 'thoughts')} by its agents."
+               if _n(n.get("thoughts")) else "No cost is on record for it.")
+    if n.get("started_from"):
+        out.append(f"It started from your kept plan {n['started_from']}.")
+    return out
+
+
+def flags(n: dict) -> list[str]:
+    """What the numbers point at. Fixed rules; an empty list means nothing stood out."""
+    out = []
+    if _n(n.get("again")) or _n(n.get("first_time")) < _n(n.get("objectives")):
+        out.append("An objective was not done the first time.")
+    if _n(n.get("gaps_opened")):
+        out.append("Something was missing when the work started.")
+    if _n(n.get("rounds")) > 1:
+        out.append("The plan had to be written more than once.")
+    if _n(n.get("stops")):
+        out.append("A reviewer said the plan must not go on.")
+    if _n(n.get("held")):
+        out.append("An act that was not on the plan stopped to ask you.")
+    if _n(n.get("seconds")) >= 120 and _n(n.get("waiting_seconds")) * 2 > _n(n.get("seconds")):
+        out.append("More than half the time was spent waiting for you.")
+    return out
+
+
+def _objective_lines(body) -> list[str]:
+    acts = {}
+    for o in (body or {}).get("objectives") or []:
+        acts[o.get("key")] = [f"{a.get('tool')}" + (f": {a.get('act')}" if a.get("act") else "") + f" on {_line(a.get('target'), 80)}"
+                              for a in o.get("acts") or [] if isinstance(a, dict)]
+    return [f"{o['n']}. [{_line(o['key'], 80)}] {_line(o['words'])} (done by {o['by']}; counts as done when: {_line(o['accept'])}"
+            + (f"; acts: {', '.join(acts.get(o['key']) or [])}" if acts.get(o["key"]) else "") + ")"
+            for o in delivery.objectives(body)]
+
+
+def look_ask(words, body, said, pointed) -> str:
+    """What the critic is handed, once, when a job closes."""
+    return "\n".join([
+        f"{LOOK_HEAD}. The job is finished. You did not do the work and you change nothing. Say what should be done differently "
+        "the next time a job like this is asked for.",
+        f"THE JOB: {_line(words)}",
+        "ITS OBJECTIVES:", *(_objective_lines(body) or ["- none"]),
+        "HOW IT WENT, COUNTED BY THE KERNEL:", *[f"- {s}" for s in said or []],
+        "WHAT THE NUMBERS POINT AT:", *([f"- {p}" for p in pointed or []] or ["- nothing stood out"]),
+        "Answer `good` if the same plan should be used again as it is. Answer `revise` and list each change, one line each, "
+        "the most useful first, if the next plan should differ. Name the objective each change is about.",
+    ])
+
+
+def lessons(looked) -> list[str]:
+    """What a kept plan carries forward from the look back: the critic's points when it said `revise`."""
+    if not isinstance(looked, dict) or looked.get("verdict") != "revise":
+        return []
+    return [_line(p) for p in looked.get("points") or [] if _line(p)][:LESSONS_MAX]
+
+
+def name_of(text) -> str | None:
+    """A kept plan's name: lower-case letters and digits, joined by single dashes."""
+    out = "-".join(intake._tokens(text if isinstance(text, str) else ""))[:NAME_MAX].strip("-")
+    return out or None
+
+
+def _wordset(words) -> list[str]:
+    out: list[str] = []
+    for t in intake._tokens(words):
+        if len(t) >= MATCH_WORD and t not in out:
+            out.append(t)
+    return out
+
+
+def alike(a, b) -> int:
+    """How alike two requests' words are, 0 to 100: the words they share, of all the words either uses."""
+    x, y = _wordset(a), _wordset(b)
+    both = [t for t in x if t in y]
+    either = len(x) + len(y) - len(both)
+    return (len(both) * 100) // either if either else 0
+
+
+def match(words, kept) -> dict | None:
+    """The kept plan most like this request, if any is alike enough. `kept`: `[{saved_id, name, version, words}]`,
+    the newest first; the first of equals wins."""
+    best = None
+    for k in kept or []:
+        pct = alike(words, k.get("words"))
+        if pct >= MATCH_MIN and (best is None or pct > best["alike"]):
+            best = {"saved_id": k.get("saved_id"), "name": k.get("name"), "version": k.get("version"), "alike": pct}
+    return best
+
+
+def prefill(questions, answered) -> dict:
+    """The answers given last time, for the questions this form asks again (the same key)."""
+    before = {a.get("key"): _line(a.get("answer"), intake.ANSWER_MAX) for a in answered or [] if isinstance(a, dict)}
+    return {q["key"]: before[q["key"]] for q in questions or [] if isinstance(q, dict) and before.get(q.get("key"))}
+
+
+def start_words(kept) -> str:
+    """What the planner is handed when the owner starts a job from a kept plan."""
+    if not isinstance(kept, dict):
+        return ""
+    learned = [f"- {_line(x)}" for x in kept.get("lessons") or [] if _line(x)]
+    return "\n".join([
+        f"A PLAN THE PERSON KEPT, TO START FROM ({_line(kept.get('name'), NAME_MAX)}, version {kept.get('version')}). It was carried out and "
+        "finished. Keep what fits this job, change what this job needs, and say in your summary what you changed and why.",
+        f"IT WAS FOR: {_line(kept.get('words'))}",
+        "ITS OBJECTIVES:", *(_objective_lines(kept.get("body")) or ["- none"]),
+        "WHAT WAS LEARNED WHEN IT CLOSED:", *(learned or ["- nothing was noted"]),
+    ])
+
+
+def compare(now: dict, before: dict, name) -> list[str]:
+    """This job beside the job its kept plan came from."""
+    out = [f"Beside the job your kept plan {_line(name, NAME_MAX)} came from:",
+           f"The plan was written {_count(max(1, _n(now.get('rounds'))), 'time', 'times')}; then, {_count(max(1, _n(before.get('rounds'))), 'time', 'times')}.",
+           f"It took {dur(now.get('seconds'))}; then, {dur(before.get('seconds'))}."]
+    if _n(now.get("thoughts")) and _n(before.get("thoughts")):
+        out.append(f"It cost {money(now.get('cents'))}; then, {money(before.get('cents'))}.")
+    return out
+
+
+def summary(closes) -> dict:
+    """A person's closed jobs, added up. `closes`: each job's numbers."""
+    rows = [c for c in closes or [] if isinstance(c, dict)]
+    return {"jobs": len(rows), "all_first_time": sum(1 for c in rows if _n(c.get("first_time")) == _n(c.get("objectives"))),
+            "from_kept": sum(1 for c in rows if c.get("started_from")), "gaps_opened": sum(_n(c.get("gaps_opened")) for c in rows),
+            "seconds": sum(_n(c.get("seconds")) for c in rows), "waiting_seconds": sum(_n(c.get("waiting_seconds")) for c in rows),
+            "cents": sum(_n(c.get("cents")) for c in rows)}
+
+
+def names() -> dict:
+    return {"states": list(STATES), "look_head": LOOK_HEAD, "look_wait_s": LOOK_WAIT_S, "name_max": NAME_MAX, "lessons_max": LESSONS_MAX,
+            "match_min": MATCH_MIN, "match_word": MATCH_WORD, "cause_closed": CAUSE_CLOSED, "cause_stopped": CAUSE_STOPPED,
+            "words": {"under": UNDER, "critic_away": CRITIC_AWAY, "critic_silent": CRITIC_SILENT, "critic_unread": CRITIC_UNREAD,
+                      "critic_refused": CRITIC_REFUSED, "said_closed": SAID_CLOSED, "no_close": NO_CLOSE, "not_yours": NOT_YOURS,
+                      "no_name": NO_NAME, "no_saved": NO_SAVED, "kept_already": KEPT_ALREADY}}
+
+
+# ---- the ground -------------------------------------------------------------------------------
+
+class ClosingRefused(ValueError):
+    """A word the kernel does not act on, with the reason in plain words."""
+
+
+def ensure_schema(conn) -> None:
+    from .outbox import once
+    if not once(conn, "closing"):
+        return
+    from . import gaps, gateway
+    for m in (gaps, intake, gateway):
+        m.ensure_schema(conn)
+    with conn.transaction():
+        cur = conn.cursor()
+        cur.execute("SELECT pg_advisory_xact_lock(742200)")  # DDL race guard
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS spine_closes ("
+            " close_id text PRIMARY KEY, scope text NOT NULL, intention_id text NOT NULL UNIQUE, plan_id text NOT NULL, person text NOT NULL,"
+            " state text NOT NULL, numbers text NOT NULL, look_ask text, looked text, note text, started_from text, compared text,"
+            " at timestamptz NOT NULL DEFAULT now(), state_at timestamptz NOT NULL DEFAULT now())")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_closes_open ON spine_closes (scope, state)")
+        cur.execute("CREATE INDEX IF NOT EXISTS spine_closes_person ON spine_closes (scope, person)")
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS spine_saved_plans ("
+            " saved_id text PRIMARY KEY, scope text NOT NULL, person text NOT NULL, name text NOT NULL, version integer NOT NULL,"
+            " intention_id text NOT NULL, plan_id text NOT NULL, words text NOT NULL, answered text NOT NULL, body text NOT NULL,"
+            " lessons text NOT NULL, numbers text NOT NULL, used integer NOT NULL DEFAULT 0, dropped boolean NOT NULL DEFAULT false,"
+            " at timestamptz NOT NULL DEFAULT now())")
+        cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS spine_saved_plans_name ON spine_saved_plans (scope, person, name, version)")
+        cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS spine_saved_plans_job ON spine_saved_plans (intention_id)")
+        cur.execute("ALTER TABLE spine_intakes ADD COLUMN IF NOT EXISTS saved text")        # the kept plan the owner chose to start from
+
+
+_SAVED = "saved_id, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers, used, dropped, at"
+
+
+def _saved_row(r) -> dict:
+    return {"saved_id": r[0], "person": r[1], "name": r[2], "version": r[3], "intention_id": r[4], "plan_id": r[5], "words": r[6],
+            "answered": json.loads(r[7]), "body": json.loads(r[8]), "lessons": json.loads(r[9]), "numbers": json.loads(r[10]),
+            "used": r[11], "dropped": r[12], "at": r[13].isoformat()}
+
+
+def get_saved(conn, saved_id: str) -> dict | None:
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute(f"SELECT {_SAVED} FROM spine_saved_plans WHERE saved_id = %s AND scope = %s", (saved_id, ev.universe()))
+    r = cur.fetchone()
+    return _saved_row(r) if r else None
+
+
+def saved(conn, person: str) -> list[dict]:
+    """A person's kept plans, the newest first: the latest version of each name that was not dropped."""
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute(f"SELECT {_SAVED} FROM spine_saved_plans s WHERE person = %s AND scope = %s AND NOT dropped AND version ="
+                " (SELECT max(version) FROM spine_saved_plans x WHERE x.scope = s.scope AND x.person = s.person AND x.name = s.name AND NOT x.dropped)"
+                " ORDER BY at DESC, saved_id LIMIT 50", (person, ev.universe()))
+    return [_saved_row(r) for r in cur.fetchall()]
+
+
+def suggest(conn, person: str, words: str, questions) -> dict | None:
+    """For a form: the kept plan most like this request, with the answers given last time."""
+    kept = saved(conn, person)
+    best = match(words, kept)
+    if best is None:
+        return None
+    one = next(k for k in kept if k["saved_id"] == best["saved_id"])
+    return dict(best, words=one["words"], answers=prefill(questions, one["answered"]))
+
+
+def with_suggestion(conn, row: dict) -> dict:
+    """A request as its owner reads it: a form also says which kept plan it could start from."""
+    if row.get("state") != "form":
+        return row
+    return dict(row, suggested=suggest(conn, row["person"], row["words"], row.get("questions")))
+
+
+def choose(conn, intake_id: str, saved_id: str | None, *, person: str) -> None:
+    """The owner chose, on the form, to start the job from a kept plan (or from none)."""
+    ensure_schema(conn)
+    if saved_id:
+        one = get_saved(conn, saved_id)
+        if one is None or one["person"] != person or one["dropped"]:
+            raise ClosingRefused(NO_SAVED)
+    conn.cursor().execute("UPDATE spine_intakes SET saved = %s WHERE intake_id = %s AND person = %s", (saved_id or None, intake_id, person))
+
+
+def started_from(conn, intention_id: str) -> dict | None:
+    """The kept plan this job's owner chose to start from, if any."""
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute("SELECT saved FROM spine_intakes WHERE intention_id = %s AND scope = %s AND saved IS NOT NULL", (intention_id, ev.universe()))
+    r = cur.fetchone()
+    return get_saved(conn, r[0]) if r else None
+
+
+def start_for(conn, intention_id: str) -> str:
+    """The lines added to the planner's ask when the job starts from a kept plan; empty when it does not."""
+    one = started_from(conn, intention_id)
+    return ("\n" + start_words(one)) if one else ""
+
+
+_COLS = "close_id, intention_id, plan_id, person, state, numbers, look_ask, looked, note, started_from, compared, at, state_at"
+
+
+def _row(r) -> dict:
+    n = json.loads(r[5])
+    return {"close_id": r[0], "intention_id": r[1], "plan_id": r[2], "person": r[3], "state": r[4], "numbers": n, "says": says(n),
+            "flags": flags(n), "look_ask": r[6], "looked": json.loads(r[7]) if r[7] else None, "note": r[8] or "",
+            "started_from": r[9], "compared": json.loads(r[10]) if r[10] else [], "at": r[11].isoformat(), "state_at": r[12].isoformat()}
+
+
+def get(conn, intention_id: str) -> dict | None:
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute(f"SELECT {_COLS} FROM spine_closes WHERE intention_id = %s AND scope = %s", (intention_id, ev.universe()))
+    r = cur.fetchone()
+    return _row(r) if r else None
+
+
+def _t(cur, sql: str, args) -> int:
+    cur.execute(sql, args)
+    r = cur.fetchone()
+    return int(r[0]) if r and r[0] is not None else 0
+
+
+def _facts(conn, making: dict, plan: dict, it: dict) -> tuple[list[dict], dict]:
+    """What the record says about a finished job: its objectives' history and the facts `score` reads."""
+    from . import gaps
+    cur = conn.cursor()
+    cur.execute("SELECT thing_id, state, cause, extract(epoch FROM at)::bigint FROM spine_states WHERE thing_kind = 'objective' AND universe = %s"
+                " AND thing_id LIKE %s ORDER BY at, n", (ev.universe(), plan["plan_id"] + "#%"))
+    hist = [{"key": r[0].split("#", 1)[1], "state": r[1], "cause": r[2] or "", "t": int(r[3])} for r in cur.fetchall()]
+    state_t = "SELECT extract(epoch FROM max(at))::bigint FROM spine_states WHERE thing_kind = 'plan' AND thing_id = %s AND state = %s"
+    cur.execute("SELECT extract(epoch FROM at)::bigint, extract(epoch FROM state_at)::bigint FROM spine_plan_makings WHERE making_id = %s", (making["making_id"],))
+    opened_t, done_t = [int(x) for x in cur.fetchone()]
+    cur.execute("SELECT coalesce(round(sum(mt.usd) * 100), 0)::bigint, coalesce(sum(mt.tokens_in + mt.tokens_out), 0)::bigint, count(*)"
+                " FROM spine_meter mt JOIN spine_asks a ON a.ask_id = mt.ask JOIN spine_markers m ON m.marker_id = a.marker"
+                " WHERE coalesce(m.root, m.marker_id) = %s", (it["marker"],))
+    cents, tokens, thoughts = [int(x) for x in cur.fetchone()]
+    kept = started_from(conn, making["intention_id"])
+    return hist, {"opened_t": opened_t, "done_t": done_t, "proposed_t": _t(cur, state_t, (plan["plan_id"], "proposed")),
+                  "approved_t": _t(cur, state_t, (plan["plan_id"], "approved")), "rounds": making["round"], "versions": plan["version"],
+                  "reviewers": [r["name"] for r in making["reviews"] if r.get("asked")],
+                  "stops": sum(1 for r in making["reviews"] if r.get("verdict") == "stop"),
+                  "gaps": [{"child": g["child"], "state": g["state"]} for g in gaps.of_job(conn, making["intention_id"])],
+                  "cents": cents, "tokens": tokens, "thoughts": thoughts, "started_from": kept["name"] if kept else None}
+
+
+def _tell(conn, making: dict, it: dict) -> None:
+    from . import levers
+    levers.kernel_row(conn, person=making["person"], session=making["session"], text=making["words"], reply=SAID_CLOSED,
+                      parent_marker=it["marker"])
+
+
+def _settle(conn, close_id: str, looked, note: str | None) -> None:
+    conn.cursor().execute("UPDATE spine_closes SET state = 'closed', state_at = now(), looked = %s, note = %s WHERE close_id = %s AND state = 'looking'",
+                          (json.dumps(looked) if looked else None, note, close_id))
+
+
+def turn(conn) -> dict:
+    """The kernel's beat for closing. A job whose work is done is counted and closed, and the critic
+    is asked to look back on it once. A look back that has landed, or will not, settles the close."""
+    from . import intent
+    from . import reply as _reply
+    ensure_schema(conn)
+    moved = {"closed": 0, "looking": 0, "looked": 0, "stopped": 0}
+    cur = conn.cursor()
+    # a stopped job's approved plan is closed too, so the record does not show a plan in force that covers nothing (owed since slice 4)
+    cur.execute("UPDATE spine_plans p SET state = 'closed' FROM spine_plan_makings m WHERE m.plan_id = p.plan_id AND m.scope = %s"
+                " AND m.state = 'stopped' AND p.state = 'approved' RETURNING p.plan_id", (ev.universe(),))
+    for (pid,) in cur.fetchall():
+        cur.execute("INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe) VALUES ('plan', %s, 'closed', now(), %s, %s)",
+                    (pid, CAUSE_STOPPED, ev.universe()))
+        moved["stopped"] += 1
+    cur.execute(f"SELECT {planning._COLS} FROM spine_plan_makings m WHERE scope = %s AND state = 'done'"
+                " AND NOT EXISTS (SELECT 1 FROM spine_closes c WHERE c.intention_id = m.intention_id) ORDER BY state_at LIMIT 50", (ev.universe(),))
+    for making in [planning._row(r) for r in cur.fetchall()]:
+        plan = plans.get(conn, making["plan_id"]) if making["plan_id"] else None
+        it = intent.get(conn, making["intention_id"])
+        if plan is None or it is None:
+            continue
+        hist, facts = _facts(conn, making, plan, it)
+        n = score(plan["body"], hist, facts)
+        kept = started_from(conn, making["intention_id"])
+        top = not it.get("parent")
+        ask = note = None
+        if not top:
+            note = UNDER
+        elif not delivery._here(conn, planning.CRITIC):
+            note = CRITIC_AWAY
+        else:
+            ask = planning._file(conn, planning.CRITIC, look_ask(making["words"], plan["body"], says(n), flags(n)), making, it["marker"])
+            note = None if ask else CRITIC_AWAY
+        cid = ids.mint("cls", 6)
+        with conn.transaction():
+            c = conn.cursor()
+            c.execute("INSERT INTO spine_closes (close_id, scope, intention_id, plan_id, person, state, numbers, look_ask, note, started_from, compared)"
+                      " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (intention_id) DO NOTHING",
+                      (cid, ev.universe(), making["intention_id"], plan["plan_id"], making["person"], "looking" if ask else "closed",
+                       json.dumps(n), ask, note, kept["saved_id"] if kept else None,
+                       json.dumps(compare(n, kept["numbers"], kept["name"])) if kept else None))
+            if c.rowcount != 1:
+                continue
+            if plan["state"] == "approved":                  # a closed plan covers no more acts
+                c.execute("UPDATE spine_plans SET state = 'closed' WHERE plan_id = %s AND state = 'approved'", (plan["plan_id"],))
+                c.execute("INSERT INTO spine_states (thing_kind, thing_id, state, at, cause, universe) VALUES ('plan', %s, 'closed', now(), %s, %s)",
+                          (plan["plan_id"], CAUSE_CLOSED, ev.universe()))
+            if kept:
+                c.execute("UPDATE spine_saved_plans SET used = used + 1 WHERE saved_id = %s", (kept["saved_id"],))
+        if ask:
+            moved["looking"] += 1
+        else:
+            moved["closed"] += 1
+            if top:
+                _tell(conn, making, it)
+    cur.execute(f"SELECT {_COLS}, extract(epoch FROM now() - at)::float8 FROM spine_closes WHERE scope = %s AND state = 'looking' ORDER BY at LIMIT 50", (ev.universe(),))
+    for r in cur.fetchall():
+        row, age = _row(r), r[-1]
+        got = planning._ask_state(conn, row["look_ask"])
+        looked = note = None
+        if got is not None and got[0] == "replied":
+            looked = planning.read_judgement("critique", _reply.loads(got[2], "replied"))
+            note = None if looked else CRITIC_UNREAD
+        elif got is None or got[0] in ("refused", "cancelled", "failed"):
+            note = CRITIC_REFUSED
+        elif age > LOOK_WAIT_S:
+            note = CRITIC_SILENT
+        else:
+            continue
+        _settle(conn, row["close_id"], looked, note)
+        making, it = planning.get(conn, row["intention_id"]), intent.get(conn, row["intention_id"])
+        if making and it:
+            _tell(conn, making, it)
+        moved["looked"] += 1
+        moved["closed"] += 1
+    return moved
+
+
+def view(conn, intention_id: str) -> dict | None:
+    """A job's close as its page shows it: how it went, what the look back said, and whether its plan is kept."""
+    row = get(conn, intention_id)
+    if row is None:
+        return None
+    cur = conn.cursor()
+    cur.execute("SELECT saved_id, name, version, dropped FROM spine_saved_plans WHERE intention_id = %s AND scope = %s", (intention_id, ev.universe()))
+    k = cur.fetchone()
+    out = {x: row[x] for x in ("state", "numbers", "says", "flags", "looked", "note", "compared", "at", "state_at")}
+    out["kept"] = {"saved_id": k[0], "name": k[1], "version": k[2], "dropped": k[3]} if k else None
+    out["can_keep"] = row["state"] == "closed" and k is None
+    return out
+
+
+def keep(conn, intention_id: str, name, *, person: str) -> dict:
+    """`POST /saved/keep`: the owner keeps a closed job's plan for next time, under a name. The same
+    name again is the next version of it."""
+    ensure_schema(conn)
+    making = planning.get(conn, intention_id)
+    row = get(conn, intention_id)
+    if making is None or row is None or row["state"] != "closed":
+        raise ClosingRefused(NO_CLOSE)
+    if making["person"] != person:
+        raise ClosingRefused(NOT_YOURS)
+    clean = name_of(name)
+    if clean is None:
+        raise ClosingRefused(NO_NAME)
+    plan = plans.get(conn, row["plan_id"])
+    sid = ids.mint("svd", 6)
+    with conn.transaction():
+        cur = conn.cursor()
+        cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"saved:{ev.universe()}:{person}:{clean}",))
+        cur.execute("SELECT coalesce(max(version), 0) FROM spine_saved_plans WHERE scope = %s AND person = %s AND name = %s", (ev.universe(), person, clean))
+        version = cur.fetchone()[0] + 1
+        cur.execute("INSERT INTO spine_saved_plans (saved_id, scope, person, name, version, intention_id, plan_id, words, answered, body, lessons, numbers)"
+                    " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (intention_id) DO NOTHING",
+                    (sid, ev.universe(), person, clean, version, intention_id, plan["plan_id"], making["words"], json.dumps(making["answered"]),
+                     json.dumps(plan["body"]), json.dumps(lessons(row["looked"])), json.dumps(row["numbers"])))
+        if cur.rowcount != 1:
+            raise ClosingRefused(KEPT_ALREADY)
+    return get_saved(conn, sid)
+
+
+def drop(conn, saved_id: str, *, person: str) -> dict:
+    """`POST /saved/drop`: the owner stops a kept plan from being offered. It stays on the record."""
+    one = get_saved(conn, saved_id)
+    if one is None or one["person"] != person:
+        raise ClosingRefused(NO_SAVED)
+    conn.cursor().execute("UPDATE spine_saved_plans SET dropped = true WHERE saved_id = %s", (saved_id,))
+    return get_saved(conn, saved_id)
+
+
+def mine(conn, person: str) -> dict:
+    """`GET /closes`: a person's closed jobs, the newest first, and their sum."""
+    ensure_schema(conn)
+    cur = conn.cursor()
+    cur.execute(f"SELECT {_COLS} FROM spine_closes WHERE person = %s AND scope = %s ORDER BY at DESC LIMIT 200", (person, ev.universe()))
+    rows = [_row(r) for r in cur.fetchall()]
+    return {"closes": [{k: r[k] for k in ("intention_id", "state", "numbers", "says", "flags", "at")} for r in rows[:20]],
+            "summary": summary([r["numbers"] for r in rows])}

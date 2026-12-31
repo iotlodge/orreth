@@ -12,6 +12,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the modules `planning` · `planning_live` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the modules `drawing` · `delivery` · `delivery_live` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the modules `gaps` · `gaps_live` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the modules `closing` · `closing_live` · 2026-12-30
 //! `orreth-spine` — the kernel's pure laws in Rust, ported from the Python spine
 //! (`spine/orreth_spine/`) against the conformance suite (canon 0008).
 //!
@@ -194,7 +195,10 @@ pub mod drawing; // 0.3.0 THE INTENTION ENGINE, slice 5: one way to draw a flow 
 pub mod delivery; // slice 5: each objective to its agent, and the live picture — what is ready, what an agent is handed, the outcome, the picture (pure)
 #[cfg(feature = "rails")]
 pub mod delivery_live; // slice 5, on the ground: the objectives' rows, the kernel's beat for them, the picture for now or any past moment
+pub mod closing; // slice 7: CLOSE AND LEARN — how a finished job is counted, looked back on, kept and started from (pure)
 pub mod gaps; // slice 6: THE GAP ROAD — what a job lacks, the words of the job that builds it, how it is followed, the limits (pure)
+#[cfg(feature = "rails")]
+pub mod closing_live; // slice 7, on the ground: the record of closes, the plans a person kept, the kernel's beat for closing
 #[cfg(feature = "rails")]
 pub mod gaps_live; // slice 6, on the ground: the record of gaps, the job opened under a job, the kernel's beat for them
 pub mod planning; // 0.3.0 THE INTENTION ENGINE, slice 3: planner, critic, reviewers, the plan page — the asks' words, the kernel's check, who reviews (pure)

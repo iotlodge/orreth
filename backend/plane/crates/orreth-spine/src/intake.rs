@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's decisions 1 · 3 · 4 of 2026-12-30; docs/rearch/0.3.0-how-it-works-today.md §4c · §8 · §10) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the words said once a form is answered now point at the plan · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — `tokens` is shared with `closing` · 2026-12-30
 //! THE FRONT DESK AND INTENTOPS — the pure half, the twin of `orreth_spine.intake`.
 //!
 //! A request typed to nobody in particular is sized before anyone answers it:
@@ -60,7 +61,7 @@ pub const ANSWERS_SHAPE: &str = "The answers are a set of question keys with the
 pub const YOU_SET: &str = "You set this.";
 
 /// The words, lower-cased, with everything that is not a letter or a digit read as a space.
-fn tokens(words: &Value) -> Vec<String> {
+pub(crate) fn tokens(words: &Value) -> Vec<String> {
     let s: String =
         words.as_str().unwrap_or_default().chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { ' ' }).collect();
     s.split_whitespace().map(str::to_string).collect()

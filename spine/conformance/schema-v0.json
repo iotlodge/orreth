@@ -9,7 +9,7 @@
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 42
+    "version": 43
    }
   },
   {
@@ -28,6 +28,7 @@
      "spine_body_seats",
      "spine_builtins",
      "spine_challenges",
+     "spine_closes",
      "spine_councils",
      "spine_desk",
      "spine_devices",
@@ -80,6 +81,7 @@
      "spine_queries",
      "spine_refusals",
      "spine_runs",
+     "spine_saved_plans",
      "spine_schedules",
      "spine_schema",
      "spine_seam_nonces",
@@ -97,7 +99,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 78
+    "count": 80
    }
   }
  ]

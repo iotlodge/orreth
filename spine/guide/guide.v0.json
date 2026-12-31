@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.55.0",
+  "version": "0.56.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -302,6 +302,26 @@
         {
           "say": "thought: \u2026",
           "does": "Your own choice of kind is kept. A request that starts with thought: or objective: is not read by the front desk."
+        },
+        {
+          "say": "(this job is closed, on the plan's page)",
+          "does": "When every objective of a job is reported done, the kernel closes the job on its next beat. The page then says how the job went, counted from the kernel's own record: how many objectives were done the first time, how often the plan was written and who read it, how often the work stopped to ask you, what was missing and sent to be built, how long it took and how much of that was waiting for you, and what it cost. Under that is what the numbers point at, and what the critic said when it looked back on the job once: use the same plan again, or what to change next time. A closed plan covers no more acts."
+        },
+        {
+          "say": "(keep this plan)",
+          "does": "A button on a closed job's page, with a box for a short name. Nothing is kept unless you press it. A kept plan holds the plan, the answers you gave on the form, and what the critic said to change. Keeping a plan under a name you already used makes the next version of it."
+        },
+        {
+          "say": "(start from that plan, on the form)",
+          "does": "When you ask for something whose words are like a plan you kept, the form says so, names the plan, and fills in the answers you gave last time. Change any answer that differs. Leave the box ticked and the planner is handed the kept plan and what was learned, and writes this job's plan from it. Untick it and the plan is written from nothing. When that job closes, its page sets its numbers beside the first job's."
+        },
+        {
+          "say": "my kept plans",
+          "does": "Lists the plans you kept, how often each was used, and what was learned. Each has a button to stop it being offered. A plan you stop offering stays on the record."
+        },
+        {
+          "say": "how my jobs went",
+          "does": "Adds up your closed jobs: how many had every objective done the first time, how many started from a kept plan, how many missing things were sent to be built, and the cost on record. Then lists them, the newest first, each with a button to open its page."
         }
       ]
     },

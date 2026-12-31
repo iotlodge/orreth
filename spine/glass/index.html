@@ -2142,6 +2142,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await linkWords(text)) return;      // "link: <one> <how> <another>, found by content" (0.3.0 A4d: THE CORRELATION)
   if (given == null && await lookupWords(text)) return;    // "look up: from … walk …" (0.3.0 A4b: THE WALK)
   if (given == null && await recordWords(text)) return;    // "what was asked" · "what was asked that failed" (0.3.0 A3b: THE RECORDS)
+  if (given == null && await keptWords(text)) return;      // "my kept plans" · "how my jobs went" (0.3.0 slice 7: CLOSE AND LEARN)
   if (given == null && await planWords(text)) return;      // "my plans" (0.3.0 slice 3: THE PLAN PAGE)
   if (given == null && await intakeWords(text)) return;    // "my requests" (0.3.0 slice 2: THE FRONT DESK)
   if (given == null && await builtinWords(text)) return;   // "what is built in" · "approve the built-in list" · "approve the old records" · "mark … high" · "classify … restricted" (0.3.0 A2b: FIRST LIGHT)
@@ -2247,9 +2248,13 @@ function drawIntake(d, row){
 function drawIntakeForm(d, row, who, job){
   if (d._form === row.intake_id) return;        // already drawn: what the person has typed stays
   d._form = row.intake_id;
+  const sg = row.suggested;                      // slice 7: the kept plan most like this request, with last time's answers
   const qs = (row.questions || []).map((q, i) =>
     `<div style="margin:8px 0 2px">${i + 1}. ${esc(q.ask)}</div>` + (q.why ? `<div class="meta">${esc(q.why)}</div>` : "") +
-    `<input data-q="${esc(q.key)}" maxlength="500" style="width:min(520px,96%);font:inherit;padding:3px 6px">`).join("");
+    `<input data-q="${esc(q.key)}" maxlength="500" value="${esc((sg && sg.answers || {})[q.key] || "")}" style="width:min(520px,96%);font:inherit;padding:3px 6px">`).join("");
+  const from = sg ? `<div style="margin:8px 0;padding:4px 8px;border-left:3px solid #2e8b57">This looks like a plan you kept: <b>${esc(sg.name)}</b>, version ${esc(sg.version)}. ` +
+    `<span class="meta">It was for: ${esc(sg.words)}</span><br><label><input type="checkbox" data-saved="1" checked> Start from that plan</label>` +
+    `<div class="meta">The answers you gave last time are filled in below. Change any that differ this time. Untick the box to have the plan written from nothing.</div></div>` : "";
   const opt = (list, cur) => list.map(v => `<option${v === cur ? " selected" : ""}>${esc(v)}</option>`).join("");
   const p = row.proposed || {};
   const chars = ["criticality", "classification", "regulation", "reasoning_depth"].filter(k => p[k]).map(k => {
@@ -2258,12 +2263,13 @@ function drawIntakeForm(d, row, who, job){
       ? INTAKE_LISTS.regulation.map(t => `<label style="margin-right:10px"><input type="checkbox" data-tag="${t}"${(cur || []).includes(t) ? " checked" : ""}> ${t.toUpperCase()}</label>`).join("") || ""
       : `<select data-c="${k}" style="font:inherit">${opt(INTAKE_LISTS[k], cur)}</select>`;
     return `<div style="margin:6px 0 0">${esc(INTAKE_LABEL[k])}: ${pick}</div><div class="meta">${esc(p[k].why || "")}</div>`; }).join("");
-  d.innerHTML = who + esc(row.says) + job + qs +
+  d.innerHTML = who + esc(row.says) + job + from + qs +
     (chars ? `<div style="margin:12px 0 2px"><b>What this job carries.</b> These are proposed, each with its reason. Change any that are wrong: what you set is what the job carries.</div>` + chars : "") +
     `<div style="margin-top:10px"><button class="copybtn" data-send="1" style="float:none;margin:0">send my answers</button> <span class="meta" data-out="1"></span></div>`;
   d.querySelectorAll("input,select").forEach(x => { x.onclick = e => e.stopPropagation(); x.onkeydown = e => e.stopPropagation(); });
   d.querySelector("[data-send]").onclick = async e => {
     e.stopPropagation();
+    const start = d.querySelector("input[data-saved]");
     const answers = {}; d.querySelectorAll("input[data-q]").forEach(x => { answers[x.dataset.q] = x.value.trim(); });
     const characteristics = {}; d.querySelectorAll("select[data-c]").forEach(x => { if (x.value !== (p[x.dataset.c] || {}).value) characteristics[x.dataset.c] = x.value; });
     if (p.regulation){
@@ -2272,7 +2278,8 @@ function drawIntakeForm(d, row, who, job){
     }
     const out = d.querySelector("[data-out]"); out.textContent = "sending…";
     const r = await fetch("/intakes/answer", {method: "POST", headers: {"content-type": "application/json"},
-      body: JSON.stringify({intake_id: row.intake_id, answers, ...(Object.keys(characteristics).length ? {characteristics} : {})})}).then(x=>x.json()).catch(()=>null);
+      body: JSON.stringify({intake_id: row.intake_id, answers, ...(Object.keys(characteristics).length ? {characteristics} : {}),
+        ...(sg && start && start.checked ? {saved: sg.saved_id} : {})})}).then(x=>x.json()).catch(()=>null);
     if (r && r.intake){ d._form = null; drawIntake(d, r.intake); }
     else out.textContent = (r && r.error) || "the kernel did not answer. Your answers are still here; try again.";
   };
@@ -2410,6 +2417,36 @@ function planFollow(d, intention, wait){
     if (r && r.page) drawPlan(d, r.page); else planFollow(d, intention, 2500);   // the kernel opens the plan's making on its next beat
   }, wait);
 }
+function planClose(p){                         // slice 7 CLOSE AND LEARN: how the finished job went, what the look back said, and keeping its plan
+  const c = p.close;
+  if (!c) return p.state === "done" ? `<div class="meta" style="margin:8px 0">The kernel is counting how this job went…</div>` : "";
+  const lk = c.looked, pts = xs => (xs || []).map(x => `<div style="margin-left:12px">· ${esc(x)}</div>`).join("");
+  const look = c.state === "looking" ? ["The critic is looking back on this job. This takes a moment."]
+    : lk ? [(lk.verdict === "good" ? "<b>Use the same plan again as it is.</b>" : "<b>Change this next time:</b>") + (lk.why ? ` ${esc(lk.why)}` : "") + pts(lk.points)]
+    : [esc(c.note || "Nobody looked back on this job.")];
+  const kept = c.kept ? `<div style="margin:8px 0">You kept this plan as <b>${esc(c.kept.name)}</b>, version ${esc(c.kept.version)}` +
+      (c.kept.dropped ? `. It is no longer offered.` : `. The next request like it will offer to start from it. Say: my kept plans`) + `</div>`
+    : c.can_keep ? `<div style="margin:8px 0">Keep this plan for next time? Give it a short name. <input data-keepname="1" maxlength="60" style="width:220px;font:inherit;padding:2px 6px" placeholder="onboard a tool server"> ` +
+      `<button class="copybtn" data-keep="1" style="float:none;margin:0">keep this plan</button> <span class="meta" data-keepout="1"></span>` +
+      `<div class="meta">Nothing is kept unless you press this. A kept plan is offered when you next ask for something like it, and the planner starts from it.</div></div>` : "";
+  return `<div style="margin:10px 0;padding:6px 10px;border-left:3px solid #2e8b57"><b>This job is closed. How it went:</b>` +
+    (c.says || []).map(x => `<div style="margin-left:12px">${esc(x)}</div>`).join("") +
+    planList("What the numbers point at", (c.flags || []).map(esc)) + planList("Looking back", look) +
+    ((c.compared || []).length ? `<div style="margin:10px 0 2px"><b>${esc(c.compared[0])}</b></div>` + c.compared.slice(1).map(x => `<div style="margin-left:12px">${esc(x)}</div>`).join("") : "") +
+    kept + `</div>`;
+}
+function planCloseWire(d, p){
+  const b = d.querySelector("[data-keep]"), i = d.querySelector("[data-keepname]");
+  if (i){ i.onclick = e => e.stopPropagation(); i.onkeydown = e => e.stopPropagation(); }
+  if (b) b.onclick = async e => {
+    e.stopPropagation();
+    const out = d.querySelector("[data-keepout]"); out.textContent = "keeping…";
+    const r = await fetch("/saved/keep", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({intention_id: p.intention_id, name: i.value})}).then(x=>x.json()).catch(()=>null);
+    if (r && r.saved) planFollow(d, p.intention_id, 0);
+    else out.textContent = (r && r.error) || "the kernel did not answer. Try again.";
+  };
+}
 function planList(title, rows){
   return rows.length ? `<div style="margin:10px 0 2px"><b>${esc(title)}</b></div>` + rows.map(x => `<div style="margin-left:12px">${x}</div>`).join("") : "";
 }
@@ -2478,7 +2515,7 @@ function drawPlan(d, p, then){                 // `then`: a past moment's pictur
   const carries = `<div class="meta" style="margin-top:10px">This job carries: how much depends on it ${esc(c.criticality)} · data ${esc(c.classification)} · rules ` +
     `${esc(((c.regulation || []).join(", ") || "none").toUpperCase())} · thought ${esc(c.reasoning_depth)}</div>`;
   d.innerHTML = who + `<b>The plan for your job, version ${esc(p.plan.version)}.</b>` + job + stop +
-    (p.summary ? `<div style="margin:8px 0">${esc(p.summary)}</div>` : "") + work + (work ? `<div style="margin:12px 0 2px"><b>The plan as you approved it</b></div>` : "") + objectives + gaps + yes + waiting + critic + reviews + found + notes + carries +
+    (p.summary ? `<div style="margin:8px 0">${esc(p.summary)}</div>` : "") + planClose(p) + work + (work ? `<div style="margin:12px 0 2px"><b>The plan as you approved it</b></div>` : "") + objectives + gaps + yes + waiting + critic + reviews + found + notes + carries +
     `<div style="margin-top:10px">${esc(p.says)}</div><div class="meta">plan ${esc(p.plan.plan_id)} · ${esc(String(p.plan.pin || "").slice(0, 19))}…</div>` +
     (done ? "" : `<div style="margin-top:8px"><button class="copybtn" data-approve="1" style="float:none;margin:0">approve this plan</button> ` +
       `<button class="copybtn" data-back="1" style="float:none;margin:0">send it back</button> <span class="meta" data-out="1"></span></div>` +
@@ -2488,9 +2525,11 @@ function drawPlan(d, p, then){                 // `then`: a past moment's pictur
   d.querySelectorAll("[data-job]").forEach(b => b.onclick = e => { e.stopPropagation(); planCard(b.dataset.job); });   // slice 6: open the job that builds what is missing, or the job it builds for
   if (done){                                     // the lines' use and what waits change as the work goes on: the card follows, slowly
     if (w) planWorkWire(d, p, w);
+    planCloseWire(d, p);
     if (then) return;                            // a past moment stays on the card until the owner steps on
     const live = p.state === "approved" || (p.work && ["running", "waiting-on-you", "mending"].includes(p.work.where));
     if (live){ if (p.work && (p.work.moments || []).length !== d._seen){ d._seen = (p.work.moments || []).length; d._since = Date.now(); } planFollow(d, p.intention_id, 4000); }
+    else if (p.state === "done" && (!p.close || p.close.state === "looking")) planFollow(d, p.intention_id, 5000);   // slice 7: the close lands on the kernel's next beat, the look back a little later
     else if ((p.waiting || []).length) planFollow(d, p.intention_id, 10000);
     return;
   }
@@ -2515,6 +2554,42 @@ async function planSend(d, p, door, more){       // send back · ask again: the 
     body: JSON.stringify(Object.assign({intention_id: p.intention_id}, more))}).then(x=>x.json()).catch(()=>null);
   if (r && r.page){ d._since = Date.now(); d._asked = false; drawPlan(d, r.page); }
   else if (out) out.textContent = (r && r.error) || "the kernel did not answer; try again.";
+}
+async function keptWords(text){                // "my kept plans" · "how my jobs went" (0.3.0 slice 7: CLOSE AND LEARN)
+  const kept = /^(?:show |list )?my kept plans?\s*[.!?]?$/i.test(text), went = /^how (?:did )?my jobs (?:went|go)\s*[.!?]?$/i.test(text);
+  if (!kept && !went) return false;
+  el("msg mine", esc(text));
+  if (went){
+    const r = await fetch("/closes").then(x => x.ok ? x.json() : null).catch(()=>null);
+    if (!r) { sysline("the kernel did not answer"); return true; }
+    const m = r.summary || {}, rows = r.closes || [];
+    if (!rows.length) { sysline("None of your jobs is closed yet. A job closes when every objective is reported done."); return true; }
+    const d = el("msg theirs", `<div class="who">the kernel</div><b>${esc(m.jobs)} of your jobs ${m.jobs === 1 ? "is" : "are"} closed.</b>` +
+      `<div style="margin-left:12px">${esc(m.all_first_time)} had every objective done the first time.</div>` +
+      `<div style="margin-left:12px">${esc(m.from_kept)} started from a plan you kept.</div>` +
+      `<div style="margin-left:12px">${esc(m.gaps_opened)} missing ${m.gaps_opened === 1 ? "thing was" : "things were"} sent to be built.</div>` +
+      `<div style="margin-left:12px">Cost on record: $${esc((m.cents / 100).toFixed(2))}.</div>` +
+      `<div style="margin:10px 0 2px"><b>The newest first</b></div>` +
+      rows.map(c => `<div style="margin-left:12px">${esc((c.says || [])[0] || "")} <span class="meta">${esc(String(c.at).slice(0, 16).replace("T", " "))}</span> ` +
+        `<button class="copybtn" data-job="${esc(c.intention_id)}" style="float:none;margin:0">open that job</button></div>`).join(""));
+    d.querySelectorAll("[data-job]").forEach(b => b.onclick = e => { e.stopPropagation(); planCard(b.dataset.job); });
+    return true;
+  }
+  const r = await fetch("/saved").then(x => x.ok ? x.json() : null).catch(()=>null);
+  const rows = (r && r.saved) || [];
+  if (!rows.length) { sysline(r ? "You have kept no plan. When a job is closed, its page has a button to keep its plan for next time." : "the kernel did not answer"); return true; }
+  const d = el("msg theirs", `<div class="who">the kernel</div><b>The plans you kept.</b> Each is offered when you ask for something like it.` +
+    rows.map(k => `<div style="margin:8px 0 2px"><b>${esc(k.name)}</b>, version ${esc(k.version)} <span class="meta">used ${esc(k.used)} ${k.used === 1 ? "time" : "times"}</span> ` +
+      `<button class="copybtn" data-drop="${esc(k.saved_id)}" style="float:none;margin:0">stop offering this</button></div>` +
+      `<div class="meta" style="margin-left:12px">It was for: ${esc(k.words)}</div>` +
+      (k.lessons || []).map(x => `<div style="margin-left:12px">Learned: ${esc(x)}</div>`).join("")).join("") + `<div class="meta" data-out="1"></div>`);
+  d.querySelectorAll("[data-drop]").forEach(b => b.onclick = async e => {
+    e.stopPropagation();
+    const x = await fetch("/saved/drop", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({saved_id: b.dataset.drop})}).then(x=>x.json()).catch(()=>null);
+    if (x && x.saved){ b.disabled = true; b.textContent = "no longer offered"; }
+    else d.querySelector("[data-out]").textContent = (x && x.error) || "the kernel did not answer. Try again.";
+  });
+  return true;
 }
 async function planWords(text){                // "my plans"
   if (!/^(?:show |list )?my plans?\s*[.!?]?$/i.test(text)) return false;

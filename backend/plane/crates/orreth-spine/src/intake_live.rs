@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (docs/rearch/0.3.0-how-it-works-today.md §4c · §10) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the owner may start a job from a plan they kept (`saved` on the answer) · 2026-12-30
 //! THE FRONT DESK ON THE GROUND — the twin of the ground half of `orreth_spine.intake`.
 //! A request sized as a job is opened as an intention done once, owned by the
 //! person who asked, after the clearance check; IntentOps is asked what is
@@ -323,7 +324,7 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
 
 /// The person answers the form, once. They may change what the job carries; the clearance check
 /// is made again on what they set.
-pub async fn answer(g: &mut Ground, w: &World, intake_id: &str, person: &str, given: &Value, characteristics: &Value) -> Result<Value, RoadError> {
+pub async fn answer(g: &mut Ground, w: &World, intake_id: &str, person: &str, given: &Value, characteristics: &Value, saved: Option<&str>) -> Result<Value, RoadError> {
     let Some(it) = get(g, &w.scope, intake_id).await? else {
         return Err(refused(NO_INTAKE));
     };
@@ -335,6 +336,10 @@ pub async fn answer(g: &mut Ground, w: &World, intake_id: &str, person: &str, gi
     }
     let none = json!({});
     let clean = answers(&it["questions"], if given.is_null() { &none } else { given }).map_err(refused)?;
+    if let Some(id) = saved.filter(|s| !s.is_empty()) {
+        // slice 7: the owner starts this job from a plan they kept
+        crate::closing_live::choose(g, &w.scope, intake_id, id, person).await?;
+    }
     let intention = text(&it, "intention_id");
     let mut proposed = it["proposed"].clone();
     if !characteristics.is_null() {

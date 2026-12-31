@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"): one approval — `approve` (the owner's one yes, held like any of the kernel's own acts), `send_back`, a plan that only reads approved by rule, and the page shows what the kernel's record says needs a yes, the approval's lines and what waits on the job · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the states `running` · `done` · `blocked`; the page carries the work's picture (`work`) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the toolkeeper reviews a plan that changes the shelf of tools, and security a plan that brings in a tool server; the page says which job a job builds for (`builds`) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the planner is handed a kept plan the owner chose to start from; the page carries the job's close · 2026-12-30
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -427,6 +428,12 @@ def _file(conn, to: str, text: str, row: dict, marker: str | None) -> str | None
     return _one(dispatch.submit_ask(conn, text, person=row["person"], to=[to], parent_marker=marker, kind="thought"))
 
 
+def _start(conn, intention_id: str) -> str:
+    """Slice 7: when the owner chose to start this job from a plan they kept, the planner is handed it."""
+    from . import closing
+    return closing.start_for(conn, intention_id)
+
+
 def open_for(conn, intake_row: dict) -> dict | None:
     """Start the making of a plan for a job whose form is answered: read what exists, ask the planner."""
     from . import intent, services
@@ -440,7 +447,7 @@ def open_for(conn, intake_row: dict) -> dict | None:
     kn = known(conn)
     mid = ids.mint("mkg", 6)
     row = {"person": intake_row["person"]}
-    ask = _file(conn, PLANNER, plan_ask(intake_row["words"], answered, it["characteristics"], kn), row, it["marker"])
+    ask = _file(conn, PLANNER, plan_ask(intake_row["words"], answered, it["characteristics"], kn) + _start(conn, it["intention_id"]), row, it["marker"])
     conn.cursor().execute(
         "INSERT INTO spine_plan_makings (making_id, scope, intention_id, intake_id, person, session, words, answered, state,"
         " round, plan_ask, known) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'planning', 1, %s, %s) ON CONFLICT (intention_id) DO NOTHING",
@@ -452,7 +459,7 @@ def open_for(conn, intake_row: dict) -> dict | None:
 def _replan(conn, row: dict, it: dict, why: str, points, last: dict | None) -> None:
     kn = known(conn)
     again = {"why": why, "points": list(points or []), "last": plan_words(last) if last else None}
-    ask = _file(conn, PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn, again), row, it["marker"])
+    ask = _file(conn, PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn, again) + _start(conn, row["intention_id"]), row, it["marker"])
     _set(conn, row["making_id"], "planning", round=row["round"] + 1, plan_ask=ask, known=kn)
 
 
@@ -630,7 +637,7 @@ def send_back(conn, intention_id: str, *, person: str, words: str | None = None)
     if said:
         kn = known(conn)
         again_ = {"why": SENT_BACK, "points": [said], "last": plan_words(plan["body"])}
-        ask = _file(conn, PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn, again_), row, it["marker"])
+        ask = _file(conn, PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn, again_) + _start(conn, row["intention_id"]), row, it["marker"])
         _set(conn, row["making_id"], "planning", round=1, plan_ask=ask, known=kn, critique=None, reviews=[], found=[],
              notes=row["notes"] + [SENT_BACK_NOTE + said])
     else:
@@ -652,7 +659,7 @@ def again(conn, intention_id: str, *, person: str) -> dict:
     if it is None or not it["active"]:
         raise PlanningRefused(plans.STOPPED)
     kn = known(conn)
-    ask = _file(conn, PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn), row, it["marker"])
+    ask = _file(conn, PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn) + _start(conn, row["intention_id"]), row, it["marker"])
     _set(conn, row["making_id"], "planning", round=1, plan_ask=ask, known=kn, critique=None, reviews=[], found=[])
     return view(conn, intention_id, person=person)
 
@@ -675,7 +682,7 @@ def view(conn, intention_id: str, *, person: str) -> dict:
     page["plan"] = None if plan is None else {k: plan[k] for k in ("plan_id", "version", "pin", "state", "body")}
     page["asks"] = plans.asks_by_record(plan["body"], plans.tool_record(conn)) if plan else None   # slice 4: by the kernel's record, never the planner's marks alone
     page["level"] = plans.strength(row["reviews"]) if plan and plan["state"] == "proposed" else None
-    page["lines"] = plans.lines_of(conn, plan["plan_id"]) if plan and plan["state"] == "approved" else []
+    page["lines"] = plans.lines_of(conn, plan["plan_id"]) if plan and plan["state"] in ("approved", "closed") else []
     page["waiting"] = plans.waiting(conn, intention_id)
     page["work"] = None                              # slice 5: the work on the plan, as its picture, once the kernel has laid it out
     if plan and row["state"] in ("approved", "running", "done", "blocked", "stopped"):
@@ -687,5 +694,7 @@ def view(conn, intention_id: str, *, person: str) -> dict:
         except delivery.DeliveryRefused:
             pass
     from . import gaps
+    from . import closing
+    page["close"] = closing.view(conn, intention_id)   # slice 7: how the job went, what the look back said, whether its plan is kept
     page["builds"] = gaps.builds(conn, intention_id)   # slice 6: when this job exists to build what another job lacks, which one and what
     return page

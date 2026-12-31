@@ -1,0 +1,3027 @@
+{
+ "contract": "orreth.closing/1",
+ "version": 0,
+ "generated_by": "orreth_spine.closing (the Python reference) - 0.3.0 THE INTENTION ENGINE, slice 7: close and learn",
+ "generated_at": "2026-12-30",
+ "cases": [
+  {
+   "name": "closing_score: three objectives, all clean",
+   "kind": "closing_score",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        },
+        {
+         "tool": "lookup",
+         "act": null,
+         "target": "the team list",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "history": [
+     {
+      "key": "add-server",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "keep-notes",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "tell-team",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "add-server",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 103
+     },
+     {
+      "key": "add-server",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 140
+     },
+     {
+      "key": "keep-notes",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 143
+     },
+     {
+      "key": "keep-notes",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 170
+     },
+     {
+      "key": "tell-team",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 173
+     },
+     {
+      "key": "tell-team",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 200
+     }
+    ],
+    "facts": {
+     "opened_t": 40,
+     "proposed_t": 70,
+     "approved_t": 100,
+     "done_t": 200,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "gaps": [],
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null
+    }
+   },
+   "expect": {
+    "objectives": 3,
+    "first_time": 3,
+    "again": 0,
+    "held": 0,
+    "gaps_opened": 0,
+    "gaps_built": 0,
+    "gaps_not_built": 0,
+    "rounds": 1,
+    "versions": 1,
+    "reviewers": [
+     "security",
+     "toolkeeper"
+    ],
+    "stops": 0,
+    "seconds": 160,
+    "waiting_seconds": 30,
+    "cents": 7,
+    "tokens": 2000,
+    "thoughts": 2,
+    "started_from": null
+   }
+  },
+  {
+   "name": "closing_score: a rough job",
+   "kind": "closing_score",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        },
+        {
+         "tool": "lookup",
+         "act": null,
+         "target": "the team list",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "history": [
+     {
+      "key": "add-server",
+      "state": "waiting",
+      "cause": "the plan was approved, so its objectives were laid out",
+      "t": 100
+     },
+     {
+      "key": "add-server",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 103
+     },
+     {
+      "key": "add-server",
+      "state": "mending",
+      "cause": "x",
+      "t": 120
+     },
+     {
+      "key": "add-server",
+      "state": "waiting",
+      "cause": "built",
+      "t": 400
+     },
+     {
+      "key": "add-server",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 403
+     },
+     {
+      "key": "add-server",
+      "state": "held",
+      "cause": "an act its agent wanted is not covered by the plan, so the person is asked",
+      "t": 410
+     },
+     {
+      "key": "add-server",
+      "state": "asked",
+      "cause": "the person answered, and its agent went on",
+      "t": 900
+     },
+     {
+      "key": "add-server",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 950
+     },
+     {
+      "key": "keep-notes",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 953
+     },
+     {
+      "key": "keep-notes",
+      "state": "failed",
+      "cause": "there was no usable answer from its agent",
+      "t": 990
+     },
+     {
+      "key": "keep-notes",
+      "state": "waiting",
+      "cause": "the owner asked for it to be handed to its agent again",
+      "t": 1000
+     },
+     {
+      "key": "keep-notes",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 1003
+     },
+     {
+      "key": "keep-notes",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 1100
+     },
+     {
+      "key": "tell-team",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 1103
+     },
+     {
+      "key": "tell-team",
+      "state": "held",
+      "cause": "an act its agent wanted is not covered by the plan, so the person is asked",
+      "t": 1110
+     },
+     {
+      "key": "stray",
+      "state": "held",
+      "cause": "an act its agent wanted is not covered by the plan, so the person is asked",
+      "t": 1
+     },
+     {
+      "key": "t",
+      "state": "e",
+      "cause": "x",
+      "t": "t"
+     },
+     {
+      "key": "tell-team",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 1300
+     }
+    ],
+    "facts": {
+     "opened_t": 10,
+     "proposed_t": 60,
+     "approved_t": 100,
+     "done_t": 1300,
+     "rounds": 3,
+     "versions": 2,
+     "reviewers": [
+      "security",
+      "mitl",
+      "toolkeeper"
+     ],
+     "stops": 1,
+     "gaps": [
+      {
+       "child": "int_a",
+       "state": "closed"
+      },
+      {
+       "child": "int_b",
+       "state": "stuck"
+      },
+      {
+       "child": null,
+       "state": "named"
+      },
+      "x"
+     ],
+     "cents": 12345,
+     "tokens": 90000,
+     "thoughts": 41,
+     "started_from": "onboard-a-tool-server"
+    }
+   },
+   "expect": {
+    "objectives": 3,
+    "first_time": 1,
+    "again": 1,
+    "held": 2,
+    "gaps_opened": 2,
+    "gaps_built": 1,
+    "gaps_not_built": 1,
+    "rounds": 3,
+    "versions": 2,
+    "reviewers": [
+     "security",
+     "mitl",
+     "toolkeeper"
+    ],
+    "stops": 1,
+    "seconds": 1290,
+    "waiting_seconds": 720,
+    "cents": 12345,
+    "tokens": 90000,
+    "thoughts": 41,
+    "started_from": "onboard-a-tool-server"
+   }
+  },
+  {
+   "name": "closing_score: one objective",
+   "kind": "closing_score",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "only",
+       "words": "Look up the notes",
+       "accept": "only is seen done",
+       "by": "librarian",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "only is on record",
+         "how": null
+        }
+       ],
+       "acts": []
+      }
+     ],
+     "gaps": []
+    },
+    "history": [
+     {
+      "key": "only",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 5
+     },
+     {
+      "key": "only",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 9
+     }
+    ],
+    "facts": {
+     "opened_t": 1,
+     "done_t": 9
+    }
+   },
+   "expect": {
+    "objectives": 1,
+    "first_time": 1,
+    "again": 0,
+    "held": 0,
+    "gaps_opened": 0,
+    "gaps_built": 0,
+    "gaps_not_built": 0,
+    "rounds": 1,
+    "versions": 1,
+    "reviewers": [],
+    "stops": 0,
+    "seconds": 8,
+    "waiting_seconds": 0,
+    "cents": 0,
+    "tokens": 0,
+    "thoughts": 0,
+    "started_from": null
+   }
+  },
+  {
+   "name": "closing_score: no history and no facts",
+   "kind": "closing_score",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        },
+        {
+         "tool": "lookup",
+         "act": null,
+         "target": "the team list",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "history": [],
+    "facts": {}
+   },
+   "expect": {
+    "objectives": 3,
+    "first_time": 3,
+    "again": 0,
+    "held": 0,
+    "gaps_opened": 0,
+    "gaps_built": 0,
+    "gaps_not_built": 0,
+    "rounds": 1,
+    "versions": 1,
+    "reviewers": [],
+    "stops": 0,
+    "seconds": 0,
+    "waiting_seconds": 0,
+    "cents": 0,
+    "tokens": 0,
+    "thoughts": 0,
+    "started_from": null
+   }
+  },
+  {
+   "name": "closing_score: nothing at all",
+   "kind": "closing_score",
+   "input": {
+    "body": null,
+    "history": null,
+    "facts": null
+   },
+   "expect": {
+    "objectives": 0,
+    "first_time": 0,
+    "again": 0,
+    "held": 0,
+    "gaps_opened": 0,
+    "gaps_built": 0,
+    "gaps_not_built": 0,
+    "rounds": 1,
+    "versions": 1,
+    "reviewers": [],
+    "stops": 0,
+    "seconds": 0,
+    "waiting_seconds": 0,
+    "cents": 0,
+    "tokens": 0,
+    "thoughts": 0,
+    "started_from": null
+   }
+  },
+  {
+   "name": "closing_score: odd numbers are read as none",
+   "kind": "closing_score",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "only",
+       "words": "Look up the notes",
+       "accept": "only is seen done",
+       "by": "librarian",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "only is on record",
+         "how": null
+        }
+       ],
+       "acts": []
+      }
+     ],
+     "gaps": []
+    },
+    "history": [
+     {
+      "key": "only",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 5
+     }
+    ],
+    "facts": {
+     "opened_t": 50,
+     "done_t": 9,
+     "rounds": -2,
+     "versions": true,
+     "cents": 1.5,
+     "thoughts": "3",
+     "started_from": "  "
+    }
+   },
+   "expect": {
+    "objectives": 1,
+    "first_time": 1,
+    "again": 0,
+    "held": 0,
+    "gaps_opened": 0,
+    "gaps_built": 0,
+    "gaps_not_built": 0,
+    "rounds": 1,
+    "versions": 1,
+    "reviewers": [],
+    "stops": 0,
+    "seconds": 0,
+    "waiting_seconds": 0,
+    "cents": 0,
+    "tokens": 0,
+    "thoughts": 0,
+    "started_from": null
+   }
+  },
+  {
+   "name": "closing_score: a long wait before approval",
+   "kind": "closing_score",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "only",
+       "words": "Look up the notes",
+       "accept": "only is seen done",
+       "by": "librarian",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "only is on record",
+         "how": null
+        }
+       ],
+       "acts": []
+      }
+     ],
+     "gaps": []
+    },
+    "history": [
+     {
+      "key": "only",
+      "state": "asked",
+      "cause": "every objective it depends on is done, so it was handed to its agent",
+      "t": 4000
+     },
+     {
+      "key": "only",
+      "state": "done",
+      "cause": "its agent reported it done",
+      "t": 4010
+     }
+    ],
+    "facts": {
+     "opened_t": 0,
+     "proposed_t": 100,
+     "approved_t": 3900,
+     "done_t": 4010,
+     "rounds": 2,
+     "thoughts": 1
+    }
+   },
+   "expect": {
+    "objectives": 1,
+    "first_time": 1,
+    "again": 0,
+    "held": 0,
+    "gaps_opened": 0,
+    "gaps_built": 0,
+    "gaps_not_built": 0,
+    "rounds": 2,
+    "versions": 1,
+    "reviewers": [],
+    "stops": 0,
+    "seconds": 4010,
+    "waiting_seconds": 3800,
+    "cents": 0,
+    "tokens": 0,
+    "thoughts": 1,
+    "started_from": null
+   }
+  },
+  {
+   "name": "closing_says: three objectives, all clean",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null
+    }
+   },
+   "expect": {
+    "says": [
+     "3 objectives, all done the first time.",
+     "The plan was written 1 time and read by security, toolkeeper.",
+     "Nothing stopped to ask you during the work.",
+     "It took 2 minutes, 30 seconds of that waiting for you.",
+     "It cost $0.07 across 2 thoughts by its agents."
+    ],
+    "flags": []
+   }
+  },
+  {
+   "name": "closing_look_ask: three objectives, all clean",
+   "kind": "closing_look_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\n  twice",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        },
+        {
+         "tool": "lookup",
+         "act": null,
+         "target": "the team list",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "said": [
+     "3 objectives, all done the first time.",
+     "The plan was written 1 time and read by security, toolkeeper.",
+     "Nothing stopped to ask you during the work.",
+     "It took 2 minutes, 30 seconds of that waiting for you.",
+     "It cost $0.07 across 2 thoughts by its agents."
+    ],
+    "pointed": []
+   },
+   "expect": {
+    "text": "LOOK BACK ON THIS JOB. The job is finished. You did not do the work and you change nothing. Say what should be done differently the next time a job like this is asked for.\nTHE JOB: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory twice\nITS OBJECTIVES:\n1. [add-server] Add the Tavily tool server to the Tool Farm (done by toolkeeper; counts as done when: add-server is seen done; acts: services: register on tavily)\n2. [keep-notes] Keep the notes about the server (done by librarian; counts as done when: keep-notes is seen done; acts: seal-record on tavily-notes)\n3. [tell-team] Tell the team the server is ready (done by librarian; counts as done when: tell-team is seen done; acts: seal-record on team-note, lookup on the team list)\nHOW IT WENT, COUNTED BY THE KERNEL:\n- 3 objectives, all done the first time.\n- The plan was written 1 time and read by security, toolkeeper.\n- Nothing stopped to ask you during the work.\n- It took 2 minutes, 30 seconds of that waiting for you.\n- It cost $0.07 across 2 thoughts by its agents.\nWHAT THE NUMBERS POINT AT:\n- nothing stood out\nAnswer `good` if the same plan should be used again as it is. Answer `revise` and list each change, one line each, the most useful first, if the next plan should differ. Name the objective each change is about."
+   }
+  },
+  {
+   "name": "closing_says: a rough job",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 1,
+     "again": 1,
+     "held": 2,
+     "gaps_opened": 2,
+     "gaps_built": 1,
+     "gaps_not_built": 1,
+     "rounds": 3,
+     "versions": 2,
+     "reviewers": [
+      "security",
+      "mitl",
+      "toolkeeper"
+     ],
+     "stops": 1,
+     "seconds": 1290,
+     "waiting_seconds": 720,
+     "cents": 12345,
+     "tokens": 90000,
+     "thoughts": 41,
+     "started_from": "onboard-a-tool-server"
+    }
+   },
+   "expect": {
+    "says": [
+     "3 objectives, 1 done the first time and 2 needing more than one try.",
+     "The plan was written 3 times and read by security, mitl, toolkeeper.",
+     "You were asked 2 times during the work.",
+     "2 things were missing and sent to be built: 1 built, 1 not.",
+     "It took 21 minutes, 12 minutes of that waiting for you.",
+     "It cost $123.45 across 41 thoughts by its agents.",
+     "It started from your kept plan onboard-a-tool-server."
+    ],
+    "flags": [
+     "An objective was not done the first time.",
+     "Something was missing when the work started.",
+     "The plan had to be written more than once.",
+     "A reviewer said the plan must not go on.",
+     "An act that was not on the plan stopped to ask you.",
+     "More than half the time was spent waiting for you."
+    ]
+   }
+  },
+  {
+   "name": "closing_look_ask: a rough job",
+   "kind": "closing_look_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\n  twice",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        },
+        {
+         "tool": "lookup",
+         "act": null,
+         "target": "the team list",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "said": [
+     "3 objectives, 1 done the first time and 2 needing more than one try.",
+     "The plan was written 3 times and read by security, mitl, toolkeeper.",
+     "You were asked 2 times during the work.",
+     "2 things were missing and sent to be built: 1 built, 1 not.",
+     "It took 21 minutes, 12 minutes of that waiting for you.",
+     "It cost $123.45 across 41 thoughts by its agents.",
+     "It started from your kept plan onboard-a-tool-server."
+    ],
+    "pointed": [
+     "An objective was not done the first time.",
+     "Something was missing when the work started.",
+     "The plan had to be written more than once.",
+     "A reviewer said the plan must not go on.",
+     "An act that was not on the plan stopped to ask you.",
+     "More than half the time was spent waiting for you."
+    ]
+   },
+   "expect": {
+    "text": "LOOK BACK ON THIS JOB. The job is finished. You did not do the work and you change nothing. Say what should be done differently the next time a job like this is asked for.\nTHE JOB: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory twice\nITS OBJECTIVES:\n1. [add-server] Add the Tavily tool server to the Tool Farm (done by toolkeeper; counts as done when: add-server is seen done; acts: services: register on tavily)\n2. [keep-notes] Keep the notes about the server (done by librarian; counts as done when: keep-notes is seen done; acts: seal-record on tavily-notes)\n3. [tell-team] Tell the team the server is ready (done by librarian; counts as done when: tell-team is seen done; acts: seal-record on team-note, lookup on the team list)\nHOW IT WENT, COUNTED BY THE KERNEL:\n- 3 objectives, 1 done the first time and 2 needing more than one try.\n- The plan was written 3 times and read by security, mitl, toolkeeper.\n- You were asked 2 times during the work.\n- 2 things were missing and sent to be built: 1 built, 1 not.\n- It took 21 minutes, 12 minutes of that waiting for you.\n- It cost $123.45 across 41 thoughts by its agents.\n- It started from your kept plan onboard-a-tool-server.\nWHAT THE NUMBERS POINT AT:\n- An objective was not done the first time.\n- Something was missing when the work started.\n- The plan had to be written more than once.\n- A reviewer said the plan must not go on.\n- An act that was not on the plan stopped to ask you.\n- More than half the time was spent waiting for you.\nAnswer `good` if the same plan should be used again as it is. Answer `revise` and list each change, one line each, the most useful first, if the next plan should differ. Name the objective each change is about."
+   }
+  },
+  {
+   "name": "closing_says: one objective",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {
+     "objectives": 1,
+     "first_time": 1,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [],
+     "stops": 0,
+     "seconds": 8,
+     "waiting_seconds": 0,
+     "cents": 0,
+     "tokens": 0,
+     "thoughts": 0,
+     "started_from": null
+    }
+   },
+   "expect": {
+    "says": [
+     "1 objective, done the first time.",
+     "The plan was written 1 time and read by no reviewer.",
+     "Nothing stopped to ask you during the work.",
+     "It took 8 seconds, 0 seconds of that waiting for you.",
+     "No cost is on record for it."
+    ],
+    "flags": []
+   }
+  },
+  {
+   "name": "closing_look_ask: one objective",
+   "kind": "closing_look_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\n  twice",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "only",
+       "words": "Look up the notes",
+       "accept": "only is seen done",
+       "by": "librarian",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "only is on record",
+         "how": null
+        }
+       ],
+       "acts": []
+      }
+     ],
+     "gaps": []
+    },
+    "said": [
+     "1 objective, done the first time.",
+     "The plan was written 1 time and read by no reviewer.",
+     "Nothing stopped to ask you during the work.",
+     "It took 8 seconds, 0 seconds of that waiting for you.",
+     "No cost is on record for it."
+    ],
+    "pointed": []
+   },
+   "expect": {
+    "text": "LOOK BACK ON THIS JOB. The job is finished. You did not do the work and you change nothing. Say what should be done differently the next time a job like this is asked for.\nTHE JOB: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory twice\nITS OBJECTIVES:\n1. [only] Look up the notes (done by librarian; counts as done when: only is seen done)\nHOW IT WENT, COUNTED BY THE KERNEL:\n- 1 objective, done the first time.\n- The plan was written 1 time and read by no reviewer.\n- Nothing stopped to ask you during the work.\n- It took 8 seconds, 0 seconds of that waiting for you.\n- No cost is on record for it.\nWHAT THE NUMBERS POINT AT:\n- nothing stood out\nAnswer `good` if the same plan should be used again as it is. Answer `revise` and list each change, one line each, the most useful first, if the next plan should differ. Name the objective each change is about."
+   }
+  },
+  {
+   "name": "closing_says: no history and no facts",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [],
+     "stops": 0,
+     "seconds": 0,
+     "waiting_seconds": 0,
+     "cents": 0,
+     "tokens": 0,
+     "thoughts": 0,
+     "started_from": null
+    }
+   },
+   "expect": {
+    "says": [
+     "3 objectives, all done the first time.",
+     "The plan was written 1 time and read by no reviewer.",
+     "Nothing stopped to ask you during the work.",
+     "It took 0 seconds, 0 seconds of that waiting for you.",
+     "No cost is on record for it."
+    ],
+    "flags": []
+   }
+  },
+  {
+   "name": "closing_look_ask: no history and no facts",
+   "kind": "closing_look_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\n  twice",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        },
+        {
+         "tool": "lookup",
+         "act": null,
+         "target": "the team list",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "said": [
+     "3 objectives, all done the first time.",
+     "The plan was written 1 time and read by no reviewer.",
+     "Nothing stopped to ask you during the work.",
+     "It took 0 seconds, 0 seconds of that waiting for you.",
+     "No cost is on record for it."
+    ],
+    "pointed": []
+   },
+   "expect": {
+    "text": "LOOK BACK ON THIS JOB. The job is finished. You did not do the work and you change nothing. Say what should be done differently the next time a job like this is asked for.\nTHE JOB: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory twice\nITS OBJECTIVES:\n1. [add-server] Add the Tavily tool server to the Tool Farm (done by toolkeeper; counts as done when: add-server is seen done; acts: services: register on tavily)\n2. [keep-notes] Keep the notes about the server (done by librarian; counts as done when: keep-notes is seen done; acts: seal-record on tavily-notes)\n3. [tell-team] Tell the team the server is ready (done by librarian; counts as done when: tell-team is seen done; acts: seal-record on team-note, lookup on the team list)\nHOW IT WENT, COUNTED BY THE KERNEL:\n- 3 objectives, all done the first time.\n- The plan was written 1 time and read by no reviewer.\n- Nothing stopped to ask you during the work.\n- It took 0 seconds, 0 seconds of that waiting for you.\n- No cost is on record for it.\nWHAT THE NUMBERS POINT AT:\n- nothing stood out\nAnswer `good` if the same plan should be used again as it is. Answer `revise` and list each change, one line each, the most useful first, if the next plan should differ. Name the objective each change is about."
+   }
+  },
+  {
+   "name": "closing_says: nothing at all",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {
+     "objectives": 0,
+     "first_time": 0,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [],
+     "stops": 0,
+     "seconds": 0,
+     "waiting_seconds": 0,
+     "cents": 0,
+     "tokens": 0,
+     "thoughts": 0,
+     "started_from": null
+    }
+   },
+   "expect": {
+    "says": [
+     "0 objectives, all done the first time.",
+     "The plan was written 1 time and read by no reviewer.",
+     "Nothing stopped to ask you during the work.",
+     "It took 0 seconds, 0 seconds of that waiting for you.",
+     "No cost is on record for it."
+    ],
+    "flags": []
+   }
+  },
+  {
+   "name": "closing_look_ask: nothing at all",
+   "kind": "closing_look_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\n  twice",
+    "body": null,
+    "said": [
+     "0 objectives, all done the first time.",
+     "The plan was written 1 time and read by no reviewer.",
+     "Nothing stopped to ask you during the work.",
+     "It took 0 seconds, 0 seconds of that waiting for you.",
+     "No cost is on record for it."
+    ],
+    "pointed": []
+   },
+   "expect": {
+    "text": "LOOK BACK ON THIS JOB. The job is finished. You did not do the work and you change nothing. Say what should be done differently the next time a job like this is asked for.\nTHE JOB: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory twice\nITS OBJECTIVES:\n- none\nHOW IT WENT, COUNTED BY THE KERNEL:\n- 0 objectives, all done the first time.\n- The plan was written 1 time and read by no reviewer.\n- Nothing stopped to ask you during the work.\n- It took 0 seconds, 0 seconds of that waiting for you.\n- No cost is on record for it.\nWHAT THE NUMBERS POINT AT:\n- nothing stood out\nAnswer `good` if the same plan should be used again as it is. Answer `revise` and list each change, one line each, the most useful first, if the next plan should differ. Name the objective each change is about."
+   }
+  },
+  {
+   "name": "closing_says: odd numbers are read as none",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {
+     "objectives": 1,
+     "first_time": 1,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [],
+     "stops": 0,
+     "seconds": 0,
+     "waiting_seconds": 0,
+     "cents": 0,
+     "tokens": 0,
+     "thoughts": 0,
+     "started_from": null
+    }
+   },
+   "expect": {
+    "says": [
+     "1 objective, done the first time.",
+     "The plan was written 1 time and read by no reviewer.",
+     "Nothing stopped to ask you during the work.",
+     "It took 0 seconds, 0 seconds of that waiting for you.",
+     "No cost is on record for it."
+    ],
+    "flags": []
+   }
+  },
+  {
+   "name": "closing_look_ask: odd numbers are read as none",
+   "kind": "closing_look_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\n  twice",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "only",
+       "words": "Look up the notes",
+       "accept": "only is seen done",
+       "by": "librarian",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "only is on record",
+         "how": null
+        }
+       ],
+       "acts": []
+      }
+     ],
+     "gaps": []
+    },
+    "said": [
+     "1 objective, done the first time.",
+     "The plan was written 1 time and read by no reviewer.",
+     "Nothing stopped to ask you during the work.",
+     "It took 0 seconds, 0 seconds of that waiting for you.",
+     "No cost is on record for it."
+    ],
+    "pointed": []
+   },
+   "expect": {
+    "text": "LOOK BACK ON THIS JOB. The job is finished. You did not do the work and you change nothing. Say what should be done differently the next time a job like this is asked for.\nTHE JOB: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory twice\nITS OBJECTIVES:\n1. [only] Look up the notes (done by librarian; counts as done when: only is seen done)\nHOW IT WENT, COUNTED BY THE KERNEL:\n- 1 objective, done the first time.\n- The plan was written 1 time and read by no reviewer.\n- Nothing stopped to ask you during the work.\n- It took 0 seconds, 0 seconds of that waiting for you.\n- No cost is on record for it.\nWHAT THE NUMBERS POINT AT:\n- nothing stood out\nAnswer `good` if the same plan should be used again as it is. Answer `revise` and list each change, one line each, the most useful first, if the next plan should differ. Name the objective each change is about."
+   }
+  },
+  {
+   "name": "closing_says: a long wait before approval",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {
+     "objectives": 1,
+     "first_time": 1,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 2,
+     "versions": 1,
+     "reviewers": [],
+     "stops": 0,
+     "seconds": 4010,
+     "waiting_seconds": 3800,
+     "cents": 0,
+     "tokens": 0,
+     "thoughts": 1,
+     "started_from": null
+    }
+   },
+   "expect": {
+    "says": [
+     "1 objective, done the first time.",
+     "The plan was written 2 times and read by no reviewer.",
+     "Nothing stopped to ask you during the work.",
+     "It took 1 hour 6 minutes, 1 hour 3 minutes of that waiting for you.",
+     "It cost $0.00 across 1 thought by its agents."
+    ],
+    "flags": [
+     "The plan had to be written more than once.",
+     "More than half the time was spent waiting for you."
+    ]
+   }
+  },
+  {
+   "name": "closing_look_ask: a long wait before approval",
+   "kind": "closing_look_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\n  twice",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "only",
+       "words": "Look up the notes",
+       "accept": "only is seen done",
+       "by": "librarian",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "only is on record",
+         "how": null
+        }
+       ],
+       "acts": []
+      }
+     ],
+     "gaps": []
+    },
+    "said": [
+     "1 objective, done the first time.",
+     "The plan was written 2 times and read by no reviewer.",
+     "Nothing stopped to ask you during the work.",
+     "It took 1 hour 6 minutes, 1 hour 3 minutes of that waiting for you.",
+     "It cost $0.00 across 1 thought by its agents."
+    ],
+    "pointed": [
+     "The plan had to be written more than once.",
+     "More than half the time was spent waiting for you."
+    ]
+   },
+   "expect": {
+    "text": "LOOK BACK ON THIS JOB. The job is finished. You did not do the work and you change nothing. Say what should be done differently the next time a job like this is asked for.\nTHE JOB: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory twice\nITS OBJECTIVES:\n1. [only] Look up the notes (done by librarian; counts as done when: only is seen done)\nHOW IT WENT, COUNTED BY THE KERNEL:\n- 1 objective, done the first time.\n- The plan was written 2 times and read by no reviewer.\n- Nothing stopped to ask you during the work.\n- It took 1 hour 6 minutes, 1 hour 3 minutes of that waiting for you.\n- It cost $0.00 across 1 thought by its agents.\nWHAT THE NUMBERS POINT AT:\n- The plan had to be written more than once.\n- More than half the time was spent waiting for you.\nAnswer `good` if the same plan should be used again as it is. Answer `revise` and list each change, one line each, the most useful first, if the next plan should differ. Name the objective each change is about."
+   }
+  },
+  {
+   "name": "closing_says: an empty count",
+   "kind": "closing_says",
+   "input": {
+    "numbers": {}
+   },
+   "expect": {
+    "says": [
+     "0 objectives, all done the first time.",
+     "The plan was written 1 time and read by no reviewer.",
+     "Nothing stopped to ask you during the work.",
+     "It took 0 seconds, 0 seconds of that waiting for you.",
+     "No cost is on record for it."
+    ],
+    "flags": []
+   }
+  },
+  {
+   "name": "closing_look_ask: an empty count",
+   "kind": "closing_look_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\n  twice",
+    "body": null,
+    "said": [
+     "0 objectives, all done the first time.",
+     "The plan was written 1 time and read by no reviewer.",
+     "Nothing stopped to ask you during the work.",
+     "It took 0 seconds, 0 seconds of that waiting for you.",
+     "No cost is on record for it."
+    ],
+    "pointed": []
+   },
+   "expect": {
+    "text": "LOOK BACK ON THIS JOB. The job is finished. You did not do the work and you change nothing. Say what should be done differently the next time a job like this is asked for.\nTHE JOB: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory twice\nITS OBJECTIVES:\n- none\nHOW IT WENT, COUNTED BY THE KERNEL:\n- 0 objectives, all done the first time.\n- The plan was written 1 time and read by no reviewer.\n- Nothing stopped to ask you during the work.\n- It took 0 seconds, 0 seconds of that waiting for you.\n- No cost is on record for it.\nWHAT THE NUMBERS POINT AT:\n- nothing stood out\nAnswer `good` if the same plan should be used again as it is. Answer `revise` and list each change, one line each, the most useful first, if the next plan should differ. Name the objective each change is about."
+   }
+  },
+  {
+   "name": "closing_dur: None seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": null
+   },
+   "expect": {
+    "words": "0 seconds"
+   }
+  },
+  {
+   "name": "closing_dur: 0 seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": 0
+   },
+   "expect": {
+    "words": "0 seconds"
+   }
+  },
+  {
+   "name": "closing_dur: 1 seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": 1
+   },
+   "expect": {
+    "words": "1 second"
+   }
+  },
+  {
+   "name": "closing_dur: 59 seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": 59
+   },
+   "expect": {
+    "words": "59 seconds"
+   }
+  },
+  {
+   "name": "closing_dur: 60 seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": 60
+   },
+   "expect": {
+    "words": "1 minute"
+   }
+  },
+  {
+   "name": "closing_dur: 61 seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": 61
+   },
+   "expect": {
+    "words": "1 minute"
+   }
+  },
+  {
+   "name": "closing_dur: 119 seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": 119
+   },
+   "expect": {
+    "words": "1 minute"
+   }
+  },
+  {
+   "name": "closing_dur: 3599 seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": 3599
+   },
+   "expect": {
+    "words": "59 minutes"
+   }
+  },
+  {
+   "name": "closing_dur: 3600 seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": 3600
+   },
+   "expect": {
+    "words": "1 hour"
+   }
+  },
+  {
+   "name": "closing_dur: 3660 seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": 3660
+   },
+   "expect": {
+    "words": "1 hour 1 minute"
+   }
+  },
+  {
+   "name": "closing_dur: 7325 seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": 7325
+   },
+   "expect": {
+    "words": "2 hours 2 minutes"
+   }
+  },
+  {
+   "name": "closing_dur: 86400 seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": 86400
+   },
+   "expect": {
+    "words": "24 hours"
+   }
+  },
+  {
+   "name": "closing_dur: -5 seconds",
+   "kind": "closing_dur",
+   "input": {
+    "seconds": -5
+   },
+   "expect": {
+    "words": "0 seconds"
+   }
+  },
+  {
+   "name": "closing_money: None cents",
+   "kind": "closing_money",
+   "input": {
+    "cents": null
+   },
+   "expect": {
+    "words": "$0.00"
+   }
+  },
+  {
+   "name": "closing_money: 0 cents",
+   "kind": "closing_money",
+   "input": {
+    "cents": 0
+   },
+   "expect": {
+    "words": "$0.00"
+   }
+  },
+  {
+   "name": "closing_money: 7 cents",
+   "kind": "closing_money",
+   "input": {
+    "cents": 7
+   },
+   "expect": {
+    "words": "$0.07"
+   }
+  },
+  {
+   "name": "closing_money: 99 cents",
+   "kind": "closing_money",
+   "input": {
+    "cents": 99
+   },
+   "expect": {
+    "words": "$0.99"
+   }
+  },
+  {
+   "name": "closing_money: 100 cents",
+   "kind": "closing_money",
+   "input": {
+    "cents": 100
+   },
+   "expect": {
+    "words": "$1.00"
+   }
+  },
+  {
+   "name": "closing_money: 120 cents",
+   "kind": "closing_money",
+   "input": {
+    "cents": 120
+   },
+   "expect": {
+    "words": "$1.20"
+   }
+  },
+  {
+   "name": "closing_money: 100005 cents",
+   "kind": "closing_money",
+   "input": {
+    "cents": 100005
+   },
+   "expect": {
+    "words": "$1000.05"
+   }
+  },
+  {
+   "name": "closing_money: -3 cents",
+   "kind": "closing_money",
+   "input": {
+    "cents": -3
+   },
+   "expect": {
+    "words": "$0.00"
+   }
+  },
+  {
+   "name": "closing_lessons: revise with points",
+   "kind": "closing_lessons",
+   "input": {
+    "looked": {
+     "verdict": "revise",
+     "why": "w",
+     "points": [
+      "add-server: ask for the  key's name\non the form",
+      "",
+      "  ",
+      "tell-team: say which team"
+     ]
+    }
+   },
+   "expect": {
+    "lessons": [
+     "add-server: ask for the key's name on the form",
+     "tell-team: say which team"
+    ]
+   }
+  },
+  {
+   "name": "closing_lessons: good says nothing to carry",
+   "kind": "closing_lessons",
+   "input": {
+    "looked": {
+     "verdict": "good",
+     "why": "fine",
+     "points": [
+      "ignored"
+     ]
+    }
+   },
+   "expect": {
+    "lessons": []
+   }
+  },
+  {
+   "name": "closing_lessons: no look back",
+   "kind": "closing_lessons",
+   "input": {
+    "looked": null
+   },
+   "expect": {
+    "lessons": []
+   }
+  },
+  {
+   "name": "closing_lessons: revise, no points",
+   "kind": "closing_lessons",
+   "input": {
+    "looked": {
+     "verdict": "revise",
+     "points": []
+    }
+   },
+   "expect": {
+    "lessons": []
+   }
+  },
+  {
+   "name": "closing_lessons: more points than are kept",
+   "kind": "closing_lessons",
+   "input": {
+    "looked": {
+     "verdict": "revise",
+     "points": [
+      "point 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 8 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     ]
+    }
+   },
+   "expect": {
+    "lessons": [
+     "point 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "point 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "point 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "point 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "point 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "point 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "point 6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "point 7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   }
+  },
+  {
+   "name": "closing_name: 'Onboard a Tool Server!'",
+   "kind": "closing_name",
+   "input": {
+    "text": "Onboard a Tool Server!"
+   },
+   "expect": {
+    "name": "onboard-a-tool-server"
+   }
+  },
+  {
+   "name": "closing_name: '  onboard--a_tool.server (v2) '",
+   "kind": "closing_name",
+   "input": {
+    "text": "  onboard--a_tool.server (v2) "
+   },
+   "expect": {
+    "name": "onboard-a-tool-server-v2"
+   }
+  },
+  {
+   "name": "closing_name: '***'",
+   "kind": "closing_name",
+   "input": {
+    "text": "***"
+   },
+   "expect": {
+    "name": null
+   }
+  },
+  {
+   "name": "closing_name: ''",
+   "kind": "closing_name",
+   "input": {
+    "text": ""
+   },
+   "expect": {
+    "name": null
+   }
+  },
+  {
+   "name": "closing_name: 'None'",
+   "kind": "closing_name",
+   "input": {
+    "text": null
+   },
+   "expect": {
+    "name": null
+   }
+  },
+  {
+   "name": "closing_name: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+   "kind": "closing_name",
+   "input": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "expect": {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  },
+  {
+   "name": "closing_name: 'ab ab ab ab ab ab ab ab ab ab '",
+   "kind": "closing_name",
+   "input": {
+    "text": "ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab "
+   },
+   "expect": {
+    "name": "ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab"
+   }
+  },
+  {
+   "name": "closing_name: 'Caf\u00e9 plan'",
+   "kind": "closing_name",
+   "input": {
+    "text": "Caf\u00e9 plan"
+   },
+   "expect": {
+    "name": "caf-plan"
+   }
+  },
+  {
+   "name": "closing_name: '7'",
+   "kind": "closing_name",
+   "input": {
+    "text": 7
+   },
+   "expect": {
+    "name": null
+   }
+  },
+  {
+   "name": "closing_alike: 'ASK the kernel to look u' and 'ASK the kernel to look u'",
+   "kind": "closing_alike",
+   "input": {
+    "a": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "b": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory"
+   },
+   "expect": {
+    "alike": 85
+   }
+  },
+  {
+   "name": "closing_alike: 'ASK the kernel to look u' and 'ASK the kernel to look u'",
+   "kind": "closing_alike",
+   "input": {
+    "a": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "b": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory"
+   },
+   "expect": {
+    "alike": 100
+   }
+  },
+  {
+   "name": "closing_alike: 'ASK the kernel to look u' and 'look up how the autumn r'",
+   "kind": "closing_alike",
+   "input": {
+    "a": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "b": "look up how the autumn report is filed, create a summary, and place it with the team"
+   },
+   "expect": {
+    "alike": 15
+   }
+  },
+  {
+   "name": "closing_alike: 'ASK the kernel to look u' and ''",
+   "kind": "closing_alike",
+   "input": {
+    "a": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "b": ""
+   },
+   "expect": {
+    "alike": 0
+   }
+  },
+  {
+   "name": "closing_alike: '' and ''",
+   "kind": "closing_alike",
+   "input": {
+    "a": "",
+    "b": ""
+   },
+   "expect": {
+    "alike": 0
+   }
+  },
+  {
+   "name": "closing_alike: 'None' and 'ASK the kernel to look u'",
+   "kind": "closing_alike",
+   "input": {
+    "a": null,
+    "b": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory"
+   },
+   "expect": {
+    "alike": 0
+   }
+  },
+  {
+   "name": "closing_alike: 'the and to a' and 'the and to a'",
+   "kind": "closing_alike",
+   "input": {
+    "a": "the and to a",
+    "b": "the and to a"
+   },
+   "expect": {
+    "alike": 0
+   }
+  },
+  {
+   "name": "closing_alike: 'Onboard ONBOARD onboard ' and 'onboard a server now'",
+   "kind": "closing_alike",
+   "input": {
+    "a": "Onboard ONBOARD onboard server",
+    "b": "onboard a server now"
+   },
+   "expect": {
+    "alike": 100
+   }
+  },
+  {
+   "name": "closing_alike: 'look up tavily' and 'look up brave'",
+   "kind": "closing_alike",
+   "input": {
+    "a": "look up tavily",
+    "b": "look up brave"
+   },
+   "expect": {
+    "alike": 33
+   }
+  },
+  {
+   "name": "closing_match: a second tool server finds the kept plan",
+   "kind": "closing_match",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [
+     {
+      "saved_id": "svd_poem",
+      "name": "autumn-report",
+      "version": 1,
+      "words": "look up how the autumn report is filed, create a summary, and place it with the team"
+     },
+     {
+      "saved_id": "svd_tav2",
+      "name": "onboard-a-tool-server",
+      "version": 2,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory"
+     },
+     {
+      "saved_id": "svd_same",
+      "name": "the-same-words",
+      "version": 1,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory"
+     },
+     {
+      "saved_id": "svd_none",
+      "name": "empty",
+      "version": 1,
+      "words": ""
+     }
+    ]
+   },
+   "expect": {
+    "match": {
+     "saved_id": "svd_tav2",
+     "name": "onboard-a-tool-server",
+     "version": 2,
+     "alike": 85
+    }
+   }
+  },
+  {
+   "name": "closing_match: the first of equals wins",
+   "kind": "closing_match",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": [
+     {
+      "saved_id": "svd_poem",
+      "name": "autumn-report",
+      "version": 1,
+      "words": "look up how the autumn report is filed, create a summary, and place it with the team"
+     },
+     {
+      "saved_id": "svd_tav2",
+      "name": "onboard-a-tool-server",
+      "version": 2,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory"
+     },
+     {
+      "saved_id": "svd_same",
+      "name": "the-same-words",
+      "version": 1,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory"
+     },
+     {
+      "saved_id": "svd_none",
+      "name": "empty",
+      "version": 1,
+      "words": ""
+     }
+    ]
+   },
+   "expect": {
+    "match": {
+     "saved_id": "svd_tav2",
+     "name": "onboard-a-tool-server",
+     "version": 2,
+     "alike": 100
+    }
+   }
+  },
+  {
+   "name": "closing_match: an unlike request finds its own",
+   "kind": "closing_match",
+   "input": {
+    "words": "look up how the autumn report is filed, create a summary, and place it with the team",
+    "kept": [
+     {
+      "saved_id": "svd_poem",
+      "name": "autumn-report",
+      "version": 1,
+      "words": "look up how the autumn report is filed, create a summary, and place it with the team"
+     },
+     {
+      "saved_id": "svd_tav2",
+      "name": "onboard-a-tool-server",
+      "version": 2,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory"
+     },
+     {
+      "saved_id": "svd_same",
+      "name": "the-same-words",
+      "version": 1,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory"
+     },
+     {
+      "saved_id": "svd_none",
+      "name": "empty",
+      "version": 1,
+      "words": ""
+     }
+    ]
+   },
+   "expect": {
+    "match": {
+     "saved_id": "svd_poem",
+     "name": "autumn-report",
+     "version": 1,
+     "alike": 100
+    }
+   }
+  },
+  {
+   "name": "closing_match: nothing alike enough",
+   "kind": "closing_match",
+   "input": {
+    "words": "write a poem about the sea",
+    "kept": [
+     {
+      "saved_id": "svd_poem",
+      "name": "autumn-report",
+      "version": 1,
+      "words": "look up how the autumn report is filed, create a summary, and place it with the team"
+     },
+     {
+      "saved_id": "svd_tav2",
+      "name": "onboard-a-tool-server",
+      "version": 2,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory"
+     },
+     {
+      "saved_id": "svd_same",
+      "name": "the-same-words",
+      "version": 1,
+      "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory"
+     },
+     {
+      "saved_id": "svd_none",
+      "name": "empty",
+      "version": 1,
+      "words": ""
+     }
+    ]
+   },
+   "expect": {
+    "match": null
+   }
+  },
+  {
+   "name": "closing_match: nothing kept",
+   "kind": "closing_match",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": []
+   },
+   "expect": {
+    "match": null
+   }
+  },
+  {
+   "name": "closing_match: no list",
+   "kind": "closing_match",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Brave MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "kept": null
+   },
+   "expect": {
+    "match": null
+   }
+  },
+  {
+   "name": "closing_prefill: the same questions",
+   "kind": "closing_prefill",
+   "input": {
+    "questions": [
+     {
+      "key": "server-address",
+      "ask": "Where?"
+     },
+     {
+      "key": "key-name",
+      "ask": "Which key?"
+     },
+     {
+      "key": "new-one",
+      "ask": "New?"
+     },
+     "x",
+     {
+      "ask": "no key"
+     }
+    ],
+    "answered": [
+     {
+      "key": "server-address",
+      "ask": "Where?",
+      "answer": "https://mcp.tavily.com/mcp"
+     },
+     {
+      "key": "key-name",
+      "answer": "  TAVILY_API_KEY\n "
+     },
+     {
+      "key": "gone",
+      "answer": "old"
+     },
+     {
+      "key": "new-one",
+      "answer": ""
+     },
+     "x",
+     {
+      "key": "key-name",
+      "answer": "the later one wins"
+     }
+    ]
+   },
+   "expect": {
+    "answers": {
+     "server-address": "https://mcp.tavily.com/mcp",
+     "key-name": "the later one wins"
+    }
+   }
+  },
+  {
+   "name": "closing_prefill: no earlier answers",
+   "kind": "closing_prefill",
+   "input": {
+    "questions": [
+     {
+      "key": "server-address",
+      "ask": "Where?"
+     },
+     {
+      "key": "key-name",
+      "ask": "Which key?"
+     },
+     {
+      "key": "new-one",
+      "ask": "New?"
+     },
+     "x",
+     {
+      "ask": "no key"
+     }
+    ],
+    "answered": []
+   },
+   "expect": {
+    "answers": {}
+   }
+  },
+  {
+   "name": "closing_prefill: no questions",
+   "kind": "closing_prefill",
+   "input": {
+    "questions": [],
+    "answered": [
+     {
+      "key": "server-address",
+      "ask": "Where?",
+      "answer": "https://mcp.tavily.com/mcp"
+     },
+     {
+      "key": "key-name",
+      "answer": "  TAVILY_API_KEY\n "
+     },
+     {
+      "key": "gone",
+      "answer": "old"
+     },
+     {
+      "key": "new-one",
+      "answer": ""
+     },
+     "x",
+     {
+      "key": "key-name",
+      "answer": "the later one wins"
+     }
+    ]
+   },
+   "expect": {
+    "answers": {}
+   }
+  },
+  {
+   "name": "closing_prefill: neither",
+   "kind": "closing_prefill",
+   "input": {
+    "questions": null,
+    "answered": null
+   },
+   "expect": {
+    "answers": {}
+   }
+  },
+  {
+   "name": "closing_prefill: a long answer is cut",
+   "kind": "closing_prefill",
+   "input": {
+    "questions": [
+     {
+      "key": "k"
+     }
+    ],
+    "answered": [
+     {
+      "key": "k",
+      "answer": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+     }
+    ]
+   },
+   "expect": {
+    "answers": {
+     "k": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    }
+   }
+  },
+  {
+   "name": "closing_start: a kept plan with lessons",
+   "kind": "closing_start",
+   "input": {
+    "kept": {
+     "name": "onboard-a-tool-server",
+     "version": 2,
+     "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+     "body": {
+      "v": "orreth.plan/1",
+      "intention": null,
+      "characteristics": {},
+      "objectives": [
+       {
+        "key": "add-server",
+        "words": "Add the Tavily tool server to the Tool Farm",
+        "accept": "add-server is seen done",
+        "by": "toolkeeper",
+        "depends": [],
+        "observations": [
+         {
+          "statement": "add-server is on record",
+          "how": null
+         }
+        ],
+        "acts": [
+         {
+          "tool": "services",
+          "act": "register",
+          "target": "tavily",
+          "kind": "change"
+         }
+        ]
+       },
+       {
+        "key": "keep-notes",
+        "words": "Keep the notes about the server",
+        "accept": "keep-notes is seen done",
+        "by": "librarian",
+        "depends": [
+         "add-server"
+        ],
+        "observations": [
+         {
+          "statement": "keep-notes is on record",
+          "how": null
+         }
+        ],
+        "acts": [
+         {
+          "tool": "seal-record",
+          "act": null,
+          "target": "tavily-notes",
+          "kind": "change"
+         }
+        ]
+       },
+       {
+        "key": "tell-team",
+        "words": "Tell the team the server is ready",
+        "accept": "tell-team is seen done",
+        "by": "librarian",
+        "depends": [
+         "keep-notes"
+        ],
+        "observations": [
+         {
+          "statement": "tell-team is on record",
+          "how": null
+         }
+        ],
+        "acts": [
+         {
+          "tool": "seal-record",
+          "act": null,
+          "target": "team-note",
+          "kind": "change"
+         },
+         {
+          "tool": "lookup",
+          "act": null,
+          "target": "the team list",
+          "kind": "read"
+         }
+        ]
+       }
+      ],
+      "gaps": []
+     },
+     "lessons": [
+      "add-server: ask for the key's name",
+      " ",
+      "tell-team:  say\nwhich team"
+     ]
+    }
+   },
+   "expect": {
+    "text": "A PLAN THE PERSON KEPT, TO START FROM (onboard-a-tool-server, version 2). It was carried out and finished. Keep what fits this job, change what this job needs, and say in your summary what you changed and why.\nIT WAS FOR: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\nITS OBJECTIVES:\n1. [add-server] Add the Tavily tool server to the Tool Farm (done by toolkeeper; counts as done when: add-server is seen done; acts: services: register on tavily)\n2. [keep-notes] Keep the notes about the server (done by librarian; counts as done when: keep-notes is seen done; acts: seal-record on tavily-notes)\n3. [tell-team] Tell the team the server is ready (done by librarian; counts as done when: tell-team is seen done; acts: seal-record on team-note, lookup on the team list)\nWHAT WAS LEARNED WHEN IT CLOSED:\n- add-server: ask for the key's name\n- tell-team: say which team"
+   }
+  },
+  {
+   "name": "closing_start: a kept plan, nothing learned",
+   "kind": "closing_start",
+   "input": {
+    "kept": {
+     "name": "one",
+     "version": 1,
+     "words": "Look up the notes",
+     "body": {
+      "v": "orreth.plan/1",
+      "intention": null,
+      "characteristics": {},
+      "objectives": [
+       {
+        "key": "only",
+        "words": "Look up the notes",
+        "accept": "only is seen done",
+        "by": "librarian",
+        "depends": [],
+        "observations": [
+         {
+          "statement": "only is on record",
+          "how": null
+         }
+        ],
+        "acts": []
+       }
+      ],
+      "gaps": []
+     },
+     "lessons": []
+    }
+   },
+   "expect": {
+    "text": "A PLAN THE PERSON KEPT, TO START FROM (one, version 1). It was carried out and finished. Keep what fits this job, change what this job needs, and say in your summary what you changed and why.\nIT WAS FOR: Look up the notes\nITS OBJECTIVES:\n1. [only] Look up the notes (done by librarian; counts as done when: only is seen done)\nWHAT WAS LEARNED WHEN IT CLOSED:\n- nothing was noted"
+   }
+  },
+  {
+   "name": "closing_start: a kept plan with no body",
+   "kind": "closing_start",
+   "input": {
+    "kept": {
+     "name": "bare",
+     "version": 1,
+     "words": "x"
+    }
+   },
+   "expect": {
+    "text": "A PLAN THE PERSON KEPT, TO START FROM (bare, version 1). It was carried out and finished. Keep what fits this job, change what this job needs, and say in your summary what you changed and why.\nIT WAS FOR: x\nITS OBJECTIVES:\n- none\nWHAT WAS LEARNED WHEN IT CLOSED:\n- nothing was noted"
+   }
+  },
+  {
+   "name": "closing_start: nothing kept",
+   "kind": "closing_start",
+   "input": {
+    "kept": null
+   },
+   "expect": {
+    "text": ""
+   }
+  },
+  {
+   "name": "closing_compare: cleaner than the first",
+   "kind": "closing_compare",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 1,
+     "again": 1,
+     "held": 2,
+     "gaps_opened": 2,
+     "gaps_built": 1,
+     "gaps_not_built": 1,
+     "rounds": 3,
+     "versions": 2,
+     "reviewers": [
+      "security",
+      "mitl",
+      "toolkeeper"
+     ],
+     "stops": 1,
+     "seconds": 1290,
+     "waiting_seconds": 720,
+     "cents": 12345,
+     "tokens": 90000,
+     "thoughts": 41,
+     "started_from": "onboard-a-tool-server"
+    },
+    "name": "onboard-a-tool-server"
+   },
+   "expect": {
+    "lines": [
+     "Beside the job your kept plan onboard-a-tool-server came from:",
+     "The plan was written 1 time; then, 3 times.",
+     "It took 2 minutes; then, 21 minutes.",
+     "It cost $0.07; then, $123.45."
+    ]
+   }
+  },
+  {
+   "name": "closing_compare: the same job",
+   "kind": "closing_compare",
+   "input": {
+    "now": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 3,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [
+      "security",
+      "toolkeeper"
+     ],
+     "stops": 0,
+     "seconds": 160,
+     "waiting_seconds": 30,
+     "cents": 7,
+     "tokens": 2000,
+     "thoughts": 2,
+     "started_from": null
+    },
+    "name": "onboard-a-tool-server"
+   },
+   "expect": {
+    "lines": [
+     "Beside the job your kept plan onboard-a-tool-server came from:",
+     "The plan was written 1 time; then, 1 time.",
+     "It took 2 minutes; then, 2 minutes.",
+     "It cost $0.07; then, $0.07."
+    ]
+   }
+  },
+  {
+   "name": "closing_compare: no cost on one side",
+   "kind": "closing_compare",
+   "input": {
+    "now": {
+     "objectives": 1,
+     "first_time": 1,
+     "again": 0,
+     "held": 0,
+     "gaps_opened": 0,
+     "gaps_built": 0,
+     "gaps_not_built": 0,
+     "rounds": 1,
+     "versions": 1,
+     "reviewers": [],
+     "stops": 0,
+     "seconds": 8,
+     "waiting_seconds": 0,
+     "cents": 0,
+     "tokens": 0,
+     "thoughts": 0,
+     "started_from": null
+    },
+    "before": {
+     "objectives": 3,
+     "first_time": 1,
+     "again": 1,
+     "held": 2,
+     "gaps_opened": 2,
+     "gaps_built": 1,
+     "gaps_not_built": 1,
+     "rounds": 3,
+     "versions": 2,
+     "reviewers": [
+      "security",
+      "mitl",
+      "toolkeeper"
+     ],
+     "stops": 1,
+     "seconds": 1290,
+     "waiting_seconds": 720,
+     "cents": 12345,
+     "tokens": 90000,
+     "thoughts": 41,
+     "started_from": "onboard-a-tool-server"
+    },
+    "name": "onboard-a-tool-server"
+   },
+   "expect": {
+    "lines": [
+     "Beside the job your kept plan onboard-a-tool-server came from:",
+     "The plan was written 1 time; then, 3 times.",
+     "It took 8 seconds; then, 21 minutes."
+    ]
+   }
+  },
+  {
+   "name": "closing_compare: empty",
+   "kind": "closing_compare",
+   "input": {
+    "now": {},
+    "before": {},
+    "name": "onboard-a-tool-server"
+   },
+   "expect": {
+    "lines": [
+     "Beside the job your kept plan onboard-a-tool-server came from:",
+     "The plan was written 1 time; then, 1 time.",
+     "It took 0 seconds; then, 0 seconds."
+    ]
+   }
+  },
+  {
+   "name": "closing_summary: every job",
+   "kind": "closing_summary",
+   "input": {
+    "closes": [
+     {
+      "objectives": 3,
+      "first_time": 3,
+      "again": 0,
+      "held": 0,
+      "gaps_opened": 0,
+      "gaps_built": 0,
+      "gaps_not_built": 0,
+      "rounds": 1,
+      "versions": 1,
+      "reviewers": [
+       "security",
+       "toolkeeper"
+      ],
+      "stops": 0,
+      "seconds": 160,
+      "waiting_seconds": 30,
+      "cents": 7,
+      "tokens": 2000,
+      "thoughts": 2,
+      "started_from": null
+     },
+     {
+      "objectives": 3,
+      "first_time": 1,
+      "again": 1,
+      "held": 2,
+      "gaps_opened": 2,
+      "gaps_built": 1,
+      "gaps_not_built": 1,
+      "rounds": 3,
+      "versions": 2,
+      "reviewers": [
+       "security",
+       "mitl",
+       "toolkeeper"
+      ],
+      "stops": 1,
+      "seconds": 1290,
+      "waiting_seconds": 720,
+      "cents": 12345,
+      "tokens": 90000,
+      "thoughts": 41,
+      "started_from": "onboard-a-tool-server"
+     },
+     {
+      "objectives": 1,
+      "first_time": 1,
+      "again": 0,
+      "held": 0,
+      "gaps_opened": 0,
+      "gaps_built": 0,
+      "gaps_not_built": 0,
+      "rounds": 1,
+      "versions": 1,
+      "reviewers": [],
+      "stops": 0,
+      "seconds": 8,
+      "waiting_seconds": 0,
+      "cents": 0,
+      "tokens": 0,
+      "thoughts": 0,
+      "started_from": null
+     },
+     {
+      "objectives": 3,
+      "first_time": 3,
+      "again": 0,
+      "held": 0,
+      "gaps_opened": 0,
+      "gaps_built": 0,
+      "gaps_not_built": 0,
+      "rounds": 1,
+      "versions": 1,
+      "reviewers": [],
+      "stops": 0,
+      "seconds": 0,
+      "waiting_seconds": 0,
+      "cents": 0,
+      "tokens": 0,
+      "thoughts": 0,
+      "started_from": null
+     },
+     {
+      "objectives": 0,
+      "first_time": 0,
+      "again": 0,
+      "held": 0,
+      "gaps_opened": 0,
+      "gaps_built": 0,
+      "gaps_not_built": 0,
+      "rounds": 1,
+      "versions": 1,
+      "reviewers": [],
+      "stops": 0,
+      "seconds": 0,
+      "waiting_seconds": 0,
+      "cents": 0,
+      "tokens": 0,
+      "thoughts": 0,
+      "started_from": null
+     },
+     {
+      "objectives": 1,
+      "first_time": 1,
+      "again": 0,
+      "held": 0,
+      "gaps_opened": 0,
+      "gaps_built": 0,
+      "gaps_not_built": 0,
+      "rounds": 1,
+      "versions": 1,
+      "reviewers": [],
+      "stops": 0,
+      "seconds": 0,
+      "waiting_seconds": 0,
+      "cents": 0,
+      "tokens": 0,
+      "thoughts": 0,
+      "started_from": null
+     },
+     {
+      "objectives": 1,
+      "first_time": 1,
+      "again": 0,
+      "held": 0,
+      "gaps_opened": 0,
+      "gaps_built": 0,
+      "gaps_not_built": 0,
+      "rounds": 2,
+      "versions": 1,
+      "reviewers": [],
+      "stops": 0,
+      "seconds": 4010,
+      "waiting_seconds": 3800,
+      "cents": 0,
+      "tokens": 0,
+      "thoughts": 1,
+      "started_from": null
+     }
+    ]
+   },
+   "expect": {
+    "jobs": 7,
+    "all_first_time": 6,
+    "from_kept": 1,
+    "gaps_opened": 2,
+    "seconds": 5468,
+    "waiting_seconds": 4550,
+    "cents": 12352
+   }
+  },
+  {
+   "name": "closing_summary: one job",
+   "kind": "closing_summary",
+   "input": {
+    "closes": [
+     {
+      "objectives": 3,
+      "first_time": 3,
+      "again": 0,
+      "held": 0,
+      "gaps_opened": 0,
+      "gaps_built": 0,
+      "gaps_not_built": 0,
+      "rounds": 1,
+      "versions": 1,
+      "reviewers": [
+       "security",
+       "toolkeeper"
+      ],
+      "stops": 0,
+      "seconds": 160,
+      "waiting_seconds": 30,
+      "cents": 7,
+      "tokens": 2000,
+      "thoughts": 2,
+      "started_from": null
+     }
+    ]
+   },
+   "expect": {
+    "jobs": 1,
+    "all_first_time": 1,
+    "from_kept": 0,
+    "gaps_opened": 0,
+    "seconds": 160,
+    "waiting_seconds": 30,
+    "cents": 7
+   }
+  },
+  {
+   "name": "closing_summary: none",
+   "kind": "closing_summary",
+   "input": {
+    "closes": []
+   },
+   "expect": {
+    "jobs": 0,
+    "all_first_time": 0,
+    "from_kept": 0,
+    "gaps_opened": 0,
+    "seconds": 0,
+    "waiting_seconds": 0,
+    "cents": 0
+   }
+  },
+  {
+   "name": "closing_summary: no list",
+   "kind": "closing_summary",
+   "input": {
+    "closes": null
+   },
+   "expect": {
+    "jobs": 0,
+    "all_first_time": 0,
+    "from_kept": 0,
+    "gaps_opened": 0,
+    "seconds": 0,
+    "waiting_seconds": 0,
+    "cents": 0
+   }
+  },
+  {
+   "name": "closing_summary: with something odd in it",
+   "kind": "closing_summary",
+   "input": {
+    "closes": [
+     {
+      "objectives": 3,
+      "first_time": 3,
+      "again": 0,
+      "held": 0,
+      "gaps_opened": 0,
+      "gaps_built": 0,
+      "gaps_not_built": 0,
+      "rounds": 1,
+      "versions": 1,
+      "reviewers": [
+       "security",
+       "toolkeeper"
+      ],
+      "stops": 0,
+      "seconds": 160,
+      "waiting_seconds": 30,
+      "cents": 7,
+      "tokens": 2000,
+      "thoughts": 2,
+      "started_from": null
+     },
+     {
+      "objectives": 3,
+      "first_time": 1,
+      "again": 1,
+      "held": 2,
+      "gaps_opened": 2,
+      "gaps_built": 1,
+      "gaps_not_built": 1,
+      "rounds": 3,
+      "versions": 2,
+      "reviewers": [
+       "security",
+       "mitl",
+       "toolkeeper"
+      ],
+      "stops": 1,
+      "seconds": 1290,
+      "waiting_seconds": 720,
+      "cents": 12345,
+      "tokens": 90000,
+      "thoughts": 41,
+      "started_from": "onboard-a-tool-server"
+     },
+     "x",
+     {}
+    ]
+   },
+   "expect": {
+    "jobs": 3,
+    "all_first_time": 2,
+    "from_kept": 1,
+    "gaps_opened": 2,
+    "seconds": 1450,
+    "waiting_seconds": 750,
+    "cents": 12352
+   }
+  },
+  {
+   "name": "closing_names: the states, the limits and the fixed words",
+   "kind": "closing_names",
+   "input": {},
+   "expect": {
+    "states": [
+     "looking",
+     "closed"
+    ],
+    "look_head": "LOOK BACK ON THIS JOB",
+    "look_wait_s": 300,
+    "name_max": 60,
+    "lessons_max": 8,
+    "match_min": 34,
+    "match_word": 4,
+    "cause_closed": "every objective was reported done, so the job was closed",
+    "cause_stopped": "the job was stopped, so its plan was closed",
+    "words": {
+     "under": "This job was built for another job, so it was counted and not looked back on.",
+     "critic_away": "No agent called 'critic' is here, so nobody looked back on this job.",
+     "critic_silent": "The critic did not answer in time, so nobody looked back on this job.",
+     "critic_unread": "The critic answered, but not with good or revise, so its look back was not kept.",
+     "critic_refused": "The critic did not take the work, so nobody looked back on this job.",
+     "said_closed": "Your job is closed, and how it went is on its page. You can keep its plan for next time there. Say: my plans.",
+     "no_close": "This job is not closed yet, so its plan cannot be kept.",
+     "not_yours": "Only the person who owns the job may keep its plan.",
+     "no_name": "Give the plan a short name, in letters and numbers.",
+     "no_saved": "There is no kept plan of yours by that name.",
+     "kept_already": "This job's plan is already kept."
+    }
+   }
+  }
+ ]
+}

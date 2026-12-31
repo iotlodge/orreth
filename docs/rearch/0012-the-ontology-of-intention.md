@@ -4133,6 +4133,89 @@ the built-in list waits for JB's approval at the next start.
 
 *Next:* slice 7, close and learn.
 
+### The intention engine, slice 7: close and learn (2026-12-30, on JB's word: “slice 7 friend, commit and push when complete”)
+
+The plain account, with its drawings, is `docs/rearch/0.3.0-how-it-works-today.md` §10, “Slice 7 as
+built”. This is the record. It was built to JB's decision 9 of the same day (numbers every time; a
+model only when the numbers say something, and once at the close) and to his rule that nothing is
+alive in the kernel unless it is safe and approved. On his word of the same day every “not built”
+line in the one document now says when it will be built or why not; the lists of slices 1 to 5
+were rewritten to that.
+
+**Built, on both kernels.**
+
+- **The close** (`closing.py` · `closing.rs` pure; `closing_live.rs` on the ground): the table
+  `spine_closes` (schema 43), one row for each finished job, states `looking` · `closed`. On the
+  beat (`closing.turn`, after `delivery.turn`) a plan-making in `done` with no close is counted
+  (`score`, from the objectives' record of states, the making, the gaps, the plan's own states and
+  `spine_meter` joined by ask to the job's marker), its plan goes `approved` → `closed` with the
+  cause on record, and the row is written once (`intention_id` is unique).
+- **The count** (`score`, `says`, `flags`): objectives, done the first time, handed out again,
+  held for a person, gaps opened · built · not built, rounds, versions, reviewers, stops, seconds,
+  seconds waiting for a person, cents, tokens, thoughts, and the kept plan it started from. Whole
+  seconds and whole cents, so both kernels agree. Six fixed rules say what the numbers point at.
+- **The look back:** for a job with no parent the critic is asked once (`LOOK BACK ON THIS JOB`,
+  `look_ask`) and answers with the typed judgement `critique` it already has (`good` · `revise`,
+  points). Its flow gains one branch (`spine/graphs/critic.v0.json` 0.2.0, node `lookback`). A
+  reply that is not a judgement, a refusal, no critic, or silence past `LOOK_WAIT_S` = 300 closes
+  the job with the reason in `note`. A job under another is counted and not looked back on.
+- **The kept plan:** the table `spine_saved_plans`. `keep` is the owner's alone, on a closed job,
+  under a name (`name_of`); the same name again is its next version; it holds the plan's body, the
+  job's words, the form's answers, the critic's points when it said `revise` (`lessons`, at most
+  eight) and the numbers. `drop` stops it being offered and keeps the row.
+- **Starting from one:** a form (`GET /intakes`) carries `suggested`: the latest version of the
+  owner's kept plan whose words are most alike (`alike`, the shared share of words of four letters
+  or more; `MATCH_MIN` = 34), with the earlier answers for the questions asked again (`prefill`).
+  `saved` on `POST /intakes/answer` records the owner's choice (`spine_intakes.saved`). Every ask
+  to the planner for that job then ends with `start_words`: the kept plan, what it was for, its
+  objectives and what was learned. At that job's close its numbers are set beside the kept plan's
+  (`compare`) and the kept plan counts one use.
+- **A stopped job's approved plan** is closed on the same beat, with its own cause (owed since
+  slice 4).
+- **The doors:** `GET /closes` (the owner's closed jobs and their sum, `summary`), `GET /saved`,
+  `POST /saved/keep {intention_id, name}`, `POST /saved/drop {saved_id}`; the plan page carries
+  `close`, and shows the lines of a closed plan as it did of an approved one.
+- **The Console and the guide:** the close on the plan's page with “keep this plan”, the kept plan
+  offered on the form with the answers filled in, the chat words `my kept plans` and
+  `how my jobs went`; the guide's section `front-desk`, version 0.56.0.
+
+**Proven.** `spine/tests/test_closing.py` (three tests) and `tests/closing.rs` (one Rust kernel lit
+alone, moved only by its own beat and its own doors), both on JB's Tavily sentence and then a
+second tool server: counted, plan closed, critic asked once, look back kept, the plan kept by its
+owner alone, offered on the second form with the answers, handed to the planner, the second job's
+numbers beside the first's, the next version, the drop, a stopped job's plan closed. Python alone
+also proves a job under another, a missing critic and a silent one. Shared cases:
+`closing-v0.json` (92, new), `crafts-v0.json` (365), `schema-v0.json` at 43 with 80 tables.
+
+**Decisions made alone, for JB to overturn.**
+
+| # | Decided |
+|---|---|
+| 200 | A job is closed when its plan-making is `done`: every objective reported done. A job that ended short is not closed or counted; it may still be finished. |
+| 201 | The kernel counts and closes by itself, with fixed code. It asks no model for the numbers. |
+| 202 | The critic looks back once on every finished job that has no parent, whatever the numbers say, in the typed judgement it already has. A job under another is counted only. |
+| 203 | Nothing keeps a plan but its owner. A kept plan is a record of the owner's, not a craft on the shelf, and no agent mints it. |
+| 204 | A kept plan is offered by a fixed rule on the request's words, the best match only, on a job's form. The owner's choice is recorded with the form. |
+| 205 | The planner is handed the kept plan to start from; the kernel does not copy it. The new plan is checked, reviewed and approved like any plan. |
+| 206 | What a kept plan carries forward from the look back is the critic's points when it said `revise`, at most eight. Nothing rewrites the kept plan with them. |
+| 207 | A plan in `closed` covers no acts. A finished job's plan is closed at its close, and a stopped job's approved plan on the next beat. |
+| 208 | The numbers are shown on the job's page and summed for the owner. They are not added to the kernel's fixed list of watched measurements. |
+
+**Said plainly, what is not built or not proven.** The kernel still takes “done” from the agent;
+the count is of what was reported. No agent mints the saved plan (the build table named the
+toolkeeper, the factory's agent and the architect; the factory's agent does not exist). The
+numbers do not feed the monitor's measurements. A model does not look back on a single
+observation. A kept plan cannot be edited or shared, and only the best match is offered; the
+match is by words and is weak on short requests. A job that ended short is not counted. Whether a
+job under another adds its cost to the job above was not checked. No model was involved: the
+critic's look back and every other reply were written by the proofs, so that a second job asks
+less or costs less is measured and shown but not proven. The Console was not seen in a browser.
+Not walked by JB. `VERSION` did not move; it turns on JB's word. One shipped file changed (the
+critic's flow), so the built-in list waits for JB's approval at the next start, with slice 6's
+two. Each of these has its “when” or “why not” in the one document.
+
+*Next:* JB's walk of the seven slices.
+
 ---
 
 ## 18. Questions for JB — each with why it is asked

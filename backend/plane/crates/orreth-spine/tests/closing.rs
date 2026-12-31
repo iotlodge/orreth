@@ -1,0 +1,633 @@
+// PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the Rust kernel's proof on the rig · 2026-12-30
+//! SLICE 7 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
+//!
+//!     cargo test -p orreth-spine --features bridge --test closing -- --nocapture
+//!
+//! One Rust kernel lit alone, proven through its own doors and on its own beat. JB's Tavily job
+//! is planned, approved and carried out. When its last objective is reported done the kernel
+//! closes it: it counts how the job went from its own record, closes the plan, and asks the
+//! critic once to look back. The owner keeps the plan for next time, under a name. A second tool
+//! server is asked for: its form says which kept plan it is like and offers last time's answers;
+//! the owner agrees; the planner is handed the kept plan and what was learned; and when that job
+//! closes, its numbers stand beside the first job's.
+//!
+//! No model runs here: the agents' replies are written by the test. With no rig it prints
+//! "rails not up — skipped by name" and passes green.
+
+#![cfg(feature = "bridge")]
+#![allow(dead_code)] // the helpers are the approval proof's own, kept whole
+
+use orreth_spine::bridge::{glass_path, light, Config};
+use orreth_spine::world::{token_hex, World};
+use orreth_spine::mind::{Door, Told};
+use orreth_spine::{closing, intake, planning, proof, proof_live, rails, reply};
+use serde_json::{json, Value};
+use std::time::Duration;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
+
+fn port_open(port: u16) -> bool {
+    std::net::TcpStream::connect_timeout(&std::net::SocketAddr::from(([127, 0, 0, 1], port)), Duration::from_millis(400)).is_ok()
+}
+
+fn rig_up(test: &str) -> bool {
+    let up = std::env::var("SPINE_PG").is_ok() || port_open(5433);
+    if !up {
+        println!("rails not up — skipped by name: {test} (start the rig: scripts/dev.sh up)");
+    }
+    up
+}
+
+fn spine_dir() -> std::path::PathBuf {
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../spine")
+}
+
+async fn knock(port: u16, method: &str, path: &str, body: Option<&Value>, headers: &[(&str, &str)]) -> (u16, Value) {
+    let mut s = TcpStream::connect(("127.0.0.1", port)).await.expect("the door answers");
+    let body = body.map(|b| b.to_string()).unwrap_or_default();
+    let extra: String = headers.iter().map(|(k, v)| format!("{k}: {v}\r\n")).collect();
+    let req = format!(
+        "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n{extra}content-type: application/json\r\ncontent-length: {}\r\n\r\n{body}",
+        body.len()
+    );
+    s.write_all(req.as_bytes()).await.unwrap();
+    let mut raw = Vec::new();
+    let _ = tokio::time::timeout(Duration::from_secs(10), s.read_to_end(&mut raw)).await;
+    let text = String::from_utf8_lossy(&raw).to_string();
+    let status: u16 = text.split_whitespace().nth(1).and_then(|c| c.parse().ok()).unwrap_or(0);
+    let body = text.split_once("\r\n\r\n").map(|(_, b)| b.to_string()).unwrap_or_default();
+    (status, serde_json::from_str(&body).unwrap_or(Value::Null))
+}
+
+/// Enroll, confirm, sit — the wire, and the authenticator's secret (the test types the codes).
+async fn sit(port: u16, person: &str, owner: Option<&str>) -> (String, String) {
+    let h: Vec<(&str, &str)> = owner.map(|w| vec![("authorization", w)]).unwrap_or_default();
+    let (s, b) = knock(port, "POST", "/enroll", Some(&json!({"person": person})), &h).await;
+    assert_eq!(s, 201, "enroll {person}: {b}");
+    let secret = b["secret"].as_str().unwrap().to_string();
+    let code = proof::totp(&secret, proof_live::now_unix()).unwrap();
+    let (s, b) = knock(port, "POST", "/enroll/confirm", Some(&json!({"person": person, "code": code})), &[]).await;
+    assert_eq!(s, 200, "confirm {person}: {b}");
+    let code = proof::totp(&secret, proof_live::now_unix()).unwrap();
+    let (s, b) = knock(port, "POST", "/seat", Some(&json!({"person": person, "code": code})), &[]).await;
+    assert_eq!(s, 201, "seat {person}: {b}");
+    (format!("Bearer {}", b["wire"].as_str().unwrap()), secret)
+}
+
+
+const TAVILY: &str = "ASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory";
+
+fn form() -> Value {
+    json!({"questions": [
+        {"key": "Server address", "ask": "What is the address of the Tavily tool server?", "why": "The kernel cannot add a server it cannot reach."},
+        {"key": "key-name", "ask": "Under which name is the Tavily key kept?", "why": "The server needs a key, and the kernel never sees the key itself."},
+        {"key": "who", "ask": "Which agents should be given the skill?", "why": "A skill nobody holds does nothing."},
+        {"key": "limit", "ask": "What is the most this may spend each day?", "why": "Every tool has a spending limit."}],
+      "criticality": "medium", "criticality_reason": "It adds a tool; nothing depends on it yet.",
+      "classification": "confidential", "classification_reason": "The server needs a secret key.",
+      "regulation": [], "reasoning_depth": "medium", "depth_reason": "Four ordinary steps."})
+}
+
+/// An agent's typed reply lands, as the reply tool would have shaped it.
+async fn replies(g: &orreth_spine::ground::Ground, ask: &str, args: &Value, head: &str) {
+    let shape = reply::from_tool(args, &json!([]), Some(head));
+    let n = g
+        .client()
+        .execute(
+            "UPDATE spine_asks SET status = 'replied', reply = $1, reply_shape = $2 WHERE ask_id = $3",
+            &[&reply::plain(&shape), &reply::dumps(Some(&shape), "replied"), &ask],
+        )
+        .await
+        .unwrap();
+    assert_eq!(n, 1, "the ask {ask} is on the record");
+}
+
+async fn ask_row(g: &orreth_spine::ground::Ground, ask: &str) -> (String, String, Option<String>, Option<String>, Option<String>) {
+    let r = g.client().query_one("SELECT text, status, reply, target, served_by FROM spine_asks WHERE ask_id = $1", &[&ask]).await.unwrap();
+    (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4))
+}
+
+/// The kernel's own beat moves a request: wait until it is in the state named.
+async fn until(port: u16, who: &[(&str, &str)], id: &str, state: &str) -> Value {
+    let mut seen = Value::Null;
+    for _ in 0..60 {
+        let (_, got) = knock(port, "GET", &format!("/intakes?id={id}"), None, who).await;
+        seen = got["intake"].clone();
+        if seen["state"] == state {
+            return seen;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    panic!("the request never reached `{state}` on the kernel's own beat: {seen}");
+}
+
+/// The kernel's own beat moves a plan in the making: wait until its page shows the state (and the round) named.
+async fn page_at(port: u16, who: &[(&str, &str)], intention: &str, state: &str, round: i64) -> Value {
+    let mut seen = Value::Null;
+    for _ in 0..60 {
+        let (_, got) = knock(port, "GET", &format!("/plans?intention={intention}"), None, who).await;
+        seen = got["page"].clone();
+        if seen["state"] == state && seen["round"] == json!(round) {
+            return seen;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    panic!("the plan never reached `{state}` (writing {round}) on the kernel's own beat: {seen}");
+}
+
+/// The asks the kernel filed for a plan in the making: the planner's, the critic's, and each reviewer's by name.
+async fn asks_of(g: &orreth_spine::ground::Ground, intention: &str) -> (String, String, Value) {
+    let r = g.client().query_one("SELECT plan_ask, critic_ask, reviews FROM spine_plan_makings WHERE intention_id = $1", &[&intention]).await.unwrap();
+    let reviews: Option<String> = r.get(2);
+    (
+        r.get::<_, Option<String>>(0).unwrap_or_default(),
+        r.get::<_, Option<String>>(1).unwrap_or_default(),
+        reviews.and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null),
+    )
+}
+
+fn s(v: &Value) -> String {
+    v.as_str().unwrap_or_default().to_string()
+}
+
+async fn joins(g: &orreth_spine::ground::Ground, names: &[&str], tok: &str, u: &str) {
+    for name in names {
+        g.client()
+            .execute(
+                "INSERT INTO spine_joins (did, name, life, template_hash, policy_version, policy_hash, sig, scope, kind) VALUES ($1, $2, 1, 'sha256:t', 'v1', 'sha256:p', 'sig', $3, 'firmware')",
+                &[&format!("did:orreth:agent:{name}-{tok}"), name, &u],
+            )
+            .await
+            .unwrap();
+    }
+}
+
+/// A job is asked for, its form comes back, and the person answers it: the job's intention id.
+async fn answered(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, &str)], words: &str, f: &Value, given: &Value) -> String {
+    let (st, made) = knock(port, "POST", "/ask", Some(&json!({"text": words, "session": "ses_chat"})), who).await;
+    let row = made["intake"].clone();
+    assert_eq!((st, &row["state"]), (201, &json!("opened")), "{made}");
+    let id = s(&row["intake_id"]);
+    replies(g, &s(&row["form_ask"]), f, reply::INTAKE).await;
+    until(port, who, &id, "form").await;
+    let (st, done) = knock(port, "POST", "/intakes/answer", Some(&json!({"intake_id": id, "answers": given})), who).await;
+    assert_eq!((st, &done["intake"]["state"], &done["intake"]["says"]), (200, &json!("answered"), &json!(intake::ANSWERED)), "{done}");
+    s(&row["intention_id"])
+}
+
+
+fn plan(notes: Value) -> Value {
+    json!({"summary": "Add the Tavily server and keep the notes about it.",
+      "objectives": [
+        {"key": "add-server", "words": "Add the Tavily tool server to the Tool Farm", "accept": "The server is on the shelf and its health check passes",
+         "by": "toolkeeper", "observations": [{"statement": "The Tool Farm lists the server tavily and its last check passed"}],
+         "acts": [{"tool": "services", "act": "register", "target": "tavily", "kind": "change"}]},
+        {"key": "keep-notes", "words": "Keep the notes about the server", "accept": "The notes are sealed",
+         "by": "librarian", "depends": ["add-server"], "observations": [{"statement": "Both notes are sealed"}],
+         "acts": notes}],
+      "gaps": []})
+}
+
+fn the_notes() -> Value {
+    json!([{"tool": "seal-record", "target": "tavily-notes", "kind": "change"},
+           {"tool": "seal-record", "target": "Tavily-Keys", "kind": "read"},      // the planner calls it a read; the record does not
+           {"tool": "erase-record", "target": "old-notes", "kind": "change"},     // the planner calls it a change; the record says grave
+           {"tool": "lookup", "target": "the notes on record", "kind": "read"}])
+}
+
+/// A job taken from its answered form to its plan in front of the owner (or approved by rule).
+#[allow(clippy::too_many_arguments)]
+async fn proposed(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, &str)], words: &str, f: &Value, body: &Value, review: Option<(&str, Value)>, end: &str) -> String {
+    let job = answered(port, g, who, words, f, &json!({})).await;
+    page_at(port, who, &job, "planning", 1).await;
+    let (plan_ask, _, _) = asks_of(g, &job).await;
+    replies(g, &plan_ask, body, reply::PLAN).await;
+    page_at(port, who, &job, "checking", 1).await;
+    let (_, critic_ask, _) = asks_of(g, &job).await;
+    replies(g, &critic_ask, &json!({"points": [], "reason": "each step can be seen done", "verdict": "good"}), "critique").await;
+    // slice 6: a plan that changes the shelf of tools is read by its reviewers whatever the job carries, so every reviewer asked is answered
+    let (name, verdict) = review.unwrap_or(("", Value::Null));
+    for _ in 0..60 {
+        let (_, got) = knock(port, "GET", &format!("/plans?intention={job}"), None, who).await;
+        match got["page"]["state"].as_str() {
+            Some("checking") => tokio::time::sleep(Duration::from_millis(500)).await,
+            Some("review") => {
+                let (_, _, reviews) = asks_of(g, &job).await;
+                for r in reviews.as_array().unwrap().iter().filter(|r| r["asked"] == json!(true)) {
+                    let v = if r["name"] == name { verdict.clone() } else { json!({"points": [], "reason": "nothing to add", "verdict": "clear"}) };
+                    replies(g, &s(&r["ask"]), &v, "assess").await;
+                }
+                break;
+            }
+            _ => break,
+        }
+    }
+    page_at(port, who, &job, end, 1).await;
+    job
+}
+
+/// The words on an ask once the kernel has carried out (or cancelled) what was held on it.
+async fn reply_of(g: &orreth_spine::ground::Ground, ask: &str) -> String {
+    for _ in 0..60 {
+        let row = ask_row(g, ask).await;
+        if row.1 != "awaiting-confirm" && row.1 != "confirmed" && row.1 != "pending" {
+            return row.2.unwrap_or_default();
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    panic!("the held act on {ask} was never settled: {:?}", ask_row(g, ask).await);
+}
+
+/// One piece of work asked of an agent, filed under a job's marker (or under nothing).
+async fn work(g: &mut orreth_spine::ground::Ground, w: &World, person: &str, to: &str, under: Option<&str>) -> (String, Option<String>) {
+    let got = orreth_spine::asks::submit_ask(
+        g,
+        w,
+        orreth_spine::asks::Submit {
+            text: "do your part".into(),
+            person: person.into(),
+            to: Some(vec![to.into()]),
+            parent_marker: under.map(str::to_string),
+            kind: under.map(|_| "thought".to_string()),
+            ..Default::default()
+        },
+    )
+    .await
+    .expect("the work is filed");
+    let ask = match got {
+        orreth_spine::asks::Submitted::One(a) => a,
+        orreth_spine::asks::Submitted::Many(a) => a[0].clone(),
+    };
+    let marker: Option<String> = g.client().query_one("SELECT marker FROM spine_asks WHERE ask_id = $1", &[&ask]).await.unwrap().get(0);
+    (ask, marker)
+}
+
+fn door(marker: &Option<String>, person: &str) -> Door {
+    Door::shut().with_tools(orreth_spine::tools::declarations(&spine_dir()).unwrap(), marker.clone(), vec![person.to_string()])
+}
+
+/// The door stopped for a person: why, as the question will say it (None when the work is no planned job's).
+fn why(told: Told) -> Option<String> {
+    match told {
+        Told::Hold(h) => Some(h["hold"]["job"]["why"].as_str().unwrap_or("no job").to_string()),
+        Told::Said(x) | Told::Refused(x) => panic!("the act was not held: {x}"),
+    }
+}
+
+
+fn three() -> Value {
+    let mut p = plan(json!([{"tool": "seal-record", "target": "tavily-notes", "kind": "change"}]));
+    p["objectives"].as_array_mut().unwrap().push(json!({"key": "tell-team", "words": "Tell the team the server is ready", "accept": "A note for the team is sealed",
+        "by": "librarian", "depends": ["keep-notes"], "observations": [{"statement": "The note is sealed"}],
+        "acts": [{"tool": "seal-record", "target": "team-note", "kind": "change"}]}));
+    p
+}
+
+/// The agent's reply lands, as the reply tool would have shaped it (no judgement: its own words, or that it could not).
+async fn says(g: &orreth_spine::ground::Ground, ask: &str, args: Value) {
+    let shape = reply::from_tool(&args, &json!([]), None);
+    let n = g
+        .client()
+        .execute("UPDATE spine_asks SET status = 'replied', reply = $1, reply_shape = $2 WHERE ask_id = $3", &[&reply::plain(&shape), &reply::dumps(Some(&shape), "replied"), &ask])
+        .await
+        .unwrap();
+    assert_eq!(n, 1, "the ask {ask} is on the record");
+}
+
+/// The kernel's own beat moves the work: wait until the picture shows this objective in this state.
+async fn pic_at(port: u16, who: &[(&str, &str)], job: &str, key: &str, state: &str) -> Value {
+    let mut seen = Value::Null;
+    for _ in 0..80 {
+        let (_, got) = knock(port, "GET", &format!("/plans/picture?intention={job}"), None, who).await;
+        seen = got.clone();
+        let p = &got["picture"];
+        // an objective shows as with its agent a moment before the piece of work is filed: wait for the work itself
+        if p["objectives"].as_array().is_some_and(|a| a.iter().any(|n| n["key"] == key && n["state"] == state && (state != "asked" || n["ask"].is_string()))) {
+            return p.clone();
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    panic!("`{key}` never reached `{state}` on the kernel's own beat: {seen}");
+}
+
+fn node(p: &Value, key: &str) -> Value {
+    p["objectives"].as_array().unwrap().iter().find(|n| n["key"] == key).cloned().unwrap()
+}
+
+async fn approved(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, &str)], words: &str, f: &Value, body: &Value) -> String {
+    let job = proposed(port, g, who, words, f, body, None, "proposed").await;
+    let (st, held) = knock(port, "POST", "/plans/approve", Some(&json!({"intention_id": job})), who).await;
+    assert_eq!(st, 202, "{held}");
+    let (st, out) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held["held"], "approve": true})), who).await;
+    assert_eq!(st, 202, "{out}");
+    reply_of(g, &s(&held["held"])).await;
+    job
+}
+
+async fn told(g: &orreth_spine::ground::Ground, person: &str) -> String {
+    g.client()
+        .query_one("SELECT reply FROM spine_asks WHERE person = $1 AND served_by = 'the kernel' ORDER BY asked_at DESC LIMIT 1", &[&person])
+        .await
+        .unwrap()
+        .get::<_, Option<String>>(0)
+        .unwrap_or_default()
+}
+
+const NO_ADDRESS: &str = "No address for the Tavily server is on record.";
+const MISSING: &str = "No agent holds a web search, so the instructions cannot be looked up";
+const WHAT: &str = "Add the Tavily tool server to the Tool Farm.";
+
+fn fix(key: &str, change: bool) -> Value {
+    let acts = if change { json!([{"tool": "seal-record", "target": "tavily-address", "kind": "change"}]) } else { json!([{"tool": "lookup", "target": "the notes on record", "kind": "read"}]) };
+    json!({"summary": "Put the server's address on record.",
+      "objectives": [{"key": key, "words": "Put the Tavily server's address on record", "accept": "The address is sealed in a note", "by": "librarian",
+                      "observations": [{"statement": "A note holds the address"}], "acts": acts}],
+      "gaps": []})
+}
+
+/// The job under the first takes the same road as any job: planner, critic, then whoever its work calls for.
+async fn planned(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, &str)], child: &str, body: &Value, end: &str) -> Value {
+    page_at(port, who, child, "planning", 1).await;
+    let (plan_ask, _, _) = asks_of(g, child).await;
+    replies(g, &plan_ask, body, reply::PLAN).await;
+    page_at(port, who, child, "checking", 1).await;
+    let (_, critic_ask, _) = asks_of(g, child).await;
+    replies(g, &critic_ask, &json!({"points": [], "reason": "each step can be seen done", "verdict": "good"}), "critique").await;
+    for _ in 0..80 {
+        let (_, got) = knock(port, "GET", &format!("/plans?intention={child}"), None, who).await;
+        let st = got["page"]["state"].as_str().unwrap_or_default().to_string();
+        if st == end || (end == "approved" && st == "running") {
+            return got["page"].clone();
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    panic!("the job under it never reached `{end}`");
+}
+
+/// The kernel's own beat follows a gap: wait until the job's list shows the gap at this place in this state.
+async fn gap_at(port: u16, who: &[(&str, &str)], job: &str, n: usize, state: &str) -> Value {
+    let mut seen = Value::Null;
+    for _ in 0..80 {
+        let (_, got) = knock(port, "GET", &format!("/gaps?intention={job}"), None, who).await;
+        seen = got.clone();
+        if got["gaps"][n]["state"] == state {
+            return got["gaps"][n].clone();
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    panic!("gap {n} never reached `{state}` on the kernel's own beat: {seen}");
+}
+
+async fn yes(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, &str)], job: &str) {
+    let (st, held) = knock(port, "POST", "/plans/approve", Some(&json!({"intention_id": job})), who).await;
+    assert_eq!(st, 202, "{held}");
+    let (st, out) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held["held"], "approve": true})), who).await;
+    assert_eq!(st, 202, "{out}");
+    reply_of(g, &s(&held["held"])).await;
+}
+
+/// Wait until the kernel has told the person these words in their chat.
+async fn told_is(g: &orreth_spine::ground::Ground, person: &str, words: &str) {
+    for _ in 0..40 {
+        if told(g, person).await == words {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    panic!("the kernel never said: {words} (last: {})", told(g, person).await);
+}
+
+/// A job is asked for and its form comes back: the request's id, the job's id, and the form as its owner reads it.
+async fn asked(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, &str)], words: &str, f: &Value) -> (String, String, Value) {
+    let (st, made) = knock(port, "POST", "/ask", Some(&json!({"text": words, "session": "ses_chat"})), who).await;
+    let row = made["intake"].clone();
+    assert_eq!((st, &row["state"]), (201, &json!("opened")), "{made}");
+    replies(g, &s(&row["form_ask"]), f, reply::INTAKE).await;
+    let form = until(port, who, &s(&row["intake_id"]), "form").await;
+    (s(&row["intake_id"]), s(&row["intention_id"]), form)
+}
+
+/// From an answered form to a finished job: planned, checked, reviewed, approved, each objective reported done.
+async fn carried_out(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, &str)], job: &str, body: &Value) {
+    page_at(port, who, job, "planning", 1).await;
+    let (plan_ask, _, _) = asks_of(g, job).await;
+    replies(g, &plan_ask, body, reply::PLAN).await;
+    page_at(port, who, job, "checking", 1).await;
+    let (_, critic_ask, _) = asks_of(g, job).await;
+    replies(g, &critic_ask, &json!({"points": [], "reason": "each step can be seen done", "verdict": "good"}), "critique").await;
+    for _ in 0..60 {
+        let (_, got) = knock(port, "GET", &format!("/plans?intention={job}"), None, who).await;
+        match got["page"]["state"].as_str() {
+            Some("checking") => tokio::time::sleep(Duration::from_millis(500)).await,
+            Some("review") => {
+                let (_, _, reviews) = asks_of(g, job).await;
+                for r in reviews.as_array().unwrap().iter().filter(|r| r["asked"] == json!(true)) {
+                    replies(g, &s(&r["ask"]), &json!({"points": [], "reason": "nothing to add", "verdict": "clear"}), "assess").await;
+                }
+                break;
+            }
+            _ => break,
+        }
+    }
+    page_at(port, who, job, "proposed", 1).await;
+    yes(port, g, who, job).await;
+    for (k, key) in ["add-server", "keep-notes", "tell-team"].iter().enumerate() {
+        let pic = pic_at(port, who, job, key, "asked").await;
+        let ask = s(&node(&pic, key)["ask"]);
+        if k == 0 {
+            // what the work cost is on the kernel's own meter, by the piece of work each thought served
+            for usd in [0.04f64, 0.03] {
+                g.client()
+                    .execute("INSERT INTO spine_meter (did, model, tokens_in, tokens_out, usd, ask) VALUES ('did:orreth:agent:x', 'm', 900, 100, $1, $2)", &[&usd, &ask])
+                    .await
+                    .unwrap();
+            }
+        }
+        says(g, &ask, json!({"answer": format!("{key} is done.")})).await;
+        pic_at(port, who, job, key, "done").await;
+    }
+}
+
+/// The kernel's own beat closes a finished job: wait until its page shows the close in this state.
+async fn close_at(port: u16, who: &[(&str, &str)], job: &str, state: &str) -> Value {
+    let mut seen = Value::Null;
+    for _ in 0..80 {
+        let (_, got) = knock(port, "GET", &format!("/plans?intention={job}"), None, who).await;
+        seen = got["page"].clone();
+        if seen["close"]["state"] == state {
+            return seen;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    panic!("the job's close never reached `{state}` on the kernel's own beat: {}", seen["close"]);
+}
+
+async fn look_ask_of(g: &orreth_spine::ground::Ground, job: &str) -> String {
+    g.client().query_one("SELECT look_ask FROM spine_closes WHERE intention_id = $1", &[&job]).await.unwrap().get::<_, Option<String>>(0).unwrap_or_default()
+}
+
+#[tokio::test]
+async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_from_it() {
+    if !rig_up("a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_from_it") {
+        return;
+    }
+    let tok = token_hex(3);
+    let _leaves = orreth_spine::events::leaves(&orreth_spine::rails::kafka_bootstrap(), &format!("t{tok}")); // the proof's topics leave with it, pass or fail
+    let u = format!("u:closing-{tok}");
+    let world = World { scope: u.clone(), ns: format!("t{tok}"), pg_dsn: rails::pg_dsn(), rabbit_url: rails::rabbit_url(), kafka: rails::kafka_bootstrap() };
+    let home = std::env::temp_dir().join(format!("orreth-closing-{tok}"));
+    std::fs::create_dir_all(home.join("agents")).unwrap();
+    std::env::set_var("ORRETH_HOME", &home);
+    std::env::set_var("SPINE_KERNEL_HOME", home.join("kernel"));
+    std::env::set_var("SPINE_SERVICES_HOME", home.join("services"));
+    std::env::set_var("SPINE_GATEWAY", "http://127.0.0.1:1");
+    std::env::set_var("SPINE_MIND_CHECK_S", "3600");
+    std::env::set_var("SPINE_TOOL_CHECK_S", "3600");
+    std::env::remove_var("SPINE_MODE");
+    std::env::remove_var("SPINE_RP_ID");
+    std::env::remove_var(intake::DIAL);
+    let lit = light(Config {
+        port: 0, world: world.clone(), glass: glass_path(), masters: String::new(), human_zone: "America/Denver".into(),
+        bodies: false, ephemeral: true, spine: spine_dir(), cell: "local".into(), peers: vec![], kernel_home: Some(home.join("kernel")),
+    })
+    .await
+    .expect("the Rust kernel lights alone");
+    let port = lit.port;
+    assert!(lit.wait_ready(Duration::from_secs(60)).await);
+    let (jb_wire, _) = sit(port, "jb", None).await;
+    let (quinn_wire, _) = sit(port, "quinn", Some(&jb_wire)).await;
+    let jb = [("authorization", jb_wire.as_str())];
+    let quinn = [("authorization", quinn_wire.as_str())];
+    let g = orreth_spine::ground::Ground::connect_as(&world.pg_dsn, "the closing proof").await.unwrap();
+    joins(&g, &["librarian", "intentops", "planner", "critic", "security", "mitl", "toolkeeper"], &tok, &u).await;
+    let mut f = form();
+    f["classification"] = json!("internal");
+    let given = json!({"server-address": "https://mcp.tavily.com/mcp", "key-name": "TAVILY_API_KEY", "who": "the librarian", "limit": "2 dollars"});
+
+    // 1. the Tavily job: nothing is kept yet, so its form offers nothing; it is planned, approved and carried out
+    let (intake_id, job, form_row) = asked(port, &g, &jb, TAVILY, &f).await;
+    assert_eq!(form_row["suggested"], Value::Null, "{form_row}");
+    let (st, done) = knock(port, "POST", "/intakes/answer", Some(&json!({"intake_id": intake_id, "answers": given})), &jb).await;
+    assert_eq!((st, &done["intake"]["state"]), (200, &json!("answered")), "{done}");
+    let me: String = g.client().query_one("SELECT added_by FROM spine_intentions WHERE intention_id = $1", &[&job]).await.unwrap().get(0);
+    carried_out(port, &g, &jb, &job, &three()).await;
+
+    // 2. the kernel's own beat counts the job, closes its plan, and asks the critic once to look back
+    let page = close_at(port, &jb, &job, "looking").await;
+    let (c, n) = (&page["close"], &page["close"]["numbers"]);
+    assert_eq!((&n["objectives"], &n["first_time"], &n["again"], &n["held"], &n["rounds"]), (&json!(3), &json!(3), &json!(0), &json!(0), &json!(1)), "{n}");
+    assert_eq!((&n["reviewers"], &n["cents"], &n["tokens"], &n["thoughts"], &n["started_from"]), (&json!(["security", "toolkeeper"]), &json!(7), &json!(2000), &json!(2), &Value::Null), "{n}");
+    assert_eq!(c["says"][0], json!("3 objectives, all done the first time."), "{c}");
+    assert_eq!(c["says"].as_array().unwrap().last(), Some(&json!("It cost $0.07 across 2 thoughts by its agents.")));
+    assert_eq!((&c["flags"], &c["can_keep"], &c["kept"]), (&json!([]), &json!(false), &Value::Null), "{c}");
+    assert_eq!((&page["plan"]["state"], page["lines"].as_array().map(Vec::len)), (&json!("closed"), Some(3)), "a closed plan covers no more acts; what it covered stays readable");
+    let look = look_ask_of(&g, &job).await;
+    let row = ask_row(&g, &look).await;
+    assert!(row.0.starts_with(closing::LOOK_HEAD) && row.0.contains("- nothing stood out") && row.0.contains("1. [add-server] Add the Tavily tool server to the Tool Farm (done by toolkeeper;"), "{}", row.0);
+    assert_eq!(row.3.as_deref(), Some("critic"));
+    let (st, no) = knock(port, "POST", "/saved/keep", Some(&json!({"intention_id": job, "name": "onboard a tool server"})), &jb).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(closing::NO_CLOSE)), "a job still being looked back on is not closed yet");
+
+    // 3. the critic's look back lands; the job is closed and its owner is told
+    let points = json!(["add-server: ask for the key's name on the form, not after", "tell-team: say which team"]);
+    replies(&g, &look, &json!({"points": points, "reason": "two things would save a round", "verdict": "revise"}), "critique").await;
+    let page = close_at(port, &jb, &job, "closed").await;
+    assert_eq!(page["close"]["looked"], json!({"verdict": "revise", "why": "two things would save a round", "points": points}), "{}", page["close"]);
+    assert_eq!((&page["close"]["can_keep"], &page["close"]["note"]), (&json!(true), &json!("")));
+    told_is(&g, &me, closing::SAID_CLOSED).await;
+    let asked_critic: i64 = g.client().query_one("SELECT count(*) FROM spine_asks WHERE target = 'critic' AND text LIKE 'LOOK BACK%' AND scope = $1", &[&u]).await.unwrap().get(0);
+    assert_eq!(asked_critic, 1, "the critic is asked to look back once");
+
+    // 4. the owner keeps the plan for next time, under a name; nothing kept it by itself
+    let (_, none) = knock(port, "GET", "/saved", None, &jb).await;
+    assert_eq!(none["saved"], json!([]));
+    let (st, no) = knock(port, "POST", "/saved/keep", Some(&json!({"intention_id": job, "name": "x"})), &quinn).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(closing::NOT_YOURS)));
+    let (st, no) = knock(port, "POST", "/saved/keep", Some(&json!({"intention_id": job, "name": " !! "})), &jb).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(closing::NO_NAME)));
+    let (st, kept) = knock(port, "POST", "/saved/keep", Some(&json!({"intention_id": job, "name": "Onboard a Tool Server!"})), &jb).await;
+    let k = kept["saved"].clone();
+    assert_eq!((st, &k["name"], &k["version"], &k["words"], &k["lessons"], &k["used"]), (200, &json!("onboard-a-tool-server"), &json!(1), &json!(TAVILY), &points, &json!(0)), "{kept}");
+    let (st, no) = knock(port, "POST", "/saved/keep", Some(&json!({"intention_id": job, "name": "again"})), &jb).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(closing::KEPT_ALREADY)));
+    let (_, page) = knock(port, "GET", &format!("/plans?intention={job}"), None, &jb).await;
+    assert_eq!((&page["page"]["close"]["kept"]["name"], &page["page"]["close"]["can_keep"]), (&json!("onboard-a-tool-server"), &json!(false)));
+    let (_, theirs) = knock(port, "GET", "/saved", None, &quinn).await;
+    assert_eq!(theirs["saved"], json!([]), "a kept plan is its owner's alone");
+
+    // 5. a second tool server: the form says which kept plan it is like, and offers what was answered last time
+    let brave = TAVILY.replace("Tavily", "Brave");
+    let (intake2, job2, form_row) = asked(port, &g, &jb, &brave, &f).await;
+    let sg = &form_row["suggested"];
+    assert_eq!((&sg["saved_id"], &sg["name"], &sg["version"], &sg["answers"]), (&k["saved_id"], &json!("onboard-a-tool-server"), &json!(1), &given), "{form_row}");
+    assert!(sg["alike"].as_i64().unwrap() >= closing::MATCH_MIN);
+    let mut given2 = given.clone();
+    given2["server-address"] = json!("https://mcp.brave.com/mcp");
+    let (st, no) = knock(port, "POST", "/intakes/answer", Some(&json!({"intake_id": intake2, "answers": given2, "saved": "svd_nothing"})), &jb).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(closing::NO_SAVED)));
+    let (st, done) = knock(port, "POST", "/intakes/answer", Some(&json!({"intake_id": intake2, "answers": given2, "saved": k["saved_id"]})), &jb).await;
+    assert_eq!((st, &done["intake"]["state"]), (200, &json!("answered")), "{done}");
+
+    // 6. the planner is handed the kept plan to start from, with what was learned; the first job's planner was not
+    page_at(port, &jb, &job2, "planning", 1).await;
+    let text = ask_row(&g, &asks_of(&g, &job2).await.0).await.0;
+    assert!(text.starts_with(planning::PLAN_HEAD) && text.contains("A PLAN THE PERSON KEPT, TO START FROM (onboard-a-tool-server, version 1)."), "{text}");
+    assert!(text.contains(&format!("IT WAS FOR: {TAVILY}")) && text.contains("- add-server: ask for the key's name on the form, not after"), "{text}");
+    assert!(!ask_row(&g, &asks_of(&g, &job).await.0).await.0.contains("A PLAN THE PERSON KEPT"));
+
+    // 7. it is carried out and closes; its numbers stand beside the first job's, and the kept plan counts one use
+    carried_out(port, &g, &jb, &job2, &three()).await;
+    let page = close_at(port, &jb, &job2, "looking").await;
+    let c = &page["close"];
+    assert_eq!(c["numbers"]["started_from"], json!("onboard-a-tool-server"), "{c}");
+    assert_eq!(c["says"].as_array().unwrap().last(), Some(&json!("It started from your kept plan onboard-a-tool-server.")));
+    assert_eq!((&c["compared"][0], &c["compared"][1]), (&json!("Beside the job your kept plan onboard-a-tool-server came from:"), &json!("The plan was written 1 time; then, 1 time.")), "{c}");
+    replies(&g, &look_ask_of(&g, &job2).await, &json!({"points": [], "reason": "it went as planned", "verdict": "good"}), "critique").await;
+    close_at(port, &jb, &job2, "closed").await;
+    let (_, mine) = knock(port, "GET", "/saved", None, &jb).await;
+    assert_eq!((mine["saved"].as_array().map(Vec::len), &mine["saved"][0]["used"]), (Some(1), &json!(1)), "{mine}");
+    let (st, closes) = knock(port, "GET", "/closes", None, &jb).await;
+    assert_eq!((st, &closes["closes"][0]["intention_id"], &closes["closes"][1]["intention_id"]), (200, &json!(job2), &json!(job)), "{closes}");
+    let sum = &closes["summary"];
+    assert_eq!((&sum["jobs"], &sum["all_first_time"], &sum["from_kept"], &sum["cents"]), (&json!(2), &json!(2), &json!(1), &json!(14)), "{sum}");
+
+    // 8. the same name again is its next version; a kept plan the owner drops is no longer offered
+    let (st, again) = knock(port, "POST", "/saved/keep", Some(&json!({"intention_id": job2, "name": "onboard a tool server"})), &jb).await;
+    assert_eq!((st, &again["saved"]["version"], &again["saved"]["lessons"]), (200, &json!(2), &json!([])), "{again}");
+    let (st, no) = knock(port, "POST", "/saved/drop", Some(&json!({"saved_id": again["saved"]["saved_id"]})), &quinn).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(closing::NO_SAVED)));
+    let (st, gone) = knock(port, "POST", "/saved/drop", Some(&json!({"saved_id": again["saved"]["saved_id"]})), &jb).await;
+    assert_eq!((st, &gone["saved"]["dropped"]), (200, &json!(true)), "{gone}");
+    let (_, mine) = knock(port, "GET", "/saved", None, &jb).await;
+    assert_eq!(mine["saved"][0]["version"], json!(1), "the earlier version stands again");
+    knock(port, "POST", "/saved/drop", Some(&json!({"saved_id": k["saved_id"]})), &jb).await;
+    let (_, _, form_row) = asked(port, &g, &jb, &TAVILY.replace("Tavily", "Exa"), &f).await;
+    assert_eq!(form_row["suggested"], Value::Null, "nothing kept is offered once it is dropped: {form_row}");
+
+    // 9. a job its owner stops: its approved plan is closed too, and it is not counted as a finished job
+    let mut plain = form();
+    plain["questions"] = json!([]);
+    plain["classification"] = json!("internal");
+    let halted = approved(port, &g, &jb, &TAVILY.replace("Tavily", "Kagi"), &plain, &three()).await;
+    pic_at(port, &jb, &halted, "add-server", "asked").await;
+    g.client().execute("UPDATE spine_intentions SET active = false WHERE intention_id = $1", &[&halted]).await.unwrap();
+    let mut seen = Value::Null;
+    for _ in 0..80 {
+        seen = knock(port, "GET", &format!("/plans?intention={halted}"), None, &jb).await.1["page"].clone();
+        if seen["plan"]["state"] == "closed" {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    assert_eq!((&seen["state"], &seen["plan"]["state"], &seen["close"]), (&json!("stopped"), &json!("closed"), &Value::Null), "{seen}");
+    let cause: String = g
+        .client()
+        .query_one("SELECT cause FROM spine_states WHERE thing_kind = 'plan' AND thing_id = $1 ORDER BY at DESC, n DESC LIMIT 1", &[&s(&seen["plan"]["plan_id"])])
+        .await
+        .unwrap()
+        .get(0);
+    assert_eq!(cause, closing::CAUSE_STOPPED);
+
+    lit.stop().await;
+    let _ = std::fs::remove_dir_all(&home);
+}

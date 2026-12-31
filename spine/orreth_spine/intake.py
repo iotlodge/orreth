@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's decisions 1 · 3 · 4 of 2026-12-30; docs/rearch/0.3.0-how-it-works-today.md §4c · §8 · §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the words said once a form is answered now point at the plan · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the owner may start a job from a plan they kept (`saved` on the answer) · 2026-12-30
 """THE FRONT DESK AND INTENTOPS.
 
 Before this, what happened to a request depended on the first word a person
@@ -528,7 +529,7 @@ def turn(conn) -> dict:
     return moved
 
 
-def answer(conn, intake_id: str, *, person: str, given, characteristics=None) -> dict:
+def answer(conn, intake_id: str, *, person: str, given, characteristics=None, saved=None) -> dict:
     """The person answers the form, once. They may change what the job carries; the clearance check
     is made again on what they set."""
     from . import intent, outbox
@@ -542,6 +543,12 @@ def answer(conn, intake_id: str, *, person: str, given, characteristics=None) ->
     clean, no = answers(row["questions"], given if given is not None else {})
     if no:
         raise IntakeRefused(no)
+    if saved:                                        # slice 7: the owner starts this job from a plan they kept
+        from . import closing
+        try:
+            closing.choose(conn, intake_id, str(saved), person=person)
+        except closing.ClosingRefused as e:
+            raise IntakeRefused(str(e)) from None
     proposed = row["proposed"]
     if characteristics is not None:
         chars, no = character.read(characteristics)

@@ -543,3 +543,14 @@ the same files, unchanged — before any module earns the word "ported".
     `planning-v0.json` (98): `planning_reviewers` gains the toolkeeper, asked by the plan's acts; `planning_names`
     gains `shelf_acts`. `crafts-v0.json` (362): the toolkeeper's flow read whole, and three `graph_next` cases for where
     it goes. `schema-v0.json`: version 42, 78 tables (`spine_gaps`).
+  - CLOSE AND LEARN (0.3.0 the intention engine, slice 7; 2026-12-30) — `closing-v0.json` (92 cases, new):
+    `closing_score` (`input.body` · `history` (each `{key, state, cause, t}`, `t` in whole seconds) · `facts` → the
+    numbers), `closing_says` (`input.numbers` → `expect.says` · `flags`), `closing_look_ask` (`input.words` · `body` ·
+    `said` · `pointed` → `expect.text`), `closing_dur` · `closing_money` (→ `expect.words`), `closing_lessons`
+    (`input.looked` → `expect.lessons`), `closing_name` (`input.text` → `expect.name`, null when nothing is left),
+    `closing_alike` (`input.a` · `b` → `expect.alike`, 0 to 100), `closing_match` (`input.words` · `kept` →
+    `expect.match`, null when none is alike enough), `closing_prefill` (`input.questions` · `answered` →
+    `expect.answers`), `closing_start` (`input.kept` → `expect.text`), `closing_compare` (`input.now` · `before` ·
+    `name` → `expect.lines`), `closing_summary` (`input.closes` → the sum), `closing_names`.
+    `crafts-v0.json` (365): the critic's flow read whole with its look back, and three `graph_next` cases for where it
+    goes. `schema-v0.json`: version 43, 80 tables (`spine_closes` · `spine_saved_plans`).

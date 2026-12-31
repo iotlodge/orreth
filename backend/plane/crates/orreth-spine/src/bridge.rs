@@ -56,6 +56,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — `POST /plans/approve` · `POST /plans/refuse` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — the beat hands out and follows objectives (`delivery_live::turn`); `GET /plans/picture` · `POST /plans/objective/again` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the beat follows gaps (`gaps_live::turn`); `GET /gaps` · `POST /gaps/send`; words on `POST /plans/objective/again` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the beat closes finished jobs (`closing_live::turn`); `GET /closes` · `GET /saved` · `POST /saved/keep` · `POST /saved/drop`; a form says which kept plan it could start from · 2026-12-30
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -916,6 +917,10 @@ pub async fn light(cfg: Config) -> Result<Lit, RoadError> {
                         if let Err(e) = crate::delivery_live::turn(&mut g, &w).await {
                             eprintln!("the hand-out turn stumbled: {e}");
                         }
+                        // slice 7: a job whose work is done is counted and closed, and looked back on once
+                        if let Err(e) = crate::closing_live::turn(&mut g, &w).await {
+                            eprintln!("the closing turn stumbled: {e}");
+                        }
                     }
                     Err(e) => eprintln!("the intent rail could not reach the ground: {e}"),
                 }
@@ -1143,6 +1148,10 @@ fn router(app: Arc<App>) -> Router {
         .route("/plans/picture", get(plans_picture_door)) // slice 5 THE LIVE PICTURE: a job's work as it stands, or as it stood (`?intention=` · `?at=`)
         .route("/plans/objective/again", post(plans_objective_again_post)) // … an objective that ended without being done is handed out again
         .route("/gaps", get(gaps_door)) // slice 6 THE GAP ROAD: what a job lacks and where each stands (`?intention=`), its owner's alone
+        .route("/closes", get(closes_door)) // slice 7 CLOSE AND LEARN: my closed jobs, the newest first, and their sum
+        .route("/saved", get(saved_door)) // … the plans I kept for next time
+        .route("/saved/keep", post(saved_keep_post)) // … the owner keeps a closed job's plan, under a name
+        .route("/saved/drop", post(saved_drop_post)) // … or stops a kept plan from being offered
         .route("/gaps/send", post(gaps_send_post)) // … the owner asks for something a job lacks to be built
         .route("/plans/approve", post(plans_approve_post)) // slice 4: the owner's one yes to a plan, held like any of the kernel's own acts
         .route("/plans/refuse", post(plans_refuse_post)) // … or the plan sent back, with words for the planner or with none
@@ -3378,9 +3387,16 @@ async fn intakes_door(State(app): State<Arc<App>>, Extension(seated): Extension<
         let g = ground(&app).await?;
         if let Some(id) = q.get("id").filter(|s| !s.is_empty()) {
             let got = crate::intake_live::get(&g, scope(&app), id).await?.filter(|i| i["person"] == seated.person);
-            return Ok::<_, RoadError>(got.map(|v| (200, json!({"intake": v}))).unwrap_or((404, json!({"error": crate::intake::NO_INTAKE}))));
+            return Ok::<_, RoadError>(match got {
+                Some(v) => (200, json!({"intake": crate::closing_live::with_suggestion(&g, scope(&app), v).await?})),
+                None => (404, json!({"error": crate::intake::NO_INTAKE})),
+            });
         }
-        Ok((200, json!({"intakes": crate::intake_live::waiting(&g, scope(&app), &seated.person).await?})))
+        let mut rows = Vec::new();
+        for r in crate::intake_live::waiting(&g, scope(&app), &seated.person).await? {
+            rows.push(crate::closing_live::with_suggestion(&g, scope(&app), r).await?); // slice 7: a form says which kept plan it could start from
+        }
+        Ok((200, json!({"intakes": rows})))
     }
     .await;
     match out {
@@ -3500,6 +3516,60 @@ async fn gaps_door(State(app): State<Arc<App>>, Extension(seated): Extension<Sea
     }
 }
 
+/// `GET /closes` — slice 7 CLOSE AND LEARN: the seated person's closed jobs, the newest first, and their sum.
+async fn closes_door(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>) -> Response {
+    let out = async {
+        let g = ground(&app).await?;
+        crate::closing_live::mine(&g, scope(&app), &seated.person).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `GET /saved` — the plans the seated person kept for next time (the latest version of each name).
+async fn saved_door(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>) -> Response {
+    let out = async {
+        let g = ground(&app).await?;
+        crate::closing_live::saved(&g, scope(&app), &seated.person).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, json!({"saved": v.iter().map(crate::closing_live::shown).collect::<Vec<Value>>()})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /saved/keep` — `{intention_id, name}`: the owner keeps a closed job's plan for next time.
+async fn saved_keep_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::closing_live::keep(&mut g, scope(&app), &s_or(&p, "intention_id", ""), &p["name"], &seated.person).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, json!({"saved": crate::closing_live::shown(&v)})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /saved/drop` — `{saved_id}`: the owner stops a kept plan from being offered. It stays on the record.
+async fn saved_drop_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let g = ground(&app).await?;
+        crate::closing_live::drop_saved(&g, scope(&app), &s_or(&p, "saved_id", ""), &seated.person).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, json!({"saved": crate::closing_live::shown(&v)})),
+        Err(e) => refuse(e),
+    }
+}
+
 /// `POST /gaps/send` — `{gap_id}`: the owner asks for something a job lacks to be built. A job is opened under theirs.
 async fn gaps_send_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
     let p = body_json(&body);
@@ -3533,7 +3603,7 @@ async fn intakes_answer_post(State(app): State<Arc<App>>, Extension(seated): Ext
     let p = body_json(&body);
     let out = async {
         let mut g = ground(&app).await?;
-        crate::intake_live::answer(&mut g, &app.cfg.world, &s_or(&p, "intake_id", ""), &seated.person, &p["answers"], &p["characteristics"]).await
+        crate::intake_live::answer(&mut g, &app.cfg.world, &s_or(&p, "intake_id", ""), &seated.person, &p["answers"], &p["characteristics"], p["saved"].as_str()).await
     }
     .await;
     match out {
