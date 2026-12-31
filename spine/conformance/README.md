@@ -513,3 +513,14 @@ the same files, unchanged — before any module earns the word "ported".
     `input.carries` and passes through `route` steps; the new kind `hull_judge_of` (`input.graph` · `text` · `edge` ·
     `carries` → `expect.judge`). `intake-v0.json`: the words said once a form is answered.
     `schema-v0.json`: version 39, 75 tables (`spine_plan_makings`).
+  - ONE APPROVAL, AND THE DOOR READS THE PLAN (0.3.0 the intention engine, slice 4; 2026-12-30) —
+    `plans-v0.json` (103 cases, was 28): `plan_record_of` (`input.decl` → `expect.record`), `plan_call`
+    (`input.decl` · `args` → `expect.act` · `target`), `plan_class_of` (`input.decl` · `act` → `expect.class`, null
+    when the tool or the act is not on record), `plan_lines` (`input.body` · `record` → `expect.lines` · `asks`:
+    `covered` · `at_the_moment` · `reads_only` · `found`), `plan_pick` (`input.lines` · `used` · `agent` · `tool` ·
+    `act` · `target` → `expect.line` · `why`), `plan_strength` (`input.reviews` → `expect.level`),
+    `plan_approve_words` (`input.words` · `version` · `covered` · `moment` · `stops` → `expect.ask` · `approved` ·
+    `job`), `plan_held_why` (`input.reason` · `words` → `expect.why`), `plan_approved` (the fact's payload);
+    `plan_names` gains the approval's lists and fixed words. `planning-v0.json` (82): `planning_says` for
+    `approved` · `refused`; `planning_names` gains those states and words. `reply-v0.json` (+1): `reply_done_what`
+    for `plan.approve`. `schema-v0.json`: version 40, 76 tables (`spine_plan_lines`).

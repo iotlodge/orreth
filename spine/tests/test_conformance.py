@@ -33,6 +33,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: the `character_*` kinds (character-v0) and the `plan_*` kinds (plans-v0) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review — the `planning_*` kinds (planning-v0); `hull_run` takes `carries`; `hull_judge_of` · `reply_read_blocks` · `reply_judged` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the `intake_*` kinds; `hull_judging` takes `sizing` · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the arms for a plan read against the record, what covers a tool call, and the approval's words · 2026-12-30
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -1376,6 +1377,25 @@ def test_fixture(contract, case):
         assert plans.drafted_payload(inp["plan_id"], inp["intention_id"], inp["version"], inp["pin"], inp["by"]) == exp["payload"]
     elif kind == "plan_names":
         assert plans.names() == exp
+    elif kind == "plan_record_of":               # slice 4 (plans-v0): the plan read against the kernel's record, and what covers a tool call
+        assert plans.record_of(inp["decl"]) == exp["record"]
+    elif kind == "plan_call":
+        assert {"act": plans.call_act(inp["decl"], inp["args"]), "target": plans.call_target(inp["decl"], inp["args"])} == exp
+    elif kind == "plan_class_of":
+        assert plans.class_of(inp["decl"], inp["act"]) == exp["class"]
+    elif kind == "plan_lines":
+        assert {"lines": plans.lines(inp["body"], inp["record"]), "asks": plans.asks_by_record(inp["body"], inp["record"])} == exp
+    elif kind == "plan_pick":
+        assert plans.pick(inp["lines"], inp["used"], inp["agent"], inp["tool"], inp["act"], inp["target"]) == exp
+    elif kind == "plan_strength":
+        assert plans.strength(inp["reviews"]) == exp["level"]
+    elif kind == "plan_approve_words":
+        assert {"ask": plans.approve_ask_words(inp["words"], inp["version"], inp["covered"], inp["moment"], inp["stops"]),
+                "approved": plans.approved_words(inp["words"], len(inp["covered"]), len(inp["moment"])), "job": plans.job_words(inp["words"])} == exp
+    elif kind == "plan_held_why":
+        assert plans.held_why(inp["reason"], inp["words"]) == exp["why"]
+    elif kind == "plan_approved":
+        assert plans.approved_payload(inp["plan_id"], inp["intention_id"], inp["version"], inp["pin"], inp["by"], inp["covered"], inp["moment"]) == exp["payload"]
     elif kind == "intake_size":                  # 0.3.0 THE INTENTION ENGINE, slice 2 (intake-v0): the front desk and IntentOps
         assert intake.size(inp["words"]) == exp
     elif kind == "intake_fronted":

@@ -5,6 +5,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4 (canon 0012 §3a · §6): who the second person may be, and the words · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #11 cures, W35's boundary: the hold's window and words · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road: otpauth · the hold's words · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the kernel's own held act `plan.approve` brings its whole question, and has a name when done · 2026-12-30
 //! `orreth.proof/1` — the pure half of `orreth_spine.proof` and the stop's
 //! demand from `orreth_spine.intent`: the code (TOTP per RFC 6238 — HMAC-SHA1,
 //! 30 s steps, 6 digits, ±1 step of drift), the consequence ladder
@@ -296,7 +297,7 @@ pub fn otpauth_uri(person: &str, secret_b32: &str, issuer: &str) -> String {
 /// the stock sentence is not wrapped around it — the join desk's (W74), an
 /// approval of births (W166) and a keeper's own proposal to retire (W168).
 pub fn whole_question(tool: &str, person: &str) -> bool {
-    matches!(tool, "join.admit" | "identity.approve" | "builtin.approve" | "legacy.approve") || (tool == "service.retire" && person.starts_with("did:orreth:agent:"))
+    matches!(tool, "join.admit" | "identity.approve" | "builtin.approve" | "legacy.approve" | "plan.approve") || (tool == "service.retire" && person.starts_with("did:orreth:agent:"))
 }
 
 pub const CODE_STEP: &str = "Type the six digits from your authenticator, or use your passkey if you have added one, and confirm.";
@@ -391,6 +392,7 @@ pub fn done_what(tool: &str, person: &str, asked: &str) -> String {
         "legacy.approve" => "Approved the old records",
         "join.admit" => "Let the newcomer in",
         "service.retire" => "Retired the service",
+        "plan.approve" => "Approved the plan",
         _ => asked,
     }
     .to_string()

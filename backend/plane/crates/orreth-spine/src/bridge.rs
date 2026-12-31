@@ -53,6 +53,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `GET /pace` · `POST /pace` · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the ask door's front desk, `GET /intakes`, `POST /intakes/answer`, the beat's turn · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — `GET /plans` (the plan page) · `POST /plans/again`; plans in the making move on the kernel's beat · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — `POST /plans/approve` · `POST /plans/refuse` · 2026-12-30
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -1129,6 +1130,8 @@ fn router(app: Arc<App>) -> Router {
         .route("/intakes", get(intakes_door)) // slice 2 THE FRONT DESK: my requests still being sized, opened, or waiting on my form
         .route("/plans", get(plans_door)) // slice 3 THE PLAN PAGE: my plans in the making and made (`?intention=` one, whole)
         .route("/plans/again", post(plans_again_post)) // … the owner asks for a plan that could not be written to be written again
+        .route("/plans/approve", post(plans_approve_post)) // slice 4: the owner's one yes to a plan, held like any of the kernel's own acts
+        .route("/plans/refuse", post(plans_refuse_post)) // … or the plan sent back, with words for the planner or with none
         .route("/intakes/answer", post(intakes_answer_post)) // … the person answers IntentOps's form, once
         .route("/pace", get(pace_door).post(seconds_post)) // 0.3.0 B4: the pace of the built-in agents' checks (the owner changes it, held for the code)
         .route("/council", get(council_door).post(seconds_post)) // 0.3.0 A5d LEVEL 5: the council (the owner names it, held for the code)
@@ -3409,6 +3412,36 @@ async fn plans_again_post(State(app): State<Arc<App>>, Extension(seated): Extens
     let out = async {
         let mut g = ground(&app).await?;
         crate::planning_live::again(&mut g, &app.cfg.world, &s_or(&p, "intention_id", ""), &seated.person).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, json!({"page": v})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /plans/approve` — the owner asks to approve the plan for a job: `{intention_id, session?}`. The
+/// approval is held for their yes (`{held, level, covered, at_the_moment}`), answered like any held act.
+async fn plans_approve_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let sess = p["session"].as_str().filter(|x| !x.is_empty()).map(str::to_string);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::planning_live::approve(&mut g, &app.cfg.world, &s_or(&p, "intention_id", ""), &seated.person, sess.as_deref()).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(202, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /plans/refuse` — the owner sends the proposed plan back: `{intention_id, words?}`.
+async fn plans_refuse_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::planning_live::send_back(&mut g, &app.cfg.world, &s_or(&p, "intention_id", ""), &seated.person, p["words"].as_str()).await
     }
     .await;
     match out {

@@ -27,6 +27,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2, THE GRADER AND THE CRITIC (JB 2026-12-24: "Go for the security agent friend and structured replies"): the grader's and the critic's judging turns are given the reply tool with typed fields · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — an ask that is the front desk's yes-or-no is answered as a typed judgement · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the work node passes through `route` steps, branches on what the job carries, reads a step's own `charge`, and always offers the reply tool to a step with its own `judge` · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — a held tool's question says why the job's plan does not cover it (`hold.job`) · 2026-12-30
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -1092,7 +1093,8 @@ class Resident:
                 except ConsequentialHold as h:
                     return {"hold": {"tool": h.tool, "args": h.tool_args,
                                      "class": h.consequence, "level": h.level,
-                                     **({"probation": True} if getattr(h, "probation", False) else {})},   # 0.3.0 A5b
+                                     **({"probation": True} if getattr(h, "probation", False) else {}),   # 0.3.0 A5b
+                                     **({"job": h.job} if getattr(h, "job", None) else {})},              # 0.3.0 slice 4
                             "steps": s["steps"] + node_step
                             + [f"the {h.tool} act is {h.consequence} — "
                                "held at the interlock for the human"
@@ -1365,6 +1367,8 @@ class Resident:
             if held.get("probation"):            # 0.3.0 A5b: say why it waits, and whose yes it needs
                 from .identities import probation_hold_words
                 question = probation_hold_words(self.name, held["tool"]) + " " + question
+            if (held.get("job") or {}).get("why"):   # 0.3.0 slice 4: the act belongs to a planned job, and this is why its plan does not cover it
+                question = held["job"]["why"] + " " + question
             cur.execute(
                 "UPDATE spine_asks SET status = 'awaiting-confirm',"
                 " reply = %s, served_by = %s, held = %s WHERE ask_id = %s",

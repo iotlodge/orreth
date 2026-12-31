@@ -12,6 +12,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE STUDIO sp11 THE AGENT MAKES IT ALL (canon 0011 §6): the bench tool · the draft tool files on a bench · 2026-10-16
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the door checks the body and the tool before anything runs · 2026-12-21
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): the door offers the reply tool as this turn needs it (`reply_spec`) · 2026-12-24
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the tool door reads the plan before it holds an act for a person (`plans.cover`): an act on an unused line of the job's approved plan runs on that approval; a hold under a planned job says why · 2026-12-30
 """The tool door v0 (canon 0004): a resident acts only through a
 governed door.
 
@@ -191,6 +192,7 @@ class ConsequentialHold(Exception):
         self.consequence = consequence    # P6 sp1: the class the act wears
         self.level = level                # and the proof it demands
         self.probation = probation        # 0.3.0 A5b: held because the body is on probation — a governing person's yes
+        self.job = None                   # 0.3.0 slice 4: the planned job this work belongs to, and why its plan does not cover this act
 
 
 def consequence_of(tool: dict, args: dict | None = None) -> str:
@@ -805,13 +807,22 @@ class ToolDoor:
         if benched and cls == "routine":
             from .proof import level_for
             raise ConsequentialHold(name, args, consequence="consequential", level=level_for("consequential"), probation=True)
-        if cls != "routine" and not confirmed:
+        job = None                               # 0.3.0 slice 4: THE DOOR READS THE PLAN — an act on an unused line of the job's approved plan runs on that approval
+        from . import plans
+        if cls != "routine" and not confirmed and not benched and conn is not None:
+            job = plans.cover(conn, ask=self.ask, agent=self.name or "", did=self.did, tool=name, decl=tool, args=args,
+                              cls="grave" if tool.get("master") is True else cls)   # a tool that asks for a second person is never covered ahead of time
+        on_plan = bool(job and job.get("line") is not None)
+        if cls != "routine" and not confirmed and not on_plan:
             # the proof demand rises to meet the consequence (P12):
             # consequential → L2 · grave → L3 (a code; or a master when
             # the tool says so — the seam for the gravest acts)
             from .proof import level_for
-            raise ConsequentialHold(name, args, consequence=cls,
-                                    level=level_for(cls, master=bool(tool.get("master"))), probation=benched)
+            hold = ConsequentialHold(name, args, consequence=cls,
+                                     level=level_for(cls, master=bool(tool.get("master"))), probation=benched)
+            if job:                              # the question says why the plan does not cover it, and the job's page lists it
+                hold.job = {"intention": job["intention"], "why": job["why"]}
+            raise hold
         try:
             if tool.get("mcp"):           # P6.5 sp2: tools/call through the one MCP door
                 from . import mcp
@@ -827,6 +838,8 @@ class ToolDoor:
             result, ok = f"{type(e).__name__}: {e}"[:300], False
         if name != "mark":                # what this door really ran, for the reply's "what was done"
             self.acts.append(_reply.did_line(name, (getattr(result, "journal", "") or result) if ok else "it failed"))
+            if on_plan:                   # slice 4: recorded as run on the plan's approval, not on a yes at the moment
+                self.acts[-1]["result"] += plans.ON_PLAN
         from . import envelope as ev, markers, outbox
         public = {k: v for k, v in args.items() if not k.startswith("_")}
         chain = self.chain + [service or f"tool:{name}"]   # the hop, end to end: the service's

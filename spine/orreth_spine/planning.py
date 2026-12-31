@@ -1,9 +1,11 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30: "Please move onto Slice 3"; docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"): one approval — `approve` (the owner's one yes, held like any of the kernel's own acts), `send_back`, a plan that only reads approved by rule, and the page shows what the kernel's record says needs a yes, the approval's lines and what waits on the job · 2026-12-30
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
-job from there to a whole plan a person can read. Nothing here approves a plan
-or acts on one (slices 4 and 5).
+job from there to a whole plan a person can read, and to that person's one
+approval of it (slice 4). Nothing here hands an objective to an agent
+(slice 5).
 
 The kernel moves the job from agent to agent with fixed code. No model decides
 who is asked next.
@@ -28,6 +30,13 @@ who is asked next.
    page (`view`) holds the plan, what in it needs a yes, the critic's and the
    reviewers' words, what the kernel's check found, and what cannot be done.
 
+6. **The owner approves once, or sends the plan back** (slice 4). The approval
+   is one of the kernel's own held acts (`approve`): a deliberate yes, or the
+   six-digit code when a reviewer said the plan must not go on. A plan that
+   only reads is approved by rule, with nobody asked (JB's decision 2). A plan
+   sent back is kept as refused; with the person's words it goes straight
+   back to the planner.
+
 Silence is never waited on for ever: an agent that does not answer in time is
 named on the page, and the job goes on without it where it can. A planner that
 does not answer leaves the job stuck, said plainly, with a way to try again.
@@ -50,7 +59,7 @@ ROUNDS_MAX = 3                       # the planner writes the plan at most this 
 PLAN_WAIT_S = 300
 CRITIC_WAIT_S = 240
 REVIEW_WAIT_S = 240
-STATES = ("planning", "checking", "review", "proposed", "stuck", "stopped")
+STATES = ("planning", "checking", "review", "proposed", "stuck", "stopped", "approved", "refused")
 MOVING = ("planning", "checking", "review")
 PLAN_HEAD = "WRITE THE PLAN"         # the words each of the kernel's asks opens with; an agent's own flow routes on them
 CRITIC_HEAD = "CHECK THIS PLAN"
@@ -62,12 +71,18 @@ SAYS = {
     "planning": "The planner is writing the plan.",
     "checking": "The critic is checking the plan.",
     "review": "The plan is with its reviewers.",
-    "proposed": "The plan is ready to read. Approving a plan is the next piece to be built, so nothing runs yet.",
+    "proposed": "The plan is ready to read. It waits for your yes. Nothing runs until you approve it.",
+    "approved": "You approved this plan. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet.",
+    "refused": "You sent this plan back. Nothing on it will run. You can ask for it to be written again.",
     "stuck": "The plan could not be written.",
     "stopped": "The job was stopped.",
 }
 AGAIN = "The planner is writing the plan again, with the points raised."
 READY = "The plan for your job is ready to read. Say: my plans"
+READY_READS = "The plan for your job only reads, so it needs no approval. Say: my plans"
+APPROVED_BY_RULE = "This plan only reads, so it needed no approval. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet."
+SENT_BACK = "The owner sent the plan back, with these words. Write it again with them in mind."
+SENT_BACK_NOTE = "You sent the plan back with these words: "
 PLANNER_AWAY = "The planner did not answer, so there is no plan. You can ask for the plan to be written again."
 PLANNER_UNREAD = "The planner's reply could not be kept as a plan."
 CRITIC_AWAY = "The critic did not answer, so this plan was not checked by it."
@@ -75,7 +90,7 @@ CRITIC_UNREAD = "The critic's reply was neither `good` nor `revise`, so this pla
 ROUNDS_SPENT = f"The planner has written this plan {ROUNDS_MAX} times, which is the limit. The points still open are shown as they stand."
 NO_MAKING = "There is no plan being made for that job."
 NOT_YOURS = "Only the person who owns the job may read its plan or ask for it again."
-NOT_STUCK = "The plan can be asked for again only when it could not be written."
+NOT_STUCK = "The plan can be asked for again only when it could not be written, or after you sent it back."
 STOP_SAID = "says this plan must not go on"
 
 
@@ -268,6 +283,8 @@ def says(state: str, round_no: int = 1, note: str | None = None, names=()) -> st
         return "The plan is with its reviewers: " + ", ".join(names) + "."
     if state == "stuck":
         return note or SAYS["stuck"]
+    if state == "approved" and note == APPROVED_BY_RULE:
+        return APPROVED_BY_RULE
     return SAYS.get(state, "")
 
 
@@ -288,7 +305,9 @@ def names() -> dict:
             "review_head": REVIEW_HEAD, "proposed": PLAN_PROPOSED, "cause_proposed": CAUSE_PROPOSED,
             "words": dict(SAYS, again=AGAIN, ready=READY, planner_away=PLANNER_AWAY, planner_unread=PLANNER_UNREAD,
                           critic_away=CRITIC_AWAY, critic_unread=CRITIC_UNREAD, rounds_spent=ROUNDS_SPENT,
-                          no_making=NO_MAKING, not_yours=NOT_YOURS, not_stuck=NOT_STUCK, stop_said=STOP_SAID)}
+                          no_making=NO_MAKING, not_yours=NOT_YOURS, not_stuck=NOT_STUCK, stop_said=STOP_SAID,
+                          ready_reads=READY_READS, approved_by_rule=APPROVED_BY_RULE, sent_back=SENT_BACK,
+                          sent_back_note=SENT_BACK_NOTE)}
 
 
 # ---- the ground ------------------------------------------------------------------------------------
@@ -441,9 +460,11 @@ def _to_review(conn, row: dict, it: dict, body: dict, critique: dict | None, not
 def _propose(conn, row: dict, it: dict, rs: list) -> None:
     from . import levers
     plans.propose(conn, row["plan_id"], cause=CAUSE_PROPOSED)
-    said = levers.kernel_row(conn, person=row["person"], session=row["session"], text=row["words"], reply=READY,
-                             parent_marker=it["marker"])
-    _set(conn, row["making_id"], "proposed", reviews=rs, critique=row.get("critique"), notes=row.get("notes") or [], said_ask=said)
+    by_rule = plans.approve_by_rule(conn, row["plan_id"]) is not None      # slice 4: a plan that only reads needs no approval (JB's decision 2)
+    said = levers.kernel_row(conn, person=row["person"], session=row["session"], text=row["words"],
+                             reply=READY_READS if by_rule else READY, parent_marker=it["marker"])
+    notes = list(row.get("notes") or []) + ([APPROVED_BY_RULE] if by_rule else [])
+    _set(conn, row["making_id"], "approved" if by_rule else "proposed", reviews=rs, critique=row.get("critique"), notes=notes, said_ask=said)
 
 
 def turn(conn) -> dict:
@@ -546,15 +567,71 @@ def turn(conn) -> dict:
     return moved
 
 
-def again(conn, intention_id: str, *, person: str) -> dict:
-    """The owner asks for a plan that could not be written to be written again."""
+def _proposed(conn, intention_id: str, person: str) -> tuple[dict, dict, dict]:
+    """The job's making, its intention and its plan, when the plan waits for this person's yes."""
     from . import intent
     row = get(conn, intention_id)
     if row is None:
         raise PlanningRefused(NO_MAKING)
     if row["person"] != person:
         raise PlanningRefused(NOT_YOURS)
-    if row["state"] != "stuck":
+    it = intent.get(conn, intention_id)
+    if it is None or not it["active"]:
+        raise PlanningRefused(plans.STOPPED)
+    plan = plans.get(conn, row["plan_id"]) if row["plan_id"] else None
+    if row["state"] != "proposed" or plan is None or plan["state"] != "proposed":
+        raise PlanningRefused(plans.NOT_PROPOSED)
+    return row, it, plan
+
+
+def approve(conn, intention_id: str, *, person: str, session: str | None = None) -> dict:
+    """`POST /plans/approve`: the owner asks to approve the plan. The kernel holds the approval as one
+    of its own acts and asks them, once, with everything the yes would cover in the question. A
+    question already waiting for this plan is given back, never asked twice."""
+    from . import proof
+    row, it, plan = _proposed(conn, intention_id, person)
+    asks_ = plans.asks_by_record(plan["body"], plans.tool_record(conn))
+    level = plans.strength(row["reviews"])
+    cur = conn.cursor()
+    cur.execute("SELECT ask_id FROM spine_asks WHERE scope = %s AND status = 'awaiting-confirm' AND served_by = %s AND person = %s"
+                " AND held IS NOT NULL AND held::jsonb->>'tool' = %s AND held::jsonb->'args'->>'plan_id' = %s ORDER BY asked_at DESC LIMIT 1",
+                (ev.universe(), proof.KERNEL, person, plans.APPROVE_TOOL, plan["plan_id"]))
+    r = cur.fetchone()
+    held = r[0] if r else proof.hold_kernel_act(
+        conn, text=plans.approve_ask_words(it["words"], plan["version"], asks_["covered"], asks_["at_the_moment"], headline(row["reviews"])),
+        person=person, tool=plans.APPROVE_TOOL, args={"plan_id": plan["plan_id"], "pin": plan["pin"], "intention_id": intention_id},
+        level=level, session=session, cls="grave" if level == "L3-code" else "consequential")
+    return {"held": held, "level": level, "plan_id": plan["plan_id"], "covered": len(asks_["covered"]),
+            "at_the_moment": len(asks_["at_the_moment"])}
+
+
+def send_back(conn, intention_id: str, *, person: str, words: str | None = None) -> dict:
+    """`POST /plans/refuse`: the owner sends the proposed plan back. It is kept as refused and covers
+    nothing. With words, the planner is asked at once to write it again with them; with none, the job
+    rests as refused until the owner asks for the plan again."""
+    row, it, plan = _proposed(conn, intention_id, person)
+    plans.refuse(conn, plan["plan_id"], by=person)
+    said = " ".join(str(words or "").split())[:plans.WORDS_MAX]
+    if said:
+        kn = known(conn)
+        again_ = {"why": SENT_BACK, "points": [said], "last": plan_words(plan["body"])}
+        ask = _file(conn, PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn, again_), row, it["marker"])
+        _set(conn, row["making_id"], "planning", round=1, plan_ask=ask, known=kn, critique=None, reviews=[], found=[],
+             notes=row["notes"] + [SENT_BACK_NOTE + said])
+    else:
+        _set(conn, row["making_id"], "refused")
+    return view(conn, intention_id, person=person)
+
+
+def again(conn, intention_id: str, *, person: str) -> dict:
+    """The owner asks for a plan that could not be written, or that they sent back, to be written again."""
+    from . import intent
+    row = get(conn, intention_id)
+    if row is None:
+        raise PlanningRefused(NO_MAKING)
+    if row["person"] != person:
+        raise PlanningRefused(NOT_YOURS)
+    if row["state"] not in ("stuck", "refused"):
         raise PlanningRefused(NOT_STUCK)
     it = intent.get(conn, intention_id)
     if it is None or not it["active"]:
@@ -581,5 +658,8 @@ def view(conn, intention_id: str, *, person: str) -> dict:
     page["reviews"] = [{k: r.get(k) for k in ("name", "asked", "why", "verdict", "why_said", "points", "note")} for r in row["reviews"]]
     page["headline"] = headline(row["reviews"])
     page["plan"] = None if plan is None else {k: plan[k] for k in ("plan_id", "version", "pin", "state", "body")}
-    page["asks"] = plans.asks(plan["body"]) if plan else None
+    page["asks"] = plans.asks_by_record(plan["body"], plans.tool_record(conn)) if plan else None   # slice 4: by the kernel's record, never the planner's marks alone
+    page["level"] = plans.strength(row["reviews"]) if plan and plan["state"] == "proposed" else None
+    page["lines"] = plans.lines_of(conn, plan["plan_id"]) if plan and plan["state"] == "approved" else []
+    page["waiting"] = plans.waiting(conn, intention_id)
     return page

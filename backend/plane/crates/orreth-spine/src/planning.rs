@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30: "Please move onto Slice 3"; docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the states `approved` and `refused`, and their words · 2026-12-30
 //! THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS — the
 //! pure rules, the twin of `orreth_spine.planning` (the reference), held to it by the
 //! fixture `planning-v0.json`.
@@ -21,7 +22,7 @@ pub const ROUNDS_MAX: i64 = 3;
 pub const PLAN_WAIT_S: i64 = 300;
 pub const CRITIC_WAIT_S: i64 = 240;
 pub const REVIEW_WAIT_S: i64 = 240;
-pub const STATES: [&str; 6] = ["planning", "checking", "review", "proposed", "stuck", "stopped"];
+pub const STATES: [&str; 8] = ["planning", "checking", "review", "proposed", "stuck", "stopped", "approved", "refused"];
 pub const MOVING: [&str; 3] = ["planning", "checking", "review"];
 /// The words each of the kernel's asks opens with; an agent's own flow routes on them.
 pub const PLAN_HEAD: &str = "WRITE THE PLAN";
@@ -33,11 +34,17 @@ pub const CAUSE_PROPOSED: &str = "the plan was checked and reviewed, and is read
 pub const SAY_PLANNING: &str = "The planner is writing the plan.";
 pub const SAY_CHECKING: &str = "The critic is checking the plan.";
 pub const SAY_REVIEW: &str = "The plan is with its reviewers.";
-pub const SAY_PROPOSED: &str = "The plan is ready to read. Approving a plan is the next piece to be built, so nothing runs yet.";
+pub const SAY_PROPOSED: &str = "The plan is ready to read. It waits for your yes. Nothing runs until you approve it.";
+pub const SAY_APPROVED: &str = "You approved this plan. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet.";
+pub const SAY_REFUSED: &str = "You sent this plan back. Nothing on it will run. You can ask for it to be written again.";
 pub const SAY_STUCK: &str = "The plan could not be written.";
 pub const SAY_STOPPED: &str = "The job was stopped.";
 pub const AGAIN: &str = "The planner is writing the plan again, with the points raised.";
 pub const READY: &str = "The plan for your job is ready to read. Say: my plans";
+pub const READY_READS: &str = "The plan for your job only reads, so it needs no approval. Say: my plans";
+pub const APPROVED_BY_RULE: &str = "This plan only reads, so it needed no approval. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet.";
+pub const SENT_BACK: &str = "The owner sent the plan back, with these words. Write it again with them in mind.";
+pub const SENT_BACK_NOTE: &str = "You sent the plan back with these words: ";
 pub const PLANNER_AWAY: &str = "The planner did not answer, so there is no plan. You can ask for the plan to be written again.";
 pub const PLANNER_UNREAD: &str = "The planner's reply could not be kept as a plan.";
 pub const CRITIC_AWAY: &str = "The critic did not answer, so this plan was not checked by it.";
@@ -45,7 +52,7 @@ pub const CRITIC_UNREAD: &str = "The critic's reply was neither `good` nor `revi
 pub const ROUNDS_SPENT: &str = "The planner has written this plan 3 times, which is the limit. The points still open are shown as they stand.";
 pub const NO_MAKING: &str = "There is no plan being made for that job.";
 pub const NOT_YOURS: &str = "Only the person who owns the job may read its plan or ask for it again.";
-pub const NOT_STUCK: &str = "The plan can be asked for again only when it could not be written.";
+pub const NOT_STUCK: &str = "The plan can be asked for again only when it could not be written, or after you sent it back.";
 pub const STOP_SAID: &str = "says this plan must not go on";
 
 fn line(v: &Value) -> String {
@@ -370,6 +377,9 @@ pub fn says(state: &str, round_no: i64, note: Option<&str>, names: &[String]) ->
         "proposed" => SAY_PROPOSED.into(),
         "stuck" => note.filter(|n| !n.is_empty()).unwrap_or(SAY_STUCK).to_string(),
         "stopped" => SAY_STOPPED.into(),
+        "approved" if note == Some(APPROVED_BY_RULE) => APPROVED_BY_RULE.into(),
+        "approved" => SAY_APPROVED.into(),
+        "refused" => SAY_REFUSED.into(),
         _ => String::new(),
     }
 }
@@ -396,8 +406,9 @@ pub fn names() -> Value {
            "states": STATES, "moving": MOVING, "plan_head": PLAN_HEAD, "critic_head": CRITIC_HEAD,
            "review_head": REVIEW_HEAD, "proposed": PLAN_PROPOSED, "cause_proposed": CAUSE_PROPOSED,
            "words": {"planning": SAY_PLANNING, "checking": SAY_CHECKING, "review": SAY_REVIEW, "proposed": SAY_PROPOSED,
-                     "stuck": SAY_STUCK, "stopped": SAY_STOPPED, "again": AGAIN, "ready": READY, "planner_away": PLANNER_AWAY,
+                     "stuck": SAY_STUCK, "stopped": SAY_STOPPED, "approved": SAY_APPROVED, "refused": SAY_REFUSED, "again": AGAIN, "ready": READY, "planner_away": PLANNER_AWAY,
                      "planner_unread": PLANNER_UNREAD, "critic_away": CRITIC_AWAY, "critic_unread": CRITIC_UNREAD,
                      "rounds_spent": ROUNDS_SPENT, "no_making": NO_MAKING, "not_yours": NOT_YOURS, "not_stuck": NOT_STUCK,
-                     "stop_said": STOP_SAID}})
+                     "stop_said": STOP_SAID, "ready_reads": READY_READS, "approved_by_rule": APPROVED_BY_RULE, "sent_back": SENT_BACK,
+                     "sent_back_note": SENT_BACK_NOTE}})
 }

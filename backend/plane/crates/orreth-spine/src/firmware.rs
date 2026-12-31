@@ -10,6 +10,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the hull carries an agent with no special function, and offers the tools that come from a tool server on the shelf (`served`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — an ask that is the front desk's yes-or-no is answered as a typed judgement; the function `intake` is carried · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — an ask filed under a job is served with what the job carries in hand; a step's own `charge` is read at that step; a step with its own `judge` is always offered the reply tool · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — a held tool's question says why the job's plan does not cover it (`hold.job`) · 2026-12-30
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -1695,6 +1696,10 @@ impl Agent {
             };
             if truthy(&last.hold["probation"]) {
                 question = format!("{} {question}", crate::identities::probation_hold_words(&self.name, tool));
+            }
+            if let Some(why) = last.hold["job"]["why"].as_str() {
+                // 0.3.0 slice 4: the act belongs to a planned job, and this is why its plan does not cover it
+                question = format!("{why} {question}");
             }
             tx.execute(
                 "UPDATE spine_asks SET status = 'awaiting-confirm', reply = $1, served_by = $2, held = $3 WHERE ask_id = $4",

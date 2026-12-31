@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1 (JB's decisions 2 · 5 · 8 of 2026-12-30; docs/rearch/0.3.0-how-it-works-today.md §5 · §8 · §10) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the words and the fact of a plan proposed · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"): one approval, and the door reads the plan — a plan's acts read against the kernel's own record of its tools (`lines` · `asks_by_record`), what covers a tool call (`covers` · `pick`), the approval's strength and words · 2026-12-30
 //! THE PLAN IS A RECORD — the pure half, the twin of `orreth_spine.plans`,
 //! held to the fixture `plans-v0.json`.
 //!
@@ -35,6 +36,31 @@ pub const NO_INTENTION: &str = "I cannot find that intention here, so I cannot k
 pub const STOPPED: &str = "That intention is stopped. A stopped intention takes no new plan.";
 pub const CAUSE_WRITTEN: &str = "the plan was written";
 pub const CAUSE_NEWER: &str = "a newer version of the plan was written";
+// ---- slice 4: one approval, and the door reads the plan
+pub const PLAN_APPROVED: &str = "orreth.plan.approved.v1";
+pub const PLAN_REFUSED: &str = "orreth.plan.refused.v1";
+/// The kernel's own held act: the owner's one yes to a plan.
+pub const APPROVE_TOOL: &str = "plan.approve";
+/// Where a tool call names what it acts on: the first of these it carries.
+pub const TARGET_ARGS: [&str; 8] = ["name", "key", "for", "target", "id", "url", "locator", "path"];
+/// Where a tool call names which of the tool's acts it is, when the tool does not declare the field.
+pub const ACT_ARGS: [&str; 2] = ["action", "act"];
+/// By the record: runs without a yes · covered by the one approval · asked at the moment · cannot run.
+pub const NEEDS: [&str; 4] = ["nothing", "plan", "moment", "none"];
+pub const CAUSE_APPROVED: &str = "its owner approved the plan";
+pub const CAUSE_READS: &str = "the plan only reads, so it needs no approval";
+pub const CAUSE_REFUSED: &str = "its owner sent the plan back";
+pub const JOB_WORDS_MAX: usize = 80;
+pub const NOT_PROPOSED: &str = "There is no plan waiting for your yes on that job.";
+pub const NOT_APPROVED: &str = "nothing was approved: the plan changed after you were asked. Read it again with: my plans";
+pub const NO_YES_NEEDED: &str = "This plan only reads, so it needs no approval.";
+pub const ON_PLAN: &str = " (on the plan you approved, so you were not asked again)";
+pub const NOTE_UNKNOWN: &str = "No tool of this name is on record, so this act cannot run.";
+pub const NOTE_NO_SUCH_ACT: &str = "This tool has no act of that name, so this act cannot run.";
+pub const NOTE_NO_ACT: &str = "This tool does several things and the plan does not say which, so the approval cannot cover this act.";
+pub const NOTE_SAYS_READ: &str = "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.";
+pub const NOTE_SAYS_CHANGE: &str = "The plan marks this act as changing something. The kernel's record says it runs without a yes.";
+pub const NOTE_GRAVE: &str = "The plan does not mark this act as grave. The kernel's record says it is, so you are asked at the moment.";
 
 fn fold(v: &Value) -> String {
     v.as_str().map(fold_ws).unwrap_or_default()
@@ -190,6 +216,199 @@ pub fn asks(body: &Value) -> Value {
     json!({"covered": covered, "at_the_moment": moment, "reads_only": reads_only})
 }
 
+// ---- slice 4: the plan read against the record, and what covers a tool call ------------------------
+
+fn low(v: &Value) -> String {
+    fold(v).to_lowercase()
+}
+
+fn strs(v: &Value) -> Vec<String> {
+    items(v).iter().map(|x| x.as_str().map(str::to_string).unwrap_or_else(|| x.to_string())).collect()
+}
+
+/// The argument a tool's declaration names as "which of my acts is this" (`held_by.field`).
+pub fn act_field(decl: &Value) -> Option<String> {
+    decl["held_by"]["field"].as_str().filter(|f| !f.is_empty()).map(str::to_string)
+}
+
+/// Which of the tool's acts a call is: the declared field's value, else `action` or `act`. None: the tool has one act.
+pub fn call_act(decl: &Value, args: &Value) -> Option<String> {
+    let names: Vec<String> = match act_field(decl) {
+        Some(f) => vec![f],
+        None => ACT_ARGS.iter().map(|s| s.to_string()).collect(),
+    };
+    names.iter().map(|n| low(&args[n.as_str()])).find(|v| !v.is_empty())
+}
+
+/// What a call acts on: the first of `TARGET_ARGS` it carries as text. None: the call names no target, and no line covers it.
+pub fn call_target(decl: &Value, args: &Value) -> Option<String> {
+    let skip = act_field(decl);
+    TARGET_ARGS.iter().filter(|n| skip.as_deref() != Some(**n)).map(|n| low(&args[*n])).find(|v| !v.is_empty())
+}
+
+/// The class the kernel's record gives one act of a tool. None: no such tool on record.
+pub fn class_of(decl: &Value, act: Option<&str>) -> Option<String> {
+    if !decl.is_object() {
+        return None;
+    }
+    let cls = decl["consequence"].as_str().filter(|c| !c.is_empty()).unwrap_or("routine").to_string();
+    if act_field(decl).is_some() {
+        let held: Vec<String> = strs(&decl["held_by"]["held"]).iter().map(|v| v.to_lowercase()).collect();
+        return Some(if held.iter().any(|h| h == act.unwrap_or_default()) { cls } else { "routine".into() });
+    }
+    Some(cls)
+}
+
+/// What the kernel's record keeps of one tool for reading a plan: its class, and for a tool of several
+/// acts the argument that names the act, the acts it has, and which of them wait for a yes.
+pub fn record_of(decl: &Value) -> Value {
+    // a tool that asks for a second person is read as grave here: one approval never covers it
+    let class = if decl["master"] == json!(true) { "grave" } else { decl["consequence"].as_str().filter(|c| !c.is_empty()).unwrap_or("routine") };
+    let mut out = json!({"consequence": class});
+    if let Some(f) = act_field(decl) {
+        out["held_by"] = json!({"field": f, "held": strs(&decl["held_by"]["held"])});
+        if let Some(e) = decl["input_schema"]["properties"][f.as_str()]["enum"].as_array() {
+            out["acts"] = json!(e.iter().map(|x| x.as_str().map(str::to_string).unwrap_or_else(|| x.to_string())).collect::<Vec<_>>());
+        }
+    }
+    out
+}
+
+/// Every act of a plan, numbered in the plan's order and read against the kernel's record of its tools.
+/// `needs` is what the RECORD says, whatever the plan marked. `note` says where the two differ.
+pub fn lines(body: &Value, record: &Value) -> Vec<Value> {
+    let mut out = Vec::new();
+    let mut n = 0;
+    for o in items(&body["objectives"]) {
+        for a in items(&o["acts"]) {
+            n += 1;
+            let decl = &record[low(&a["tool"]).as_str()];
+            let act = Some(low(&a["act"])).filter(|x| !x.is_empty());
+            let cls = class_of(decl, act.as_deref());
+            let kind = a["kind"].as_str().unwrap_or_default();
+            let known_acts: Vec<String> = strs(&decl["acts"]).iter().map(|v| v.to_lowercase()).collect();
+            let (needs, note): (&str, Option<&str>) = match cls.as_deref() {
+                None => ("none", Some(NOTE_UNKNOWN)),
+                Some(_) if act_field(decl).is_some() && act.is_none() => ("none", Some(NOTE_NO_ACT)),
+                Some(_) if act_field(decl).is_some() && !known_acts.is_empty() && !known_acts.iter().any(|k| Some(k.as_str()) == act.as_deref()) => ("none", Some(NOTE_NO_SUCH_ACT)),
+                Some(c) if c == "grave" || kind == "grave" => ("moment", if kind != "grave" { Some(NOTE_GRAVE) } else { None }),
+                Some("consequential") => ("plan", if kind == "read" { Some(NOTE_SAYS_READ) } else { None }),
+                Some(_) => ("nothing", if kind == "change" { Some(NOTE_SAYS_CHANGE) } else { None }),
+            };
+            out.push(json!({"n": n, "objective": o["key"], "by": o["by"], "tool": a["tool"], "act": a["act"], "target": a["target"],
+                            "kind": a["kind"], "class": cls, "needs": needs, "words": line_words(a), "note": note}));
+        }
+    }
+    out
+}
+
+/// What in this plan needs a person's yes, by the kernel's record (slice 4).
+pub fn asks_by_record(body: &Value, record: &Value) -> Value {
+    let ls = lines(body, record);
+    let covered: Vec<&Value> = ls.iter().filter(|x| x["needs"] == "plan").collect();
+    let moment: Vec<&Value> = ls.iter().filter(|x| x["needs"] == "moment").collect();
+    let found: Vec<String> = ls.iter().filter(|x| x["note"].is_string()).map(|x| format!("{}: {}", x["words"].as_str().unwrap_or_default(), x["note"].as_str().unwrap_or_default())).collect();
+    json!({"covered": covered, "at_the_moment": moment, "reads_only": ls.iter().all(|x| x["needs"] == "nothing"), "found": found})
+}
+
+/// Does this line of an approved plan cover this call? The same agent, tool, act (when the call names one) and target.
+pub fn covers(line: &Value, agent: &str, tool: &str, act: Option<&str>, target: Option<&str>) -> bool {
+    let Some(target) = target else {
+        return false;
+    };
+    if low(&line["tool"]) != fold_ws(tool).to_lowercase() || low(&line["by"]) != fold_ws(agent).to_lowercase() {
+        return false;
+    }
+    if act.is_some_and(|a| low(&line["act"]) != a) {
+        return false;
+    }
+    low(&line["target"]) == target
+}
+
+/// The first unused line that covers a call (`{"line": n}`), else why none does (`used` or `off`).
+pub fn pick(the_lines: &[Value], used: &[i64], agent: &str, tool: &str, act: Option<&str>, target: Option<&str>) -> Value {
+    let mut spent = false;
+    for x in the_lines {
+        if covers(x, agent, tool, act, target) {
+            if !x["n"].as_i64().is_some_and(|n| used.contains(&n)) {
+                return json!({"line": x["n"], "why": null});
+            }
+            spent = true;
+        }
+    }
+    json!({"line": null, "why": if spent { "used" } else { "off" }})
+}
+
+/// The proof one approval of a plan asks: a deliberate yes; the six-digit code when a reviewer said the plan must not go on.
+pub fn strength(reviews: &Value) -> &'static str {
+    if items(reviews).iter().any(|r| r["verdict"] == "stop") {
+        "L3-code"
+    } else {
+        "L2"
+    }
+}
+
+pub fn job_words(words: &str) -> String {
+    let w = fold_ws(words);
+    if w.chars().count() <= JOB_WORDS_MAX {
+        return w;
+    }
+    format!("{}\u{2026}", w.chars().take(JOB_WORDS_MAX - 1).collect::<String>().trim_end())
+}
+
+fn count(n: usize, one: &str, many: &str) -> String {
+    format!("{n} {}", if n == 1 { one } else { many })
+}
+
+/// The whole question a person is asked for the one approval of a plan.
+pub fn approve_ask_words(words: &str, version: i64, covered: &[Value], moment: &[Value], stops: &[String]) -> String {
+    let mut out = format!("Approve the plan for your job \u{201c}{}\u{201d} (version {version})?", job_words(words));
+    if covered.is_empty() {
+        out.push_str(" Nothing on it runs on this yes alone.");
+    } else {
+        let each: Vec<&str> = covered.iter().map(|x| x["words"].as_str().unwrap_or_default()).collect();
+        out.push_str(&format!(" One yes covers {}, each once and only as written: {}.", count(covered.len(), "act", "acts"), each.join("; ")));
+    }
+    if !moment.is_empty() {
+        out.push_str(&format!(" {} not covered: you are asked again at the moment.", count(moment.len(), "grave act is", "grave acts are")));
+    }
+    if !stops.is_empty() {
+        out.push_str(&format!(
+            " {} Going on means you are overruling that, so this yes needs proof that it is you: type the six digits from your authenticator, then confirm (or use your passkey, if you have added one).",
+            stops.iter().map(|x| if x.ends_with(['.', '!', '?']) { x.clone() } else { format!("{x}.") }).collect::<Vec<_>>().join(" ")
+        ));
+    }
+    out + " Cancel is the default, and doing nothing cancels."
+}
+
+pub fn approved_words(words: &str, covered_n: usize, moment_n: usize) -> String {
+    let mut out = format!("the plan for \u{201c}{}\u{201d} is approved. ", job_words(words));
+    if covered_n > 0 {
+        out.push_str(&format!("{} without asking you again, each once", count(covered_n, "act on it runs", "acts on it run")));
+    } else {
+        out.push_str("No act on it runs without asking you");
+    }
+    if moment_n > 0 {
+        out.push_str(&format!("; {} still asked at the moment", count(moment_n, "grave act is", "grave acts are")));
+    }
+    out + ". Anything not on the plan stops and asks you"
+}
+
+/// Why an act under a job waits for a person, said at the top of the question (`none` · `grave` · `used` · `off`).
+pub fn held_why(reason: &str, words: &str) -> String {
+    let w = job_words(words);
+    match reason {
+        "grave" => format!("This is part of your job \u{201c}{w}\u{201d}. The act is grave, and a plan approval never covers a grave act, so you are asked now."),
+        "none" => format!("This is part of your job \u{201c}{w}\u{201d}, which has no approved plan, so this act waits for your yes."),
+        "used" => format!("This is part of your job \u{201c}{w}\u{201d}. The plan you approved covers this act once, and that has been used, so doing it again waits for your yes."),
+        _ => format!("This is part of your job \u{201c}{w}\u{201d}. This act is not on the plan you approved, so it waits for your yes."),
+    }
+}
+
+pub fn approved_payload(plan_id: &str, intention_id: &str, version: i64, the_pin: &str, by: &str, covered_n: usize, moment_n: usize) -> Value {
+    json!({"ref": plan_id, "hash": the_pin, "intention": intention_id, "version": version, "by": by, "covered": covered_n, "at_the_moment": moment_n})
+}
+
 pub fn drafted_payload(plan_id: &str, intention_id: &str, version: i64, the_pin: &str, by: &str) -> Value {
     json!({"ref": plan_id, "hash": the_pin, "intention": intention_id, "version": version, "by": by})
 }
@@ -197,5 +416,10 @@ pub fn drafted_payload(plan_id: &str, intention_id: &str, version: i64, the_pin:
 pub fn names() -> Value {
     json!({"version": VERSION, "states": STATES, "live": LIVE, "act_kinds": ACT_KINDS, "objectives_max": OBJECTIVES_MAX,
            "lines_max": LINES_MAX, "words_max": WORDS_MAX, "drafted": PLAN_DRAFTED, "not_a_plan": NOT_A_PLAN,
-           "no_intention": NO_INTENTION, "stopped": STOPPED, "cause_written": CAUSE_WRITTEN, "cause_newer": CAUSE_NEWER})
+           "no_intention": NO_INTENTION, "stopped": STOPPED, "cause_written": CAUSE_WRITTEN, "cause_newer": CAUSE_NEWER,
+           "approved": PLAN_APPROVED, "refused": PLAN_REFUSED, "approve_tool": APPROVE_TOOL, "target_args": TARGET_ARGS,
+           "act_args": ACT_ARGS, "needs": NEEDS, "cause_approved": CAUSE_APPROVED, "cause_reads": CAUSE_READS,
+           "cause_refused": CAUSE_REFUSED, "job_words_max": JOB_WORDS_MAX, "not_proposed": NOT_PROPOSED,
+           "not_approved": NOT_APPROVED, "no_yes_needed": NO_YES_NEEDED, "on_plan": ON_PLAN,
+           "notes": [NOTE_UNKNOWN, NOTE_NO_SUCH_ACT, NOTE_NO_ACT, NOTE_SAYS_READ, NOTE_SAYS_CHANGE, NOTE_GRAVE]})
 }

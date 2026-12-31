@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — `approve` (the owner's one yes, held like any of the kernel's own acts) · `send_back` · a plan that only reads approved by rule · the page shows what the record says needs a yes, the approval's lines and what waits on the job · 2026-12-30
 //! THE MAKING OF A PLAN ON THE GROUND — the twin of the ground half of `orreth_spine.planning`.
 //! Once a job's form is answered the kernel reads what exists, asks the planner for the
 //! whole plan, keeps it, checks it against its own record, asks the critic, sends it back
@@ -209,13 +210,17 @@ async fn to_review(g: &mut Ground, w: &World, row: &Value, it: &Value, body: &Va
 
 async fn propose(g: &mut Ground, w: &World, row: &Value, it: &Value, rs: &Value, critique: &Value, notes: &Value) -> Result<(), RoadError> {
     plans_live::propose(g, w, &text(row, "plan_id"), CAUSE_PROPOSED).await?;
+    // slice 4: a plan that only reads needs no approval (JB's decision 2)
+    let by_rule = plans_live::approve_by_rule(g, w, &text(row, "plan_id")).await?.is_some();
+    let ready = if by_rule { crate::planning::READY_READS } else { READY };
     let said =
-        levers_live::kernel_row(g, w, &text(row, "person"), row["session"].as_str(), &text(row, "words"), READY, it["marker"].as_str(), None, None).await?;
+        levers_live::kernel_row(g, w, &text(row, "person"), row["session"].as_str(), &text(row, "words"), ready, it["marker"].as_str(), None, None).await?;
+    let notes = if by_rule { with_note(notes, crate::planning::APPROVED_BY_RULE) } else { notes.clone() };
     set(
         g,
         &text(row, "making_id"),
-        "proposed",
-        &[("reviews", js(rs)), ("critique", js(critique)), ("notes", js(notes)), ("said_ask", Some(said))],
+        if by_rule { "approved" } else { "proposed" },
+        &[("reviews", js(rs)), ("critique", js(critique)), ("notes", js(&notes)), ("said_ask", Some(said))],
         None,
     )
     .await
@@ -386,7 +391,7 @@ pub async fn again(g: &mut Ground, w: &World, intention_id: &str, person: &str) 
     if m["person"] != json!(person) {
         return Err(refused(NOT_YOURS));
     }
-    if m["state"] != "stuck" {
+    if m["state"] != "stuck" && m["state"] != "refused" {
         return Err(refused(NOT_STUCK));
     }
     let Some(it) = intent_live::get(g, &w.scope, intention_id).await?.filter(|it| it["active"] == json!(true)) else {
@@ -402,6 +407,92 @@ pub async fn again(g: &mut Ground, w: &World, intention_id: &str, person: &str) 
         Some(1),
     )
     .await?;
+    view(g, &w.scope, intention_id, person).await
+}
+
+/// The job's making, its intention and its plan, when the plan waits for this person's yes.
+async fn proposed(g: &Ground, scope: &str, intention_id: &str, person: &str) -> Result<(Value, Value, Value), RoadError> {
+    let Some(m) = get(g, scope, intention_id).await? else {
+        return Err(refused(NO_MAKING));
+    };
+    if m["person"] != json!(person) {
+        return Err(refused(NOT_YOURS));
+    }
+    let Some(it) = intent_live::get(g, scope, intention_id).await?.filter(|it| it["active"] == json!(true)) else {
+        return Err(refused(plans::STOPPED));
+    };
+    let plan = match m["plan_id"].as_str() {
+        Some(p) => plans_live::get(g, scope, p).await?,
+        None => None,
+    };
+    match plan {
+        Some(p) if m["state"] == "proposed" && p["state"] == "proposed" => Ok((m, it, p)),
+        _ => Err(refused(plans::NOT_PROPOSED)),
+    }
+}
+
+/// `POST /plans/approve`: the owner asks to approve the plan. The kernel holds the approval as one of
+/// its own acts and asks them, once, with everything the yes would cover in the question. A question
+/// already waiting for this plan is given back, never asked twice.
+pub async fn approve(g: &mut Ground, w: &World, intention_id: &str, person: &str, session: Option<&str>) -> Result<Value, RoadError> {
+    let (m, it, plan) = proposed(g, &w.scope, intention_id, person).await?;
+    let asks_ = plans::asks_by_record(&plan["body"], &plans_live::tool_record(g.client(), &w.scope).await?);
+    let level = plans::strength(&m["reviews"]);
+    let plan_id = text(&plan, "plan_id");
+    let (covered, moment) = (asks_["covered"].as_array().cloned().unwrap_or_default(), asks_["at_the_moment"].as_array().cloned().unwrap_or_default());
+    let waiting = g
+        .client()
+        .query_opt(
+            "SELECT ask_id FROM spine_asks WHERE scope = $1 AND status = 'awaiting-confirm' AND served_by = $2 AND person = $3 AND held IS NOT NULL \
+             AND held::jsonb->>'tool' = $4 AND held::jsonb->'args'->>'plan_id' = $5 ORDER BY asked_at DESC LIMIT 1",
+            &[&w.scope, &crate::proof::KERNEL, &person, &plans::APPROVE_TOOL, &plan_id],
+        )
+        .await?;
+    let held = match waiting {
+        Some(r) => r.get::<_, String>(0),
+        None => {
+            let words = plans::approve_ask_words(&text(&it, "words"), plan["version"].as_i64().unwrap_or(0), &covered, &moment, &headline(&m["reviews"]));
+            crate::proof_live::hold_kernel_act(
+                g,
+                w,
+                &words,
+                person,
+                plans::APPROVE_TOOL,
+                json!({"plan_id": plan_id, "pin": plan["pin"], "intention_id": intention_id}),
+                level,
+                session,
+                if level == "L3-code" { "grave" } else { "consequential" },
+                false,
+            )
+            .await?
+        }
+    };
+    Ok(json!({"held": held, "level": level, "plan_id": plan_id, "covered": covered.len(), "at_the_moment": moment.len()}))
+}
+
+/// `POST /plans/refuse`: the owner sends the proposed plan back. It is kept as refused and covers
+/// nothing. With words, the planner is asked at once to write it again with them; with none, the job
+/// rests as refused until the owner asks for the plan again.
+pub async fn send_back(g: &mut Ground, w: &World, intention_id: &str, person: &str, words: Option<&str>) -> Result<Value, RoadError> {
+    let (m, it, plan) = proposed(g, &w.scope, intention_id, person).await?;
+    plans_live::refuse(g, w, &text(&plan, "plan_id"), person).await?;
+    let said: String = crate::py::fold_ws(words.unwrap_or_default()).chars().take(plans::WORDS_MAX).collect();
+    if said.is_empty() {
+        set(g, &text(&m, "making_id"), "refused", &[], None).await?;
+    } else {
+        let kn = known(g, &w.scope).await?;
+        let again = json!({"why": crate::planning::SENT_BACK, "points": [said], "last": plan_words(&plan["body"])});
+        let ask = file(g, w, PLANNER, plan_ask(&m["words"], &m["answered"], &it["characteristics"], &kn, &again), person, opt(&it, "marker")).await?;
+        let notes = with_note(&m["notes"], &format!("{}{said}", crate::planning::SENT_BACK_NOTE));
+        set(
+            g,
+            &text(&m, "making_id"),
+            "planning",
+            &[("plan_ask", ask), ("known", js(&kn)), ("critique", None), ("reviews", Some("[]".into())), ("found", Some("[]".into())), ("notes", js(&notes))],
+            Some(1),
+        )
+        .await?;
+    }
     view(g, &w.scope, intention_id, person).await
 }
 
@@ -439,7 +530,20 @@ pub async fn view(g: &Ground, scope: &str, intention_id: &str, person: &str) -> 
         .unwrap_or_default();
     page["reviews"] = json!(reviews);
     page["headline"] = json!(headline(&m["reviews"]));
-    page["asks"] = plan.as_ref().map(|p| plans::asks(&p["body"])).unwrap_or(Value::Null);
+    // slice 4: by the kernel's record, never the planner's marks alone
+    page["asks"] = match &plan {
+        Some(p) => plans::asks_by_record(&p["body"], &plans_live::tool_record(g.client(), scope).await?),
+        None => Value::Null,
+    };
+    page["level"] = match &plan {
+        Some(p) if p["state"] == "proposed" => json!(plans::strength(&m["reviews"])),
+        _ => Value::Null,
+    };
+    page["lines"] = match &plan {
+        Some(p) if p["state"] == "approved" => json!(plans_live::lines_of(g, scope, p["plan_id"].as_str().unwrap_or_default()).await?),
+        _ => json!([]),
+    };
+    page["waiting"] = json!(plans_live::waiting(g, scope, intention_id).await?);
     page["plan"] = plan
         .map(|p| json!({"plan_id": p["plan_id"], "version": p["version"], "pin": p["pin"], "state": p["state"], "body": p["body"]}))
         .unwrap_or(Value::Null);

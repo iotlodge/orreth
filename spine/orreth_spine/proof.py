@@ -13,6 +13,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: `settle_kernel_act` says when the yes was a device's signature (`how`) · 2026-12-20
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `pace_of` · `pace_view` · `hold_pace` (the owner, held for the code) · `pace_in` · 2026-12-27
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the kernel's own held act `plan.approve` (the owner's one yes to a plan), a whole question · 2026-12-30
 """The proof demand rises to meet the consequence (canon 0001 P12 · 0005 P6 sp1).
 
 Every act wears a CONSEQUENCE CLASS — routine · consequential · grave —
@@ -1108,7 +1109,7 @@ def done_shape(what: str, reply_text: str) -> dict | None:
 
 ACT_NAMES = {"builtin.approve": "Approved the built-in list", "identity.approve": "Approved the waiting list",
              "legacy.approve": "Approved the old records", "join.admit": "Let the newcomer in",
-             "service.retire": "Retired the service"}
+             "service.retire": "Retired the service", "plan.approve": "Approved the plan"}
 
 
 def done_what(tool: str, person: str, asked: str) -> str:
@@ -1142,7 +1143,7 @@ def question_for(level: str, what: str, needs_code: bool = False) -> str:
             "is the default, and doing nothing cancels. Three wrong codes put this act to rest.")
 
 
-WHOLE_QUESTIONS = ("join.admit", "identity.approve", "builtin.approve", "legacy.approve")
+WHOLE_QUESTIONS = ("join.admit", "identity.approve", "builtin.approve", "legacy.approve", "plan.approve")   # slice 4: the one approval of a plan says what it covers itself
 KEEPER_PREFIX = "did:orreth:agent:"
 
 
@@ -1345,6 +1346,9 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
                 result = manager_in(conn, held["args"], by=asker, ask=ask_id)
             elif held["tool"] == STANDIN_TOOL:           # 0.3.0 A5c: a person names their own stand-in for a stated time
                 result = standin_in(conn, held["args"], by=asker, ask=ask_id)
+            elif held["tool"] == "plan.approve":         # 0.3.0 slice 4: the owner's one yes to a plan (`plans.APPROVE_TOOL`)
+                from . import plans
+                result = plans.approve_in(conn, held["args"], by=asker, ask=ask_id)
             elif held["tool"] == "firmware.pace":        # 0.3.0 B4: the owner changes the pace of the built-in agents' checks (`crafts.PACE_TOOL`)
                 result = pace_in(conn, held["args"], by=asker, ask=ask_id)
             elif held["tool"] == COUNCIL_TOOL:           # 0.3.0 A5d: the owner names the council

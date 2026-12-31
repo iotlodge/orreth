@@ -3764,7 +3764,7 @@ clean bodies and a whole plan row to the contract.
 | 143 | A one-time job is an intention that names nothing that wakes it. Only code can open one until slice 2's door. |
 | 144 | A new plan version supersedes every earlier live one, an approved one included. |
 | 145 | An objective may depend only on objectives listed before it. |
-| 146 | The plan's writer marks each act read · change · grave for now. Slice 4 must check that against the tool's own record; slice 3 must check the agents a plan names. |
+| 146 | The plan's writer marks each act read · change · grave for now. Slice 4 must check that against the tool's own record (done: decision 174); slice 3 must check the agents a plan names. |
 | 147 | A child intention keeps its own root stamp. Recall by the parent does not reach it yet; owed with slice 6. |
 | 148 | Objectives, observations and acts will read what they carry from their intention; nothing is copied onto each row. Nothing reads it yet. |
 
@@ -3920,6 +3920,72 @@ ask several agents at once; the kernel asks the reviewers together itself. The P
 agent still runs only think · echo · import steps. Not walked by JB.
 
 *Next:* slice 4, one approval, and the door reads the plan.
+
+### The intention engine, slice 4: one approval, and the door reads the plan (2026-12-30, on JB's word: “slice 4 friend, commit and push when complete”)
+
+JB did not mark decisions 161–172 and did not mark the limits on one approval written in the one
+document's section 5. They are built here as written, the stricter reading, and are his to
+overturn. The plain account for JB is “Slice 4 as built” in
+`docs/rearch/0.3.0-how-it-works-today.md`. This is the record.
+
+**What is built, on both kernels (schema 40).**
+
+- **The rules** (`plans.py` · `plans.rs`, pure): `record_of` (what the kernel's record keeps of one
+  tool), `class_of`, `lines` and `asks_by_record` (every act of a plan read against that record:
+  `needs` is `nothing` · `plan` · `moment` · `none`, with a note wherever the plan's own mark
+  differs), `call_act` · `call_target` (the act and the target of a tool call), `covers` · `pick`
+  (the unused line that covers a call, or why none does), `strength`, `approve_ask_words` ·
+  `approved_words` · `held_why`, `approved_payload`.
+- **The ground** (`plans.py` · `plans_live.rs`, table `spine_plan_lines`): `tool_record`,
+  `approve_in` (the owner's yes carried out: the plan `approved`, standing on that approval, one
+  line for each covered act), `approve_by_rule` (a plan that only reads), `refuse`, `lines_of`,
+  `job_of` (the planned job a piece of work belongs to, by the root of its markers), `cover` (what
+  the tool door asks before it holds an act), `waiting`. Facts `orreth.plan.approved.v1` ·
+  `orreth.plan.refused.v1`. `contracts/v1` is untouched: `approved` and `refused` were already
+  among a plan's states.
+- **The plan's making** (`planning.py` · `planning.rs` · `planning_live.rs`): `approve` (the kernel's
+  own held act `plan.approve`, a whole question, asked once), `send_back`, a reads-only plan
+  approved at proposal, `again` from `stuck` or `refused`; the page gains `asks` by record,
+  `level`, `lines` and `waiting`. States gain `approved` · `refused`.
+- **The tool door** (`tools.py` · `mind.rs`): before it holds an act that is not routine, not
+  already confirmed and not an agent's on probation, it asks `cover`. A covered act runs and its
+  line is marked used; “what was done” says it ran on the plan's approval. Otherwise the hold
+  carries `job` (`intention` · `why`) and the question opens with the why (`resident.py` ·
+  `firmware.rs`).
+- **The held act** (`proof.py` · `proof.rs` · `asks.rs`): `plan.approve` settles through the same
+  path as every other yes.
+- **The doors:** `POST /plans/approve` `{intention_id, session?}` (202: `held` · `level` ·
+  `covered` · `at_the_moment`), `POST /plans/refuse` `{intention_id, words?}`.
+- **The Console and the guide:** approve and send back on the plan page, the approved page with
+  each line's use and what waits; the guide's section `front-desk`, version 0.53.0.
+
+**Proven.** `spine/tests/test_approval.py` (two tests) and `tests/approval.rs` (one Rust kernel lit
+alone, through its own doors; the tool door called as an agent's mind calls it), both on JB's
+Tavily sentence. Shared cases: `plans-v0.json` (103, was 28), `planning-v0.json` (82),
+`reply-v0.json` (+1), `schema-v0.json` at 40 with 76 tables.
+
+**Decisions made alone, for JB to overturn.**
+
+| # | Decided |
+|---|---|
+| 173 | One approval covers a line only for the agent, tool, act and target the plan names; each line once; the lines count only while the plan is `approved` and the intention is active. |
+| 174 | What needs a yes is read from the kernel's record of each tool, never from the plan's own mark. Each difference is said on the page. Cures decision 146's debt. |
+| 175 | The approval is a held act of the kernel's own (`plan.approve`), a whole question, settled like every other yes. Level L2; L3-code when any reviewer said `stop`. Replaces “the strength of the strongest line”: grave acts and tools that ask for a second person are never covered, so every covered line asks the same. |
+| 176 | A plan whose every act runs without a yes, by the record, is approved by rule at proposal, with no approval on it (cause: it only reads). JB's decision 2. A plan naming a tool or act not on record is never that. |
+| 177 | A covered act uses its line whether the tool then succeeds or fails. A line is taken by the first to mark it. |
+| 178 | A call's target is the first of its `name` · `key` · `for` · `target` · `id` · `url` · `locator` · `path` arguments; a call with none is never covered. Other arguments are not compared with the plan. |
+| 179 | Sent back with words: the plan is `refused`, the planner is asked again at once with the words, and the count of writings starts at one. With none: the making rests as `refused` until its owner asks again. A refused plan is kept. |
+| 180 | A grave act under a planned job is held as before, and the question says a plan never covers it (JB's decision 5). A tool that declares a second person is read as grave for this purpose. |
+
+**Said plainly, what is not built or not proven.** Approving a plan starts nothing: no objective is
+handed to its agent, and only the proofs file work under a job (slice 5). Only the target of a call
+is compared with the plan, not its other arguments. A tool from a tool server whose arguments use
+other names is never covered. The door does not read an agent's clearance. The Rust agents' door
+carries no grave tool, so the grave rule is proven at the door in Python and at `cover` in Rust.
+The approval question expires in 15 minutes like any hold. A stopped job's approved plan is not
+closed. No model was involved. The new buttons were not seen in a browser. Not walked by JB.
+
+*Next:* slice 5, each objective to its agent, and the live picture.
 
 ---
 

@@ -25,6 +25,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1: the `character_*` kinds (character-v0) and the `plan_*` kinds (plans-v0) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review — the `planning_*` kinds (planning-v0); `hull_run` takes `carries`; `hull_judge_of` · `reply_read_blocks` · `reply_judged` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the `intake_*` kinds; `hull_judging` takes `sizing` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the arms for a plan read against the record, what covers a tool call, and the approval's words · 2026-12-30
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -91,6 +92,7 @@ const PORTED_KINDS: &[&str] = &[
     "plan_read",
     "plan_drafted",
     "plan_names",
+    "plan_record_of", "plan_call", "plan_class_of", "plan_lines", "plan_pick", "plan_strength", "plan_approve_words", "plan_held_why", "plan_approved",
     "intake_size", "intake_fronted", "intake_propose", "intake_size_ask", "intake_sized_of", "intake_read_form", "intake_merge",
     "intake_answers", "intake_says", "intake_stopped_words", "intake_answered", "intake_names",
     // 0.3.0 THE INTENTION ENGINE, slice 3 (planning-v0): planner, critic, reviewers, the plan page
@@ -2071,6 +2073,37 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "payload"
         ),
         "plan_names" => same!(plans::names(), exp.clone(), "names"),
+        // slice 4 (plans-v0): the plan read against the kernel's record, and what covers a tool call
+        "plan_record_of" => same!(plans::record_of(&inp["decl"]), exp["record"].clone(), "the record of a tool"),
+        "plan_call" => same!(json!({"act": plans::call_act(&inp["decl"], &inp["args"]), "target": plans::call_target(&inp["decl"], &inp["args"])}), exp.clone(), "the call's act and target"),
+        "plan_class_of" => same!(json!(plans::class_of(&inp["decl"], inp["act"].as_str())), exp["class"].clone(), "the class by the record"),
+        "plan_lines" => same!(
+            json!({"lines": plans::lines(&inp["body"], &inp["record"]), "asks": plans::asks_by_record(&inp["body"], &inp["record"])}),
+            exp.clone(),
+            "the plan read against the record"
+        ),
+        "plan_pick" => {
+            let used: Vec<i64> = inp["used"].as_array().unwrap().iter().filter_map(Value::as_i64).collect();
+            same!(plans::pick(inp["lines"].as_array().unwrap(), &used, s(&inp["agent"]), s(&inp["tool"]), inp["act"].as_str(), inp["target"].as_str()), exp.clone(), "the line picked");
+        }
+        "plan_strength" => same!(json!(plans::strength(&inp["reviews"])), exp["level"].clone(), "the approval's strength"),
+        "plan_approve_words" => {
+            let (cov, mom) = (inp["covered"].as_array().unwrap(), inp["moment"].as_array().unwrap());
+            let stops: Vec<String> = inp["stops"].as_array().unwrap().iter().map(|x| s(x).to_string()).collect();
+            same!(
+                json!({"ask": plans::approve_ask_words(s(&inp["words"]), inp["version"].as_i64().unwrap(), cov, mom, &stops),
+                       "approved": plans::approved_words(s(&inp["words"]), cov.len(), mom.len()), "job": plans::job_words(s(&inp["words"]))}),
+                exp.clone(),
+                "the approval's words"
+            );
+        }
+        "plan_held_why" => same!(json!(plans::held_why(s(&inp["reason"]), s(&inp["words"]))), exp["why"].clone(), "why it waits"),
+        "plan_approved" => same!(
+            plans::approved_payload(s(&inp["plan_id"]), s(&inp["intention_id"]), inp["version"].as_i64().unwrap(), s(&inp["pin"]), s(&inp["by"]),
+                                    inp["covered"].as_u64().unwrap() as usize, inp["moment"].as_u64().unwrap() as usize),
+            exp["payload"].clone(),
+            "payload"
+        ),
         // 0.3.0 THE INTENTION ENGINE, slice 2 (intake-v0): the front desk and IntentOps
         "intake_size" => same!(intake::size(&inp["words"]), exp.clone(), "the request sized"),
         "intake_fronted" => {

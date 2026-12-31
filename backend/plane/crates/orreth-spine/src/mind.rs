@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 fifth piece: the critic (JB 2026-12-26) — the door carries the critic's tool `propose` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — the door carries `acquire` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the door carries `weather` · `mark` · `purge-memory` (with the W193 check before the hold) · `seal-record` · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the tool door reads the plan before it holds an act for a person (`plans_live::cover`); a hold under a planned job says why · 2026-12-30
 //! THE MIND, FROM RUST (canon 0012 §17, B1b). A firmware agent is the kernel's own program
 //! started in another mode (`orrethd agent …`), a process of its own. This module is that
 //! process's lane to its AI model: the Stable decides which model, the agent's own key pays,
@@ -277,6 +278,7 @@ impl Door {
             args
         };
         // a use that must wait for a person: held, never run (an agent on probation waits for every tool it uses)
+        let mut on_plan = false;
         if !self.confirmed {
             let class = crate::tools::consequence_of(&decl, Some(&args));
             let benched = g
@@ -284,10 +286,24 @@ impl Door {
                 .query_opt("SELECT 1 FROM spine_identities WHERE did = $1 AND scope = $2 AND state = 'probation'", &[&who.did, &u])
                 .await?
                 .is_some();
-            if class != "routine" || benched {
+            // 0.3.0 slice 4, THE DOOR READS THE PLAN: an act on an unused line of the job's approved plan runs on that approval
+            let job = if class != "routine" && !benched {
+                // a tool that asks for a second person is never covered ahead of time, like a grave act
+                let read_as = if crate::tools::master(&decl) { "grave" } else { class.as_str() };
+                crate::plans_live::cover(g, &u, who.ask, who.name, who.did, name, &decl, &args, read_as).await?
+            } else {
+                None
+            };
+            on_plan = job.as_ref().is_some_and(|j| j["line"].is_i64());
+            if (class != "routine" || benched) && !on_plan {
                 let class = if class == "routine" { "consequential".to_string() } else { class };
                 let level = crate::proof::level_for(&class, crate::tools::master(&decl)).unwrap_or("L2");
-                return Ok(Told::Hold(crate::hull::hold_of(name, &args, &class, level, benched)));
+                let mut h = crate::hull::hold_of(name, &args, &class, level, benched);
+                if let Some(j) = job {
+                    // the question says why the plan does not cover it, and the job's page lists it
+                    h["hold"]["job"] = json!({"intention": j["intention"], "why": j["why"]});
+                }
+                return Ok(Told::Hold(h));
             }
         }
         // the act
@@ -441,7 +457,12 @@ impl Door {
         self.last_ok = ok;
         if name != "mark" {
             // a marker is its own record: it is not also listed as a thing done, nor filed as an action
-            self.acts.push(reply::did_line(name, &json!(if ok { journal.as_str() } else { "it failed" })));
+            let mut did = reply::did_line(name, &json!(if ok { journal.as_str() } else { "it failed" }));
+            if on_plan {
+                // slice 4: recorded as run on the plan's approval, not on a yes at the moment
+                did["result"] = json!(format!("{}{}", did["result"].as_str().unwrap_or_default(), crate::plans::ON_PLAN));
+            }
+            self.acts.push(did);
         }
         // the record: the call's row, an action under the ask's marker, the fact on the feed
         let mut chain = self.chain.clone();

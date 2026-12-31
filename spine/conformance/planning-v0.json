@@ -3054,7 +3054,7 @@
     "names": []
    },
    "expect": {
-    "says": "The plan is ready to read. Approving a plan is the next piece to be built, so nothing runs yet."
+    "says": "The plan is ready to read. It waits for your yes. Nothing runs until you approve it."
    }
   },
   {
@@ -3070,7 +3070,7 @@
     ]
    },
    "expect": {
-    "says": "The plan is ready to read. Approving a plan is the next piece to be built, so nothing runs yet."
+    "says": "The plan is ready to read. It waits for your yes. Nothing runs until you approve it."
    }
   },
   {
@@ -3242,7 +3242,72 @@
    }
   },
   {
-   "name": "planning_names: the fixed words",
+   "name": "planning_says: approved, note None",
+   "kind": "planning_says",
+   "input": {
+    "state": "approved",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "You approved this plan. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet."
+   }
+  },
+  {
+   "name": "planning_says: approved, note 'This plan only reads, so it needed no approval. Handing eac",
+   "kind": "planning_says",
+   "input": {
+    "state": "approved",
+    "round": 1,
+    "note": "This plan only reads, so it needed no approval. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet.",
+    "names": []
+   },
+   "expect": {
+    "says": "This plan only reads, so it needed no approval. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet."
+   }
+  },
+  {
+   "name": "planning_says: approved, note 'some other note'",
+   "kind": "planning_says",
+   "input": {
+    "state": "approved",
+    "round": 1,
+    "note": "some other note",
+    "names": []
+   },
+   "expect": {
+    "says": "You approved this plan. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet."
+   }
+  },
+  {
+   "name": "planning_says: refused, note None",
+   "kind": "planning_says",
+   "input": {
+    "state": "refused",
+    "round": 1,
+    "note": null,
+    "names": []
+   },
+   "expect": {
+    "says": "You sent this plan back. Nothing on it will run. You can ask for it to be written again."
+   }
+  },
+  {
+   "name": "planning_says: refused, note 'a note'",
+   "kind": "planning_says",
+   "input": {
+    "state": "refused",
+    "round": 1,
+    "note": "a note",
+    "names": []
+   },
+   "expect": {
+    "says": "You sent this plan back. Nothing on it will run. You can ask for it to be written again."
+   }
+  },
+  {
+   "name": "planning_names: the lists, the limits and the fixed words",
    "kind": "planning_names",
    "input": {},
    "expect": {
@@ -3262,7 +3327,9 @@
      "review",
      "proposed",
      "stuck",
-     "stopped"
+     "stopped",
+     "approved",
+     "refused"
     ],
     "moving": [
      "planning",
@@ -3278,7 +3345,9 @@
      "planning": "The planner is writing the plan.",
      "checking": "The critic is checking the plan.",
      "review": "The plan is with its reviewers.",
-     "proposed": "The plan is ready to read. Approving a plan is the next piece to be built, so nothing runs yet.",
+     "proposed": "The plan is ready to read. It waits for your yes. Nothing runs until you approve it.",
+     "approved": "You approved this plan. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet.",
+     "refused": "You sent this plan back. Nothing on it will run. You can ask for it to be written again.",
      "stuck": "The plan could not be written.",
      "stopped": "The job was stopped.",
      "again": "The planner is writing the plan again, with the points raised.",
@@ -3290,8 +3359,12 @@
      "rounds_spent": "The planner has written this plan 3 times, which is the limit. The points still open are shown as they stand.",
      "no_making": "There is no plan being made for that job.",
      "not_yours": "Only the person who owns the job may read its plan or ask for it again.",
-     "not_stuck": "The plan can be asked for again only when it could not be written.",
-     "stop_said": "says this plan must not go on"
+     "not_stuck": "The plan can be asked for again only when it could not be written, or after you sent it back.",
+     "stop_said": "says this plan must not go on",
+     "ready_reads": "The plan for your job only reads, so it needs no approval. Say: my plans",
+     "approved_by_rule": "This plan only reads, so it needed no approval. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet.",
+     "sent_back": "The owner sent the plan back, with these words. Write it again with them in mind.",
+     "sent_back_note": "You sent the plan back with these words: "
     }
    }
   }

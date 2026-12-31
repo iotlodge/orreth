@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.52.0",
+  "version": "0.53.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -249,7 +249,7 @@
       "when": "chat",
       "group": "ask",
       "title": "When your request is bigger than one answer",
-      "lead": "Type a request to nobody in particular, or to the librarian. The kernel reads it first. A question gets one answer, as before. A request with several things to change is opened as a job that you own, and IntentOps, the built-in agent that runs jobs, works out what is missing. You never chat with IntentOps: its questions come to you as one form in the chat. Once you answer, the planner writes the whole plan, the critic checks it, and the reviewers the kernel's rules name look at it. You then read one page.",
+      "lead": "Type a request to nobody in particular, or to the librarian. The kernel reads it first. A question gets one answer, as before. A request with several things to change is opened as a job that you own, and IntentOps, the built-in agent that runs jobs, works out what is missing. You never chat with IntentOps: its questions come to you as one form in the chat. Once you answer, the planner writes the whole plan, the critic checks it, and the reviewers the kernel's rules name look at it. You then read one page and approve the plan once, or send it back.",
       "entries": [
         {
           "say": "look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory",
@@ -265,7 +265,15 @@
         },
         {
           "say": "my plans",
-          "does": "Shows the plans for your jobs: the ones still being written, and the ones ready to read. A plan's page has every objective and who does it, what one yes would cover, what cannot be done today, what the critic and each reviewer said, and what the kernel's own check of its record found. If the planner did not answer, the page says so and has a button to ask again. Approving a plan is the next piece to be built, so nothing runs yet."
+          "does": "Shows the plans for your jobs: the ones still being written, and the ones ready to read. A plan's page has every objective and who does it, what one yes would cover, what cannot be done today, what the critic and each reviewer said, and what the kernel's own check of its record found. If the planner did not answer, the page says so and has a button to ask again."
+        },
+        {
+          "say": "(approve this plan)",
+          "does": "A button on the plan's page. The kernel asks you once in the chat, and the question lists every act your yes covers. After your yes, each of those acts runs without asking you again: once, by the agent the plan names, on the exact thing the plan names. An act that is not on the plan stops and asks you, and says it is not on the plan. A grave act is never covered ahead of time; you are asked at the moment, every time. The kernel decides what needs your yes from its own record of its tools, not from what the planner wrote, and the page shows where the two differ. If a reviewer said the plan must not go on, you can still approve it, with the six digits from your authenticator. A plan that only reads needs no approval. After your yes the page shows each approved act and whether it has been used. Handing each objective to its agent is the next piece to be built, so nothing starts by itself yet."
+        },
+        {
+          "say": "(send it back)",
+          "does": "A button on the plan's page. Type what should change and the planner writes the plan again with your words. Leave it empty and the plan is only set aside; nothing on it will run, and the page has a button to ask for it again. A plan you sent back is kept on the record, never deleted."
         },
         {
           "say": "thought: \u2026",

@@ -930,6 +930,18 @@
    }
   },
   {
+   "name": "reply_done_what: plan.approve by jb",
+   "kind": "reply_done_what",
+   "input": {
+    "tool": "plan.approve",
+    "person": "did:orreth:person:jb",
+    "asked": "Approve the plan for your job \u201cadd the server\u201d (version 1)? Cancel is the default, and doing nothing cancels."
+   },
+   "expect": {
+    "what": "Approved the plan"
+   }
+  },
+  {
    "name": "reply_done: a passkey is called a passkey",
    "kind": "reply_done",
    "input": {

@@ -1,4 +1,5 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): ONE APPROVAL — the plan card has “approve this plan” (the kernel asks in the chat, like any other yes) and “send it back” (with words for the planner, or none); an approved plan shows each act the yes covers and whether it has been used, and what on the job stopped and waits; a plan sent back can be asked for again · 2026-12-30
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp1 (JB's locks 2026-12-23): `replyCard` draws a reply that carries the kernel's shape (answer · details · what was done · what you can say next · could not); a reply with no shape draws as before · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W201 (JB's walk, 2026-12-23): `rest <an agent in the crew list>` is the agent's word, promoted or not; a council card's own words follow the count; the grey line under it shows local time · 2026-12-23
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (JB's walk, 2026-12-23): one read of the crew list and of the Monitor at a time per page; a burst of notices asks once more after the read in flight, never once per notice · 2026-12-23
@@ -2295,8 +2296,10 @@ async function intakeWords(text){              // "my requests" · "what is wait
 /* ---- 0.3.0 THE INTENTION ENGINE, slice 3: THE PLAN PAGE ----
    Once a job's form is answered the kernel has the planner write the whole plan, the critic check it, and the reviewers
    its fixed rules name look at it. The kernel moves the job between them; nobody chats with any of them. This card
-   follows that on the kernel's own clock and then draws the one page a person reads before deciding. Approving a plan
-   is the next piece to be built, so nothing here runs anything. */
+   follows that on the kernel's own clock and then draws the one page a person reads before deciding.
+   Slice 4, ONE APPROVAL: the page says what one yes would cover, by the kernel's own record of its tools. The owner
+   approves once (the kernel asks them in the chat, like any other yes) or sends the plan back. After the yes the card
+   shows each approved act and whether it has been used, and anything on the job that stopped and waits for them. */
 const PLAN_CARDS = {};                         // intention id → its plan card in the chat
 const PLAN_KIND = {read: "only reads", change: "changes something", grave: "grave: you are asked at the moment, every time"};
 function planCard(intention){
@@ -2338,7 +2341,13 @@ function drawPlan(d, p){
     };
     return;
   }
-  if (p.state !== "proposed" || !p.plan){ d.innerHTML = who + esc(p.says) + job + notes; return; }
+  if (p.state === "refused"){
+    d.innerHTML = who + esc(p.says) + job + notes +
+      `<div style="margin-top:8px"><button class="copybtn" data-again="1" style="float:none;margin:0">ask for the plan again</button> <span class="meta" data-out="1"></span></div>`;
+    d.querySelector("[data-again]").onclick = e => { e.stopPropagation(); planSend(d, p, "/plans/again", {}); };
+    return;
+  }
+  if (!["proposed", "approved"].includes(p.state) || !p.plan){ d.innerHTML = who + esc(p.says) + job + notes; return; }
   const body = p.plan.body || {}, asks = p.asks || {}, c = p.characteristics || {};
   const stop = (p.headline || []).map(h => `<div style="margin:6px 0;padding:4px 8px;border-left:3px solid #c0392b"><b>${esc(h)}</b></div>`).join("");
   const objectives = (body.objectives || []).map((o, i) =>
@@ -2348,9 +2357,18 @@ function drawPlan(d, p){
     (o.observations || []).map(b => `<div style="margin-left:12px">Must be seen true: ${esc(b.statement)}</div>`).join("") +
     (o.acts || []).map(a => `<div style="margin-left:12px">Act: ${esc(a.tool)}` + (a.act ? `, ${esc(a.act)}` : "") + ` on ${esc(a.target)} <span class="meta">(${esc(PLAN_KIND[a.kind] || a.kind)})</span></div>`).join("")).join("");
   const gaps = planList("What cannot be done today", (body.gaps || []).map(g => esc(g.words) + (g.objective ? ` <span class="meta">(part of ${esc(g.objective)})</span>` : "")));
+  const done = p.state === "approved";
+  const noted = a => esc(a.words);
+  const line = x => `${esc(x.tool)}` + (x.act ? `: ${esc(x.act)}` : "") + ` on ${esc(x.target)}, by ${esc(x.by)} <span class="meta">(` +
+    (x.used_at ? `used ${esc(String(x.used_at).slice(0, 16).replace("T", " "))}` : "not used yet") + `)</span>`;
   const yes = asks.reads_only ? planList("What needs your yes", ["This plan only reads. Nothing in it needs a yes."])
-    : planList("What one yes to this plan would cover", (asks.covered || []).map(a => esc(a.words))) +
-      planList("What you would be asked again at the moment, each time", (asks.at_the_moment || []).map(a => esc(a.words) + ` <span class="meta">(grave)</span>`));
+    : (done ? planList("What your one yes covers, each act once", (p.lines || []).map(line))
+            : planList("What one yes to this plan would cover, each act once and only as written", (asks.covered || []).map(noted))) +
+      planList(done ? "What you are still asked at the moment, each time" : "What you would be asked again at the moment, each time",
+        (asks.at_the_moment || []).map(a => noted(a) + ` <span class="meta">(grave)</span>`)) +
+      planList("Where the plan's own marks and the kernel's record of its tools differ", (asks.found || []).map(esc));
+  const waiting = planList("Stopped and waiting for your yes", (p.waiting || []).map(w =>
+    esc(w.question || "") + ` <span class="meta">(${esc(w.by || "an agent")}` + (w.tool ? ` · ${esc(w.tool)}` : "") + `)</span>`));
   const points = xs => (xs || []).map(x => `<div style="margin-left:12px">· ${esc(x)}</div>`).join("");
   const cr = p.critique;
   const critic = planList("What the critic said", [cr ? `<b>${esc(cr.verdict)}</b>` + (cr.why ? `: ${esc(cr.why)}` : "") + points(cr.points) : "The critic gave no judgement on this plan."]);
@@ -2362,8 +2380,38 @@ function drawPlan(d, p){
   const carries = `<div class="meta" style="margin-top:10px">This job carries: how much depends on it ${esc(c.criticality)} · data ${esc(c.classification)} · rules ` +
     `${esc(((c.regulation || []).join(", ") || "none").toUpperCase())} · thought ${esc(c.reasoning_depth)}</div>`;
   d.innerHTML = who + `<b>The plan for your job, version ${esc(p.plan.version)}.</b>` + job + stop +
-    (p.summary ? `<div style="margin:8px 0">${esc(p.summary)}</div>` : "") + objectives + gaps + yes + critic + reviews + found + notes + carries +
-    `<div style="margin-top:10px">${esc(p.says)}</div><div class="meta">plan ${esc(p.plan.plan_id)} · ${esc(String(p.plan.pin || "").slice(0, 19))}…</div>`;
+    (p.summary ? `<div style="margin:8px 0">${esc(p.summary)}</div>` : "") + objectives + gaps + yes + waiting + critic + reviews + found + notes + carries +
+    `<div style="margin-top:10px">${esc(p.says)}</div><div class="meta">plan ${esc(p.plan.plan_id)} · ${esc(String(p.plan.pin || "").slice(0, 19))}…</div>` +
+    (done ? "" : `<div style="margin-top:8px"><button class="copybtn" data-approve="1" style="float:none;margin:0">approve this plan</button> ` +
+      `<button class="copybtn" data-back="1" style="float:none;margin:0">send it back</button> <span class="meta" data-out="1"></span></div>` +
+      `<div data-why="1" style="display:none;margin-top:6px"><input data-words="1" maxlength="600" style="width:70%" placeholder="What should change? Leave empty to only send it back."> ` +
+      `<button class="copybtn" data-send="1" style="float:none;margin:0">send</button></div>` +
+      (p.level === "L3-code" ? `<div class="meta">A reviewer said this plan must not go on. You can still approve it, with the six digits from your authenticator.</div>` : ""));
+  if (done){                                     // the lines' use and what waits change as the work goes on: the card follows, slowly
+    if ((p.lines || []).some(x => !x.used_at) || (p.waiting || []).length) planFollow(d, p.intention_id, 10000);
+    return;
+  }
+  const out = d.querySelector("[data-out]");
+  d.querySelector("[data-approve]").onclick = async e => {     // the kernel holds the approval and asks in the chat, like any other yes
+    e.stopPropagation();
+    out.textContent = "asking…";
+    const r = await fetch("/plans/approve", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({intention_id: p.intention_id, session: (typeof SESSION !== "undefined" && SESSION) || undefined})}).then(x=>x.json()).catch(()=>null);
+    if (!r || !r.held){ out.textContent = (r && r.error) || "the kernel did not answer; try again."; return; }
+    out.textContent = "The kernel is asking you below. Nothing runs until you answer."; d._asked = true;
+    if (!PENDING[r.held]) await onNotice({kind: "orreth.ask.confirm.needed.v1", ref: r.held, _read: true});
+    d._since = Date.now(); planFollow(d, p.intention_id, 2500);   // the card follows until the answer lands
+  };
+  d.querySelector("[data-back]").onclick = e => { e.stopPropagation(); d.querySelector("[data-why]").style.display = ""; d.querySelector("[data-words]").focus(); };
+  d.querySelector("[data-send]").onclick = e => { e.stopPropagation(); planSend(d, p, "/plans/refuse", {words: d.querySelector("[data-words]").value}); };
+  if (d._asked) planFollow(d, p.intention_id, 2500);
+}
+async function planSend(d, p, door, more){       // send back · ask again: the page comes back as it now stands
+  const out = d.querySelector("[data-out]"); if (out) out.textContent = "sending…";
+  const r = await fetch(door, {method: "POST", headers: {"content-type": "application/json"},
+    body: JSON.stringify(Object.assign({intention_id: p.intention_id}, more))}).then(x=>x.json()).catch(()=>null);
+  if (r && r.page){ d._since = Date.now(); d._asked = false; drawPlan(d, r.page); }
+  else if (out) out.textContent = (r && r.error) || "the kernel did not answer; try again.";
 }
 async function planWords(text){                // "my plans"
   if (!/^(?:show |list )?my plans?\s*[.!?]?$/i.test(text)) return false;

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10), the Rust kernel's proof on the rig · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): the page says what needs a yes by the kernel's record of its tools; the plan here names a real act of the services tool · 2026-12-30
 //! SLICE 3 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test planning -- --nocapture
@@ -154,7 +155,7 @@ fn plan(draft_tool: &str) -> Value {
       "objectives": [
         {"key": "add-server", "words": "Add the Tavily tool server to the Tool Farm", "accept": "The server is on the shelf and its health check passes",
          "by": "toolkeeper", "observations": [{"statement": "The Tool Farm lists the server tavily and its last check passed"}],
-         "acts": [{"tool": "services", "act": "add", "target": "the MCP server tavily, key name TAVILY_API_KEY", "kind": "change"}]},
+         "acts": [{"tool": "services", "act": "register", "target": "tavily", "kind": "change"}]},
         {"key": "draft-skill", "words": "Draft a skill from the Tavily tools' own descriptions", "accept": "A draft skill names only tools that exist",
          "by": "toolkeeper", "depends": ["add-server"], "observations": [{"statement": "Every tool the draft names is on the shelf"}],
          "acts": [{"tool": "services", "act": "list", "target": "the tools of the server tavily", "kind": "read"},
@@ -307,7 +308,8 @@ async fn the_tavily_job_is_planned_checked_reviewed_and_put_in_front_of_its_owne
     let sec = page["reviews"].as_array().unwrap().iter().find(|r| r["name"] == "security").cloned().unwrap();
     assert_eq!((&sec["verdict"], &sec["points"]), (&json!("stop"), &json!(["The server at mcp.tavily.com will see every search the agents make"])));
     let covered: Vec<String> = page["asks"]["covered"].as_array().unwrap().iter().map(|a| s(&a["words"])).collect();
-    assert_eq!(covered, ["services: add on the MCP server tavily, key name TAVILY_API_KEY", "draft: draft on the skill tavily-search"]);
+    assert_eq!(covered, ["services: register on tavily"], "slice 4: by the kernel's record of its tools");
+    assert_eq!(page["asks"]["found"], json!([format!("draft: draft on the skill tavily-search: {}", plans::NOTE_SAYS_CHANGE)]), "{page}");
     assert!(s(&page["plan"]["body"]["gaps"][0]["words"]).starts_with("No agent holds a web search"), "the honest gap is on the page");
     let said: Option<String> = g.client().query_one("SELECT a.reply FROM spine_asks a JOIN spine_plan_makings m ON m.said_ask = a.ask_id WHERE m.intention_id = $1", &[&job]).await.unwrap().get(0);
     assert_eq!(said.as_deref(), Some(planning::READY), "said in the person's chat, by the kernel");

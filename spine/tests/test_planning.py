@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (docs/rearch/0.3.0-how-it-works-today.md §4c steps 5–8 · §10) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): the page says what needs a yes by the kernel's record of its tools; the plan here names a real act of the services tool · 2026-12-30
 """Slice 3's laws, proven on JB's Tavily sentence: once the form is answered the
 kernel reads what exists today and asks the planner for the whole plan; the
 kernel keeps it, checks every agent and tool it names against its own record,
@@ -30,7 +31,7 @@ def _plan(by="toolkeeper", draft_tool="crafts", gaps=True):
                 {"key": "add-server", "words": "Add the Tavily tool server to the Tool Farm",
                  "accept": "The server is on the shelf and its health check passes", "by": by,
                  "observations": [{"statement": "The Tool Farm lists the server tavily and its last check passed"}],
-                 "acts": [{"tool": "services", "act": "add", "target": "the MCP server tavily, key name TAVILY_API_KEY", "kind": "change"}]},
+                 "acts": [{"tool": "services", "act": "register", "target": "tavily", "kind": "change"}]},
                 {"key": "draft-skill", "words": "Draft a skill from the Tavily tools' own descriptions",
                  "accept": "A draft skill names only tools that exist", "by": by, "depends": ["add-server"],
                  "observations": [{"statement": "Every tool the draft names is on the shelf"}],
@@ -125,8 +126,8 @@ def test_the_tavily_job_is_planned_checked_reviewed_and_put_in_front_of_its_owne
     assert page["summary"].startswith("Add the Tavily server") and page["critique"]["verdict"] == "good" and page["headline"] == []
     sec = next(r for r in page["reviews"] if r["name"] == "security")
     assert (sec["verdict"], sec["points"]) == ("concerns", ["The server at mcp.tavily.com will see every search the agents make"])
-    assert [a["words"] for a in page["asks"]["covered"]] == ["services: add on the MCP server tavily, key name TAVILY_API_KEY",
-                                                              "draft: draft on the skill tavily-search"]
+    assert [a["words"] for a in page["asks"]["covered"]] == ["services: register on tavily"]      # slice 4: by the kernel's record of its tools
+    assert page["asks"]["found"] == [f"draft: draft on the skill tavily-search: {plans.NOTE_SAYS_CHANGE}"]
     assert page["asks"]["reads_only"] is False and page["plan"]["body"]["gaps"][0]["words"].startswith("No agent holds a web search")
     assert _ask(pg, planning.get(pg, iid)["said_ask"])["reply"] == planning.READY
     assert [p["intention_id"] for p in planning.mine(pg, me)] == [iid]
