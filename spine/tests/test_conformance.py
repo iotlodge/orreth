@@ -44,6 +44,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): the kind `depth_answer_cap` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the kinds `planning_standing` · `depth_keeps_own` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the kinds `depth_no_thought` · `planning_critic_had` · `planning_said_before` · `delivery_context` · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `checking_ask` takes `did` · 2026-12-31
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -1434,7 +1435,7 @@ def test_fixture(contract, case):
     elif kind == "checking_misrouted":
         assert checking.misrouted(inp["body"], inp["known"]) == exp["found"]
     elif kind == "checking_ask":
-        assert checking.check_ask(inp["words"], inp["objective"], inp["said"], inp["lines"], inp["acts"]) == exp["text"]
+        assert checking.check_ask(inp["words"], inp["objective"], inp["said"], inp["lines"], inp["acts"], inp.get("did")) == exp["text"]
     elif kind == "checking_read":
         got = checking.read_check(inp["judgement"], inp["ns"])
         assert {str(k): v for k, v in got.items()} == exp["found"]

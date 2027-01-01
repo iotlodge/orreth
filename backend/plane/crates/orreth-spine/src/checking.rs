@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8c, THE KERNEL CHECKS "DONE" FOR ITSELF (JB's word 2026-12-31: "just finished answering 1-18. let's get back to work"), the twin of `spine/orreth_spine/checking.py` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `did_words` · 2026-12-31
 //! THE KERNEL CHECKS "DONE" FOR ITSELF — the rules, with no database in them.
 //!
 //! An agent's report of done only starts a check. Each line of "what must be seen true" is checked
@@ -173,7 +174,33 @@ pub fn misrouted(body: &Value, known: &Value) -> Vec<String> {
 
 /// What the second agent is handed. `o`: the objective (`words`, `accept`). `lines`: the lines it is
 /// to judge, `[{n, statement}]`. `acts`: `[{words, used}]`, what the kernel's record holds.
-pub fn check_ask(words: &str, o: &Value, said: &str, lines: &Value, acts: &Value) -> String {
+pub const DID_HEAD: &str = "WHAT THE KERNEL'S OWN RECORD SHOWS ITS AGENT DID ON THIS OBJECTIVE (each tool it called, and what the tool answered; this is the record, not the agent's word)";
+pub const DID_NOTHING: &str = "- it called no tool";
+pub const DID_MAX: usize = 12;
+pub const DID_WORDS: usize = 300;
+
+/// The calls of tools the kernel recorded on an objective, as the check reads them (`[{tool, act, ok, result}]`, oldest first).
+pub fn did_words(calls: &Value) -> String {
+    let rows: Vec<&Value> = items(calls).iter().filter(|c| c.is_object() && c["tool"].as_str().is_some_and(|t| !t.is_empty())).collect();
+    let from = rows.len().saturating_sub(DID_MAX);
+    let mut out = vec![format!("{DID_HEAD}:")];
+    for c in &rows[from..] {
+        let act = if truthy(&c["act"]) { format!(" ({})", line(&c["act"], WORDS_MAX)) } else { String::new() };
+        let got = line(&c["result"], DID_WORDS);
+        out.push(format!(
+            "- {}{act}: {}: {}",
+            line(&c["tool"], WORDS_MAX),
+            if truthy(&c["ok"]) { "the tool answered" } else { "the call failed" },
+            if got.is_empty() { "nothing".to_string() } else { got }
+        ));
+    }
+    if out.len() == 1 {
+        out.push(DID_NOTHING.into());
+    }
+    out.join("\n")
+}
+
+pub fn check_ask(words: &str, o: &Value, said: &str, lines: &Value, acts: &Value, did: Option<&Value>) -> String {
     let reported = line(&json!(said), 400);
     let mut out = vec![
         format!(
@@ -192,6 +219,9 @@ pub fn check_ask(words: &str, o: &Value, said: &str, lines: &Value, acts: &Value
         out.push("- it had no act that changes anything".into());
     }
     out.extend(held);
+    if let Some(d) = did {
+        out.push(did_words(d));
+    }
     out.push("THE LINES TO CHECK:".into());
     out.extend(items(lines).iter().map(|x| format!("{}. {}", x["n"], line(&x["statement"], WORDS_MAX))));
     out.push(

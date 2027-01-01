@@ -8,6 +8,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a line the kernel can read for itself sends the plan back once; a waiting job tells its owner once · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): every planning ask carries the job's state by the record, the owner's words, and for those who judge the owner's form answers · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): an agent that could not think stops the job with the true reason; a plan over a limit keeps what was learned; "again" builds on the plan as it stood · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): a plan that says itself it cannot build its part never starts by itself · 2026-12-31
 //! THE MAKING OF A PLAN ON THE GROUND — the twin of the ground half of `orreth_spine.planning`.
 //! Once a job's form is answered the kernel reads what exists, asks the planner for the
 //! whole plan, keeps it, checks it against its own record, asks the critic, sends it back
@@ -431,16 +432,17 @@ async fn propose(g: &mut Ground, w: &World, row: &Value, it: &Value, rs: &Value,
     // slice 4: a plan that only reads needs no approval (JB's decision 2)
     // step D: a plan that becomes a kept plan's next version always needs its owner's yes
     let evolving = crate::closing_live::evolves(g, &w.scope, &text(row, "intention_id")).await?.is_some();
-    let by_rule = !evolving && plans_live::approve_by_rule(g, w, &text(row, "plan_id")).await?.is_some();
+    // JB's first real job: a plan that says itself it cannot build what it was opened for never starts by itself, even when it only reads
+    let body = plans_live::get(g, &w.scope, &text(row, "plan_id")).await?.map(|p| p["body"].clone()).unwrap_or(Value::Null);
+    let needs_kernel = body["gaps"].as_array().is_some_and(|a| !a.is_empty()) && !crate::gaps_live::builds(g, &w.scope, &text(row, "intention_id")).await?.is_null();
+    let by_rule = !needs_kernel && !evolving && plans_live::approve_by_rule(g, w, &text(row, "plan_id")).await?.is_some();
     let ready = if by_rule { crate::planning::READY_READS } else { READY };
     let said =
         levers_live::kernel_row(g, w, &text(row, "person"), row["session"].as_str(), &text(row, "words"), ready, it["marker"].as_str(), None, None).await?;
     let mut notes = if by_rule { with_note(notes, crate::planning::APPROVED_BY_RULE) } else { notes.clone() };
     // a job that builds what is missing, whose own plan says part cannot be built
-    let body = plans_live::get(g, &w.scope, &text(row, "plan_id")).await?.map(|p| p["body"].clone()).unwrap_or(Value::Null);
-    let has_gaps = body["gaps"].as_array().is_some_and(|a| !a.is_empty());
     let said_already = notes.as_array().is_some_and(|a| a.iter().any(|n| n == crate::planning::NEEDS_KERNEL));
-    if has_gaps && !said_already && !crate::gaps_live::builds(g, &w.scope, &text(row, "intention_id")).await?.is_null() {
+    if needs_kernel && !said_already {
         notes = with_note(&notes, crate::planning::NEEDS_KERNEL);
     }
     set(

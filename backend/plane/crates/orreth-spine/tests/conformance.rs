@@ -36,6 +36,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): the kind `depth_answer_cap` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the kinds `planning_standing` · `depth_keeps_own` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the four new kinds · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `checking_ask` takes `did` · 2026-12-31
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -2177,7 +2178,7 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "checking_lines" => same!(json!(checking::lines_for(&inp["body"], s(&inp["key"]), &inp["lines"])), exp["lines"].clone(), "the lines to check"),
         "checking_misrouted" => same!(json!(checking::misrouted(&inp["body"], &inp["known"])), exp["found"].clone(), "lines the kernel can read for itself"),
         "checking_ask" => same!(
-            json!(checking::check_ask(s(&inp["words"]), &inp["objective"], s(&inp["said"]), &inp["lines"], &inp["acts"])),
+            json!(checking::check_ask(s(&inp["words"]), &inp["objective"], s(&inp["said"]), &inp["lines"], &inp["acts"], inp.get("did"))),
             exp["text"].clone(),
             "what the second agent is handed"
         ),

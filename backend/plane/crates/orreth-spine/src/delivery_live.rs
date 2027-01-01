@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a job that writes a kept plan's next version is never laid out for work · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a report of done opens the check: the kernel's own reads, the second agent, the owner's look, back once, the owner's accept · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): an objective is handed out with the whole plan, what was said about it and the job's state by the record · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `did`: the recorded tool calls of an objective, read for its check · 2026-12-31
 //! EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE — on the ground.
 //!
 //! `open_for` lays an approved plan's objectives out, all not started. `turn` is the kernel's beat:
@@ -314,7 +315,7 @@ async fn check_one(g: &mut Ground, w: &World, m: &Value, it: &Value, plan: &Valu
                     .filter(|x| x["objective"] == json!(key))
                     .map(|x| json!({"words": checking::act_words(x), "used": x["used_at"].as_str().is_some_and(|u| !u.is_empty())}))
                     .collect();
-                let text = checking::check_ask(m["words"].as_str().unwrap_or_default(), &o, r["note"].as_str().unwrap_or_default(), &json!(mine), &json!(acts));
+                let text = checking::check_ask(m["words"].as_str().unwrap_or_default(), &o, r["note"].as_str().unwrap_or_default(), &json!(mine), &json!(acts), Some(&did(g, r["ask"].as_str()).await?));
                 let ask = if here(g, scope, checking::CHECKER).await? && making::can(g, scope, checking::CHECKER, m["min_depth"].as_str()).await? {
                     making::file(g, w, checking::CHECKER, text, m["person"].as_str().unwrap_or_default(), it["marker"].as_str().map(str::to_string)).await.ok().flatten()
                 } else {
@@ -688,4 +689,25 @@ pub async fn again(g: &mut Ground, scope: &str, intention_id: &str, key: &str, p
         making::set(g, m["making_id"].as_str().unwrap_or_default(), "running", &[], None).await?;
     }
     view(g, scope, intention_id, person, None).await
+}
+
+/// The tool calls the kernel recorded under one piece of work, oldest first: the check reads them
+/// (JB's first real job: a saved draft and a registration were on record, and the check was never shown them).
+async fn did(g: &Ground, ask: Option<&str>) -> Result<Value, RoadError> {
+    let Some(ask) = ask.filter(|a| !a.is_empty()) else {
+        return Ok(json!([]));
+    };
+    let there: bool = g.client().query_one("SELECT to_regclass('spine_tool_calls') IS NOT NULL", &[]).await?.get(0);
+    if !there {
+        return Ok(json!([]));
+    }
+    let rows = g.client().query("SELECT tool, args, ok, result FROM spine_tool_calls WHERE ask = $1 ORDER BY call_id", &[&ask]).await?;
+    let mut out = Vec::new();
+    for r in rows {
+        let (tool, args, ok, result): (String, String, bool, Option<String>) = (r.get(0), r.get(1), r.get(2), r.get(3));
+        let a: Value = serde_json::from_str(&args).unwrap_or(Value::Null);
+        let act = crate::plans::ACT_ARGS.iter().find_map(|k| a[*k].as_str().map(str::trim).filter(|v| !v.is_empty()).map(str::to_string));
+        out.push(json!({"tool": tool, "act": act, "ok": ok, "result": result}));
+    }
+    Ok(json!(out))
 }

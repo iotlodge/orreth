@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.63.0",
+  "version": "0.64.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -947,7 +947,7 @@
         },
         {
           "say": "my plans",
-          "does": "Lists your jobs' plans. Open one to read it, approve it, or watch its work. Stopped jobs are left out."
+          "does": "Opens the job window: your jobs, where each stands, and what waits on you."
         },
         {
           "say": "(when no AI model can think deeply enough)",
@@ -1485,11 +1485,15 @@
         },
         {
           "say": "my plans",
-          "does": "Shows the plans for your jobs: the ones still being written, and the ones ready to read. A plan's page has every objective and who does it, what one yes would cover, what cannot be done today, what the critic and each reviewer said, and what the kernel's own check of its record found. If the planner did not answer, the page says so and has a button to ask again. Jobs you stopped are left out of this list, and the chat says how many; the Analyzer lists every job."
+          "does": "Opens the job window beside the chat, with your jobs listed on its left. Jobs you stopped, and plans you set aside, are folded under \u201cstopped or set aside\u201d. A question that needs your yes is still pinned in the chat, above the box where you type."
+        },
+        {
+          "say": "(the job window)",
+          "does": "One window for a job. At the top: where the job stands, in one sentence, and a bar with one piece for each step. Then one box, \u201cWaiting on you\u201d, that holds every button the job needs from you: approve the plan or send it back, say whether you see a line that only a person can tell, accept a step, hand a step to its agent again. When the box says nothing is waiting on you, you do not need to do anything. Below it, each step with its state; click a step to read what its agent reported and how it was checked. The window follows the job by itself and keeps your place when it updates. \u201cstop this job\u201d is at the top; it asks for your six-digit code in the chat. The long page, with the plan as written, the critic, the reviewers and every earlier moment, is folded at the bottom under \u201cEverything about this job\u201d. A job's card in the chat has a button that opens this window."
         },
         {
           "say": "(approve this plan)",
-          "does": "A button on the plan's page. The kernel asks you once in the chat, and the question lists every act your yes covers. After your yes, each of those acts runs without asking you again: once, by the agent the plan names, on the exact thing the plan names. An act that is not on the plan stops and asks you, and says it is not on the plan. A grave act is never covered ahead of time; you are asked at the moment, every time. The kernel decides what needs your yes from its own record of its tools, not from what the planner wrote, and the page shows where the two differ. If a reviewer said the plan must not go on, you can still approve it, with the six digits from your authenticator. A plan that only reads needs no approval. After your yes the kernel hands each objective to the agent the plan names, and the page draws the work as it moves. The question is pinned just above the box where you type, with Cancel and Yes. If you reload the page and open your session again, a question that still waits is pinned again."
+          "does": "A button in the job window's \u201cWaiting on you\u201d box, and on the plan's page. The kernel asks you once in the chat, and the question lists every act your yes covers. After your yes, each of those acts runs without asking you again: once, by the agent the plan names, on the exact thing the plan names. An act that is not on the plan stops and asks you, and says it is not on the plan. A grave act is never covered ahead of time; you are asked at the moment, every time. The kernel decides what needs your yes from its own record of its tools, not from what the planner wrote, and the page shows where the two differ. If a reviewer said the plan must not go on, you can still approve it, with the six digits from your authenticator. A plan that only reads needs no approval. After your yes the kernel hands each objective to the agent the plan names, and the page draws the work as it moves. The question is pinned just above the box where you type, with Cancel and Yes. If you reload the page and open your session again, a question that still waits is pinned again."
         },
         {
           "say": "(the work, on the plan's page)",

@@ -6003,6 +6003,78 @@
      "The plan does not mark this act as grave. The kernel's record says it is, so you are asked at the moment."
     ]
    }
+  },
+  {
+   "name": "a bracketed note after the target's name does not stop the match",
+   "kind": "plan_pick",
+   "input": {
+    "lines": [
+     {
+      "n": 1,
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily (locator env:tavily_mcp_link, secrets_with tavily_api_key)"
+     }
+    ],
+    "used": [],
+    "agent": "toolkeeper",
+    "tool": "services",
+    "act": "register",
+    "target": "tavily"
+   },
+   "expect": {
+    "line": 1,
+    "why": null
+   }
+  },
+  {
+   "name": "the name before the bracket must still be the same",
+   "kind": "plan_pick",
+   "input": {
+    "lines": [
+     {
+      "n": 1,
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily (locator env:tavily_mcp_link, secrets_with tavily_api_key)"
+     }
+    ],
+    "used": [],
+    "agent": "toolkeeper",
+    "tool": "services",
+    "act": "register",
+    "target": "tavily-two"
+   },
+   "expect": {
+    "line": null,
+    "why": "off"
+   }
+  },
+  {
+   "name": "the whole text with its bracket is not a name a call carries",
+   "kind": "plan_pick",
+   "input": {
+    "lines": [
+     {
+      "n": 1,
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily (locator env:tavily_mcp_link, secrets_with tavily_api_key)"
+     }
+    ],
+    "used": [],
+    "agent": "toolkeeper",
+    "tool": "services",
+    "act": "register",
+    "target": "tavily (locator env:tavily_mcp_link, secrets_with tavily_api_key)"
+   },
+   "expect": {
+    "line": null,
+    "why": "off"
+   }
   }
  ]
 }

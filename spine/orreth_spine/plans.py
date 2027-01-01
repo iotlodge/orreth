@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1 (JB's decisions 2 · 3 · 5 · 8 of 2026-12-30; docs/rearch/0.3.0-how-it-works-today.md §5 · §8 · §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — `propose`: a draft becomes the plan proposed to its owner · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"): one approval, and the door reads the plan — a plan's acts read against the kernel's own record of its tools (`lines` · `asks_by_record`), the one approval and its lines (`approve_in` · `approve_by_rule` · `refuse`), and what the tool door asks before it holds an act (`cover`) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `target_name`: a bracketed note after a target's name no longer stops an approved act from matching · 2026-12-31
 """THE PLAN IS A RECORD.
 
 Before this, a plan was one sentence the planner gave, used and forgotten. A
@@ -311,6 +312,14 @@ def asks_by_record(body: dict, record: dict) -> dict:
             "found": [f"{x['words']}: {x['note']}" for x in ls if x["note"]]}
 
 
+def target_name(v) -> str:
+    """The name a plan's act is aimed at: its target up to the first bracket. A planner that writes
+    `tavily (locator env:X)` means the thing named `tavily`; the words in brackets are a note, and a
+    call is matched on the name (JB's first real job: the note made the approved act match nothing)."""
+    t = _low(v)
+    return t.split(" (", 1)[0].strip() or t
+
+
 def covers(line: dict, agent: str, tool: str, act: str | None, target: str | None) -> bool:
     """Does this line of an approved plan cover this call? The same agent, the same tool, the same act
     when the call names one, and the same target. A call that names no target is covered by nothing."""
@@ -318,7 +327,7 @@ def covers(line: dict, agent: str, tool: str, act: str | None, target: str | Non
         return False
     if act is not None and _low(line.get("act")) != act:
         return False
-    return _low(line.get("target")) == target
+    return target_name(line.get("target")) == target
 
 
 def pick(the_lines, used, agent: str, tool: str, act: str | None, target: str | None) -> dict:

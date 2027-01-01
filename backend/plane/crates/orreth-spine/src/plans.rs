@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 1 (JB's decisions 2 · 5 · 8 of 2026-12-30; docs/rearch/0.3.0-how-it-works-today.md §5 · §8 · §10) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the words and the fact of a plan proposed · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"): one approval, and the door reads the plan — a plan's acts read against the kernel's own record of its tools (`lines` · `asks_by_record`), what covers a tool call (`covers` · `pick`), the approval's strength and words · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `target_name` · 2026-12-31
 //! THE PLAN IS A RECORD — the pure half, the twin of `orreth_spine.plans`,
 //! held to the fixture `plans-v0.json`.
 //!
@@ -311,6 +312,16 @@ pub fn asks_by_record(body: &Value, record: &Value) -> Value {
     json!({"covered": covered, "at_the_moment": moment, "reads_only": ls.iter().all(|x| x["needs"] == "nothing"), "found": found})
 }
 
+/// The name a plan's act is aimed at: its target up to the first bracket. A planner that writes `tavily (locator env:X)`
+/// means the thing named `tavily`; the words in brackets are a note, and a call is matched on the name.
+pub fn target_name(v: &Value) -> String {
+    let t = low(v);
+    match t.split(" (").next().map(str::trim) {
+        Some(n) if !n.is_empty() => n.to_string(),
+        _ => t,
+    }
+}
+
 /// Does this line of an approved plan cover this call? The same agent, tool, act (when the call names one) and target.
 pub fn covers(line: &Value, agent: &str, tool: &str, act: Option<&str>, target: Option<&str>) -> bool {
     let Some(target) = target else {
@@ -322,7 +333,7 @@ pub fn covers(line: &Value, agent: &str, tool: &str, act: Option<&str>, target: 
     if act.is_some_and(|a| low(&line["act"]) != a) {
         return false;
     }
-    low(&line["target"]) == target
+    target_name(&line["target"]) == target
 }
 
 /// The first unused line that covers a call (`{"line": n}`), else why none does (`used` or `off`).

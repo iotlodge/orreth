@@ -29,6 +29,7 @@
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the form says why IntentOps gave no questions, offers "ask IntentOps again", and warns before sending when no AI model here can serve · 2026-12-31 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the text helper takes a number (the plan page could not be drawn); a line in the chat after a plan is sent back · 2026-12-31 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): a question that waits for a yes is drawn with its buttons from a card and from a loaded session; notes once; a stopped job says only that; "my plans" leaves stopped jobs out · 2026-12-31 -->
+<!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): THE JOB WINDOW; the chat keeps the reader's place; a job's card keeps following; the kernel's own messages to agents are not drawn as the person's · 2026-12-31 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -229,6 +230,59 @@
     color:var(--dim);background:transparent;border:1px solid var(--seam);border-radius:5px;
     padding:1px 6px;cursor:pointer;opacity:.55}
   .copybtn:hover{opacity:1;color:var(--amber);border-color:var(--amber-dim)}
+  /* THE JOB WINDOW (JB, 2026-12-31: "a dedicated job window … clear and structured output, clear completes, organized buttons") */
+  #jobwin{position:fixed;top:4vh;bottom:4vh;left:3vw;right:3vw;z-index:11;display:none;flex-direction:column;
+    background:var(--hull);border:1px solid var(--seam);border-radius:12px;box-shadow:0 18px 60px var(--shadow);color:var(--ink);font-size:13px;line-height:1.5}
+  #jobwin.open{display:flex}
+  #jobwin header{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--seam)}
+  #jobwin header h2{margin:0;font:inherit;font-size:15px;font-weight:600;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #jobwin .jw-btn{font:inherit;font-size:12px;padding:5px 11px;border-radius:6px;border:1px solid var(--dim);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+  #jobwin .jw-btn:hover{border-color:var(--amber);color:var(--amber)}
+  #jobwin .jw-btn.go{background:var(--amber);border-color:var(--amber);color:var(--btn-ink);font-weight:600}
+  #jobwin .jw-btn.go:hover{color:var(--btn-ink);filter:brightness(1.08)}
+  #jobwin .jw-btn:focus-visible,#jobwin summary:focus-visible,#jobwin .jw-job:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  #jobwin .jw-main{display:flex;flex:1;min-height:0}
+  #jobwin .jw-rail{width:230px;flex:none;border-right:1px solid var(--seam);overflow-y:auto;padding:10px}
+  #jobwin .jw-rail h3,#jobwin .jw-body h3{margin:0 0 6px;font:inherit;font-size:12px;color:var(--dim);font-weight:600}
+  #jobwin .jw-job{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 9px;margin-bottom:4px;cursor:pointer}
+  #jobwin .jw-job:hover{background:var(--hover)}
+  #jobwin .jw-job.on{border-color:var(--seam);background:var(--card)}
+  #jobwin .jw-job b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500}
+  #jobwin .jw-job span{color:var(--dim);font-size:11.5px}
+  #jobwin .jw-body{flex:1;min-width:0;overflow-y:auto;padding:16px 20px 28px}
+  #jobwin .jw-now{font-size:16px;font-weight:600;margin:0 0 8px}
+  #jobwin .jw-bar{display:flex;gap:3px;margin:0 0 16px}
+  #jobwin .jw-bar i{flex:1;height:6px;border-radius:3px;background:var(--seam)}
+  #jobwin .t-done{--tone:var(--jade)} #jobwin .t-work{--tone:#6fa8dc} #jobwin .t-you{--tone:var(--amber)}
+  #jobwin .t-bad{--tone:var(--red-ink,#e07a66)} #jobwin .t-idle{--tone:var(--dim)}
+  #jobwin .jw-bar i[class]{background:var(--tone)}
+  #jobwin .jw-bar i.t-idle{background:var(--dim-lamp)}
+  #jobwin .jw-you{border:1px solid var(--amber);border-radius:10px;padding:12px 14px;margin:0 0 18px;background:var(--card)}
+  #jobwin .jw-you.none{border-color:var(--seam)}
+  #jobwin .jw-you h3{color:var(--amber);font-size:13px}
+  #jobwin .jw-you.none h3{color:var(--dim)}
+  #jobwin .jw-need{padding:10px 0;border-top:1px solid var(--seam)}
+  #jobwin .jw-need:first-of-type{border-top:none;padding-top:2px}
+  #jobwin .jw-need p{margin:0 0 8px}
+  #jobwin .jw-need .jw-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  #jobwin .jw-need input{flex:1;min-width:220px;font:inherit;font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid var(--seam);background:var(--field);color:var(--ink)}
+  #jobwin .jw-said{color:var(--dim);font-size:12px}
+  #jobwin .jw-said:not(:empty){margin-top:6px}
+  #jobwin details.jw-step{border:1px solid var(--seam);border-left:4px solid var(--tone,var(--seam));border-radius:8px;margin:0 0 6px;background:var(--card)}
+  #jobwin details.jw-step summary{display:flex;gap:10px;align-items:baseline;padding:9px 12px;cursor:pointer;list-style:none}
+  #jobwin details.jw-step summary::-webkit-details-marker{display:none}
+  #jobwin .jw-n{color:var(--dim);width:1.4em;flex:none;text-align:right}
+  #jobwin .jw-what{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #jobwin details[open] .jw-what{-webkit-line-clamp:unset}
+  #jobwin .jw-chip{flex:none;font-size:11.5px;padding:1px 8px;border-radius:10px;border:1px solid var(--tone);color:var(--tone);white-space:nowrap}
+  #jobwin .jw-more{padding:2px 14px 12px 40px;color:var(--ink)}
+  #jobwin .jw-more div{margin:4px 0}
+  #jobwin .jw-more .k{color:var(--dim)}
+  #jobwin .jw-warn{border-left:3px solid var(--red-ink,#e07a66);padding:4px 10px;margin:0 0 12px}
+  #jobwin details.jw-all{margin-top:18px;border-top:1px solid var(--seam);padding-top:10px}
+  #jobwin details.jw-all>summary{cursor:pointer;color:var(--dim)}
+  #jobwin .jw-old{margin-top:10px;font-size:12px}
+  @media (max-width:900px){ #jobwin .jw-rail{display:none} }
   .copybtn[style*="float:none"]{opacity:1;color:var(--ink);border-color:var(--dim)}   /* a button that does something to a job is never faint (JB, 2026-12-31) */
   /* W15: a citation in a human's name; the path stays on hover */
   .cite{color:var(--jade);border-bottom:1px dotted var(--jade);cursor:help}
@@ -2182,12 +2236,17 @@ async function expandRow(row, id, quiet){
 
 /* ---- the conversation ---- */
 const log = document.getElementById("log");
+// JB, 2026-12-31: a job card that redraws must not throw the reader back to the end. The chat follows new lines only while the
+// reader is already at the end; once they scroll up it stays where they are, until they scroll back down or send something.
+let LOG_AWAY = false;
+log.addEventListener("scroll", () => { LOG_AWAY = log.scrollHeight - log.scrollTop - log.clientHeight > 120; });
+function logDown(force){ if (force) LOG_AWAY = false; if (!LOG_AWAY) log.scrollTop = log.scrollHeight; }
 const PENDING = {};          // ask_id -> its journey line element
 const QUIET_CHECK = {};   // 0.3.0 B2: standing checks seen filed and not drawn: ask id → true, until the result says whether a person needs it
 function el(cls, html){ const d = document.createElement("div");
   log.querySelectorAll(".copy:not([hidden])").forEach(c => c.hidden = true);   // W2: the next repaint masks the secret
   d.className = cls; d.innerHTML = html; log.appendChild(d);
-  log.scrollTop = log.scrollHeight; return d; }
+  logDown(); return d; }
 /* W10: a copy for humans — the reply's plain text, markdown marks stripped */
 function stripMarks(text){
   return String(text || "").replace(/^\s{0,3}#{1,6}\s+/gm, "").replace(/\*\*(.+?)\*\*/g, "$1")
@@ -2385,7 +2444,7 @@ async function mitlWords(text){                  // "summon MITL" · "dismiss MI
 }
 function impactKind(tool){ return tool === "add-watch" ? "watch" : (tool === "intent.stop" || tool === "intent.restart") ? "intention" : tool === "service.retire" ? "service" : "act"; }
 function elIn(parent, cls, html){ const d = document.createElement("div"); d.className = cls; d.innerHTML = html;
-  parent.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  parent.appendChild(d); logDown(); return d; }
 function impactBar(change){                      // "expected impact?" — MITL weighs before the human cuts
   const box = document.createElement("div"); box.className = "impact";
   const b = document.createElement("button"); b.className = "btn-impact"; b.textContent = "expected impact?";
@@ -2422,6 +2481,7 @@ function followWords(text){                       // "follow up on this by …":
   return true;
 }
 async function send(given, label, toOverride, parent){
+  logDown(true);                               // what you send is always shown
   const inp = document.getElementById("chat-in");
   const text = (given ?? inp.value).trim(); if (!text) return;
   if (given == null) inp.value = "";
@@ -2918,6 +2978,7 @@ function drawPlan(d, p, then){                 // `then`: a past moment's pictur
     if (live){ if (p.work && (p.work.moments || []).length !== d._seen){ d._seen = (p.work.moments || []).length; d._since = Date.now(); } planFollow(d, p.intention_id, 4000); }
     else if (p.state === "done" && (!p.close || p.close.state === "looking")) planFollow(d, p.intention_id, 5000);   // slice 7: the close lands on the kernel's next beat, the look back a little later
     else if ((p.waiting || []).length) planFollow(d, p.intention_id, 10000);
+    else if (!["done", "stopped"].includes(p.state)) planFollow(d, p.intention_id, 8000);   // JB, 2026-12-31: a job that stopped part-way still moves when its owner accepts or hands out again, so its card keeps following
     return;
   }
   const out = d.querySelector("[data-out]");
@@ -2944,6 +3005,181 @@ async function planSend(d, p, door, more){       // send back · ask again: the 
       sysline("Your words went to the planner. It is writing the plan again with them; the plan's page above follows it and shows the new plan when it is ready."); }
   else if (out) out.textContent = (r && r.error) || "the kernel did not answer; try again.";
 }
+
+/* THE JOB WINDOW (JB, 2026-12-31). One window for a job, beside the chat: where the job is, what waits on you, each step and its state.
+   It draws from the same page the chat's card reads (/plans?intention=), and every button here presses the card's own button, so
+   there is one way to do each thing. The long page is folded away under "everything about this job". */
+const JOB_ASIDE = ["stopped", "refused"];      // a job its owner stopped, or whose plan they set aside: out of the way, still one click off
+const JOB = {win: null, id: null, card: null, html: "", jobs: [], said: "", poll: null};
+function jobTone(o){
+  return ({done: "t-done", asked: "t-work", checking: "t-work", mending: "t-work", look: "t-you", held: "t-you", unseen: "t-bad", cannot: "t-bad", failed: "t-bad",
+           stopped: "t-idle", waiting: "t-idle"})[o.state] || "t-idle";
+}
+function jobPlace(){                             // beside the chat when there is room, so a question pinned in the chat stays in view
+  if (!JOB.win) return;
+  const r = chat.classList.contains("open") ? chat.getBoundingClientRect() : null;
+  JOB.win.style.right = r && r.left > 620 ? (innerWidth - r.left + 10) + "px" : "";
+}
+function jobWindow(intention){
+  if (!JOB.win){
+    const w = JOB.win = document.createElement("section");
+    w.id = "jobwin"; w.setAttribute("aria-label", "Your jobs");
+    w.innerHTML = `<header><h2 data-jw="title">Your jobs</h2><button class="jw-btn" data-jw="stop" hidden>stop this job</button><button class="jw-btn" data-jw="close">close</button></header>` +
+      `<div class="jw-main"><nav class="jw-rail" data-jw="rail"></nav><div class="jw-body" data-jw="body"></div></div>`;
+    document.body.appendChild(w);
+    w.querySelector('[data-jw="close"]').onclick = () => { w.classList.remove("open"); clearInterval(JOB.poll); if (JOB.card) clearTimeout(JOB.card._poll); };
+    w.querySelector('[data-jw="stop"]').onclick = () => { if (JOB.id) actOnIntention({ref: JOB.id, words: JOB.words || JOB.id}, "stop"); };
+    addEventListener("resize", jobPlace);
+  }
+  toggleChat(true);
+  JOB.win.classList.add("open"); setTimeout(jobPlace, 520); jobPlace();
+  clearInterval(JOB.poll); JOB.poll = setInterval(jobList, 12000);
+  jobList(intention);
+}
+async function jobList(pick){
+  const r = await fetch("/plans").then(x => x.ok ? x.json() : null).catch(()=>null);
+  if (!r) return;
+  JOB.jobs = r.plans || [];
+  const live = JOB.jobs.filter(j => !JOB_ASIDE.includes(j.state));
+  if (typeof pick === "string") jobOpen(pick);
+  else if (!JOB.id && live.length) jobOpen(live[0].intention_id);
+  jobRail();
+  if (!live.length && !JOB.id) JOB.win.querySelector('[data-jw="body"]').innerHTML = `<p class="jw-now">You have no job open.</p><p>Ask for something in the chat and its job appears here.</p>`;
+}
+function jobRail(){
+  const live = JOB.jobs.filter(j => !JOB_ASIDE.includes(j.state)), stopped = JOB.jobs.filter(j => JOB_ASIDE.includes(j.state));
+  const row = j => `<button class="jw-job${j.intention_id === JOB.id ? " on" : ""}" data-job="${esc(j.intention_id)}"><b>${esc(j.words)}</b><span>${esc(j.says || j.state)}</span></button>`;
+  const rail = JOB.win.querySelector('[data-jw="rail"]');
+  const html = `<h3>Your jobs</h3>` + (live.map(row).join("") || `<div class="jw-said">none open</div>`) +
+    (stopped.length ? `<details style="margin-top:10px"><summary class="jw-said" style="cursor:pointer">${stopped.length} stopped or set aside</summary>${stopped.map(row).join("")}</details>` : "");
+  if (rail._html === html) return;
+  const open = rail.querySelector("details") && rail.querySelector("details").open;
+  rail._html = html; rail.innerHTML = html;
+  if (open && rail.querySelector("details")) rail.querySelector("details").open = true;
+  rail.querySelectorAll("[data-job]").forEach(b => b.onclick = () => { jobOpen(b.dataset.job); jobRail(); });
+}
+function jobOpen(intention){
+  if (JOB.card) clearTimeout(JOB.card._poll);
+  JOB.id = intention; JOB.html = ""; JOB.said = "";
+  const d = JOB.card = document.createElement("div");   // the chat's own card, kept out of the chat: its buttons do the work
+  d.className = "jw-old"; d._since = Date.now(); d._job = true;
+  JOB.win.querySelector('[data-jw="body"]').innerHTML = `<p class="jw-now">Reading the job…</p>`;
+  planFollow(d, intention, 0);
+}
+function jobPress(sel, fill){                     // press the card's own button; say what the card answered
+  const d = JOB.card; if (!d) return;
+  if (fill) for (const [q, v] of Object.entries(fill)){ const i = d.querySelector(q); if (i) i.value = v; }
+  const b = d.querySelector(sel);
+  if (!b){ JOB.said = "That is no longer waiting. The window shows the job as it stands now."; jobDraw(JOB.page); return; }
+  JOB.said = "Sent to the kernel…"; jobDraw(JOB.page); d._since = Date.now();
+  b.click();
+  setTimeout(() => { const o = d.querySelector("[data-workout]"), o2 = d.querySelector("[data-out]");
+    const t = ((o && o.textContent) || (o2 && o2.textContent) || "").trim();
+    if (t && !/…$/.test(t)){ JOB.said = /asking you below/.test(t) ? "The kernel is asking you in the chat: the question is pinned above the box where you type. Nothing happens until you answer it." : t; jobDraw(JOB.page); }
+    if (/asking you below/.test(t) && !JOB.win.style.right) JOB.win.classList.remove("open");   // no room beside the chat: the window steps aside for the question
+  }, 1400);
+}
+function jobNeeds(p){                            // everything that waits on the owner, in one list
+  const out = [], w = p.work, key = k => k.replace(/[^a-z0-9-]/g, "");
+  if (p.state === "proposed" && p.plan){
+    const a = p.asks || {}, n = (a.covered || []).length, m = (a.at_the_moment || []).length;
+    out.push({what: `<b>Read the plan below, then decide.</b> ` + (a.reads_only ? "It only reads; nothing in it changes anything."
+        : (n ? `One yes covers ${n} act${n === 1 ? "" : "s"} that change${n === 1 ? "s" : ""} something` : "Your yes would cover no act as this plan is written") +
+          (m ? `; ${m} more will ask you at the moment, each time.` : ".")) +
+        (p.level === "L3-code" ? " A reviewer said this plan must not go on; approving it asks for your six-digit code." : ""),
+      acts: [{label: "approve this plan", go: true, press: "[data-approve]"}],
+      input: {k: "back", hint: "What should change? Leave empty to only set the plan aside."},
+      after: [{label: "send it back", press: "[data-send]", fill: "[data-words]"}]});
+  }
+  if (p.state === "stuck") out.push({what: `<b>The plan could not be written.</b> ${esc(p.says)}`, acts: [{label: "ask for the plan again", go: true, press: "[data-again]"}]});
+  for (const o of (w && w.objectives) || []){
+    for (const c of o.checks || []) if (c.state === "yours")
+      out.push({what: `<b>Step ${esc(o.n)}: is this true?</b> ${esc(c.words)}`,
+        acts: [{label: "I see it", go: true, press: `[data-see="${key(o.key)}"][data-n="${Number(c.n)}"][data-shows="1"]`},
+               {label: "I do not see it", press: `[data-see="${key(o.key)}"][data-n="${Number(c.n)}"][data-shows="0"]`}]});
+    if (["cannot", "failed", "unseen"].includes(o.state))
+      out.push({what: `<b>Step ${esc(o.n)} is not done:</b> ${esc(o.state_words)}.` + (o.note ? ` ${esc(o.note)}` : ""),
+        acts: o.state === "unseen" ? [{label: "accept it myself", press: `[data-accept="${key(o.key)}"]`}] : [],
+        input: {k: "redo-" + key(o.key), hint: "Anything its agent should know this time? You may leave this empty."},
+        after: [{label: "hand it to its agent again", go: true, press: `[data-redo="${key(o.key)}"]`, fill: `[data-redowords="${key(o.key)}"]`}]});
+  }
+  for (const h of p.waiting || [])
+    out.push({what: `<b>${esc(h.by || "An agent")} asks for your yes:</b> ${esc(h.question || "")}`, acts: [{label: "answer it in the chat", go: true, hold: h.ask}]});
+  return out;
+}
+function jobDraw(p){
+  if (!p || !JOB.win || p.intention_id !== JOB.id) return;
+  JOB.page = p; JOB.words = p.words;
+  const w = p.work, steps = (w && w.objectives) || [], body = (p.plan && p.plan.body) || {};
+  const done = steps.filter(o => o.state === "done").length, needs = jobNeeds(p);
+  const now = w ? w.says : p.says;
+  const bar = steps.length ? `<div class="jw-bar" role="img" aria-label="${done} of ${steps.length} steps done">${steps.map(o => `<i class="${jobTone(o)}"></i>`).join("")}</div>` : "";
+  const warn = (p.headline || []).concat((p.notes || []).filter(n => String(n).startsWith("This plan was asked to build something that is missing")).slice(-1))
+    .map(h => `<div class="jw-warn"><b>Read this first.</b> ${esc(h)}</div>`).join("") +
+    (p.builds ? `<div class="jw-warn" style="border-color:var(--amber)">This job builds what another job of yours lacks: <b>${esc(p.builds.what)}</b> <button class="jw-btn" data-go="${esc(p.builds.intention_id)}">open that job</button></div>` : "");
+  const act = (a, i, j) => `<button class="jw-btn${a.go ? " go" : ""}" data-need="${i}" data-act="${j}">${esc(a.label)}</button>`;
+  const you = needs.length
+    ? `<section class="jw-you"><h3>Waiting on you: ${needs.length} thing${needs.length === 1 ? "" : "s"}</h3>` + needs.map((n, i) =>
+        `<div class="jw-need"><p>${n.what}</p><div class="jw-acts">${(n.acts || []).map((a, j) => act(a, i, j)).join("")}` +
+        (n.input ? `<input data-k="${esc(n.input.k)}" maxlength="600" placeholder="${esc(n.input.hint)}">` : "") +
+        (n.after || []).map((a, j) => act(a, i, "a" + j)).join("") + `</div></div>`).join("") + `<div class="jw-said">${esc(JOB.said)}</div></section>`
+    : `<section class="jw-you none"><h3>Nothing is waiting on you</h3>` +
+      esc(p.state === "done" ? "This job is finished." : p.state === "stopped" ? "This job was stopped." : ["planning", "checking", "review", "waiting"].includes(p.state)
+        ? "The plan is being written and checked. It will appear here for your yes." : "The agents are working. This window follows the job by itself.") + `<div class="jw-said">${esc(JOB.said)}</div></section>`;
+  const more = o => `<div class="jw-more"><div><span class="k">Who does it:</span> ${esc(o.by)}</div>` +
+    (o.note ? `<div><span class="k">${o.state === "done" ? "What its agent reported:" : "What its agent said:"}</span> ${esc(o.note)}</div>` : "") +
+    (o.acts || []).map(a => `<div><span class="k">Approved act:</span> ${esc(a.words)} (${a.used ? "used" : "not used yet"})</div>`).join("") +
+    ((o.checks || []).length ? `<div class="k">How it was checked:</div>` + o.checks.map(c => `<div style="margin-left:14px">${esc(c.words)}</div>`).join("") : "") +
+    (o.gap ? `<div><span class="k">What it lacks:</span> <b>${esc(o.gap.state_words)}</b>` + (o.gap.note ? `. ${esc(o.gap.note)}` : "") +
+      (o.gap.child ? ` <button class="jw-btn" data-go="${esc(o.gap.child)}">open the job that builds it</button>` : "") + `</div>` : "") + `</div>`;
+  const list = steps.length
+    ? `<h3>The steps, ${done} of ${steps.length} done</h3>` + steps.map(o => `<details class="jw-step ${jobTone(o)}" data-step="${esc(o.key)}"><summary><span class="jw-n">${esc(o.n)}</span>` +
+        `<span class="jw-what">${esc(o.words)}</span><span class="jw-chip">${esc(o.state_words)}</span></summary>${more(o)}</details>`).join("")
+    : (body.objectives || []).length
+      ? `<h3>The plan, version ${esc(p.plan.version)}: ${body.objectives.length} steps</h3>` + (p.summary ? `<p>${esc(p.summary)}</p>` : "") + body.objectives.map((o, i) =>
+          `<details class="jw-step t-idle" data-step="${esc(o.key)}"><summary><span class="jw-n">${i + 1}</span><span class="jw-what">${esc(o.words)}</span><span class="jw-chip">${esc(o.by)}</span></summary>` +
+          `<div class="jw-more"><div><span class="k">Counts as done when:</span> ${esc(o.accept)}</div>` +
+          (o.acts || []).map(a => `<div><span class="k">Act:</span> ${esc(a.tool)}${a.act ? ", " + esc(a.act) : ""} on ${esc(a.target)} (${esc(PLAN_KIND[a.kind] || a.kind)})</div>`).join("") + `</div></details>`).join("")
+      : ["planning", "checking", "review"].includes(p.state) ? `<p>Writing ${esc(p.round)} of at most ${esc(p.rounds_max)}.</p>` : "";
+  const html = `<p class="jw-now">${esc(now)}</p>` + bar + warn + you + list;
+  const box = JOB.win.querySelector('[data-jw="body"]');
+  JOB.win.querySelector('[data-jw="title"]').textContent = p.words || "Your job";
+  JOB.win.querySelector('[data-jw="stop"]').hidden = ["done", "stopped"].includes(p.state);
+  if (html !== JOB.html){
+    const kept = {}, opened = new Set(), at = box.scrollTop, foc = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
+    box.querySelectorAll("input[data-k]").forEach(i => kept[i.dataset.k] = i.value);
+    box.querySelectorAll("details.jw-step[open]").forEach(x => opened.add(x.dataset.step));
+    const all = box.querySelector("details.jw-all"), allOpen = all && all.open;
+    JOB.html = html;
+    box.innerHTML = html + `<details class="jw-all"${allOpen ? " open" : ""}><summary>Everything about this job (the long page: the plan as written, the critic, the reviewers, every earlier moment)</summary></details>`;
+    box.querySelector("details.jw-all").appendChild(JOB.card);
+    box.querySelectorAll("input[data-k]").forEach(i => { if (kept[i.dataset.k]) i.value = kept[i.dataset.k]; if (foc && i.dataset.k === foc) i.focus(); });
+    box.querySelectorAll("details.jw-step").forEach(x => { if (opened.has(x.dataset.step)) x.open = true; });
+    box.scrollTop = at;                            // the reader keeps their place
+    box.querySelectorAll("[data-go]").forEach(b => b.onclick = e => { e.preventDefault(); jobOpen(b.dataset.go); jobList(); });
+    box.querySelectorAll("[data-need]").forEach(b => b.onclick = async () => {
+      const n = jobNeeds(JOB.page)[Number(b.dataset.need)]; if (!n) return;
+      const j = b.dataset.act, a = String(j).startsWith("a") ? (n.after || [])[Number(j.slice(1))] : (n.acts || [])[Number(j)]; if (!a) return;
+      if (a.hold){ toggleChat(true); jobPlace(); if (!JOB.win.style.right) JOB.win.classList.remove("open"); JOB.said = "The question is pinned in the chat, above the box where you type."; jobDraw(JOB.page); return drawOwnHold(a.hold); }
+      const i = n.input ? box.querySelector(`input[data-k="${n.input.k}"]`) : null;
+      jobPress(a.press, a.fill ? {[a.fill]: i ? i.value : ""} : null);
+      if (i) i.value = "";
+    });
+  }
+  JOB.card._since = Date.now();                    // an open window follows its job for as long as it is open
+}
+const drawPlanCard = drawPlan;                  // the job window reads every page its own card is drawn from
+drawPlan = function(d, p, then){
+  const out = drawPlanCard(d, p, then);
+  if (d._job){ if (!then) jobDraw(p); }
+  else if (p && p.intention_id && !d.querySelector("[data-win]")){   // a card in the chat offers the window
+    const b = document.createElement("button");
+    b.className = "copybtn"; b.dataset.win = "1"; b.textContent = "open the job window"; b.style.cssText = "float:right;margin:0 0 6px 10px;opacity:1;color:var(--ink);border-color:var(--dim)";
+    b.onclick = e => { e.stopPropagation(); jobWindow(p.intention_id); };
+    d.insertBefore(b, d.firstChild);
+  }
+  return out;
+};
 async function keptWords(text){                // "my kept plans" · "how my jobs went" (0.3.0 slice 7: CLOSE AND LEARN)
   const kept = /^(?:show |list )?my kept plans?\s*[.!?]?$/i.test(text), went = /^how (?:did )?my jobs (?:went|go)\s*[.!?]?$/i.test(text);
   if (!kept && !went) return false;
@@ -3008,10 +3244,11 @@ async function planWords(text){                // "my plans"
   el("msg mine", esc(text));
   const r = await fetch("/plans").then(x => x.ok ? x.json() : null).catch(()=>null);
   const rows = (r && r.plans) || [];
-  const live = rows.filter(p => p.state !== "stopped"), stopped = rows.length - live.length;   // JB's first real job: four stopped tries stood in front of the one live job
-  live.slice(0, 5).reverse().forEach(p => { const d = PLAN_CARDS[p.intention_id]; if (d) d.remove(); delete PLAN_CARDS[p.intention_id]; planCard(p.intention_id); });
-  if (!live.length) sysline(r ? "No plan is being written for you, and none is waiting to be read." : "the kernel did not answer");
-  if (stopped) sysline(`${stopped} stopped job${stopped === 1 ? " is" : "s are"} not shown here. The Analyzer lists every job, stopped ones too.`);
+  const live = rows.filter(p => !["stopped", "refused"].includes(p.state)), stopped = rows.length - live.length;   // JB's first real job: four stopped tries stood in front of the one live job
+  if (!r) sysline("the kernel did not answer");
+  else if (!rows.length) sysline("No plan is being written for you, and none is waiting to be read.");
+  else { jobWindow(live.length ? live[0].intention_id : undefined);   // JB, 2026-12-31: jobs are followed in their own window, not in the chat
+    sysline(`Your jobs are open in the job window: ${live.length} open` + (stopped ? `, ${stopped} stopped or set aside` : "") + `. A question that needs your yes is still pinned here in the chat.`); }
   return true;
 }
 
@@ -3160,7 +3397,7 @@ function onDelta(d){
       `<div class="who">…thinking aloud</div><span class="txt"></span>`);
   }
   line._stream.querySelector(".txt").textContent += d.text;
-  log.scrollTop = log.scrollHeight;
+  logDown();
 }
 
 function renderOutcome(id, v, line){
@@ -3231,7 +3468,7 @@ function renderOutcome(id, v, line){
     const b = document.createElement("button"); b.className = "summarize"; b.textContent = "propose it";   // W22: no backticks required
     b.title = `sends “${v.offer.ask}” to the monitor — the interlock (“expected impact?”, Cancel default) then arrives`;
     b.onclick = () => { b.remove(); send(v.offer.ask, `propose it — on your word → monitor${v.offer.words ? ` · “${esc(v.offer.words)}”` : ""}`, ["monitor"]); };
-    (line._into || log).appendChild(b); log.scrollTop = log.scrollHeight;
+    (line._into || log).appendChild(b); logDown();
   }
   if (v.status === "replied" && typeof litFromJourney === "function") litFromJourney(v);   // sp9 THE TRUE GRAPH: the hops light the canvas
   if (v.replied_at){                         // P7: who took it, on which
@@ -3536,7 +3773,7 @@ function offerSummarize(fan){
          + "resident's words as your own.\n\n" + parts,
          "summarize these together — on your word → librarian", ["librarian"]);
   };
-  log.appendChild(b); log.scrollTop = log.scrollHeight;
+  log.appendChild(b); logDown();
 }
 
 document.getElementById("chat-in").addEventListener("keydown",
@@ -4162,7 +4399,7 @@ function offerIntentions(rows, verb, head){       // the choice, one click each 
     row.onclick = () => actOnIntention({ref: i.intention_id, words: i.words}, verb);
     box.appendChild(row);
   });
-  log.scrollTop = log.scrollHeight;
+  logDown();
 }
 function stopItLink(id){                          // W56: "stop it" on a routed or parked ask's line — rule 11, one click
   const a = document.createElement("a"); a.href = "#"; a.textContent = "  ·  stop it"; a.className = "stopit";
@@ -6615,7 +6852,7 @@ async function listSessions(){
     row.onclick = () => loadSession(s.session_id);
     box.appendChild(row);
   });
-  log.scrollTop = log.scrollHeight;
+  logDown();
 }
 async function drawOwnHold(id){                 // JB's walk 2026-12-31: a question the kernel holds for this person (a card's approve, or one found waiting in a loaded session) is drawn with its Cancel and Yes, or the page says why it could not
   if (PENDING[id] && PENDING[id]._row) return;
@@ -6649,7 +6886,14 @@ async function loadSession(x){
   popAllFocus();
   clearDisplay();
   MITL_SAID = false; loadMitl(); loadIncludes();    // the toggle is per session (P6 sp3) · sp5: the summoned too
+  // JB, 2026-12-31: the kernel's own messages to agents for a job (a step handed out, a plan to check) were drawn as if the person had typed them
+  const KERNEL_SENT = /^(DO THIS OBJECTIVE|WRITE THE PLAN|CHECK THIS PLAN|REVIEW THIS PLAN|CHECK THIS OBJECTIVE|LOOK BACK ON THIS JOB|the change: |grader, grade the reply)/;
+  let unshown = 0;
   for (const a of v.asks){                       // the session, whole, in order
+    if (KERNEL_SENT.test(a.text || "")){
+      if (a.status === "awaiting-confirm") await drawOwnHold(a.ask_id);   // a question that waits for a yes is always shown
+      unshown++; continue;
+    }
     el("msg mine", esc(a.text) + (a.target ? `<div class="who" style="text-align:right">→ ${esc(a.target)}</div>` : ""));
     const name = NAMES[a.served_by] || a.target || "orreth";
     if (a.status === "replied" || a.status === "cancelled" || a.status === "awaiting-confirm" || a.status === "refused"){
@@ -6665,6 +6909,7 @@ async function loadSession(x){
     }
   }
   sysline(`session ${esc(id.slice(4, 10))} loaded · ${v.asks.length} ask${v.asks.length === 1 ? "" : "s"} · continue here`);
+  if (unshown) sysline(`${unshown} message${unshown === 1 ? "" : "s"} the kernel sent to agents for your jobs ${unshown === 1 ? "is" : "are"} not shown here. Say: my plans, to see that work in the job window.`);
 }
 async function sessionWords(text){               // typed words equal every click
   const t = text.toLowerCase().replace(/[.!?]+$/, "").trim();
@@ -6747,7 +6992,7 @@ async function exportWords(text){                // "export compliance" · "… 
     if (blob) download(`orreth-compliance-${stamp}.csv`, blob); else sysline("the export door did not answer");
   };
   box.appendChild(dl);
-  log.scrollTop = log.scrollHeight;
+  logDown();
   return true;
 }
 document.getElementById("ses-list").onclick = listSessions;

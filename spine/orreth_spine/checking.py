@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8c, THE KERNEL CHECKS "DONE" FOR ITSELF (JB's word 2026-12-31: "just finished answering 1-18. let's get back to work") · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `did_words`: the check is shown the tool calls the kernel recorded on the objective · 2026-12-31
 """THE KERNEL CHECKS "DONE" FOR ITSELF (section 8c of `docs/rearch/0.3.0-how-it-works-today.md`).
 
 Until now an objective was done when its agent said so. Now the agent's report only starts a
@@ -139,9 +140,25 @@ def misrouted(body, known: dict) -> list[str]:
     return out
 
 
-def check_ask(words: str, o: dict, said: str, lines, acts) -> str:
+DID_HEAD = "WHAT THE KERNEL'S OWN RECORD SHOWS ITS AGENT DID ON THIS OBJECTIVE (each tool it called, and what the tool answered; this is the record, not the agent's word)"
+DID_NOTHING = "- it called no tool"
+DID_MAX = 12                          # the last calls shown to the check
+DID_WORDS = 300
+
+
+def did_words(calls) -> str:
+    """The calls of tools the kernel recorded on an objective, as the check reads them. `calls`:
+    `[{tool, act, ok, result}]`, oldest first; the last `DID_MAX` are shown."""
+    rows = [c for c in calls or [] if isinstance(c, dict) and c.get("tool")][-DID_MAX:]
+    out = [f"- {_line(c.get('tool'))}{' (' + _line(c.get('act')) + ')' if c.get('act') else ''}: "
+           f"{'the tool answered' if c.get('ok') else 'the call failed'}: {_line(c.get('result'), DID_WORDS) or 'nothing'}" for c in rows]
+    return "\n".join([DID_HEAD + ":"] + (out or [DID_NOTHING]))
+
+
+def check_ask(words: str, o: dict, said: str, lines, acts, did=None) -> str:
     """What the second agent is handed. `o`: the objective (`words`, `accept`). `lines`: the lines it
-    is to judge, `[{n, statement}]`. `acts`: `[{words, used}]`, what the kernel's record holds."""
+    is to judge, `[{n, statement}]`. `acts`: `[{words, used}]`, what the kernel's record holds. `did`:
+    the tool calls the kernel recorded on this objective (`did_words`), when the caller read them."""
     return "\n".join([
         f"{CHECK_HEAD}. Another agent says it did this objective. You did not do the work and you change nothing. "
         "For each numbered line, decide from what is shown here whether it can be seen to be true.",
@@ -151,6 +168,7 @@ def check_ask(words: str, o: dict, said: str, lines, acts) -> str:
         f"WHAT ITS AGENT REPORTED: {_line(said, 400) or 'nothing'}",
         "WHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:",
         *([f"- {_line(a.get('words'))}: {'carried out' if a.get('used') else 'not carried out'}" for a in acts or []] or ["- it had no act that changes anything"]),
+        *([did_words(did)] if did is not None else []),
         "THE LINES TO CHECK:",
         *[f"{x.get('n')}. {_line(x.get('statement'))}" for x in lines or []],
         "Answer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that "

@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): what the first real job taught, as proofs · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): the two new behaviours, as a proof · 2026-12-31
 """Slice 6's laws, proven on JB's Tavily sentence: when an agent says it could
 not do its objective, the kernel does not stop and does not build anything by
 itself. It opens a job under the first, with the same owner, carrying never
@@ -396,4 +397,28 @@ def test_a_plan_to_build_what_is_missing_that_cannot_build_it_says_so(pg, world)
     _planned(pg, child, fix)
     page = planning.view(pg, child, person=me)
     assert page["state"] == "proposed" and planning.NEEDS_KERNEL in page["notes"]
+
+
+def test_a_plan_that_cannot_build_its_part_never_starts_by_itself_and_the_check_reads_the_record(pg, world):
+    """JB's first real job, the second half: a job opened to publish a skill wrote a ten-step plan that only read, so it started with no yes,
+    though its own page said it could not build its part. And the check was never shown the draft the kernel had on record."""
+    me = world["me"]
+    _here(pg, *CREW)
+    iid = _job(pg, me)
+    first = _row(pg, iid, "add-server")
+    _says(pg, first["ask"], cannot=NO_ADDRESS)
+    delivery.turn(pg)
+    child = gaps.listing(pg, iid)[1]["child"]
+    fix = _fix(change=False)                                   # it only reads: by rule it would need no approval
+    fix["gaps"] = [{"words": "No tool hands the address to the toolkeeper"}]
+    _planned(pg, child, fix)
+    page = planning.view(pg, child, person=me)
+    assert page["state"] == "proposed" and planning.NEEDS_KERNEL in page["notes"] and planning.APPROVED_BY_RULE not in page["notes"]
+    assert delivery.rows(pg, plans.latest(pg, child)["plan_id"]) == [], "nothing of it was handed out"
+
+    # the check is handed what the kernel recorded of the tools the agent called on the objective
+    pg.execute("INSERT INTO spine_tool_calls (did, tool, args, ok, result, ask) VALUES ('did:x', 'draft', %s, true, 'saved the draft d1 under the seat', %s)",
+               (json.dumps({"name": "d1"}), first["ask"]))
+    assert delivery._did(pg, first["ask"]) == [{"tool": "draft", "act": None, "ok": True, "result": "saved the draft d1 under the seat"}]
+    assert "- draft: the tool answered: saved the draft d1 under the seat" in checking.check_ask("j", {}, "s", [], [], delivery._did(pg, first["ask"]))
 

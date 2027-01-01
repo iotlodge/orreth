@@ -3,6 +3,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a job that writes a kept plan's next version is never laid out for work · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a report of done opens the check: the kernel's own reads, the second agent, the owner's look, back once, the owner's accept · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): an objective is handed out with the whole plan, what was said about it and the job's state by the record (`context_words`); an agent that could not think leaves it not started · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `_did`: the recorded tool calls of an objective, read for its check · 2026-12-31
 """EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE.
 
 Slice 4 ended with an approved plan and a tool door that reads it. Nothing
@@ -552,6 +553,27 @@ def kernel_check(conn, plan: dict, check: str, target: str) -> tuple[str, str]:
     return "unclear", "The kernel has no such check."
 
 
+def _did(conn, ask: str | None) -> list[dict]:
+    """The tool calls the kernel recorded under one piece of work, oldest first: the check reads them
+    (JB's first real job: a saved draft and a registration were on record, and the check was never shown them)."""
+    if not ask:
+        return []
+    cur = conn.cursor()
+    cur.execute("SELECT to_regclass('spine_tool_calls') IS NOT NULL")
+    if not cur.fetchone()[0]:
+        return []
+    cur.execute("SELECT tool, args, ok, result FROM spine_tool_calls WHERE ask = %s ORDER BY call_id", (ask,))
+    out = []
+    for tool, args, ok, result in cur.fetchall():
+        try:
+            a = json.loads(args) if isinstance(args, str) else (args or {})
+        except ValueError:
+            a = {}
+        act = next((str(a[k]) for k in plans.ACT_ARGS if isinstance(a, dict) and isinstance(a.get(k), str) and a[k].strip()), None)
+        out.append({"tool": tool, "act": act, "ok": bool(ok), "result": result})
+    return out
+
+
 def _check(conn, making: dict, it: dict, plan: dict, r: dict) -> str | None:
     """One objective that is being checked moves on as far as it can. Returns what it became
     (`done` · `back` · `look` · `unseen`), or None when nothing changed."""
@@ -576,7 +598,7 @@ def _check(conn, making: dict, it: dict, plan: dict, r: dict) -> str | None:
         if not r["check_ask"]:
             o = next((o for o in objectives(plan["body"]) if o["key"] == key), {})
             acts = [{"words": checking.act_words(x), "used": bool(x.get("used_at"))} for x in plans.lines_of(conn, pid) if x.get("objective") == key]
-            text = checking.check_ask(making["words"], o, r["note"], mine, acts)
+            text = checking.check_ask(making["words"], o, r["note"], mine, acts, _did(conn, r.get("ask")))
             ask = None
             if _here(conn, checking.CHECKER) and planning._can(conn, checking.CHECKER, making.get("min_depth")):
                 try:

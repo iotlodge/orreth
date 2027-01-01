@@ -4326,6 +4326,10 @@ ask: more building per test run. Both are in the Console only; neither kernel ch
 | 268 | The critic is shown what it said about the version before. When the owner sends a plan back, the critic's open points are kept on the job's notes and go to the planner and the critic. When the owner asks for a plan again, the planner builds on the plan as it stood. Mine. |
 | 269 | A reviewer whom the plan gives an objective is asked to say `stop` when it could not do that objective from what it will be handed. Only reviewers are asked this; an agent that does work and reviews nothing is not. Mine. |
 | 270 | A job that builds what another job lacks is told to build only that. When its own plan says part cannot be built with the tools here, its page says first that a plan cannot get past that and the kernel itself must change. Mine. |
+| 271 | **Fifth piece of the walk fixes, after JB's first real job ran four of its six steps.** A call is matched to an approved act on the target's name: a planner's note in brackets after the name is not part of it, and the planner is told a target is the name alone. Before, `tavily (locator …)` matched nothing, so JB was asked again for an act he had approved and the check then called it "not carried out". Mine. |
+| 272 | The check of a step is shown the tool calls the kernel recorded on it, each with what the tool answered. Before, it saw only the agent's own report and the plan's approved acts, so a saved draft and a registration that were on record were "not shown". Mine. |
+| 273 | A plan opened to build what another job lacks, whose own plan says part cannot be built, never starts by itself, even when it only reads. Its owner decides. Mine. |
+| 274 | **The job window.** A job is followed in one window beside the chat: one sentence for where it stands, one box for everything that waits on the owner, each step with its state. The chat keeps only what must be answered there. The window presses the card's own buttons, so each act has one way to be done. Mine; JB asked for the window, the layout is my choice and his to change. |
 
 ---
 

@@ -8,6 +8,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the planner is told how each line is checked; a line the kernel can read for itself sends the plan back once; a waiting job tells its owner once · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): every planning ask carries the job's state by the kernel's record and the owner's words; the critic and reviewers also get the owner's form answers (`standing_words` · `owner_words`) · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the plan limits are told up front; a plan over a limit keeps what was learned; an agent that could not think stops the job with the true reason; the critic's earlier points are carried; a reviewer is asked about its own objective; a plan to build what is missing that cannot build it says so · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): a plan that says itself it cannot build its part never starts by itself; the planner is told a target is a name alone · 2026-12-31
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -178,7 +179,8 @@ def answers_words(answered) -> str:
 
 LIMITS_WORDS = (f"LIMITS THE KERNEL KEEPS: at most {plans.OBJECTIVES_MAX} objectives; at most {plans.LINES_MAX} acts, things to be seen"
                 f" or dependencies under one objective; every piece of words under {plans.WORDS_MAX} characters. A plan over a limit"
-                " is not kept, so write short.")
+                " is not kept, so write short. An act's target is the exact name of the one thing it acts on and nothing else:"
+                " no brackets and no extra words. Where it connects and which secrets it uses go in the objective's words.")
 NOT_KEPT_WHY = "The plan you wrote last was not kept, so the plan shown below is the one before it. Write the whole plan again, keeping what was good."
 AGAIN_WHY = "The owner asked for the plan to be written again. Build on the plan as it stood, and fix what the critic said about it."
 CRITIC_HAD_NOTE = "When you sent it back, the critic's open points were: "
@@ -720,13 +722,16 @@ def _propose(conn, row: dict, it: dict, rs: list) -> None:
     plans.propose(conn, row["plan_id"], cause=CAUSE_PROPOSED)
     from . import closing
     # slice 4: a plan that only reads needs no approval (JB's decision 2). Step D: a plan that becomes a kept plan's next version always needs its owner's yes.
-    by_rule = closing.evolves(conn, row["intention_id"]) is None and plans.approve_by_rule(conn, row["plan_id"]) is not None
+    from . import gaps
+    body = (plans.get(conn, row["plan_id"]) or {}).get("body") or {}
+    # JB's first real job: a plan that says itself it cannot build what it was opened for never starts by itself, even when it only reads
+    needs_kernel = bool(gaps.builds(conn, row["intention_id"]) and (body.get("gaps") or []))
+    by_rule = (not needs_kernel and closing.evolves(conn, row["intention_id"]) is None
+               and plans.approve_by_rule(conn, row["plan_id"]) is not None)
     said = levers.kernel_row(conn, person=row["person"], session=row["session"], text=row["words"],
                              reply=READY_READS if by_rule else READY, parent_marker=it["marker"])
     notes = list(row.get("notes") or []) + ([APPROVED_BY_RULE] if by_rule else [])
-    from . import gaps
-    body = (plans.get(conn, row["plan_id"]) or {}).get("body") or {}
-    if gaps.builds(conn, row["intention_id"]) and (body.get("gaps") or []) and NEEDS_KERNEL not in notes:
+    if needs_kernel and NEEDS_KERNEL not in notes:
         notes.append(NEEDS_KERNEL)                 # a job that builds what is missing, whose own plan says part cannot be built
     _set(conn, row["making_id"], "approved" if by_rule else "proposed", reviews=rs, critique=row.get("critique"), notes=notes, said_ask=said)
 
