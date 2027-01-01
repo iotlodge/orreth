@@ -9,7 +9,7 @@
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 47
+    "version": 48
    }
   },
   {
@@ -25,6 +25,7 @@
      "spine_associations",
      "spine_authenticators",
      "spine_benches",
+     "spine_betters",
      "spine_body_seats",
      "spine_builtins",
      "spine_challenges",
@@ -100,7 +101,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 81
+    "count": 82
    }
   }
  ]

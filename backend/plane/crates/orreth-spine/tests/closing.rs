@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a kept plan that does worse is set aside, put back, and sent to be written again; keeping the plan of a job much depends on is asked like its approval · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check, and holds the kernel's own write-it-again job · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the proofs follow the stronger approvals (code or passkey for retire and register) · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): step 13, a job that went badly opens the job that writes a better skill · 2027-01-01
 //! SLICE 7 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test closing -- --nocapture
@@ -24,7 +25,7 @@
 use orreth_spine::bridge::{glass_path, light, Config};
 use orreth_spine::world::{token_hex, World};
 use orreth_spine::mind::{Door, Told};
-use orreth_spine::{closing, intake, planning, proof, proof_live, rails, reply};
+use orreth_spine::{bettering, closing, intake, planning, proof, proof_live, rails, reply};
 use serde_json::{json, Value};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -847,6 +848,52 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
     let r = g.client().query_one("SELECT name, version, carried FROM spine_saved_plans WHERE intention_id = $1", &[&big]).await.unwrap();
     assert_eq!((r.get::<_, String>(0), r.get::<_, i32>(1)), ("onboard-linkup".to_string(), 1));
     assert!(r.get::<_, String>(2).contains("\"criticality\": \"high\"") || r.get::<_, String>(2).contains("\"criticality\":\"high\""));
+
+    // 13. evolution, first piece: a step keeps the skills its agent held; a job with a step that went badly opens ONE job under it,
+    //     whose plan only writes a draft and still waits for its owner's yes; the critic is handed the skill and what went badly
+    g.client()
+        .execute(
+            "INSERT INTO spine_wear (scope, did, body, life, component, kind, hash, version) VALUES ($1, $2, 'toolkeeper', 1, 'bring-a-tool-server.skill', 'skill', 'sha256:s', 1)",
+            &[&u, &format!("did:orreth:agent:toolkeeper-{tok}")],
+        )
+        .await
+        .unwrap();
+    let rough = approved(port, &g, &jb, &TAVILY.replace("Tavily", "Exa"), &plain, &three()).await;
+    let pic = pic_at(port, &jb, &rough, "add-server", "asked").await;
+    assert_eq!(node(&pic, "add-server")["held"], json!([{"name": "bring-a-tool-server", "version": 1}]), "{pic}");
+    g.client().execute("UPDATE spine_plan_objectives SET backs = 2 WHERE intention_id = $1 AND key = 'add-server'", &[&rough]).await.unwrap();
+    finished(port, &g, &jb, &rough).await;
+    let page = close_at(port, &jb, &rough, "looking").await;
+    let mut better = page["better"].clone();
+    for _ in 0..40 {
+        if better["child"].is_string() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        better = knock(port, "GET", &format!("/plans?intention={rough}"), None, &jb).await.1["page"]["better"].clone();
+    }
+    let child = s(&better["child"]);
+    assert!(!child.is_empty(), "a job is opened under the one that went badly: {better}");
+    assert_eq!((&better["what"], &better["steps"][0]["key"], &better["steps"][0]["backs"]), (&json!("the skill bring-a-tool-server"), &json!("add-server"), &json!(2)), "{better}");
+    assert_eq!(told(&g, &me).await, bettering::SAID_OPENED.replace("{what}", "the skill bring-a-tool-server"));
+    let r = g.client().query_one("SELECT parent, words FROM spine_intentions WHERE intention_id = $1", &[&child]).await.unwrap();
+    assert_eq!(r.get::<_, Option<String>>(0).as_deref(), Some(rough.as_str()));
+    assert!(r.get::<_, String>(1).starts_with("Write a better version of the skill bring-a-tool-server, as a draft for the owner to publish."));
+    let body = json!({"summary": "The critic writes the next version of the skill as a draft.",
+      "objectives": [{"key": "better-skill", "words": "Write the next version of the skill bring-a-tool-server as a draft", "accept": "A draft of the skill is under the owner's name",
+                      "by": "critic", "observations": [{"statement": "The draft says what changed and why"}],
+                      "acts": [{"tool": "propose", "target": "bring-a-tool-server", "kind": "change"}]}],
+      "gaps": []});
+    let cpage = planned(port, &g, &jb, &child, &body, "proposed").await;
+    assert_eq!(cpage["betters"]["intention_id"], json!(rough), "{cpage}");
+    assert!(!cpage["notes"].as_array().unwrap().iter().any(|n| n == planning::APPROVED_BY_RULE), "its owner's yes, always: {cpage}");
+    assert_eq!(cpage["notes"][0], json!(bettering::NOTE.replace("{what}", "the skill bring-a-tool-server")));
+    yes(port, &g, &jb, &child).await;
+    let pic = pic_at(port, &jb, &child, "better-skill", "asked").await;
+    let text = ask_row(&g, &s(&node(&pic, "better-skill")["ask"])).await.0;
+    assert!(text.contains(bettering::SKILLS_HEAD) && text.contains(bettering::BAD_HEAD) && text.contains("A check handed it back 2 times."), "{text}");
+    let n: i64 = g.client().query_one("SELECT count(*) FROM spine_betters WHERE intention_id = $1", &[&rough]).await.unwrap().get(0);
+    assert_eq!(n, 1, "one such job a closed job");
 
     lit.stop().await;
     let _ = std::fs::remove_dir_all(&home);

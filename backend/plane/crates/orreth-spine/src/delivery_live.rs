@@ -6,6 +6,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `did`: the recorded tool calls of an objective, read for its check · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): accept after a check refused and the agent then could not; the "published" check finds a craft by its draft's name · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a step's line about its own job being closed is read as shown · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the hand-out keeps the skills a step's agent held, the critic of a job that writes a better skill is handed the skill, and the page shows what was held · 2027-01-01
 //! EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE — on the ground.
 //!
 //! `open_for` lays an approved plan's objectives out, all not started. `turn` is the kernel's beat:
@@ -135,6 +136,7 @@ async fn hand(g: &mut Ground, w: &World, m: &Value, it: &Value, plan: &Value, ke
     if !move_to(g, &w.scope, plan_id, key, "asked", CAUSE_ASKED, None, &["waiting"]).await? {
         return Ok(());
     }
+    crate::bettering_live::keep_held(g, &w.scope, plan_id, key, by).await?; // evolution, first piece: the skills its agent holds now, kept with the step
     let earlier: Vec<Value> = got.iter().filter(|r| o["depends"].as_array().is_some_and(|d| d.contains(&r["key"]))).map(|r| json!({"key": r["key"], "said": r["note"]})).collect();
     let lines = json!(plans_live::lines_of(g, &w.scope, plan_id).await?);
     let built = json!(crate::gaps_live::built_for(g, &w.scope, plan_id, key).await?); // slice 6: handed out again after what it lacked was built
@@ -144,7 +146,8 @@ async fn hand(g: &mut Ground, w: &World, m: &Value, it: &Value, plan: &Value, ke
     let extra = if by == "security" {
         Some(crate::chips::refusals_words(&json!(crate::chips_live::refusals_for(g.client(), &w.scope, None, 24).await?), None))
     } else {
-        None
+        // a job that writes a better skill: each skill as it stands, and what went badly
+        crate::bettering_live::extra_for(g, &w.scope, m["intention_id"].as_str().unwrap_or_default()).await?
     };
     let standing = crate::planning::standing_words(m["intention_id"].as_str().unwrap_or_default(), it["active"] == json!(false), &crate::planning::owner_words(&m["notes"]), None, &[]);
     let ctx = crate::delivery::context_words(&crate::planning::plan_words(&plan["body"]), &crate::planning::said_before_words(&m["critique"], &m["reviews"]), &standing, extra.as_deref());
@@ -675,6 +678,14 @@ pub async fn view(g: &Ground, scope: &str, intention_id: &str, person: &str, at:
         }
     }
     out["gaps"] = json!(gaps);
+    // evolution: the skills each step's agent held when it was handed out
+    let held = crate::bettering_live::held_by_key(g, scope, plan_id).await?;
+    if let Some(nodes) = out["objectives"].as_array_mut() {
+        for n in nodes {
+            let h = held[n["key"].as_str().unwrap_or_default()].clone();
+            n["held"] = if h.is_null() { json!([]) } else { h };
+        }
+    }
     Ok(out)
 }
 

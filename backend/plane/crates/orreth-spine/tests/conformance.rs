@@ -38,6 +38,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the four new kinds · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `checking_ask` takes `did` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the kinds `checking_may_accept` and `mcp_take`; `mcp_server_manifest` takes `take` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the `better_*` kinds (bettering-v0) · 2027-01-01
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -47,7 +48,7 @@
 //! The one test fails on any ported kind's mismatch, and on a ported kind the
 //! runner has no arm for (the list and the dispatch must agree).
 
-use orreth_spine::{checking, closing, depth, delivery, drawing, gaps, 
+use orreth_spine::{bettering, checking, closing, depth, delivery, drawing, gaps, 
     ask, beat, body, canonical, cells, content_hash, desk, doors, envelope, export, intent,
     kernel_self, levers, mcp, memory, mitl, placement, profile, proof, rails, seat, services,
     stable, tools, watch, levels, crafts, character, plans, planning, intake, experiments, operating, chips, benches, ids, passkey, approvals, identities, origin, firstlight, chain, objectives};
@@ -107,6 +108,7 @@ const PORTED_KINDS: &[&str] = &[
     "drawing", "drawing_names",
     "delivery_objectives", "delivery_ready", "delivery_picture", "delivery_ask", "delivery_outcome", "delivery_at", "delivery_names",
     "gap_job_words", "gap_follow", "gap_may_open", "gap_not_built", "gap_names", // slice 6 (gaps-v0): the gap road
+    "better_held", "better_bad", "better_what", "better_why_not", "better_job_words", "better_critic_words", "better_names", // evolution, first piece (bettering-v0)
     "closing_score", "closing_says", "closing_look_ask", "closing_dur", "closing_money", "closing_lessons", "closing_name", "closing_alike",
     "closing_match", "closing_prefill", "closing_start", "closing_compare", "closing_summary", "closing_names",
     // 0.3.0 section 8b, steps B and C (depth-v0): depth chooses the model, and the minimum depth
@@ -2278,6 +2280,18 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "closing_fits" => same!(json!(closing::fits(&inp["job"], &inp["kept"])), exp["why"].clone(), "why a kept plan is not offered"),
         "closing_offer" => same!(closing::offer(&inp["words"], &inp["kept"], &inp["carry"]), exp.clone(), "what the form says about kept plans"),
         "closing_evidence" => same!(json!(closing::evidence(&inp["numbers"], &inp["looked"], &inp["note"])), exp["lines"].clone(), "the evidence at the keep button"),
+        // 0.3.0 evolution, first piece (bettering-v0): a job that went badly writes a better skill
+        "better_held" => same!(json!(bettering::held_of(&inp["worn"])), exp["held"].clone(), "the skills held"),
+        "better_bad" => {
+            let bad = json!(bettering::bad_steps(&inp["objectives"], &inp["rows"], &inp["checks"]));
+            let sk = json!(bettering::skills_of(&bad));
+            same!(json!({"steps": bad, "skills": sk, "what": bettering::what_words(&sk), "said": bettering::bad_words(&bad)}), exp.clone(), "the steps that went badly");
+        }
+        "better_what" => same!(json!(bettering::what_words(&inp["skills"])), exp["what"].clone(), "the skills in words"),
+        "better_why_not" => same!(json!(bettering::why_not(inp["top"].as_bool().unwrap(), inp["is_next"].as_bool().unwrap(), &inp["bad"], &inp["skills"])), exp["why"].clone(), "why no job is opened"),
+        "better_job_words" => same!(json!(bettering::job_words(&inp["job"], &inp["bad"], &inp["skills"])), exp["words"].clone(), "the words of the job"),
+        "better_critic_words" => same!(json!(bettering::critic_words(&inp["skills_now"], &inp["bad"])), exp["text"].clone(), "what the critic is handed"),
+        "better_names" => same!(bettering::names(), exp.clone(), "names"),
         // 0.3.0 THE INTENTION ENGINE, slice 6 (gaps-v0): the gap road
         "gap_job_words" => same!(
             json!(gaps::job_words(s(&inp["source"]), s(&inp["job"]), s(&inp["what"]), inp["by"].as_str(), inp["why"].as_str())),

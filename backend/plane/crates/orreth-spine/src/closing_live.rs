@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): keeping the plan of a job much depends on is held and asked (`keep` · `keep_in`) · a kept plan that does worse is set aside and its owner told · `back` · `evolve` · `keep_next` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): rows 15 to 17: the close reads the checks; a set-aside plan whose job was wholly checked is sent to be written again by the kernel; the critic's look back waits for a model · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a form carries `depth_help` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): a finished job that went badly opens the job that writes a better skill · 2027-01-01
 //! CLOSE AND LEARN — on the ground.
 //!
 //! `turn` is the kernel's beat: a job whose work is done is counted from the record, its plan is
@@ -229,7 +230,7 @@ async fn here(g: &Ground, scope: &str, name: &str) -> Result<bool, RoadError> {
 /// The kernel's beat for closing: `{closed, looking, looked, stopped}`.
 pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     let scope = w.scope.clone();
-    let (mut closed, mut looking, mut looked_n, mut aside_n, mut evolved) = (0, 0, 0, 0, 0);
+    let (mut closed, mut looking, mut looked_n, mut aside_n, mut evolved, mut bettering) = (0, 0, 0, 0, 0, 0);
     let kept_next = keep_next(g, w).await?;
     // a stopped job's approved plan is closed too, so the record does not show a plan in force that covers nothing (owed since slice 4)
     let stopped = g
@@ -340,6 +341,11 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
                 evolved += 1;
             }
         }
+        // evolution, first piece: a job that went badly opens the job that writes a better skill
+        let is_next = evolves(g, &scope, &intention).await?.is_some();
+        if crate::bettering_live::open_for(g, w, &m, &it, &plan, is_next).await? {
+            bettering += 1;
+        }
         if ask.is_some() {
             looking += 1;
         } else {
@@ -386,7 +392,11 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         looked_n += 1;
         closed += 1;
     }
-    Ok(json!({"closed": closed, "looking": looking, "looked": looked_n, "stopped": stopped.len(), "aside": aside_n, "kept_next": kept_next, "evolved": evolved}))
+    let mut moved = json!({"closed": closed, "looking": looking, "looked": looked_n, "stopped": stopped.len(), "aside": aside_n, "kept_next": kept_next, "evolved": evolved});
+    if bettering > 0 {
+        moved["bettering"] = json!(bettering);
+    }
+    Ok(moved)
 }
 
 /// A job's close as its page shows it; null when the job is not closed.

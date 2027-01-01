@@ -11,6 +11,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): a plan that says itself it cannot build its part never starts by itself; the planner is told a target is a name alone · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the planner is told how a draft is published, to name the tools a server gives, and to register before the review · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the plan's question and page take the strength of the strongest covered line · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): a job that writes a better skill is never approved by rule; the page's `better` and `betters` · 2027-01-01
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -732,7 +733,9 @@ def _propose(conn, row: dict, it: dict, rs: list) -> None:
     body = (plans.get(conn, row["plan_id"]) or {}).get("body") or {}
     # JB's first real job: a plan that says itself it cannot build what it was opened for never starts by itself, even when it only reads
     needs_kernel = bool(gaps.builds(conn, row["intention_id"]) and (body.get("gaps") or []))
+    from . import bettering
     by_rule = (not needs_kernel and closing.evolves(conn, row["intention_id"]) is None
+               and bettering.writes(conn, row["intention_id"]) is None          # JB's lock 2027-01-01: its owner's yes, always
                and plans.approve_by_rule(conn, row["plan_id"]) is not None)
     said = levers.kernel_row(conn, person=row["person"], session=row["session"], text=row["words"],
                              reply=READY_READS if by_rule else READY, parent_marker=it["marker"])
@@ -1029,4 +1032,7 @@ def view(conn, intention_id: str, *, person: str) -> dict:
     from . import closing
     page["close"] = closing.view(conn, intention_id)   # slice 7: how the job went, what the look back said, whether its plan is kept
     page["builds"] = gaps.builds(conn, intention_id)   # slice 6: when this job exists to build what another job lacks, which one and what
+    from . import bettering
+    page["better"] = bettering.view(conn, intention_id)          # evolution: what went badly here, and the job that writes the better skill
+    page["betters"] = bettering.view_writes(conn, intention_id)  # evolution: when this job writes a better skill, for which job and of what
     return page

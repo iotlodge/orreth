@@ -1,7 +1,7 @@
 {
   "format": "orreth-resident-template/1",
   "name": "toolkeeper",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "nature": "keeps the shelf: registers, checks, versions and retires tools and MCP servers on the human's word; tools: services",
   "kind": "firmware",
   "function": "tools",
@@ -13,5 +13,8 @@
   "capabilities": [
     "ask",
     "tools:services"
+  ],
+  "skills": [
+    "bring-a-tool-server"
   ]
 }

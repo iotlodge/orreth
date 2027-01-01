@@ -10,6 +10,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): an agent that could not think stops the job with the true reason; a plan over a limit keeps what was learned; "again" builds on the plan as it stood · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): a plan that says itself it cannot build its part never starts by itself · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the plan's question and page take the strength of the strongest covered line · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): a job that writes a better skill is never approved by rule; the page's `better` and `betters` · 2027-01-01
 //! THE MAKING OF A PLAN ON THE GROUND — the twin of the ground half of `orreth_spine.planning`.
 //! Once a job's form is answered the kernel reads what exists, asks the planner for the
 //! whole plan, keeps it, checks it against its own record, asks the critic, sends it back
@@ -432,7 +433,8 @@ async fn propose(g: &mut Ground, w: &World, row: &Value, it: &Value, rs: &Value,
     plans_live::propose(g, w, &text(row, "plan_id"), CAUSE_PROPOSED).await?;
     // slice 4: a plan that only reads needs no approval (JB's decision 2)
     // step D: a plan that becomes a kept plan's next version always needs its owner's yes
-    let evolving = crate::closing_live::evolves(g, &w.scope, &text(row, "intention_id")).await?.is_some();
+    let evolving = crate::closing_live::evolves(g, &w.scope, &text(row, "intention_id")).await?.is_some()
+        || crate::bettering_live::writes(g, &w.scope, &text(row, "intention_id")).await?.is_some(); // JB's lock 2027-01-01: its owner's yes, always
     // JB's first real job: a plan that says itself it cannot build what it was opened for never starts by itself, even when it only reads
     let body = plans_live::get(g, &w.scope, &text(row, "plan_id")).await?.map(|p| p["body"].clone()).unwrap_or(Value::Null);
     let needs_kernel = body["gaps"].as_array().is_some_and(|a| !a.is_empty()) && !crate::gaps_live::builds(g, &w.scope, &text(row, "intention_id")).await?.is_null();
@@ -936,6 +938,8 @@ pub async fn view(g: &Ground, scope: &str, intention_id: &str, person: &str) -> 
     page["waiting"] = json!(plans_live::waiting(g, scope, intention_id).await?);
     page["close"] = crate::closing_live::view(g, scope, intention_id).await?; // slice 7: how the job went, what the look back said, whether its plan is kept
     page["builds"] = crate::gaps_live::builds(g, scope, intention_id).await?; // slice 6: when this job builds what another job lacks, which one and what
+    page["better"] = crate::bettering_live::view(g, scope, intention_id).await?; // evolution: what went badly here, and the job that writes the better skill
+    page["betters"] = crate::bettering_live::view_writes(g, scope, intention_id).await?; // evolution: when this job writes a better skill, for which job and of what
     // slice 5: the work on the plan, as its picture, once the kernel has laid it out
     page["work"] = Value::Null;
     if plan.is_some() && matches!(m["state"].as_str(), Some("approved" | "running" | "done" | "blocked" | "stopped")) {

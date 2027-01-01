@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.67.0",
+  "version": "0.68.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -1490,6 +1490,10 @@
         {
           "say": "(the job window)",
           "does": "One window for a job, with four places that never move. The list: your jobs. The picture: the job as boxes and arrows, one box for the plan and one for each step, coloured by where it stands (done, being worked on, waits on you, could not finish, not started); it always fits its place, on a small screen and on a large one. \u201cWaiting on you\u201d: every button and every answer the job needs from you, and nothing else: approve the plan or send it back, give your six-digit code or your passkey when an agent asks for your yes, say whether you see a line that only a person can tell, accept a step, hand a step to its agent again, have something a step lacks built. When it says nothing is waiting on you, you do not need to do anything. \u201cWhat was said\u201d: what the agents and the kernel reported, newest first; click a box in the picture to read only that step, or the plan. The top of the window says when its picture was read from the kernel. The window follows the job by itself and keeps your place when it updates. \u201cstop this job\u201d is at the top. The long page, with the plan as written, the critic, the reviewers and every earlier moment, is folded at the bottom under \u201cEverything about this job\u201d. A job's card in the chat has a button that opens this window."
+        },
+        {
+          "say": "(a job that went badly)",
+          "does": "A step went badly when a check did not see a line of it done, or handed it back to its agent two times or more. When a finished job had such a step, and the agent that did it held a skill, the kernel opens one small job under it by itself to write a better version of that skill. The job window says so above the picture, with a button to open that job. It is planned and read like any job, and it changes nothing until you approve its plan. The critic then writes the next version as a draft under your name, saying what changed and why. Nothing uses the draft until you publish it yourself. When the agent held no skill, the window says that and nothing is opened. In \u201cWhat was said\u201d, each step lists the skills its agent held when the step was handed to it."
         },
         {
           "say": "(approve this plan)",

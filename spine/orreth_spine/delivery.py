@@ -6,6 +6,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `_did`: the recorded tool calls of an objective, read for its check · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): accept is offered after a check refused and the agent then could not; the job page says so (`may_accept`) · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a step's line about its own job being closed is read as shown · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the hand-out keeps the skills a step's agent held, the critic of a job that writes a better skill is handed the skill, and the page shows what was held · 2027-01-01
 """EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE.
 
 Slice 4 ended with an approved plan and a tool door that reads it. Nothing
@@ -457,12 +458,16 @@ def _hand(conn, making: dict, it: dict, plan: dict, key: str, got: list[dict]) -
         return
     if not _move(conn, plan["plan_id"], key, "asked", CAUSE_ASKED, only_from=("waiting",)):
         return
+    from . import bettering
+    bettering.keep_held(conn, plan["plan_id"], key, by)     # evolution, first piece: the skills its agent holds now, kept with the step
     deps = next(o["depends"] for o in objectives(plan["body"]) if o["key"] == key)
     earlier = [{"key": r["key"], "said": r["note"]} for r in got if r["key"] in deps]
     extra = None
     if by == "security":                          # what security is always handed when it judges: the refusals on record
         from . import chips
         extra = chips.refusals_words(chips.refusals_for(conn), None)
+    if extra is None:                             # a job that writes a better skill: each skill as it stands, and what went badly
+        extra = bettering.extra_for(conn, making["intention_id"])
     ctx = context_words(planning.plan_words(plan["body"]), planning.said_before_words(making["critique"], making["reviews"]),
                         planning.standing_words(making["intention_id"], not it.get("active", True), planning.owner_words(making["notes"])), extra)
     text = objective_ask(making["words"], plan["body"], key, plans.lines_of(conn, plan["plan_id"]),
@@ -818,7 +823,10 @@ def view(conn, intention_id: str, *, person: str, at: str | None = None) -> dict
     from . import gaps
     out["gaps"] = gaps.listing(conn, intention_id) if at is None else []     # slice 6: what the job lacks, and where each stands
     seen = checks(conn, plan["plan_id"], last=True) if at is None else []      # 8c: each line checked, on the newest try
+    from . import bettering
+    held = bettering.held_by_key(conn, plan["plan_id"])                        # evolution: the skills each step's agent held when it was handed out
     for n in out["objectives"]:
+        n["held"] = held.get(n["key"]) or []
         n["ask"] = next((r["ask"] for r in got if r["key"] == n["key"]), None)
         n["may_accept"] = at is None and any(r["key"] == n["key"] and checking.may_accept(r["state"], r["unseen"]) for r in got)   # decision 5
         n["checks"] = [dict(c, words=checking.line_words(c)) for c in seen if c["key"] == n["key"]]

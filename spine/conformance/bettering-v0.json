@@ -1,0 +1,1674 @@
+{
+ "contract": "orreth.bettering/1",
+ "version": 0,
+ "generated_by": "orreth_spine.bettering (the Python reference) - 0.3.0 evolution, first piece: a job that went badly writes a better skill",
+ "generated_at": "2027-01-01",
+ "cases": [
+  {
+   "name": "better_held: skills among other parts, by name",
+   "kind": "better_held",
+   "input": {
+    "worn": [
+     {
+      "component": "web-search.skill",
+      "kind": "skill",
+      "version": 3
+     },
+     {
+      "component": "toolkeeper.template",
+      "kind": "template",
+      "version": 2
+     },
+     {
+      "component": "bring-a-tool-server.skill",
+      "kind": "skill",
+      "version": 1
+     }
+    ]
+   },
+   "expect": {
+    "held": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1
+     },
+     {
+      "name": "web-search",
+      "version": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "better_held: a version not known, a name with no ending, and a repeat",
+   "kind": "better_held",
+   "input": {
+    "worn": [
+     {
+      "component": "records",
+      "kind": "skill",
+      "version": null
+     },
+     {
+      "component": "records.skill",
+      "kind": "skill",
+      "version": 4
+     },
+     {
+      "component": "",
+      "kind": "skill",
+      "version": 1
+     },
+     {
+      "component": "x.skill",
+      "kind": "skill",
+      "version": true
+     }
+    ]
+   },
+   "expect": {
+    "held": [
+     {
+      "name": "records",
+      "version": 4
+     },
+     {
+      "name": "x",
+      "version": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "better_held: nothing worn",
+   "kind": "better_held",
+   "input": {
+    "worn": []
+   },
+   "expect": {
+    "held": []
+   }
+  },
+  {
+   "name": "better_held: not a list",
+   "kind": "better_held",
+   "input": {
+    "worn": null
+   },
+   "expect": {
+    "held": []
+   }
+  },
+  {
+   "name": "better_held: junk rows",
+   "kind": "better_held",
+   "input": {
+    "worn": [
+     "a",
+     {
+      "kind": "skill"
+     },
+     {
+      "component": "  spaced   name.skill ",
+      "kind": "skill",
+      "version": "2"
+     }
+    ]
+   },
+   "expect": {
+    "held": [
+     {
+      "name": "spaced name",
+      "version": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "better_held: more than the most kept",
+   "kind": "better_held",
+   "input": {
+    "worn": [
+     {
+      "component": "s00.skill",
+      "kind": "skill",
+      "version": 0
+     },
+     {
+      "component": "s01.skill",
+      "kind": "skill",
+      "version": 1
+     },
+     {
+      "component": "s02.skill",
+      "kind": "skill",
+      "version": 2
+     },
+     {
+      "component": "s03.skill",
+      "kind": "skill",
+      "version": 3
+     },
+     {
+      "component": "s04.skill",
+      "kind": "skill",
+      "version": 4
+     },
+     {
+      "component": "s05.skill",
+      "kind": "skill",
+      "version": 5
+     },
+     {
+      "component": "s06.skill",
+      "kind": "skill",
+      "version": 6
+     },
+     {
+      "component": "s07.skill",
+      "kind": "skill",
+      "version": 7
+     },
+     {
+      "component": "s08.skill",
+      "kind": "skill",
+      "version": 8
+     },
+     {
+      "component": "s09.skill",
+      "kind": "skill",
+      "version": 9
+     },
+     {
+      "component": "s10.skill",
+      "kind": "skill",
+      "version": 10
+     },
+     {
+      "component": "s11.skill",
+      "kind": "skill",
+      "version": 11
+     },
+     {
+      "component": "s12.skill",
+      "kind": "skill",
+      "version": 12
+     },
+     {
+      "component": "s13.skill",
+      "kind": "skill",
+      "version": 13
+     },
+     {
+      "component": "s14.skill",
+      "kind": "skill",
+      "version": 14
+     }
+    ]
+   },
+   "expect": {
+    "held": [
+     {
+      "name": "s00",
+      "version": 0
+     },
+     {
+      "name": "s01",
+      "version": 1
+     },
+     {
+      "name": "s02",
+      "version": 2
+     },
+     {
+      "name": "s03",
+      "version": 3
+     },
+     {
+      "name": "s04",
+      "version": 4
+     },
+     {
+      "name": "s05",
+      "version": 5
+     },
+     {
+      "name": "s06",
+      "version": 6
+     },
+     {
+      "name": "s07",
+      "version": 7
+     },
+     {
+      "name": "s08",
+      "version": 8
+     },
+     {
+      "name": "s09",
+      "version": 9
+     },
+     {
+      "name": "s10",
+      "version": 10
+     },
+     {
+      "name": "s11",
+      "version": 11
+     }
+    ]
+   }
+  },
+  {
+   "name": "better_bad: nothing went badly",
+   "kind": "better_bad",
+   "input": {
+    "objectives": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security"
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper"
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian"
+     }
+    ],
+    "rows": [
+     {
+      "key": "judge",
+      "backs": 0,
+      "held": [
+       {
+        "name": "judge-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "backs": 1,
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "tell",
+      "backs": 0,
+      "held": []
+     }
+    ],
+    "checks": [
+     {
+      "key": "add",
+      "state": "shows",
+      "statement": "It is on the shelf",
+      "why": ""
+     }
+    ]
+   },
+   "expect": {
+    "steps": [],
+    "skills": [],
+    "what": "nothing",
+    "said": []
+   }
+  },
+  {
+   "name": "better_bad: a step handed back twice",
+   "kind": "better_bad",
+   "input": {
+    "objectives": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security"
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper"
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian"
+     }
+    ],
+    "rows": [
+     {
+      "key": "add",
+      "backs": 2,
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "checks": []
+   },
+   "expect": {
+    "steps": [
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 2,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper"
+     }
+    ],
+    "what": "the skill bring-a-tool-server",
+    "said": [
+     "Step 2, done by toolkeeper holding bring-a-tool-server: Put the Tavily server on the shelf, taking search and extract. A check handed it back 2 times."
+    ]
+   }
+  },
+  {
+   "name": "better_bad: a refused line, said twice on two tries, counts once",
+   "kind": "better_bad",
+   "input": {
+    "objectives": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security"
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper"
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian"
+     }
+    ],
+    "rows": [
+     {
+      "key": "add",
+      "backs": 1,
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "key": "add",
+      "state": "refused",
+      "statement": "The server is on the shelf  with two tools",
+      "why": "the shelf lists none"
+     },
+     {
+      "key": "add",
+      "state": "refused",
+      "statement": "The server is on the shelf with two tools",
+      "why": "still none"
+     },
+     {
+      "key": "add",
+      "state": "accepted",
+      "statement": "x",
+      "why": ""
+     }
+    ]
+   },
+   "expect": {
+    "steps": [
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 1,
+      "refused": [
+       {
+        "statement": "The server is on the shelf with two tools",
+        "why": "the shelf lists none"
+       }
+      ],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper"
+     }
+    ],
+    "what": "the skill bring-a-tool-server",
+    "said": [
+     "Step 2, done by toolkeeper holding bring-a-tool-server: Put the Tavily server on the shelf, taking search and extract. A check handed it back 1 time. A check did not see: The server is on the shelf with two tools. Its reason: the shelf lists none."
+    ]
+   }
+  },
+  {
+   "name": "better_bad: two steps, one whose agent held nothing",
+   "kind": "better_bad",
+   "input": {
+    "objectives": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security"
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper"
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian"
+     }
+    ],
+    "rows": [
+     {
+      "key": "judge",
+      "backs": 0,
+      "held": [
+       {
+        "name": "judge-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "backs": 3,
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "tell",
+      "backs": 2,
+      "held": []
+     }
+    ],
+    "checks": [
+     {
+      "key": "judge",
+      "state": "refused",
+      "statement": "Security said go on",
+      "why": ""
+     }
+    ]
+   },
+   "expect": {
+    "steps": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "Security said go on",
+        "why": ""
+       }
+      ],
+      "held": [
+       {
+        "name": "judge-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 3,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian",
+      "backs": 2,
+      "refused": [],
+      "held": []
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper"
+     },
+     {
+      "name": "judge-a-tool-server",
+      "version": 1,
+      "by": "security"
+     }
+    ],
+    "what": "the skills bring-a-tool-server and judge-a-tool-server",
+    "said": [
+     "Step 1, done by security holding judge-a-tool-server: Security judges the server. A check did not see: Security said go on.",
+     "Step 2, done by toolkeeper holding bring-a-tool-server: Put the Tavily server on the shelf, taking search and extract. A check handed it back 3 times.",
+     "Step 3, done by librarian holding no skill: Tell the team. A check handed it back 2 times."
+    ]
+   }
+  },
+  {
+   "name": "better_bad: two agents holding the same skill",
+   "kind": "better_bad",
+   "input": {
+    "objectives": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security"
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper"
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian"
+     }
+    ],
+    "rows": [
+     {
+      "key": "judge",
+      "backs": 2,
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "backs": 2,
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "checks": []
+   },
+   "expect": {
+    "steps": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security",
+      "backs": 2,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 2,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "security"
+     }
+    ],
+    "what": "the skill bring-a-tool-server",
+    "said": [
+     "Step 1, done by security holding bring-a-tool-server: Security judges the server. A check handed it back 2 times.",
+     "Step 2, done by toolkeeper holding bring-a-tool-server: Put the Tavily server on the shelf, taking search and extract. A check handed it back 2 times."
+    ]
+   }
+  },
+  {
+   "name": "better_bad: no rows on record and odd values",
+   "kind": "better_bad",
+   "input": {
+    "objectives": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security"
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper"
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian"
+     }
+    ],
+    "rows": [
+     {
+      "key": "add",
+      "backs": "2",
+      "held": "x"
+     },
+     "junk"
+    ],
+    "checks": [
+     {
+      "key": "add",
+      "state": "refused",
+      "statement": "",
+      "why": null
+     },
+     "junk",
+     {
+      "key": "other",
+      "state": "refused",
+      "statement": "y"
+     }
+    ]
+   },
+   "expect": {
+    "steps": [
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "",
+        "why": ""
+       }
+      ],
+      "held": []
+     }
+    ],
+    "skills": [],
+    "what": "nothing",
+    "said": [
+     "Step 2, done by toolkeeper holding no skill: Put the Tavily server on the shelf, taking search and extract. A check did not see:"
+    ]
+   }
+  },
+  {
+   "name": "better_bad: seven refused lines keep six",
+   "kind": "better_bad",
+   "input": {
+    "objectives": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security"
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper"
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian"
+     }
+    ],
+    "rows": [
+     {
+      "key": "add",
+      "backs": 0,
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "key": "add",
+      "state": "refused",
+      "statement": "line 0",
+      "why": "why 0"
+     },
+     {
+      "key": "add",
+      "state": "refused",
+      "statement": "line 1",
+      "why": "why 1"
+     },
+     {
+      "key": "add",
+      "state": "refused",
+      "statement": "line 2",
+      "why": "why 2"
+     },
+     {
+      "key": "add",
+      "state": "refused",
+      "statement": "line 3",
+      "why": "why 3"
+     },
+     {
+      "key": "add",
+      "state": "refused",
+      "statement": "line 4",
+      "why": "why 4"
+     },
+     {
+      "key": "add",
+      "state": "refused",
+      "statement": "line 5",
+      "why": "why 5"
+     },
+     {
+      "key": "add",
+      "state": "refused",
+      "statement": "line 6",
+      "why": "why 6"
+     }
+    ]
+   },
+   "expect": {
+    "steps": [
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "line 0",
+        "why": "why 0"
+       },
+       {
+        "statement": "line 1",
+        "why": "why 1"
+       },
+       {
+        "statement": "line 2",
+        "why": "why 2"
+       },
+       {
+        "statement": "line 3",
+        "why": "why 3"
+       },
+       {
+        "statement": "line 4",
+        "why": "why 4"
+       },
+       {
+        "statement": "line 5",
+        "why": "why 5"
+       }
+      ],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper"
+     }
+    ],
+    "what": "the skill bring-a-tool-server",
+    "said": [
+     "Step 2, done by toolkeeper holding bring-a-tool-server: Put the Tavily server on the shelf, taking search and extract. A check did not see: line 0. Its reason: why 0. A check did not see: line 1. Its reason: why 1. A check did not see: line 2. Its reason: why 2. A check did not see: line 3. Its reason: why 3. A check did not see: line 4. Its reason: why 4. A check did not see: line 5. Its reason: why 5."
+    ]
+   }
+  },
+  {
+   "name": "better_bad: three skills named in words",
+   "kind": "better_what",
+   "input": {
+    "skills": [
+     {
+      "name": "a",
+      "version": 1,
+      "by": "x"
+     },
+     {
+      "name": "b",
+      "version": null,
+      "by": "y"
+     },
+     {
+      "name": "c",
+      "version": 2,
+      "by": "x"
+     }
+    ]
+   },
+   "expect": {
+    "what": "the skills a, b and c"
+   }
+  },
+  {
+   "name": "better_what: two",
+   "kind": "better_what",
+   "input": {
+    "skills": [
+     {
+      "name": "a",
+      "version": 1,
+      "by": "x"
+     },
+     {
+      "name": "b",
+      "version": null,
+      "by": "y"
+     }
+    ]
+   },
+   "expect": {
+    "what": "the skills a and b"
+   }
+  },
+  {
+   "name": "better_what: none",
+   "kind": "better_what",
+   "input": {
+    "skills": []
+   },
+   "expect": {
+    "what": "nothing"
+   }
+  },
+  {
+   "name": "better_why_not: a job under another",
+   "kind": "better_why_not",
+   "input": {
+    "top": false,
+    "is_next": false,
+    "bad": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "Security said go on",
+        "why": ""
+       }
+      ],
+      "held": [
+       {
+        "name": "judge-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 3,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian",
+      "backs": 2,
+      "refused": [],
+      "held": []
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper"
+     },
+     {
+      "name": "judge-a-tool-server",
+      "version": 1,
+      "by": "security"
+     }
+    ]
+   },
+   "expect": {
+    "why": "This job is part of another job, so the job above it is the one looked at."
+   }
+  },
+  {
+   "name": "better_why_not: a job that itself writes a next version",
+   "kind": "better_why_not",
+   "input": {
+    "top": true,
+    "is_next": true,
+    "bad": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "Security said go on",
+        "why": ""
+       }
+      ],
+      "held": [
+       {
+        "name": "judge-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 3,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian",
+      "backs": 2,
+      "refused": [],
+      "held": []
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper"
+     },
+     {
+      "name": "judge-a-tool-server",
+      "version": 1,
+      "by": "security"
+     }
+    ]
+   },
+   "expect": {
+    "why": "This job itself writes a next version, so no job is opened to better it."
+   }
+  },
+  {
+   "name": "better_why_not: nothing went badly",
+   "kind": "better_why_not",
+   "input": {
+    "top": true,
+    "is_next": false,
+    "bad": [],
+    "skills": []
+   },
+   "expect": {
+    "why": ""
+   }
+  },
+  {
+   "name": "better_why_not: bad steps, no skill held",
+   "kind": "better_why_not",
+   "input": {
+    "top": true,
+    "is_next": false,
+    "bad": [
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "",
+        "why": ""
+       }
+      ],
+      "held": []
+     }
+    ],
+    "skills": []
+   },
+   "expect": {
+    "why": "Steps of this job went badly, but the agents that did them held no skill then, so there is nothing to write a better version of."
+   }
+  },
+  {
+   "name": "better_why_not: it opens",
+   "kind": "better_why_not",
+   "input": {
+    "top": true,
+    "is_next": false,
+    "bad": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "Security said go on",
+        "why": ""
+       }
+      ],
+      "held": [
+       {
+        "name": "judge-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 3,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian",
+      "backs": 2,
+      "refused": [],
+      "held": []
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper"
+     },
+     {
+      "name": "judge-a-tool-server",
+      "version": 1,
+      "by": "security"
+     }
+    ]
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "better_why_not: under another wins over all",
+   "kind": "better_why_not",
+   "input": {
+    "top": false,
+    "is_next": true,
+    "bad": [],
+    "skills": []
+   },
+   "expect": {
+    "why": "This job is part of another job, so the job above it is the one looked at."
+   }
+  },
+  {
+   "name": "better_job_words: a step handed back twice",
+   "kind": "better_job_words",
+   "input": {
+    "job": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "bad": [
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 2,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper"
+     }
+    ]
+   },
+   "expect": {
+    "words": "Write a better version of the skill bring-a-tool-server, as a draft for the owner to publish. It is for the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory. In that job these steps went badly. Step 2, done by toolkeeper holding bring-a-tool-server: Put the Tavily server on the shelf, taking search and extract. A check handed it back 2 times. Plan one step for each skill, done by the critic with its propose tool (kind: skill, name: the skill's name, for: the agent that holds it). Each draft says what changed and why. Publish nothing and change nothing else: the owner reads each draft and publishes it."
+   }
+  },
+  {
+   "name": "better_job_words: a refused line, said twice on two tries, counts once",
+   "kind": "better_job_words",
+   "input": {
+    "job": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "bad": [
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 1,
+      "refused": [
+       {
+        "statement": "The server is on the shelf with two tools",
+        "why": "the shelf lists none"
+       }
+      ],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper"
+     }
+    ]
+   },
+   "expect": {
+    "words": "Write a better version of the skill bring-a-tool-server, as a draft for the owner to publish. It is for the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory. In that job these steps went badly. Step 2, done by toolkeeper holding bring-a-tool-server: Put the Tavily server on the shelf, taking search and extract. A check handed it back 1 time. A check did not see: The server is on the shelf with two tools. Its reason: the shelf lists none. Plan one step for each skill, done by the critic with its propose tool (kind: skill, name: the skill's name, for: the agent that holds it). Each draft says what changed and why. Publish nothing and change nothing else: the owner reads each draft and publishes it."
+   }
+  },
+  {
+   "name": "better_job_words: two steps, one whose agent held nothing",
+   "kind": "better_job_words",
+   "input": {
+    "job": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "bad": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "Security said go on",
+        "why": ""
+       }
+      ],
+      "held": [
+       {
+        "name": "judge-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 3,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian",
+      "backs": 2,
+      "refused": [],
+      "held": []
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper"
+     },
+     {
+      "name": "judge-a-tool-server",
+      "version": 1,
+      "by": "security"
+     }
+    ]
+   },
+   "expect": {
+    "words": "Write a better version of the skills bring-a-tool-server and judge-a-tool-server, as a draft for the owner to publish. It is for the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory. In that job these steps went badly. Step 1, done by security holding judge-a-tool-server: Security judges the server. A check did not see: Security said go on. Step 2, done by toolkeeper holding bring-a-tool-server: Put the Tavily server on the shelf, taking search and extract. A check handed it back 3 times. Step 3, done by librarian holding no skill: Tell the team. A check handed it back 2 times. Plan one step for each skill, done by the critic with its propose tool (kind: skill, name: the skill's name, for: the agent that holds it). Each draft says what changed and why. Publish nothing and change nothing el"
+   }
+  },
+  {
+   "name": "better_job_words: seven refused lines keep six",
+   "kind": "better_job_words",
+   "input": {
+    "job": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "bad": [
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "line 0",
+        "why": "why 0"
+       },
+       {
+        "statement": "line 1",
+        "why": "why 1"
+       },
+       {
+        "statement": "line 2",
+        "why": "why 2"
+       },
+       {
+        "statement": "line 3",
+        "why": "why 3"
+       },
+       {
+        "statement": "line 4",
+        "why": "why 4"
+       },
+       {
+        "statement": "line 5",
+        "why": "why 5"
+       }
+      ],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper"
+     }
+    ]
+   },
+   "expect": {
+    "words": "Write a better version of the skill bring-a-tool-server, as a draft for the owner to publish. It is for the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory. In that job these steps went badly. Step 2, done by toolkeeper holding bring-a-tool-server: Put the Tavily server on the shelf, taking search and extract. A check did not see: line 0. Its reason: why 0. A check did not see: line 1. Its reason: why 1. A check did not see: line 2. Its reason: why 2. A check did not see: line 3. Its reason: why 3. A check did not see: line 4. Its reason: why 4. A check did not see: line 5. Its reason: why 5. Plan one step for each skill, done by the critic with its propose tool (kind: skill, name: the skill's name, for: the agent that holds it). Each draft says what changed and why. Publish nothing and c"
+   }
+  },
+  {
+   "name": "better_job_words: a long job and many steps is cut",
+   "kind": "better_job_words",
+   "input": {
+    "job": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventoryASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventoryASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "bad": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "Security said go on",
+        "why": ""
+       }
+      ],
+      "held": [
+       {
+        "name": "judge-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 3,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian",
+      "backs": 2,
+      "refused": [],
+      "held": []
+     },
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "Security said go on",
+        "why": ""
+       }
+      ],
+      "held": [
+       {
+        "name": "judge-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 3,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian",
+      "backs": 2,
+      "refused": [],
+      "held": []
+     },
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "Security said go on",
+        "why": ""
+       }
+      ],
+      "held": [
+       {
+        "name": "judge-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 3,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian",
+      "backs": 2,
+      "refused": [],
+      "held": []
+     }
+    ],
+    "skills": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper"
+     },
+     {
+      "name": "judge-a-tool-server",
+      "version": 1,
+      "by": "security"
+     }
+    ]
+   },
+   "expect": {
+    "words": "Write a better version of the skills bring-a-tool-server and judge-a-tool-server, as a draft for the owner to publish. It is for the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventoryASK the kernel to. In that job these steps went badly. Step 1, done by security holding judge-a-tool-server: Security judges the server. A check did not see: Security said go on. Step 2, done by toolkeeper holding bring-a-tool-server: Put the Tavily server on the shelf, taking search and extract. A check handed it back 3 times. Step 3, done by librarian holding no skill: Tell the team. A check handed it back 2 times. Step 1, done by security holding judge-a-tool-server: Security judges the server. A check did not see: Security said go on. Plan one step for each skill, done by the critic with its propose tool (ki"
+   }
+  },
+  {
+   "name": "better_critic_words: two skills and what went badly",
+   "kind": "better_critic_words",
+   "input": {
+    "skills_now": [
+     {
+      "name": "bring-a-tool-server",
+      "version": 1,
+      "by": "toolkeeper",
+      "words": "how to bring a server   onto the shelf",
+      "text": "  STEP ONE. Do it.\nSTEP TWO. Prove it.  "
+     },
+     {
+      "name": "gone",
+      "version": null,
+      "by": "",
+      "words": "It is no longer on the shelf.",
+      "text": ""
+     }
+    ],
+    "bad": [
+     {
+      "key": "judge",
+      "n": 1,
+      "words": "Security judges the server",
+      "by": "security",
+      "backs": 0,
+      "refused": [
+       {
+        "statement": "Security said go on",
+        "why": ""
+       }
+      ],
+      "held": [
+       {
+        "name": "judge-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "add",
+      "n": 2,
+      "words": "Put the Tavily server on the shelf, taking search and extract",
+      "by": "toolkeeper",
+      "backs": 3,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 1
+       }
+      ]
+     },
+     {
+      "key": "tell",
+      "n": 3,
+      "words": "Tell the team",
+      "by": "librarian",
+      "backs": 2,
+      "refused": [],
+      "held": []
+     }
+    ]
+   },
+   "expect": {
+    "text": "THE SKILLS TO WRITE A BETTER VERSION OF, as they stand now:\n- bring-a-tool-server (version 1, held by toolkeeper). What it is for: how to bring a server onto the shelf\n  Its words: STEP ONE. Do it.\nSTEP TWO. Prove it.\n- gone (version not known, held by an agent). What it is for: It is no longer on the shelf.\n  Its words: \nWHAT WENT BADLY:\n- Step 1, done by security holding judge-a-tool-server: Security judges the server. A check did not see: Security said go on.\n- Step 2, done by toolkeeper holding bring-a-tool-server: Put the Tavily server on the shelf, taking search and extract. A check handed it back 3 times.\n- Step 3, done by librarian holding no skill: Tell the team. A check handed it back 2 times."
+   }
+  },
+  {
+   "name": "better_critic_words: nothing",
+   "kind": "better_critic_words",
+   "input": {
+    "skills_now": [],
+    "bad": []
+   },
+   "expect": {
+    "text": "THE SKILLS TO WRITE A BETTER VERSION OF, as they stand now:\nWHAT WENT BADLY:"
+   }
+  },
+  {
+   "name": "better_names",
+   "kind": "better_names",
+   "input": {},
+   "expect": {
+    "bad_backs": 2,
+    "held_max": 12,
+    "words_max": 900,
+    "critic": "critic",
+    "words": {
+     "not_top": "This job is part of another job, so the job above it is the one looked at.",
+     "is_next": "This job itself writes a next version, so no job is opened to better it.",
+     "nothing_held": "Steps of this job went badly, but the agents that did them held no skill then, so there is nothing to write a better version of.",
+     "not_opened": "The job that would write a better version could not be opened: {why}",
+     "only_draft": "Plan one step for each skill, done by the critic with its propose tool (kind: skill, name: the skill's name, for: the agent that holds it). Each draft says what changed and why. Publish nothing and change nothing else: the owner reads each draft and publishes it.",
+     "said_opened": "That job had steps that went badly, so the kernel opened a job under it to write a better version of {what}. It is planned like any job and changes nothing until you approve its plan. Say: my plans.",
+     "note": "This job writes a draft of the next version of {what}, from what went badly in another job of yours. The critic writes each draft under your name. Nothing uses a draft until you publish it yourself.",
+     "skills_head": "THE SKILLS TO WRITE A BETTER VERSION OF, as they stand now",
+     "bad_head": "WHAT WENT BADLY"
+    }
+   }
+  }
+ ]
+}

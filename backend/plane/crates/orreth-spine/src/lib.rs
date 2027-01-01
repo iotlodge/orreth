@@ -14,6 +14,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the modules `gaps` · `gaps_live` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the modules `closing` · `closing_live` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the `checking` module · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the `bettering` and `bettering_live` modules · 2027-01-01
 //! `orreth-spine` — the kernel's pure laws in Rust, ported from the Python spine
 //! (`spine/orreth_spine/`) against the conformance suite (canon 0008).
 //!
@@ -198,8 +199,11 @@ pub mod checking; // 8c: THE KERNEL CHECKS "DONE" FOR ITSELF — how each line i
 pub mod delivery; // slice 5: each objective to its agent, and the live picture — what is ready, what an agent is handed, the outcome, the picture (pure)
 #[cfg(feature = "rails")]
 pub mod delivery_live; // slice 5, on the ground: the objectives' rows, the kernel's beat for them, the picture for now or any past moment
+pub mod bettering; // 0.3.0 evolution, first piece: the skills a step's agent held, which steps went badly, the words of the job that writes a better skill (pure)
 pub mod closing; // slice 7: CLOSE AND LEARN — how a finished job is counted, looked back on, kept and started from (pure)
 pub mod gaps; // slice 6: THE GAP ROAD — what a job lacks, the words of the job that builds it, how it is followed, the limits (pure)
+#[cfg(feature = "rails")]
+pub mod bettering_live; // 0.3.0 evolution, first piece, on the ground: what a step's agent held, and the job opened to write a better skill
 #[cfg(feature = "rails")]
 pub mod closing_live; // slice 7, on the ground: the record of closes, the plans a person kept, the kernel's beat for closing
 #[cfg(feature = "rails")]

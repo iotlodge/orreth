@@ -34,6 +34,7 @@
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): "that is enough / that is not enough" for a step done in part; accept after a refused check; "taking a, b" on the add-a-server words · 2026-12-31 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, THE WINDOW (JB's four locks, 2027-01-01: "Yes, build on it" · answered in the window · pop-out later · frame + Jobs + Crew + Monitor): one frame with four fixed places (the list · the picture · needs you · what was said) that re-flows by its own width; the job window rebuilt on it with its live graph and its held questions answered in place; Crew and Monitor follow the screen, redraw only the card that changed, and say how old their picture is -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the window, two fixes from JB's first look (2027-01-01): a closed chat is never squeezed by Crew or Monitor; the long page's picture wraps to fit the job window · 2027-01-01 -->
+<!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the job window says when a job went badly and which job writes the better skill, and shows the skills a step's agent held · 2027-01-01 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -3369,6 +3370,14 @@ function jobPicture(){
     f.flow.innerHTML = html; f.flow._h = html;
     if (had){ const again = [...f.flow.querySelectorAll("[data-n]")].find(x => x.dataset.n === had); if (again) again.focus(); } }
 }
+function betterLine(p){                          // evolution, first piece (JB's locks 2027-01-01): what went badly here and the job that writes a better skill; or which job this one writes it for
+  const b = p.better, w = p.betters;
+  const steps = x => (x.steps || []).map(st => `step ${st.n}`).join(", ");
+  return (b ? `<div class="ow-warn link">` + (b.child
+      ? `Some of this job went badly (${esc(steps(b))}), so the kernel opened a job to write a better version of <b>${esc(b.what)}</b>. ${esc(b.child_says || "")} It changes nothing until you approve its plan. <button class="ow-btn" data-go="${esc(b.child)}">open that job</button>`
+      : `Some of this job went badly (${esc(steps(b))}). ${esc(b.note || "")}`) + `</div>` : "") +
+    (w ? `<div class="ow-warn link">This job writes a draft of a better version of <b>${esc(w.what)}</b>, from what went badly in another job of yours. Nothing uses the draft until you publish it yourself. <button class="ow-btn" data-go="${esc(w.intention_id)}">open that job</button></div>` : "");
+}
 function jobSaidRows(p){                         // what was said: one step's, the plan's, or the whole job's (newest first)
   const w = p.work, steps = (w && w.objectives) || [], by = {}, rows = [], sel = JOB.sel;
   steps.forEach(o => by[o.key] = o);
@@ -3377,6 +3386,7 @@ function jobSaidRows(p){                         // what was said: one step's, t
   const when = t => t ? sinceWords(t) : "";
   const stepRows = (o, pre) => {
     add(pre + "what", "the plan", `step ${o.n}`, `${o.by} does this step.` + (o.accept ? ` It counts as done when: ${o.accept}` : ""));
+    if ((o.held || []).length) add(pre + "held", "the kernel", "the skills its agent held", o.held.map(h => h.name + (h.version != null ? ` (version ${h.version})` : "")).join(", "), "kernel");
     (o.observations || []).forEach((b, i) => add(pre + "must" + i, "the plan", "must be seen true", b.statement || b));
     (o.acts || []).forEach((a, i) => add(pre + "act" + i, "the kernel", a.words ? "an act your yes covers" : "an act in the plan",
       a.words ? `${a.words} (${a.used ? "used" : "not used yet"})` : `${a.tool}${a.act ? ", " + a.act : ""} on ${a.target} (${PLAN_KIND[a.kind] || a.kind})`, "kernel"));
@@ -3425,7 +3435,8 @@ function jobDraw(p){
   f.now.textContent = (w ? w.says : p.says) || "";
   const warn = (p.headline || []).concat((p.notes || []).filter(n => String(n).startsWith("This plan was asked to build something that is missing")).slice(-1))
     .map(h => `<div class="ow-warn"><b>Read this first.</b> ${esc(h)}</div>`).join("") +
-    (p.builds ? `<div class="ow-warn link">This job builds what another job of yours lacks: <b>${esc(p.builds.what)}</b> <button class="ow-btn" data-go="${esc(p.builds.intention_id)}">open that job</button></div>` : "");
+    (p.builds ? `<div class="ow-warn link">This job builds what another job of yours lacks: <b>${esc(p.builds.what)}</b> <button class="ow-btn" data-go="${esc(p.builds.intention_id)}">open that job</button></div>` : "") +
+    betterLine(p);
   if (f.warn._h !== warn){ f.warn.innerHTML = warn; f.warn._h = warn; }
   f.flow.hidden = false;
   const legend = `<span><i class="t-done"></i>done</span><span><i class="t-work"></i>being worked on</span><span><i class="t-you"></i>waits on you</span><span><i class="t-bad"></i>could not finish</span><span><i class="t-idle"></i>not started</span>` +

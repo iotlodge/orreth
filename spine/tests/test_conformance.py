@@ -46,6 +46,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the kinds `depth_no_thought` · `planning_critic_had` · `planning_said_before` · `delivery_context` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `checking_ask` takes `did` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the kinds `checking_may_accept` and `mcp_take`; `mcp_server_manifest` takes `take` · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the `better_*` kinds (bettering-v0) · 2027-01-01
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -57,7 +58,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, chain, character, checking, closing, depth, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, bettering, chain, character, checking, closing, depth, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -1512,6 +1513,22 @@ def test_fixture(contract, case):
         assert closing.offer(inp["words"], inp["kept"], inp["carry"]) == exp
     elif kind == "closing_evidence":
         assert closing.evidence(inp["numbers"], inp["looked"], inp["note"]) == exp["lines"]
+    elif kind == "better_held":                  # 0.3.0 evolution, first piece (bettering-v0): a job that went badly writes a better skill
+        assert bettering.held_of(inp["worn"]) == exp["held"]
+    elif kind == "better_bad":
+        bad = bettering.bad_steps(inp["objectives"], inp["rows"], inp["checks"])
+        sk = bettering.skills_of(bad)
+        assert {"steps": bad, "skills": sk, "what": bettering.what_words(sk), "said": bettering.bad_words(bad)} == exp
+    elif kind == "better_what":
+        assert bettering.what_words(inp["skills"]) == exp["what"]
+    elif kind == "better_why_not":
+        assert bettering.why_not(inp["top"], inp["is_next"], inp["bad"], inp["skills"]) == exp["why"]
+    elif kind == "better_job_words":
+        assert bettering.job_words(inp["job"], inp["bad"], inp["skills"]) == exp["words"]
+    elif kind == "better_critic_words":
+        assert bettering.critic_words(inp["skills_now"], inp["bad"]) == exp["text"]
+    elif kind == "better_names":
+        assert bettering.names() == exp
     elif kind == "gap_job_words":                # 0.3.0 THE INTENTION ENGINE, slice 6 (gaps-v0): the gap road
         assert gaps.job_words(inp["source"], inp["job"], inp["what"], inp["by"], inp["why"]) == exp["words"]
     elif kind == "gap_follow":

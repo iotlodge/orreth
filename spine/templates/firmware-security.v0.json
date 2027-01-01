@@ -1,7 +1,7 @@
 {
   "format": "orreth-resident-template/1",
   "name": "security",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "nature": "reads what a candidate may do that the standing version may not, and the refusals ground",
   "kind": "firmware",
   "function": "secure",
@@ -13,6 +13,9 @@
   },
   "capabilities": [
     "ask"
+  ],
+  "skills": [
+    "judge-a-tool-server"
   ],
   "summonable": true
 }
