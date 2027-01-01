@@ -4314,6 +4314,7 @@ ask: more building per test run. Both are in the Console only; neither kernel ch
 | 256 | An AI model that will not be told which tool to call first is asked once more, with the instruction in words, and the agent's record says so. Found because no deep model had ever served a typed answer. Mine. |
 | 257 | A person's yes to the stablekeeper adding an AI model is the yes behind that model. Before, only a yes to the kernel's own act counted, so the model waited for a second approval. Mine. |
 | 258 | The form warns before it is sent when no AI model that can be used here could plan the job at the thought it needs, and says what raises that thought. It does not stop the person sending. Mine. |
+| 259 | The room a typed answer has follows the class of AI model that gives it (fast 2,048 tokens, standard 4,096, deep 16,000). An answer cut off at the limit is never used; the agent says it was cut off. Found when the first deep answer was cut at 1,024. The numbers are mine. |
 
 ---
 

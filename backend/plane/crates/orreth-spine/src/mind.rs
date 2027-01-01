@@ -7,6 +7,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the tool door reads the plan before it holds an act for a person (`plans_live::cover`); a hold under a planned job says why · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): the job an ask belongs to names the class of AI model, a minimum lets no lesser model serve, and the meter keeps the class that served · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a refusal of a forced tool is asked once more, in words · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): the answer's room by class; a cut-off answer is said, not used · 2026-12-31
 //! THE MIND, FROM RUST (canon 0012 §17, B1b). A firmware agent is the kernel's own program
 //! started in another mode (`orrethd agent …`), a process of its own. This module is that
 //! process's lane to its AI model: the Stable decides which model, the agent's own key pays,
@@ -540,6 +541,8 @@ struct Round {
     usage: Value,
     id: Option<String>,
     cost: Option<f64>,
+    /// The answer ran into the length limit before it was finished.
+    cut: bool,
 }
 
 /// One streamed round (blocking): the words to `on_delta` as they form, the tool calls gathered,
@@ -599,6 +602,9 @@ fn complete_sync(base: &str, key: &str, body: &Value, on_delta: &mut dyn FnMut(&
             round.usage = chunk["usage"].clone();
         }
         for ch in chunk["choices"].as_array().cloned().unwrap_or_default() {
+            if ch["finish_reason"] == "length" {
+                round.cut = true;
+            }
             let delta = &ch["delta"];
             if let Some(c) = delta["content"].as_str().filter(|c| !c.is_empty()) {
                 round.text.push_str(c);
@@ -869,9 +875,11 @@ pub async fn think(
         })
         .collect();
     let mut messages = vec![json!({"role": "system", "content": system}), json!({"role": "user", "content": prompt})];
-    let price = services_live::get(g.client(), &u, &stall).await.ok().flatten().map(|r| r["manifest"]["price"].clone()).unwrap_or(json!({}));
+    let manifest = services_live::get(g.client(), &u, &stall).await.ok().flatten().map(|r| r["manifest"].clone()).unwrap_or(json!({}));
+    let price = if manifest["price"].is_null() { json!({}) } else { manifest["price"].clone() };
+    let cap = crate::depth::answer_cap(manifest["class"].as_str()); // the room an answer has follows the class of the AI model that gives it
     for round in 0..max_rounds.max(1) {
-        let mut body = json!({"model": stall, "max_tokens": 1024, "messages": messages});
+        let mut body = json!({"model": stall, "max_tokens": cap, "messages": messages});
         if !tools.is_empty() {
             body["tools"] = json!(tools);
             if let Some(r) = require.filter(|_| round == 0) {
@@ -927,6 +935,9 @@ pub async fn think(
         let usd = r.cost.unwrap_or_else(|| stable::usd(&price, tin, tout)); // streaming: the pin's price, never a guess
         let note = crate::py::truthy(&d["degraded"]).then(|| d["why"].as_str().unwrap_or_default().to_string());
         meter_line(g, who, &stall, tin, tout, Some(usd), Some(&stall), r.id.as_deref(), true, note.as_deref(), who.ask).await?;
+        if r.cut {
+            return Ok((crate::depth::cut_words(cap), notes)); // cut off at the limit: a half answer is never used
+        }
         if r.calls.is_empty() {
             if let Some(req) = require.filter(|_| round == 0 && !tools.is_empty()) {
                 notes.push(format!("asked for the {req} tool first \u{2014} the mind called nothing")); // said, never silent

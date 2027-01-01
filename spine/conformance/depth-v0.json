@@ -19580,6 +19580,61 @@
     "in_words": "\n\nGive your answer by calling the `reply` tool, once. Do not answer in plain text.",
     "note": "this AI model does not accept being told which tool to use first, so it was asked in words"
    }
+  },
+  {
+   "name": "depth_answer_cap: fast",
+   "kind": "depth_answer_cap",
+   "input": {
+    "class": "fast"
+   },
+   "expect": {
+    "cap": 2048,
+    "cut": "I cannot think right now \u2014 my answer was cut off at the limit of 2048 tokens before it was finished, so nothing of it was used."
+   }
+  },
+  {
+   "name": "depth_answer_cap: standard",
+   "kind": "depth_answer_cap",
+   "input": {
+    "class": "standard"
+   },
+   "expect": {
+    "cap": 4096,
+    "cut": "I cannot think right now \u2014 my answer was cut off at the limit of 4096 tokens before it was finished, so nothing of it was used."
+   }
+  },
+  {
+   "name": "depth_answer_cap: deep",
+   "kind": "depth_answer_cap",
+   "input": {
+    "class": "deep"
+   },
+   "expect": {
+    "cap": 16000,
+    "cut": "I cannot think right now \u2014 my answer was cut off at the limit of 16000 tokens before it was finished, so nothing of it was used."
+   }
+  },
+  {
+   "name": "depth_answer_cap: None",
+   "kind": "depth_answer_cap",
+   "input": {
+    "class": null
+   },
+   "expect": {
+    "cap": 4096,
+    "cut": "I cannot think right now \u2014 my answer was cut off at the limit of 4096 tokens before it was finished, so nothing of it was used."
+   }
+  },
+  {
+   "name": "depth_answer_cap: odd",
+   "kind": "depth_answer_cap",
+   "input": {
+    "class": "odd"
+   },
+   "expect": {
+    "cap": 4096,
+    "cut": "I cannot think right now \u2014 my answer was cut off at the limit of 4096 tokens before it was finished, so nothing of it was used."
+   }
   }
  ]
 }

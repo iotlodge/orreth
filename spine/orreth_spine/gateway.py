@@ -7,6 +7,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): every lane checks the body and the AI model before a thought (`origin_refusal`) · 2026-12-21
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): the job an ask belongs to names the class of AI model, a minimum lets no lesser model serve, and the meter keeps the class that served · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a refusal of a forced tool is asked once more, in words · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): the answer's room by class; a cut-off answer is said, not used · 2026-12-31
 """The gateway lane v0 (canon 0004): no mind thinks off-meter.
 
 Every model call in the new world goes through here: the thought runs,
@@ -195,11 +196,12 @@ class LiteLLMGateway:
             with self._post("/chat/completions", body, key) as r:
                 headers = {k.lower(): v for k, v in r.headers.items()}
                 out = json.loads(r.read())
-            msg = (out.get("choices") or [{}])[0].get("message") or {}
+            one = (out.get("choices") or [{}])[0]
+            msg = one.get("message") or {}
             return (msg.get("content") or "", msg.get("tool_calls") or [], out.get("usage") or {},
-                    dict(headers, id=out.get("id")))
+                    dict(headers, id=out.get("id"), finish=one.get("finish_reason")))
         body = dict(body, stream=True, stream_options={"include_usage": True})
-        text, usage, calls, rid = [], {}, {}, None
+        text, usage, calls, rid, finish = [], {}, {}, None, None
         with self._post("/chat/completions", body, key, stream=True) as r:
             headers = {k.lower(): v for k, v in r.headers.items()}
             for raw in r:
@@ -217,6 +219,7 @@ class LiteLLMGateway:
                 if chunk.get("usage"):
                     usage = chunk["usage"]
                 for ch in chunk.get("choices") or []:
+                    finish = ch.get("finish_reason") or finish
                     delta = ch.get("delta") or {}
                     if delta.get("content"):
                         text.append(delta["content"]); on_delta(delta["content"])
@@ -227,7 +230,7 @@ class LiteLLMGateway:
                         f = tc.get("function") or {}
                         slot["function"]["name"] = slot["function"]["name"] or f.get("name") or ""
                         slot["function"]["arguments"] += f.get("arguments") or ""
-        return "".join(text), [calls[i] for i in sorted(calls)], usage, dict(headers, id=rid)
+        return "".join(text), [calls[i] for i in sorted(calls)], usage, dict(headers, id=rid, finish=finish)
 
     def _land(self, conn, *, did: str, decision: dict, usage: dict, headers: dict, ask: str | None = None) -> float:
         from . import stable
@@ -285,7 +288,7 @@ class LiteLLMGateway:
         return text
 
     def think_acting(self, conn, *, did: str, system: str, prompt: str,
-                     door, model: str | None = None, max_tokens: int = 1024,
+                     door, model: str | None = None, max_tokens: int | None = None,
                      max_rounds: int = 3, on_delta=None, subject: str | None = None,
                      klass: str | None = None, pin: str | None = None, ask: str | None = None,
                      require: str | None = None) -> tuple[str, list[str]]:
@@ -308,6 +311,9 @@ class LiteLLMGateway:
                  for t in door.schemas()]
         messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
         notes: list[str] = []
+        if max_tokens is None:                     # the room an answer has follows the class of the AI model that gives it
+            from . import depth, services
+            max_tokens = depth.answer_cap(((services.get(conn, stall) or {}).get("manifest") or {}).get("class"))
         for _round in range(max_rounds):
             body = {"model": stall, "max_tokens": max_tokens, "messages": messages, "tools": tools}
             if require and _round == 0:            # W116: the kernel's ask REQUIRES this tool first (the critic's propose under an improvement)
@@ -326,6 +332,9 @@ class LiteLLMGateway:
             except (Drained, GatewayRefused) as e:
                 return self._honest(conn, did=did, subject=subject, e=e, stall=stall), notes
             self._land(conn, did=did, decision=d, usage=usage, headers=headers, ask=ask)
+            if headers.get("finish") == "length":  # cut off at the limit: a half answer is never used
+                from . import depth
+                return depth.cut_words(max_tokens), notes
             if not calls:
                 if require and _round == 0:
                     notes.append(f"asked for the {require} tool first — the mind called nothing")   # said, never silent

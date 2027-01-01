@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, the Stable keeper · 2026-09-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `no_forcing`: the stand-in refuses a forced tool as the real gateway does · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): `finish`: the stand-in can cut an answer off · 2026-12-31
 """A fake LiteLLM gateway for the suite: the management doors the Stable
 uses (models · keys · spend) and the one chat door, on a local port, no
 network, no spend — the WIRE proven (paths, bodies, headers, the 429 of a
@@ -154,7 +155,7 @@ class FakeLiteLLM:
                         if any(mm.get("role") == "tool" for mm in body.get("messages") or []):
                             last = [mm for mm in body["messages"] if mm.get("role") == "tool"][-1]
                             msg = {"role": "assistant", "content": f"the tool said: {last.get('content')}"}
-                    return self._send(200, {"id": rid, "choices": [{"message": msg, "finish_reason": "stop"}],
+                    return self._send(200, {"id": rid, "choices": [{"message": msg, "finish_reason": getattr(fake, "finish", "stop")}],
                                             "usage": {"prompt_tokens": tin, "completion_tokens": tout}},
                                       {"x-litellm-response-cost": repr(cost), "x-litellm-call-id": rid,
                                        "x-litellm-model-id": mid, "x-litellm-key-spend": repr((k or {}).get("spend", 0.0))})

@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"; docs/rearch/0.3.0-how-it-works-today.md §8b rows 1–8) · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `form_help` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): `answer_cap` · `cut_words` · 2026-12-31
 //! REASONING DEPTH CHOOSES THE MODEL, AND THE MINIMUM DEPTH — the twin of `orreth_spine.depth`.
 //!
 //! The pure rules. Nothing here touches the database or a model.
@@ -127,6 +128,20 @@ pub fn need(is_bound: bool, chars: &Value, least: Option<&str>) -> Value {
     }
     let d = run_at(named, least);
     json!({"depth": d, "klass": klass(d), "floor": if rank(least) >= 0 { klass(least) } else { None }})
+}
+
+/// The most tokens one typed answer may take, by the class of AI model that gives it.
+pub fn answer_cap(klass: Option<&str>) -> i64 {
+    match klass {
+        Some("fast") => 2048,
+        Some("deep") => 16000,
+        _ => 4096,
+    }
+}
+
+/// What an agent says when its answer ran into the limit before it was finished: nothing of it is used.
+pub fn cut_words(cap: i64) -> String {
+    format!("{CANNOT_THINK} \u{2014} my answer was cut off at the limit of {cap} tokens before it was finished, so nothing of it was used.")
 }
 
 pub const ADD_DEEP: &str = "stablekeeper, add the LLM anthropic claude-opus-5-5 as deepopus, class deep";

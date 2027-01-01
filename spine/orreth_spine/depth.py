@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"; docs/rearch/0.3.0-how-it-works-today.md §8b rows 1–8) · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `form_help`: what the form warns with before a job is sent · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): `answer_cap` · `cut_words`: the room a typed answer has follows the class of AI model; an answer cut off at the limit is never used · 2026-12-31
 """REASONING DEPTH CHOOSES THE MODEL, AND THE MINIMUM DEPTH.
 
 The pure rules. Nothing here touches the database or a model.
@@ -109,6 +110,20 @@ def need(is_bound: bool, chars: dict | None, least) -> dict:
         return {"depth": named, "klass": klass(named), "floor": None}
     d = run_at(named, least)
     return {"depth": d, "klass": klass(d), "floor": klass(least) if rank(least) >= 0 else None}
+
+
+ANSWER_CAP = {"fast": 2048, "standard": 4096, "deep": 16000}   # the most tokens one typed answer may take, by the class of AI model that gives it
+ANSWER_CAP_DEFAULT = 4096
+
+
+def answer_cap(klass) -> int:
+    return ANSWER_CAP.get(klass, ANSWER_CAP_DEFAULT)
+
+
+def cut_words(cap: int) -> str:
+    """What an agent says when its answer ran into the limit before it was finished: nothing of it is used."""
+    return (f"{CANNOT_THINK} \u2014 my answer was cut off at the limit of {cap} tokens before it was finished,"
+            " so nothing of it was used.")
 
 
 ADD_DEEP = "stablekeeper, add the LLM anthropic claude-opus-5-5 as deepopus, class deep"

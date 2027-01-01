@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, the Stable keeper · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c: the eleventh check · the planner reads the dossier · 2026-09-27
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a forced tool that is refused is asked in words · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): a cut-off answer is never used · 2026-12-31
 """The Stable keeper (canon 0005 P6.5 sp3 · 0009 §2 · 0019 · 0058 · JB's
 lock 2026-09-24: LiteLLM executes, the registry knows and decides): a
 mind is a stall on the one ladder AND a model entry in the gateway; a
@@ -142,6 +143,12 @@ def test_a_body_thinks_through_the_gateway_with_its_own_key_and_the_meter_lands_
     fake.no_forcing = False
     reply, notes = gw.think_acting(pg, did=did, system="s", prompt="weather?", door=Door(), model=HAIKU, subject="librarian", require="weather")
     assert notes == ["used the weather tool through the door"] and fake.calls[-2]["body"]["tool_choice"]["function"]["name"] == "weather"
+    # an answer cut off at the limit is never used, and the room it had follows the model's class (JB's walk, 2026-12-31)
+    from orreth_spine import depth as _depth
+    fake.finish = "length"
+    reply, notes = gw.think_acting(pg, did=did, system="s", prompt="weather?", door=Door(), model=HAIKU, subject="librarian")
+    assert reply == _depth.cut_words(_depth.answer_cap("fast")) and fake.calls[-1]["body"]["max_tokens"] == 2048 and notes == []
+    fake.finish = "stop"
     fake.reply = "pong"
     # a pin to a mind that does not stand
     said = gw.think(pg, did=did, system="s", prompt="p", subject="librarian", pin="ghost")
