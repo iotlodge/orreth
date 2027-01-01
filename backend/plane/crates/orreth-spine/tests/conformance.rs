@@ -34,6 +34,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the `checking_*` kinds (checking-v0); `delivery_ask` carries what was not seen · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the kinds `depth_form_help` · `reply_no_forcing` · `intake_could_not` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): the kind `depth_answer_cap` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the kinds `planning_standing` · `depth_keeps_own` · 2026-12-31
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -2355,6 +2356,13 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "depth_not_accepted" => same!(json!(depth::not_accepted_words(s(&inp["who"]), inp["served"].as_str(), s(&inp["least"]))), exp["words"].clone(), "words"),
         "depth_served_words" => same!(json!(depth::served_words(s(&inp["who"]), inp["stall"].as_str(), inp["served"].as_str())), exp["words"].clone(), "words"),
         "depth_names" => same!(depth::names(), exp.clone(), "names"),
+        "depth_keeps_own" => same!(json!({"own": depth::keeps_own(inp["subject"].as_str().unwrap_or(""))}), exp.clone(), "who keeps its own model"),
+        "planning_standing" => {
+            let ow = orreth_spine::planning::owner_words(&inp["notes"]);
+            let answered = if inp["answered"].is_null() { None } else { Some(&inp["answered"]) };
+            let words = orreth_spine::planning::standing_words(s(&inp["intention_id"]), inp["stopped"] == json!(true), &ow, answered);
+            same!(json!({"owner": ow, "words": words}), exp.clone(), "what every planning ask carries")
+        }
         "depth_answer_cap" => {
             let cap = depth::answer_cap(inp["class"].as_str());
             same!(json!({"cap": cap, "cut": depth::cut_words(cap)}), exp.clone(), "the room an answer has")

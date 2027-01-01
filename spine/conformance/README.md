@@ -585,6 +585,6 @@ the same files, unchanged — before any module earns the word "ported".
     (102): the planner is told how each line is checked. `crafts-v0.json` (366): the critic's flow asked to check an
     objective. `schema-v0.json`: version 47, 81 tables (`spine_plan_checks`).
   - THE WALK FIXES (0.3.0; 2026-12-31) — `intake-v0.json` (90): `intake_says` with a form IntentOps did not give,
-    `intake_could_not` (`input.reply` → `expect.reason` · `words`). `depth-v0.json` (398): `depth_answer_cap` (`input.class` → `expect.cap` · `cut`), `depth_form_help`
+    `intake_could_not` (`input.reply` → `expect.reason` · `words`). `planning-v0.json` (107): `planning_standing` (`input.intention_id` · `stopped` · `notes` · `answered` → `expect.owner` · `words`). `depth-v0.json` (403): `depth_keeps_own` (`input.subject` → `expect.own`), `depth_answer_cap` (`input.class` → `expect.cap` · `cut`), `depth_form_help`
     (`input.usable` → what the form warns with), `reply_no_forcing` (`input.words` · `tool` → `expect.no_forcing` ·
     `in_words` · `note`).

@@ -4315,6 +4315,11 @@ ask: more building per test run. Both are in the Console only; neither kernel ch
 | 257 | A person's yes to the stablekeeper adding an AI model is the yes behind that model. Before, only a yes to the kernel's own act counted, so the model waited for a second approval. Mine. |
 | 258 | The form warns before it is sent when no AI model that can be used here could plan the job at the thought it needs, and says what raises that thought. It does not stop the person sending. Mine. |
 | 259 | The room a typed answer has follows the class of AI model that gives it (fast 2,048 tokens, standard 4,096, deep 16,000). An answer cut off at the limit is never used; the agent says it was cut off. Found when the first deep answer was cut at 1,024. The numbers are mine. |
+| 260 | **Third piece of the walk fixes.** The owner's words about a plan stay in every later ask of that plan: each rewrite, the critic's check and each review. They are marked as outranking the critic, the reviewers and an agent's notes. Before, they reached one writing only. Mine, after JB's words were dropped on his first real plan. |
+| 261 | The critic and the reviewers are shown what the owner answered on the form. Before, only the planner was. Mine. |
+| 262 | Every planning ask states the job's id and its state by the kernel's record (open and never stopped, or stopped), and says that another job with the same words is another job. Found when three agents each claimed, from their notes, that a running job had been stopped. Mine. |
+| 263 | An agent's lease is renewed while it serves, for at most ten minutes, so a long thought does not read as a stopped agent. A serve that hangs longer does. Rust kernel only. Mine. |
+| 264 | The grader keeps its own AI model inside a job; the job's depth does not choose it. Mine. |
 
 ---
 

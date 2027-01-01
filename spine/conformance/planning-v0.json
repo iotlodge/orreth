@@ -4277,6 +4277,104 @@
      "wait_said": "Your job is waiting for an AI model that can think at the depth it needs. It starts again by itself when one is there. Say: my plans"
     }
    }
+  },
+  {
+   "name": "planning_standing: open, nothing said",
+   "kind": "planning_standing",
+   "input": {
+    "intention_id": "int_a@local",
+    "stopped": false,
+    "notes": [],
+    "answered": null
+   },
+   "expect": {
+    "owner": [],
+    "words": "\nTHE KERNEL'S RECORD OF THIS JOB (it outranks anything in your notes):\nThis job is int_a@local. It is open and running. It has never been stopped. Another job with the same words is another job: what your notes say about one of those is not about this one."
+   }
+  },
+  {
+   "name": "planning_standing: stopped",
+   "kind": "planning_standing",
+   "input": {
+    "intention_id": "int_a@local",
+    "stopped": true,
+    "notes": [
+     "a note"
+    ],
+    "answered": null
+   },
+   "expect": {
+    "owner": [],
+    "words": "\nTHE KERNEL'S RECORD OF THIS JOB (it outranks anything in your notes):\nThis job is int_a@local. It is stopped. Another job with the same words is another job: what your notes say about one of those is not about this one."
+   }
+  },
+  {
+   "name": "planning_standing: the owner's words, twice",
+   "kind": "planning_standing",
+   "input": {
+    "intention_id": "int_b@local",
+    "stopped": false,
+    "notes": [
+     "x",
+     "You sent the plan back with these words: Remove step 1.",
+     3,
+     "You sent the plan back with these words:   Keep it open\n to every agent. ",
+     "You sent the plan back with these words: "
+    ],
+    "answered": null
+   },
+   "expect": {
+    "owner": [
+     "Remove step 1.",
+     "  Keep it open\n to every agent. ",
+     ""
+    ],
+    "words": "\nTHE KERNEL'S RECORD OF THIS JOB (it outranks anything in your notes):\nThis job is int_b@local. It is open and running. It has never been stopped. Another job with the same words is another job: what your notes say about one of those is not about this one.\n\nTHE OWNER'S WORDS ABOUT THIS PLAN (they outrank the critic, the reviewers and your notes; a plan that goes against them is wrong):\n1. Remove step 1.\n2. Keep it open to every agent."
+   }
+  },
+  {
+   "name": "planning_standing: for those who judge, with the form",
+   "kind": "planning_standing",
+   "input": {
+    "intention_id": "int_b@local",
+    "stopped": false,
+    "notes": [
+     "You sent the plan back with these words: Remove step 1."
+    ],
+    "answered": [
+     {
+      "key": "k",
+      "ask": "Who may use it?",
+      "answer": "every  agent"
+     },
+     {
+      "key": "e",
+      "ask": "Which server?",
+      "answer": ""
+     },
+     "odd"
+    ]
+   },
+   "expect": {
+    "owner": [
+     "Remove step 1."
+    ],
+    "words": "\nTHE KERNEL'S RECORD OF THIS JOB (it outranks anything in your notes):\nThis job is int_b@local. It is open and running. It has never been stopped. Another job with the same words is another job: what your notes say about one of those is not about this one.\n\nTHE OWNER'S WORDS ABOUT THIS PLAN (they outrank the critic, the reviewers and your notes; a plan that goes against them is wrong):\n1. Remove step 1.\n\nWHAT THE OWNER ANSWERED ON THE FORM (the owner said these; treat them as part of the job):\n- Who may use it? \u2014 every agent\n- Which server? \u2014 no answer"
+   }
+  },
+  {
+   "name": "planning_standing: for those who judge, a form that asked nothing",
+   "kind": "planning_standing",
+   "input": {
+    "intention_id": "int_c@local",
+    "stopped": false,
+    "notes": null,
+    "answered": []
+   },
+   "expect": {
+    "owner": [],
+    "words": "\nTHE KERNEL'S RECORD OF THIS JOB (it outranks anything in your notes):\nThis job is int_c@local. It is open and running. It has never been stopped. Another job with the same words is another job: what your notes say about one of those is not about this one.\n\nWHAT THE OWNER ANSWERED ON THE FORM (the owner said these; treat them as part of the job):\n- the form asked nothing"
+   }
   }
  ]
 }

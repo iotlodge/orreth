@@ -5,6 +5,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): the state `waiting`, the asks the minimum depth binds (`BOUND_HEADS`) · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"; rows 13 and 14 with his "send through evolution"): the state `kept` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the planner is told how each line is checked; the waiting line for the owner · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): `standing_words` · `owner_words` · 2026-12-31
 //! THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS — the
 //! pure rules, the twin of `orreth_spine.planning` (the reference), held to it by the
 //! fixture `planning-v0.json`.
@@ -230,6 +231,52 @@ pub fn found_words(found: &Value) -> String {
     } else {
         rows.join("\n")
     }
+}
+
+pub const RECORD_HEAD: &str = "THE KERNEL'S RECORD OF THIS JOB (it outranks anything in your notes)";
+pub const OWNER_HEAD: &str = "THE OWNER'S WORDS ABOUT THIS PLAN (they outrank the critic, the reviewers and your notes; a plan that goes against them is wrong)";
+pub const FORM_HEAD: &str = "WHAT THE OWNER ANSWERED ON THE FORM (the owner said these; treat them as part of the job)";
+
+/// Every set of words the owner sent a plan of this job back with, oldest first, read from the job's own notes.
+pub fn owner_words(notes: &Value) -> Vec<String> {
+    notes.as_array().into_iter().flatten().filter_map(Value::as_str).filter_map(|n| n.strip_prefix(SENT_BACK_NOTE)).map(str::to_string).collect()
+}
+
+/// What every planning ask of a job carries after its own words: the job's state by the kernel's record, the
+/// owner's words about the plan, and (for those who judge it) what the owner answered on the form.
+pub fn standing_words(intention_id: &str, stopped: bool, owner: &[String], answered: Option<&Value>) -> String {
+    let state = if stopped { "It is stopped." } else { "It is open and running. It has never been stopped." };
+    let mut out = vec![
+        String::new(),
+        format!("{RECORD_HEAD}:"),
+        format!("This job is {intention_id}. {state} Another job with the same words is another job: what your notes say about one of those is not about this one."),
+    ];
+    let said: Vec<String> = owner.iter().map(|w| fold_ws(w)).filter(|w| !w.is_empty()).collect();
+    if !said.is_empty() {
+        out.push(String::new());
+        out.push(format!("{OWNER_HEAD}:"));
+        out.extend(said.iter().enumerate().map(|(i, w)| format!("{}. {w}", i + 1)));
+    }
+    if let Some(a) = answered {
+        out.push(String::new());
+        out.push(format!("{FORM_HEAD}:"));
+        let rows: Vec<String> = a
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|r| r.is_object())
+            .map(|r| {
+                let ans = fold_ws(r["answer"].as_str().unwrap_or(""));
+                format!("- {} \u{2014} {}", fold_ws(r["ask"].as_str().unwrap_or("")), if ans.is_empty() { "no answer".to_string() } else { ans })
+            })
+            .collect();
+        if rows.is_empty() {
+            out.push("- the form asked nothing".into());
+        } else {
+            out.extend(rows);
+        }
+    }
+    out.join("\n")
 }
 
 pub fn critic_ask(words: &Value, chars: &Value, body: &Value, found: &Value, round_no: i64) -> String {

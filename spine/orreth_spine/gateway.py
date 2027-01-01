@@ -8,6 +8,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): the job an ask belongs to names the class of AI model, a minimum lets no lesser model serve, and the meter keeps the class that served · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a refusal of a forced tool is asked once more, in words · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): the answer's room by class; a cut-off answer is said, not used · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the grader keeps its own model inside a job · 2026-12-31
 """The gateway lane v0 (canon 0004): no mind thinks off-meter.
 
 Every model call in the new world goes through here: the thought runs,
@@ -149,7 +150,8 @@ class LiteLLMGateway:
     def _decide(self, conn, *, did: str, subject: str | None, model: str | None, klass: str | None,
                 pin: str | None, ask: str | None = None) -> dict:
         from . import planning, stable
-        need = planning.need_for(conn, ask)          # 8b row 1: the job's depth names the class · rows 7 and 8: no lesser model under a minimum
+        from . import depth as _depth
+        need = None if _depth.keeps_own(subject) else planning.need_for(conn, ask)   # the grader keeps its own model · 8b row 1: the job's depth names the class · rows 7 and 8: no lesser model under a minimum
         if need and need["klass"]:
             klass = need["klass"]
         d = stable.resolve_for(conn, subject=subject or did, model=model, klass=klass, pin=pin,

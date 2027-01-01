@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.61.0",
+  "version": "0.62.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -1533,7 +1533,7 @@
         },
         {
           "say": "(send it back)",
-          "does": "A button on the plan's page. Type what should change and the planner writes the plan again with your words. Leave it empty and the plan is only set aside; nothing on it will run, and the page has a button to ask for it again. A plan you sent back is kept on the record, never deleted."
+          "does": "A button on the plan's page. Type what should change and the planner writes the plan again with your words. Leave it empty and the plan is only set aside; nothing on it will run, and the page has a button to ask for it again. A plan you sent back is kept on the record, never deleted. Your words stay with the plan: every later writing, the critic and each reviewer are shown them, and they outrank the critic's points. The chat says when the planner starts writing again."
         },
         {
           "say": "thought: \u2026",

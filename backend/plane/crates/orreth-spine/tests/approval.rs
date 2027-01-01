@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): an approved plan's work now starts on the kernel's beat, so the page may already say `running` where this proof waited for `approved` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): a plan that brings in a tool server is read by security and the toolkeeper before it is proposed · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the critical job's proof puts a deep AI model in the Stable, since the minimum depth lets no lesser one plan it · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the owner's words stay in every later ask of the plan · 2026-12-31
 //! SLICE 4 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test approval -- --nocapture
@@ -495,17 +496,32 @@ async fn one_approval_and_the_door_reads_the_plan() {
     assert!(again.contains(planning::SENT_BACK) && again.contains("- Do not seal the keys note.") && again.contains("THE PLAN AS IT STOOD:"), "{again}");
     let facts: i64 = g.client().query_one("SELECT count(*) FROM spine_outbox WHERE type = $1 AND about = $2", &[&plans::PLAN_REFUSED, &rename]).await.unwrap().get(0);
     assert_eq!(facts, 1);
+    // JB's walk, 2026-12-31: the owner's words stay in EVERY later ask of this plan, with the job's state by the record
+    let owner = format!("{}:\n1. Do not seal the keys note.", planning::OWNER_HEAD);
+    assert!(again.contains(&owner) && again.contains(planning::RECORD_HEAD) && again.contains("It has never been stopped.") && again.contains(&rename), "{again}");
     replies(&g, &plan_ask, &plan(json!([{"tool": "seal-record", "target": "tavily-notes", "kind": "change"}])), reply::PLAN).await;
     page_at(port, &jb, &rename, "checking", 1).await;
     let (_, critic_ask, _) = asks_of(&g, &rename).await;
+    let judged = ask_row(&g, &critic_ask).await.0;
+    assert!(judged.contains(&owner) && judged.contains(planning::FORM_HEAD) && judged.contains(planning::RECORD_HEAD), "the critic sees the owner's words and form answers: {judged}");
+    replies(&g, &critic_ask, &json!({"points": ["name who is told"], "reason": "one thing is thin", "verdict": "revise"}), "critique").await;
+    page_at(port, &jb, &rename, "planning", 2).await;
+    let (plan_ask, _, _) = asks_of(&g, &rename).await;
+    let rewrite = ask_row(&g, &plan_ask).await.0;
+    assert!(rewrite.contains("name who is told") && rewrite.contains(&owner), "the critic's round does not drop the owner's words: {rewrite}");
+    replies(&g, &plan_ask, &plan(json!([{"tool": "seal-record", "target": "tavily-notes", "kind": "change"}])), reply::PLAN).await;
+    page_at(port, &jb, &rename, "checking", 2).await;
+    let (_, critic_ask, _) = asks_of(&g, &rename).await;
     replies(&g, &critic_ask, &json!({"points": [], "reason": "fine", "verdict": "good"}), "critique").await;
-    page_at(port, &jb, &rename, "review", 1).await; // slice 6: the plan still brings in a tool server, so security and the toolkeeper read it
+    page_at(port, &jb, &rename, "review", 2).await; // slice 6: the plan still brings in a tool server, so security and the toolkeeper read it
     let (_, _, reviews) = asks_of(&g, &rename).await;
     for r in reviews.as_array().unwrap().iter().filter(|r| r["asked"] == json!(true)) {
+        let asked = ask_row(&g, &s(&r["ask"])).await.0;
+        assert!(asked.contains(&owner) && asked.contains(planning::FORM_HEAD), "a reviewer sees them too: {asked}");
         replies(&g, &s(&r["ask"]), &json!({"points": [], "reason": "nothing to add", "verdict": "clear"}), "assess").await;
     }
-    let second = page_at(port, &jb, &rename, "proposed", 1).await;
-    assert_eq!(second["plan"]["version"], json!(2));
+    let second = page_at(port, &jb, &rename, "proposed", 2).await;
+    assert_eq!(second["plan"]["version"], json!(2), "the rewrite was the same plan, so it is the same version");
     let (st, back) = knock(port, "POST", "/plans/refuse", Some(&json!({"intention_id": rename})), &jb).await;
     assert_eq!((st, &back["page"]["state"], &back["page"]["says"]), (200, &json!("refused"), &json!(planning::SAY_REFUSED)), "{back}");
     let (st, no) = knock(port, "POST", "/plans/refuse", Some(&json!({"intention_id": rename})), &jb).await;

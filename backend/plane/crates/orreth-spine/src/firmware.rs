@@ -12,6 +12,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — an ask filed under a job is served with what the job carries in hand; a step's own `charge` is read at that step; a step with its own `judge` is always offered the reply tool · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — a held tool's question says why the job's plan does not cover it (`hold.job`) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): each objective to its agent — an agent serving one objective of an approved plan is offered the reply tool, so its “could not” is typed (`Serve.delivering`) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): an agent's lease is renewed beside a serve in flight, so a long thought does not read as a stopped agent (`SERVE_GRACE_S`) · 2026-12-31
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -77,6 +78,8 @@ pub const EPHEMERAL_DIAL: &str = "SPINE_BODY_EPHEMERAL";
 pub const IDLE_DIAL: &str = "SPINE_BODY_IDLE_S";
 pub const IDLE_DEFAULT_S: f64 = 5.0;
 pub const RENEW_S: f64 = 5.0;
+/// How long a serve in flight keeps its agent's lease renewed. A serve that runs longer reads as a stopped agent.
+pub const SERVE_GRACE_S: u64 = 600;
 pub const HUMAN_ZONE_DIAL: &str = "SPINE_HUMAN_ZONE";
 pub const HUMAN_ZONE_DEFAULT: &str = "America/Denver";
 const CONFIRM_CMD: &str = "orreth.resident.confirm.v1";
@@ -2655,7 +2658,27 @@ pub async fn run(args: Args) -> i32 {
                 }
             }
         }
-        let served = agent.serve(line.as_mut().expect("the line is held"), &msg.data).await;
+        // a long thought must not read as a stopped agent: the lease is renewed beside the serve, on a line opened for
+        // the renew alone, for at most SERVE_GRACE_S (a serve that hangs longer than that does read as stopped)
+        let served = {
+            let fut = agent.serve(line.as_mut().expect("the line is held"), &msg.data);
+            tokio::pin!(fut);
+            let began = Instant::now();
+            let mut tick = tokio::time::interval(Duration::from_secs_f64(RENEW_S));
+            tick.tick().await; // the first tick is at once; the loop's own renew has just run
+            loop {
+                tokio::select! {
+                    out = &mut fut => break out,
+                    _ = tick.tick() => {
+                        if began.elapsed().as_secs() < SERVE_GRACE_S {
+                            if let Ok(g) = Ground::connect_as(&world.pg_dsn, &format!("{line_name} lease")).await {
+                                let _ = presence::renew(&g, &agent.scope, &did, &name, &agent.kind, presence::TTL_S).await;
+                            }
+                        }
+                    }
+                }
+            }
+        };
         line_last = Instant::now();
         match served {
             Ok(()) => {

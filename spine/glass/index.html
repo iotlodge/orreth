@@ -27,6 +27,7 @@
 <!-- Amended: Claude Fable 5.1 (claude-fable-5-1) — THE WIZARD (JB's lock 2026-10-12 after THE ONE WALK: "a very difficult process … not a good experience … we're going to have to create a wizard"): the Studio's FIRST SCREEN — "+ new agent" beside "+ new draft" — one flow, no JSON, from a name to the body joined: NAME → GRAPH (echo · think · import, a source picked from the shelf or registered inline) → GOLDEN CASES as a form → SAVE (three ordinary drafts under your seat) → CUT (three cuts held at the interlock in the chat; the agent's opens the Experiment) → THE CARD inline → PROMOTE with where the next life stands → "<name> joined"; the canvas, the inspector and the declaration filled as it goes; `import` a node kind in the inspector with a source picker; the cut, the promotion and a source's registration each ONE door for a typed word and a button · 2026-10-12 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a job's page shows how each line was checked, with the owner's buttons; HOW THE KERNEL WORKS redrawn: roads over the same parts, a table of what changes, wrapped boxes · 2026-12-31 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the form says why IntentOps gave no questions, offers "ask IntentOps again", and warns before sending when no AI model here can serve · 2026-12-31 -->
+<!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the text helper takes a number (the plan page could not be drawn); a line in the chat after a plan is sent back · 2026-12-31 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -2286,7 +2287,7 @@ const localTimes = s => s.indexOf(" UTC") < 0 ? s : s.replace(/\b(\d{4}-\d{2}-\d
   const at = new Date(`${d}T${hm}:00Z`);
   return isNaN(at) ? all : at.toLocaleString([], {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}) + " your time";
 });
-const esc = s => localTimes(s).replace(/[&<>"]/g,
+const esc = s => localTimes(String(s ?? "")).replace(/[&<>"]/g,
   ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 
 const FANS = {};      // fanout ids -> {ids:[], replies:{}, offered:false}
@@ -2925,7 +2926,9 @@ async function planSend(d, p, door, more){       // send back · ask again: the 
   const out = d.querySelector("[data-out]"); if (out) out.textContent = "sending…";
   const r = await fetch(door, {method: "POST", headers: {"content-type": "application/json"},
     body: JSON.stringify(Object.assign({intention_id: p.intention_id}, more))}).then(x=>x.json()).catch(()=>null);
-  if (r && r.page){ d._since = Date.now(); d._asked = false; drawPlan(d, r.page); }
+  if (r && r.page){ d._since = Date.now(); d._asked = false; drawPlan(d, r.page);
+    if (door === "/plans/refuse" && more && String(more.words || "").trim() && typeof sysline === "function")   // said in the chat, where the person is looking
+      sysline("Your words went to the planner. It is writing the plan again with them; the plan's page above follows it and shows the new plan when it is ready."); }
   else if (out) out.textContent = (r && r.error) || "the kernel did not answer; try again.";
 }
 async function keptWords(text){                // "my kept plans" · "how my jobs went" (0.3.0 slice 7: CLOSE AND LEARN)

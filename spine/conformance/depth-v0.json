@@ -19635,6 +19635,56 @@
     "cap": 4096,
     "cut": "I cannot think right now \u2014 my answer was cut off at the limit of 4096 tokens before it was finished, so nothing of it was used."
    }
+  },
+  {
+   "name": "depth_keeps_own: grader",
+   "kind": "depth_keeps_own",
+   "input": {
+    "subject": "grader"
+   },
+   "expect": {
+    "own": true
+   }
+  },
+  {
+   "name": "depth_keeps_own: planner",
+   "kind": "depth_keeps_own",
+   "input": {
+    "subject": "planner"
+   },
+   "expect": {
+    "own": false
+   }
+  },
+  {
+   "name": "depth_keeps_own: critic",
+   "kind": "depth_keeps_own",
+   "input": {
+    "subject": "critic"
+   },
+   "expect": {
+    "own": false
+   }
+  },
+  {
+   "name": "depth_keeps_own: ",
+   "kind": "depth_keeps_own",
+   "input": {
+    "subject": ""
+   },
+   "expect": {
+    "own": false
+   }
+  },
+  {
+   "name": "depth_keeps_own: None",
+   "kind": "depth_keeps_own",
+   "input": {
+    "subject": null
+   },
+   "expect": {
+    "own": false
+   }
   }
  ]
 }

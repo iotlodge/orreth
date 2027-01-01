@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §5 · §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): a plan that brings in a tool server is read by security and the toolkeeper before it is proposed · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the critical job's proof puts a deep AI model in the Stable, since the minimum depth lets no lesser one plan it · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the owner's words stay in every later ask of the plan · 2026-12-31
 """Slice 4's laws, proven on JB's Tavily sentence: the page says what needs a
 yes by the kernel's own record of its tools, whatever the planner marked; the
 owner approves once, through the same held act every other yes uses; each act
@@ -230,15 +231,27 @@ def test_a_plan_that_only_reads_needs_no_approval_and_a_stopped_plan_needs_the_c
     again = _ask(pg, planning.get(pg, iid)["plan_ask"])["text"]
     assert planning.SENT_BACK in again and "- Do not seal the keys note." in again and "THE PLAN AS IT STOOD:" in again
     assert pg.execute("SELECT count(*) FROM spine_outbox WHERE type = %s AND about = %s", (plans.PLAN_REFUSED, iid)).fetchone()[0] == 1
+    # JB's walk, 2026-12-31: the owner's words stay in EVERY later ask of this plan, with the job's state by the record
+    owner = planning.OWNER_HEAD + ":\n1. Do not seal the keys note."
+    assert owner in again and planning.RECORD_HEAD in again and "It has never been stopped." in again and iid in again
+    _replies(pg, planning.get(pg, iid)["plan_ask"], _plan(acts=[{"tool": "seal-record", "target": "tavily-notes", "kind": "change"}]), reply.PLAN)
+    planning.turn(pg)
+    judged = _ask(pg, planning.get(pg, iid)["critic_ask"])["text"]
+    assert owner in judged and planning.FORM_HEAD in judged and planning.RECORD_HEAD in judged      # the critic sees the owner's words and form answers
+    _replies(pg, planning.get(pg, iid)["critic_ask"], {"points": ["name who is told"], "reason": "one thing is thin", "verdict": "revise"}, "critique")
+    planning.turn(pg)
+    rewrite = _ask(pg, planning.get(pg, iid)["plan_ask"])["text"]
+    assert "name who is told" in rewrite and owner in rewrite, "the critic's round does not drop the owner's words"
     _replies(pg, planning.get(pg, iid)["plan_ask"], _plan(acts=[{"tool": "seal-record", "target": "tavily-notes", "kind": "change"}]), reply.PLAN)
     planning.turn(pg)
     _replies(pg, planning.get(pg, iid)["critic_ask"], GOOD, "critique")
     planning.turn(pg)
     for r in planning.get(pg, iid)["reviews"]:             # slice 6: the plan still brings in a tool server, so security and the toolkeeper read it
         if r.get("asked"):
+            assert owner in _ask(pg, r["ask"])["text"] and planning.FORM_HEAD in _ask(pg, r["ask"])["text"]
             _replies(pg, r["ask"], {"points": [], "reason": "nothing to add", "verdict": "clear"}, "assess")
     planning.turn(pg)
-    assert plans.latest(pg, iid)["version"] == 2 and planning.get(pg, iid)["state"] == "proposed"
+    assert plans.latest(pg, iid)["version"] == 2 and planning.get(pg, iid)["state"] == "proposed"   # the rewrite was the same plan, so it is the same version
     # sent back with no words: the job rests as refused until the owner asks for the plan again
     page = planning.send_back(pg, iid, person=me)
     assert (page["state"], page["says"]) == ("refused", planning.SAYS["refused"])

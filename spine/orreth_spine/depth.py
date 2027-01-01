@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"; docs/rearch/0.3.0-how-it-works-today.md §8b rows 1–8) · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `form_help`: what the form warns with before a job is sent · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): `answer_cap` · `cut_words`: the room a typed answer has follows the class of AI model; an answer cut off at the limit is never used · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): `keeps_own`: the grader keeps its own model inside a job · 2026-12-31
 """REASONING DEPTH CHOOSES THE MODEL, AND THE MINIMUM DEPTH.
 
 The pure rules. Nothing here touches the database or a model.
@@ -110,6 +111,13 @@ def need(is_bound: bool, chars: dict | None, least) -> dict:
         return {"depth": named, "klass": klass(named), "floor": None}
     d = run_at(named, least)
     return {"depth": d, "klass": klass(d), "floor": klass(least) if rank(least) >= 0 else None}
+
+
+OWN_MODEL = ("grader",)     # agents whose thought is about a job's answers, not the job's own thinking: the job's depth does not choose their model
+
+
+def keeps_own(subject) -> bool:
+    return isinstance(subject, str) and subject in OWN_MODEL
 
 
 ANSWER_CAP = {"fast": 2048, "standard": 4096, "deep": 16000}   # the most tokens one typed answer may take, by the class of AI model that gives it

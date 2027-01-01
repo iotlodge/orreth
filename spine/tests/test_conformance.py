@@ -42,6 +42,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31): `closing_keep_asked` · `closing_keep_ask` · `closing_worse` · `closing_evolve` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the kinds `depth_form_help` · `reply_no_forcing` · `intake_could_not` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): the kind `depth_answer_cap` · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the kinds `planning_standing` · `depth_keeps_own` · 2026-12-31
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -1587,6 +1588,11 @@ def test_fixture(contract, case):
         assert depth.not_accepted_words(inp["who"], inp["served"], inp["least"]) == exp["words"]
     elif kind == "depth_served_words":
         assert depth.served_words(inp["who"], inp["stall"], inp["served"]) == exp["words"]
+    elif kind == "depth_keeps_own":
+        assert {"own": depth.keeps_own(inp["subject"])} == exp
+    elif kind == "planning_standing":
+        ow = planning.owner_words(inp["notes"])
+        assert {"owner": ow, "words": planning.standing_words(inp["intention_id"], inp["stopped"], ow, inp["answered"])} == exp
     elif kind == "depth_answer_cap":
         assert {"cap": depth.answer_cap(inp["class"]), "cut": depth.cut_words(depth.answer_cap(inp["class"]))} == exp
     elif kind == "depth_form_help":              # the form warns before a job is sent that no AI model here can serve

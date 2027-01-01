@@ -8,6 +8,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): the job an ask belongs to names the class of AI model, a minimum lets no lesser model serve, and the meter keeps the class that served · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a refusal of a forced tool is asked once more, in words · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): the answer's room by class; a cut-off answer is said, not used · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the grader keeps its own model inside a job · 2026-12-31
 //! THE MIND, FROM RUST (canon 0012 §17, B1b). A firmware agent is the kernel's own program
 //! started in another mode (`orrethd agent …`), a process of its own. This module is that
 //! process's lane to its AI model: the Stable decides which model, the agent's own key pays,
@@ -844,7 +845,8 @@ pub async fn think(
     let u = who.universe.scope.clone();
     // the Stable decides the mind
     // 8b row 1: the job this ask belongs to names the class · rows 7 and 8: under a minimum no lesser model may serve
-    let need = crate::planning_live::need_for(g.client(), &u, who.ask).await?;
+    // the grader keeps its own model, whatever job the answer it grades belongs to
+    let need = if crate::depth::keeps_own(who.name) { Value::Null } else { crate::planning_live::need_for(g.client(), &u, who.ask).await? };
     let klass = need["klass"].as_str().or(mind.class.as_deref());
     let d = stable_live::resolve_for_floor(g.client(), &u, Some(who.name), mind.model.as_deref(), klass, mind.pin.as_deref(), need["floor"].as_str(), need["least"].as_str())
         .await?;

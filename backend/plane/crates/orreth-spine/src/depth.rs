@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"; docs/rearch/0.3.0-how-it-works-today.md §8b rows 1–8) · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `form_help` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): `answer_cap` · `cut_words` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): `keeps_own` · 2026-12-31
 //! REASONING DEPTH CHOOSES THE MODEL, AND THE MINIMUM DEPTH — the twin of `orreth_spine.depth`.
 //!
 //! The pure rules. Nothing here touches the database or a model.
@@ -128,6 +129,13 @@ pub fn need(is_bound: bool, chars: &Value, least: Option<&str>) -> Value {
     }
     let d = run_at(named, least);
     json!({"depth": d, "klass": klass(d), "floor": if rank(least) >= 0 { klass(least) } else { None }})
+}
+
+/// Agents whose thought is about a job's answers, not the job's own thinking: the job's depth does not choose their model.
+pub const OWN_MODEL: [&str; 1] = ["grader"];
+
+pub fn keeps_own(subject: &str) -> bool {
+    OWN_MODEL.contains(&subject)
 }
 
 /// The most tokens one typed answer may take, by the class of AI model that gives it.
