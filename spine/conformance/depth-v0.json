@@ -19238,6 +19238,7 @@
      "very-high": "very high"
     },
     "cannot_think": "I cannot think right now",
+    "out_of_fuel": "I am out of fuel",
     "waits_max": 3,
     "grave_again": "The plan holds a grave act, so this job must be planned at high depth or above. The plan is written again at that depth.",
     "waited_out": "This job waited for an AI model and was started again 3 times, and each time the agent still could not think. It has stopped. You can ask for the plan to be written again."
@@ -19684,6 +19685,84 @@
    },
    "expect": {
     "own": false
+   }
+  },
+  {
+   "name": "depth_no_thought: out of fuel",
+   "kind": "depth_no_thought",
+   "input": {
+    "who": "planner",
+    "reply": "I am out of fuel \u2014 planner's LLM allowance of $1 for this window is spent, so I cannot think until it renews or is refilled. A refill is one word away: \"refill planner by $1\"."
+   },
+   "expect": {
+    "reason": "planner's LLM allowance of $1 for this window is spent, so I cannot think until it renews or is refilled. A refill is one word away: \"refill planner by $1\".",
+    "fuel": true,
+    "words": "The planner could not think, so nothing was written or judged. The reason: planner's LLM allowance of $1 for this window is spent, so I cannot think until it renews or is refilled. A refill is one word away: \"refill planner by $1\". When that is put right, ask for the plan again. Nothing you approved was changed."
+   }
+  },
+  {
+   "name": "depth_no_thought: no model",
+   "kind": "depth_no_thought",
+   "input": {
+    "who": "critic",
+    "reply": "  I cannot think right now \u2014 no AI model of the deep class is here"
+   },
+   "expect": {
+    "reason": "no AI model of the deep class is here",
+    "fuel": false,
+    "words": "The critic could not think, so nothing was written or judged. The reason: no AI model of the deep class is here. When that is put right, ask for the plan again. Nothing you approved was changed."
+   }
+  },
+  {
+   "name": "depth_no_thought: no reason",
+   "kind": "depth_no_thought",
+   "input": {
+    "who": "planner",
+    "reply": "I am out of fuel."
+   },
+   "expect": {
+    "reason": "no reason was given.",
+    "fuel": true,
+    "words": "The planner could not think, so nothing was written or judged. The reason: no reason was given. When that is put right, ask for the plan again. Nothing you approved was changed."
+   }
+  },
+  {
+   "name": "depth_no_thought: an ordinary reply",
+   "kind": "depth_no_thought",
+   "input": {
+    "who": "planner",
+    "reply": "plan: 3 objectives"
+   },
+   "expect": {
+    "reason": null,
+    "fuel": false,
+    "words": null
+   }
+  },
+  {
+   "name": "depth_no_thought: the words inside a reply, not at its head",
+   "kind": "depth_no_thought",
+   "input": {
+    "who": "planner",
+    "reply": "I read the state: I am out of fuel"
+   },
+   "expect": {
+    "reason": null,
+    "fuel": false,
+    "words": null
+   }
+  },
+  {
+   "name": "depth_no_thought: no reply",
+   "kind": "depth_no_thought",
+   "input": {
+    "who": "planner",
+    "reply": null
+   },
+   "expect": {
+    "reason": null,
+    "fuel": false,
+    "words": null
    }
   }
  ]

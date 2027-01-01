@@ -17636,6 +17636,9 @@
      "cancelled": "The work was cancelled before {by} finished it. A question on it may have been cancelled or left unanswered.",
      "broke": "The work for {by} failed",
      "gone": "The work handed to {by} is no longer on record.",
+     "could_not_think": "{by} could not think, so this was not started. The reason: {why} When that is put right, hand it to its agent again.",
+     "said_before_head": "WHAT WAS SAID ABOUT THIS PLAN BEFORE THE PERSON APPROVED IT:",
+     "work_from_this": "Everything the kernel holds about this job is on this page. Work from this page. If you would normally be handed this in another form, do the objective from what is here, and say plainly what you could not check.",
      "stopped_note": "The job was stopped. If its agent was in the middle of a step, that step may still finish.",
      "no_delivery": "No work has been started for that job.",
      "not_yours": "Only the person who owns the job may see its work or change it.",
@@ -20836,6 +20839,313 @@
    },
    "expect": {
     "text": "DO THIS OBJECTIVE\nThis is objective 1 of 3 in a job a person approved. Do this objective and no other.\nTHE JOB: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\nTHE OBJECTIVE: Add the Tavily tool server to the Tool Farm\nIT COUNTS AS DONE WHEN: add-server is seen done\nWHAT MUST BE SEEN TRUE:\n- add-server is on record\nTHE ACTS THE PERSON APPROVED FOR YOU HERE (each runs once without asking them; any other act that changes something stops and asks them):\n- services: register on tavily\nWHAT THE PERSON ANSWERED:\n- What is the address of the Tavily tool server? \u2014 https://mcp.tavily.com/mcp\nWHAT THE OBJECTIVES BEFORE THIS ONE REPORTED:\n- this is a first objective\nYOU REPORTED THIS DONE, AND A CHECK DID NOT SEE IT. WHAT WAS NOT SEEN:\nBoth notes are sealed (the report names no second note); The approved act was carried out: seal-record on tavily-notes. (The kernel's record shows this act was not carried out.)\nDo what is still needed. If it cannot be done, say so plainly.\nReply with what you did and what you saw. If you could not do it, say so plainly and give the reason (in `cannot`, when you have the reply tool). Do not report it done unless it is."
+   }
+  },
+  {
+   "name": "delivery_context: the whole plan, what was said, the record",
+   "kind": "delivery_context",
+   "input": {
+    "plan_words": "1. [a] do it \u2014 done by security\nCANNOT BE DONE TODAY: nothing was named.\n",
+    "said_before": "- the critic: good",
+    "standing": "\nTHE KERNEL'S RECORD OF THIS JOB:\nThis job is int_a@local.",
+    "extra": null
+   },
+   "expect": {
+    "words": "THE WHOLE PLAN THIS OBJECTIVE BELONGS TO (for your reading; do only your own objective):\n1. [a] do it \u2014 done by security\nCANNOT BE DONE TODAY: nothing was named.\n\nWHAT WAS SAID ABOUT THIS PLAN BEFORE THE PERSON APPROVED IT:\n- the critic: good\n\nTHE KERNEL'S RECORD OF THIS JOB:\nThis job is int_a@local."
+   }
+  },
+  {
+   "name": "delivery_context: nothing said, with the refusals for security",
+   "kind": "delivery_context",
+   "input": {
+    "plan_words": "1. [a] do it",
+    "said_before": "",
+    "standing": "\nR",
+    "extra": "THE REFUSALS GROUND in this universe: nothing in the last day\n"
+   },
+   "expect": {
+    "words": "THE WHOLE PLAN THIS OBJECTIVE BELONGS TO (for your reading; do only your own objective):\n1. [a] do it\n\nWHAT WAS SAID ABOUT THIS PLAN BEFORE THE PERSON APPROVED IT:\n- nothing was said\n\nR\n\nTHE REFUSALS GROUND in this universe: nothing in the last day"
+   }
+  },
+  {
+   "name": "delivery_context: a blank extra",
+   "kind": "delivery_context",
+   "input": {
+    "plan_words": "p",
+    "said_before": "s",
+    "standing": "\nR\n",
+    "extra": "  "
+   },
+   "expect": {
+    "words": "THE WHOLE PLAN THIS OBJECTIVE BELONGS TO (for your reading; do only your own objective):\np\n\nWHAT WAS SAID ABOUT THIS PLAN BEFORE THE PERSON APPROVED IT:\ns\n\nR"
+   }
+  },
+  {
+   "name": "delivery_ask: with everything else the kernel holds",
+   "kind": "delivery_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "key": "add-server",
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "used_at": "2026-12-30T10:00:05+00:00"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "used_at": null
+     },
+     {
+      "n": 3,
+      "objective": "tell-team",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note",
+      "used_at": null
+     }
+    ],
+    "answered_words": "- What is the address of the Tavily tool server? \u2014 https://mcp.tavily.com/mcp",
+    "earlier": [],
+    "context": "THE WHOLE PLAN THIS OBJECTIVE BELONGS TO (for your reading; do only your own objective):\n1. [a] do it \u2014 done by security\nCANNOT BE DONE TODAY: nothing was named.\n\nWHAT WAS SAID ABOUT THIS PLAN BEFORE THE PERSON APPROVED IT:\n- the critic: good\n\nTHE KERNEL'S RECORD OF THIS JOB:\nThis job is int_a@local."
+   },
+   "expect": {
+    "text": "DO THIS OBJECTIVE\nThis is objective 1 of 3 in a job a person approved. Do this objective and no other.\nTHE JOB: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\nTHE OBJECTIVE: Add the Tavily tool server to the Tool Farm\nIT COUNTS AS DONE WHEN: add-server is seen done\nWHAT MUST BE SEEN TRUE:\n- add-server is on record\nTHE ACTS THE PERSON APPROVED FOR YOU HERE (each runs once without asking them; any other act that changes something stops and asks them):\n- services: register on tavily\nWHAT THE PERSON ANSWERED:\n- What is the address of the Tavily tool server? \u2014 https://mcp.tavily.com/mcp\nWHAT THE OBJECTIVES BEFORE THIS ONE REPORTED:\n- this is a first objective\nTHE WHOLE PLAN THIS OBJECTIVE BELONGS TO (for your reading; do only your own objective):\n1. [a] do it \u2014 done by security\nCANNOT BE DONE TODAY: nothing was named.\n\nWHAT WAS SAID ABOUT THIS PLAN BEFORE THE PERSON APPROVED IT:\n- the critic: good\n\nTHE KERNEL'S RECORD OF THIS JOB:\nThis job is int_a@local.\nEverything the kernel holds about this job is on this page. Work from this page. If you would normally be handed this in another form, do the objective from what is here, and say plainly what you could not check.\nReply with what you did and what you saw. If you could not do it, say so plainly and give the reason (in `cannot`, when you have the reply tool). Do not report it done unless it is."
+   }
+  },
+  {
+   "name": "delivery_ask: a blank context adds nothing",
+   "kind": "delivery_ask",
+   "input": {
+    "words": "ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory",
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "add-server is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "add-server is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "Keep the notes about the server",
+       "accept": "keep-notes is seen done",
+       "by": "librarian",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "keep-notes is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "tell-team",
+       "words": "Tell the team the server is ready",
+       "accept": "tell-team is seen done",
+       "by": "librarian",
+       "depends": [
+        "keep-notes"
+       ],
+       "observations": [
+        {
+         "statement": "tell-team is on record",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "team-note",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "key": "add-server",
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "used_at": "2026-12-30T10:00:05+00:00"
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "used_at": null
+     },
+     {
+      "n": 3,
+      "objective": "tell-team",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "team-note",
+      "used_at": null
+     }
+    ],
+    "answered_words": "- What is the address of the Tavily tool server? \u2014 https://mcp.tavily.com/mcp",
+    "earlier": [],
+    "context": "  \n"
+   },
+   "expect": {
+    "text": "DO THIS OBJECTIVE\nThis is objective 1 of 3 in a job a person approved. Do this objective and no other.\nTHE JOB: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory\nTHE OBJECTIVE: Add the Tavily tool server to the Tool Farm\nIT COUNTS AS DONE WHEN: add-server is seen done\nWHAT MUST BE SEEN TRUE:\n- add-server is on record\nTHE ACTS THE PERSON APPROVED FOR YOU HERE (each runs once without asking them; any other act that changes something stops and asks them):\n- services: register on tavily\nWHAT THE PERSON ANSWERED:\n- What is the address of the Tavily tool server? \u2014 https://mcp.tavily.com/mcp\nWHAT THE OBJECTIVES BEFORE THIS ONE REPORTED:\n- this is a first objective\nReply with what you did and what you saw. If you could not do it, say so plainly and give the reason (in `cannot`, when you have the reply tool). Do not report it done unless it is."
+   }
+  },
+  {
+   "name": "delivery_outcome: out of fuel is not done and not cannot",
+   "kind": "delivery_outcome",
+   "input": {
+    "by": "security",
+    "status": "replied",
+    "reply": "I am out of fuel \u2014 security's LLM allowance of $1 for this window is spent.",
+    "shape": null,
+    "late": false
+   },
+   "expect": {
+    "state": "failed",
+    "note": "security could not think, so this was not started. The reason: security's LLM allowance of $1 for this window is spent. When that is put right, hand it to its agent again."
+   }
+  },
+  {
+   "name": "delivery_outcome: could not think, even with a shape",
+   "kind": "delivery_outcome",
+   "input": {
+    "by": "planner",
+    "status": "replied",
+    "reply": "I cannot think right now \u2014 no model.",
+    "shape": {
+     "cannot": "x"
+    },
+    "late": false
+   },
+   "expect": {
+    "state": "failed",
+    "note": "planner could not think, so this was not started. The reason: no model. When that is put right, hand it to its agent again."
    }
   }
  ]

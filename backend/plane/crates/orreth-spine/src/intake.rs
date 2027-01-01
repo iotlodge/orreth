@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the words said once a form is answered now point at the plan · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — `tokens` is shared with `closing` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `could_not` · `could_not_words`; a form IntentOps did not give says why · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): out of allowance is also "could not think" · 2026-12-31
 //! THE FRONT DESK AND INTENTOPS — the pure half, the twin of `orreth_spine.intake`.
 //!
 //! A request typed to nobody in particular is sized before anyone answers it:
@@ -59,12 +60,7 @@ pub const REASON_MAX: usize = 400;
 
 /// The reason IntentOps gave for not thinking, when its reply is the kernel's "I cannot think right now".
 pub fn could_not(reply: Option<&str>) -> Option<String> {
-    let t = reply.unwrap_or("").trim();
-    let rest = t.strip_prefix(crate::depth::CANNOT_THINK)?;
-    let rest = rest.trim_start_matches([' ', '\u{2014}', '\u{2013}', '-', ':', '.', ',']);
-    let why: String = fold_ws(rest).chars().take(REASON_MAX).collect();
-    let why = why.trim_end().to_string();
-    Some(if why.is_empty() { "no reason was given.".to_string() } else { why })
+    crate::depth::no_thought(reply)
 }
 
 pub fn could_not_words(reason: &str) -> String {

@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `form_help`: what the form warns with before a job is sent · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): `answer_cap` · `cut_words`: the room a typed answer has follows the class of AI model; an answer cut off at the limit is never used · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): `keeps_own`: the grader keeps its own model inside a job · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): `no_thought` · `could_not_words` · `fuel_out` · 2026-12-31
 """REASONING DEPTH CHOOSES THE MODEL, AND THE MINIMUM DEPTH.
 
 The pure rules. Nothing here touches the database or a model.
@@ -31,10 +32,36 @@ CLASS_OF = {"low": "fast", "medium": "standard", "high": "deep", "very-high": "d
 CLASS_ORDER = ("fast", "standard", "deep")                # the Stable's classes, least first
 SAID = {"low": "low", "medium": "medium", "high": "high", "very-high": "very high"}
 CANNOT_THINK = "I cannot think right now"                 # how every agent's reply opens when no AI model could serve it
+OUT_OF_FUEL = "I am out of fuel"                          # how an agent's reply opens when its spending allowance is used up
 WAITS_MAX = 3                                             # how many times a job is started again after waiting before it stops and asks for a person
 GRAVE_AGAIN = "The plan holds a grave act, so this job must be planned at high depth or above. The plan is written again at that depth."
 WAITED_OUT = (f"This job waited for an AI model and was started again {WAITS_MAX} times, and each time the agent still could not think."
               " It has stopped. You can ask for the plan to be written again.")
+
+
+def no_thought(reply) -> str | None:
+    """The reason an agent gave for not thinking, when its reply is one of the kernel's own "could not think"
+    sentences (no AI model could serve it, or its allowance is spent). None for any other reply."""
+    t = reply.strip() if isinstance(reply, str) else ""
+    lead = next((x for x in (CANNOT_THINK, OUT_OF_FUEL) if t.startswith(x)), None)
+    if lead is None:
+        return None
+    why = " ".join(t[len(lead):].lstrip(" \u2014\u2013-:.,").split())[:NO_THOUGHT_MAX].rstrip()
+    return why or "no reason was given."
+
+
+NO_THOUGHT_MAX = 400
+
+
+def could_not_words(who: str, reason: str) -> str:
+    """What a job's page says when an agent it asked could not think."""
+    end = "" if reason[-1:] in ".!?\u201d\"" else "."
+    return (f"The {who} could not think, so nothing was written or judged. The reason: {reason}{end}"
+            " When that is put right, ask for the plan again. Nothing you approved was changed.")
+
+
+def fuel_out(reply) -> bool:
+    return isinstance(reply, str) and reply.strip().startswith(OUT_OF_FUEL)
 
 
 def rank(depth) -> int:
@@ -204,4 +231,4 @@ def served_words(who: str, stall, served_class) -> str:
 
 def names() -> dict:
     return {"order": list(ORDER), "auto": AUTO, "class_of": dict(CLASS_OF), "class_order": list(CLASS_ORDER), "said": dict(SAID),
-            "cannot_think": CANNOT_THINK, "waits_max": WAITS_MAX, "grave_again": GRAVE_AGAIN, "waited_out": WAITED_OUT}
+            "cannot_think": CANNOT_THINK, "out_of_fuel": OUT_OF_FUEL, "waits_max": WAITS_MAX, "grave_again": GRAVE_AGAIN, "waited_out": WAITED_OUT}

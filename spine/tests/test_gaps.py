@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): what the first real job taught, as proofs · 2026-12-31
 """Slice 6's laws, proven on JB's Tavily sentence: when an agent says it could
 not do its objective, the kernel does not stop and does not build anything by
 itself. It opens a job under the first, with the same owner, carrying never
@@ -19,7 +20,10 @@ import json
 import pytest
 
 from orreth_spine import character, checking, delivery, dispatch, gaps, hull, intent, planning, plans, reply
-from tests.test_approval import GOOD
+from orreth_spine import depth
+from tests.test_approval import GOOD, PLAIN, TAVILY
+from tests.test_approval import _plan as _one
+from tests.test_planning import _answered
 from tests.test_delivery import CREW, _approved, _done, _row, _says, _states, _three
 from tests.test_firstlight import world          # noqa: F401  (a world of this test's own, with an owner)
 from tests.test_intake import _ask, _replies
@@ -92,7 +96,7 @@ def test_what_a_job_lacks_is_built_under_it_and_the_job_goes_on(pg, world):
     assert (gap["source"], gap["objective"], gap["state"], gap["by"], gap["why"]) == ("objective", "add-server", "planning", "toolkeeper", NO_ADDRESS)
     child = intent.get(pg, gap["child"])
     words = ("Build what is missing so this can be done: Add the Tavily tool server to the Tool Farm. toolkeeper could not do it and said: "
-             f"{NO_ADDRESS} This is part of the job: {it['words']}.")
+             f"{NO_ADDRESS} This is part of the job: {it['words']}. {gaps.ONLY_MISSING}")
     assert child["words"] == words and (child["parent"], child["owner"], child["active"]) == (iid, it["owner"], True)
     assert character.effective(child["characteristics"]) == character.effective(it["characteristics"]), "it carries never less than the job above it"
     assert _told(pg, me) == gaps.SAID_OPENED.format(what="Add the Tavily tool server to the Tool Farm.")
@@ -160,7 +164,7 @@ def test_what_a_job_lacks_is_built_under_it_and_the_job_goes_on(pg, world):
     sent = gaps.send(pg, named["gap_id"], person=me)
     assert sent["state"] == "planning" and sent["by_owner"] is True
     under = intent.get(pg, sent["child"])
-    assert under["words"] == f"Build what is missing: {MISSING}. This is part of the job: {it['words']}." and under["parent"] == iid
+    assert under["words"] == f"Build what is missing: {MISSING}. This is part of the job: {it['words']}. {gaps.ONLY_MISSING}" and under["parent"] == iid
     _planned(pg, sent["child"], _fix("find-instructions", change=False))          # a plan that only reads needs no approval (JB's decision 2)
     assert planning.get(pg, sent["child"])["state"] == "approved"
     g, d = _beat(pg)
@@ -270,3 +274,126 @@ def test_the_rules_and_the_toolkeepers_flow():
     body["objectives"][0]["acts"] = []
     by = {r["name"]: r for r in planning.reviewers({}, body)}
     assert not by["toolkeeper"]["asked"] and by["toolkeeper"]["why"] == "the plan changes nothing on the shelf of tools."
+
+
+FUEL = ("I am out of fuel \u2014 planner's LLM allowance of $1 for this window is spent, so I cannot think until it renews or is refilled."
+        ' A refill is one word away: "refill planner by $1".')
+
+
+def _raw(pg, ask, text):
+    """A reply with no typed shape, as an agent that could not think gives it."""
+    pg.execute("UPDATE spine_asks SET status = 'replied', reply = %s, reply_shape = NULL WHERE ask_id = %s", (text, ask))
+
+
+def _to_proposed(pg, iid):
+    _replies(pg, planning.get(pg, iid)["critic_ask"], GOOD, "critique")
+    planning.turn(pg)
+    for r in planning.get(pg, iid)["reviews"]:
+        if r.get("asked"):
+            _replies(pg, r["ask"], CLEAR, "assess")
+    planning.turn(pg)
+    assert planning.get(pg, iid)["state"] == "proposed"
+
+
+def test_what_the_first_real_job_taught(pg, world):
+    """JB's first real job, 2026-12-31 (install the Tavily search tools). Each fault it met, as the kernel now handles it."""
+    me = world["me"]
+    _here(pg, *CREW)
+    body = _one(acts=[{"tool": "seal-record", "target": "tavily-notes", "kind": "change"}])
+    body["objectives"][0]["by"] = "security"                    # the first objective is security's own work, as on that job
+    iid = _answered(pg, me, words=TAVILY, form=PLAIN, given={})["intention_id"]
+    planning.turn(pg)
+    first = _ask(pg, planning.get(pg, iid)["plan_ask"])["text"]
+    assert planning.LIMITS_WORDS in first, "the planner is told the limits before it writes"
+
+    # 1. a planner with no allowance left: the job stops with the true reason, and no writing is used up
+    _raw(pg, planning.get(pg, iid)["plan_ask"], FUEL)
+    assert planning.turn(pg)["stuck"] == 1
+    m = planning.get(pg, iid)
+    assert (m["state"], m["round"]) == ("stuck", 1)
+    assert m["notes"][-1] == depth.could_not_words("planner", depth.no_thought(FUEL)) and "refill planner by $1" in m["notes"][-1]
+    assert planning.PLANNER_UNREAD not in " ".join(m["notes"])
+
+    # 2. asked again, it writes; the critic asks for a change; the rewrite breaks a limit. What was learned is kept
+    assert planning.again(pg, iid, person=me)["state"] == "planning"
+    _replies(pg, planning.get(pg, iid)["plan_ask"], body, reply.PLAN)
+    planning.turn(pg)
+    _replies(pg, planning.get(pg, iid)["critic_ask"], {"points": ["name who is told"], "reason": "one thing is thin", "verdict": "revise"}, "critique")
+    assert planning.turn(pg)["again"] == 1
+    long = json.loads(json.dumps(body))
+    long["objectives"][0]["words"] = "x" * (plans.WORDS_MAX + 50)
+    _replies(pg, planning.get(pg, iid)["plan_ask"], long, reply.PLAN)
+    assert planning.turn(pg)["again"] == 1
+    again = _ask(pg, planning.get(pg, iid)["plan_ask"])["text"]
+    assert planning.PLANNER_UNREAD in again and planning.NOT_KEPT_WHY in again and "- name who is told" in again and "THE PLAN AS IT STOOD:" in again
+    _replies(pg, planning.get(pg, iid)["plan_ask"], body, reply.PLAN)
+    planning.turn(pg)
+    judged = _ask(pg, planning.get(pg, iid)["critic_ask"])["text"]
+    assert planning.CRITIC_BEFORE_HEAD + "\n- name who is told" in judged, "the critic is shown what it said about the version before"
+    _replies(pg, planning.get(pg, iid)["critic_ask"], {"points": ["say where it is kept"], "reason": "nearly", "verdict": "revise"}, "critique")
+    planning.turn(pg)
+    sec = next(r for r in planning.get(pg, iid)["reviews"] if r["name"] == "security")
+    assert planning.YOUR_WORK.format(keys=body["objectives"][0]["key"]) in _ask(pg, sec["ask"])["text"], "a reviewer is asked whether it can do its own objective"
+    for r in planning.get(pg, iid)["reviews"]:
+        if r.get("asked"):
+            _replies(pg, r["ask"], {"points": ["an outside server"], "reason": "it sees every question", "verdict": "concerns"}, "assess")
+    planning.turn(pg)
+    assert planning.get(pg, iid)["state"] == "proposed"
+
+    # 3. sent back with words: the critic's open points go with them, to the planner and to the critic
+    planning.send_back(pg, iid, person=me, words="Keep it short.")
+    m = planning.get(pg, iid)
+    assert m["notes"][-2:] == [planning.CRITIC_HAD_NOTE + "say where it is kept", planning.SENT_BACK_NOTE + "Keep it short."]
+    assert planning.CRITIC_BEFORE_HEAD + "\n- say where it is kept" in _ask(pg, m["plan_ask"])["text"]
+    _replies(pg, m["plan_ask"], body, reply.PLAN)
+    planning.turn(pg)
+    assert planning.CRITIC_BEFORE_HEAD + "\n- say where it is kept" in _ask(pg, planning.get(pg, iid)["critic_ask"])["text"]
+    _to_proposed(pg, iid)
+
+    # 4. set aside and asked for again: the planner builds on the plan as it stood
+    planning.send_back(pg, iid, person=me)
+    assert planning.again(pg, iid, person=me)["state"] == "planning"
+    text = _ask(pg, planning.get(pg, iid)["plan_ask"])["text"]
+    assert planning.AGAIN_WHY in text and "THE PLAN AS IT STOOD:" in text
+    _replies(pg, planning.get(pg, iid)["plan_ask"], body, reply.PLAN)
+    planning.turn(pg)
+    _to_proposed(pg, iid)
+
+    # 5. approved: the agent is handed its objective with the whole plan, what was said about it, and the job's state by the record
+    held = planning.approve(pg, iid, person=me)
+    dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
+    delivery.turn(pg)
+    key = body["objectives"][0]["key"]
+    row = _row(pg, iid, key)
+    handed = _ask(pg, row["ask"])
+    assert handed["to"] == "security"
+    for part in ("THE WHOLE PLAN THIS OBJECTIVE BELONGS TO", planning.plan_words(plans.latest(pg, iid)["body"]), delivery.SAID_BEFORE_HEAD, "- the critic: good",
+                 planning.RECORD_HEAD, f"This job is {iid}. It is open and running. It has never been stopped.", planning.OWNER_HEAD + ":\n1. Keep it short.",
+                 "THE REFUSALS GROUND in this universe", delivery.WORK_FROM_THIS):
+        assert part in handed["text"], part
+
+    # 6. an agent with no allowance left never started: not done, not "could not", and nothing is built for it
+    _raw(pg, row["ask"], FUEL.replace("planner", "security"))
+    moved = delivery.turn(pg)
+    row = _row(pg, iid, key)
+    assert (row["state"], moved["cannot"]) == ("failed", 0) and row["note"].startswith("security could not think, so this was not started.")
+    assert [g for g in gaps.listing(pg, iid) if g["source"] == "objective"] == [], "no job is opened to build something for an agent that only lacked allowance"
+    assert delivery.again(pg, iid, key, person=me)["where"] in ("running", "blocked")
+    delivery.turn(pg)
+    assert _row(pg, iid, key)["state"] == "asked"
+
+
+def test_a_plan_to_build_what_is_missing_that_cannot_build_it_says_so(pg, world):
+    me = world["me"]
+    _here(pg, *CREW)
+    iid = _job(pg, me)
+    _says(pg, _row(pg, iid, "add-server")["ask"], cannot=NO_ADDRESS)
+    delivery.turn(pg)
+    child = gaps.listing(pg, iid)[1]["child"]
+    assert intent.get(pg, child)["words"].endswith(gaps.ONLY_MISSING)
+    fix = _fix()
+    fix["gaps"] = [{"words": "No tool hands the address to the toolkeeper"}]
+    _planned(pg, child, fix)
+    page = planning.view(pg, child, person=me)
+    assert page["state"] == "proposed" and planning.NEEDS_KERNEL in page["notes"]
+

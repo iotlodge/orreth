@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10; his words of 2026-12-24, kept: "The Kernel needs to be self sufficient, escalating to the right agents to reason, plan, critic, verify for safety and route to human for approval") · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the job that builds what is missing is told to build only that · 2026-12-31
 """THE GAP ROAD.
 
 Slice 5 ended with a job that stops when an agent says "I could not do this".
@@ -68,6 +69,7 @@ CAUSE_MENDING = "what it lacks is being built, under a job of its own"      # an
 CAUSE_BUILT = "what it lacked was built, so it is handed to its agent again"
 CAUSE_NOT_BUILT = "what it lacks could not be built"
 
+ONLY_MISSING = "Build only what is missing. That job does its own steps; do not repeat them here."
 TRIED = "The kernel already had something built for this objective once, and its agent still could not do it. It will not try again by itself."
 TOO_MANY = f"The kernel has already sent {PER_JOB} things from this job to be built, which is the most it does by itself."
 CHILD_STUCK = "No plan to build it could be written."
@@ -106,8 +108,8 @@ def job_words(source: str, job: str, what: str, by: str | None = None, why: str 
     if source == "objective":
         said = _stop(_line(why))
         return (f"Build what is missing so this can be done: {what} {_line(by, 80) or 'Its agent'} could not do it"
-                + (f" and said: {said}" if said else ".") + f" This is part of the job: {job}")
-    return f"Build what is missing: {what} This is part of the job: {job}"
+                + (f" and said: {said}" if said else ".") + f" This is part of the job: {job} {ONLY_MISSING}")
+    return f"Build what is missing: {what} This is part of the job: {job} {ONLY_MISSING}"
 
 
 def follow(making_state: str | None) -> dict:

@@ -35,6 +35,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the kinds `depth_form_help` · `reply_no_forcing` · `intake_could_not` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): the kind `depth_answer_cap` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the kinds `planning_standing` · `depth_keeps_own` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the four new kinds · 2026-12-31
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -2151,9 +2152,14 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "the picture"
         ),
         "delivery_ask" => same!(
-            json!(delivery::objective_ask(s(&inp["words"]), &inp["body"], s(&inp["key"]), &inp["lines"], s(&inp["answered_words"]), &inp["earlier"], &inp["built"], inp["added"].as_str(), inp["unseen"].as_str())),
+            json!(delivery::objective_ask(s(&inp["words"]), &inp["body"], s(&inp["key"]), &inp["lines"], s(&inp["answered_words"]), &inp["earlier"], &inp["built"], inp["added"].as_str(), inp["unseen"].as_str(), inp["context"].as_str())),
             exp["text"].clone(),
             "what the agent is handed"
+        ),
+        "delivery_context" => same!(
+            json!(delivery::context_words(s(&inp["plan_words"]), s(&inp["said_before"]), s(&inp["standing"]), inp["extra"].as_str())),
+            exp["words"].clone(),
+            "what goes with an objective"
         ),
         "delivery_outcome" => same!(
             delivery::outcome(s(&inp["by"]), inp["status"].as_str(), inp["reply"].as_str(), &inp["shape"], inp["late"].as_bool().unwrap()),
@@ -2360,8 +2366,20 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "planning_standing" => {
             let ow = orreth_spine::planning::owner_words(&inp["notes"]);
             let answered = if inp["answered"].is_null() { None } else { Some(&inp["answered"]) };
-            let words = orreth_spine::planning::standing_words(s(&inp["intention_id"]), inp["stopped"] == json!(true), &ow, answered);
+            let before: Vec<String> = inp["before"].as_array().map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default();
+            let words = orreth_spine::planning::standing_words(s(&inp["intention_id"]), inp["stopped"] == json!(true), &ow, answered, &before);
             same!(json!({"owner": ow, "words": words}), exp.clone(), "what every planning ask carries")
+        }
+        "planning_critic_had" => same!(
+            json!({"had": orreth_spine::planning::critic_had(&inp["notes"]), "note": orreth_spine::planning::critic_had_note(&inp["points"])}),
+            exp.clone(),
+            "the critic's points at a send-back"
+        ),
+        "planning_said_before" => same!(json!(orreth_spine::planning::said_before_words(&inp["critique"], &inp["reviews"])), exp["words"].clone(), "what was said about a plan"),
+        "depth_no_thought" => {
+            let why = depth::no_thought(inp["reply"].as_str());
+            let words = why.as_ref().map(|w| depth::could_not_words(s(&inp["who"]), w));
+            same!(json!({"reason": why, "fuel": depth::fuel_out(inp["reply"].as_str()), "words": words}), exp.clone(), "a reply that is no thought")
         }
         "depth_answer_cap" => {
             let cap = depth::answer_cap(inp["class"].as_str());

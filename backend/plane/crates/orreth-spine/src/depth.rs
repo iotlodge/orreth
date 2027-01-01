@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `form_help` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): `answer_cap` · `cut_words` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): `keeps_own` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): `no_thought` · `could_not_words` · `fuel_out` · 2026-12-31
 //! REASONING DEPTH CHOOSES THE MODEL, AND THE MINIMUM DEPTH — the twin of `orreth_spine.depth`.
 //!
 //! The pure rules. Nothing here touches the database or a model.
@@ -29,7 +30,31 @@ pub const CLASS_ORDER: [&str; 3] = ["fast", "standard", "deep"];
 /// How every agent's reply opens when no AI model could serve it.
 pub const CANNOT_THINK: &str = "I cannot think right now";
 /// How many times a job is started again after waiting before it stops and asks for a person.
+/// How an agent's reply opens when its spending allowance is used up.
+pub const OUT_OF_FUEL: &str = "I am out of fuel";
+pub const NO_THOUGHT_MAX: usize = 400;
 pub const WAITS_MAX: i64 = 3;
+
+/// The reason an agent gave for not thinking, when its reply is one of the kernel's own "could not think" sentences
+/// (no AI model could serve it, or its allowance is spent). None for any other reply.
+pub fn no_thought(reply: Option<&str>) -> Option<String> {
+    let t = reply.unwrap_or("").trim();
+    let rest = t.strip_prefix(CANNOT_THINK).or_else(|| t.strip_prefix(OUT_OF_FUEL))?;
+    let rest = rest.trim_start_matches([' ', '\u{2014}', '\u{2013}', '-', ':', '.', ',']);
+    let why: String = crate::py::fold_ws(rest).chars().take(NO_THOUGHT_MAX).collect();
+    let why = why.trim_end().to_string();
+    Some(if why.is_empty() { "no reason was given.".to_string() } else { why })
+}
+
+/// What a job's page says when an agent it asked could not think.
+pub fn could_not_words(who: &str, reason: &str) -> String {
+    let end = if reason.ends_with(['.', '!', '?', '\u{201d}', '"']) { "" } else { "." };
+    format!("The {who} could not think, so nothing was written or judged. The reason: {reason}{end} When that is put right, ask for the plan again. Nothing you approved was changed.")
+}
+
+pub fn fuel_out(reply: Option<&str>) -> bool {
+    reply.unwrap_or("").trim().starts_with(OUT_OF_FUEL)
+}
 pub const GRAVE_AGAIN: &str = "The plan holds a grave act, so this job must be planned at high depth or above. The plan is written again at that depth.";
 pub const WAITED_OUT: &str = "This job waited for an AI model and was started again 3 times, and each time the agent still could not think. It has stopped. You can ask for the plan to be written again.";
 
@@ -234,5 +259,5 @@ pub fn served_words(who: &str, stall: Option<&str>, served_class: Option<&str>) 
 pub fn names() -> Value {
     json!({"order": ORDER, "auto": AUTO, "class_of": {"low": "fast", "medium": "standard", "high": "deep", "very-high": "deep"},
            "class_order": CLASS_ORDER, "said": {"low": "low", "medium": "medium", "high": "high", "very-high": "very high"},
-           "cannot_think": CANNOT_THINK, "waits_max": WAITS_MAX, "grave_again": GRAVE_AGAIN, "waited_out": WAITED_OUT})
+           "cannot_think": CANNOT_THINK, "out_of_fuel": OUT_OF_FUEL, "waits_max": WAITS_MAX, "grave_again": GRAVE_AGAIN, "waited_out": WAITED_OUT})
 }

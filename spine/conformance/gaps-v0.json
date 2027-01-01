@@ -15,7 +15,7 @@
     "why": "No address for the  Tavily server\nis on record."
    },
    "expect": {
-    "words": "Build what is missing so this can be done: Add the Tavily tool server to the Tool Farm. toolkeeper could not do it and said: No address for the Tavily server is on record. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory."
+    "words": "Build what is missing so this can be done: Add the Tavily tool server to the Tool Farm. toolkeeper could not do it and said: No address for the Tavily server is on record. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory. Build only what is missing. That job does its own steps; do not repeat them here."
    }
   },
   {
@@ -29,7 +29,7 @@
     "why": null
    },
    "expect": {
-    "words": "Build what is missing so this can be done: Add the server. toolkeeper could not do it. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory."
+    "words": "Build what is missing so this can be done: Add the server. toolkeeper could not do it. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory. Build only what is missing. That job does its own steps; do not repeat them here."
    }
   },
   {
@@ -43,7 +43,7 @@
     "why": "  "
    },
    "expect": {
-    "words": "Build what is missing so this can be done: Add the server. Its agent could not do it. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory."
+    "words": "Build what is missing so this can be done: Add the server. Its agent could not do it. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory. Build only what is missing. That job does its own steps; do not repeat them here."
    }
   },
   {
@@ -57,7 +57,7 @@
     "why": null
    },
    "expect": {
-    "words": "Build what is missing: No agent holds a web search, so the instructions cannot be looked up. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory."
+    "words": "Build what is missing: No agent holds a web search, so the instructions cannot be looked up. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory. Build only what is missing. That job does its own steps; do not repeat them here."
    }
   },
   {
@@ -71,7 +71,7 @@
     "why": "x"
    },
    "expect": {
-    "words": "Build what is missing: No agent holds a web search! This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory."
+    "words": "Build what is missing: No agent holds a web search! This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory. Build only what is missing. That job does its own steps; do not repeat them here."
    }
   },
   {
@@ -85,7 +85,7 @@
     "why": "why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why "
    },
    "expect": {
-    "words": "Build what is missing so this can be done: what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what . toolkeeper could not do it and said: why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why . This is part of the job: job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job ."
+    "words": "Build what is missing so this can be done: what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what what . toolkeeper could not do it and said: why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why why . This is part of the job: job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job job . Build only what is missing. That job does its own steps; do not repeat them here."
    }
   },
   {
@@ -99,7 +99,7 @@
     "why": null
    },
    "expect": {
-    "words": "Build what is missing: Something is missing. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory."
+    "words": "Build what is missing: Something is missing. This is part of the job: ASK the kernel to look up how to onboard the Tavily MCP server, expose its tools in the Tool Farm, create a skill and place it in the inventory. Build only what is missing. That job does its own steps; do not repeat them here."
    }
   },
   {

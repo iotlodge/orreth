@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the pure half of `spine/orreth_spine/gaps.py` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the job that builds what is missing is told to build only that · 2026-12-31
 //! THE GAP ROAD — the pure rules.
 //!
 //! A gap is one thing a job needs that cannot be done today: an objective its agent said it could
@@ -77,18 +78,19 @@ pub fn stop(s: &str) -> String {
 
 /// The words of the job that builds what is missing: what the planner is handed as the job, and
 /// what its owner reads as the job's name.
+pub const ONLY_MISSING: &str = "Build only what is missing. That job does its own steps; do not repeat them here.";
 pub fn job_words(source: &str, job: &str, what: &str, by: Option<&str>, why: Option<&str>) -> String {
     let (what, job) = (stop(&line(what, WORDS_MAX)), stop(&line(job, WORDS_MAX)));
     if source == "objective" {
         let said = stop(&line(why.unwrap_or_default(), WORDS_MAX));
         let by = line(by.unwrap_or_default(), 80);
         return format!(
-            "Build what is missing so this can be done: {what} {} could not do it{} This is part of the job: {job}",
+            "Build what is missing so this can be done: {what} {} could not do it{} This is part of the job: {job} {ONLY_MISSING}",
             if by.is_empty() { "Its agent" } else { &by },
             if said.is_empty() { ".".to_string() } else { format!(" and said: {said}") }
         );
     }
-    format!("Build what is missing: {what} This is part of the job: {job}")
+    format!("Build what is missing: {what} This is part of the job: {job} {ONLY_MISSING}")
 }
 
 /// A gap's state read off the job that builds it: `{state, note}`.

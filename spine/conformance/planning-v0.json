@@ -408,7 +408,7 @@
     "again": null
    },
    "expect": {
-    "words": "WRITE THE PLAN for this job. Write the whole plan, not one step. People do not read this ask; the kernel does.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE PERSON ANSWERED:\n- Under which name is the Tavily key kept? \u2014 TAVILY_API_KEY\n- The most this may spend each day? \u2014 \n\nWHAT THE JOB CARRIES: criticality medium (business) \u00b7 data confidential \u00b7 regulated data none \u00b7 reasoning depth auto\n\nWHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.\nAGENTS ON RECORD:\n- bob (agent): dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n- critic (agent)\n- planner (firmware)\n- toolkeeper (firmware): keeps the Tool Farm\nTOOLS ON RECORD:\n- draft\n- services: The Tool Farm: list, add, check.\n- tavily: a tool server on record\n\nIf part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. Do not leave it out and do not invent an agent or a tool.\n\nFOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:\n- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)\n- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n- kernel:record <key> (a record is kept under that key)\n- kernel:agent <name> (an agent of that name is here)\n- kernel:job-closed <job id> (that job is closed)\n- agent (a second agent reads the work and judges it)\n- person (only the person can tell)\nUse a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes something: that the act was carried out."
+    "words": "WRITE THE PLAN for this job. Write the whole plan, not one step. People do not read this ask; the kernel does.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE PERSON ANSWERED:\n- Under which name is the Tavily key kept? \u2014 TAVILY_API_KEY\n- The most this may spend each day? \u2014 \n\nWHAT THE JOB CARRIES: criticality medium (business) \u00b7 data confidential \u00b7 regulated data none \u00b7 reasoning depth auto\n\nWHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.\nAGENTS ON RECORD:\n- bob (agent): dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n- critic (agent)\n- planner (firmware)\n- toolkeeper (firmware): keeps the Tool Farm\nTOOLS ON RECORD:\n- draft\n- services: The Tool Farm: list, add, check.\n- tavily: a tool server on record\n\nIf part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. Do not leave it out and do not invent an agent or a tool.\n\nFOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:\n- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)\n- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n- kernel:record <key> (a record is kept under that key)\n- kernel:agent <name> (an agent of that name is here)\n- kernel:job-closed <job id> (that job is closed)\n- agent (a second agent reads the work and judges it)\n- person (only the person can tell)\nUse a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes something: that the act was carried out.\n\nLIMITS THE KERNEL KEEPS: at most 40 objectives; at most 20 acts, things to be seen or dependencies under one objective; every piece of words under 600 characters. A plan over a limit is not kept, so write short."
    }
   },
   {
@@ -486,7 +486,7 @@
     }
    },
    "expect": {
-    "words": "WRITE THE PLAN for this job. Write the whole plan, not one step. People do not read this ask; the kernel does.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE PERSON ANSWERED:\n- Under which name is the Tavily key kept? \u2014 TAVILY_API_KEY\n- The most this may spend each day? \u2014 \n\nWHAT THE JOB CARRIES: criticality medium (business) \u00b7 data confidential \u00b7 regulated data none \u00b7 reasoning depth auto\n\nWHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.\nAGENTS ON RECORD:\n- bob (agent): dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n- critic (agent)\n- planner (firmware)\n- toolkeeper (firmware): keeps the Tool Farm\nTOOLS ON RECORD:\n- draft\n- services: The Tool Farm: list, add, check.\n- tavily: a tool server on record\n\nIf part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. Do not leave it out and do not invent an agent or a tool.\n\nFOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:\n- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)\n- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n- kernel:record <key> (a record is kept under that key)\n- kernel:agent <name> (an agent of that name is here)\n- kernel:job-closed <job id> (that job is closed)\n- agent (a second agent reads the work and judges it)\n- person (only the person can tell)\nUse a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes something: that the act was carried out.\n\nYOU ARE ASKED AGAIN. The critic asks for changes, and the kernel's check of its record found something. Each is listed.\n- draft-skill never says who publishes the skill\n- The plan uses a tool called 'crafts'.\n\nTHE PLAN AS IT STOOD:\n1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (change): services: add on the MCP server tavily, key name TAVILY_API_KEY\n2. [draft-skill] Draft a skill from the Tavily tools' own descriptions \u2014 done by Toolkeeper, after add-server\n   counts as done when: A draft skill names only tools that exist\n   must be seen true: Every tool the draft names is on the shelf\n   act (read): services: list on the tools of the server tavily\n   act (change): crafts: draft on the skill tavily-search\n3. [retire-old] Remove the old search server for good \u2014 done by ghost, after draft-skill\n   counts as done when: The old server is gone\n   must be seen true: The Tool Farm no longer lists the server oldsearch\n   act (grave): services: delete on the MCP server oldsearch\nCANNOT BE DONE TODAY:\n- No agent holds a web search, so the instructions cannot be looked up. (objective add-server)\n- Nothing publishes a skill without a person."
+    "words": "WRITE THE PLAN for this job. Write the whole plan, not one step. People do not read this ask; the kernel does.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE PERSON ANSWERED:\n- Under which name is the Tavily key kept? \u2014 TAVILY_API_KEY\n- The most this may spend each day? \u2014 \n\nWHAT THE JOB CARRIES: criticality medium (business) \u00b7 data confidential \u00b7 regulated data none \u00b7 reasoning depth auto\n\nWHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.\nAGENTS ON RECORD:\n- bob (agent): dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n- critic (agent)\n- planner (firmware)\n- toolkeeper (firmware): keeps the Tool Farm\nTOOLS ON RECORD:\n- draft\n- services: The Tool Farm: list, add, check.\n- tavily: a tool server on record\n\nIf part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. Do not leave it out and do not invent an agent or a tool.\n\nFOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:\n- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)\n- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n- kernel:record <key> (a record is kept under that key)\n- kernel:agent <name> (an agent of that name is here)\n- kernel:job-closed <job id> (that job is closed)\n- agent (a second agent reads the work and judges it)\n- person (only the person can tell)\nUse a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes something: that the act was carried out.\n\nLIMITS THE KERNEL KEEPS: at most 40 objectives; at most 20 acts, things to be seen or dependencies under one objective; every piece of words under 600 characters. A plan over a limit is not kept, so write short.\n\nYOU ARE ASKED AGAIN. The critic asks for changes, and the kernel's check of its record found something. Each is listed.\n- draft-skill never says who publishes the skill\n- The plan uses a tool called 'crafts'.\n\nTHE PLAN AS IT STOOD:\n1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (change): services: add on the MCP server tavily, key name TAVILY_API_KEY\n2. [draft-skill] Draft a skill from the Tavily tools' own descriptions \u2014 done by Toolkeeper, after add-server\n   counts as done when: A draft skill names only tools that exist\n   must be seen true: Every tool the draft names is on the shelf\n   act (read): services: list on the tools of the server tavily\n   act (change): crafts: draft on the skill tavily-search\n3. [retire-old] Remove the old search server for good \u2014 done by ghost, after draft-skill\n   counts as done when: The old server is gone\n   must be seen true: The Tool Farm no longer lists the server oldsearch\n   act (grave): services: delete on the MCP server oldsearch\nCANNOT BE DONE TODAY:\n- No agent holds a web search, so the instructions cannot be looked up. (objective add-server)\n- Nothing publishes a skill without a person."
    }
   },
   {
@@ -560,7 +560,7 @@
     }
    },
    "expect": {
-    "words": "WRITE THE PLAN for this job. Write the whole plan, not one step. People do not read this ask; the kernel does.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE PERSON ANSWERED:\n- Under which name is the Tavily key kept? \u2014 TAVILY_API_KEY\n- The most this may spend each day? \u2014 \n\nWHAT THE JOB CARRIES: criticality medium (business) \u00b7 data confidential \u00b7 regulated data none \u00b7 reasoning depth auto\n\nWHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.\nAGENTS ON RECORD:\n- bob (agent): dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n- critic (agent)\n- planner (firmware)\n- toolkeeper (firmware): keeps the Tool Farm\nTOOLS ON RECORD:\n- draft\n- services: The Tool Farm: list, add, check.\n- tavily: a tool server on record\n\nIf part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. Do not leave it out and do not invent an agent or a tool.\n\nFOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:\n- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)\n- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n- kernel:record <key> (a record is kept under that key)\n- kernel:agent <name> (an agent of that name is here)\n- kernel:job-closed <job id> (that job is closed)\n- agent (a second agent reads the work and judges it)\n- person (only the person can tell)\nUse a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes something: that the act was carried out.\n\nYOU ARE ASKED AGAIN. The planner's reply could not be kept as a plan. A plan is a list of objectives. I could not read one here."
+    "words": "WRITE THE PLAN for this job. Write the whole plan, not one step. People do not read this ask; the kernel does.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE PERSON ANSWERED:\n- Under which name is the Tavily key kept? \u2014 TAVILY_API_KEY\n- The most this may spend each day? \u2014 \n\nWHAT THE JOB CARRIES: criticality medium (business) \u00b7 data confidential \u00b7 regulated data none \u00b7 reasoning depth auto\n\nWHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.\nAGENTS ON RECORD:\n- bob (agent): dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n- critic (agent)\n- planner (firmware)\n- toolkeeper (firmware): keeps the Tool Farm\nTOOLS ON RECORD:\n- draft\n- services: The Tool Farm: list, add, check.\n- tavily: a tool server on record\n\nIf part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. Do not leave it out and do not invent an agent or a tool.\n\nFOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:\n- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)\n- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n- kernel:record <key> (a record is kept under that key)\n- kernel:agent <name> (an agent of that name is here)\n- kernel:job-closed <job id> (that job is closed)\n- agent (a second agent reads the work and judges it)\n- person (only the person can tell)\nUse a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes something: that the act was carried out.\n\nLIMITS THE KERNEL KEEPS: at most 40 objectives; at most 20 acts, things to be seen or dependencies under one objective; every piece of words under 600 characters. A plan over a limit is not kept, so write short.\n\nYOU ARE ASKED AGAIN. The planner's reply could not be kept as a plan. A plan is a list of objectives. I could not read one here."
    }
   },
   {
@@ -4274,7 +4274,17 @@
      "approved_by_rule": "This plan only reads, so it needed no approval. The kernel hands each objective to its agent on its next beat.",
      "sent_back": "The owner sent the plan back, with these words. Write it again with them in mind.",
      "sent_back_note": "You sent the plan back with these words: ",
-     "wait_said": "Your job is waiting for an AI model that can think at the depth it needs. It starts again by itself when one is there. Say: my plans"
+     "wait_said": "Your job is waiting for an AI model that can think at the depth it needs. It starts again by itself when one is there. Say: my plans",
+     "limits": "LIMITS THE KERNEL KEEPS: at most 40 objectives; at most 20 acts, things to be seen or dependencies under one objective; every piece of words under 600 characters. A plan over a limit is not kept, so write short.",
+     "not_kept_why": "The plan you wrote last was not kept, so the plan shown below is the one before it. Write the whole plan again, keeping what was good.",
+     "again_why": "The owner asked for the plan to be written again. Build on the plan as it stood, and fix what the critic said about it.",
+     "critic_had_note": "When you sent it back, the critic's open points were: ",
+     "critic_before_head": "WHAT THE CRITIC SAID ABOUT THE PLAN BEFORE THIS ONE:",
+     "your_work": "THE PLAN GIVES YOU WORK OF YOUR OWN: {keys}. When the work starts you are handed this plan, the acts it lists, what was said about it and the owner's answers, and nothing else. If you could not do your objective from that, say `stop` and say exactly what you would need.",
+     "needs_kernel": "This plan was asked to build something that is missing, and it says itself that part of it cannot be built with the tools here. A plan cannot get past that: it needs a change to the kernel itself, made by the people who build the kernel. Approving this plan will not finish the job above it.",
+     "record_head": "THE KERNEL'S RECORD OF THIS JOB (it outranks anything in your notes)",
+     "owner_head": "THE OWNER'S WORDS ABOUT THIS PLAN (they outrank the critic, the reviewers and your notes; a plan that goes against them is wrong)",
+     "form_head": "WHAT THE OWNER ANSWERED ON THE FORM (the owner said these; treat them as part of the job)"
     }
    }
   },
@@ -4374,6 +4384,290 @@
    "expect": {
     "owner": [],
     "words": "\nTHE KERNEL'S RECORD OF THIS JOB (it outranks anything in your notes):\nThis job is int_c@local. It is open and running. It has never been stopped. Another job with the same words is another job: what your notes say about one of those is not about this one.\n\nWHAT THE OWNER ANSWERED ON THE FORM (the owner said these; treat them as part of the job):\n- the form asked nothing"
+   }
+  },
+  {
+   "name": "planning_review_ask: a reviewer the plan gives work to",
+   "kind": "planning_review_ask",
+   "input": {
+    "name": "toolkeeper",
+    "why": "the job touches restricted data and the job touches regulated data (pci, pii) and the plan holds a grave act.",
+    "words": "ASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory",
+    "characteristics": {
+     "criticality": "critical",
+     "classification": "restricted",
+     "regulation": [
+      "pci",
+      "pii"
+     ],
+     "reasoning_depth": "very-high"
+    },
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": "int_abc",
+     "characteristics": {
+      "classification": "confidential"
+     },
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "Add the Tavily tool server to the Tool Farm",
+       "accept": "The server is on the shelf and its health check passes",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "The Tool Farm lists the server tavily and its last check passed",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "add",
+         "target": "the MCP server tavily, key name TAVILY_API_KEY",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "draft-skill",
+       "words": "Draft a skill from the Tavily tools' own descriptions",
+       "accept": "A draft skill names only tools that exist",
+       "by": "Toolkeeper",
+       "depends": [
+        "add-server"
+       ],
+       "observations": [
+        {
+         "statement": "Every tool the draft names is on the shelf",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "list",
+         "target": "the tools of the server tavily",
+         "kind": "read"
+        },
+        {
+         "tool": "crafts",
+         "act": "draft",
+         "target": "the skill tavily-search",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "retire-old",
+       "words": "Remove the old search server for good",
+       "accept": "The old server is gone",
+       "by": "ghost",
+       "depends": [
+        "draft-skill"
+       ],
+       "observations": [
+        {
+         "statement": "The Tool Farm no longer lists the server oldsearch",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "delete",
+         "target": "the MCP server oldsearch",
+         "kind": "grave"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "objective": "add-server",
+       "words": "No agent holds a web search, so the instructions cannot be looked up."
+      },
+      {
+       "objective": null,
+       "words": "Nothing publishes a skill without a person."
+      }
+     ]
+    },
+    "found": [],
+    "critique": {
+     "verdict": "revise",
+     "why": "one step is missing",
+     "points": [
+      "draft-skill never says who publishes the skill"
+     ]
+    }
+   },
+   "expect": {
+    "words": "REVIEW THIS PLAN as toolkeeper. You are asked because the job touches restricted data and the job touches regulated data (pci, pii) and the plan holds a grave act. Say `clear` when you have nothing to add, `concerns` with each thing the person should know before approving, or `stop` when the plan must not go on as it stands.\n\nTHE JOB:\nASK the kernel to look up how to onboard Tavily MCP, expose its tools in the Farm, create a skill, and place it in the inventory\n\nWHAT THE JOB CARRIES: criticality critical (business) \u00b7 data restricted \u00b7 regulated data pci, pii \u00b7 reasoning depth very-high\n\nTHE PLAN:\n1. [add-server] Add the Tavily tool server to the Tool Farm \u2014 done by toolkeeper\n   counts as done when: The server is on the shelf and its health check passes\n   must be seen true: The Tool Farm lists the server tavily and its last check passed\n   act (change): services: add on the MCP server tavily, key name TAVILY_API_KEY\n2. [draft-skill] Draft a skill from the Tavily tools' own descriptions \u2014 done by Toolkeeper, after add-server\n   counts as done when: A draft skill names only tools that exist\n   must be seen true: Every tool the draft names is on the shelf\n   act (read): services: list on the tools of the server tavily\n   act (change): crafts: draft on the skill tavily-search\n3. [retire-old] Remove the old search server for good \u2014 done by ghost, after draft-skill\n   counts as done when: The old server is gone\n   must be seen true: The Tool Farm no longer lists the server oldsearch\n   act (grave): services: delete on the MCP server oldsearch\nCANNOT BE DONE TODAY:\n- No agent holds a web search, so the instructions cannot be looked up. (objective add-server)\n- Nothing publishes a skill without a person.\n\nWHAT THE KERNEL'S OWN CHECK OF THE RECORD FOUND:\n- nothing\n\nTHE CRITIC SAID: revise \u2014 one step is missing\n\nTHE PLAN GIVES YOU WORK OF YOUR OWN: add-server. When the work starts you are handed this plan, the acts it lists, what was said about it and the owner's answers, and nothing else. If you could not do your objective from that, say `stop` and say exactly what you would need."
+   }
+  },
+  {
+   "name": "planning_standing: the critic's points before",
+   "kind": "planning_standing",
+   "input": {
+    "intention_id": "int_a@local",
+    "stopped": false,
+    "notes": [
+     "You sent the plan back with these words: Keep it short."
+    ],
+    "answered": null,
+    "before": [
+     "name who is told",
+     "  a second  point ",
+     ""
+    ]
+   },
+   "expect": {
+    "owner": [
+     "Keep it short."
+    ],
+    "words": "\nTHE KERNEL'S RECORD OF THIS JOB (it outranks anything in your notes):\nThis job is int_a@local. It is open and running. It has never been stopped. Another job with the same words is another job: what your notes say about one of those is not about this one.\n\nTHE OWNER'S WORDS ABOUT THIS PLAN (they outrank the critic, the reviewers and your notes; a plan that goes against them is wrong):\n1. Keep it short.\n\nWHAT THE CRITIC SAID ABOUT THE PLAN BEFORE THIS ONE:\n- name who is told\n- a second point"
+   }
+  },
+  {
+   "name": "planning_standing: for the critic, with the form and its points",
+   "kind": "planning_standing",
+   "input": {
+    "intention_id": "int_a@local",
+    "stopped": false,
+    "notes": [],
+    "answered": [
+     {
+      "ask": "Who?",
+      "answer": "all"
+     }
+    ],
+    "before": [
+     "one point"
+    ]
+   },
+   "expect": {
+    "owner": [],
+    "words": "\nTHE KERNEL'S RECORD OF THIS JOB (it outranks anything in your notes):\nThis job is int_a@local. It is open and running. It has never been stopped. Another job with the same words is another job: what your notes say about one of those is not about this one.\n\nWHAT THE OWNER ANSWERED ON THE FORM (the owner said these; treat them as part of the job):\n- Who? \u2014 all\n\nWHAT THE CRITIC SAID ABOUT THE PLAN BEFORE THIS ONE:\n- one point"
+   }
+  },
+  {
+   "name": "planning_critic_had: none",
+   "kind": "planning_critic_had",
+   "input": {
+    "notes": [
+     "x",
+     "You sent the plan back with these words: words"
+    ],
+    "points": []
+   },
+   "expect": {
+    "had": [],
+    "note": null
+   }
+  },
+  {
+   "name": "planning_critic_had: two send-backs, the last one read",
+   "kind": "planning_critic_had",
+   "input": {
+    "notes": [
+     "When you sent it back, the critic's open points were: old one",
+     "You sent the plan back with these words: a",
+     "When you sent it back, the critic's open points were: first point | second  point | ",
+     3
+    ],
+    "points": [
+     "a | b",
+     "",
+     "  c  ",
+     4
+    ]
+   },
+   "expect": {
+    "had": [
+     "first point",
+     "second point"
+    ],
+    "note": "When you sent it back, the critic's open points were: a / b | c"
+   }
+  },
+  {
+   "name": "planning_critic_had: nothing kept",
+   "kind": "planning_critic_had",
+   "input": {
+    "notes": null,
+    "points": null
+   },
+   "expect": {
+    "had": [],
+    "note": null
+   }
+  },
+  {
+   "name": "planning_said_before: the critic and two reviewers",
+   "kind": "planning_said_before",
+   "input": {
+    "critique": {
+     "verdict": "revise",
+     "why": "one thing is thin",
+     "points": [
+      "name who is told",
+      ""
+     ]
+    },
+    "reviews": [
+     {
+      "name": "security",
+      "asked": true,
+      "verdict": "concerns",
+      "why_said": "an outside server",
+      "points": [
+       "it sees every question",
+       "  it holds a key "
+      ]
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "not critical"
+     },
+     {
+      "name": "toolkeeper",
+      "asked": true,
+      "settled": true,
+      "note": "did not answer"
+     },
+     "odd"
+    ]
+   },
+   "expect": {
+    "words": "- the critic: revise \u2014 one thing is thin\n  - name who is told\n- security: concerns \u2014 an outside server\n  - it sees every question\n  - it holds a key\n- toolkeeper: gave no review"
+   }
+  },
+  {
+   "name": "planning_said_before: nothing said",
+   "kind": "planning_said_before",
+   "input": {
+    "critique": null,
+    "reviews": []
+   },
+   "expect": {
+    "words": ""
+   }
+  },
+  {
+   "name": "planning_said_before: a critic with no reason",
+   "kind": "planning_said_before",
+   "input": {
+    "critique": {
+     "verdict": "good",
+     "points": []
+    },
+    "reviews": null
+   },
+   "expect": {
+    "words": "- the critic: good"
    }
   }
  ]

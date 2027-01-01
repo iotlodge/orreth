@@ -4320,6 +4320,12 @@ ask: more building per test run. Both are in the Console only; neither kernel ch
 | 262 | Every planning ask states the job's id and its state by the kernel's record (open and never stopped, or stopped), and says that another job with the same words is another job. Found when three agents each claimed, from their notes, that a running job had been stopped. Mine. |
 | 263 | An agent's lease is renewed while it serves, for at most ten minutes, so a long thought does not read as a stopped agent. A serve that hangs longer does. Rust kernel only. Mine. |
 | 264 | The grader keeps its own AI model inside a job; the job's depth does not choose it. Mine. |
+| 265 | **Fourth piece of the walk fixes, after JB's first approved plan stopped at its first step.** An agent is handed its objective with the whole plan, what the critic and reviewers said about it, the owner's words and the job's state by the kernel's record. Security is also handed the refusals on record, as it is when it judges an experiment. Before, an agent got its own objective only, and security said it had nothing to check. Mine. |
+| 266 | A reply that is the kernel's own "could not think" sentence (no AI model, or the agent's allowance is spent) is never read as an answer. In planning the job stops with the true reason and the refill words, and no writing is counted. On an objective it is left not started; nothing is built for it. Mine. |
+| 267 | The planner is told the plan's limits before it writes. A plan that breaks one is asked for again with the last kept plan and the critic's points, so a long sentence no longer costs the job what it had learned. Mine. |
+| 268 | The critic is shown what it said about the version before. When the owner sends a plan back, the critic's open points are kept on the job's notes and go to the planner and the critic. When the owner asks for a plan again, the planner builds on the plan as it stood. Mine. |
+| 269 | A reviewer whom the plan gives an objective is asked to say `stop` when it could not do that objective from what it will be handed. Only reviewers are asked this; an agent that does work and reviews nothing is not. Mine. |
+| 270 | A job that builds what another job lacks is told to build only that. When its own plan says part cannot be built with the tools here, its page says first that a plan cannot get past that and the kernel itself must change. Mine. |
 
 ---
 

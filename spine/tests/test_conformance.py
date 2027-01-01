@@ -43,6 +43,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the kinds `depth_form_help` · `reply_no_forcing` · `intake_could_not` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): the kind `depth_answer_cap` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the kinds `planning_standing` · `depth_keeps_own` · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the kinds `depth_no_thought` · `planning_critic_had` · `planning_said_before` · `delivery_context` · 2026-12-31
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -1423,7 +1424,9 @@ def test_fixture(contract, case):
         assert delivery.picture(inp["words"], inp["body"], inp["states"], inp["notes"], inp["lines"], inp["active"], inp["at"]) == exp
     elif kind == "delivery_ask":
         assert delivery.objective_ask(inp["words"], inp["body"], inp["key"], inp["lines"], inp["answered_words"], inp["earlier"],
-                                      built=inp.get("built"), added=inp.get("added"), unseen=inp.get("unseen")) == exp["text"]
+                                      built=inp.get("built"), added=inp.get("added"), unseen=inp.get("unseen"), context=inp.get("context")) == exp["text"]
+    elif kind == "delivery_context":
+        assert delivery.context_words(inp["plan_words"], inp["said_before"], inp["standing"], inp["extra"]) == exp["words"]
     elif kind == "checking_way":                 # 0.3.0 section 8c (checking-v0): the kernel checks "done" for itself
         assert checking.way(inp["how"]) == exp
     elif kind == "checking_lines":
@@ -1592,7 +1595,14 @@ def test_fixture(contract, case):
         assert {"own": depth.keeps_own(inp["subject"])} == exp
     elif kind == "planning_standing":
         ow = planning.owner_words(inp["notes"])
-        assert {"owner": ow, "words": planning.standing_words(inp["intention_id"], inp["stopped"], ow, inp["answered"])} == exp
+        assert {"owner": ow, "words": planning.standing_words(inp["intention_id"], inp["stopped"], ow, inp["answered"], inp.get("before"))} == exp
+    elif kind == "planning_critic_had":
+        assert {"had": planning.critic_had(inp["notes"]), "note": planning.critic_had_note(inp["points"])} == exp
+    elif kind == "planning_said_before":
+        assert planning.said_before_words(inp["critique"], inp["reviews"]) == exp["words"]
+    elif kind == "depth_no_thought":
+        why = depth.no_thought(inp["reply"])
+        assert {"reason": why, "fuel": depth.fuel_out(inp["reply"]), "words": depth.could_not_words(inp["who"], why) if why else None} == exp
     elif kind == "depth_answer_cap":
         assert {"cap": depth.answer_cap(inp["class"]), "cut": depth.cut_words(depth.answer_cap(inp["class"]))} == exp
     elif kind == "depth_form_help":              # the form warns before a job is sent that no AI model here can serve

@@ -7,6 +7,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): the state `kept` (a plan that became a kept plan's next version) · such a plan is never approved by rule, and its approval question says nothing is carried out · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the planner is told how each line is checked; a line the kernel can read for itself sends the plan back once; a waiting job tells its owner once · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): every planning ask carries the job's state by the kernel's record and the owner's words; the critic and reviewers also get the owner's form answers (`standing_words` · `owner_words`) · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the plan limits are told up front; a plan over a limit keeps what was learned; an agent that could not think stops the job with the true reason; the critic's earlier points are carried; a reviewer is asked about its own objective; a plan to build what is missing that cannot build it says so · 2026-12-31
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -175,6 +176,51 @@ def answers_words(answered) -> str:
     return "\n".join(rows) or "- nothing was asked"
 
 
+LIMITS_WORDS = (f"LIMITS THE KERNEL KEEPS: at most {plans.OBJECTIVES_MAX} objectives; at most {plans.LINES_MAX} acts, things to be seen"
+                f" or dependencies under one objective; every piece of words under {plans.WORDS_MAX} characters. A plan over a limit"
+                " is not kept, so write short.")
+NOT_KEPT_WHY = "The plan you wrote last was not kept, so the plan shown below is the one before it. Write the whole plan again, keeping what was good."
+AGAIN_WHY = "The owner asked for the plan to be written again. Build on the plan as it stood, and fix what the critic said about it."
+CRITIC_HAD_NOTE = "When you sent it back, the critic's open points were: "
+CRITIC_BEFORE_HEAD = "WHAT THE CRITIC SAID ABOUT THE PLAN BEFORE THIS ONE:"
+POINT_SEP = " | "
+YOUR_WORK = ("THE PLAN GIVES YOU WORK OF YOUR OWN: {keys}. When the work starts you are handed this plan, the acts it lists, what was"
+             " said about it and the owner's answers, and nothing else. If you could not do your objective from that, say `stop`"
+             " and say exactly what you would need.")
+NEEDS_KERNEL = ("This plan was asked to build something that is missing, and it says itself that part of it cannot be built with the"
+                " tools here. A plan cannot get past that: it needs a change to the kernel itself, made by the people who build the"
+                " kernel. Approving this plan will not finish the job above it.")
+
+
+def critic_had(notes) -> list[str]:
+    """The critic's open points at the owner's last send-back, read from the job's own notes."""
+    last = next((n for n in reversed(notes or []) if isinstance(n, str) and n.startswith(CRITIC_HAD_NOTE)), None)
+    return [p for p in (_line(x) for x in last[len(CRITIC_HAD_NOTE):].split(POINT_SEP)) if p] if last else []
+
+
+def critic_had_note(points) -> str | None:
+    pts = [_line(p).replace(POINT_SEP.strip(), "/") for p in (points or []) if _line(p)]
+    return CRITIC_HAD_NOTE + POINT_SEP.join(pts) if pts else None
+
+
+def said_before_words(critique, reviews) -> str:
+    """What the critic and each reviewer said about a plan, in plain lines, as the agents doing the work are shown it."""
+    out = []
+    c = critique if isinstance(critique, dict) else {}
+    if c.get("verdict"):
+        out.append(f"- the critic: {_line(c.get('verdict'))}" + (f" \u2014 {_line(c.get('why'))}" if _line(c.get("why")) else ""))
+        out += [f"  - {_line(p)}" for p in (c.get("points") or []) if _line(p)]
+    for r in (reviews or []):
+        if not isinstance(r, dict) or not r.get("asked"):
+            continue
+        if r.get("verdict"):
+            out.append(f"- {_line(r.get('name'))}: {_line(r.get('verdict'))}" + (f" \u2014 {_line(r.get('why_said'))}" if _line(r.get("why_said")) else ""))
+            out += [f"  - {_line(p)}" for p in (r.get("points") or []) if _line(p)]
+        else:
+            out.append(f"- {_line(r.get('name'))}: gave no review")
+    return "\n".join(out)
+
+
 def plan_ask(words: str, answered, chars: dict, known: dict, again: dict | None = None) -> str:
     """The words the planner is handed. `again` holds why it is asked once more: `why` (one line),
     `points` (each thing to change) and `last` (the plan as it stood, in plain lines)."""
@@ -183,7 +229,7 @@ def plan_ask(words: str, answered, chars: dict, known: dict, again: dict | None 
            "WHAT THE JOB CARRIES: " + carried_words(chars), "",
            "WHAT EXISTS TODAY, from the kernel's own record. Name only these agents and these tools.", known_words(known), "",
            "If part of the job cannot be done with what exists, put it under what cannot be done today, in plain words. "
-           "Do not leave it out and do not invent an agent or a tool.", "", checking.HOW_WORDS]
+           "Do not leave it out and do not invent an agent or a tool.", "", checking.HOW_WORDS, "", LIMITS_WORDS]
     if again:
         out += ["", "YOU ARE ASKED AGAIN. " + _line(again.get("why"))]
         out += [f"- {_line(p)}" for p in (again.get("points") or []) if _line(p)]
@@ -206,7 +252,7 @@ def owner_words(notes) -> list[str]:
     return [n[len(SENT_BACK_NOTE):] for n in (notes or []) if isinstance(n, str) and n.startswith(SENT_BACK_NOTE)]
 
 
-def standing_words(intention_id: str, stopped: bool, owner, answered=None) -> str:
+def standing_words(intention_id: str, stopped: bool, owner, answered=None, before=None) -> str:
     """What every planning ask of a job carries after its own words: the job's state by the kernel's record,
     the owner's words about the plan, and (for those who judge it) what the owner answered on the form."""
     out = ["", RECORD_HEAD + ":",
@@ -218,12 +264,22 @@ def standing_words(intention_id: str, stopped: bool, owner, answered=None) -> st
     if answered is not None:
         rows = [a for a in (answered or []) if isinstance(a, dict)]
         out += ["", FORM_HEAD + ":"] + ([f"- {_line(a.get('ask'))} — {_line(a.get('answer')) or 'no answer'}" for a in rows] or ["- the form asked nothing"])
+    pts = [_line(p) for p in (before or []) if _line(p)]
+    if pts:
+        out += ["", CRITIC_BEFORE_HEAD] + [f"- {p}" for p in pts]
     return "\n".join(out)
 
 
-def _standing(conn, row: dict, it: dict, *, judged: bool = False, notes=None) -> str:
-    return "\n" + standing_words(row["intention_id"], not it.get("active", True), owner_words(row["notes"] if notes is None else notes),
-                                 row["answered"] if judged else None)
+def _standing(conn, row: dict, it: dict, *, judged: bool = False, notes=None, role: str = "planner") -> str:
+    """`role`: the planner is shown the critic's points from the owner's last send-back (a rewrite the critic asked for already
+    carries them); the critic is shown what it said about the version before; a reviewer is shown the critic's words in its own ask."""
+    ns = row["notes"] if notes is None else notes
+    before = None
+    if role == "critic":
+        before = list((row.get("critique") or {}).get("points") or []) or critic_had(ns)
+    elif role == "planner":
+        before = critic_had(ns)
+    return "\n" + standing_words(row["intention_id"], not it.get("active", True), owner_words(ns), row["answered"] if judged else None, before)
 
 
 def critic_ask(words: str, chars: dict, body: dict, found, round_no: int) -> str:
@@ -243,7 +299,8 @@ def review_ask(name: str, why: str, words: str, chars: dict, body: dict, found, 
         f"{REVIEW_HEAD} as {name}. You are asked because {_line(why)} Say `clear` when you have nothing to add, `concerns` "
         "with each thing the person should know before approving, or `stop` when the plan must not go on as it stands.",
         "", "THE JOB:", _line(words), "", "WHAT THE JOB CARRIES: " + carried_words(chars), "", "THE PLAN:", plan_words(body), "",
-        "WHAT THE KERNEL'S OWN CHECK OF THE RECORD FOUND:", found_words(found), "", "THE CRITIC SAID: " + said])
+        "WHAT THE KERNEL'S OWN CHECK OF THE RECORD FOUND:", found_words(found), "", "THE CRITIC SAID: " + said]
+        + (["", YOUR_WORK.format(keys=", ".join(mine))] if (mine := [o["key"] for o in (body.get("objectives") or []) if o.get("by") == name]) else []))
 
 
 # ---- the kernel's own reads ------------------------------------------------------------------------
@@ -365,7 +422,9 @@ def names() -> dict:
                           critic_away=CRITIC_AWAY, critic_unread=CRITIC_UNREAD, rounds_spent=ROUNDS_SPENT,
                           no_making=NO_MAKING, not_yours=NOT_YOURS, not_stuck=NOT_STUCK, stop_said=STOP_SAID,
                           ready_reads=READY_READS, approved_by_rule=APPROVED_BY_RULE, sent_back=SENT_BACK,
-                          sent_back_note=SENT_BACK_NOTE, wait_said=WAIT_SAID)}
+                          sent_back_note=SENT_BACK_NOTE, wait_said=WAIT_SAID, limits=LIMITS_WORDS, not_kept_why=NOT_KEPT_WHY,
+                          again_why=AGAIN_WHY, critic_had_note=CRITIC_HAD_NOTE, critic_before_head=CRITIC_BEFORE_HEAD,
+                          your_work=YOUR_WORK, needs_kernel=NEEDS_KERNEL, record_head=RECORD_HEAD, owner_head=OWNER_HEAD, form_head=FORM_HEAD)}
 
 
 # ---- the ground ------------------------------------------------------------------------------------
@@ -547,6 +606,12 @@ def _answer(conn, row: dict, who: str, stage: str, ask_id: str | None, reply) ->
     lowest = min((k for _, k in calls if depth.class_rank(k) >= 0), key=depth.class_rank, default=None)
     row["served"] = dict(row["served"], **{who: {"stall": calls[-1][0] if calls else None, "class": lowest}})
     cur.execute("UPDATE spine_plan_makings SET served = %s WHERE making_id = %s", (json.dumps(row["served"]), row["making_id"]))
+    why = depth.no_thought(reply)
+    if why and (depth.fuel_out(reply) or depth.rank(least) < 0):
+        # JB's first real job, 2026-12-31: an agent with no allowance left was read as "a reply that is not a plan", and a
+        # writing was used up. It never thought: the job stops with the true reason, and no writing is counted.
+        _stuck(conn, row, depth.could_not_words(who, why))
+        return "stuck"
     if depth.rank(least) < 0:
         return "ok"
     if isinstance(reply, str) and reply.lstrip().startswith(depth.CANNOT_THINK):
@@ -577,7 +642,7 @@ def _resume(conn, row: dict, it: dict) -> bool:
         if ask:
             _set(conn, row["making_id"], "planning", plan_ask=ask, known=kn)
     elif stage == "checking":
-        ask = _ask(conn, row, it, "checking", CRITIC, critic_ask(row["words"], it["characteristics"], plan["body"], row["found"], row["round"]) + _standing(conn, row, it, judged=True))
+        ask = _ask(conn, row, it, "checking", CRITIC, critic_ask(row["words"], it["characteristics"], plan["body"], row["found"], row["round"]) + _standing(conn, row, it, judged=True, role="critic"))
         if ask:
             _set(conn, row["making_id"], "checking", critic_ask=ask)
     else:
@@ -643,7 +708,7 @@ def _to_review(conn, row: dict, it: dict, body: dict, critique: dict | None, not
     for r in rs:
         if r["asked"]:
             r["ask"] = _file(conn, r["name"], review_ask(r["name"], r["why"], row["words"], it["characteristics"], body,
-                                                         row["found"], critique) + _standing(conn, row, it, judged=True), row, it["marker"])
+                                                         row["found"], critique) + _standing(conn, row, it, judged=True, role="reviewer"), row, it["marker"])
     if any(r["asked"] for r in rs):
         _set(conn, row["making_id"], "review", reviews=rs, critique=critique, notes=notes)
     else:
@@ -659,6 +724,10 @@ def _propose(conn, row: dict, it: dict, rs: list) -> None:
     said = levers.kernel_row(conn, person=row["person"], session=row["session"], text=row["words"],
                              reply=READY_READS if by_rule else READY, parent_marker=it["marker"])
     notes = list(row.get("notes") or []) + ([APPROVED_BY_RULE] if by_rule else [])
+    from . import gaps
+    body = (plans.get(conn, row["plan_id"]) or {}).get("body") or {}
+    if gaps.builds(conn, row["intention_id"]) and (body.get("gaps") or []) and NEEDS_KERNEL not in notes:
+        notes.append(NEEDS_KERNEL)                 # a job that builds what is missing, whose own plan says part cannot be built
     _set(conn, row["making_id"], "approved" if by_rule else "proposed", reviews=rs, critique=row.get("critique"), notes=notes, said_ask=said)
 
 
@@ -720,7 +789,11 @@ def turn(conn) -> dict:
                     no = str(e)
             if no:
                 if row["round"] < ROUNDS_MAX:
-                    _replan(conn, row, it, f"{PLANNER_UNREAD} {no}", [], None)
+                    # the plan before it, when one was kept, and what the critic said about it go with the ask: a plan that
+                    # broke a limit no longer costs the job everything it had learned
+                    before = plans.get(conn, row["plan_id"]) if row["plan_id"] else None
+                    _replan(conn, row, it, f"{PLANNER_UNREAD} {no}" + (f" {NOT_KEPT_WHY}" if before else ""),
+                            list((row.get("critique") or {}).get("points") or []) if before else [], before["body"] if before else None)
                     moved["again"] += 1
                 else:
                     _stuck(conn, row, f"{PLANNER_UNREAD} {no}")
@@ -748,7 +821,7 @@ def turn(conn) -> dict:
                         _stuck(conn, row, f"{depth.GRAVE_AGAIN} {ROUNDS_SPENT}")
                         moved["stuck"] += 1
                     continue
-            ask = _ask(conn, row, it, "checking", CRITIC, critic_ask(row["words"], it["characteristics"], kept["body"], found, row["round"]) + _standing(conn, row, it, judged=True))
+            ask = _ask(conn, row, it, "checking", CRITIC, critic_ask(row["words"], it["characteristics"], kept["body"], found, row["round"]) + _standing(conn, row, it, judged=True, role="critic"))
             if ask:
                 _set(conn, row["making_id"], "checking", critic_ask=ask)
                 moved["kept"] += 1
@@ -867,6 +940,8 @@ def send_back(conn, intention_id: str, *, person: str, words: str | None = None)
     said = " ".join(str(words or "").split())[:plans.WORDS_MAX]
     if said:
         kn = known(conn)
+        had = critic_had_note((row.get("critique") or {}).get("points"))
+        row = dict(row, notes=row["notes"] + ([had] if had else []))
         again_ = {"why": SENT_BACK, "points": [said], "last": plan_words(plan["body"])}
         ask = _file(conn, PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn, again_) + _start(conn, row["intention_id"])
                     + _standing(conn, row, it, notes=row["notes"] + [SENT_BACK_NOTE + said]), row, it["marker"])
@@ -891,10 +966,14 @@ def again(conn, intention_id: str, *, person: str) -> dict:
     if it is None or not it["active"]:
         raise PlanningRefused(plans.STOPPED)
     kn = known(conn)
-    conn.cursor().execute("UPDATE spine_plan_makings SET round = 1, waits = 0, critique = NULL, reviews = '[]', found = '[]' WHERE making_id = %s",
-                          (row["making_id"],))
-    row = dict(row, round=1, waits=0, critique=None, reviews=[], found=[])
-    ask = _ask(conn, row, it, "planning", PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn) + _start(conn, row["intention_id"]) + _standing(conn, row, it))
+    last = plans.get(conn, row["plan_id"]) if row["plan_id"] else None      # the plan as it stood goes with the ask, with what the critic said about it
+    had = critic_had_note((row.get("critique") or {}).get("points"))
+    notes = row["notes"] + ([had] if had and last else [])
+    conn.cursor().execute("UPDATE spine_plan_makings SET round = 1, waits = 0, critique = NULL, reviews = '[]', found = '[]', notes = %s WHERE making_id = %s",
+                          (json.dumps(notes), row["making_id"]))
+    row = dict(row, round=1, waits=0, critique=None, reviews=[], found=[], notes=notes)
+    again_ = {"why": AGAIN_WHY, "points": [], "last": plan_words(last["body"])} if last else None
+    ask = _ask(conn, row, it, "planning", PLANNER, plan_ask(row["words"], row["answered"], it["characteristics"], kn, again_) + _start(conn, row["intention_id"]) + _standing(conn, row, it))
     if ask:
         _set(conn, row["making_id"], "planning", plan_ask=ask, known=kn)
     return view(conn, intention_id, person=person)

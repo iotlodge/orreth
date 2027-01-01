@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — an objective its agent could not do is sent to be built (`gaps_live::raise_for`) and handed out again with what was built; the picture carries the gaps; the owner may add words when asking again · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a job that writes a kept plan's next version is never laid out for work · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a report of done opens the check: the kernel's own reads, the second agent, the owner's look, back once, the owner's accept · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): an objective is handed out with the whole plan, what was said about it and the job's state by the record · 2026-12-31
 //! EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE — on the ground.
 //!
 //! `open_for` lays an approved plan's objectives out, all not started. `turn` is the kernel's beat:
@@ -136,8 +137,16 @@ async fn hand(g: &mut Ground, w: &World, m: &Value, it: &Value, plan: &Value, ke
     let built = json!(crate::gaps_live::built_for(g, &w.scope, plan_id, key).await?); // slice 6: handed out again after what it lacked was built
     let added = got.iter().find(|r| r["key"] == json!(key)).and_then(|r| r["said"].as_str()).unwrap_or_default().to_string();
     let unseen = got.iter().find(|r| r["key"] == json!(key)).and_then(|r| r["unseen"].as_str()).unwrap_or_default().to_string();
+    // what security is always handed when it judges: the refusals on record
+    let extra = if by == "security" {
+        Some(crate::chips::refusals_words(&json!(crate::chips_live::refusals_for(g.client(), &w.scope, None, 24).await?), None))
+    } else {
+        None
+    };
+    let standing = crate::planning::standing_words(m["intention_id"].as_str().unwrap_or_default(), it["active"] == json!(false), &crate::planning::owner_words(&m["notes"]), None, &[]);
+    let ctx = crate::delivery::context_words(&crate::planning::plan_words(&plan["body"]), &crate::planning::said_before_words(&m["critique"], &m["reviews"]), &standing, extra.as_deref());
     let text = objective_ask(
-        m["words"].as_str().unwrap_or_default(), &plan["body"], key, &lines, &crate::planning::answers_words(&m["answered"]), &json!(earlier), &built, Some(&added), Some(&unseen),
+        m["words"].as_str().unwrap_or_default(), &plan["body"], key, &lines, &crate::planning::answers_words(&m["answered"]), &json!(earlier), &built, Some(&added), Some(&unseen), Some(&ctx),
     );
     let ask = making::file(g, w, by, text, m["person"].as_str().unwrap_or_default(), it["marker"].as_str().map(str::to_string)).await.ok().flatten();
     match ask {

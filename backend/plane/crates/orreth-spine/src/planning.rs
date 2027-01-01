@@ -6,6 +6,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"; rows 13 and 14 with his "send through evolution"): the state `kept` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the planner is told how each line is checked; the waiting line for the owner · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): `standing_words` · `owner_words` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): limits, the critic's earlier points, a reviewer's own work, `said_before_words` · 2026-12-31
 //! THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS — the
 //! pure rules, the twin of `orreth_spine.planning` (the reference), held to it by the
 //! fixture `planning-v0.json`.
@@ -190,6 +191,61 @@ pub fn answers_words(answered: &Value) -> String {
 
 /// The words the planner is handed. `again` holds why it is asked once more: `why` (one line),
 /// `points` (each thing to change) and `last` (the plan as it stood, in plain lines).
+pub fn limits_words() -> String {
+    format!(
+        "LIMITS THE KERNEL KEEPS: at most {} objectives; at most {} acts, things to be seen or dependencies under one objective; every piece of words under {} characters. A plan over a limit is not kept, so write short.",
+        crate::plans::OBJECTIVES_MAX,
+        crate::plans::LINES_MAX,
+        crate::plans::WORDS_MAX
+    )
+}
+pub const NOT_KEPT_WHY: &str = "The plan you wrote last was not kept, so the plan shown below is the one before it. Write the whole plan again, keeping what was good.";
+pub const AGAIN_WHY: &str = "The owner asked for the plan to be written again. Build on the plan as it stood, and fix what the critic said about it.";
+pub const CRITIC_HAD_NOTE: &str = "When you sent it back, the critic's open points were: ";
+pub const CRITIC_BEFORE_HEAD: &str = "WHAT THE CRITIC SAID ABOUT THE PLAN BEFORE THIS ONE:";
+pub const POINT_SEP: &str = " | ";
+pub const YOUR_WORK: &str = "THE PLAN GIVES YOU WORK OF YOUR OWN: {keys}. When the work starts you are handed this plan, the acts it lists, what was said about it and the owner's answers, and nothing else. If you could not do your objective from that, say `stop` and say exactly what you would need.";
+pub const NEEDS_KERNEL: &str = "This plan was asked to build something that is missing, and it says itself that part of it cannot be built with the tools here. A plan cannot get past that: it needs a change to the kernel itself, made by the people who build the kernel. Approving this plan will not finish the job above it.";
+
+/// The critic's open points at the owner's last send-back, read from the job's own notes.
+pub fn critic_had(notes: &Value) -> Vec<String> {
+    let last = notes.as_array().into_iter().flatten().filter_map(Value::as_str).filter_map(|n| n.strip_prefix(CRITIC_HAD_NOTE)).last();
+    last.map(|l| l.split(POINT_SEP).map(fold_ws).filter(|p| !p.is_empty()).collect()).unwrap_or_default()
+}
+
+pub fn critic_had_note(points: &Value) -> Option<String> {
+    let pts: Vec<String> = items(points).iter().map(line).filter(|p| !p.is_empty()).map(|p| p.replace('|', "/")).collect();
+    if pts.is_empty() {
+        None
+    } else {
+        Some(format!("{CRITIC_HAD_NOTE}{}", pts.join(POINT_SEP)))
+    }
+}
+
+/// What the critic and each reviewer said about a plan, in plain lines, as the agents doing the work are shown it.
+pub fn said_before_words(critique: &Value, reviews: &Value) -> String {
+    let mut out: Vec<String> = Vec::new();
+    let with = |who: String, verdict: &Value, why: &Value, points: &Value, out: &mut Vec<String>| {
+        let w = line(why);
+        out.push(format!("- {who}: {}{}", line(verdict), if w.is_empty() { String::new() } else { format!(" \u{2014} {w}") }));
+        out.extend(items(points).iter().map(line).filter(|p| !p.is_empty()).map(|p| format!("  - {p}")));
+    };
+    if critique.is_object() && truthy(&critique["verdict"]) {
+        with("the critic".to_string(), &critique["verdict"], &critique["why"], &critique["points"], &mut out);
+    }
+    for r in items(reviews) {
+        if !r.is_object() || !truthy(&r["asked"]) {
+            continue;
+        }
+        if truthy(&r["verdict"]) {
+            with(line(&r["name"]), &r["verdict"], &r["why_said"], &r["points"], &mut out);
+        } else {
+            out.push(format!("- {}: gave no review", line(&r["name"])));
+        }
+    }
+    out.join("\n")
+}
+
 pub fn plan_ask(words: &Value, answered: &Value, chars: &Value, known: &Value, again: &Value) -> String {
     let mut out: Vec<String> = vec![
         format!("{PLAN_HEAD} for this job. Write the whole plan, not one step. People do not read this ask; the kernel does."),
@@ -210,6 +266,8 @@ pub fn plan_ask(words: &Value, answered: &Value, chars: &Value, known: &Value, a
             .into(),
         String::new(),
         crate::checking::HOW_WORDS.into(),
+        String::new(),
+        limits_words(),
     ];
     if truthy(again) {
         out.push(String::new());
@@ -244,7 +302,7 @@ pub fn owner_words(notes: &Value) -> Vec<String> {
 
 /// What every planning ask of a job carries after its own words: the job's state by the kernel's record, the
 /// owner's words about the plan, and (for those who judge it) what the owner answered on the form.
-pub fn standing_words(intention_id: &str, stopped: bool, owner: &[String], answered: Option<&Value>) -> String {
+pub fn standing_words(intention_id: &str, stopped: bool, owner: &[String], answered: Option<&Value>, before: &[String]) -> String {
     let state = if stopped { "It is stopped." } else { "It is open and running. It has never been stopped." };
     let mut out = vec![
         String::new(),
@@ -276,6 +334,12 @@ pub fn standing_words(intention_id: &str, stopped: bool, owner: &[String], answe
             out.extend(rows);
         }
     }
+    let pts: Vec<String> = before.iter().map(|p| fold_ws(p)).filter(|p| !p.is_empty()).collect();
+    if !pts.is_empty() {
+        out.push(String::new());
+        out.push(CRITIC_BEFORE_HEAD.to_string());
+        out.extend(pts.iter().map(|p| format!("- {p}")));
+    }
     out.join("\n")
 }
 
@@ -303,6 +367,16 @@ pub fn critic_ask(words: &Value, chars: &Value, body: &Value, found: &Value, rou
 }
 
 pub fn review_ask(name: &str, why: &str, words: &Value, chars: &Value, body: &Value, found: &Value, critique: &Value) -> String {
+    let mine: Vec<String> = items(&body["objectives"]).iter().filter(|o| o["by"].as_str() == Some(name)).map(|o| s(&o["key"]).to_string()).collect();
+    let mut out = review_ask_base(name, why, words, chars, body, found, critique);
+    if !mine.is_empty() {
+        out.push_str("\n\n");
+        out.push_str(&YOUR_WORK.replace("{keys}", &mine.join(", ")));
+    }
+    out
+}
+
+fn review_ask_base(name: &str, why: &str, words: &Value, chars: &Value, body: &Value, found: &Value, critique: &Value) -> String {
     let said = if truthy(&critique["verdict"]) {
         let w = if truthy(&critique["why"]) { format!(" \u{2014} {}", s(&critique["why"])) } else { String::new() };
         format!("{}{w}", s(&critique["verdict"]))
@@ -486,6 +560,12 @@ pub fn names() -> Value {
     out["words"]["waiting"] = json!(SAY_WAITING);
     out["words"]["kept"] = json!(crate::closing::KEPT_NEXT); // 8b step D
     out["words"]["wait_said"] = json!(WAIT_SAID); // 8c bundle
+    for (k, v) in [("limits", limits_words()), ("not_kept_why", NOT_KEPT_WHY.into()), ("again_why", AGAIN_WHY.into()), ("critic_had_note", CRITIC_HAD_NOTE.into()),
+        ("critic_before_head", CRITIC_BEFORE_HEAD.into()), ("your_work", YOUR_WORK.into()), ("needs_kernel", NEEDS_KERNEL.into()), ("record_head", RECORD_HEAD.into()),
+        ("owner_head", OWNER_HEAD.into()), ("form_head", FORM_HEAD.into())]
+    {
+        out["words"][k] = json!(v);
+    }
     out
 }
 

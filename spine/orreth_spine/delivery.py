@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the state `mending`, an objective its agent could not do is sent to be built (`gaps.raise_for`) and handed out again with what was built; the owner may add words when asking again · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a job that writes a kept plan's next version is never laid out for work · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a report of done opens the check: the kernel's own reads, the second agent, the owner's look, back once, the owner's accept · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): an objective is handed out with the whole plan, what was said about it and the job's state by the record (`context_words`); an agent that could not think leaves it not started · 2026-12-31
 """EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE.
 
 Slice 4 ended with an approved plan and a tool door that reads it. Nothing
@@ -80,6 +81,10 @@ REFUSED = "{by} refused the work"
 CANCELLED = "The work was cancelled before {by} finished it. A question on it may have been cancelled or left unanswered."
 BROKE = "The work for {by} failed"
 GONE = "The work handed to {by} is no longer on record."
+COULD_NOT_THINK = "{by} could not think, so this was not started. The reason: {why} When that is put right, hand it to its agent again."
+SAID_BEFORE_HEAD = "WHAT WAS SAID ABOUT THIS PLAN BEFORE THE PERSON APPROVED IT:"
+WORK_FROM_THIS = ("Everything the kernel holds about this job is on this page. Work from this page. If you would normally be handed"
+                  " this in another form, do the objective from what is here, and say plainly what you could not check.")
 STOPPED_NOTE = "The job was stopped. If its agent was in the middle of a step, that step may still finish."
 NO_DELIVERY = "No work has been started for that job."
 NOT_YOURS = "Only the person who owns the job may see its work or change it."
@@ -189,7 +194,7 @@ def says(where: str, body, states: dict) -> str:
 
 
 def objective_ask(words: str, body, key: str, lines, answered_words: str, earlier, built=None, added: str | None = None,
-                  unseen: str | None = None) -> str:
+                  unseen: str | None = None, context: str | None = None) -> str:
     """What the kernel hands an agent with one objective. `lines`: the acts the approval covers for
     this objective (`plans.lines_of` rows). `earlier`: `[{key, said}]` for the objectives it
     depends on. Slice 6, when the objective is handed out again: `built` is what was built so it
@@ -222,9 +227,20 @@ def objective_ask(words: str, body, key: str, lines, answered_words: str, earlie
         *(acts or ["- none"]),
         "WHAT THE PERSON ANSWERED:", answered_words,
         "WHAT THE OBJECTIVES BEFORE THIS ONE REPORTED:", *(before or ["- this is a first objective"]), *more,
+        *([str(context).strip("\n"), WORK_FROM_THIS] if context and str(context).strip() else []),
         "Reply with what you did and what you saw. If you could not do it, say so plainly and give the reason"
         " (in `cannot`, when you have the reply tool). Do not report it done unless it is.",
     ])
+
+
+def context_words(plan_words: str, said_before: str, standing: str, extra: str | None = None) -> str:
+    """Everything else the kernel holds about the job an objective belongs to, handed to its agent with it (JB's
+    first real job, 2026-12-31: an agent given only its own objective said it had nothing to work from)."""
+    out = ["THE WHOLE PLAN THIS OBJECTIVE BELONGS TO (for your reading; do only your own objective):", str(plan_words or "").strip("\n"),
+           "", SAID_BEFORE_HEAD, str(said_before or "").strip("\n") or "- nothing was said", str(standing or "").rstrip("\n")]
+    if extra and str(extra).strip():
+        out += ["", str(extra).strip("\n")]
+    return "\n".join(out)
 
 
 def outcome(by: str, status: str | None, reply: str | None, shape, late: bool = False) -> dict:
@@ -235,6 +251,10 @@ def outcome(by: str, status: str | None, reply: str | None, shape, late: bool = 
     if status == "awaiting-confirm":
         return {"state": "held", "note": _line(reply)}
     if status == "replied":
+        from . import depth
+        why = depth.no_thought(reply)
+        if why:                                   # the agent never thought about it: not done, not "cannot", and nothing is built for it
+            return {"state": "failed", "note": _line(COULD_NOT_THINK.format(by=by, why=why), 700)}
         cannot = _line((shape or {}).get("cannot")) if isinstance(shape, dict) else ""
         if cannot:
             return {"state": "cannot", "note": cannot}
@@ -302,7 +322,7 @@ def names() -> dict:
             "causes": {"opened": CAUSE_OPENED, "asked": CAUSE_ASKED, "held": CAUSE_HELD, "resumed": CAUSE_RESUMED, "done": CAUSE_DONE,
                        "cannot": CAUSE_CANNOT, "failed": CAUSE_FAILED, "stopped": CAUSE_STOPPED, "again": CAUSE_AGAIN},
             "words": {"no_agent": NO_AGENT, "not_filed": NOT_FILED, "silent": SILENT, "refused": REFUSED, "cancelled": CANCELLED,
-                      "broke": BROKE, "gone": GONE, "stopped_note": STOPPED_NOTE, "no_delivery": NO_DELIVERY, "not_yours": NOT_YOURS,
+                      "broke": BROKE, "gone": GONE, "could_not_think": COULD_NOT_THINK, "said_before_head": SAID_BEFORE_HEAD, "work_from_this": WORK_FROM_THIS, "stopped_note": STOPPED_NOTE, "no_delivery": NO_DELIVERY, "not_yours": NOT_YOURS,
                       "no_objective": NO_OBJECTIVE, "not_ended": NOT_ENDED, "said_done": SAID_DONE, "said_blocked": SAID_BLOCKED},
             "checking": checking.names()}
 
@@ -436,8 +456,14 @@ def _hand(conn, making: dict, it: dict, plan: dict, key: str, got: list[dict]) -
         return
     deps = next(o["depends"] for o in objectives(plan["body"]) if o["key"] == key)
     earlier = [{"key": r["key"], "said": r["note"]} for r in got if r["key"] in deps]
+    extra = None
+    if by == "security":                          # what security is always handed when it judges: the refusals on record
+        from . import chips
+        extra = chips.refusals_words(chips.refusals_for(conn), None)
+    ctx = context_words(planning.plan_words(plan["body"]), planning.said_before_words(making["critique"], making["reviews"]),
+                        planning.standing_words(making["intention_id"], not it.get("active", True), planning.owner_words(making["notes"])), extra)
     text = objective_ask(making["words"], plan["body"], key, plans.lines_of(conn, plan["plan_id"]),
-                         planning.answers_words(making["answered"]), earlier,
+                         planning.answers_words(making["answered"]), earlier, context=ctx,
                          built=gaps.built_for(conn, plan["plan_id"], key),            # slice 6: handed out again after what it lacked was built
                          added=next((r["said"] for r in got if r["key"] == key), ""),
                          unseen=next((r["unseen"] for r in got if r["key"] == key), ""))

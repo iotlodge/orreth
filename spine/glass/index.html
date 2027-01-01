@@ -28,6 +28,7 @@
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a job's page shows how each line was checked, with the owner's buttons; HOW THE KERNEL WORKS redrawn: roads over the same parts, a table of what changes, wrapped boxes · 2026-12-31 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the form says why IntentOps gave no questions, offers "ask IntentOps again", and warns before sending when no AI model here can serve · 2026-12-31 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the text helper takes a number (the plan page could not be drawn); a line in the chat after a plan is sent back · 2026-12-31 -->
+<!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): a question that waits for a yes is drawn with its buttons from a card and from a loaded session; notes once; a stopped job says only that; "my plans" leaves stopped jobs out · 2026-12-31 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -228,6 +229,7 @@
     color:var(--dim);background:transparent;border:1px solid var(--seam);border-radius:5px;
     padding:1px 6px;cursor:pointer;opacity:.55}
   .copybtn:hover{opacity:1;color:var(--amber);border-color:var(--amber-dim)}
+  .copybtn[style*="float:none"]{opacity:1;color:var(--ink);border-color:var(--dim)}   /* a button that does something to a job is never faint (JB, 2026-12-31) */
   /* W15: a citation in a human's name; the path stays on hover */
   .cite{color:var(--jade);border-bottom:1px dotted var(--jade);cursor:help}
   /* W3: a step that succeeded folds to one line */
@@ -2653,8 +2655,8 @@ async function intakeWords(text){              // "my requests" · "what is wait
    named as missing is listed with a button: have this built. The owner may add words when handing an objective out again. */
 function gapLine(g, past){                      // one thing the job lacks: where it stands, the job that builds it, and the owner's button
   return `<b>${esc(g.state_words)}</b>` + (g.note ? `. ${esc(g.note)}` : "") + (g.child && g.child_says && ["planning", "asking", "building"].includes(g.state) ? ` ${esc(g.child_says)}` : "") +
-    (g.child ? ` <button class="copybtn" data-job="${esc(g.child)}" style="float:none;margin:0">open the plan to build it</button>` : "") +
-    (!past && g.can_send ? ` <button class="copybtn" data-build="${esc(g.gap_id)}" style="float:none;margin:0">have this built</button>` : "");
+    (g.child ? ` <button class="copybtn" data-job="${esc(g.child)}" style="float:none;margin:0;opacity:1;color:var(--ink);border-color:var(--ink)">open the plan to build it</button>` : "") +
+    (!past && g.can_send ? ` <button class="copybtn" data-build="${esc(g.gap_id)}" style="float:none;margin:0;opacity:1;color:var(--ink);border-color:var(--ink)">have this built</button>` : "");
 }
 function drawFlow(graph, layers, legend){
   const W = 196, H = 62, GX = 54, GY = 14, P = 6;
@@ -2704,7 +2706,8 @@ function planWork(d, p, w, past){              // the work on an approved plan: 
       `<button class="copybtn" data-redo="${esc(o.key)}" style="float:none;margin:0">hand it to its agent again</button></div>` : "")).join("");
   const named = (w.gaps || []).filter(g => g.source === "plan");
   const lacks = named.length ? `<div style="margin:10px 0 2px"><b>What the plan said cannot be done today</b></div>` +
-    named.map(g => `<div style="margin-left:12px">${esc(g.words)}: ${gapLine(g, past)}</div>`).join("") : "";
+    `<div class="meta" style="margin-left:12px">Your job goes on without these. You do not need to press anything here. "have this built" opens a new job under this one, with its own plan for you to approve.</div>` +
+    named.map(g => `<div style="margin:8px 0 0 12px">${esc(g.words)}<div style="margin-top:3px">${gapLine(g, past)}</div></div>`).join("") : "";
   return `<div style="margin:10px 0 2px"><b>The work</b></div><div>${esc(w.says)}</div>` + drawFlow(w.graph || {}, w.layers || [], w.legend || []) + step + each + lacks +
     `<div class="meta" data-workout="1"></div>`;
 }
@@ -2747,7 +2750,7 @@ function planWorkWire(d, p, w){
       body: JSON.stringify({intention_id: p.intention_id, key: b.dataset.accept, session: (typeof SESSION !== "undefined" && SESSION) || undefined})}).then(x=>x.json()).catch(()=>null);
     if (r && r.held){
       out.textContent = "The kernel is asking you below. Nothing is accepted until you answer.";
-      if (!PENDING[r.held]) await onNotice({kind: "orreth.ask.confirm.needed.v1", ref: r.held, _read: true});
+      await drawOwnHold(r.held);
       d._since = Date.now(); planFollow(d, p.intention_id, 2500);
     }
     else out.textContent = (r && r.error) || "the kernel did not answer; try again.";
@@ -2807,7 +2810,7 @@ function planCloseWire(d, p){
       body: JSON.stringify({intention_id: p.intention_id, name: i.value, session: (typeof SESSION !== "undefined" && SESSION) || undefined})}).then(x=>x.json()).catch(()=>null);
     if (r && r.held){                             // much depends on the job: the kernel holds the keeping and asks, like the plan's own approval
       out.textContent = "The kernel is asking you below. Nothing is kept until you answer.";
-      if (!PENDING[r.held]) await onNotice({kind: "orreth.ask.confirm.needed.v1", ref: r.held, _read: true});
+      await drawOwnHold(r.held);
       d._since = Date.now(); planFollow(d, p.intention_id, 2500);
     }
     else if (r && r.saved) planFollow(d, p.intention_id, 0);
@@ -2823,7 +2826,17 @@ function drawPlan(d, p, then){                 // `then`: a past moment's pictur
   const dp = p.depth || {};                     // 8b: the minimum depth this job must be planned and judged at, and which AI model served each answer
   const depth = (dp.minimum || (dp.served || []).length) ? `<div class="meta" style="margin-top:6px">` + (dp.minimum ? `${esc(dp.says)} ${esc(dp.runs)}` : esc(dp.runs || "")) +
     (dp.served || []).map(x => `<br>${esc(x)}`).join("") + `</div>` : "";
-  const notes = (p.notes || []).filter(n => n !== p.says).map(n => `<div class="meta">${esc(n)}</div>`).join("") + depth;
+  // JB's first real job, 2026-12-31: the same note was shown three times, and a plan that could not work said so only at the bottom
+  const NEEDS = "This plan was asked to build something that is missing";
+  const all = (p.notes || []).filter(n => n !== p.says);
+  const warn = all.filter(n => String(n).startsWith(NEEDS)).slice(-1).map(n => `<div class="meta" style="border-left:3px solid var(--red);padding-left:8px;margin:8px 0"><b>Read this first.</b> ${esc(n)}</div>`).join("");
+  const once = all.filter((n, i) => !String(n).startsWith(NEEDS) && all.lastIndexOf(n) === i);   // each note once, at its last place
+  const notes = once.map(n => `<div class="meta">${esc(n)}</div>`).join("") + depth;
+  if (p.state === "stopped" && !p.work){         // a stopped job that never started its work says that it was stopped, and nothing else: its old notes are not news
+    clearTimeout(d._poll);
+    d.innerHTML = who + `<b>${esc(p.says)}</b>` + job;
+    return;
+  }
   if (p.state === "waiting"){                    // 8b row 8: no AI model at the minimum is there, so nothing was asked; the kernel starts the job again by itself
     d.innerHTML = who + `<b>${esc(p.says)}</b>` + job + notes + `<div class="meta">You do not need to do anything. This page follows the job.</div>`;
     return planFollow(d, p.intention_id, 5000);
@@ -2888,7 +2901,7 @@ function drawPlan(d, p, then){                 // `then`: a past moment's pictur
   const found = planList("What the kernel's own check of its record found", (p.found || []).map(esc));
   const carries = `<div class="meta" style="margin-top:10px">This job carries: how much depends on it ${esc(c.criticality)} · data ${esc(c.classification)} · rules ` +
     `${esc(((c.regulation || []).join(", ") || "none").toUpperCase())} · thought ${esc(c.reasoning_depth)}</div>`;
-  d.innerHTML = who + `<b>The plan for your job, version ${esc(p.plan.version)}.</b>` + job + stop +
+  d.innerHTML = who + `<b>The plan for your job, version ${esc(p.plan.version)}.</b>` + job + warn + stop +
     (p.summary ? `<div style="margin:8px 0">${esc(p.summary)}</div>` : "") + planClose(p) + work + (work ? `<div style="margin:12px 0 2px"><b>The plan as you approved it</b></div>` : "") + objectives + gaps + yes + waiting + critic + reviews + found + notes + carries +
     `<div style="margin-top:10px">${esc(p.says)}</div><div class="meta">plan ${esc(p.plan.plan_id)} · ${esc(String(p.plan.pin || "").slice(0, 19))}…</div>` +
     (done ? "" : `<div style="margin-top:8px"><button class="copybtn" data-approve="1" style="float:none;margin:0">approve this plan</button> ` +
@@ -2915,7 +2928,7 @@ function drawPlan(d, p, then){                 // `then`: a past moment's pictur
       body: JSON.stringify({intention_id: p.intention_id, session: (typeof SESSION !== "undefined" && SESSION) || undefined})}).then(x=>x.json()).catch(()=>null);
     if (!r || !r.held){ out.textContent = (r && r.error) || "the kernel did not answer; try again."; return; }
     out.textContent = "The kernel is asking you below. Nothing runs until you answer."; d._asked = true;
-    if (!PENDING[r.held]) await onNotice({kind: "orreth.ask.confirm.needed.v1", ref: r.held, _read: true});
+    await drawOwnHold(r.held);
     d._since = Date.now(); planFollow(d, p.intention_id, 2500);   // the card follows until the answer lands
   };
   d.querySelector("[data-back]").onclick = e => { e.stopPropagation(); d.querySelector("[data-why]").style.display = ""; d.querySelector("[data-words]").focus(); };
@@ -2995,8 +3008,10 @@ async function planWords(text){                // "my plans"
   el("msg mine", esc(text));
   const r = await fetch("/plans").then(x => x.ok ? x.json() : null).catch(()=>null);
   const rows = (r && r.plans) || [];
-  rows.slice(0, 5).reverse().forEach(p => { const d = PLAN_CARDS[p.intention_id]; if (d) d.remove(); delete PLAN_CARDS[p.intention_id]; planCard(p.intention_id); });
-  if (!rows.length) sysline(r ? "No plan is being written for you, and none is waiting to be read." : "the kernel did not answer");
+  const live = rows.filter(p => p.state !== "stopped"), stopped = rows.length - live.length;   // JB's first real job: four stopped tries stood in front of the one live job
+  live.slice(0, 5).reverse().forEach(p => { const d = PLAN_CARDS[p.intention_id]; if (d) d.remove(); delete PLAN_CARDS[p.intention_id]; planCard(p.intention_id); });
+  if (!live.length) sysline(r ? "No plan is being written for you, and none is waiting to be read." : "the kernel did not answer");
+  if (stopped) sysline(`${stopped} stopped job${stopped === 1 ? " is" : "s are"} not shown here. The Analyzer lists every job, stopped ones too.`);
   return true;
 }
 
@@ -3076,9 +3091,11 @@ async function onNotice(n){
     // seat — the kernel's own hold (the same one the bench's button files), for your single Yes; this chat never typed it
     const made = !body && vh.hold.tool === "bench.work" && (vh.hold.args || {}).filed_by && PERSON && vh.person === PERSON;   // the record says who filed it; the bench's own button files none
     const mineGroup = !body && vh.hold.level === "L3-group" && vh.hold.code_ok === true && PERSON && vh.person === PERSON;   // 0.3.0 A5d: the asker's own council act, found again after a reload
-    if (!body && !forMaster && !made && !mineGroup) return;
+    const own = !body && n._own === true && PERSON && vh.person === PERSON;         // JB's walk 2026-12-31: a yes a card of this Console filed for its own person (approve a plan, accept an objective) was never drawn
+    if (!body && !forMaster && !made && !mineGroup && !own) return;
     const atDoor = vh.hold.tool === "join.admit";                                    // P7 sp8 row 3b: a body at the join desk — a governing seat admits it
-    el("msg mine", `<em>${esc(mineGroup ? "you asked · your code was right · it waits for the council"
+    el("msg mine", `<em>${esc(own ? "you asked, from the card above · the kernel asks you to confirm"
+                              : mineGroup ? "you asked · your code was right · it waits for the council"
                               : forMaster && vh.hold.level === "L3-group" ? whoIs(vh.person) + " asks · their code was right · it waits for the council"
                               : forMaster ? whoIs(vh.person) + " asks · their code was right · a second person's click runs it"
                               : atDoor ? ((vh.hold.args || {}).name || whoIs(vh.person)) + " asks to join · the desk"
@@ -6600,6 +6617,17 @@ async function listSessions(){
   });
   log.scrollTop = log.scrollHeight;
 }
+async function drawOwnHold(id){                 // JB's walk 2026-12-31: a question the kernel holds for this person (a card's approve, or one found waiting in a loaded session) is drawn with its Cancel and Yes, or the page says why it could not
+  if (PENDING[id] && PENDING[id]._row) return;
+  try {
+    const vh = await askRead(id, true);
+    if (!vh || vh.status !== "awaiting-confirm"){ sysline(`The kernel holds a question for you, but this page could not read it (${esc(id)}). Reload the page and open your last session.`); return; }
+    if (PENDING[id]) PENDING[id].remove();
+    PENDING[id] = el("journey", "held at the interlock — cancel is the default…");
+    renderOutcome(id, vh, PENDING[id]);
+    if (!(PENDING[id] && PENDING[id]._row)) sysline(`The kernel holds a question for you, but this page did not draw its buttons (${esc(id)}).`);
+  } catch (e) { sysline(`The kernel holds a question for you, but this page failed while drawing it: ${esc(String(e && e.message || e))}`); }
+}
 async function loadSession(x){
   let id = x;
   if (!/^ses_[0-9a-f]{12}(@[a-z0-9][a-z0-9_-]{0,47})?$/.test(x)){          // an ordinal, or a prefix
@@ -6627,6 +6655,7 @@ async function loadSession(x){
     if (a.status === "replied" || a.status === "cancelled" || a.status === "awaiting-confirm" || a.status === "refused"){
       const bub = el("msg theirs", `<div class="who">${esc(name)}</div>` + cite(plain(a.reply || "(no words came back)")));
       if (a.reply) bub.prepend(copyBtn(() => stripMarks(a.reply)));                   // W10
+      if (a.status === "awaiting-confirm"){ bub.remove(); await drawOwnHold(a.ask_id); continue; }   // still waiting for a yes: drawn with its buttons, pinned
       if (a.status === "refused") el("journey", `refused at the door · ${hhmm(a.replied_at || a.asked_at)}`);   // W19
       else if (a.replied_at) el("journey", `${esc(name)} took it on ${esc(v.scope || "?")}` +
         (a.window ? ` · ${dayLabel(new Date(a.window.from))} → ${dayLabel(new Date(a.window.to))}` : "") +

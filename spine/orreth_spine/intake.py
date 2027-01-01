@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the words said once a form is answered now point at the plan · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the owner may start a job from a plan they kept (`saved` on the answer) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a form IntentOps did not give says why (`could_not` · `could_not_words`), never "no questions"; `again` asks IntentOps once more · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): out of allowance is also "could not think" · 2026-12-31
 """THE FRONT DESK AND INTENTOPS.
 
 Before this, what happened to a request depended on the first word a person
@@ -84,11 +85,7 @@ REASON_MAX = 400
 def could_not(reply) -> str | None:
     """The reason IntentOps gave for not thinking, when its reply is the kernel's "I cannot think right now"."""
     from . import depth
-    t = reply.strip() if isinstance(reply, str) else ""
-    if not t.startswith(depth.CANNOT_THINK):
-        return None
-    why = " ".join(t[len(depth.CANNOT_THINK):].lstrip(" —–-:.,").split())[:REASON_MAX].rstrip()
-    return why or "no reason was given."
+    return depth.no_thought(reply)
 
 
 def could_not_words(reason: str) -> str:

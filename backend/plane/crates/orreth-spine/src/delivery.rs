@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the pure half of `spine/orreth_spine/delivery.py` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"): THE GAP ROAD — the state `mending`; the hand-out text carries what was built and what the owner added · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the states `checking` · `look` · `unseen`, their words, and what a sent-back agent is told · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): `context_words`; an agent that could not think leaves the objective not started · 2026-12-31
 //! EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE — the pure rules.
 //!
 //! Once a plan is approved the kernel hands each objective to the agent the plan names, in the
@@ -221,7 +222,7 @@ fn act_words(x: &Value) -> String {
 /// (`plans_live::lines_of` rows). `earlier`: `[{key, said}]` for the objectives it depends on.
 /// Slice 6, when the objective is handed out again: `built` is what was built so it can be done
 /// (`[{key, said}]`), and `added` is what its owner wrote when asking for it to be handed out again.
-pub fn objective_ask(words: &str, body: &Value, key: &str, lines: &Value, answered_words: &str, earlier: &Value, built: &Value, added: Option<&str>, unseen: Option<&str>) -> String {
+pub fn objective_ask(words: &str, body: &Value, key: &str, lines: &Value, answered_words: &str, earlier: &Value, built: &Value, added: Option<&str>, unseen: Option<&str>, context: Option<&str>) -> String {
     let obs = objectives(body);
     let Some(o) = obs.iter().find(|o| key_of(o) == key) else {
         return String::new();
@@ -283,10 +284,37 @@ pub fn objective_ask(words: &str, body: &Value, key: &str, lines: &Value, answer
         out.push(unseen);
         out.push("Do what is still needed. If it cannot be done, say so plainly.".into());
     }
+    if let Some(c) = context.filter(|c| !c.trim().is_empty()) {
+        out.push(c.trim_matches('\n').to_string());
+        out.push(WORK_FROM_THIS.to_string());
+    }
     out.push(
         "Reply with what you did and what you saw. If you could not do it, say so plainly and give the reason (in `cannot`, when you have the reply tool). Do not report it done unless it is."
             .into(),
     );
+    out.join("\n")
+}
+
+pub const COULD_NOT_THINK: &str = "{by} could not think, so this was not started. The reason: {why} When that is put right, hand it to its agent again.";
+pub const SAID_BEFORE_HEAD: &str = "WHAT WAS SAID ABOUT THIS PLAN BEFORE THE PERSON APPROVED IT:";
+pub const WORK_FROM_THIS: &str = "Everything the kernel holds about this job is on this page. Work from this page. If you would normally be handed this in another form, do the objective from what is here, and say plainly what you could not check.";
+
+/// Everything else the kernel holds about the job an objective belongs to, handed to its agent with it (JB's first
+/// real job, 2026-12-31: an agent given only its own objective said it had nothing to work from).
+pub fn context_words(plan_words: &str, said_before: &str, standing: &str, extra: Option<&str>) -> String {
+    let said = said_before.trim_matches('\n');
+    let mut out = vec![
+        "THE WHOLE PLAN THIS OBJECTIVE BELONGS TO (for your reading; do only your own objective):".to_string(),
+        plan_words.trim_matches('\n').to_string(),
+        String::new(),
+        SAID_BEFORE_HEAD.to_string(),
+        if said.is_empty() { "- nothing was said".to_string() } else { said.to_string() },
+        standing.trim_end_matches('\n').to_string(),
+    ];
+    if let Some(e) = extra.filter(|e| !e.trim().is_empty()) {
+        out.push(String::new());
+        out.push(e.trim_matches('\n').to_string());
+    }
     out.join("\n")
 }
 
@@ -303,7 +331,10 @@ pub fn outcome(by: &str, status: Option<&str>, reply: Option<&str>, shape: &Valu
         Some("awaiting-confirm") => ("held", said),
         Some("replied") => {
             let cannot = line(&shape["cannot"], NOTE_MAX);
-            if shape.is_object() && !cannot.is_empty() {
+            if let Some(why) = crate::depth::no_thought(reply) {
+                // the agent never thought about it: not done, not "cannot", and nothing is built for it
+                ("failed", line(&json!(COULD_NOT_THINK.replace("{by}", by).replace("{why}", &why)), 700))
+            } else if shape.is_object() && !cannot.is_empty() {
                 ("cannot", cannot)
             } else {
                 ("done", said)
@@ -402,7 +433,7 @@ pub fn names() -> Value {
            "causes": {"opened": CAUSE_OPENED, "asked": CAUSE_ASKED, "held": CAUSE_HELD, "resumed": CAUSE_RESUMED, "done": CAUSE_DONE,
                       "cannot": CAUSE_CANNOT, "failed": CAUSE_FAILED, "stopped": CAUSE_STOPPED, "again": CAUSE_AGAIN},
            "words": {"no_agent": NO_AGENT, "not_filed": NOT_FILED, "silent": SILENT, "refused": REFUSED, "cancelled": CANCELLED,
-                     "broke": BROKE, "gone": GONE, "stopped_note": STOPPED_NOTE, "no_delivery": NO_DELIVERY, "not_yours": NOT_YOURS,
+                     "broke": BROKE, "gone": GONE, "could_not_think": COULD_NOT_THINK, "said_before_head": SAID_BEFORE_HEAD, "work_from_this": WORK_FROM_THIS, "stopped_note": STOPPED_NOTE, "no_delivery": NO_DELIVERY, "not_yours": NOT_YOURS,
                      "no_objective": NO_OBJECTIVE, "not_ended": NOT_ENDED, "said_done": SAID_DONE, "said_blocked": SAID_BLOCKED},
            "checking": crate::checking::names()})
 }

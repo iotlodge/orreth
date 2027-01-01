@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the Rust kernel's proof on the rig · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the hand-out carries the whole plan; a planner with no allowance left · 2026-12-31
 //! SLICE 6 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test gaps -- --nocapture
@@ -475,6 +476,17 @@ async fn what_a_job_lacks_is_built_under_it_and_the_job_goes_on() {
     let job = approved(port, &g, &jb, TAVILY, &plain, &body).await;
     let pic = pic_at(port, &jb, &job, "add-server", "asked").await;
     let first = s(&node(&pic, "add-server")["ask"]);
+    // JB's first real job, 2026-12-31: the agent is handed its objective with the whole plan, what was said about it, and the job's state by the record
+    let handed = ask_row(&g, &first).await.0;
+    for part in [
+        "THE WHOLE PLAN THIS OBJECTIVE BELONGS TO".to_string(),
+        "2. [keep-notes] Keep the notes about the server".to_string(),
+        format!("{}\n- the critic: good", delivery::SAID_BEFORE_HEAD),
+        format!("{}:\nThis job is {job}. It is open and running. It has never been stopped.", planning::RECORD_HEAD),
+        delivery::WORK_FROM_THIS.to_string(),
+    ] {
+        assert!(handed.contains(&part), "the hand-out lacks `{part}`: {handed}");
+    }
     let it = g.client().query_one("SELECT words, added_by, owner, attrs FROM spine_intentions WHERE intention_id = $1", &[&job]).await.unwrap();
     let (job_said, me, owner, carried): (String, String, Option<String>, Option<String>) = (it.get(0), it.get(1), it.get(2), it.get(3));
     let named = gap_at(port, &jb, &job, 0, "named").await;
@@ -494,7 +506,7 @@ async fn what_a_job_lacks_is_built_under_it_and_the_job_goes_on() {
     assert_eq!((&gap["source"], &gap["objective"], &gap["by"], &gap["why"]), (&json!("objective"), &json!("add-server"), &json!("toolkeeper"), &json!(NO_ADDRESS)), "{gap}");
     assert_eq!(n["gap"]["gap_id"], gap["gap_id"]);
     let child = s(&gap["child"]);
-    let words = format!("Build what is missing so this can be done: Add the Tavily tool server to the Tool Farm. toolkeeper could not do it and said: {NO_ADDRESS} This is part of the job: {job_said}.");
+    let words = format!("Build what is missing so this can be done: Add the Tavily tool server to the Tool Farm. toolkeeper could not do it and said: {NO_ADDRESS} This is part of the job: {job_said}. {}", gaps::ONLY_MISSING);
     let c = g.client().query_one("SELECT words, parent, owner, active, attrs FROM spine_intentions WHERE intention_id = $1", &[&child]).await.unwrap();
     assert_eq!((c.get::<_, String>(0), c.get::<_, Option<String>>(1), c.get::<_, Option<String>>(2), c.get::<_, bool>(3)), (words.clone(), Some(job.clone()), owner, true));
     let eff = |t: Option<String>| orreth_spine::character::effective(&t.and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(Value::Null), None);
@@ -566,7 +578,7 @@ async fn what_a_job_lacks_is_built_under_it_and_the_job_goes_on() {
     assert_eq!((st, &sent["gap"]["state"], &sent["gap"]["by_owner"]), (200, &json!("planning"), &json!(true)), "{sent}");
     let under = s(&sent["gap"]["child"]);
     let said: String = g.client().query_one("SELECT words FROM spine_intentions WHERE intention_id = $1", &[&under]).await.unwrap().get(0);
-    assert_eq!(said, format!("Build what is missing: {MISSING}. This is part of the job: {job_said}."));
+    assert_eq!(said, format!("Build what is missing: {MISSING}. This is part of the job: {job_said}. {}", gaps::ONLY_MISSING));
     planned(port, &g, &jb, &under, &fix("find-instructions", false), "approved").await; // a plan that only reads needs no approval
     let upic = pic_at(port, &jb, &under, "find-instructions", "asked").await;
     done(port, &jb, &g, &s(&node(&upic, "find-instructions")["ask"]), "The notes on record say how.").await;
@@ -615,6 +627,18 @@ async fn what_a_job_lacks_is_built_under_it_and_the_job_goes_on() {
     assert!(!active, "the job under it was stopped with it");
     let (st, no) = knock(port, "POST", "/gaps/send", Some(&json!({"gap_id": pic["gaps"][0]["gap_id"]})), &jb).await;
     assert_eq!((st, no["error"].as_str()), (400, Some(gaps::NOT_ACTIVE)));
+
+    // JB's first real job: a planner with no allowance left. The job stops with the true reason, and no writing is used up
+    let fuel = "I am out of fuel \u{2014} planner's LLM allowance of $1 for this window is spent, so I cannot think until it renews or is refilled. A refill is one word away: \"refill planner by $1\".";
+    let dry = answered(port, &g, &jb, "rename the old notes and move them to the archive", &plain, &json!({})).await;
+    page_at(port, &jb, &dry, "planning", 1).await;
+    let (plan_ask, _, _) = asks_of(&g, &dry).await;
+    assert!(ask_row(&g, &plan_ask).await.0.contains(&planning::limits_words()), "the planner is told the limits before it writes");
+    g.client().execute("UPDATE spine_asks SET status = 'replied', reply = $1, reply_shape = NULL WHERE ask_id = $2", &[&fuel, &plan_ask]).await.unwrap();
+    let page = page_at(port, &jb, &dry, "stuck", 1).await;
+    let why = orreth_spine::depth::no_thought(Some(fuel)).unwrap();
+    assert_eq!(page["notes"].as_array().unwrap().last().unwrap(), &json!(orreth_spine::depth::could_not_words("planner", &why)), "{page}");
+    assert!(!page["notes"].to_string().contains(planning::PLANNER_UNREAD), "it is not read as a reply that is no plan: {page}");
 
     lit.stop().await;
     let _ = std::fs::remove_dir_all(&home);

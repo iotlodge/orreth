@@ -7,6 +7,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a plan that becomes a kept plan's next version is never approved by rule, and its approval question says nothing is carried out · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a line the kernel can read for itself sends the plan back once; a waiting job tells its owner once · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): every planning ask carries the job's state by the record, the owner's words, and for those who judge the owner's form answers · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): an agent that could not think stops the job with the true reason; a plan over a limit keeps what was learned; "again" builds on the plan as it stood · 2026-12-31
 //! THE MAKING OF A PLAN ON THE GROUND — the twin of the ground half of `orreth_spine.planning`.
 //! Once a job's form is answered the kernel reads what exists, asks the planner for the
 //! whole plan, keeps it, checks it against its own record, asks the critic, sends it back
@@ -137,9 +138,20 @@ async fn least_of(g: &Ground, scope: &str, it: &Value, is_grave: bool) -> Result
 /// Null for an ask that belongs to no job.
 /// What every planning ask of a job carries after its own words (`planning::standing_words`): the job's state by
 /// the kernel's record, the owner's words about the plan, and, for those who judge it, the owner's form answers.
-fn standing(row: &Value, it: &Value, judged: bool, notes: Option<&Value>) -> String {
-    let owner = crate::planning::owner_words(notes.unwrap_or(&row["notes"]));
-    format!("\n{}", crate::planning::standing_words(row["intention_id"].as_str().unwrap_or_default(), it["active"] == json!(false), &owner, judged.then_some(&row["answered"])))
+fn standing(row: &Value, it: &Value, judged: bool, notes: Option<&Value>, role: &str) -> String {
+    // `role`: the planner is shown the critic's points from the owner's last send-back (a rewrite the critic asked for already
+    // carries them); the critic is shown what it said about the version before; a reviewer is shown the critic's words in its own ask
+    let ns = notes.unwrap_or(&row["notes"]);
+    let owner = crate::planning::owner_words(ns);
+    let before: Vec<String> = match role {
+        "critic" => {
+            let own: Vec<String> = row["critique"]["points"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect();
+            if own.is_empty() { crate::planning::critic_had(ns) } else { own }
+        }
+        "planner" => crate::planning::critic_had(ns),
+        _ => Vec::new(),
+    };
+    format!("\n{}", crate::planning::standing_words(row["intention_id"].as_str().unwrap_or_default(), it["active"] == json!(false), &owner, judged.then_some(&row["answered"]), &before))
 }
 
 pub async fn need_for<C: tokio_postgres::GenericClient>(c: &C, scope: &str, ask: Option<&str>) -> Result<Value, RoadError> {
@@ -206,6 +218,14 @@ async fn answer(g: &Ground, row: &mut Value, who: &str, stage: &str, ask_id: Opt
     row["served"][who] = json!({"stall": stall, "class": lowest});
     g.client().execute("UPDATE spine_plan_makings SET served = $1 WHERE making_id = $2", &[&row["served"].to_string(), &text(row, "making_id")]).await?;
     let least = row["min_depth"].as_str().map(str::to_string);
+    if let Some(why) = depth::no_thought(reply) {
+        // JB's first real job, 2026-12-31: an agent with no allowance left was read as "a reply that is not a plan", and a
+        // writing was used up. It never thought: the job stops with the true reason, and no writing is counted.
+        if depth::fuel_out(reply) || depth::rank(least.as_deref()) < 0 {
+            stuck(g, row, &depth::could_not_words(who, &why)).await?;
+            return Ok("stuck");
+        }
+    }
     if depth::rank(least.as_deref()) < 0 {
         return Ok("ok");
     }
@@ -250,7 +270,7 @@ async fn resume(g: &mut Ground, w: &World, row: &Value, it: &Value) -> Result<bo
     let mid = text(row, "making_id");
     match (stage.as_str(), plan) {
         ("checking", Some(plan)) => {
-            let words = critic_ask(&row["words"], &it["characteristics"], &plan["body"], &row["found"], row["round"].as_i64().unwrap_or(1)) + &standing(row, &it, true, None);
+            let words = critic_ask(&row["words"], &it["characteristics"], &plan["body"], &row["found"], row["round"].as_i64().unwrap_or(1)) + &standing(row, &it, true, None, "critic");
             if let Some(a) = ask_or_wait(g, w, row, it, "checking", CRITIC, words).await? {
                 set(g, &mid, "checking", &[("critic_ask", Some(a))], None).await?;
             }
@@ -258,7 +278,7 @@ async fn resume(g: &mut Ground, w: &World, row: &Value, it: &Value) -> Result<bo
         ("review", Some(plan)) => to_review(g, w, row, it, &plan["body"], &row["critique"], &row["notes"]).await?,
         _ => {
             let kn = known(g, &w.scope).await?;
-            let words = plan_ask(&row["words"], &row["answered"], &it["characteristics"], &kn, &Value::Null) + &start(g, &w.scope, &text(row, "intention_id")).await? + &standing(row, &it, false, None);
+            let words = plan_ask(&row["words"], &row["answered"], &it["characteristics"], &kn, &Value::Null) + &start(g, &w.scope, &text(row, "intention_id")).await? + &standing(row, &it, false, None, "planner");
             if let Some(a) = ask_or_wait(g, w, row, it, "planning", PLANNER, words).await? {
                 set(g, &mid, "planning", &[("plan_ask", Some(a)), ("known", js(&kn))], None).await?;
             }
@@ -344,7 +364,7 @@ pub async fn open_for(g: &mut Ground, w: &World, intake_row: &Value) -> Result<O
     let Some(m) = get(g, &w.scope, &intention).await?.filter(|m| m["making_id"] == json!(mid)) else {
         return get(g, &w.scope, &intention).await;
     };
-    let words = plan_ask(&intake_row["words"], &answered, &it["characteristics"], &kn, &Value::Null) + &start(g, &w.scope, &intention).await? + &standing(&m, &it, false, None);
+    let words = plan_ask(&intake_row["words"], &answered, &it["characteristics"], &kn, &Value::Null) + &start(g, &w.scope, &intention).await? + &standing(&m, &it, false, None, "planner");
     if let Some(a) = ask_or_wait(g, w, &m, &it, "planning", PLANNER, words).await? {
         g.client().execute("UPDATE spine_plan_makings SET plan_ask = $1 WHERE making_id = $2", &[&a, &mid]).await?;
     }
@@ -356,7 +376,7 @@ async fn replan(g: &mut Ground, w: &World, row: &Value, it: &Value, why: &str, p
     let again = json!({"why": why, "points": points, "last": last.map(plan_words)});
     let round = row["round"].as_i64().unwrap_or(1) as i32 + 1;
     g.client().execute("UPDATE spine_plan_makings SET round = $1 WHERE making_id = $2", &[&round, &text(row, "making_id")]).await?;
-    let words = plan_ask(&row["words"], &row["answered"], &it["characteristics"], &kn, &again) + &start(g, &w.scope, &text(row, "intention_id")).await? + &standing(row, it, false, None);
+    let words = plan_ask(&row["words"], &row["answered"], &it["characteristics"], &kn, &again) + &start(g, &w.scope, &text(row, "intention_id")).await? + &standing(row, it, false, None, "planner");
     if let Some(a) = ask_or_wait(g, w, row, it, "planning", PLANNER, words).await? {
         set(g, &text(row, "making_id"), "planning", &[("plan_ask", Some(a)), ("known", js(&kn))], None).await?;
     }
@@ -396,7 +416,7 @@ async fn to_review(g: &mut Ground, w: &World, row: &Value, it: &Value, body: &Va
         if r["asked"] == json!(true) {
             any = true;
             let (name, why) = (text(r, "name"), text(r, "why"));
-            let words = review_ask(&name, &why, &row["words"], &it["characteristics"], body, &row["found"], critique) + &standing(row, it, true, None);
+            let words = review_ask(&name, &why, &row["words"], &it["characteristics"], body, &row["found"], critique) + &standing(row, it, true, None, "reviewer");
             r["ask"] = json!(file(g, w, &name, words, &text(row, "person"), opt(it, "marker")).await?);
         }
     }
@@ -415,7 +435,14 @@ async fn propose(g: &mut Ground, w: &World, row: &Value, it: &Value, rs: &Value,
     let ready = if by_rule { crate::planning::READY_READS } else { READY };
     let said =
         levers_live::kernel_row(g, w, &text(row, "person"), row["session"].as_str(), &text(row, "words"), ready, it["marker"].as_str(), None, None).await?;
-    let notes = if by_rule { with_note(notes, crate::planning::APPROVED_BY_RULE) } else { notes.clone() };
+    let mut notes = if by_rule { with_note(notes, crate::planning::APPROVED_BY_RULE) } else { notes.clone() };
+    // a job that builds what is missing, whose own plan says part cannot be built
+    let body = plans_live::get(g, &w.scope, &text(row, "plan_id")).await?.map(|p| p["body"].clone()).unwrap_or(Value::Null);
+    let has_gaps = body["gaps"].as_array().is_some_and(|a| !a.is_empty());
+    let said_already = notes.as_array().is_some_and(|a| a.iter().any(|n| n == crate::planning::NEEDS_KERNEL));
+    if has_gaps && !said_already && !crate::gaps_live::builds(g, &w.scope, &text(row, "intention_id")).await?.is_null() {
+        notes = with_note(&notes, crate::planning::NEEDS_KERNEL);
+    }
     set(
         g,
         &text(row, "making_id"),
@@ -526,7 +553,17 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
             if let Some(no) = no {
                 let why = format!("{PLANNER_UNREAD} {no}");
                 if round < ROUNDS_MAX {
-                    replan(g, w, &m, &it, &why, json!([]), None).await?;
+                    // the plan before it, when one was kept, and what the critic said about it go with the ask: a plan that
+                    // broke a limit no longer costs the job everything it had learned
+                    let before = match m["plan_id"].as_str() {
+                        Some(p) => plans_live::get(g, &w.scope, p).await?,
+                        None => None,
+                    };
+                    let (why2, pts) = match &before {
+                        Some(_) => (format!("{why} {}", crate::planning::NOT_KEPT_WHY), if m["critique"]["points"].is_array() { m["critique"]["points"].clone() } else { json!([]) }),
+                        None => (why.clone(), json!([])),
+                    };
+                    replan(g, w, &m, &it, &why2, pts, before.as_ref().map(|b| &b["body"])).await?;
                     again += 1;
                 } else {
                     stuck(g, &m, &why).await?;
@@ -571,7 +608,7 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
                     continue;
                 }
             }
-            let words = critic_ask(&m["words"], &it["characteristics"], &made["body"], &found, round) + &standing(&m, &it, true, None);
+            let words = critic_ask(&m["words"], &it["characteristics"], &made["body"], &found, round) + &standing(&m, &it, true, None, "critic");
             if let Some(a) = ask_or_wait(g, w, &m, &it, "checking", CRITIC, words).await? {
                 set(g, &mid, "checking", &[("critic_ask", Some(a))], None).await?;
                 kept += 1;
@@ -703,8 +740,20 @@ pub async fn again(g: &mut Ground, w: &World, intention_id: &str, person: &str) 
     };
     let kn = known(g, &w.scope).await?;
     let mid = text(&m, "making_id");
+    // the plan as it stood goes with the ask, with what the critic said about it
+    let last = match m["plan_id"].as_str() {
+        Some(p) => plans_live::get(g, &w.scope, p).await?,
+        None => None,
+    };
+    let notes = match crate::planning::critic_had_note(&m["critique"]["points"]).filter(|_| last.is_some()) {
+        Some(had) => with_note(&m["notes"], &had),
+        None => m["notes"].clone(),
+    };
     g.client()
-        .execute("UPDATE spine_plan_makings SET round = 1, waits = 0, critique = NULL, reviews = '[]', found = '[]' WHERE making_id = $1", &[&mid])
+        .execute(
+            "UPDATE spine_plan_makings SET round = 1, waits = 0, critique = NULL, reviews = '[]', found = '[]', notes = $2 WHERE making_id = $1",
+            &[&mid, &notes.to_string()],
+        )
         .await?;
     let mut m = m;
     m["round"] = json!(1);
@@ -712,7 +761,12 @@ pub async fn again(g: &mut Ground, w: &World, intention_id: &str, person: &str) 
     m["critique"] = Value::Null;
     m["reviews"] = json!([]);
     m["found"] = json!([]);
-    let words = plan_ask(&m["words"], &m["answered"], &it["characteristics"], &kn, &Value::Null) + &start(g, &w.scope, intention_id).await? + &standing(&m, &it, false, None);
+    m["notes"] = notes;
+    let again_ = match &last {
+        Some(l) => json!({"why": crate::planning::AGAIN_WHY, "points": [], "last": plan_words(&l["body"])}),
+        None => Value::Null,
+    };
+    let words = plan_ask(&m["words"], &m["answered"], &it["characteristics"], &kn, &again_) + &start(g, &w.scope, intention_id).await? + &standing(&m, &it, false, None, "planner");
     if let Some(a) = ask_or_wait(g, w, &m, &it, "planning", PLANNER, words).await? {
         set(g, &mid, "planning", &[("plan_ask", Some(a)), ("known", js(&kn))], None).await?;
     }
@@ -795,8 +849,12 @@ pub async fn send_back(g: &mut Ground, w: &World, intention_id: &str, person: &s
     } else {
         let kn = known(g, &w.scope).await?;
         let again = json!({"why": crate::planning::SENT_BACK, "points": [said], "last": plan_words(&plan["body"])});
-        let notes = with_note(&m["notes"], &format!("{}{said}", crate::planning::SENT_BACK_NOTE));
-        let words = plan_ask(&m["words"], &m["answered"], &it["characteristics"], &kn, &again) + &start(g, &w.scope, intention_id).await? + &standing(&m, &it, false, Some(&notes));
+        let base = match crate::planning::critic_had_note(&m["critique"]["points"]) {
+            Some(had) => with_note(&m["notes"], &had),
+            None => m["notes"].clone(),
+        };
+        let notes = with_note(&base, &format!("{}{said}", crate::planning::SENT_BACK_NOTE));
+        let words = plan_ask(&m["words"], &m["answered"], &it["characteristics"], &kn, &again) + &start(g, &w.scope, intention_id).await? + &standing(&m, &it, false, Some(&notes), "planner");
         let ask = file(g, w, PLANNER, words, person, opt(&it, "marker")).await?;
         set(
             g,
