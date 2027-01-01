@@ -31,6 +31,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — an agent serving one objective of an approved plan is offered the reply tool, so its “could not” is typed · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's decision 3, 2026-12-31): the question for a draft's publish names what would be published · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the question for an act that asks for proof and is not grave · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): `spine_sessions.put_away_at` · `put_away_by` (schema 49) · 2027-01-01
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -279,6 +280,10 @@ def ensure_schema(conn) -> None:
                     " zone text")          # W12: the human's zone, when the ask names it
         cur.execute("ALTER TABLE spine_sessions ADD COLUMN IF NOT EXISTS"
                     " zone text")
+        cur.execute("ALTER TABLE spine_sessions ADD COLUMN IF NOT EXISTS"
+                    " put_away_at timestamptz")    # JB 2027-01-01: a session its person put away leaves their list; nothing is erased
+        cur.execute("ALTER TABLE spine_sessions ADD COLUMN IF NOT EXISTS"
+                    " put_away_by text")
         cur.execute("ALTER TABLE spine_joins ADD COLUMN IF NOT EXISTS"
                     " nature text")        # W7: what the body IS, in one line
         # schema 2 (the perf cure): the crew's read, the served count, a session's latest ask, the counts by status

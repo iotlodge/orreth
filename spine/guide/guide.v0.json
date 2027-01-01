@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.68.0",
+  "version": "0.69.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -1645,6 +1645,10 @@
         {
           "say": "list my sessions \u00b7 new session",
           "does": "Lists your conversations, newest first, each with a short summary. \u201cnew session\u201d starts a fresh one and keeps the old one."
+        },
+        {
+          "say": "(put a session away)",
+          "does": "Your list of sessions has a \u201cput away\u201d button beside each session but the one you are in. It takes that session out of your list. Nothing is erased: every word in it, its jobs and what was learned from it stay on record. Under the list, \u201cshow them\u201d lists the sessions you put away, each with a \u201cbring back\u201d button. \u201cput away all but this one\u201d clears the list in one go; it asks you to press once more before it does. A session that holds a question waiting for your answer is not put away until you answer it."
         },
         {
           "say": "between 9am and noon, what did I ask?",

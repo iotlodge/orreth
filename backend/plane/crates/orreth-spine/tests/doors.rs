@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W89: the stop names its ask · 2026-10-02
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — the Console page is sent with cache-control: no-store (JB's word 2026-12-31 (“yes, build those two”)) · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): a session is put away, listed apart and brought back · 2027-01-01
 //! THE FOUR DOORS (re-base sp1): `GET/POST /mitl` · `POST /impact` · `POST /mark` ·
 //! `POST /markers/kinds` — until now the reference's alone — knocked on the Rust
 //! kernel lit alone, through the gate (a seated person), each answer's shape the
@@ -260,6 +261,17 @@ async fn the_four_doors_answer_on_the_rust_kernel_alone() {
     let (s, v) = knock(port, "POST", "/sessions", Some(&json!({})), &h).await;
     assert_eq!(s, 201, "{v}");
     let ses = v["session_id"].as_str().unwrap().to_string();
+    // JB 2027-01-01: a session put away leaves the list and can be brought back; nothing is erased
+    let (s, v) = knock(port, "POST", "/sessions", Some(&json!({"put_away": ses})), &h).await;
+    assert_eq!((s, &v), (200, &json!({"session_id": ses, "away": true, "said": orreth_spine::sessions::PUT_AWAY_SAID})));
+    let (_, v) = knock(port, "GET", "/sessions", None, &h).await;
+    assert!(!v["sessions"].as_array().unwrap().iter().any(|x| x["session_id"] == json!(ses)) && v["counts"]["away"] == json!(1), "{v}");
+    let (_, v) = knock(port, "GET", "/sessions?away=1", None, &h).await;
+    assert_eq!((&v["sessions"][0]["session_id"], &v["sessions"][0]["away"]), (&json!(ses), &json!(true)), "{v}");
+    let (s, v) = knock(port, "POST", "/sessions", Some(&json!({"bring_back": ses})), &h).await;
+    assert_eq!((s, &v["said"]), (200, &json!(orreth_spine::sessions::BROUGHT_BACK)));
+    let (s, v) = knock(port, "POST", "/sessions", Some(&json!({"put_away": "ses_000000000000"})), &h).await;
+    assert_eq!((s, v), (404, json!({"error": orreth_spine::sessions::NO_SESSION})));
     let (s, v) = knock(
         port,
         "POST",

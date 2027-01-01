@@ -44,6 +44,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the door `POST /intakes/again` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the owner's door passes the tools that were named · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the shelf's doors answer with the new strength; `/services/mcp` is held; `/confirm` says why an approved act refused · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): a person puts a session away or brings it back (`put_away`); the list leaves put-away sessions out and counts them · 2027-01-01
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -525,11 +526,70 @@ def session_payload(session_id: str, person: str, title: str | None, archived: s
             "title": title or None, "archived": archived or None, "state": state}
 
 
-def sessions_view(conn, person: str, limit: int = 30) -> list[dict]:
+NO_SESSION = "There is no such session of yours here."
+HOLDS_QUESTION = "This session holds a question that waits for your answer. Answer it first, then put the session away."
+PUT_AWAY_SAID = "Put away. Every word in it stays on record, and you can bring it back from the list of sessions you put away."
+BROUGHT_BACK = "It is back in your list of sessions."
+
+
+def put_away_all_said(n: int, kept: int) -> str:
+    """What the person is told after putting away every session but one."""
+    said = f"{n} session{'' if n == 1 else 's'} put away. Every word in them stays on record."
+    return said + (f" {kept} stayed, because each holds a question that waits for your answer." if kept else "")
+
+
+def sessions_count(conn, person: str) -> dict:
+    """How many of this person's sessions are in the list, and how many are put away."""
+    cur = conn.cursor()
+    cur.execute("SELECT count(*) FILTER (WHERE put_away_at IS NULL), count(*) FILTER (WHERE put_away_at IS NOT NULL)"
+                " FROM spine_sessions WHERE person = %s AND scope = %s", (person, ev.scope()))
+    a, b = cur.fetchone()
+    return {"listed": int(a), "away": int(b)}
+
+
+def put_away(conn, person: str, session_id: str | None = None, *, all_but: str | None = None, back: bool = False) -> dict:
+    """JB's word 2027-01-01: a person puts a session of theirs away, so it leaves their list. Nothing
+    is erased: its words, its jobs and what was learned from it stay on record, and it can be brought
+    back. One session, or every session but the one named. A session that holds a question waiting
+    for the person's answer is not put away. Another person's session is "no such session"."""
+    from .resident import ensure_schema
+    ensure_schema(conn)
+    cur = conn.cursor()
+    waits = ("EXISTS (SELECT 1 FROM spine_asks a WHERE a.session = spine_sessions.session_id"
+             " AND a.status = 'awaiting-confirm')")
+    if all_but:
+        cur.execute("SELECT count(*) FROM spine_sessions WHERE person = %s AND scope = %s AND put_away_at IS NULL"
+                    f" AND session_id <> %s AND {waits}", (person, ev.scope(), all_but))
+        kept = int(cur.fetchone()[0])
+        cur.execute("UPDATE spine_sessions SET put_away_at = now(), put_away_by = %s WHERE person = %s AND scope = %s"
+                    f" AND put_away_at IS NULL AND session_id <> %s AND NOT {waits}", (person, person, ev.scope(), all_but))
+        return {"put_away": cur.rowcount, "kept": kept, "said": put_away_all_said(cur.rowcount, kept)}
+    cur.execute("SELECT put_away_at IS NOT NULL FROM spine_sessions WHERE session_id = %s AND person = %s AND scope = %s",
+                (session_id or "", person, ev.scope()))
+    row = cur.fetchone()
+    if row is None:
+        raise ValueError(NO_SESSION)
+    if back:
+        cur.execute("UPDATE spine_sessions SET put_away_at = NULL, put_away_by = NULL WHERE session_id = %s", (session_id,))
+        return {"session_id": session_id, "away": False, "said": BROUGHT_BACK}
+    cur.execute("SELECT 1 FROM spine_asks WHERE session = %s AND status = 'awaiting-confirm' LIMIT 1", (session_id,))
+    if cur.fetchone():
+        raise ValueError(HOLDS_QUESTION)
+    if not row[0]:
+        cur.execute("UPDATE spine_sessions SET put_away_at = now(), put_away_by = %s WHERE session_id = %s", (person, session_id))
+    return {"session_id": session_id, "away": True, "said": PUT_AWAY_SAID}
+
+
+def sessions_view(conn, person: str, limit: int = 30, away: bool = False) -> list[dict]:
     """List (P20): this human's worldlines in this world, newest first —
-    each with its span, how many asks it holds, and its last words."""
+    each with its span, how many asks it holds, and its last words. The
+    sessions the person put away are left out, or are the only ones
+    listed when `away` is asked for."""
+    from .resident import ensure_schema
+    ensure_schema(conn)
     cur = conn.cursor()
     digest.ensure_schema(conn)
+    shown = "s.put_away_at IS NOT NULL" if away else "s.put_away_at IS NULL"
     # a listed session without its short version gets it from the log — the
     # Digest is a projection, rebuildable at any time (walk #5: sessions
     # archived before the Digest existed showed none)
@@ -549,12 +609,12 @@ def sessions_view(conn, person: str, limit: int = 30) -> list[dict]:
         "  AND d.ref = s.session_id AND d.scope = s.scope AND d.valid_to IS NULL)"
         " FROM spine_sessions s LEFT JOIN spine_asks a"
         " ON a.session = s.session_id"
-        " WHERE s.person = %s AND s.scope = %s"
+        f" WHERE s.person = %s AND s.scope = %s AND {shown}"
         " GROUP BY s.session_id ORDER BY s.opened_at DESC LIMIT %s",
         (person, ev.scope(), limit))
     return [{"session_id": r[0], "title": r[1], "opened_at": r[2].isoformat(),
              "asks": int(r[3]), "last_at": r[4].isoformat() if r[4] else None,
-             "state": r[5], "last_words": (r[6] or "")[:140],
+             "state": r[5], "away": away, "last_words": (r[6] or "")[:140],
              "short_version": (r[7] or "")[:280] or None}   # MEM-3, at a glance
             for r in cur.fetchall()]
 
@@ -844,8 +904,9 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 return self._json(200, view)
             if path == "/sessions":
                 from urllib.parse import parse_qs
+                away = "away=1" in (self.path.split("?", 1)[1] if "?" in self.path else "").split("&")
                 with psycopg.connect(dsn, autocommit=True) as conn:
-                    return self._json(200, {"sessions": sessions_view(conn, person)})
+                    return self._json(200, {"sessions": sessions_view(conn, person, away=away), "counts": sessions_count(conn, person)})
             if path == "/mitl":                           # P6 sp3: is MITL in the lit crew? what does it wear?
                 from urllib.parse import parse_qs
                 qs = {k: v[0] for k, v in parse_qs(self.path.split("?", 1)[1]).items()} \
@@ -1627,6 +1688,13 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     return self._json(404, {"error": "no such body"})  # scheduler)
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, harness.run(conn, body))
+            if path == "/sessions" and (p.get("put_away") or p.get("bring_back") or p.get("put_away_all_but")):
+                try:                                  # JB 2027-01-01: put a session away, or bring it back; nothing is erased
+                    with psycopg.connect(dsn, autocommit=True) as conn:
+                        return self._json(200, put_away(conn, person, str(p.get("put_away") or p.get("bring_back") or "") or None,
+                                                        all_but=str(p.get("put_away_all_but") or "") or None, back=bool(p.get("bring_back"))))
+                except ValueError as e:
+                    return self._json(404 if str(e) == NO_SESSION else 409, {"error": str(e)})
             if path == "/sessions":                   # roll a fresh one — and
                 with psycopg.connect(dsn, autocommit=True) as conn:                        # digest
                     sid = open_session(conn, person,                      # the one

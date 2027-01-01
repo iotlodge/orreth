@@ -4365,6 +4365,7 @@ ask: more building per test run. Both are in the Console only; neither kernel ch
 | 307 | One such job for a closed job. A job under another job, and a job that itself writes a next version, open none. When no skill was held on the bad steps, nothing is opened and the record says so. Mine. |
 | 308 | The kernel's agents cannot build a kernel tool (a declaration with no code behind it is refused), so the masking request is not a job for them; masking stays section 8d, built by the developer on JB's feedback. The next real job is "give an agent the Tavily tools". JB's lock, 2027-01-01. |
 | 309 | Rewriting an agent's flow, prompt or policy is in scope for evolution, all three, but never by the kernel by itself: it is a separate intention a person starts ("review job X and adjust the flow, prompt or policy of the agent that…"). The higher in an agent's context a change is made, the larger the reach of its acts and observations, so the greater the risk. Not built; it waits for better rails, loops and flow links. JB's word, 2027-01-01. |
+| 310 | A person can put a session of theirs away, so it leaves their list, and bring it back. Nothing is erased: the session's words, jobs, approvals and what was learned from it stay on record. A session that holds a question waiting for its person is not put away. Erasing a session for good is not built and is JB's to decide. JB's word, 2027-01-01 ("a way to delete/purge/archive sessions"); the choice of hiding over erasing is mine. |
 
 ---
 

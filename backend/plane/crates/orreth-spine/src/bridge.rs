@@ -63,6 +63,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the door `POST /intakes/again` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the owner's door passes the tools that were named · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the shelf's doors answer with the new strength; `/services/mcp` is held · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): the sessions door puts a session away, brings it back, and lists the put-away ones (`?away=1`) · 2027-01-01
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -1677,15 +1678,18 @@ async fn crew_door(State(app): State<Arc<App>>) -> Response {
 async fn sessions_get(
     State(app): State<Arc<App>>,
     Extension(seated): Extension<Seated>,
+    uri: axum::http::Uri,
 ) -> Response {
     let person = seated.person.clone();
+    let away = uri.query().unwrap_or_default().split('&').any(|q| q == "away=1"); // the sessions the person put away
     let out = async {
         let mut g = ground(&app).await?;
-        sessions::sessions_view(&mut g, scope(&app), &person, 30, &app.cfg.human_zone).await
+        let v = sessions::sessions_view(&mut g, scope(&app), &person, 30, &app.cfg.human_zone, away).await?;
+        Ok::<_, RoadError>((v, sessions::sessions_count(&g, scope(&app), &person).await?))
     }
     .await;
     match out {
-        Ok(v) => answer(200, json!({"sessions": v})),
+        Ok((v, counts)) => answer(200, json!({"sessions": v, "counts": counts})),
         Err(e) => refuse(e),
     }
 }
@@ -1700,6 +1704,20 @@ async fn sessions_post(
     let title = s_opt(&p, "title");
     let opt_out = crate::py::truthy(&p["opt_out"]);
     let archive = s_opt(&p, "archive");
+    let (one, all_but, back) = (s_opt(&p, "put_away").or(s_opt(&p, "bring_back")), s_opt(&p, "put_away_all_but"), s_opt(&p, "bring_back").is_some());
+    if one.is_some() || all_but.is_some() {
+        // JB 2027-01-01: put a session away, or bring it back; nothing is erased
+        let out = async {
+            let g = ground(&app).await?;
+            sessions::put_away(&g, scope(&app), &person, one.as_deref(), all_but.as_deref(), back).await
+        }
+        .await;
+        return match out {
+            Ok(v) => answer(200, v),
+            Err(RoadError::Refused(why)) => answer(if why == sessions::NO_SESSION { 404 } else { 409 }, json!({"error": why})),
+            Err(e) => refuse(e),
+        };
+    }
     let out = async {
         let mut g = ground(&app).await?;
         sessions::open_session(

@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: the crew card's LLM line for the bodies this kernel seats · 2026-09-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the perf cure before sp2 (JB's word 2026-09-29): the crew door in SET queries — a fixed handful of reads however large the crew · 2026-09-29
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: the crew, residents and alive reads at every level of the universe; the card wears the body's level · 2026-10-05
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): a person puts a session away or brings it back (`put_away`); the list leaves put-away sessions out and counts them · 2027-01-01
 //! The human's worldlines and the roster's reads — mirrors the session,
 //! resident, crew and shelf views of `orreth_spine.glass` (P20 · canon 0004)
 //! and the reads of `presence` · `placement` · `services` they stand on:
@@ -75,24 +76,93 @@ pub async fn open_session(
 
 /// List (P20): this human's worldlines in this world, newest first — each
 /// with its span, how many asks it holds, its last words, its short version.
+pub const NO_SESSION: &str = "There is no such session of yours here.";
+pub const HOLDS_QUESTION: &str = "This session holds a question that waits for your answer. Answer it first, then put the session away.";
+pub const PUT_AWAY_SAID: &str = "Put away. Every word in it stays on record, and you can bring it back from the list of sessions you put away.";
+pub const BROUGHT_BACK: &str = "It is back in your list of sessions.";
+
+/// What the person is told after putting away every session but one.
+pub fn put_away_all_said(n: u64, kept: i64) -> String {
+    let said = format!("{n} session{} put away. Every word in them stays on record.", if n == 1 { "" } else { "s" });
+    if kept > 0 {
+        format!("{said} {kept} stayed, because each holds a question that waits for your answer.")
+    } else {
+        said
+    }
+}
+
+/// How many of this person's sessions are in the list, and how many are put away.
+pub async fn sessions_count(g: &Ground, scope: &str, person: &str) -> Result<Value, RoadError> {
+    let r = g
+        .client()
+        .query_one(
+            "SELECT count(*) FILTER (WHERE put_away_at IS NULL), count(*) FILTER (WHERE put_away_at IS NOT NULL) FROM spine_sessions WHERE person = $1 AND scope = $2",
+            &[&person, &scope],
+        )
+        .await?;
+    Ok(json!({"listed": r.get::<_, i64>(0), "away": r.get::<_, i64>(1)}))
+}
+
+const WAITS: &str = "EXISTS (SELECT 1 FROM spine_asks a WHERE a.session = spine_sessions.session_id AND a.status = 'awaiting-confirm')";
+
+/// JB's word 2027-01-01 (`glass.put_away`): a person puts a session of theirs away, so it leaves
+/// their list. Nothing is erased, and it can be brought back. One session, or every session but the
+/// one named. A session that holds a question waiting for the person's answer is not put away.
+/// Another person's session is "no such session" (`Refused`, with `NO_SESSION`).
+pub async fn put_away(g: &Ground, scope: &str, person: &str, session_id: Option<&str>, all_but: Option<&str>, back: bool) -> Result<Value, RoadError> {
+    let c = g.client();
+    if let Some(keep) = all_but {
+        let kept: i64 = c
+            .query_one(
+                &format!("SELECT count(*) FROM spine_sessions WHERE person = $1 AND scope = $2 AND put_away_at IS NULL AND session_id <> $3 AND {WAITS}"),
+                &[&person, &scope, &keep],
+            )
+            .await?
+            .get(0);
+        let n = c
+            .execute(
+                &format!("UPDATE spine_sessions SET put_away_at = now(), put_away_by = $1 WHERE person = $1 AND scope = $2 AND put_away_at IS NULL AND session_id <> $3 AND NOT {WAITS}"),
+                &[&person, &scope, &keep],
+            )
+            .await?;
+        return Ok(json!({"put_away": n, "kept": kept, "said": put_away_all_said(n, kept)}));
+    }
+    let sid = session_id.unwrap_or_default();
+    let Some(row) = c.query_opt("SELECT put_away_at IS NOT NULL FROM spine_sessions WHERE session_id = $1 AND person = $2 AND scope = $3", &[&sid, &person, &scope]).await? else {
+        return Err(RoadError::Refused(NO_SESSION.into()));
+    };
+    if back {
+        c.execute("UPDATE spine_sessions SET put_away_at = NULL, put_away_by = NULL WHERE session_id = $1", &[&sid]).await?;
+        return Ok(json!({"session_id": sid, "away": false, "said": BROUGHT_BACK}));
+    }
+    if c.query_opt("SELECT 1 FROM spine_asks WHERE session = $1 AND status = 'awaiting-confirm' LIMIT 1", &[&sid]).await?.is_some() {
+        return Err(RoadError::Refused(HOLDS_QUESTION.into()));
+    }
+    if !row.get::<_, bool>(0) {
+        c.execute("UPDATE spine_sessions SET put_away_at = now(), put_away_by = $1 WHERE session_id = $2", &[&person, &sid]).await?;
+    }
+    Ok(json!({"session_id": sid, "away": true, "said": PUT_AWAY_SAID}))
+}
+
 pub async fn sessions_view(
     g: &mut Ground,
     scope: &str,
     person: &str,
     limit: i64,
     zone: &str,
+    away: bool,
 ) -> Result<Vec<Value>, RoadError> {
     crate::digest::build_missing(g, scope, person, limit, zone).await?; // P7 sp5 (MEM-3): the Digest is a projection
     let rows = g
         .client()
         .query(
-            "SELECT s.session_id, s.title, s.opened_at, count(a.ask_id), max(a.asked_at), \
+            &format!("SELECT s.session_id, s.title, s.opened_at, count(a.ask_id), max(a.asked_at), \
              coalesce(s.state, 'in'), (SELECT text FROM spine_asks WHERE session = s.session_id  \
              ORDER BY asked_at DESC LIMIT 1), (SELECT body FROM spine_digests d WHERE d.kind = \
              'session'  AND d.ref = s.session_id AND d.scope = s.scope AND d.valid_to IS NULL) \
              FROM spine_sessions s LEFT JOIN spine_asks a ON a.session = s.session_id WHERE \
-             s.person = $1 AND s.scope = $2 GROUP BY s.session_id ORDER BY s.opened_at DESC \
-             LIMIT $3",
+             s.person = $1 AND s.scope = $2 AND s.put_away_at IS {} GROUP BY s.session_id ORDER BY s.opened_at DESC \
+             LIMIT $3", if away { "NOT NULL" } else { "NULL" }),
             &[&person, &scope, &limit],
         )
         .await?;
@@ -104,7 +174,7 @@ pub async fn sessions_view(
                 "session_id": r.get::<_, String>(0), "title": r.get::<_, Option<String>>(1),
                 "opened_at": isoformat(r.get::<_, SystemTime>(2)),
                 "asks": r.get::<_, i64>(3), "last_at": iso_opt(r.get::<_, Option<SystemTime>>(4)),
-                "state": r.get::<_, String>(5),
+                "state": r.get::<_, String>(5), "away": away,
                 "last_words": head(&r.get::<_, Option<String>>(6).unwrap_or_default(), 140),
                 "short_version": if short.is_empty() { Value::Null } else { json!(short) },
             })

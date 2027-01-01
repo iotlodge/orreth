@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — W203 (2026-12-24): words beside an empty reply-tool call are kept; a suggestion with a blank is dropped · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — the Console page is sent with cache-control: no-store (JB's word 2026-12-31 (“yes, build those two”)) · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): a session is put away, listed apart, brought back; never another person's, never one holding a question · 2027-01-01
 """The glass's laws (canon 0001): the human path runs over HTTP alone —
 ask through the door, journey readable, the full reply in place; the
 interlock renders with cancel as the default and a cancel over HTTP
@@ -10,6 +11,7 @@ import json
 import os
 import secrets
 import time
+import urllib.error
 import urllib.request
 
 from tests import seats  # P7 sp8 row 3: every door reads the person from the SEAT — the test sits first
@@ -184,6 +186,23 @@ def test_sessions_roll_list_and_load_and_never_spill(pg, monkeypatch):
     assert [x["ask_id"] for x in loaded["asks"]] == [a1, a2]     # in order
     assert [x["ask_id"] for x in glass.session_view(pg, second)["asks"]] == [b1]
     assert glass.ask_view(pg, a1)["session"] == first
+    # JB 2027-01-01: a session put away leaves the list and loses nothing; it can be brought back
+    assert glass.put_away(pg, me, first) == {"session_id": first, "away": True, "said": glass.PUT_AWAY_SAID}
+    assert [x["session_id"] for x in glass.sessions_view(pg, me)] == [second]
+    assert [(x["session_id"], x["away"]) for x in glass.sessions_view(pg, me, away=True)] == [(first, True)]
+    assert glass.sessions_count(pg, me) == {"listed": 1, "away": 1}
+    assert [x["ask_id"] for x in glass.session_view(pg, first)["asks"]] == [a1, a2]   # every word is still there
+    assert glass.put_away(pg, me, first, back=True)["said"] == glass.BROUGHT_BACK
+    assert [x["session_id"] for x in glass.sessions_view(pg, me)] == [second, first]
+    with pytest.raises(ValueError, match="no such session"):
+        glass.put_away(pg, "did:orreth:person:other", first)      # another person's session: one face
+    pg.cursor().execute("UPDATE spine_asks SET status = 'awaiting-confirm' WHERE ask_id = %s", (a2,))
+    with pytest.raises(ValueError, match="waits for your answer"):
+        glass.put_away(pg, me, first)
+    third = glass.open_session(pg, me)
+    out = glass.put_away(pg, me, all_but=third)                   # every session but this one; the one with a question stays
+    assert (out["put_away"], out["kept"]) == (1, 1) and out["said"] == glass.put_away_all_said(1, 1)
+    assert [x["session_id"] for x in glass.sessions_view(pg, me)] == [third, first]
     monkeypatch.setenv("SPINE_SCOPE", "u:stranger-" + secrets.token_hex(3))
     assert glass.sessions_view(pg, me) == [] and glass.session_view(pg, first) is None
 
@@ -238,8 +257,19 @@ def test_the_session_doors_answer_over_http_as_the_glass_asks(pg, rig):
     assert listed[0]["asks"] == 1 and listed[0]["last_words"] == "a word in my session"
     s, body = _get(rig.port, "/session/" + rolled["session_id"])
     assert s == 200 and [a["ask_id"] for a in json.loads(body)["asks"]] == filed["ids"]
+    s, out = _post(rig.port, "/sessions", {"person": me, "put_away": rolled["session_id"]})   # JB 2027-01-01: put away, over the door
+    assert (s, out["away"]) == (200, True)
+    s, body = _get(rig.port, "/sessions?person=" + me)
+    assert json.loads(body) == {"sessions": [], "counts": {"listed": 0, "away": 1}}
+    s, body = _get(rig.port, "/sessions?person=" + me + "&away=1")
+    assert [x["session_id"] for x in json.loads(body)["sessions"]] == [rolled["session_id"]]
+    s, out = _post(rig.port, "/sessions", {"person": me, "bring_back": rolled["session_id"]})
+    assert (s, out["away"]) == (200, False)
     other = "did:orreth:person:p" + secrets.token_hex(3)
     seats.seat(rig.port, other)
+    with pytest.raises(urllib.error.HTTPError) as no:                # another person's session: one face
+        _post(rig.port, "/sessions", {"person": other, "put_away": rolled["session_id"]})
+    assert (no.value.code, json.loads(no.value.read())) == (404, {"error": glass.NO_SESSION})
     s, body = _get(rig.port, "/sessions?person=" + other)        # the query is a hint to the helper; the door reads the seat
     assert s == 200 and json.loads(body)["sessions"] == []
     s, body = seats.unseated(rig.port, "GET", "/sessions")       # no seat: the unseated's one face

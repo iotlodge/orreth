@@ -35,6 +35,7 @@
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, THE WINDOW (JB's four locks, 2027-01-01: "Yes, build on it" · answered in the window · pop-out later · frame + Jobs + Crew + Monitor): one frame with four fixed places (the list · the picture · needs you · what was said) that re-flows by its own width; the job window rebuilt on it with its live graph and its held questions answered in place; Crew and Monitor follow the screen, redraw only the card that changed, and say how old their picture is -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the window, two fixes from JB's first look (2027-01-01): a closed chat is never squeezed by Crew or Monitor; the long page's picture wraps to fit the job window · 2027-01-01 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the job window says when a job went badly and which job writes the better skill, and shows the skills a step's agent held · 2027-01-01 -->
+<!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): each session in the list has a “put away” button, the put-away ones are listed apart with “bring back”, and one button puts away every session but this one · 2027-01-01 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -7140,20 +7141,37 @@ async function rollSession(announce){
   if (announce) sysline(`a fresh session · ${esc(SESSION.slice(4, 10))} — the previous one is ` +
                         `archived, not gone: say “list my sessions” to return to it`);
 }
-async function listSessions(){
-  const r = await fetch("/sessions?person=" + encodeURIComponent(PERSON))
+let SES_BOX = null;               // the sessions list last drawn in the chat: a put-away or a bring-back redraws it in place
+async function sessionsDoor(body){                // JB 2027-01-01: put a session away, bring it back, or put away every session but this one
+  const r = await fetch("/sessions", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(Object.assign({person: PERSON}, body))})
+    .then(x => x.json()).catch(() => null);
+  if (!r) { sysline("The kernel did not answer. Nothing was changed."); return false; }
+  if (r.error) { sysline(esc(r.error)); return false; }
+  sysline(esc(r.said || "Done."));
+  return true;
+}
+async function listSessions(away){
+  const r = await fetch("/sessions?person=" + encodeURIComponent(PERSON) + (away ? "&away=1" : ""))
     .then(x=>x.json()).catch(()=>null);
   if (!r) { sysline("the sessions door did not answer"); return; }
   if (r.error || !Array.isArray(r.sessions)){ if (SEAT && r.error) sysline(esc(r.error)); return; }   // W96: not seated — the form speaks
-  LAST_LIST = r.sessions; SESSIONS_SHOWN = true;
-  const box = el("msg theirs", `<div class="who">sessions · newest first · click one to load it</div>`);
-  if (!LAST_LIST.length) box.innerHTML += `<div class="sesrow">none yet</div>`;
-  LAST_LIST.forEach((s, i) => {
+  const rows = r.sessions, counts = r.counts || {listed: rows.length, away: 0};
+  if (!away){ LAST_LIST = rows; SESSIONS_SHOWN = true; }
+  if (SES_BOX && SES_BOX.isConnected) SES_BOX.remove();
+  const box = SES_BOX = el("msg theirs", `<div class="who">${away ? "sessions you put away · newest first · nothing in them was erased" : "sessions · newest first · click one to load it"}</div>`);
+  if (!rows.length) box.innerHTML += `<div class="sesrow">${away ? "none put away" : "none yet"}</div>`;
+  const btn = (words, title, go) => {
+    const b = document.createElement("button"); b.className = "copybtn"; b.style.cssText = "float:none;margin:0 0 0 8px"; b.textContent = words; b.title = title;
+    b.onclick = e => { e.stopPropagation(); go(b); }; return b;
+  };
+  rows.forEach((s, i) => {
     const row = document.createElement("div");
     row.className = "sesrow" + (s.session_id === SESSION ? " on" : "");
     row.textContent = `${i + 1}. ${hhmm(s.last_at || s.opened_at)} · ${s.asks} ask${s.asks === 1 ? "" : "s"}` +
       (s.title ? ` · ${s.title}` : "") + (s.last_words ? ` · “${s.last_words}”` : "") +
       (s.session_id === SESSION ? " · (this one)" : "");
+    if (away) row.appendChild(btn("bring back", "Put this session back in your list.", async () => { if (await sessionsDoor({bring_back: s.session_id})) listSessions(true); }));
+    else if (s.session_id !== SESSION) row.appendChild(btn("put away", "Take this session out of your list. Nothing is erased, and you can bring it back.", async () => { if (await sessionsDoor({put_away: s.session_id})) listSessions(false); }));
     if (s.short_version){                          // MEM-3: the short version, at a glance
       const sv = document.createElement("div"); sv.className = "meta";
       sv.style.cssText = "padding-left:14px;white-space:pre-wrap;font-size:11px";
@@ -7162,6 +7180,20 @@ async function listSessions(){
     row.onclick = () => loadSession(s.session_id);
     box.appendChild(row);
   });
+  const foot = document.createElement("div"); foot.className = "meta"; foot.style.cssText = "margin-top:6px";
+  if (away){
+    foot.textContent = `${counts.listed} in your list.`;
+    foot.appendChild(btn("show my list", "Show the sessions that are not put away.", () => listSessions(false)));
+  } else {
+    foot.textContent = (counts.listed > rows.length ? `Showing the newest ${rows.length} of ${counts.listed}. ` : "") + `${counts.away} put away.`;
+    if (counts.away) foot.appendChild(btn("show them", "Show the sessions you put away.", () => listSessions(true)));
+    const others = counts.listed - 1;
+    if (SESSION && others > 0) foot.appendChild(btn("put away all but this one", "Take every other session out of your list. Nothing is erased.", async b => {
+      if (!b._sure){ b._sure = true; b.textContent = `yes, put away ${others}`; setTimeout(() => { if (b.isConnected){ b._sure = false; b.textContent = "put away all but this one"; } }, 6000); return; }
+      if (await sessionsDoor({put_away_all_but: SESSION})) listSessions(false);
+    }));
+  }
+  box.appendChild(foot);
   logDown();
 }
 async function drawOwnHold(id){                 // JB's walk 2026-12-31: a question the kernel holds for this person (a card's approve, or one found waiting in a loaded session) is drawn with its Cancel and Yes, or the page says why it could not
