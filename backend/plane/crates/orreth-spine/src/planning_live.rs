@@ -397,7 +397,8 @@ async fn stuck(g: &Ground, row: &Value, note: &str) -> Result<(), RoadError> {
 }
 
 async fn to_review(g: &mut Ground, w: &World, row: &Value, it: &Value, body: &Value, critique: &Value, notes: &Value) -> Result<(), RoadError> {
-    let mut rs = reviewers(&it["characteristics"], body);
+    let writes_skill = crate::bettering_live::writes(g, &w.scope, &text(row, "intention_id")).await?.is_some(); // evolution: security reads the plan of a job that writes a better skill
+    let mut rs = reviewers(&it["characteristics"], body, writes_skill);
     let mut any = false;
     g.client()
         .execute(

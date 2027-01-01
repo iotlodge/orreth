@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.70.0",
+  "version": "0.71.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -2114,7 +2114,7 @@
         },
         {
           "say": "(give an agent a skill)",
-          "does": "An agent can be given a skill that stands on the shelf, and the skill can be taken back. The toolkeeper does it, as a step of a job or when you ask it in the chat, and it always waits for your yes; giving also asks for your code. Nothing is given when the agent or the skill is not there, or when a tool the skill uses is not on the shelf of tools; the answer says which. The kernel keeps a record of who gave what and on whose yes. The agent holds the skill, and the tools it brings, from its next start, which today means the next time the kernel is restarted. Taking a skill back closes the record and never deletes it."
+          "does": "An agent can be given a skill that stands on the shelf, and the skill can be taken back. The toolkeeper does it, as a step of a job or when you ask it in the chat, and it always waits for your yes; giving also asks for your code. Nothing is given when the agent or the skill is not there, or when a tool the skill uses is not on the shelf of tools; the answer says which. The kernel keeps a record of who gave what and on whose yes. The agent holds the skill, and the tools it brings, from its next start, which today means the next time the kernel is restarted. Taking a skill back closes the record and never deletes it. The security agent always reads a plan that gives an agent a skill, and the plan of a job that writes a better version of a skill, before the plan reaches you. An agent's card in the Crew lists the skills a job gave it, and says for each whether it holds it now or from its next start."
         },
         {
           "say": "register the source bob-src from https://github.com/x/bob at a1b2c3d4e5f6 entry bob.graph:build",

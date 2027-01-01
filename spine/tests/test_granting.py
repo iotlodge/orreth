@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import crafts, granting, resident, services, tools
+from orreth_spine import crafts, glass, granting, planning, resident, services, tools
 from tests.test_delivery import CREW
 from tests.test_firstlight import world          # noqa: F401  (a world of this test's own, with an owner)
 from tests.test_planning import _here
@@ -47,6 +47,9 @@ def test_an_agent_is_given_a_skill_holds_it_from_its_next_start_and_it_can_be_ta
     assert [(v["agent"], v["skill"], v["given_by"]) for v in granting.view(pg)] == [("librarian", "search-the-web", "did:orreth:agent:toolkeeper")]
     with pytest.raises(ValueError, match="already holds"):
         _tool(pg, give)
+    card = next(c for c in glass.crew_view(pg) if c["name"] == "librarian")      # the card says it, and that it holds it from its next start
+    assert card["given"] == [{"skill": "search-the-web", "holds": False}]
+    assert next(c for c in glass.crew_view(pg) if c["name"] == "toolkeeper")["given"] == []
     with pytest.raises(ValueError, match="already holds"):      # a skill its own template names
         _tool(pg, {"action": "give-skill", "agent": "toolkeeper", "name": "bring-a-tool-server"})
 
@@ -67,6 +70,14 @@ def test_an_agent_is_given_a_skill_holds_it_from_its_next_start_and_it_can_be_ta
         _tool(pg, {"action": "take-skill", "agent": "toolkeeper", "name": "bring-a-tool-server"})
     again = resident.Resident(SPINE / "templates" / "librarian-resident.v0.json")
     assert again.hold(pg)["skills"] == [] and "tools:tavily-search" not in again.hold(pg)["capabilities"]
+
+
+def test_security_reads_a_plan_that_gives_a_skill():
+    body = {"objectives": [{"key": "k", "by": "toolkeeper", "acts": [{"tool": "services", "act": "give-skill", "target": "librarian", "kind": "change"}]}]}
+    sec = planning.reviewers({}, body)[0]
+    assert (sec["name"], sec["asked"], sec["why"]) == ("security", True, "the plan gives an agent a skill.")
+    body["objectives"][0]["acts"][0]["act"] = "take-skill"
+    assert planning.reviewers({}, body)[0]["asked"] is False
 
 
 def test_both_acts_hold_for_a_yes_and_giving_asks_for_proof(pg):

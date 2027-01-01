@@ -36,6 +36,7 @@
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the window, two fixes from JB's first look (2027-01-01): a closed chat is never squeezed by Crew or Monitor; the long page's picture wraps to fit the job window · 2027-01-01 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the job window says when a job went badly and which job writes the better skill, and shows the skills a step's agent held · 2027-01-01 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): each session in the list has a “put away” button, the put-away ones are listed apart with “bring back”, and one button puts away every session but this one · 2027-01-01 -->
+<!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, THE CARD SHOWS A GIVEN SKILL (JB's word 2027-01-01): an agent's card lists the skills a job gave it, and whether it holds each now or from its next start · 2027-01-01 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -4831,6 +4832,7 @@ async function loadCrew(){
       (c.mind ? `<div class="meta">LLM: ${c.mind.stall ? `<b>${esc(c.mind.stall)}</b> · ${esc(c.mind.route || "")}${c.mind.klass ? " · " + esc(c.mind.klass) : ""}` : "<b>none can serve</b>"}` +
                 ` — ${esc(c.mind.why || "")}` + (c.mind.last ? ` · last thought rode ${esc(c.mind.last.stall)}${c.mind.last.usd != null ? " ($" + Number(c.mind.last.usd).toFixed(4) + ")" : ""}${c.mind.last.ok === false ? " · could not think" : ""}` : "") + `</div>` : "") +   // P6.5 sp3 (walk #12): which mind, and why
       stands + `<div>${caps}</div>` +
+      ((c.given || []).length ? `<div class="meta" style="margin-top:4px">Skills a job gave it: ` + c.given.map(x => `<b>${esc(x.skill)}</b> (${x.holds ? "it holds it now" : "it holds it from its next start"})`).join(", ") + `</div>` : "") +
       `<div class="side"><b>SIDE A · INFERENCE</b><div>asks served: ${c.side_a.asks_served}` +
       (c.side_a.last_served ? ` · last ${hhmm(c.side_a.last_served)}` : "") + `</div></div>` +
       `<div class="side"><b>SIDE B · THE JOB</b>${kernel}${schedules}` +

@@ -12,6 +12,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the planner is told how a draft is published, to name the tools a server gives, and to register before the review · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the plan's question and page take the strength of the strongest covered line · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): a job that writes a better skill is never approved by rule; the page's `better` and `betters` · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SECURITY READS A PLAN THAT GIVES OR REWRITES A SKILL (JB's word 2027-01-01): `reviewers` asks security when a plan gives an agent a skill, and for a job that writes a better skill · 2027-01-01
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -332,14 +333,16 @@ def check(body: dict, known: dict) -> list[str]:
     return out
 
 
-def reviewers(chars: dict, body: dict) -> list[dict]:
-    """Who reviews this plan, by fixed rules, each with the reason; who is not asked, with the reason."""
+def reviewers(chars: dict, body: dict, writes_skill: bool = False) -> list[dict]:
+    """Who reviews this plan, by fixed rules, each with the reason; who is not asked, with the reason.
+    `writes_skill`: the job exists to write a better version of a skill an agent holds (evolution)."""
     c = character.effective(chars)
     acts = [a for o in body.get("objectives") or [] for a in o.get("acts") or []]
     grave = any(a.get("kind") == "grave" for a in acts)
     # slice 6: a plan that changes what stands on the shelf of tools. `register` brings in a server from outside.
     shelf = [a for a in acts if a.get("tool") == "services" and a.get("act") in SHELF_ACTS]
     outside = any(a.get("act") == "register" for a in shelf)
+    gives = any(a.get("tool") == "services" and a.get("act") == "give-skill" for a in acts)   # JB 2027-01-01
     out = []
     why = []
     if c["classification"] in ("confidential", "restricted"):
@@ -350,9 +353,13 @@ def reviewers(chars: dict, body: dict) -> list[dict]:
         why.append("the plan holds a grave act")
     if outside:
         why.append("the plan brings in a tool server from outside")
+    if gives:
+        why.append("the plan gives an agent a skill")
+    if writes_skill:
+        why.append("the job writes a new version of a skill an agent holds")
     out.append({"name": "security", "asked": bool(why),
                 "why": (" and ".join(why) + ".") if why
-                else "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."})
+                else "the job's data is not confidential, restricted or regulated, no act is grave, no tool server is brought in, no agent is given a skill, and no skill is rewritten."})
     why = []
     if c["criticality"] in ("high", "critical"):
         why.append(f"the job is of {c['criticality']} criticality")
@@ -706,7 +713,8 @@ def _stuck(conn, row: dict, note: str) -> None:
 
 
 def _to_review(conn, row: dict, it: dict, body: dict, critique: dict | None, notes: list) -> None:
-    rs = reviewers(it["characteristics"], body)
+    from . import bettering
+    rs = reviewers(it["characteristics"], body, bettering.writes(conn, row["intention_id"]) is not None)
     conn.cursor().execute("UPDATE spine_plan_makings SET critique = %s, notes = %s, reviews = %s WHERE making_id = %s",
                           (json.dumps(critique), json.dumps(notes), json.dumps(rs), row["making_id"]))
     row = dict(row, critique=critique, notes=notes, reviews=rs)

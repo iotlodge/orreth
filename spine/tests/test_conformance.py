@@ -1602,7 +1602,7 @@ def test_fixture(contract, case):
     elif kind == "planning_check":
         assert planning.check(inp["body"], inp["known"]) == exp["found"]
     elif kind == "planning_reviewers":
-        assert planning.reviewers(inp["characteristics"], inp["body"]) == exp["reviewers"]
+        assert planning.reviewers(inp["characteristics"], inp["body"], bool(inp.get("writes_skill"))) == exp["reviewers"]
     elif kind == "planning_read_plan":
         fields, summary, no = planning.read_plan(inp["shape"])
         assert {"fields": fields, "summary": summary, "refusal": no} == exp

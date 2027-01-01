@@ -5,6 +5,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the perf cure before sp2 (JB's word 2026-09-29): the crew door in SET queries — a fixed handful of reads however large the crew · 2026-09-29
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: the crew, residents and alive reads at every level of the universe; the card wears the body's level · 2026-10-05
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): a person puts a session away or brings it back (`put_away`); the list leaves put-away sessions out and counts them · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, THE CARD SHOWS A GIVEN SKILL (JB's word 2027-01-01): the agent's card lists the skills it was given (`given`), each with whether this life holds it yet · 2027-01-01
 //! The human's worldlines and the roster's reads — mirrors the session,
 //! resident, crew and shelf views of `orreth_spine.glass` (P20 · canon 0004)
 //! and the reads of `presence` · `placement` · `services` they stand on:
@@ -368,6 +369,12 @@ pub async fn crew_view(
     {
         served.insert(s.get(0), (s.get(1), s.get(2)));
     }
+    // JB 2027-01-01: the skills a job gave each agent, in one read
+    let mut given: std::collections::HashMap<String, Vec<(String, SystemTime)>> = std::collections::HashMap::new();
+    let universe = scope.split('/').next().unwrap_or(scope);
+    for r in g.client().query("SELECT agent, skill, at FROM spine_skill_grants WHERE scope = $1 AND taken_at IS NULL ORDER BY at, grant_id", &[&universe]).await? {
+        given.entry(r.get(0)).or_default().push((r.get(1), r.get(2)));
+    }
     let (stalls, assigned) = if templates.is_some() {
         (
             crate::services_live::rows(g.client(), scope, Some("mind")).await?,
@@ -409,6 +416,8 @@ pub async fn crew_view(
             "policy_version": r.get::<_, String>(5), "alive": alive.get(&did).copied(),
             "template": head(&r.get::<_, String>(6), 12),
             "capabilities": json_text(r.get::<_, Option<String>>(7).as_deref()).unwrap_or(json!([])),
+            // a skill a job gave it: held by this life when it was given before this life started, else from its next start
+            "given": given.get(&name.to_lowercase()).map(|v| v.iter().map(|(sk, at)| json!({"skill": sk, "holds": *at <= joined})).collect::<Vec<_>>()).unwrap_or_default(),
             "placement": card(&prof, &here),
             "side_a": {"asks_served": asks_served, "last_served": iso_opt(last_served)},
             "side_b": {"kernel": KERNEL_DUTIES.iter().map(|d| json!({"duty": d, "editable": false})).collect::<Vec<_>>(), "human": [], "role": []},

@@ -2379,7 +2379,7 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             "what a reviewer is handed"
         ),
         "planning_check" => same!(json!(planning::check(&inp["body"], &inp["known"])), exp["found"].clone(), "what the kernel's own check found"),
-        "planning_reviewers" => same!(planning::reviewers(&inp["characteristics"], &inp["body"]), exp["reviewers"].clone(), "who reviews, and why"),
+        "planning_reviewers" => same!(planning::reviewers(&inp["characteristics"], &inp["body"], inp["writes_skill"].as_bool().unwrap_or(false)), exp["reviewers"].clone(), "who reviews, and why"),
         "planning_read_plan" => {
             let (fields, summary, no) = planning::read_plan(&inp["shape"]);
             same!(json!({"fields": fields, "summary": summary, "refusal": no}), exp.clone(), "the plan read back");

@@ -4369,6 +4369,8 @@ ask: more building per test run. Both are in the Console only; neither kernel ch
 | 311 | An agent can be given a skill by a job, and it can be taken back. The kernel keeps a RECORD (`spine_skill_grants`: who holds what, who gave it, on whose yes) that adds to the skills the agent's template names; no built-in agent file changes. JB's lock, 2027-01-01: "A kernel record". |
 | 312 | The toolkeeper carries it out, through two acts of its one tool (`give-skill`, `take-skill`), each held for the person's yes; giving also asks for proof that it is the person. JB's lock, 2027-01-01: "The toolkeeper". The two acts on the existing tool, and proof for giving only, are mine. |
 | 313 | The agent holds a given skill, with the tools it brings, from its next start. JB's lock, 2027-01-01: "At the agent's next start". Nothing is given unless the agent is there, the skill stands on the shelf, and every tool the skill names stands too (mine). |
+| 314 | The security agent always reviews a plan that gives an agent a skill, and the plan of a job that writes a better version of a skill (evolution). A plan that takes a skill back does not call for it. Fixed code, no model. JB's word, 2027-01-01: "add security review for plans that give a skill … I would also think this is needed in our evolution rail". |
+| 315 | An agent's card lists the skills a job gave it, each with whether its present life holds it yet. JB's word, 2027-01-01. |
 
 ---
 

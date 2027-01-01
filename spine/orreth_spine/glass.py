@@ -45,6 +45,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the owner's door passes the tools that were named · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the shelf's doors answer with the new strength; `/services/mcp` is held; `/confirm` says why an approved act refused · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): a person puts a session away or brings it back (`put_away`); the list leaves put-away sessions out and counts them · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, THE CARD SHOWS A GIVEN SKILL (JB's word 2027-01-01): the agent's card lists the skills it was given (`given`), each with whether this life holds it yet · 2027-01-01
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -394,6 +395,12 @@ def crew_view(conn, bodies: dict | None = None) -> list[dict]:
     cur.execute(f"SELECT served_by, count(*), max(replied_at) FROM spine_asks WHERE {ev.WITHIN}"
                 " AND status <> 'received' AND served_by IS NOT NULL GROUP BY served_by", ev.within_params(ev.universe()))
     served = {d: (n, last) for d, n, last in cur.fetchall()}
+    from . import granting                  # JB 2027-01-01: the skills a job gave each agent, in one read
+    granting.ensure_schema(conn)
+    cur.execute("SELECT agent, skill, at FROM spine_skill_grants WHERE scope = %s AND taken_at IS NULL ORDER BY at, grant_id", (ev.universe(),))
+    given: dict = {}
+    for a, sk, at in cur.fetchall():
+        given.setdefault(a, []).append((sk, at))
     if bodies:
         from . import stable
         stalls, assigned = services.listing(conn, kind="mind"), stable.assignments(conn)
@@ -414,6 +421,8 @@ def crew_view(conn, bodies: dict | None = None) -> list[dict]:
             "joined_at": joined.isoformat(), "policy_version": pv,
             "alive": alive.get(did),        # M2: a fresh lease, or dormant
             "template": th[:12], "capabilities": json.loads(caps or "[]"),
+            # a skill a job gave it: held by this life when it was given before this life started, else from its next start
+            "given": [{"skill": sk, "holds": at <= joined} for sk, at in given.get(name.lower(), [])],
             "placement": placement.card(prof, here),    # where it stands, and why
             "side_a": {"asks_served": int(n),
                        "last_served": last.isoformat() if last else None},

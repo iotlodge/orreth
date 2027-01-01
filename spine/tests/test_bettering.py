@@ -78,6 +78,8 @@ def test_a_job_that_went_badly_opens_a_job_that_writes_a_better_skill(pg, world)
     planning.turn(pg)
     _replies(pg, planning.get(pg, b["child"])["critic_ask"], GOOD, "critique")
     planning.turn(pg)
+    sec = next(r for r in planning.get(pg, b["child"])["reviews"] if r["name"] == "security")
+    assert sec["asked"] and "the job writes a new version of a skill an agent holds" in sec["why"]   # JB 2027-01-01: security reads this plan
     for r in planning.get(pg, b["child"])["reviews"]:
         if r.get("asked"):
             _replies(pg, r["ask"], CLEAR, "assess")

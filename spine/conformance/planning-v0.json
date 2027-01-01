@@ -1670,7 +1670,7 @@
      {
       "name": "security",
       "asked": false,
-      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, no tool server is brought in, no agent is given a skill, and no skill is rewritten."
      },
      {
       "name": "mitl",
@@ -2036,7 +2036,7 @@
      {
       "name": "security",
       "asked": false,
-      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, no tool server is brought in, no agent is given a skill, and no skill is rewritten."
      },
      {
       "name": "mitl",
@@ -2390,7 +2390,7 @@
      {
       "name": "security",
       "asked": false,
-      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, no tool server is brought in, no agent is given a skill, and no skill is rewritten."
      },
      {
       "name": "mitl",
@@ -2558,7 +2558,7 @@
      {
       "name": "security",
       "asked": false,
-      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, no tool server is brought in, no agent is given a skill, and no skill is rewritten."
      },
      {
       "name": "mitl",
@@ -2671,7 +2671,7 @@
      {
       "name": "security",
       "asked": false,
-      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, no tool server is brought in, no agent is given a skill, and no skill is rewritten."
      },
      {
       "name": "mitl",
@@ -2784,7 +2784,7 @@
      {
       "name": "security",
       "asked": false,
-      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, no tool server is brought in, no agent is given a skill, and no skill is rewritten."
      },
      {
       "name": "mitl",
@@ -2897,7 +2897,7 @@
      {
       "name": "security",
       "asked": false,
-      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, no tool server is brought in, no agent is given a skill, and no skill is rewritten."
      },
      {
       "name": "mitl",
@@ -3010,7 +3010,7 @@
      {
       "name": "security",
       "asked": false,
-      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, no tool server is brought in, no agent is given a skill, and no skill is rewritten."
      },
      {
       "name": "mitl",
@@ -3123,7 +3123,212 @@
      {
       "name": "security",
       "asked": false,
-      "why": "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in."
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, no tool server is brought in, no agent is given a skill, and no skill is rewritten."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that gives an agent a skill: security is asked",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "summary": "s",
+     "objectives": [
+      {
+       "key": "k",
+       "words": "w",
+       "accept": "a",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "o"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "give-skill",
+         "target": "librarian",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the plan gives an agent a skill."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a plan that takes a skill back: security is not asked for that",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "summary": "s",
+     "objectives": [
+      {
+       "key": "k",
+       "words": "w",
+       "accept": "a",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "o"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "take-skill",
+         "target": "librarian",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    }
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": false,
+      "why": "the job's data is not confidential, restricted or regulated, no act is grave, no tool server is brought in, no agent is given a skill, and no skill is rewritten."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: a job that writes a better skill: security is asked",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "summary": "s",
+     "objectives": [
+      {
+       "key": "k",
+       "words": "w",
+       "accept": "a",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "o"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "propose",
+         "target": "bring-a-tool-server",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "writes_skill": true
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the job writes a new version of a skill an agent holds."
+     },
+     {
+      "name": "mitl",
+      "asked": false,
+      "why": "the job is not of high or critical criticality, and no act is grave."
+     },
+     {
+      "name": "toolkeeper",
+      "asked": false,
+      "why": "the plan changes nothing on the shelf of tools."
+     }
+    ]
+   }
+  },
+  {
+   "name": "planning_reviewers: gives a skill and writes one: both reasons",
+   "kind": "planning_reviewers",
+   "input": {
+    "characteristics": {},
+    "body": {
+     "summary": "s",
+     "objectives": [
+      {
+       "key": "k",
+       "words": "w",
+       "accept": "a",
+       "by": "toolkeeper",
+       "observations": [
+        {
+         "statement": "o"
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "give-skill",
+         "target": "librarian",
+         "kind": "change"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "writes_skill": true
+   },
+   "expect": {
+    "reviewers": [
+     {
+      "name": "security",
+      "asked": true,
+      "why": "the plan gives an agent a skill and the job writes a new version of a skill an agent holds."
      },
      {
       "name": "mitl",

@@ -885,7 +885,15 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
                       "by": "critic", "observations": [{"statement": "The draft says what changed and why"}],
                       "acts": [{"tool": "propose", "target": "bring-a-tool-server", "kind": "change"}]}],
       "gaps": []});
-    let cpage = planned(port, &g, &jb, &child, &body, "proposed").await;
+    // JB 2027-01-01: security reads the plan of a job that writes a better skill
+    let rpage = planned(port, &g, &jb, &child, &body, "review").await;
+    let sec = rpage["reviews"].as_array().unwrap().iter().find(|r| r["name"] == "security").unwrap().clone();
+    assert!(sec["asked"] == json!(true) && s(&sec["why"]).contains("the job writes a new version of a skill an agent holds"), "{sec}");
+    let (_, _, reviews) = asks_of(&g, &child).await;
+    for r in reviews.as_array().unwrap().iter().filter(|r| r["asked"] == json!(true)) {
+        replies(&g, &s(&r["ask"]), &json!({"points": [], "reason": "nothing to add", "verdict": "clear"}), "assess").await;
+    }
+    let cpage = page_at(port, &jb, &child, "proposed", 1).await;
     assert_eq!(cpage["betters"]["intention_id"], json!(rough), "{cpage}");
     assert!(!cpage["notes"].as_array().unwrap().iter().any(|n| n == planning::APPROVED_BY_RULE), "its owner's yes, always: {cpage}");
     assert_eq!(cpage["notes"][0], json!(bettering::NOTE.replace("{what}", "the skill bring-a-tool-server")));

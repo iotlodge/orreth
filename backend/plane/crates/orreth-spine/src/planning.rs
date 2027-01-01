@@ -9,6 +9,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): limits, the critic's earlier points, a reviewer's own work, `said_before_words` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): the planner is told a target is a name alone · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the planner is told how a draft is published, to name the tools a server gives, and to register before the review · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SECURITY READS A PLAN THAT GIVES OR REWRITES A SKILL (JB's word 2027-01-01): `reviewers` asks security when a plan gives an agent a skill, and for a job that writes a better skill · 2027-01-01
 //! THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS — the
 //! pure rules, the twin of `orreth_spine.planning` (the reference), held to it by the
 //! fixture `planning-v0.json`.
@@ -434,13 +435,15 @@ pub fn check(body: &Value, known: &Value) -> Vec<String> {
 }
 
 /// Who reviews this plan, by fixed rules, each with the reason; who is not asked, with the reason.
-pub fn reviewers(chars: &Value, body: &Value) -> Value {
+/// `writes_skill`: the job exists to write a better version of a skill an agent holds (evolution).
+pub fn reviewers(chars: &Value, body: &Value, writes_skill: bool) -> Value {
     let c = character::effective(chars, None);
     let acts: Vec<Value> = items(&body["objectives"]).iter().flat_map(|o| items(&o["acts"])).collect();
     let grave = acts.iter().any(|a| a["kind"] == json!("grave"));
     // slice 6: a plan that changes what stands on the shelf of tools. `register` brings in a server from outside.
     let shelf: Vec<&Value> = acts.iter().filter(|a| a["tool"] == json!("services") && SHELF_ACTS.contains(&s(&a["act"]))).collect();
     let outside = shelf.iter().any(|a| a["act"] == json!("register"));
+    let gives = acts.iter().any(|a| a["tool"] == json!("services") && a["act"] == json!("give-skill")); // JB 2027-01-01
     let said = |why: Vec<String>, not: &str| if why.is_empty() { not.to_string() } else { format!("{}.", why.join(" and ")) };
     let mut why: Vec<String> = Vec::new();
     if ["confidential", "restricted"].contains(&s(&c["classification"])) {
@@ -456,8 +459,14 @@ pub fn reviewers(chars: &Value, body: &Value) -> Value {
     if outside {
         why.push("the plan brings in a tool server from outside".into());
     }
+    if gives {
+        why.push("the plan gives an agent a skill".into());
+    }
+    if writes_skill {
+        why.push("the job writes a new version of a skill an agent holds".into());
+    }
     let security = json!({"name": "security", "asked": !why.is_empty(),
-                          "why": said(why, "the job's data is not confidential, restricted or regulated, no act is grave, and no tool server is brought in.")});
+                          "why": said(why, "the job's data is not confidential, restricted or regulated, no act is grave, no tool server is brought in, no agent is given a skill, and no skill is rewritten.")});
     let mut why: Vec<String> = Vec::new();
     if ["high", "critical"].contains(&s(&c["criticality"])) {
         why.push(format!("the job is of {} criticality", s(&c["criticality"])));
