@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): the reply tool's laws ported for the Rust firmware hull (the tool as offered, a judgement's typed fields and the kernel's line, W203's kept words, what was done) · 2026-12-25
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the judgement heads `size` and `intake`; IntentOps is offered the tool by default · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the typed replies `plan` · `critique` · `assess`; `read_blocks` · `judged` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `no_forcing` · `in_words` · 2026-12-31
 //! THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel
 //! (the twin of `orreth_spine/reply.py`; held to `conformance/reply-v0.json`).
 //!
@@ -177,6 +178,21 @@ pub fn loads(raw: Option<&str>, status: &str) -> Value {
 // Law for law with `reply.py` from `TOOL` down. One kernel-level tool, the same for every agent
 // that is offered it: the agent calls it once, last, with its answer; the door keeps what it said
 // and the turn ends. "What was done" is never the agent's: the door fills it from the tools it ran.
+
+/// How a gateway says an AI model will not be told which tool to call first.
+pub const NO_FORCING: [&str; 2] = ["forced tool use", "tool_choice"];
+pub const ASKED_IN_WORDS: &str = "this AI model does not accept being told which tool to use first, so it was asked in words";
+
+/// Did the gateway refuse because this AI model does not accept a forced tool? Then the kernel asks again, in words.
+pub fn no_forcing(words: &str) -> bool {
+    let t = words.to_lowercase();
+    NO_FORCING.iter().any(|m| t.contains(m))
+}
+
+/// The line added to the ask when the tool cannot be forced.
+pub fn in_words(tool: &str) -> String {
+    format!("\n\nGive your answer by calling the `{tool}` tool, once. Do not answer in plain text.")
+}
 
 pub const TOOL: &str = "reply";
 pub const CAPABILITY: &str = "tools:reply";

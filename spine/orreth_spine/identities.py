@@ -4,6 +4,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W196: the probation reply repeats the reason given · 2026-12-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION (canon 0012 §4.4): a governing person puts an agent on probation and lifts it; the sweep keeps it · 2026-12-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the list says where the law stands (`law`) · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a person's yes to the stablekeeper's own tool (`minds`, register) is the yes behind that AI model · 2026-12-31
 """IDENTITIES BORN OF AN APPROVAL (canon 0012 §4.1 the origin of life · §17 A1).
 
 Before A1 a self was a DID string scattered over the ground: a body in
@@ -391,8 +392,9 @@ def _links(cur, u: str) -> dict:
                      " ON a.what_ref = d.ask_id AND a.scope = d.scope AND a.what_kind = 'ask' WHERE d.scope = %s", (u,))
     fold("service_name", f"SELECT k.held::json->'args'->>'name', {_AT}, a.approval_id FROM spine_asks k"
                          " JOIN spine_approvals a ON a.what_ref = k.ask_id AND a.scope = k.scope AND a.what_kind = 'ask'"
-                         " WHERE k.scope = %s AND k.served_by = 'the kernel' AND k.status = 'replied'"
-                         " AND k.held LIKE '%%\"mind.register\"%%' AND k.held::json->>'tool' = 'mind.register'", (u,))
+                         " WHERE k.scope = %s AND k.status = 'replied' AND k.held LIKE '%%\"tool\"%%'"
+                         " AND ((k.served_by = 'the kernel' AND k.held::json->>'tool' = 'mind.register')"
+                         "   OR (k.held::json->>'tool' = 'minds' AND k.held::json->'args'->>'action' = 'register'))", (u,))   # the stablekeeper's own tool: the person's yes to it is the yes for the model
     return out
 
 

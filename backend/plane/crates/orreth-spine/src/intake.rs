@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's decisions 1 · 3 · 4 of 2026-12-30; docs/rearch/0.3.0-how-it-works-today.md §4c · §8 · §10) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the words said once a form is answered now point at the plan · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — `tokens` is shared with `closing` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `could_not` · `could_not_words`; a form IntentOps did not give says why · 2026-12-31
 //! THE FRONT DESK AND INTENTOPS — the pure half, the twin of `orreth_spine.intake`.
 //!
 //! A request typed to nobody in particular is sized before anyone answers it:
@@ -50,9 +51,26 @@ pub const NO_CHAT: &str = "You do not chat with IntentOps. Type your request to 
 hands it to IntentOps and you get its questions as one form.";
 pub const DESK_AWAY: &str = "The front desk did not answer, so this went on as a request for one answer.";
 pub const DESK_UNREAD: &str = "The front desk's answer was neither `one` nor `job`, so this went on as a request for one answer.";
-pub const RUNNER_AWAY: &str = "IntentOps did not answer, so there are no questions. What the job carries is the kernel's own read.";
-pub const RUNNER_UNREAD: &str =
-    "IntentOps's reply could not be read as a form, so there are no questions. What the job carries is the kernel's own read.";
+pub const RUNNER_AWAY: &str = "IntentOps did not answer in time, so it asked you nothing. What the job carries below is only the kernel's own first read. Press \u{201c}ask IntentOps again\u{201d}, or send it as it is.";
+pub const RUNNER_UNREAD: &str = "IntentOps answered, but not as a form the kernel can read, so it asked you nothing. What the job carries below is only the kernel's own first read. Press \u{201c}ask IntentOps again\u{201d}, or send it as it is.";
+pub const OWN_READ: &str = "What the job carries below is only the kernel's own first read. Press \u{201c}ask IntentOps again\u{201d}, or send it as it is.";
+pub const AGAIN_NO: &str = "IntentOps gave this form, so there is nothing to ask again.";
+pub const REASON_MAX: usize = 400;
+
+/// The reason IntentOps gave for not thinking, when its reply is the kernel's "I cannot think right now".
+pub fn could_not(reply: Option<&str>) -> Option<String> {
+    let t = reply.unwrap_or("").trim();
+    let rest = t.strip_prefix(crate::depth::CANNOT_THINK)?;
+    let rest = rest.trim_start_matches([' ', '\u{2014}', '\u{2013}', '-', ':', '.', ',']);
+    let why: String = fold_ws(rest).chars().take(REASON_MAX).collect();
+    let why = why.trim_end().to_string();
+    Some(if why.is_empty() { "no reason was given.".to_string() } else { why })
+}
+
+pub fn could_not_words(reason: &str) -> String {
+    let end = if reason.ends_with(['.', '!', '?', '\u{201d}', '"']) { "" } else { "." };
+    format!("IntentOps could not think, so it asked you nothing. The reason: {reason}{end} {OWN_READ}")
+}
 pub const JOB_STOPPED: &str = "The job was stopped.";
 pub const NO_INTAKE: &str = "There is no such request.";
 pub const NOT_YOURS: &str = "Only the person who asked may answer this form.";
@@ -358,7 +376,8 @@ pub fn says(state: &str, questions: usize, note: Option<&str>) -> String {
     match state {
         "sizing" => SIZING.to_string(),
         "opened" => OPENED.to_string(),
-        "form" => form_words(questions),
+        // IntentOps gave no form: the reason, never "no questions"
+        "form" => note.filter(|n| questions == 0 && !n.is_empty()).map(str::to_string).unwrap_or_else(|| form_words(questions)),
         "answered" => ANSWERED.to_string(),
         "one" => note.unwrap_or_default().to_string(),
         "stopped" => note.filter(|n| !n.is_empty()).unwrap_or(JOB_STOPPED).to_string(),
@@ -376,7 +395,7 @@ pub fn names() -> Value {
            "asks": ASKS, "questions_max": QUESTIONS_MAX, "size_head": SIZE_HEAD, "dial": DIAL, "size_wait_s": SIZE_WAIT_S,
            "form_wait_s": FORM_WAIT_S, "answered": INTAKE_ANSWERED,
            "words": {"opened": OPENED, "sizing": SIZING, "answered": ANSWERED, "no_chat": NO_CHAT, "desk_away": DESK_AWAY,
-                     "desk_unread": DESK_UNREAD, "runner_away": RUNNER_AWAY, "runner_unread": RUNNER_UNREAD,
+                     "desk_unread": DESK_UNREAD, "runner_away": RUNNER_AWAY, "runner_unread": RUNNER_UNREAD, "again_no": AGAIN_NO, "could_not": could_not_words("the reason"),
                      "job_stopped": JOB_STOPPED, "no_intake": NO_INTAKE, "not_yours": NOT_YOURS, "not_a_form": NOT_A_FORM,
                      "answers_shape": ANSWERS_SHAPE, "you_set": YOU_SET}})
 }

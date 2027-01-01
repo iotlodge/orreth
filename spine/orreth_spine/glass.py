@@ -41,6 +41,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — THE PAGE IS ALWAYS FETCHED FRESH (JB's word 2026-12-31 (“yes, build those two”)): the Console page is sent with cache-control: no-store · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): `/saved/back` · `/saved/evolve` · `/saved/keep` answers 202 with the held question when much depends on the job · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the doors `POST /plans/check` and `POST /plans/accept` · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the door `POST /intakes/again` · 2026-12-31
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -1390,6 +1391,16 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     try:
                         got = intake.answer(conn, str(p.get("intake_id") or ""), person=person, given=p.get("answers"),
                                             characteristics=p.get("characteristics"), saved=p.get("saved"))
+                    except intake.IntakeRefused as e:
+                        return self._json(400, {"error": str(e)})
+                return self._json(200, {"intake": got})
+            if path == "/intakes/again":                  # IntentOps gave no form (it could not think, or did not answer): the person asks it once more
+                if not person:
+                    return self._json(401, {"error": "this is a person's word — knock with your seat"})
+                from . import closing, intake
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    try:
+                        got = closing.with_suggestion(conn, intake.again(conn, str(p.get("intake_id") or ""), person=person))
                     except intake.IntakeRefused as e:
                         return self._json(400, {"error": str(e)})
                 return self._json(200, {"intake": got})

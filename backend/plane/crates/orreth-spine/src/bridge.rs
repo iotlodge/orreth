@@ -60,6 +60,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the beat closes finished jobs (`closing_live::turn`); `GET /closes` · `GET /saved` · `POST /saved/keep` · `POST /saved/drop`; a form says which kept plan it could start from · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): `/saved/back` · `/saved/evolve` · `/saved/keep` answers 202 with the held question when much depends on the job · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the doors `POST /plans/check` and `POST /plans/accept` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the door `POST /intakes/again` · 2026-12-31
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -1163,6 +1164,7 @@ fn router(app: Arc<App>) -> Router {
         .route("/plans/approve", post(plans_approve_post)) // slice 4: the owner's one yes to a plan, held like any of the kernel's own acts
         .route("/plans/refuse", post(plans_refuse_post)) // … or the plan sent back, with words for the planner or with none
         .route("/intakes/answer", post(intakes_answer_post)) // … the person answers IntentOps's form, once
+        .route("/intakes/again", post(intakes_again_post)) // IntentOps gave no form (it could not think, or did not answer): the person asks it once more
         .route("/pace", get(pace_door).post(seconds_post)) // 0.3.0 B4: the pace of the built-in agents' checks (the owner changes it, held for the code)
         .route("/council", get(council_door).post(seconds_post)) // 0.3.0 A5d LEVEL 5: the council (the owner names it, held for the code)
         .route("/seconds", get(seconds_door)) // 0.3.0 A5c LEVEL 4: who manages whom, who stands in for whom
@@ -3669,6 +3671,19 @@ async fn intakes_answer_post(State(app): State<Arc<App>>, Extension(seated): Ext
     let out = async {
         let mut g = ground(&app).await?;
         crate::intake_live::answer(&mut g, &app.cfg.world, &s_or(&p, "intake_id", ""), &seated.person, &p["answers"], &p["characteristics"], p["saved"].as_str()).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, json!({"intake": v})),
+        Err(e) => refuse(e),
+    }
+}
+
+async fn intakes_again_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let mut g = ground(&app).await?;
+        crate::intake_live::again(&mut g, &app.cfg.world, &s_or(&p, "intake_id", ""), &seated.person).await
     }
     .await;
     match out {

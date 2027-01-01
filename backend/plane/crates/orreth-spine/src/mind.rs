@@ -6,6 +6,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the door carries `weather` · `mark` · `purge-memory` (with the W193 check before the hold) · `seal-record` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the tool door reads the plan before it holds an act for a person (`plans_live::cover`); a hold under a planned job says why · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): the job an ask belongs to names the class of AI model, a minimum lets no lesser model serve, and the meter keeps the class that served · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a refusal of a forced tool is asked once more, in words · 2026-12-31
 //! THE MIND, FROM RUST (canon 0012 §17, B1b). A firmware agent is the kernel's own program
 //! started in another mode (`orrethd agent …`), a process of its own. This module is that
 //! process's lane to its AI model: the Stable decides which model, the agent's own key pays,
@@ -877,18 +878,34 @@ pub async fn think(
                 body["tool_choice"] = json!({"type": "function", "function": {"name": r}}); // W116: the kernel's ask requires this tool first
             }
         }
-        let (base, k) = (gw.base.clone(), key.clone());
-        let sink = deltas.cloned().zip(who.ask.map(str::to_string));
-        let got = tokio::task::spawn_blocking(move || {
-            let mut on_delta = |t: &str| {
-                if let Some((d, a)) = &sink {
-                    d.say(a, t);
+        let mut got;
+        loop {
+            let (base, k, b) = (gw.base.clone(), key.clone(), body.clone());
+            let sink = deltas.cloned().zip(who.ask.map(str::to_string));
+            got = tokio::task::spawn_blocking(move || {
+                let mut on_delta = |t: &str| {
+                    if let Some((d, a)) = &sink {
+                        d.say(a, t);
+                    }
+                };
+                complete_sync(&base, &k, &b, &mut on_delta)
+            })
+            .await
+            .unwrap_or_else(|e| Err(MindErr::Refused(0, format!("the thought was lost: {e}"))));
+            // this AI model will not be told which tool to call first: ask once more, in words
+            let forced = body.get("tool_choice").is_some();
+            match (&got, require) {
+                (Err(MindErr::Refused(_, w)), Some(req)) if forced && reply::no_forcing(w) => {
+                    body.as_object_mut().map(|o| o.remove("tool_choice"));
+                    if let Some(last) = messages.last_mut() {
+                        last["content"] = json!(format!("{prompt}{}", reply::in_words(req)));
+                    }
+                    body["messages"] = json!(messages);
+                    notes.push(reply::ASKED_IN_WORDS.to_string());
                 }
-            };
-            complete_sync(&base, &k, &body, &mut on_delta)
-        })
-        .await
-        .unwrap_or_else(|e| Err(MindErr::Refused(0, format!("the thought was lost: {e}"))));
+                _ => break,
+            }
+        }
         let r = match got {
             Ok(r) => r,
             Err(e) => {

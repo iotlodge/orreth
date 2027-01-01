@@ -5,6 +5,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — the detection `cloud-identity-differs` and its words · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 ninth piece: the Architect (JB 2026-12-26) — the detection `estate-differs` and its words · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 first piece: security, the golden set, policy decides (JB 2026-12-26) — the detection `check-missed` and its words · 2026-12-26
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `blocked`: would the approval rules refuse this self, read only · 2026-12-31
 """THE ORIGIN LAW (canon 0012 §4.1 kernel law 1 · §5 the enforcement · §17 A2).
 
 A1 recorded every self and the person's yes behind its birth, and refused
@@ -270,6 +271,17 @@ def _reason(conn, did: str) -> str | None:
         if firstlight.blocked(conn, did):
             return firstlight.BUILTIN_AWAITING
     return reason
+
+
+def blocked(conn, did) -> bool:
+    """Would the approval rules refuse this self now? Read only: nothing is recorded. Never true on `watch`."""
+    if not did or mode() != ENFORCE:
+        return False
+    from . import firstlight, identities
+    row = identities.get(conn, did)
+    if reason_of(row is not None, (row or {}).get("born_approval"), (row or {}).get("state")) is not None:
+        return True
+    return bool(firstlight.blocked(conn, did))
 
 
 def _record(conn, did: str, role: str, act: str, reason: str, m: str, name: str) -> None:

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (docs/rearch/0.3.0-how-it-works-today.md §4c · §10), the Rust kernel's proof on the rig · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): step 8: the form says why, and the person asks IntentOps again · 2026-12-31
 //! SLICE 2 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test intake -- --nocapture
@@ -265,6 +266,28 @@ async fn the_tavily_sentence_is_opened_as_a_job_and_the_person_is_asked_what_is_
     assert!(s(&gone["says"]).contains("touches restricted data"), "{gone}");
     let r = g.client().query_one("SELECT active, stopped_by FROM spine_intentions WHERE intention_id = $1", &[&s(&open["intake"]["intention_id"])]).await.unwrap();
     assert_eq!((r.get::<_, bool>(0), r.get::<_, Option<String>>(1).as_deref()), (false, Some("the kernel")), "the kernel withdrew its own job");
+
+    // 8. JB's walk, 2026-12-31: IntentOps could not think. The form says so with the reason, and the person may ask it again.
+    let id2 = s(&job2["intake_id"]);
+    let why = "the AI model deepopus cannot work here right now. It is waiting for the owner's approval.";
+    let n = g
+        .client()
+        .execute("UPDATE spine_asks SET status = 'replied', reply = $1 WHERE ask_id = $2", &[&format!("I cannot think right now \u{2014} {why}"), &s(&job2["form_ask"])])
+        .await
+        .unwrap();
+    assert_eq!(n, 1);
+    let told = until(port, &jb, &id2, "form").await;
+    assert_eq!((told["questions"].as_array().map(Vec::len), told["says"].as_str()), (Some(0), Some(intake::could_not_words(why).as_str())), "{told}");
+    assert_eq!(told["depth_help"]["class_of"]["high"], json!("deep"), "the form carries what it needs to warn with: {told}");
+    let (st, no) = knock(port, "POST", "/intakes/again", Some(&json!({"intake_id": id2})), &quinn).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(intake::NOT_YOURS)));
+    let (st, more) = knock(port, "POST", "/intakes/again", Some(&json!({"intake_id": id2})), &jb).await;
+    assert!(st == 200 && more["intake"]["state"] == json!("opened") && more["intake"]["form_ask"] != job2["form_ask"], "{more}");
+    replies(&g, &s(&more["intake"]["form_ask"]), &form(), reply::INTAKE).await;
+    let asked = until(port, &jb, &id2, "form").await;
+    assert!(asked["questions"].as_array().is_some_and(|q| !q.is_empty()) && s(&asked["says"]).starts_with("IntentOps needs "), "{asked}");
+    let (st, no) = knock(port, "POST", "/intakes/again", Some(&json!({"intake_id": id2})), &jb).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(intake::AGAIN_NO)));
 
     // 7. IntentOps's own duty check reads the same record
     let seen = policy::observe(&g, &u, &json!({"name": "asked", "observe": "jobs-asked"})).await.unwrap();

@@ -5,6 +5,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — `act_words`: a model added with its provider or model left empty reads “?”, never “None” · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): `resolve_for` takes a floor, the class no lesser AI model may serve (`depth.route`) · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `usable_classes`: the classes of AI model that can be used here now · 2026-12-31
 """The Stable v0 (canon 0005 P6.5 sp3 · 0009 §2 "the STABLE firmware" · 0019
 the Stable · 0058 the market · JB's lock 2026-09-24: "LiteLLM executes; the
 registry knows and decides").
@@ -608,6 +609,17 @@ def unassign(conn, subject: str, klass: str, *, by: str, ask: str | None = None,
                by, f"{subject} no longer pinned to {r[0]} ({klass})", ask=ask, parent_marker=parent_marker,
                confirmed_by=confirmed_by, domain=domain)
     return {"subject": subject, "klass": klass, "stall": r[0]}
+
+
+def usable_classes(conn) -> list[str]:
+    """The classes of AI model that can be used here now: in the Stable, and not refused by the approval rules."""
+    from . import origin
+    out = set()
+    for s in services.listing(conn, kind="mind"):
+        k = (s.get("manifest") or {}).get("class")
+        if _standing(s) and k and k not in out and not origin.blocked(conn, s.get("did")):
+            out.add(k)
+    return sorted(out)
 
 
 def resolve_for(conn, *, subject: str | None, model: str | None = None, klass: str | None = None,

@@ -4309,6 +4309,11 @@ ask: more building per test run. Both are in the Console only; neither kernel ch
 | 251 | In the same piece, mine: the critic's look back on a closed job waits up to one hour for an AI model at the job's depth, then the job closes and says nobody looked back; a job waiting for an AI model tells its owner once each time it starts waiting. |
 | 252 | A grave act gets no line of its own in the check: it is asked at the moment it happens and that answer is on the record. Mine. |
 | 253 | **The "HOW IT WORKS" window (JB's word 2026-12-31).** The kernel's map keeps the same parts and draws a road over them for each kind of work: one ask, a job, a timer or an alarm, an agent joining. A table says what changes by who starts it, what is wanted, and who does the work. JB: the kernel "works the same but different depending on the interoperability, intention and origin of both humans and agents". The four roads and the table's three groups are mine. |
+| 254 | **The walk fixes (JB's first real job, 2026-12-31).** A form IntentOps did not give never says "IntentOps has no questions". It says IntentOps could not think, did not answer in time, or could not be read, with the reason, and that what the job carries is only the kernel's own first read. Mine, after the form misled JB three times. |
+| 255 | The person may ask IntentOps again from that form, as often as they choose; each ask is one more thought on their word. The kernel does not ask again by itself. Mine. |
+| 256 | An AI model that will not be told which tool to call first is asked once more, with the instruction in words, and the agent's record says so. Found because no deep model had ever served a typed answer. Mine. |
+| 257 | A person's yes to the stablekeeper adding an AI model is the yes behind that model. Before, only a yes to the kernel's own act counted, so the model waited for a second approval. Mine. |
+| 258 | The form warns before it is sent when no AI model that can be used here could plan the job at the thought it needs, and says what raises that thought. It does not stop the person sending. Mine. |
 
 ---
 

@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (docs/rearch/0.3.0-how-it-works-today.md §4c · §10) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the owner may start a job from a plan they kept (`saved` on the answer) · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `again` asks IntentOps once more; the reason it could not think is kept on the form · 2026-12-31
 //! THE FRONT DESK ON THE GROUND — the twin of the ground half of `orreth_spine.intake`.
 //! A request sized as a job is opened as an intention done once, owned by the
 //! person who asked, after the clearance check; IntentOps is asked what is
@@ -14,7 +15,7 @@ use crate::ground::Ground;
 use crate::intake::{
     answered_payload, answers, intake_ask, merge, propose, read_form, says, size, size_ask, sized_of, stopped_words, values, DESK_AWAY,
     DESK_UNREAD, FORM_WAIT_S, FRONT_DESK, INTAKE_ANSWERED, JOB_STOPPED, NOT_A_FORM, NOT_YOURS, NO_INTAKE, OPENED, RUNNER, RUNNER_AWAY,
-    RUNNER_UNREAD, SIZE_WAIT_S, YOU_SET,
+    RUNNER_UNREAD, SIZE_WAIT_S, YOU_SET, AGAIN_NO, could_not, could_not_words,
 };
 use crate::intent_live::{self, Declare};
 use crate::world::{isoformat, refused, RoadError, World};
@@ -281,15 +282,19 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         if it["state"] != "opened" {
             continue;
         }
-        let Some((status, _, shape)) = ask_state(g, it["form_ask"].as_str()).await? else {
+        let Some((status, said, shape)) = ask_state(g, it["form_ask"].as_str()).await? else {
             continue;
         };
         let (read, note) = if status == "replied" {
             let f = read_form(&crate::reply::loads(shape.as_deref(), "replied"));
-            let note = if f.is_some() { None } else { Some(RUNNER_UNREAD) };
+            let note = match (&f, could_not(said.as_deref())) {
+                (Some(_), _) => None,
+                (None, Some(why)) => Some(could_not_words(&why)),
+                (None, None) => Some(RUNNER_UNREAD.to_string()),
+            };
             (f, note)
         } else if status == "refused" || late_form {
-            (None, Some(RUNNER_AWAY))
+            (None, Some(RUNNER_AWAY.to_string()))
         } else {
             continue;
         };
@@ -314,7 +319,7 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
             g,
             &id,
             "form",
-            &[("questions", Some(read["questions"].to_string())), ("proposed", Some(proposed.to_string())), ("note", note.map(str::to_string))],
+            &[("questions", Some(read["questions"].to_string())), ("proposed", Some(proposed.to_string())), ("note", note)],
         )
         .await?;
         form += 1;
@@ -324,6 +329,41 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
 
 /// The person answers the form, once. They may change what the job carries; the clearance check
 /// is made again on what they set.
+/// The person asks IntentOps once more, when it gave no form the first time (it could not think, did
+/// not answer, or answered in a way the kernel could not read). The request waits on IntentOps again.
+pub async fn again(g: &mut Ground, w: &World, intake_id: &str, person: &str) -> Result<Value, RoadError> {
+    let Some(it) = get(g, &w.scope, intake_id).await? else {
+        return Err(refused(NO_INTAKE));
+    };
+    if it["person"] != person {
+        return Err(refused(NOT_YOURS));
+    }
+    if it["state"] != "form" {
+        return Err(refused(NOT_A_FORM));
+    }
+    if it["questions"].as_array().is_some_and(|q| !q.is_empty()) || it["note"].as_str().unwrap_or("").is_empty() {
+        return Err(refused(AGAIN_NO));
+    }
+    let words = text(&it, "words");
+    let job = intent_live::get(g, &w.scope, &text(&it, "intention_id")).await?;
+    let out = asks::submit_ask(
+        g,
+        w,
+        Submit {
+            text: intake_ask(&json!(words), &propose(&json!(words))),
+            person: person.to_string(),
+            to: Some(vec![RUNNER.to_string()]),
+            parent_marker: job.as_ref().and_then(|j| j["marker"].as_str()).map(str::to_string),
+            kind: Some("thought".into()),
+            ..Default::default()
+        },
+    )
+    .await?;
+    set(g, intake_id, "opened", &[("form_ask", out.ids().into_iter().next()), ("note", Some(String::new()))]).await?;
+    let row = get(g, &w.scope, intake_id).await?.unwrap_or(Value::Null);
+    crate::closing_live::with_suggestion(g, &w.scope, row).await
+}
+
 pub async fn answer(g: &mut Ground, w: &World, intake_id: &str, person: &str, given: &Value, characteristics: &Value, saved: Option<&str>) -> Result<Value, RoadError> {
     let Some(it) = get(g, &w.scope, intake_id).await? else {
         return Err(refused(NO_INTAKE));

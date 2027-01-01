@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, the Stable keeper · 2026-09-24
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `no_forcing`: the stand-in refuses a forced tool as the real gateway does · 2026-12-31
 """A fake LiteLLM gateway for the suite: the management doors the Stable
 uses (models · keys · spend) and the one chat door, on a local port, no
 network, no spend — the WIRE proven (paths, bodies, headers, the 429 of a
@@ -130,6 +131,10 @@ class FakeLiteLLM:
                     if k is not None and k["spend"] >= k["max_budget"]:
                         return self._send(429, {"error": {"message": f"Budget has been exceeded! Current cost: {k['spend']}, Max budget: {k['max_budget']}",
                                                           "type": "budget_exceeded", "code": "429"}})
+                    if body.get("tool_choice") and getattr(fake, "no_forcing", False):   # an AI model that will not be told which tool to call first
+                        return self._send(400, {"error": {"message": f"litellm.UnsupportedParamsError: {mid} does not support forced tool use"
+                                                                     " (tool_choice='required' or a named tool). Use tool_choice='auto'.",
+                                                          "type": "invalid_request"}})
                     ci, co = fake.price_of(m["litellm_params"]["model"])
                     tin, tout = fake.tokens
                     cost = round(tin * ci + tout * co, 10)

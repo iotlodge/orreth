@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A2 (canon 0012 §4.1 · §5 · §17): THE ORIGIN LAW, the ground half · 2026-12-21
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5a THE DETECTIONS BOOK: the book, its tally and the mark-as-seen · 2026-12-22
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2: what a duty found is in the detections book and is not counted as a stop by the approval rules · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `blocked`, read only · 2026-12-31
 //! THE ORIGIN LAW — the ground half (`orreth_spine.origin`, law for law; the
 //! table is the reference's, word for word: `schema::ORIGIN_DDL`).
 //!
@@ -53,6 +54,19 @@ async fn reason(g: &mut Ground, w: &World, did: &str) -> Result<Option<&'static 
         return Ok(Some(crate::firstlight::BUILTIN_AWAITING));
     }
     Ok(why)
+}
+
+/// Would the approval rules refuse this self now? Read only: nothing is recorded. Never true on `watch`.
+pub async fn blocked(g: &Ground, scope: &str, did: &str) -> Result<bool, RoadError> {
+    if did.is_empty() || mode() != ENFORCE {
+        return Ok(false);
+    }
+    let row = identities_live::get(g, scope, did).await?;
+    let why = match &row {
+        None => reason_of(false, None, None),
+        Some(r) => reason_of(true, r["born_approval"].as_str(), r["state"].as_str()),
+    };
+    Ok(why.is_some() || !crate::firstlight_live::blocked(g, scope, did).await?.is_empty())
 }
 
 /// One row per self, role, act, reason and setting, counted; the first wears one event.

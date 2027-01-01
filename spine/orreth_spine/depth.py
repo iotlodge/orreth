@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"; docs/rearch/0.3.0-how-it-works-today.md §8b rows 1–8) · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `form_help`: what the form warns with before a job is sent · 2026-12-31
 """REASONING DEPTH CHOOSES THE MODEL, AND THE MINIMUM DEPTH.
 
 The pure rules. Nothing here touches the database or a model.
@@ -108,6 +109,22 @@ def need(is_bound: bool, chars: dict | None, least) -> dict:
         return {"depth": named, "klass": klass(named), "floor": None}
     d = run_at(named, least)
     return {"depth": d, "klass": klass(d), "floor": klass(least) if rank(least) >= 0 else None}
+
+
+ADD_DEEP = "stablekeeper, add the LLM anthropic claude-opus-5-5 as deepopus, class deep"
+
+
+def form_help(usable) -> dict:
+    """What the form needs to warn a person before they send it: which class each depth needs, what
+    raises the minimum, and the classes with no AI model here that may be used, at that class or above."""
+    have = [k for k in (usable or []) if k in CLASS_ORDER]
+    top = max((class_rank(k) for k in have), default=-1)
+    return {"class_of": dict(CLASS_OF),
+            "floors": {"criticality": {"high": "high", "critical": "very-high"},
+                       "classification": {"restricted": "high"}, "regulation": "high"},
+            "order": list(ORDER), "said": dict(SAID),
+            "no_model": [k for k in CLASS_ORDER if class_rank(k) > top],
+            "add": ADD_DEEP}
 
 
 def no_model_words(floor: str, least) -> str:

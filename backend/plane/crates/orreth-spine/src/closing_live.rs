@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31): the kept plan's `carried`, the offer only downward, the evidence on the page · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): keeping the plan of a job much depends on is held and asked (`keep` · `keep_in`) · a kept plan that does worse is set aside and its owner told · `back` · `evolve` · `keep_next` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): rows 15 to 17: the close reads the checks; a set-aside plan whose job was wholly checked is sent to be written again by the kernel; the critic's look back waits for a model · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a form carries `depth_help` · 2026-12-31
 //! CLOSE AND LEARN — on the ground.
 //!
 //! `turn` is the kernel's beat: a job whose work is done is counted from the record, its plan is
@@ -94,6 +95,8 @@ pub async fn with_suggestion(g: &Ground, scope: &str, mut row: Value) -> Result<
         let got = offered(g, scope, &s(&row, "person"), &row["words"], &row["questions"], &carry).await?;
         row["suggested"] = got["suggested"].clone();
         row["not_offered"] = got["not_offered"].clone();
+        // the form warns before a job is sent that no AI model here can serve
+        row["depth_help"] = crate::depth::form_help(&crate::stable_live::usable_classes(g, scope).await?);
     }
     Ok(row)
 }

@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"; docs/rearch/0.3.0-how-it-works-today.md §8b rows 1–8) · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `form_help` · 2026-12-31
 //! REASONING DEPTH CHOOSES THE MODEL, AND THE MINIMUM DEPTH — the twin of `orreth_spine.depth`.
 //!
 //! The pure rules. Nothing here touches the database or a model.
@@ -126,6 +127,21 @@ pub fn need(is_bound: bool, chars: &Value, least: Option<&str>) -> Value {
     }
     let d = run_at(named, least);
     json!({"depth": d, "klass": klass(d), "floor": if rank(least) >= 0 { klass(least) } else { None }})
+}
+
+pub const ADD_DEEP: &str = "stablekeeper, add the LLM anthropic claude-opus-5-5 as deepopus, class deep";
+
+/// What the form needs to warn a person before they send it: which class each depth needs, what raises
+/// the minimum, and the classes with no AI model here that may be used, at that class or above.
+pub fn form_help(usable: &[String]) -> Value {
+    let top = usable.iter().map(|k| class_rank(Some(k))).max().unwrap_or(-1);
+    let class_of: serde_json::Map<String, Value> = ORDER.iter().map(|d| (d.to_string(), json!(klass(Some(d))))).collect();
+    let said: serde_json::Map<String, Value> = ORDER.iter().map(|d| (d.to_string(), json!(said(d)))).collect();
+    json!({"class_of": class_of,
+           "floors": {"criticality": {"high": "high", "critical": "very-high"}, "classification": {"restricted": "high"}, "regulation": "high"},
+           "order": ORDER, "said": said,
+           "no_model": CLASS_ORDER.iter().filter(|k| class_rank(Some(k)) > top).collect::<Vec<_>>(),
+           "add": ADD_DEEP})
 }
 
 pub fn no_model_words(floor: &str, least: Option<&str>) -> String {

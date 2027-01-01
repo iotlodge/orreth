@@ -2156,8 +2156,10 @@
      "no_chat": "You do not chat with IntentOps. Type your request to nobody in particular; when it is a job, the kernel hands it to IntentOps and you get its questions as one form.",
      "desk_away": "The front desk did not answer, so this went on as a request for one answer.",
      "desk_unread": "The front desk's answer was neither `one` nor `job`, so this went on as a request for one answer.",
-     "runner_away": "IntentOps did not answer, so there are no questions. What the job carries is the kernel's own read.",
-     "runner_unread": "IntentOps's reply could not be read as a form, so there are no questions. What the job carries is the kernel's own read.",
+     "runner_away": "IntentOps did not answer in time, so it asked you nothing. What the job carries below is only the kernel's own first read. Press \u201cask IntentOps again\u201d, or send it as it is.",
+     "runner_unread": "IntentOps answered, but not as a form the kernel can read, so it asked you nothing. What the job carries below is only the kernel's own first read. Press \u201cask IntentOps again\u201d, or send it as it is.",
+     "again_no": "IntentOps gave this form, so there is nothing to ask again.",
+     "could_not": "IntentOps could not think, so it asked you nothing. The reason: the reason. What the job carries below is only the kernel's own first read. Press \u201cask IntentOps again\u201d, or send it as it is.",
      "job_stopped": "The job was stopped.",
      "no_intake": "There is no such request.",
      "not_yours": "Only the person who asked may answer this form.",
@@ -2165,6 +2167,124 @@
      "answers_shape": "The answers are a set of question keys with the answer to each.",
      "you_set": "You set this."
     }
+   }
+  },
+  {
+   "name": "intake_says: form, 0 questions, IntentOps gave no form",
+   "kind": "intake_says",
+   "input": {
+    "state": "form",
+    "questions": 0,
+    "note": "IntentOps did not answer in time, so it asked you nothing. What the job carries below is only the kernel's own first read. Press \u201cask IntentOps again\u201d, or send it as it is."
+   },
+   "expect": {
+    "says": "IntentOps did not answer in time, so it asked you nothing. What the job carries below is only the kernel's own first read. Press \u201cask IntentOps again\u201d, or send it as it is.",
+    "form_words": "IntentOps has no questions. Check what the job carries, then send."
+   }
+  },
+  {
+   "name": "intake_says: form, 0 questions, IntentOps gave no form",
+   "kind": "intake_says",
+   "input": {
+    "state": "form",
+    "questions": 0,
+    "note": "IntentOps could not think, so it asked you nothing. The reason: the AI model deepopus cannot work here right now. What the job carries below is only the kernel's own first read. Press \u201cask IntentOps again\u201d, or send it as it is."
+   },
+   "expect": {
+    "says": "IntentOps could not think, so it asked you nothing. The reason: the AI model deepopus cannot work here right now. What the job carries below is only the kernel's own first read. Press \u201cask IntentOps again\u201d, or send it as it is.",
+    "form_words": "IntentOps has no questions. Check what the job carries, then send."
+   }
+  },
+  {
+   "name": "intake_says: form, 0 questions, IntentOps gave no form",
+   "kind": "intake_says",
+   "input": {
+    "state": "form",
+    "questions": 0,
+    "note": ""
+   },
+   "expect": {
+    "says": "IntentOps has no questions. Check what the job carries, then send.",
+    "form_words": "IntentOps has no questions. Check what the job carries, then send."
+   }
+  },
+  {
+   "name": "intake_says: form, 2 questions, IntentOps gave no form",
+   "kind": "intake_says",
+   "input": {
+    "state": "form",
+    "questions": 2,
+    "note": "IntentOps answered, but not as a form the kernel can read, so it asked you nothing. What the job carries below is only the kernel's own first read. Press \u201cask IntentOps again\u201d, or send it as it is."
+   },
+   "expect": {
+    "says": "IntentOps needs 2 answers from you before this job can be planned.",
+    "form_words": "IntentOps needs 2 answers from you before this job can be planned."
+   }
+  },
+  {
+   "name": "intake_could_not: cannot think, with a reason",
+   "kind": "intake_could_not",
+   "input": {
+    "reply": "I cannot think right now \u2014 the gateway refused: claude-opus-5-5 does not support forced tool use.. Received Model Group=de."
+   },
+   "expect": {
+    "reason": "the gateway refused: claude-opus-5-5 does not support forced tool use.. Received Model Group=de.",
+    "words": "IntentOps could not think, so it asked you nothing. The reason: the gateway refused: claude-opus-5-5 does not support forced tool use.. Received Model Group=de. What the job carries below is only the kernel's own first read. Press \u201cask IntentOps again\u201d, or send it as it is."
+   }
+  },
+  {
+   "name": "intake_could_not: cannot think, with no reason",
+   "kind": "intake_could_not",
+   "input": {
+    "reply": "I cannot think right now"
+   },
+   "expect": {
+    "reason": "no reason was given.",
+    "words": "IntentOps could not think, so it asked you nothing. The reason: no reason was given. What the job carries below is only the kernel's own first read. Press \u201cask IntentOps again\u201d, or send it as it is."
+   }
+  },
+  {
+   "name": "intake_could_not: cannot think, spaces and a long reason",
+   "kind": "intake_could_not",
+   "input": {
+    "reply": "  I cannot think right now:   word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+   },
+   "expect": {
+    "reason": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+    "words": "IntentOps could not think, so it asked you nothing. The reason: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word. What the job carries below is only the kernel's own first read. Press \u201cask IntentOps again\u201d, or send it as it is."
+   }
+  },
+  {
+   "name": "intake_could_not: an ordinary reply",
+   "kind": "intake_could_not",
+   "input": {
+    "reply": "Here are my questions."
+   },
+   "expect": {
+    "reason": null,
+    "words": null
+   }
+  },
+  {
+   "name": "intake_could_not: not text",
+   "kind": "intake_could_not",
+   "input": {
+    "reply": null
+   },
+   "expect": {
+    "reason": null,
+    "words": null
+   }
+  },
+  {
+   "name": "intake_could_not: the words later in a reply",
+   "kind": "intake_could_not",
+   "input": {
+    "reply": "Sorry. I cannot think right now \u2014 x"
+   },
+   "expect": {
+    "reason": null,
+    "words": null
    }
   }
  ]

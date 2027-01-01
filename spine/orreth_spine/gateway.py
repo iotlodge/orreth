@@ -6,6 +6,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: the meter wears its world (scope) · 2026-09-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): every lane checks the body and the AI model before a thought (`origin_refusal`) · 2026-12-21
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): the job an ask belongs to names the class of AI model, a minimum lets no lesser model serve, and the meter keeps the class that served · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a refusal of a forced tool is asked once more, in words · 2026-12-31
 """The gateway lane v0 (canon 0004): no mind thinks off-meter.
 
 Every model call in the new world goes through here: the thought runs,
@@ -312,7 +313,16 @@ class LiteLLMGateway:
             if require and _round == 0:            # W116: the kernel's ask REQUIRES this tool first (the critic's propose under an improvement)
                 body["tool_choice"] = {"type": "function", "function": {"name": require}}
             try:
-                text, calls, usage, headers = self._complete(body, key, on_delta)
+                try:
+                    text, calls, usage, headers = self._complete(body, key, on_delta)
+                except GatewayRefused as e:        # this AI model will not be told which tool to call first: ask once more, in words
+                    from . import reply as _rp
+                    if "tool_choice" not in body or not _rp.no_forcing(e.words):
+                        raise
+                    body.pop("tool_choice")
+                    body["messages"] = messages = messages[:-1] + [dict(messages[-1], content=prompt + _rp.in_words(require))]
+                    notes.append(_rp.ASKED_IN_WORDS)
+                    text, calls, usage, headers = self._complete(body, key, on_delta)
             except (Drained, GatewayRefused) as e:
                 return self._honest(conn, did=did, subject=subject, e=e, stall=stall), notes
             self._land(conn, did=did, decision=d, usage=usage, headers=headers, ask=ask)
@@ -404,17 +414,27 @@ class AnthropicGateway:
         notes: list[str] = []
         for _round in range(max_rounds):
             extra = {"tool_choice": {"type": "tool", "name": require}} if require and _round == 0 else {}   # W116: required first
-            if on_delta is not None:
-                with self._client.messages.stream(
-                        model=m, max_tokens=max_tokens, system=system,
-                        tools=door.schemas(), messages=messages, **extra) as st:
-                    for t in st.text_stream:
-                        on_delta(t)
-                    msg = st.get_final_message()
-            else:
-                msg = self._client.messages.create(
+
+            def once(extra):
+                if on_delta is not None:
+                    with self._client.messages.stream(
+                            model=m, max_tokens=max_tokens, system=system,
+                            tools=door.schemas(), messages=messages, **extra) as st:
+                        for t in st.text_stream:
+                            on_delta(t)
+                        return st.get_final_message()
+                return self._client.messages.create(
                     model=m, max_tokens=max_tokens, system=system,
                     tools=door.schemas(), messages=messages, **extra)
+            try:
+                msg = once(extra)
+            except Exception as e:                 # this AI model will not be told which tool to call first: ask once more, in words
+                from . import reply as _rp
+                if not extra or not _rp.no_forcing(str(e)):
+                    raise
+                messages[-1] = dict(messages[-1], content=prompt + _rp.in_words(require))
+                notes.append(_rp.ASKED_IN_WORDS)
+                msg = once({})
             meter(conn, did, m, msg.usage.input_tokens, msg.usage.output_tokens, ask=ask)
             if msg.stop_reason != "tool_use":
                 if require and _round == 0:

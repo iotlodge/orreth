@@ -584,3 +584,7 @@ the same files, unchanged — before any module earns the word "ported".
     `input.unseen`. `closing-v0.json` (226): the checked counts, two new warnings, the evidence line. `planning-v0.json`
     (102): the planner is told how each line is checked. `crafts-v0.json` (366): the critic's flow asked to check an
     objective. `schema-v0.json`: version 47, 81 tables (`spine_plan_checks`).
+  - THE WALK FIXES (0.3.0; 2026-12-31) — `intake-v0.json` (90): `intake_says` with a form IntentOps did not give,
+    `intake_could_not` (`input.reply` → `expect.reason` · `words`). `depth-v0.json` (393): `depth_form_help`
+    (`input.usable` → what the form warns with), `reply_no_forcing` (`input.words` · `tool` → `expect.no_forcing` ·
+    `in_words` · `note`).

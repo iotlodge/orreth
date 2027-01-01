@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8b step A (JB's locks of rows 10 · 11 · 12, 2026-12-31: "Agreed"; his word "let's start back up"): a kept plan remembers what it was made under, is offered only to a job that carries no more, and the page shows the evidence before it is kept · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"; rows 13 and 14 with his "send through evolution"): keeping the plan of a job much depends on is asked like its approval (`plan.keep`) · a kept plan that does worse is set aside and its owner told · `back` · `evolve` opens a job that writes the next version, kept on its owner's approval with nothing carried out · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): rows 15 to 17: the close counts checked lines, two new warnings; the kernel opens the write-it-again job itself when every objective was checked; the critic's look back waits for a model · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a form carries `depth_help` · 2026-12-31
 """CLOSE AND LEARN.
 
 When every objective of a job is reported done, the kernel closes the job. It
@@ -554,6 +555,8 @@ def with_suggestion(conn, row: dict) -> dict:
     which one is alike and not offered."""
     if row.get("state") != "form":
         return row
+    from . import depth, stable
+    row = dict(row, depth_help=depth.form_help(stable.usable_classes(conn)))   # the form warns before a job is sent that no AI model here can serve
     return dict(row, **offered(conn, row["person"], row["words"], row.get("questions"), carried(intake.values(row.get("proposed")))))
 
 

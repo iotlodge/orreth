@@ -26,6 +26,7 @@
 <!-- Amended: Claude Fable 5.1 (claude-fable-5-1) — THE SPECTATOR (the refresh season's step 3, JB 2026-09-30: "on the demo site, as before, we need the github star feature, docs link"): demo.orreth.ai is a PHOTOGRAPH of a kernel that really ran — with `window.ORRETH_DEMO` injected by scripts/snapshot_glass.py, every read comes from a captured fixture, every write is refused with one face, the captured minutes of the feed replay on a loop, the clock reads the photograph's moment, the seat form never opens, and THE TOUR opens itself for a first visit; the sill carries the book (📖 docs.orreth.ai) and the source (★ GitHub) on every kernel · 2026-09-30 -->
 <!-- Amended: Claude Fable 5.1 (claude-fable-5-1) — THE WIZARD (JB's lock 2026-10-12 after THE ONE WALK: "a very difficult process … not a good experience … we're going to have to create a wizard"): the Studio's FIRST SCREEN — "+ new agent" beside "+ new draft" — one flow, no JSON, from a name to the body joined: NAME → GRAPH (echo · think · import, a source picked from the shelf or registered inline) → GOLDEN CASES as a form → SAVE (three ordinary drafts under your seat) → CUT (three cuts held at the interlock in the chat; the agent's opens the Experiment) → THE CARD inline → PROMOTE with where the next life stands → "<name> joined"; the canvas, the inspector and the declaration filled as it goes; `import` a node kind in the inspector with a source picker; the cut, the promotion and a source's registration each ONE door for a typed word and a button · 2026-10-12 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a job's page shows how each line was checked, with the owner's buttons; HOW THE KERNEL WORKS redrawn: roads over the same parts, a table of what changes, wrapped boxes · 2026-12-31 -->
+<!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the form says why IntentOps gave no questions, offers "ask IntentOps again", and warns before sending when no AI model here can serve · 2026-12-31 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -2544,6 +2545,7 @@ function drawIntakeForm(d, row, who, job){
   if (d._form === row.intake_id) return;        // already drawn: what the person has typed stays
   d._form = row.intake_id;
   const sg = row.suggested;                      // slice 7: the kept plan most like this request, with last time's answers
+  const noForm = !(row.questions || []).length && !!row.note;   // IntentOps gave no form: say why, and offer to ask it again
   const qs = (row.questions || []).map((q, i) =>
     `<div style="margin:8px 0 2px">${i + 1}. ${esc(q.ask)}</div>` + (q.why ? `<div class="meta">${esc(q.why)}</div>` : "") +
     `<input data-q="${esc(q.key)}" maxlength="500" value="${esc((sg && sg.answers || {})[q.key] || "")}" style="width:min(520px,96%);font:inherit;padding:3px 6px">`).join("");
@@ -2561,10 +2563,42 @@ function drawIntakeForm(d, row, who, job){
       ? INTAKE_LISTS.regulation.map(t => `<label style="margin-right:10px"><input type="checkbox" data-tag="${t}"${(cur || []).includes(t) ? " checked" : ""}> ${t.toUpperCase()}</label>`).join("") || ""
       : `<select data-c="${k}" style="font:inherit">${opt(INTAKE_LISTS[k], cur)}</select>`;
     return `<div style="margin:6px 0 0">${esc(INTAKE_LABEL[k])}: ${pick}</div><div class="meta">${esc(p[k].why || "")}</div>`; }).join("");
-  d.innerHTML = who + esc(row.says) + job + from + qs +
+  d.innerHTML = who + (noForm ? `<div style="padding:4px 8px;border-left:3px solid #b3392b"><b>${esc(row.says)}</b></div>` : esc(row.says)) + job + from + qs +
     (chars ? `<div style="margin:12px 0 2px"><b>What this job carries.</b> These are proposed, each with its reason. Change any that are wrong: what you set is what the job carries.</div>` + chars : "") +
-    `<div style="margin-top:10px"><button class="copybtn" data-send="1" style="float:none;margin:0">send my answers</button> <span class="meta" data-out="1"></span></div>`;
+    `<div data-depthwarn="1" style="display:none;margin:8px 0;padding:4px 8px;border-left:3px solid #b45309"></div>` +
+    `<div style="margin-top:10px">` + (noForm ? `<button class="copybtn" data-again="1" style="float:none;margin:0 8px 0 0">ask IntentOps again</button>` : "") +
+    `<button class="copybtn" data-send="1" style="float:none;margin:0">${noForm ? "send it as it is" : "send my answers"}</button> <span class="meta" data-out="1"></span></div>`;
   d.querySelectorAll("input,select").forEach(x => { x.onclick = e => e.stopPropagation(); x.onkeydown = e => e.stopPropagation(); });
+  const warn = () => {                           // before the job is sent: will any AI model here be able to plan it?
+    const h = row.depth_help, box = d.querySelector("[data-depthwarn]");
+    if (!h || !box) return;
+    const val = k => { const x = d.querySelector(`select[data-c="${k}"]`); return x ? x.value : (p[k] || {}).value; };
+    const tags = p.regulation ? [...d.querySelectorAll("input[data-tag]")].filter(x => x.checked) : [];
+    const picked = val("reasoning_depth");
+    let need = h.order.includes(picked) ? picked : null, why = "";
+    const raise = (to, because) => { if (to && h.order.indexOf(to) > h.order.indexOf(need)){ need = to; why = because; } };
+    raise((h.floors.criticality || {})[val("criticality")], `a job of ${val("criticality")} criticality`);
+    raise((h.floors.classification || {})[val("classification")], `a job that touches ${val("classification")} data`);
+    if (tags.length) raise(h.floors.regulation, "a job that touches regulated data");
+    const lines = [];
+    if (why) lines.push(`The kernel will plan and judge this at ${esc(h.said[need])} thought whatever is picked above, because it is ${esc(why)}.`);
+    const klass = need && h.class_of[need];
+    if (klass && (h.no_model || []).includes(klass))
+      lines.push(`<b>No AI model of the ${esc(klass)} class can be used here now, so this job would wait and not start.</b> ` +
+        `Add one and approve it, for example: <code>${esc(h.add)}</code>. Or lower what the job carries.`);
+    box.style.display = lines.length ? "" : "none"; box.innerHTML = lines.join("<br>");
+  };
+  d.querySelectorAll("select[data-c],input[data-tag]").forEach(x => { x.onchange = warn; });
+  warn();
+  const again = d.querySelector("[data-again]");
+  if (again) again.onclick = async e => {
+    e.stopPropagation();
+    const out = d.querySelector("[data-out]"); out.textContent = "asking IntentOps…";
+    const r = await fetch("/intakes/again", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({intake_id: row.intake_id})}).then(x=>x.json()).catch(()=>null);
+    if (r && r.intake){ d._form = null; d._since = Date.now(); drawIntake(d, r.intake); }
+    else out.textContent = (r && r.error) || "the kernel did not answer; try again.";
+  };
   d.querySelector("[data-send]").onclick = async e => {
     e.stopPropagation();
     const start = d.querySelector("input[data-saved]");

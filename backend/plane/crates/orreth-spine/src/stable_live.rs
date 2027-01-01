@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp7, cells: the meter wears its world · 2026-09-25
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the perf cure before sp2 (JB's word 2026-09-29): `mind_line_with` over pre-fetched rows — the crew door reads the Stable once, not once per body · 2026-09-29
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): `resolve_for_floor` (no lesser AI model under a minimum) · the meter keeps the class that served · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `usable_classes` · 2026-12-31
 //! THE STABLE on the ground — the live half of `orreth_spine.stable` (P6.5 sp3
 //! · 0009 §2 · 0019 · 0058; JB's lock 2026-09-24: LiteLLM executes, the
 //! registry knows and decides): stalls (services of kind mind, each a model
@@ -121,6 +122,20 @@ pub async fn assignments<C: GenericClient>(c: &C, scope: &str) -> Result<Vec<Val
                    "by": r.get::<_, String>(3), "at": isoformat(r.get::<_, SystemTime>(4))})
         })
         .collect())
+}
+
+/// The classes of AI model that can be used here now: in the Stable, and not refused by the approval rules.
+pub async fn usable_classes(g: &Ground, scope: &str) -> Result<Vec<String>, RoadError> {
+    let mut out: Vec<String> = Vec::new();
+    for s in services_live::rows(g.client(), scope, Some("mind")).await? {
+        let Some(k) = s["manifest"]["class"].as_str() else { continue };
+        let stands = s["state"].as_str().is_some_and(|st| crate::stable::STANDING.contains(&st));
+        if stands && !out.iter().any(|o| o == k) && !crate::origin_live::blocked(g, scope, s["did"].as_str().unwrap_or("")).await? {
+            out.push(k.to_string());
+        }
+    }
+    out.sort();
+    Ok(out)
 }
 
 /// `stable.resolve_for`: the routing decision on this ground's rows.

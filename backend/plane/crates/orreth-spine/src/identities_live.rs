@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 W200 (2026-12-24): the sweep reads the join records again only when they changed (or once a minute); everything else every pass, as before · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5b PROBATION: the sweep keeps it, the list shows its reason, a governing person sets and lifts it · 2026-12-22
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the list says where the law stands (`law`) · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a person's yes to the stablekeeper's own tool is the yes behind that AI model · 2026-12-31
 //! IDENTITIES BORN OF AN APPROVAL — the ground half (`orreth_spine.identities`,
 //! law for law; the table is the reference's, word for word:
 //! `schema::IDENTITIES_DDL`).
@@ -309,9 +310,9 @@ async fn links(tx: &Transaction<'_>, u: &str) -> Result<Links, RoadError> {
         &mut out.service_name,
         &format!(
             "SELECT k.held::json->'args'->>'name', {AT}, a.approval_id FROM spine_asks k JOIN spine_approvals a ON \
-             a.what_ref = k.ask_id AND a.scope = k.scope AND a.what_kind = 'ask' WHERE k.scope = $1 AND k.served_by = \
-             'the kernel' AND k.status = 'replied' AND k.held LIKE '%\"mind.register\"%' AND k.held::json->>'tool' = \
-             'mind.register'"
+             a.what_ref = k.ask_id AND a.scope = k.scope AND a.what_kind = 'ask' WHERE k.scope = $1 AND k.status = \
+             'replied' AND k.held LIKE '%\"tool\"%' AND ((k.served_by = 'the kernel' AND k.held::json->>'tool' = 'mind.register') OR \
+             (k.held::json->>'tool' = 'minds' AND k.held::json->'args'->>'action' = 'register'))"
         ),
         &[&u],
     )

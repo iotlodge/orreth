@@ -32,6 +32,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the `depth_*` kinds (depth-v0) · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31): `closing_keep_asked` · `closing_keep_ask` · `closing_worse` · `closing_evolve` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the `checking_*` kinds (checking-v0); `delivery_ask` carries what was not seen · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the kinds `depth_form_help` · `reply_no_forcing` · `intake_could_not` · 2026-12-31
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -2353,6 +2354,19 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "depth_not_accepted" => same!(json!(depth::not_accepted_words(s(&inp["who"]), inp["served"].as_str(), s(&inp["least"]))), exp["words"].clone(), "words"),
         "depth_served_words" => same!(json!(depth::served_words(s(&inp["who"]), inp["stall"].as_str(), inp["served"].as_str())), exp["words"].clone(), "words"),
         "depth_names" => same!(depth::names(), exp.clone(), "names"),
+        "depth_form_help" => {
+            let usable: Vec<String> = inp["usable"].as_array().into_iter().flatten().filter_map(|v| v.as_str().map(str::to_string)).collect();
+            same!(depth::form_help(&usable), exp.clone(), "what the form warns with")
+        }
+        "reply_no_forcing" => same!(
+            json!({"no_forcing": orreth_spine::reply::no_forcing(inp["words"].as_str().unwrap_or("")), "in_words": orreth_spine::reply::in_words(s(&inp["tool"])), "note": orreth_spine::reply::ASKED_IN_WORDS}),
+            exp.clone(),
+            "a model that will not be forced"
+        ),
+        "intake_could_not" => {
+            let why = intake::could_not(inp["reply"].as_str());
+            same!(json!({"reason": why, "words": why.as_deref().map(intake::could_not_words)}), exp.clone(), "why IntentOps gave no form")
+        }
         "chain_rule" => {
             same!(chain::rule_of(s(&inp["by"])), s(&exp["rule"]), "rule");
             same!(chain::is_person(s(&inp["by"])), exp["person"].as_bool().unwrap(), "person");

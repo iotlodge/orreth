@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.3 · §17): IDENTITIES BORN OF AN APPROVAL · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the yes given to the stablekeeper's tool stands behind the model · 2026-12-31
 """A1's laws (canon 0012 §4.1, the origin of life): every self the ground knows
 gets one row that is never deleted; a self with no person's yes behind its
 birth is recorded and shown as awaiting; the owner — and only the owner —
@@ -165,6 +166,21 @@ def test_a_held_act_a_person_confirmed_is_the_yes_for_the_self_it_brought(pg, wo
     identities.sweep(pg)
     row = identities.get(pg, mind["did"])
     assert (row["kind"], row["born_approval"]) == ("mind", mind_yes["approval_id"])
+    keeper_ask = "ask_" + secrets.token_hex(8) + "@local"       # JB's walk, 2026-12-31: the same yes given to the stablekeeper's own tool
+    pg.execute("INSERT INTO spine_asks (ask_id, text, person, status, served_by, held, scope) VALUES (%s, 'x', %s, 'replied',"
+               " 'did:orreth:agent:keeper', %s, %s)",
+               (keeper_ask, me, json.dumps({"tool": "minds", "args": {"action": "register", "name": "deepone", "klass": "deep"}}), ev.universe()))
+    keeper_yes = approvals.record(pg, approvals._approval("ask", keeper_ask, "sha256:" + "3" * 64, me, "L2", {"kind": "passkey"}))
+    other_ask = "ask_" + secrets.token_hex(8) + "@local"        # … and never a yes to some other act of that tool
+    pg.execute("INSERT INTO spine_asks (ask_id, text, person, status, served_by, held, scope) VALUES (%s, 'x', %s, 'replied',"
+               " 'did:orreth:agent:keeper', %s, %s)",
+               (other_ask, me, json.dumps({"tool": "minds", "args": {"action": "refill", "name": "notthis"}}), ev.universe()))
+    approvals.record(pg, approvals._approval("ask", other_ask, "sha256:" + "4" * 64, me, "L2", {"kind": "passkey"}))
+    deep = services.register(pg, "deepone", "mind", {"route": "anthropic", "model": "claude-opus-5-5", "class": "deep"}, by="the kernel", home=None)
+    notthis = services.register(pg, "notthis", "mind", {"route": "anthropic", "model": "claude-haiku-4-5-20251001"}, by="the kernel", home=None)
+    identities.sweep(pg)
+    assert identities.get(pg, deep["did"])["born_approval"] == keeper_yes["approval_id"]
+    assert identities.get(pg, notthis["did"])["born_approval"] is None
     waiting = _body(pg, "drifter", "agent")
     identities.sweep(pg)
     assert identities.get(pg, waiting)["born_approval"] is None

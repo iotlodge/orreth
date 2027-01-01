@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (docs/rearch/0.3.0-how-it-works-today.md §4c · §10) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the form says why IntentOps gave no questions, and the person asks it again · 2026-12-31
 """Slice 2's laws, proven on JB's Tavily sentence: a request typed to nobody in
 particular is sized by fixed rules before anyone answers it; a job is opened as
 an intention done once, owned by the person who asked, and IntentOps is asked
@@ -158,5 +159,25 @@ def test_a_job_that_touches_data_its_origin_may_not_see_is_not_opened_or_does_no
     assert intake.turn(pg)["form"] == 1
     bare = intake.get(pg, silent["intake_id"])
     assert bare["state"] == "form" and bare["questions"] == [] and bare["note"] == intake.RUNNER_AWAY
-    assert bare["says"] == "IntentOps has no questions. Check what the job carries, then send."
-    assert intake.answer(pg, silent["intake_id"], person=world["me"], given={})["state"] == "answered"
+    assert bare["says"] == intake.RUNNER_AWAY and "asked you nothing" in bare["says"]              # never "IntentOps has no questions"
+    # JB's walk, 2026-12-31: IntentOps could not think. The form says so with the reason, and the person may ask it again.
+    with pytest.raises(intake.IntakeRefused, match="Only the person who asked"):
+        intake.again(pg, silent["intake_id"], person=sam)
+    once_more = intake.again(pg, silent["intake_id"], person=world["me"])
+    assert once_more["state"] == "opened" and once_more["form_ask"] != silent["form_ask"] and not once_more["note"]
+    assert _ask(pg, once_more["form_ask"])["to"] == _ask(pg, silent["form_ask"])["to"]
+    why = "the AI model deepopus cannot work here right now. It is waiting for the owner's approval."
+    pg.cursor().execute("UPDATE spine_asks SET status = 'replied', reply = %s WHERE ask_id = %s",
+                        (f"I cannot think right now \u2014 {why}", once_more["form_ask"]))
+    assert intake.turn(pg)["form"] == 1
+    told = intake.get(pg, silent["intake_id"])
+    assert told["questions"] == [] and told["says"] == intake.could_not_words(why) and why in told["says"]
+    third = intake.again(pg, silent["intake_id"], person=world["me"])
+    _replies(pg, third["form_ask"], FORM, reply.INTAKE)
+    assert intake.turn(pg)["form"] == 1
+    asked = intake.get(pg, silent["intake_id"])
+    assert asked["questions"] and not asked["note"] and asked["says"].startswith("IntentOps needs ")
+    with pytest.raises(intake.IntakeRefused, match="nothing to ask again"):
+        intake.again(pg, silent["intake_id"], person=world["me"])
+    given = {q["key"]: "x" for q in asked["questions"]}
+    assert intake.answer(pg, silent["intake_id"], person=world["me"], given=given)["state"] == "answered"

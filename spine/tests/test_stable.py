@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, the Stable keeper · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c: the eleventh check · the planner reads the dossier · 2026-09-27
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a forced tool that is refused is asked in words · 2026-12-31
 """The Stable keeper (canon 0005 P6.5 sp3 · 0009 §2 · 0019 · 0058 · JB's
 lock 2026-09-24: LiteLLM executes, the registry knows and decides): a
 mind is a stall on the one ladder AND a model entry in the gateway; a
@@ -131,6 +132,16 @@ def test_a_body_thinks_through_the_gateway_with_its_own_key_and_the_meter_lands_
     reply, notes = gw.think_acting(pg, did=did, system="s", prompt="weather?", door=Door(), model=HAIKU, subject="librarian")
     assert reply == "the tool said: called weather with {'latitude': 1, 'longitude': 2}" and notes == ["used the weather tool through the door"]
     assert fake.calls[-2]["body"]["tools"][0]["function"]["name"] == "weather"
+    # an AI model that will not be told which tool to call first is asked once more, in words (JB's walk, 2026-12-31)
+    from orreth_spine import reply as _rp
+    fake.no_forcing = True
+    reply, notes = gw.think_acting(pg, did=did, system="s", prompt="weather?", door=Door(), model=HAIKU, subject="librarian", require="weather")
+    assert reply.startswith("the tool said: called weather") and notes == [_rp.ASKED_IN_WORDS, "used the weather tool through the door"]
+    first = fake.calls[-2]["body"]
+    assert "tool_choice" not in first and first["messages"][-1]["content"] == "weather?" + _rp.in_words("weather")
+    fake.no_forcing = False
+    reply, notes = gw.think_acting(pg, did=did, system="s", prompt="weather?", door=Door(), model=HAIKU, subject="librarian", require="weather")
+    assert notes == ["used the weather tool through the door"] and fake.calls[-2]["body"]["tool_choice"]["function"]["name"] == "weather"
     fake.reply = "pong"
     # a pin to a mind that does not stand
     said = gw.think(pg, did=did, system="s", prompt="p", subject="librarian", pin="ghost")

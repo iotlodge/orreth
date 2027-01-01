@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's decisions 1 · 3 · 4 of 2026-12-30; docs/rearch/0.3.0-how-it-works-today.md §4c · §8 · §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the words said once a form is answered now point at the plan · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"): CLOSE AND LEARN — the owner may start a job from a plan they kept (`saved` on the answer) · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a form IntentOps did not give says why (`could_not` · `could_not_words`), never "no questions"; `again` asks IntentOps once more · 2026-12-31
 """THE FRONT DESK AND INTENTOPS.
 
 Before this, what happened to a request depended on the first word a person
@@ -72,8 +73,27 @@ NO_CHAT = ("You do not chat with IntentOps. Type your request to nobody in parti
            "hands it to IntentOps and you get its questions as one form.")
 DESK_AWAY = "The front desk did not answer, so this went on as a request for one answer."
 DESK_UNREAD = "The front desk's answer was neither `one` nor `job`, so this went on as a request for one answer."
-RUNNER_AWAY = "IntentOps did not answer, so there are no questions. What the job carries is the kernel's own read."
-RUNNER_UNREAD = "IntentOps's reply could not be read as a form, so there are no questions. What the job carries is the kernel's own read."
+OWN_READ = ("What the job carries below is only the kernel's own first read. Press “ask IntentOps again”, "
+            "or send it as it is.")
+RUNNER_AWAY = "IntentOps did not answer in time, so it asked you nothing. " + OWN_READ
+RUNNER_UNREAD = "IntentOps answered, but not as a form the kernel can read, so it asked you nothing. " + OWN_READ
+AGAIN_NO = "IntentOps gave this form, so there is nothing to ask again."
+REASON_MAX = 400
+
+
+def could_not(reply) -> str | None:
+    """The reason IntentOps gave for not thinking, when its reply is the kernel's "I cannot think right now"."""
+    from . import depth
+    t = reply.strip() if isinstance(reply, str) else ""
+    if not t.startswith(depth.CANNOT_THINK):
+        return None
+    why = " ".join(t[len(depth.CANNOT_THINK):].lstrip(" —–-:.,").split())[:REASON_MAX].rstrip()
+    return why or "no reason was given."
+
+
+def could_not_words(reason: str) -> str:
+    end = "" if reason[-1:] in ".!?”\"" else "."
+    return f"IntentOps could not think, so it asked you nothing. The reason: {reason}{end} " + OWN_READ
 JOB_STOPPED = "The job was stopped."
 NO_INTAKE = "There is no such request."
 NOT_YOURS = "Only the person who asked may answer this form."
@@ -314,7 +334,7 @@ def names() -> dict:
             "answered": INTAKE_ANSWERED,
             "words": {"opened": OPENED, "sizing": SIZING, "answered": ANSWERED, "no_chat": NO_CHAT,
                       "desk_away": DESK_AWAY, "desk_unread": DESK_UNREAD, "runner_away": RUNNER_AWAY,
-                      "runner_unread": RUNNER_UNREAD, "job_stopped": JOB_STOPPED, "no_intake": NO_INTAKE,
+                      "runner_unread": RUNNER_UNREAD, "again_no": AGAIN_NO, "could_not": could_not_words("the reason"), "job_stopped": JOB_STOPPED, "no_intake": NO_INTAKE,
                       "not_yours": NOT_YOURS, "not_a_form": NOT_A_FORM, "answers_shape": ANSWERS_SHAPE,
                       "you_set": YOU_SET}}
 
@@ -360,7 +380,8 @@ def _row(r) -> dict:
 
 def _says(state: str, questions, note) -> str:
     """What the person is told about a request in this state."""
-    return {"sizing": SIZING, "opened": OPENED, "form": form_words(len(questions)), "answered": ANSWERED,
+    form = note if (state == "form" and not questions and note) else form_words(len(questions))   # IntentOps gave no form: the reason, never "no questions"
+    return {"sizing": SIZING, "opened": OPENED, "form": form, "answered": ANSWERED,
             "one": note or "", "stopped": note or JOB_STOPPED}.get(state, "")
 
 
@@ -508,7 +529,8 @@ def turn(conn) -> dict:
             continue
         if a[0] == "replied":
             form = read_form(_reply.loads(a[2], "replied"))
-            note = None if form else RUNNER_UNREAD
+            why = None if form else could_not(a[1])
+            note = None if form else could_not_words(why) if why else RUNNER_UNREAD
         elif a[0] == "refused" or _late(row, FORM_WAIT_S):
             form, note = None, RUNNER_AWAY
         else:
@@ -527,6 +549,26 @@ def turn(conn) -> dict:
         _set(conn, row["intake_id"], "form", questions=form["questions"], proposed=proposed, note=note)
         moved["form"] += 1
     return moved
+
+
+def again(conn, intake_id: str, *, person: str) -> dict:
+    """The person asks IntentOps once more, when it gave no form the first time (it could not think, did
+    not answer, or answered in a way the kernel could not read). The request waits on IntentOps again."""
+    from . import dispatch, intent
+    row = get(conn, intake_id)
+    if row is None:
+        raise IntakeRefused(NO_INTAKE)
+    if row["person"] != person:
+        raise IntakeRefused(NOT_YOURS)
+    if row["state"] != "form":
+        raise IntakeRefused(NOT_A_FORM)
+    if row["questions"] or not row["note"]:
+        raise IntakeRefused(AGAIN_NO)
+    it = intent.get(conn, row["intention_id"])
+    ask = _one(dispatch.submit_ask(conn, intake_ask(row["words"], propose(row["words"])), person=person, to=[RUNNER],
+                                   parent_marker=it["marker"] if it else None, kind="thought"))
+    _set(conn, intake_id, "opened", form_ask=ask, note="")
+    return get(conn, intake_id)
 
 
 def answer(conn, intake_id: str, *, person: str, given, characteristics=None, saved=None) -> dict:

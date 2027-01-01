@@ -19242,6 +19242,344 @@
     "grave_again": "The plan holds a grave act, so this job must be planned at high depth or above. The plan is written again at that depth.",
     "waited_out": "This job waited for an AI model and was started again 3 times, and each time the agent still could not think. It has stopped. You can ask for the plan to be written again."
    }
+  },
+  {
+   "name": "depth_form_help: usable []",
+   "kind": "depth_form_help",
+   "input": {
+    "usable": []
+   },
+   "expect": {
+    "class_of": {
+     "low": "fast",
+     "medium": "standard",
+     "high": "deep",
+     "very-high": "deep"
+    },
+    "floors": {
+     "criticality": {
+      "high": "high",
+      "critical": "very-high"
+     },
+     "classification": {
+      "restricted": "high"
+     },
+     "regulation": "high"
+    },
+    "order": [
+     "low",
+     "medium",
+     "high",
+     "very-high"
+    ],
+    "said": {
+     "low": "low",
+     "medium": "medium",
+     "high": "high",
+     "very-high": "very high"
+    },
+    "no_model": [
+     "fast",
+     "standard",
+     "deep"
+    ],
+    "add": "stablekeeper, add the LLM anthropic claude-opus-5-5 as deepopus, class deep"
+   }
+  },
+  {
+   "name": "depth_form_help: usable ['fast']",
+   "kind": "depth_form_help",
+   "input": {
+    "usable": [
+     "fast"
+    ]
+   },
+   "expect": {
+    "class_of": {
+     "low": "fast",
+     "medium": "standard",
+     "high": "deep",
+     "very-high": "deep"
+    },
+    "floors": {
+     "criticality": {
+      "high": "high",
+      "critical": "very-high"
+     },
+     "classification": {
+      "restricted": "high"
+     },
+     "regulation": "high"
+    },
+    "order": [
+     "low",
+     "medium",
+     "high",
+     "very-high"
+    ],
+    "said": {
+     "low": "low",
+     "medium": "medium",
+     "high": "high",
+     "very-high": "very high"
+    },
+    "no_model": [
+     "standard",
+     "deep"
+    ],
+    "add": "stablekeeper, add the LLM anthropic claude-opus-5-5 as deepopus, class deep"
+   }
+  },
+  {
+   "name": "depth_form_help: usable ['fast', 'standard']",
+   "kind": "depth_form_help",
+   "input": {
+    "usable": [
+     "fast",
+     "standard"
+    ]
+   },
+   "expect": {
+    "class_of": {
+     "low": "fast",
+     "medium": "standard",
+     "high": "deep",
+     "very-high": "deep"
+    },
+    "floors": {
+     "criticality": {
+      "high": "high",
+      "critical": "very-high"
+     },
+     "classification": {
+      "restricted": "high"
+     },
+     "regulation": "high"
+    },
+    "order": [
+     "low",
+     "medium",
+     "high",
+     "very-high"
+    ],
+    "said": {
+     "low": "low",
+     "medium": "medium",
+     "high": "high",
+     "very-high": "very high"
+    },
+    "no_model": [
+     "deep"
+    ],
+    "add": "stablekeeper, add the LLM anthropic claude-opus-5-5 as deepopus, class deep"
+   }
+  },
+  {
+   "name": "depth_form_help: usable ['deep']",
+   "kind": "depth_form_help",
+   "input": {
+    "usable": [
+     "deep"
+    ]
+   },
+   "expect": {
+    "class_of": {
+     "low": "fast",
+     "medium": "standard",
+     "high": "deep",
+     "very-high": "deep"
+    },
+    "floors": {
+     "criticality": {
+      "high": "high",
+      "critical": "very-high"
+     },
+     "classification": {
+      "restricted": "high"
+     },
+     "regulation": "high"
+    },
+    "order": [
+     "low",
+     "medium",
+     "high",
+     "very-high"
+    ],
+    "said": {
+     "low": "low",
+     "medium": "medium",
+     "high": "high",
+     "very-high": "very high"
+    },
+    "no_model": [],
+    "add": "stablekeeper, add the LLM anthropic claude-opus-5-5 as deepopus, class deep"
+   }
+  },
+  {
+   "name": "depth_form_help: usable ['standard', 'deep', 'fast']",
+   "kind": "depth_form_help",
+   "input": {
+    "usable": [
+     "standard",
+     "deep",
+     "fast"
+    ]
+   },
+   "expect": {
+    "class_of": {
+     "low": "fast",
+     "medium": "standard",
+     "high": "deep",
+     "very-high": "deep"
+    },
+    "floors": {
+     "criticality": {
+      "high": "high",
+      "critical": "very-high"
+     },
+     "classification": {
+      "restricted": "high"
+     },
+     "regulation": "high"
+    },
+    "order": [
+     "low",
+     "medium",
+     "high",
+     "very-high"
+    ],
+    "said": {
+     "low": "low",
+     "medium": "medium",
+     "high": "high",
+     "very-high": "very high"
+    },
+    "no_model": [],
+    "add": "stablekeeper, add the LLM anthropic claude-opus-5-5 as deepopus, class deep"
+   }
+  },
+  {
+   "name": "depth_form_help: usable ['odd']",
+   "kind": "depth_form_help",
+   "input": {
+    "usable": [
+     "odd"
+    ]
+   },
+   "expect": {
+    "class_of": {
+     "low": "fast",
+     "medium": "standard",
+     "high": "deep",
+     "very-high": "deep"
+    },
+    "floors": {
+     "criticality": {
+      "high": "high",
+      "critical": "very-high"
+     },
+     "classification": {
+      "restricted": "high"
+     },
+     "regulation": "high"
+    },
+    "order": [
+     "low",
+     "medium",
+     "high",
+     "very-high"
+    ],
+    "said": {
+     "low": "low",
+     "medium": "medium",
+     "high": "high",
+     "very-high": "very high"
+    },
+    "no_model": [
+     "fast",
+     "standard",
+     "deep"
+    ],
+    "add": "stablekeeper, add the LLM anthropic claude-opus-5-5 as deepopus, class deep"
+   }
+  },
+  {
+   "name": "reply_no_forcing: litellm.UnsupportedParamsError: claude-o",
+   "kind": "reply_no_forcing",
+   "input": {
+    "words": "litellm.UnsupportedParamsError: claude-opus-5-5 does not support forced tool use (tool_choice='required' or a named tool).",
+    "tool": "reply"
+   },
+   "expect": {
+    "no_forcing": true,
+    "in_words": "\n\nGive your answer by calling the `reply` tool, once. Do not answer in plain text.",
+    "note": "this AI model does not accept being told which tool to use first, so it was asked in words"
+   }
+  },
+  {
+   "name": "reply_no_forcing: Thinking may not be enabled when tool_ch",
+   "kind": "reply_no_forcing",
+   "input": {
+    "words": "Thinking may not be enabled when tool_choice forces tool use.",
+    "tool": "reply"
+   },
+   "expect": {
+    "no_forcing": true,
+    "in_words": "\n\nGive your answer by calling the `reply` tool, once. Do not answer in plain text.",
+    "note": "this AI model does not accept being told which tool to use first, so it was asked in words"
+   }
+  },
+  {
+   "name": "reply_no_forcing: Forced Tool Use is not supported",
+   "kind": "reply_no_forcing",
+   "input": {
+    "words": "Forced Tool Use is not supported",
+    "tool": "reply"
+   },
+   "expect": {
+    "no_forcing": true,
+    "in_words": "\n\nGive your answer by calling the `reply` tool, once. Do not answer in plain text.",
+    "note": "this AI model does not accept being told which tool to use first, so it was asked in words"
+   }
+  },
+  {
+   "name": "reply_no_forcing: rate limit reached",
+   "kind": "reply_no_forcing",
+   "input": {
+    "words": "rate limit reached",
+    "tool": "reply"
+   },
+   "expect": {
+    "no_forcing": false,
+    "in_words": "\n\nGive your answer by calling the `reply` tool, once. Do not answer in plain text.",
+    "note": "this AI model does not accept being told which tool to use first, so it was asked in words"
+   }
+  },
+  {
+   "name": "reply_no_forcing: ",
+   "kind": "reply_no_forcing",
+   "input": {
+    "words": "",
+    "tool": "reply"
+   },
+   "expect": {
+    "no_forcing": false,
+    "in_words": "\n\nGive your answer by calling the `reply` tool, once. Do not answer in plain text.",
+    "note": "this AI model does not accept being told which tool to use first, so it was asked in words"
+   }
+  },
+  {
+   "name": "reply_no_forcing: None",
+   "kind": "reply_no_forcing",
+   "input": {
+    "words": null,
+    "tool": "reply"
+   },
+   "expect": {
+    "no_forcing": false,
+    "in_words": "\n\nGive your answer by calling the `reply` tool, once. Do not answer in plain text.",
+    "note": "this AI model does not accept being told which tool to use first, so it was asked in words"
+   }
   }
  ]
 }

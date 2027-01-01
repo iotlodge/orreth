@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.60.0",
+  "version": "0.61.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -1472,6 +1472,10 @@
           "does": "Several things to change, so this is opened as a job. You get one form: the questions IntentOps needs answered, and what the job carries (how much depends on it, how sensitive its data is, which rules apply, how much thought to give it), each with its reason. Answer every question, change any value that is wrong, and send it once. The plan is then written and its page comes to the chat."
         },
         {
+          "say": "(when IntentOps asks you nothing)",
+          "does": "If IntentOps could not think, did not answer in time, or answered in a way the kernel could not read, the form says so in a red-edged line with the reason. What the job carries is then only the kernel's own first read. Put the reason right (for example, say \u201capprove the births\u201d if it is waiting for approval) and press \u201cask IntentOps again\u201d, or press \u201csend it as it is\u201d. The form also warns, before you send, when no AI model here can plan the job at the thought it needs; the job would wait and not start."
+        },
+        {
           "say": "add a line to my notes",
           "does": "One thing to change. The librarian, at the front desk, says whether it is one answer or a job. If the librarian does not answer in time, it goes on as one answer and the chat tells you so."
         },
@@ -2116,6 +2120,10 @@
         {
           "say": "stablekeeper, add the LLM ollama gemma3:270m as gemma",
           "does": "Adds an AI model from anthropic, openrouter, ollama, openai or a compatible service. It asks \u201cAre you sure?\u201d. With no price given, the standard price for that model is used. To set one: \u201c\u2026 as sonnet at $2 in and $10 out per million\u201d."
+        },
+        {
+          "say": "stablekeeper, add the LLM anthropic claude-opus-5-5 as deepopus, class deep",
+          "does": "Adds a model of the deep class. A model is fast, standard or deep, and is standard unless you say otherwise. High and very high thought need a deep model, and so does any job of high or critical criticality, restricted data or regulated data. With none here, such a job waits. The class is set when the model is added; to change it, add the model again under another name. Your yes to this is also the model's approval."
         },
         {
           "say": "stablekeeper, repin sonnet",

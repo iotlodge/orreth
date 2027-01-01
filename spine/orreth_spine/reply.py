@@ -7,6 +7,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B1 (JB 2026-12-25: "let's start Phase B1"): `verdict_word`, the judgement alone, for a graph's way out · 2026-12-25
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — the judgement heads `size` and `intake`; IntentOps is offered the tool by default · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the typed replies `plan` · `critique` · `assess`; `read_blocks` · `judged` · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `no_forcing` · `in_words`: an AI model that will not be told which tool to call first is asked in words · 2026-12-31
 """THE REPLY SHAPE — one shape for every reply a person reads, owned by the kernel.
 
 A reply has five parts:
@@ -93,6 +94,21 @@ def shape(answer, details=(), did=(), next=(), cannot=None) -> dict:
     if _line(cannot):
         out["cannot"] = _line(cannot)
     return out
+
+
+NO_FORCING = ("forced tool use", "tool_choice")     # how a gateway says an AI model will not be told which tool to call first
+ASKED_IN_WORDS = "this AI model does not accept being told which tool to use first, so it was asked in words"
+
+
+def no_forcing(words) -> bool:
+    """Did the gateway refuse because this AI model does not accept a forced tool? Then the kernel asks again, in words."""
+    t = words.lower() if isinstance(words, str) else ""
+    return any(m in t for m in NO_FORCING)
+
+
+def in_words(tool: str) -> str:
+    """The line added to the ask when the tool cannot be forced."""
+    return f"\n\nGive your answer by calling the `{tool}` tool, once. Do not answer in plain text."
 
 
 def plain(s: dict) -> str:
