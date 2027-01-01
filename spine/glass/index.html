@@ -33,6 +33,7 @@
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): THE JOB WINDOW; the chat keeps the reader's place; a job's card keeps following; the kernel's own messages to agents are not drawn as the person's · 2026-12-31 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): "that is enough / that is not enough" for a step done in part; accept after a refused check; "taking a, b" on the add-a-server words · 2026-12-31 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, THE WINDOW (JB's four locks, 2027-01-01: "Yes, build on it" · answered in the window · pop-out later · frame + Jobs + Crew + Monitor): one frame with four fixed places (the list · the picture · needs you · what was said) that re-flows by its own width; the job window rebuilt on it with its live graph and its held questions answered in place; Crew and Monitor follow the screen, redraw only the card that changed, and say how old their picture is -->
+<!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the window, two fixes from JB's first look (2027-01-01): a closed chat is never squeezed by Crew or Monitor; the long page's picture wraps to fit the job window · 2027-01-01 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -2770,15 +2771,25 @@ function gapLine(g, past){                      // one thing the job lacks: wher
     (g.child ? ` <button class="copybtn" data-job="${esc(g.child)}" style="float:none;margin:0;opacity:1;color:var(--ink);border-color:var(--ink)">open the plan to build it</button>` : "") +
     (!past && g.can_send ? ` <button class="copybtn" data-build="${esc(g.gap_id)}" style="float:none;margin:0;opacity:1;color:var(--ink);border-color:var(--ink)">have this built</button>` : "");
 }
-function drawFlow(graph, layers, legend){
-  const W = 196, H = 62, GX = 54, GY = 14, P = 6;
+function drawFlow(graph, layers, legend){   // JB, 2027-01-01: inside the job window the long page's picture wraps onto rows to fit, as the window's own picture does; it scrolls sideways only where it has no window to fit
+  const W = 196, H = 62, GX = 54, GY = 14, BAND = 34;
   const tone = {}; (legend || []).forEach(t => tone[t.tone] = t);
-  const at = {}; let rows = 1;
-  (layers || []).forEach((col, c) => { rows = Math.max(rows, col.length); col.forEach((id, r) => at[id] = {x: P + c * (W + GX), y: P + r * (H + GY)}); });
-  const width = P * 2 + Math.max(1, (layers || []).length) * (W + GX) - GX, height = P * 2 + rows * (H + GY) - GY;
+  const cols = layers || [], inWin = JOB.win && JOB.win.classList.contains("open") && JOB.f && JOB.f.all;
+  const avail = inWin ? Math.max(W + 40, JOB.f.all.clientWidth - 64) : Infinity;
+  const fits = cols.length * (W + GX) - GX + 12 <= avail, P = fits ? 6 : 28;
+  const per = fits ? Math.max(1, cols.length) : Math.max(1, Math.floor((avail - P * 2 + GX) / (W + GX)));
+  const at = {}, foot = []; let y = 6;
+  for (let b = 0; b * per < cols.length; b++){
+    const part = cols.slice(b * per, b * per + per), rows = Math.max(1, ...part.map(c => c.length));
+    part.forEach((col, c) => col.forEach((id, r) => at[id] = {x: P + c * (W + GX), y: y + r * (H + GY), band: b}));
+    y += rows * (H + GY) - GY; foot[b] = y; y += BAND;
+  }
+  const width = P * 2 + Math.min(per, Math.max(1, cols.length)) * (W + GX) - GX, height = y - BAND + 6;
   const arrows = (graph.edges || []).filter(e => at[e.from] && at[e.to]).map(e => {
-    const a = at[e.from], b = at[e.to], x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x - 7, y2 = b.y + H / 2, mid = (x1 + x2) / 2;
-    return `<path d="M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#flowtip)"/>`;
+    const f = at[e.from], t = at[e.to], x1 = f.x + W, y1 = f.y + H / 2, x2 = t.x - 7, y2 = t.y + H / 2, mid = (x1 + x2) / 2;
+    const d = f.band === t.band && t.x > f.x ? `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`
+      : `M${f.x + W / 2},${f.y + H} L${f.x + W / 2},${foot[f.band] + BAND / 2} L${t.x - 18},${foot[f.band] + BAND / 2} L${t.x - 18},${y2} L${x2},${y2}`;   // to a later row: down, along the space between the rows, and in from the left
+    return `<path d="${d}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#flowtip)"/>`;
   }).join("");
   const boxes = (graph.nodes || []).filter(n => at[n.id]).map(n => {
     const t = tone[n.tone] || {fill: "#eeeeee", line: "#757575"};
@@ -4101,13 +4112,11 @@ function pullSize(){                // JB, 2027-01-01: Crew and Monitor follow t
   document.documentElement.style.setProperty("--pull-w", Math.round(Math.max(Math.min(520, vw - 12), Math.min(w, 1760))) + "px");
 }
 function layoutChat(){              // the chat never covers an open left pull: it yields on the x-axis, and takes its width back
+  if (CHAT_YIELD !== null){ chat.style.width = CHAT_YIELD ? CHAT_YIELD + "px" : ""; CHAT_YIELD = null; }   // JB, 2027-01-01: measured from the chat's own width every time. A pull opened while the chat was closed took the whole screen and squeezed the chat to its smallest, and it stayed that way
   pullSize();
   const open = [crewPull, monitorPull].filter(p => p.classList.contains("open"));
-  if (!open.length){
-    if (CHAT_YIELD !== null){ chat.style.width = CHAT_YIELD ? CHAT_YIELD + "px" : ""; CHAT_YIELD = null; }
-    return;
-  }
-  const pullW = Math.max(...open.map(p => p.offsetWidth));
+  if (!open.length || !chat.classList.contains("open")) return;                                             // a closed chat is never squeezed; it is laid out when it opens
+  const pullW = Math.max(...open.map(p => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pull-w")) || p.offsetWidth));
   const avail = Math.floor(window.innerWidth - pullW - window.innerWidth * 0.06 - 16);   // the pull · a seam · the chat's right margin
   if (chat.getBoundingClientRect().width > avail){
     if (CHAT_YIELD === null) CHAT_YIELD = chat.style.width ? parseFloat(chat.style.width) : 0;
