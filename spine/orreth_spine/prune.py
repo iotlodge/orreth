@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the perf cure before sp2 (JB's word 2026-09-29): the brokers' TEST RESIDUE pruned · 2026-09-29
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2: THE GROUND'S PRUNE — every row whose world is test-shaped, across every table with a scope column (`ground` · `scope`) · 2026-09-29
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: a pruned world takes its levels · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's word 2026-12-31, decision 7: "Yes please … always best to find the root cause"): the world's shape takes the namespace's leading letter, so a test session's own world is pruned · 2026-12-31
 """The brokers' housekeeping (the perf cure, 2026-09-29): every test session and every proof
 names its own namespace (`t<6 hex>`, `a…` · `b…` · `p…` for the cells' and the poison's
 proofs) and the brokers keep every topic, queue and consumer group it made — found live: a
@@ -34,7 +35,10 @@ import re
 import sys
 
 NS_RE = re.compile(r"^[a-z][0-9a-f]{6}$")                      # a test session's namespace
-SCOPE_RE = r"^u:[a-z]+-[0-9a-f]{6}$"                             # a test session's or a proof's WORLD (Postgres regex)
+# a test session's or a proof's WORLD (Postgres regex). A test session names its world `u:test-` and its namespace, and a namespace
+# is a LETTER and six hex digits: without the optional letter here, the suite's own world was never pruned (found 2026-12-31: 156
+# such worlds in the test ground, 2.4 GB)
+SCOPE_RE = r"^u:[a-z]+-[a-z]?[0-9a-f]{6}$"
 CHILDREN = (                                                    # tables without a scope, hung off a parent that has one
     ("spine_intent_turns", "intention_id", "spine_intentions", "intention_id"),
     ("spine_occurrences", "schedule_id", "spine_schedules", "schedule_id"),
