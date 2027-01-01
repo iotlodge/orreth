@@ -43,6 +43,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the doors `POST /plans/check` and `POST /plans/accept` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the door `POST /intakes/again` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the owner's door passes the tools that were named · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the shelf's doors answer with the new strength; `/services/mcp` is held; `/confirm` says why an approved act refused · 2027-01-01
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -1616,7 +1617,7 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                             args = {"did": did, "name": who, "usd": float(p.get("usd") or 1.0)}
                             tool = stable.REFILL_TOOL
                         held = stable.hold(conn, tool, args, text=stable.act_words(tool, args), person=person, session=session)
-                        return self._json(202, {"held": held, "level": stable.ACT_LEVEL, "class": stable.ACT_CLASS})
+                        return self._json(202, {"held": held, "level": stable.level_of(tool), "class": stable.ACT_CLASS})
                 except (services.ServiceRefused, stable.StableRefused, stable.GatewayDark, ValueError) as e:
                     return self._json(400, {"error": str(e)})
             if path == "/harness/run":                # on demand (the
@@ -1681,6 +1682,8 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                                                    passkey=p.get("passkey") if isinstance(p.get("passkey"), dict) else None)
                 except proof.NotConfirmed:                # rule 4: ONE face, every refusal
                     return self._json(403, dict(proof.ONE_FACE))
+                except ValueError as e:                   # JB, 2027-01-01: the proof was right but the act itself refused (a tool server that does
+                    return self._json(400, {"error": str(e)})   # not answer): the reason in words, as the Rust kernel answers; the question stays open
                 return self._json(202, out)
             if path == "/confirm/begin":                  # 0.3.0 A0b: a yes by a device — the statement to sign
                 try:
@@ -1782,15 +1785,13 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     with psycopg.connect(dsn, autocommit=True) as conn:
                         if path == "/services/mcp":                   # P6.5 sp2: an MCP server through the one door —
                             from . import mcp                         # listed, its tools onto the shelf under it
-                            made = mcp.register_server(
-                                conn, name, str(p.get("locator") or ""), by=person,
+                            held = mcp.hold_register(             # JB, 2027-01-01: held for the code or the passkey; before, it ran at once
+                                conn, name, str(p.get("locator") or ""), person=person,
                                 take=mcp.take_of(p.get("tools") or []),   # decision 1 (JB, 2026-12-31): only a named tool goes on the shelf
-                                secrets_with=p.get("secrets_with") or None,
-                                placement=p.get("placement") or None, home=services_home)
-                            for born in [made["server"], *(made["tools"].get("new") or [])]:   # 0.3.0 A1: the seated request is the yes to each birth
-                                _ident.seated_service(conn, born["name"] if isinstance(born, dict) else str(born), person)
-                            return self._json(201, {"service": made["server"], "tools": made["tools"],
-                                                    "info": made["info"]})
+                                secrets_with=p.get("secrets_with") or None, placement=p.get("placement") or None,
+                                session=str(p.get("session") or "") or None)
+                            from .proof import PROVED_LEVEL
+                            return self._json(202, {"held": held, "level": PROVED_LEVEL, "class": "consequential"})
                         if path == "/services":                       # register
                             made = services.register(
                                 conn, name, str(p.get("kind") or ""), p.get("manifest"), by=person,

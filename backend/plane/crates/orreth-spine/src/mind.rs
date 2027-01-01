@@ -301,7 +301,7 @@ impl Door {
             on_plan = job.as_ref().is_some_and(|j| j["line"].is_i64());
             if (class != "routine" || benched) && !on_plan {
                 let class = if class == "routine" { "consequential".to_string() } else { class };
-                let level = crate::proof::level_for(&class, crate::tools::master(&decl)).unwrap_or("L2");
+                let level = crate::tools::level_of(&decl, &args, &class);
                 let mut h = crate::hull::hold_of(name, &args, &class, level, benched);
                 if let Some(j) = job {
                     // the question says why the plan does not cover it, and the job's page lists it

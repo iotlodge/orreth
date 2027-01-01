@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8c, THE KERNEL CHECKS "DONE" FOR ITSELF (JB's word 2026-12-31: "just finished answering 1-18. let's get back to work"), the twin of `spine/orreth_spine/checking.py` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `did_words` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): a check may say a line is done in part; `may_accept` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a step's line about its own job being closed is nothing to wait for; the planner is told never to write it · 2027-01-01
 //! THE KERNEL CHECKS "DONE" FOR ITSELF — the rules, with no database in them.
 //!
 //! An agent's report of done only starts a check. Each line of "what must be seen true" is checked
@@ -63,11 +64,20 @@ pub const HOW_WORDS: &str = "FOR EACH THING THAT MUST BE SEEN TRUE, say how it i
 - kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n\
 - kernel:record <key> (a record is kept under that key)\n\
 - kernel:agent <name> (an agent of that name is here)\n\
-- kernel:job-closed <job id> (that job is closed)\n\
+- kernel:job-closed <job id> (ANOTHER job is closed. Never this job: it closes by itself after its last step, so no step can wait for it)\n\
 - agent (a second agent reads the work and judges it)\n\
 - person (only the person can tell)\n\
 Use a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes \
-something: that the act was carried out.";
+something: that the act was carried out. Never write a line that asks whether the person said yes or approved something: \
+the kernel holds every yes in its own record, and an act that needed one was not carried out without it.";
+
+pub const OWN_JOB: &str = "This job closes by itself when its last step is done, so a step cannot wait for that. Nothing is missing here.";
+
+/// `checking.own_job`: a step's test that its OWN job is closed can never be true while the step is open.
+pub fn own_job(check: &str, target: &str, intention_id: &str) -> bool {
+    let fold = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase();
+    check == "job-closed" && !fold(target).is_empty() && fold(target) == fold(intention_id)
+}
 
 fn line(v: &Value, limit: usize) -> String {
     let t = match v {

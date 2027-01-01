@@ -750,6 +750,16 @@ def test_fixture(contract, case):
         assert services.pin(m) == exp["hash"]
         assert {"consequence": tools.consequence_of(t), "ground": bool(t.get("ground")),
                 "master": bool(t.get("master"))} == {k: exp[k] for k in ("consequence", "ground", "master")}
+    elif kind == "tool_level":                  # JB, 2027-01-01: the strength of the yes one held call asks, and the act as a phrase
+        decl, cls = tools._DECLARED[inp["name"]], tools.consequence_of(tools.TOOLS[inp["name"]], inp["args"])
+        assert {"class": cls, "proved": tools.proved(decl, inp["args"]), "level": tools.level_of(decl, inp["args"], cls) if cls != "routine" else None,
+                "phrase": tools.phrase_of(inp["name"], inp["args"])} == exp
+    elif kind == "proof_question_class":        # proof asked for an act that is not grave is never called grave
+        assert {"words": proof.question_for(inp["level"], inp["what"], cls=inp["cls"]),
+                "shape": proof.question_shape(inp["level"], inp["what"], cls=inp["cls"])} == exp
+    elif kind == "mcp_register_words":          # what the owner is asked before a tool server is connected
+        from orreth_spine import mcp as _mcp
+        assert {"words": _mcp.register_words(inp["args"]), "tool": _mcp.REGISTER_TOOL} == exp
     elif kind == "tool_consequence":            # the class a CALL wears: held_by's rule by the arguments
         assert tools.consequence_of(tools.TOOLS[inp["name"]], inp["args"]) == exp["consequence"]
     # ---- orreth.askroad/1 (P7 sp3): the ask's fact, the door's refusal, the kind of an ask, the proof's words ----
@@ -1402,7 +1412,9 @@ def test_fixture(contract, case):
     elif kind == "plan_pick":
         assert plans.pick(inp["lines"], inp["used"], inp["agent"], inp["tool"], inp["act"], inp["target"]) == exp
     elif kind == "plan_strength":
-        assert plans.strength(inp["reviews"]) == exp["level"]
+        assert plans.strength(inp["reviews"], inp.get("covered") or []) == exp["level"]   # JB, 2027-01-01: as strong as its strongest line
+    elif kind == "plan_proved":
+        assert {"proved": plans.proved(inp["decl"], inp["act"])} == exp
     elif kind == "plan_approve_words":
         assert {"ask": plans.approve_ask_words(inp["words"], inp["version"], inp["covered"], inp["moment"], inp["stops"]),
                 "approved": plans.approved_words(inp["words"], len(inp["covered"]), len(inp["moment"])), "job": plans.job_words(inp["words"])} == exp
@@ -1449,6 +1461,8 @@ def test_fixture(contract, case):
                 "accept": checking.accept_ask_words(inp["job"], inp["objective"], checking.back_words(inp["rows"]))} == exp
     elif kind == "checking_may_accept":          # decision 5 (JB, 2026-12-31): accept stays after a check refused and the agent then could not
         assert {"may": checking.may_accept(inp["state"], inp["unseen"])} == exp
+    elif kind == "checking_own_job":             # a step's test that its own job is closed is nothing to wait for
+        assert {"own": checking.own_job(inp["check"], inp["target"], inp["intention_id"]), "says": checking.OWN_JOB} == exp
     elif kind == "checking_names":
         assert checking.names() == exp
     elif kind == "closing_score":                # 0.3.0 THE INTENTION ENGINE, slice 7 (closing-v0): close and learn

@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): what the first real job taught, as proofs · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): the two new behaviours, as a proof · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the proofs follow the stronger approvals (code or passkey for retire and register) · 2027-01-01
 """Slice 6's laws, proven on JB's Tavily sentence: when an agent says it could
 not do its objective, the kernel does not stop and does not build anything by
 itself. It opens a job under the first, with the same owner, carrying never
@@ -20,6 +21,7 @@ import json
 
 import pytest
 
+from orreth_spine import proof  # noqa: E402
 from orreth_spine import character, checking, delivery, dispatch, gaps, hull, intent, planning, plans, reply
 from orreth_spine import depth
 from tests.test_approval import GOOD, PLAIN, TAVILY
@@ -124,7 +126,7 @@ def test_what_a_job_lacks_is_built_under_it_and_the_job_goes_on(pg, world):
 
     # 4. the owner approves that plan once; it is handed out; its agent reports it done
     held = planning.approve(pg, child["intention_id"], person=me)
-    dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
+    dispatch.confirm_ask(pg, held["held"], approve=True, person=me, code=proof.totp(proof.active_secret(pg, me)))
     g, d = _beat(pg)
     assert g["building"] == 1 and d["opened"] == 1
     fix = _row(pg, child["intention_id"], "record-address")
@@ -362,7 +364,7 @@ def test_what_the_first_real_job_taught(pg, world):
 
     # 5. approved: the agent is handed its objective with the whole plan, what was said about it, and the job's state by the record
     held = planning.approve(pg, iid, person=me)
-    dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
+    dispatch.confirm_ask(pg, held["held"], approve=True, person=me, code=proof.totp(proof.active_secret(pg, me)))
     delivery.turn(pg)
     key = body["objectives"][0]["key"]
     row = _row(pg, iid, key)

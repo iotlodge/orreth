@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): an agent that says it could not is now the gap road's (`tests/gaps.rs`); this proof blocks on an agent that refuses the work · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check, and step 8 holds the whole check: back once, not seen, accepted, the owner's look · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's decision 5, 2026-12-31): accept stays after a check refused and the agent then gave no answer · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a step's line about its own job being closed is read as shown · 2027-01-01
 //! SLICE 5 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test delivery -- --nocapture
@@ -148,6 +149,22 @@ async fn asks_of(g: &orreth_spine::ground::Ground, intention: &str) -> (String, 
         r.get::<_, Option<String>>(1).unwrap_or_default(),
         reviews.and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null),
     )
+}
+
+/// A right six-digit code for whoever asked this held act (JB, 2027-01-01: a plan that brings a tool
+/// server in is approved with the code or the passkey, never a click alone).
+async fn code_for(g: &orreth_spine::ground::Ground, ask: &str) -> String {
+    let secret: String = g
+        .client()
+        .query_one(
+            "SELECT a.secret FROM spine_authenticators a JOIN spine_asks k ON k.person = a.person AND k.scope = a.scope \
+             WHERE k.ask_id = $1 AND a.confirmed_at IS NOT NULL AND a.retired_at IS NULL ORDER BY a.auth_id DESC LIMIT 1",
+            &[&ask],
+        )
+        .await
+        .unwrap()
+        .get(0);
+    proof::totp(&secret, proof_live::now_unix()).unwrap()
 }
 
 fn s(v: &Value) -> String {
@@ -353,7 +370,7 @@ async fn approved(port: u16, g: &orreth_spine::ground::Ground, who: &[(&str, &st
     let job = proposed(port, g, who, words, f, body, None, "proposed").await;
     let (st, held) = knock(port, "POST", "/plans/approve", Some(&json!({"intention_id": job})), who).await;
     assert_eq!(st, 202, "{held}");
-    let (st, out) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held["held"], "approve": true})), who).await;
+    let (st, out) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held["held"], "approve": true, "code": code_for(g, &s(&held["held"])).await})), who).await;
     assert_eq!(st, 202, "{out}");
     reply_of(g, &s(&held["held"])).await;
     job

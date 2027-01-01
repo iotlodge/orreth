@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: `server_name` (W28) · 2026-09-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): `take_of` · `take_words`: only a tool a person named goes on the shelf · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the owner's “add a tool server” is held, then registered on the yes · 2027-01-01
 //! `orreth.mcp/1` — the pure half of `orreth_spine.mcp` (P6.5 sp2, MCP through
 //! ONE door): the three JSON-RPC 2.0 requests with FIXED ids (so the bytes on
 //! the wire are canonical), the transport a locator names, the pin a tool and
@@ -176,6 +177,25 @@ pub fn server_manifest(locator: &str, tools: &[Value], take: Option<&[String]>) 
 /// decision 1, 2026-12-31: only a named tool goes on the shelf). None: no list was given at all,
 /// which only the kernel's own servers and a server registered before that day have; an empty list
 /// takes nothing.
+/// JB, 2027-01-01: the owner's own "add a tool server" is held for the code or the passkey; before, it ran at once.
+pub const REGISTER_TOOL: &str = "service.mcp";
+
+/// `mcp.register_words`: what the owner is asked before a tool server is connected.
+pub fn register_words(args: &Value) -> String {
+    let take = take_of(&args["tools"]).unwrap_or_default();
+    let or = |k: &str, none: &str| if crate::py::truthy(&args[k]) { crate::py::python_str(&args[k]) } else { none.to_string() };
+    format!(
+        "registering the {} MCP server at {}, {}",
+        or("name", "new"),
+        or("locator", "?"),
+        match take.len() {
+            0 => "with none of its tools on the shelf yet".to_string(),
+            1 => format!("and putting 1 of its tools on the shelf ({})", take[0]),
+            n => format!("and putting {n} of its tools on the shelf ({})", take.join(", ")),
+        }
+    )
+}
+
 pub fn take_of(names: &Value) -> Option<Vec<String>> {
     let one;
     let items: &[Value] = match names {

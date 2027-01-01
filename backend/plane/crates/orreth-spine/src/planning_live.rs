@@ -9,6 +9,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): every planning ask carries the job's state by the record, the owner's words, and for those who judge the owner's form answers · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): an agent that could not think stops the job with the true reason; a plan over a limit keeps what was learned; "again" builds on the plan as it stood · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): a plan that says itself it cannot build its part never starts by itself · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the plan's question and page take the strength of the strongest covered line · 2027-01-01
 //! THE MAKING OF A PLAN ON THE GROUND — the twin of the ground half of `orreth_spine.planning`.
 //! Once a job's form is answered the kernel reads what exists, asks the planner for the
 //! whole plan, keeps it, checks it against its own record, asks the critic, sends it back
@@ -802,9 +803,9 @@ async fn proposed(g: &Ground, scope: &str, intention_id: &str, person: &str) -> 
 pub async fn approve(g: &mut Ground, w: &World, intention_id: &str, person: &str, session: Option<&str>) -> Result<Value, RoadError> {
     let (m, it, plan) = proposed(g, &w.scope, intention_id, person).await?;
     let asks_ = plans::asks_by_record(&plan["body"], &plans_live::tool_record(g.client(), &w.scope).await?);
-    let level = plans::strength(&m["reviews"]);
     let plan_id = text(&plan, "plan_id");
     let (covered, moment) = (asks_["covered"].as_array().cloned().unwrap_or_default(), asks_["at_the_moment"].as_array().cloned().unwrap_or_default());
+    let level = plans::strength_of(&m["reviews"], &covered);
     let waiting = g
         .client()
         .query_opt(
@@ -830,7 +831,7 @@ pub async fn approve(g: &mut Ground, w: &World, intention_id: &str, person: &str
                 json!({"plan_id": plan_id, "pin": plan["pin"], "intention_id": intention_id}),
                 level,
                 session,
-                if level == "L3-code" { "grave" } else { "consequential" },
+                if plans::strength(&m["reviews"]) == "L3-code" { "grave" } else { "consequential" },
                 false,
             )
             .await?
@@ -925,7 +926,7 @@ pub async fn view(g: &Ground, scope: &str, intention_id: &str, person: &str) -> 
         None => Value::Null,
     };
     page["level"] = match &plan {
-        Some(p) if p["state"] == "proposed" => json!(plans::strength(&m["reviews"])),
+        Some(p) if p["state"] == "proposed" => json!(plans::strength_of(&m["reviews"], page["asks"]["covered"].as_array().map(Vec::as_slice).unwrap_or_default())),
         _ => Value::Null,
     };
     page["lines"] = match &plan {

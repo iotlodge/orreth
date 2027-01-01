@@ -1701,7 +1701,8 @@ impl Agent {
                 Some(q) => q.to_string(), // the agent's own proposal under its policy, in its own plain words
                 // the words a person is asked (`tools.interlock_words_for`): a keeper's tool names the act itself
                 None if level == "L2" => crate::tools::interlock_words_for(tool, &last.hold["args"]),
-                None => crate::proof::question_for(level, &format!("The {tool} act"), false),
+                // the question names the act: which tools would land, what would be retired
+                None => crate::proof::question_for_class(level, &crate::tools::phrase_of(tool, &last.hold["args"]), false, last.hold["class"].as_str().unwrap_or("grave")),
             };
             if truthy(&last.hold["probation"]) {
                 question = format!("{} {question}", crate::identities::probation_hold_words(&self.name, tool));
@@ -2051,7 +2052,8 @@ impl Agent {
                 match door.run(g, &who, &tool, &held["args"]).await? {
                     Told::Said(result) => (
                         format!("{word} \u{2014} the {tool} act ran through the door \u{00b7} proof {level}"),
-                        if result.starts_with("Nothing was removed") { result } else { format!("Done, on your word: {result}") },
+                        // JB's walk, 2027-01-01: a yes given with a passkey was said to be "on your word", as a click is
+                        if result.starts_with("Nothing was removed") { result } else if pl["how"] == "passkey" { format!("Done, on your device's signature: {result}") } else { format!("Done, on your word: {result}") },
                         "replied",
                     ),
                     Told::Refused(why) => (format!("{word} \u{2014} but the door refused the {tool} act, and nothing ran"), format!("Nothing was done: {why}"), "replied"),

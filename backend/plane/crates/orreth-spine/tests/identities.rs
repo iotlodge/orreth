@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 spoonful A1 (canon 0012 §4.3 · §17): IDENTITIES BORN OF AN APPROVAL, the Rust kernel's proof on the rig · 2026-12-21
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the proofs follow the stronger approvals (code or passkey for retire and register) · 2027-01-01
 //! IDENTITIES BORN OF AN APPROVAL — the Rust kernel's proof (canon 0012 §4.1 · §17 A1), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test identities -- --nocapture
@@ -176,7 +177,7 @@ async fn every_self_has_a_row_and_the_owner_approves_the_awaiting_with_one_yes()
     // 5. a retired tool is retired on its row, and still on the record
     let (s, r) = knock(port, "POST", "/services/retire", Some(&json!({"name": "notes"})), &jb).await;
     assert_eq!(s, 202, "{r}");
-    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": r["held"], "approve": true})), &jb).await;
+    let (s, r) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": r["held"], "approve": true, "code": code(&jb_secret)})), &jb).await; // JB, 2027-01-01: a retire needs the code
     assert_eq!(s, 202, "{r}");
     let (_, seen) = knock(port, "GET", "/identities", None, &jb).await;
     let notes = by_did(&seen["identities"], &notes_did).expect("never deleted");

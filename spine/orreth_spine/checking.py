@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8c, THE KERNEL CHECKS "DONE" FOR ITSELF (JB's word 2026-12-31: "just finished answering 1-18. let's get back to work") · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `did_words`: the check is shown the tool calls the kernel recorded on the objective · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): a check may say a line is done in part, and its owner decides; `may_accept`: accept stays after a refused check · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a step's line about its own job being closed is nothing to wait for; the planner is told never to write it · 2027-01-01
 """THE KERNEL CHECKS "DONE" FOR ITSELF (section 8c of `docs/rearch/0.3.0-how-it-works-today.md`).
 
 Until now an objective was done when its agent said so. Now the agent's report only starts a
@@ -64,17 +65,27 @@ ACCEPT_TOOL = "plan.accept"           # the kernel's own held act: the owner's y
 ACCEPTED = "the objective is accepted as done on your word, and the record says a person accepted it"
 NOT_ACCEPTED = "nothing was accepted, because the objective is no longer waiting on that"
 
+OWN_JOB = "This job closes by itself when its last step is done, so a step cannot wait for that. Nothing is missing here."
+
+
+def own_job(check, target, intention_id) -> bool:
+    """A step's test that its OWN job is closed can never be true while the step is open (JB's first real job
+    stopped on it at its last step). The kernel reads such a line as nothing to wait for."""
+    return check == "job-closed" and bool(_line(target)) and _line(target).lower() == _line(intention_id).lower()
+
+
 HOW_WORDS = "\n".join([
     "FOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:",
     "- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)",
     "- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)",
     "- kernel:record <key> (a record is kept under that key)",
     "- kernel:agent <name> (an agent of that name is here)",
-    "- kernel:job-closed <job id> (that job is closed)",
+    "- kernel:job-closed <job id> (ANOTHER job is closed. Never this job: it closes by itself after its last step, so no step can wait for it)",
     "- agent (a second agent reads the work and judges it)",
     "- person (only the person can tell)",
     "Use a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes "
-    "something: that the act was carried out.",
+    "something: that the act was carried out. Never write a line that asks whether the person said yes or approved something: "
+    "the kernel holds every yes in its own record, and an act that needed one was not carried out without it.",
 ])
 
 

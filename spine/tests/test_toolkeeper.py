@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp2, the Tools keeper · 2026-09-23
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the proofs of "only named tools go on the shelf" · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the proofs follow the stronger approvals (code or passkey for retire and register) · 2027-01-01
 """The Tools keeper (canon 0005 P6.5 sp2 · 0009 §1 · 0059's laws): MCP
 through ONE door — a server registers over stdio and its tools land on
 the shelf as identities; a call routes through tools/call with the chain
@@ -290,10 +291,10 @@ def test_the_keeper_proposes_after_n_strikes_and_never_retires_alone(pg, monkeyp
     v = glass.ask_view(pg, p["held"])
     assert v["status"] == "awaiting-confirm" and v["served_by"] == "the kernel" and v["person"] == keeper.identity.did
     assert v["hold"].pop("args") == {"name": "echo"}                                   # W73: the act's args ride the view
-    assert v["hold"] == {"tool": "service.retire", "class": "consequential", "level": "L2"}
+    assert v["hold"] == {"tool": "service.retire", "class": "consequential", "level": "L3-code"}   # JB, 2027-01-01
     assert v["text"] == ("the toolkeeper proposes retiring the echo tool. It failed 3 checks in a row: its server no longer "       # W168: whole, in a person's words
                          "offers it. Retiring takes it out of use; that is recorded, and you can restore it later. Cancel is the "
-                         "default; a deliberate click confirms. If echo starts answering again, this proposal is taken back on its own.")
+                         "default; your six-digit code or your passkey confirms. If echo starts answering again, this proposal is taken back on its own.")
     assert v["reply"] == v["text"][0].upper() + v["text"][1:]                          # W168: asked as it stands, no stock sentence around it
     assert services.get(pg, "echo")["state"] == "unhealthy"           # proposed, not retired
     assert mcp.keeper_beat(pg, keeper=keeper.identity.did)["proposed"] == []   # one waits: no second
@@ -305,13 +306,16 @@ def test_the_keeper_proposes_after_n_strikes_and_never_retires_alone(pg, monkeyp
     monkeypatch.setenv(mcp.STRIKES_DIAL, "2")                          # the dial
     [p2] = mcp.keeper_beat(pg, keeper=keeper.identity.did)["proposed"]
     assert p2["strikes"] == 3
-    out = dispatch.confirm_ask(pg, p2["held"], approve=True, person=ME)   # the human cuts
-    assert out["level"] == "L2"
+    from tests import seats
+    with pytest.raises(proof.NotConfirmed):
+        dispatch.confirm_ask(pg, p2["held"], approve=True, person=ME)      # a click is not enough
+    out = dispatch.confirm_ask(pg, p2["held"], approve=True, person=ME, code=seats.code_of(pg, ME))   # the human cuts, on their own code (the keeper can prove nothing)
+    assert out["level"] == "L3-code"
     echo = services.get(pg, "echo")
     assert echo["state"] == "retired"
     [rf] = _facts(pg, echo["did"], services.RETIRED)
     assert rf["authority_chain"] == [keeper.identity.did, ME, "the kernel"] and rf["marker"]["kind"] == "action"
-    assert glass.ask_view(pg, p2["held"])["reply"].startswith("Done, on your word: the echo tool is retired")
+    assert glass.ask_view(pg, p2["held"])["reply"].startswith("Done, on your code: the echo tool is retired")
     assert harness.keeper_proposes(pg) == {"name": "the keeper proposes after strikes, never retires alone", "ok": True,
                                            "detail": "strikes rule: 2 in a row · every strike proposed", "unproposed": [], "alone": 0}
     # a retired tool is left at rest by the sync (the human's stop stands), even when listed again
@@ -343,11 +347,11 @@ def test_the_keeper_thinks_through_the_gateway_and_its_register_holds_while_chec
         _serve(pg, keeper, a1)
         v = glass.ask_view(pg, a1)
         assert v["hold"].pop("args") == {"action": "register", "locator": REF, "name": "clock", "tools": ["now", "echo"]}   # W73: the act's args ride the view
-        assert v["status"] == "awaiting-confirm" and v["hold"] == {"tool": "services", "class": "consequential", "level": "L2"}
+        assert v["status"] == "awaiting-confirm" and v["hold"] == {"tool": "services", "class": "consequential", "level": "L3-code"}
         assert services.get(pg, "clock") is None                        # held: nothing registered yet
         keeper._serve_conn = pg
         with pg.transaction():
-            keeper._confirm_ask(pg.cursor(), a1, True, [ME], proof="L2", by=ME)
+            keeper._confirm_ask(pg.cursor(), a1, True, [ME], proof="L3-code", by=ME)
         v = glass.ask_view(pg, a1)
         assert v["status"] == "replied" and v["reply"].startswith(
             "Done, on your word: registered the clock MCP server (orreth-clock 0.1.0) at ")
@@ -374,7 +378,7 @@ def test_the_keeper_thinks_through_the_gateway_and_its_register_holds_while_chec
         _serve(pg, keeper, a4)
         assert glass.ask_view(pg, a4)["status"] == "awaiting-confirm" and services.get(pg, "echo")["state"] == "healthy"
         with pg.transaction():
-            keeper._confirm_ask(pg.cursor(), a4, True, [ME], proof="L2", by=ME)
+            keeper._confirm_ask(pg.cursor(), a4, True, [ME], proof="L3-code", by=ME)
         assert services.get(pg, "echo")["state"] == "retired"
         [rf] = _facts(pg, services.get(pg, "echo")["did"], services.RETIRED)
         assert rf["marker"]["kind"] == "action" and rf["correlation_id"] == a4 and rf["authority_chain"] == [keeper.identity.did, "the kernel"]
@@ -426,16 +430,37 @@ def test_the_shelf_door_shows_the_nesting_and_the_keeper_stands_in_the_crew(pg, 
     from tests import seats
     seats.govern(rig.port, ME)                    # P7 sp8 row 3a: registering a server is a governing seat's word
     st, r = _post(rig.port, "/services/mcp", {"name": "clock", "locator": REF, "person": ME, "tools": ["now", "echo"]})
-    assert st == 201 and r["service"]["kind"] == "mcp" and r["tools"]["new"] == ["now", "echo"]
+    # JB, 2027-01-01: bringing a tool server in is held for the code or the passkey; nothing is connected or recorded before the yes
+    assert st == 202 and (r["level"], r["class"]) == ("L3-code", "consequential") and r["held"].startswith("ask_")
+    v = json.loads(_get(rig.port, "/ask/" + r["held"])[1])
+    assert v["status"] == "awaiting-confirm" and v["hold"]["tool"] == "service.mcp"
+    words = mcp.register_words(v["hold"]["args"])
+    assert v["reply"] == proof.question_for("L3-code", words[:1].upper() + words[1:], cls="consequential")
+    assert "grave" not in v["reply"] and "putting 2 of its tools on the shelf (echo, now)" in v["reply"]
+    assert json.loads(_get(rig.port, "/services?kind=mcp")[1])["services"] == []
+    with pytest.raises(urllib.error.HTTPError) as e:                                   # a click is not enough
+        _post(rig.port, "/confirm", {"ask_id": r["held"], "approve": True, "person": ME})
+    assert e.value.code == 403 and json.loads(_get(rig.port, "/services?kind=mcp")[1])["services"] == []
+    st, out = _post(rig.port, "/confirm", {"ask_id": r["held"], "approve": True, "person": ME, "code": proof.totp(seats.secret_of(ME))})
+    assert st == 202 and out["level"] == "L3-code" and out["proof"] == "code"
+    v = json.loads(_get(rig.port, "/ask/" + r["held"])[1])
+    assert v["status"] == "replied" and v["reply"].startswith("Done, on your code: registered the clock MCP server (orreth-clock 0.1.0) at ")
+    assert v["reply"].endswith("— 2 tools on the shelf under it: now, echo.")
     _s, body = _get(rig.port, "/services?kind=tool")
     by_name = {s["name"]: s for s in json.loads(body)["services"]}
     assert by_name["now"]["manifest"]["server"] == "clock" and by_name["now"]["state"] == "healthy"
     _s, body = _get(rig.port, "/services?kind=mcp")
     [srv] = json.loads(body)["services"]
     assert srv["name"] == "clock" and srv["manifest"]["locator"] == REF and len(srv["manifest"]["tools"]) == 2
+    # a server that does not answer: the yes is refused with the reason, nothing lands, and the question is still there to cancel
+    st, g = _post(rig.port, "/services/mcp", {"name": "ghost", "locator": "/no/such/server", "person": ME})
+    assert st == 202
     with pytest.raises(urllib.error.HTTPError) as e:
-        _post(rig.port, "/services/mcp", {"name": "ghost", "locator": "/no/such/server", "person": ME})
+        _post(rig.port, "/confirm", {"ask_id": g["held"], "approve": True, "person": ME, "code": proof.totp(seats.secret_of(ME))})
     assert e.value.code == 400 and b"did not answer" in e.value.read()
+    assert json.loads(_get(rig.port, "/ask/" + g["held"])[1])["status"] == "awaiting-confirm" and services.get(pg, "ghost") is None
+    st, _o = _post(rig.port, "/confirm", {"ask_id": g["held"], "approve": False, "person": ME})
+    assert st == 202 and json.loads(_get(rig.port, "/ask/" + g["held"])[1])["status"] == "cancelled"
     _s, h = _get(rig.port, "/harness")
     checks = {c["name"]: c for c in json.loads(h)["checks"]}
     assert checks["every MCP server answers initialize"]["ok"] is True

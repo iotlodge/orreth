@@ -84,6 +84,27 @@ async fn sit(port: u16, person: &str) -> String {
     format!("Bearer {}", b["wire"].as_str().unwrap())
 }
 
+/// A person adds a tool server at their own door (JB, 2027-01-01): the kernel holds it and asks, a click is
+/// refused, nothing is on the shelf before the yes, and the six-digit code registers it with only the named tools.
+async fn add_server(port: u16, wire: &str, secret: &str, body: Value) {
+    let (s, r) = knock(port, "POST", "/services/mcp", Some(&body), wire).await;
+    assert_eq!((s, r["level"].as_str(), r["class"].as_str()), (202, Some("L3-code"), Some("consequential")), "held, not registered: {r}");
+    let held = r["held"].as_str().unwrap().to_string();
+    let (_, q) = knock(port, "GET", &format!("/ask/{held}"), None, wire).await;
+    let words = q["reply"].as_str().unwrap();
+    assert!(words.starts_with("This needs proof that it is you. Registering the ") && words.contains("changes what the kernel and its agents can use") && !words.contains("grave"), "{words}");
+    assert_eq!(q["hold"]["tool"], json!("service.mcp"), "{q}");
+    let (s, no) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held, "approve": true})), wire).await;
+    assert_eq!((s, &no), (403, &json!({"error": "not confirmed"})), "a click is not enough");
+    let (_, shelf) = knock(port, "GET", "/services?kind=mcp", None, wire).await;
+    assert!(!shelf["services"].as_array().unwrap().iter().any(|x| x["name"] == body["name"]), "nothing is on the shelf before the yes: {shelf}");
+    let code = proof::totp(secret, proof_live::now_unix()).unwrap();
+    let (s, out) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held, "approve": true, "code": code})), wire).await;
+    assert_eq!((s, out["level"].as_str(), out["proof"].as_str()), (202, Some("L3-code"), Some("code")), "{out}");
+    let done = wait_for(port, &format!("/ask/{held}"), wire, Duration::from_secs(30), |v| v["status"] == json!("replied")).await;
+    assert!(done["reply"].as_str().unwrap().starts_with("Done, on your code: registered the "), "{done}");
+}
+
 async fn wait_for(port: u16, path: &str, wire: &str, within: Duration, done: impl Fn(&Value) -> bool) -> Value {
     let t0 = Instant::now();
     let mut last = Value::Null;
@@ -1416,7 +1437,7 @@ async fn the_identity_agent_checks_the_cloud_against_what_agents_declare() {
     .expect("the Rust kernel lights alone");
     let port = lit.port;
     assert!(lit.wait_ready(Duration::from_secs(60)).await);
-    let jb = sit(port, "jb").await;
+    let (jb, jb_secret) = sit_keeping(port, "jb", "").await;
     let bodies = lit.bodies.clone().expect("this kernel seats a crew");
     let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
     let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "identity")["state"] == json!("alive")).await;
@@ -1472,8 +1493,7 @@ async fn the_identity_agent_checks_the_cloud_against_what_agents_declare() {
 
     // ---- a person puts a tool server on the shelf that reads the cloud; the role matches its declaration
     let locator = format!("python3 {}", spine_dir().join("mcp_ref/cloud_server.py").display());
-    let (s, r) = knock(port, "POST", "/services/mcp", Some(&json!({"name": "cloud", "locator": locator, "secrets_with": ["SPINE_CLOUD_REF_FILE"], "tools": ["cloud_role", "cloud_stacks"]})), &jb).await;
-    assert!(s < 300, "the server is registered: {s} {r}");
+    add_server(port, &jb, &jb_secret, json!({"name": "cloud", "locator": locator, "secrets_with": ["SPINE_CLOUD_REF_FILE"], "tools": ["cloud_role", "cloud_stacks"]})).await;
     let on_shelf: String = g.client().query_one("SELECT manifest::jsonb ->> 'server' FROM spine_services WHERE scope = $1 AND kind = 'tool' AND name = 'cloud-role'", &[&u]).await.expect("its tool is on the shelf as cloud-role").get(0);
     assert_eq!(on_shelf, "cloud");
     let (three, _, metered) = round(3).await;
@@ -1595,7 +1615,7 @@ async fn the_architect_keeps_the_estate_matched_to_the_stacks_a_person_approved(
     .expect("the Rust kernel lights alone");
     let port = lit.port;
     assert!(lit.wait_ready(Duration::from_secs(60)).await);
-    let jb = sit(port, "jb").await;
+    let (jb, jb_secret) = sit_keeping(port, "jb", "").await;
     let bodies = lit.bodies.clone().expect("this kernel seats a crew");
     let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
     let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "architect")["state"] == json!("alive")).await;
@@ -1643,8 +1663,7 @@ async fn the_architect_keeps_the_estate_matched_to_the_stacks_a_person_approved(
 
     // ---- a person adds the tool server; the first reading has no approved list, so the architect asks a person
     let locator = format!("python3 {}", spine_dir().join("mcp_ref/cloud_server.py").display());
-    let (s, r) = knock(port, "POST", "/services/mcp", Some(&json!({"name": "cloud", "locator": locator, "secrets_with": ["SPINE_CLOUD_REF_FILE"], "tools": ["cloud_role", "cloud_stacks"]})), &jb).await;
-    assert!(s < 300, "the server is registered: {s} {r}");
+    add_server(port, &jb, &jb_secret, json!({"name": "cloud", "locator": locator, "secrets_with": ["SPINE_CLOUD_REF_FILE"], "tools": ["cloud_role", "cloud_stacks"]})).await;
     let (a3, three, journey, metered) = round(3).await;
     assert_eq!(three["status"], json!("awaiting-confirm"), "{three}");
     assert_eq!(
@@ -2288,7 +2307,7 @@ async fn the_two_keepers_keep_the_models_and_the_shelf_under_their_own_policies(
     .expect("the Rust kernel lights alone");
     let port = lit.port;
     assert!(lit.wait_ready(Duration::from_secs(60)).await);
-    let jb = sit(port, "jb").await;
+    let (jb, jb_secret) = sit_keeping(port, "jb", "").await;
     let bodies = lit.bodies.clone().expect("this kernel seats a crew");
     let g = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
     let v = wait_for(port, "/bodies", &jb, Duration::from_secs(240), |v| body_of(v, "stablekeeper")["state"] == json!("alive") && body_of(v, "toolkeeper")["state"] == json!("alive")).await;
@@ -2435,7 +2454,7 @@ async fn the_two_keepers_keep_the_models_and_the_shelf_under_their_own_policies(
     let held = wait_for(port, &format!("/ask/{bid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("awaiting-confirm")).await;
     assert_eq!(
         held["reply"],
-        json!("Are you sure? Retiring the weather service is consequential \u{2014} it rests, recorded, never deleted; you can restore it later. Cancel is the default; a deliberate click confirms."),
+        json!("This needs proof that it is you. Retiring the weather service changes what the kernel and its agents can use, and it is recorded under your name. Type the six digits from your authenticator, then confirm (or use your passkey, if you have added one) \u{2014} cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest."),
         "{held}"
     );
     assert!(calls(tool_did.clone(), bid.clone()).await.is_empty(), "a held act has not run");
@@ -2445,6 +2464,10 @@ async fn the_two_keepers_keep_the_models_and_the_shelf_under_their_own_policies(
     };
     assert_eq!(state("weather").await, "healthy");
     let (s, c) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": bid, "approve": true})), &jb).await;
+    assert_eq!((s, &c), (403, &json!({"error": "not confirmed"})), "JB, 2027-01-01: a click does not retire a tool");
+    assert_eq!(state("weather").await, "healthy");
+    let code = proof::totp(&jb_secret, proof_live::now_unix()).unwrap();
+    let (s, c) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": bid, "approve": true, "code": code})), &jb).await;
     assert!(s < 300, "the yes: {s} {c}");
     let done = wait_for(port, &format!("/ask/{bid}"), &jb, Duration::from_secs(90), |v| v["status"] == json!("replied")).await;
     assert_eq!(done["reply"], json!("Done, on your word: the weather tool is retired \u{2014} at rest on the shelf, recorded, never deleted; restore brings it back"), "{done}");

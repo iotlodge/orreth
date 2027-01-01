@@ -598,6 +598,81 @@
     ],
     "says": "; named, and the server does not offer them: echo"
    }
+  },
+  {
+   "name": "mcp_register_words: tavily / 3 named / env:TAVILY_MCP_LINK",
+   "kind": "mcp_register_words",
+   "input": {
+    "args": {
+     "name": "tavily",
+     "locator": "env:TAVILY_MCP_LINK",
+     "tools": [
+      "tavily-search",
+      "tavily_extract",
+      "tavily-search"
+     ]
+    }
+   },
+   "expect": {
+    "words": "registering the tavily MCP server at env:TAVILY_MCP_LINK, and putting 2 of its tools on the shelf (tavily-extract, tavily-search)",
+    "tool": "service.mcp"
+   }
+  },
+  {
+   "name": "mcp_register_words: tavily / 1 named / https://mcp.example/",
+   "kind": "mcp_register_words",
+   "input": {
+    "args": {
+     "name": "tavily",
+     "locator": "https://mcp.example/",
+     "tools": [
+      "search"
+     ]
+    }
+   },
+   "expect": {
+    "words": "registering the tavily MCP server at https://mcp.example/, and putting 1 of its tools on the shelf (search)",
+    "tool": "service.mcp"
+   }
+  },
+  {
+   "name": "mcp_register_words: tavily / 0 named / npx x",
+   "kind": "mcp_register_words",
+   "input": {
+    "args": {
+     "name": "tavily",
+     "locator": "npx x",
+     "tools": []
+    }
+   },
+   "expect": {
+    "words": "registering the tavily MCP server at npx x, with none of its tools on the shelf yet",
+    "tool": "service.mcp"
+   }
+  },
+  {
+   "name": "mcp_register_words: unnamed / 0 named / npx x",
+   "kind": "mcp_register_words",
+   "input": {
+    "args": {
+     "locator": "npx x"
+    }
+   },
+   "expect": {
+    "words": "registering the new MCP server at npx x, with none of its tools on the shelf yet",
+    "tool": "service.mcp"
+   }
+  },
+  {
+   "name": "mcp_register_words: unnamed / 0 named / no locator",
+   "kind": "mcp_register_words",
+   "input": {
+    "args": {}
+   },
+   "expect": {
+    "words": "registering the new MCP server at ?, with none of its tools on the shelf yet",
+    "tool": "service.mcp"
+   }
   }
  ]
 }

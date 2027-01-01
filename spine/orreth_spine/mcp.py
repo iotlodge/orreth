@@ -4,6 +4,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, the Stable keeper · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): `take_of` · `take_words`: only a tool a person named goes on the shelf; the rest are listed and left off · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the owner's “add a tool server” is held, then registered on the yes · 2027-01-01
 """MCP through ONE door (canon 0005 P6.5 sp2 · 0009 §1 the Tools firmware ·
 0059 the Toolshed's laws · 0018 services as identities).
 
@@ -620,6 +621,53 @@ def strikes_all(conn, names: list[str]) -> dict:
     cur = conn.cursor()
     cur.execute(STRIKES_ALL, (ev.universe(), ev.universe(), list(names)))
     return {r[0]: int(r[1]) for r in cur.fetchall()}
+
+
+REGISTER_TOOL = "service.mcp"      # JB, 2027-01-01: the owner's own "add a tool server" is held for the code or the passkey; before, it ran at once
+
+
+def register_words(args: dict) -> str:
+    """What the owner is asked before a tool server is connected: the server, and which of its tools would land."""
+    take = take_of(args.get("tools") or []) or []
+    return (f"registering the {args.get('name') or 'new'} MCP server at {args.get('locator') or '?'}, "
+            + (f"and putting {len(take)} of its tools on the shelf ({', '.join(take)})" if len(take) > 1 else
+               f"and putting 1 of its tools on the shelf ({take[0]})" if take else "with none of its tools on the shelf yet"))
+
+
+def registered_words(name: str, locator: str, made: dict, take) -> str:
+    """What a register did, in words: the server, the tools now on the shelf under it, and what was left off."""
+    t = made["tools"]
+    listed = t["new"] + t["versioned"] + t["present"]
+    return (f"registered the {name} MCP server ({made['info'].get('name') or 'unnamed'} "
+            f"{made['info'].get('version') or '?'}) at {locator_words(locator)} — "
+            f"{len(listed)} tool{'s' if len(listed) != 1 else ''} on the shelf under it"
+            + (": " + ", ".join(listed) if listed else "")
+            + (f"; gone: {', '.join(t['gone'])}" if t["gone"] else "")
+            + (f"; refused: {'; '.join(t['refused'])}" if t["refused"] else "")
+            + take_words(take, t))
+
+
+def hold_register(conn, name: str, locator: str, *, person: str, take: list[str] | None = None,
+                  secrets_with: list[str] | None = None, placement: dict | None = None, session: str | None = None) -> str:
+    """The owner's door for a tool server: checked as far as it can be with nothing connected, then held as
+    the kernel's own act for the code or the passkey. Nothing is connected and nothing is recorded before the yes."""
+    from .proof import PROVED_LEVEL, hold_kernel_act
+    name = str(name or "").strip().lower()
+    services._validate(name, "mcp", {"locator": locator})
+    args = {"name": name, "locator": str(locator), "tools": list(take or []), "secrets_with": list(secrets_with or []),
+            "placement": dict(placement or {})}
+    return hold_kernel_act(conn, text=register_words(args), person=person, tool=REGISTER_TOOL, args=args,
+                           level=PROVED_LEVEL, session=session, cls="consequential")
+
+
+def register_in(conn, args: dict, *, by: str) -> str:
+    """The held register, run on the owner's yes. The words of what happened."""
+    from . import identities
+    made = register_server(conn, args["name"], args["locator"], by=by, take=take_of(args.get("tools") or []),
+                           secrets_with=args.get("secrets_with") or None, placement=args.get("placement") or None)
+    for born in [made["server"], *(made["tools"].get("new") or [])]:      # 0.3.0 A1: the owner's yes is the yes to each birth
+        identities.seated_service(conn, born["name"] if isinstance(born, dict) else str(born), by)
+    return registered_words(args["name"], args["locator"], made, take_of(args.get("tools") or []))
 
 
 def propose_retire(conn, name: str, *, keeper: str, n: int, session: str | None = None,

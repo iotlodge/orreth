@@ -62,6 +62,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the doors `POST /plans/check` and `POST /plans/accept` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the door `POST /intakes/again` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the owner's door passes the tools that were named · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the shelf's doors answer with the new strength; `/services/mcp` is held · 2027-01-01
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -4389,7 +4390,7 @@ async fn minds_post(
                 };
                 let text = stable_live::words_for(tool, &args);
                 let held = stable_live::hold(&mut g, w, tool, args, &text, &person, session.as_deref()).await?;
-                Ok((202, json!({"held": held, "level": crate::stable::ACT_LEVEL, "class": crate::stable::ACT_CLASS})))
+                Ok((202, json!({"held": held, "level": crate::stable::level_of(tool), "class": crate::stable::ACT_CLASS})))
             }
         }
     }
@@ -4423,17 +4424,9 @@ async fn services_post(
             "/services/mcp" => {
                 // decision 1 (JB, 2026-12-31): only a tool that was named goes on the shelf
                 let take = p.get("tools").and_then(crate::mcp::take_of).unwrap_or_default();
-                let made = crate::mcp_live::register_server(&mut g, w, &name, &s_or(&p, "locator", ""), &person, &secrets, placement, Some(&take)).await?;
-                // 0.3.0 A1: the seated request is the yes to each birth — the server and every tool it newly brought
-                let mut born = vec![made["server"]["name"].as_str().unwrap_or_default().to_string()];
-                born.extend(made["tools"]["new"].as_array().into_iter().flatten().map(|t| match t.as_str() {
-                    Some(n) => n.to_string(),
-                    None => t["name"].as_str().unwrap_or_default().to_string(),
-                }));
-                for n in &born {
-                    crate::identities_live::seated_service(&mut g, w, n, &person).await?;
-                }
-                Ok::<_, RoadError>((201, json!({"service": made["server"], "tools": made["tools"], "info": made["info"]})))
+                // JB, 2027-01-01: held for the code or the passkey; before, it ran at once
+                let held = crate::mcp_live::hold_register(&mut g, w, &name, &s_or(&p, "locator", ""), &person, &take, &secrets, placement, p["session"].as_str().filter(|s| !s.is_empty())).await?;
+                Ok::<_, RoadError>((202, json!({"held": held, "level": crate::proof::PROVED_LEVEL, "class": "consequential"})))
             }
             "/services" => {
                 let made = services_live::register(&mut g, w, &name, &s_or(&p, "kind", ""), &p["manifest"], &person, placement, &secrets).await?;

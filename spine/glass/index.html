@@ -1,4 +1,5 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the held “add a tool server”; why a plan asks for the code; a refused act after a yes says why; the job card never stops asking; “what it lacks” only while a step is open · 2027-01-01
      Amended: Claude Fable 5.2 (claude-fable-5-2) — THE ONE CHAT CLEANUP, steps 3 and 4 (JB's word 2026-12-31): THE ACTIVITY DRAWER (the kernel's own asks, routine checks and grading are drawn under ACTIVITY, not in the conversation; “show activity” · “hide activity”) and THE SUMMONED AREA (the box on the right is TALKING TO: who the next message goes to; “summon echo, librarian” · “dismiss echo” · “echo, librarian: …”) · 2026-12-31
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): THE LIVE PICTURE — the plan card draws the work on an approved plan as boxes and arrows from the kernel's own picture (`drawFlow`, one drawer for any such picture), follows it as it moves, steps back through every moment it changed, and offers “hand it to its agent again” for an objective that ended without being done · 2026-12-30
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): ONE APPROVAL — the plan card has “approve this plan” (the kernel asks in the chat, like any other yes) and “send it back” (with words for the planner, or none); an approved plan shows each act the yes covers and whether it has been used, and what on the job stopped and waits; a plan sent back can be asked for again · 2026-12-30
@@ -2759,7 +2760,7 @@ function planWork(d, p, w, past){              // the work on an approved plan: 
       `<div style="margin-left:24px">${esc(c.words)}` + (!past && c.state === "yours" ?
         ` <button class="copybtn" data-see="${esc(o.key)}" data-n="${esc(c.n)}" data-shows="1" style="float:none;margin:0">${isPart(c) ? "that is enough" : "I see it"}</button> ` +
         `<button class="copybtn" data-see="${esc(o.key)}" data-n="${esc(c.n)}" data-shows="0" style="float:none;margin:0">${isPart(c) ? "that is not enough" : "I do not see it"}</button>` : "") + `</div>`).join("") : "") +
-    (o.gap ? `<div style="margin-left:12px">What it lacks: ${gapLine(o.gap, past)}</div>` : "") +
+    (o.gap && o.state !== "done" ? `<div style="margin-left:12px">What it lacks: ${gapLine(o.gap, past)}</div>` : "") +
     (!past && (o.state === "unseen" || o.may_accept) ? `<div style="margin-left:12px">${o.state === "unseen" ? "A check did not see this done, twice." : "A check did not see this done, and its agent then could not do it."} You can hand it to its agent again, have what is missing built, or accept it yourself. ` +
       `<button class="copybtn" data-accept="${esc(o.key)}" style="float:none;margin:0">accept it myself</button> ` +
       `<span class="meta">The kernel will ask "are you sure?" first, and the record will say a person accepted it, not that it was shown.</span></div>` : "") +
@@ -2833,9 +2834,17 @@ function planCard(intention){
   planFollow(d, intention, 0);
   return d;
 }
+function planProofWhy(p){                        // JB, 2027-01-01: why approving this plan asks for the code or the passkey
+  if (p.level !== "L3-code") return "";
+  return (p.reviews || []).some(r => r.verdict === "stop")
+    ? "A reviewer said this plan must not go on. You can still approve it, with your six-digit code or your passkey."
+    : "This plan takes something off the shelf, or brings a tool, a tool server or a model onto it. Approving it asks for your six-digit code or your passkey, and that one yes covers those acts.";
+}
 function planFollow(d, intention, wait){
   clearTimeout(d._poll);
-  if (Date.now() - d._since > 20 * 60000) return;
+  // JB's walk, 2027-01-01: a card that stopped following after 20 quiet minutes showed a step as refused after the job had closed.
+  // A card never stops following an open job; after 20 quiet minutes it only asks less often.
+  if (Date.now() - d._since > 20 * 60000) wait = Math.max(wait, 20000);
   d._poll = setTimeout(async () => {
     const r = await fetch("/plans?intention=" + encodeURIComponent(intention)).then(x => x.json()).catch(()=>null);
     if (r && r.page) drawPlan(d, r.page); else planFollow(d, intention, 2500);   // the kernel opens the plan's making on its next beat
@@ -2969,7 +2978,7 @@ function drawPlan(d, p, then){                 // `then`: a past moment's pictur
       `<button class="copybtn" data-back="1" style="float:none;margin:0">send it back</button> <span class="meta" data-out="1"></span></div>` +
       `<div data-why="1" style="display:none;margin-top:6px"><input data-words="1" maxlength="600" style="width:70%" placeholder="What should change? Leave empty to only send it back."> ` +
       `<button class="copybtn" data-send="1" style="float:none;margin:0">send</button></div>` +
-      (p.level === "L3-code" ? `<div class="meta">A reviewer said this plan must not go on. You can still approve it, with the six digits from your authenticator.</div>` : ""));
+      (p.level === "L3-code" ? `<div class="meta">${planProofWhy(p)}</div>` : ""));
   d.querySelectorAll("[data-job]").forEach(b => b.onclick = e => { e.stopPropagation(); planCard(b.dataset.job); });   // slice 6: open the job that builds what is missing, or the job it builds for
   if (done){                                     // the lines' use and what waits change as the work goes on: the card follows, slowly
     if (w) planWorkWire(d, p, w);
@@ -3088,7 +3097,7 @@ function jobNeeds(p){                            // everything that waits on the
     out.push({what: `<b>Read the plan below, then decide.</b> ` + (a.reads_only ? "It only reads; nothing in it changes anything."
         : (n ? `One yes covers ${n} act${n === 1 ? "" : "s"} that change${n === 1 ? "s" : ""} something` : "Your yes would cover no act as this plan is written") +
           (m ? `; ${m} more will ask you at the moment, each time.` : ".")) +
-        (p.level === "L3-code" ? " A reviewer said this plan must not go on; approving it asks for your six-digit code." : ""),
+        (p.level === "L3-code" ? " " + planProofWhy(p) : ""),
       acts: [{label: "approve this plan", go: true, press: "[data-approve]"}],
       input: {k: "back", hint: "What should change? Leave empty to only set the plan aside."},
       after: [{label: "send it back", press: "[data-send]", fill: "[data-words]"}]});
@@ -3132,7 +3141,7 @@ function jobDraw(p){
     (o.note ? `<div><span class="k">${o.state === "done" ? "What its agent reported:" : "What its agent said:"}</span> ${esc(o.note)}</div>` : "") +
     (o.acts || []).map(a => `<div><span class="k">Approved act:</span> ${esc(a.words)} (${a.used ? "used" : "not used yet"})</div>`).join("") +
     ((o.checks || []).length ? `<div class="k">How it was checked:</div>` + o.checks.map(c => `<div style="margin-left:14px">${esc(c.words)}</div>`).join("") : "") +
-    (o.gap ? `<div><span class="k">What it lacks:</span> <b>${esc(o.gap.state_words)}</b>` + (o.gap.note ? `. ${esc(o.gap.note)}` : "") +
+    (o.gap && o.state !== "done" ? `<div><span class="k">What it lacks:</span> <b>${esc(o.gap.state_words)}</b>` + (o.gap.note ? `. ${esc(o.gap.note)}` : "") +
       (o.gap.child ? ` <button class="jw-btn" data-go="${esc(o.gap.child)}">open the job that builds it</button>` : "") + `</div>` : "") + `</div>`;
   const list = steps.length
     ? `<h3>The steps, ${done} of ${steps.length} done</h3>` + steps.map(o => `<details class="jw-step ${jobTone(o)}" data-step="${esc(o.key)}"><summary><span class="jw-n">${esc(o.n)}</span>` +
@@ -3693,6 +3702,12 @@ async function decide(id, approve, row, code, by, level, passkey){    // `by` is
     return;
   }
   const out = r ? await r.json().catch(()=>null) : null;
+  if (r && r.status === 400 && out && out.error){   // JB, 2027-01-01: the proof was right, but the act itself could not be done (a tool server that does not answer). Say why; the question stays open
+    if (PENDING[id]) PENDING[id].textContent = "your yes was taken, but the kernel could not do it: " + out.error + " · nothing was changed · put the cause right and confirm again, or cancel";
+    row.querySelectorAll("button,input").forEach(b => b.disabled = false);
+    const inp = row.querySelector("input"); if (inp){ inp.value = ""; row.querySelector(".btn-yes:not(.btn-tap)").disabled = true; }
+    return;
+  }
   if (out && (out.step === "group" || out.step === "wait" || (out.step === "code" && out.next === "group"))){   // 0.3.0 A5d: the council — a yes is counted; the act still waits
     const msg = row.parentNode; row.remove();
     const v = await askRead(id, true);
@@ -4640,24 +4655,23 @@ function plainService(name, kind){               // W100 (walk SPEC-SHELF-01): "
   if (kind && CRAFT_KINDS.includes(kind) && name.endsWith("." + kind)) return `${name.slice(0, -kind.length - 1)} ${kind}`;
   return `${name} ${kind || "service"}`;
 }
-async function registerMcp(name, locator, secrets, tools){   // decision 1 (JB, 2026-12-31): `tools` are the ones to take; a tool nobody named is listed and left off the shelf   // W132: an MCP server through the shelf's one door (/services/mcp, both kernels) — the kernel connects, lists its tools onto the shelf under it; secrets by env NAME only
+async function registerMcp(name, locator, secrets, tools){   // decision 1 (JB, 2026-12-31): `tools` are the ones to take; a tool nobody named is listed and left off the shelf
+  // JB, 2027-01-01: bringing a tool server in needs the code or the passkey. The kernel holds it and asks in the chat; nothing is connected before the yes.
   toggleChat(true);
-  const j = el("journey", `registering the <b>${esc(name)}</b> MCP server at ${esc(locator)} — the kernel connects and lists its tools onto the shelf under it…`);
+  const take = tools || [];
   const r = await fetch("/services/mcp", {method:"POST", headers:{"content-type":"application/json"},
-    body: JSON.stringify({name, locator, secrets_with: secrets || [], tools: tools || [], person: PERSON, session: SESSION || undefined})}).then(x=>x.json()).catch(()=>null);
-  if (r && r.service){
-    const t = r.tools || {}, listed = [].concat(t.new || [], t.versioned || [], t.present || []);
-    const said = (k, w) => (t[k] || []).length ? `<br>${w}: <b>${t[k].map(esc).join(", ")}</b>.` : "";
-    const more = said("offered", "It also offers these, which were not named and are left off the shelf") +
-      said("missing", "These were named, and the server does not offer them") +
-      said("extra", "These are on the shelf from before and were not named; retire one by saying “retire the <name> tool”") +
-      ((t.offered || []).length ? `<br>To take more of them, say the same words again and end with: taking ${esc(listed.concat(t.offered).join(", "))}` : "");
-    j.innerHTML = `the <b>${esc(name)}</b> MCP server stands on the shelf (${esc((r.info && r.info.name) || "unnamed")} ${esc((r.info && r.info.version) || "?")}) — ${listed.length} tool${listed.length === 1 ? "" : "s"} under it${listed.length ? ": " + listed.map(esc).join(", ") : ""}${t.refused && t.refused.length ? "; refused: " + t.refused.map(esc).join("; ") : ""}${more} · a template names a tool to let a body use it (“toolkeeper, check the services” probes it)`;
-    refreshPulls(); return;
+    body: JSON.stringify({name, locator, secrets_with: secrets || [], tools: take, person: PERSON, session: SESSION || undefined})}).then(x=>x.json()).catch(()=>null);
+  if (r && r.held){
+    PENDING[r.held] = el("journey", `adding the <b>${esc(name)}</b> tool server at ${esc(locator)}, ` +
+      (take.length ? `with ${take.length} of its tools on the shelf (${take.map(esc).join(", ")})` : "with none of its tools on the shelf yet") +
+      ` — the kernel is asking you for your six-digit code or your passkey; nothing is connected until you answer`);
+    const v = await fetch("/ask/" + r.held).then(x=>x.json()).catch(()=>null);
+    if (v && v.status === "awaiting-confirm") renderOutcome(r.held, v, PENDING[r.held]);
+    return;
   }
-  j.innerHTML = r && r.error ? `the shelf's door refused: ${esc(r.error)}` : "the shelf's door did not answer";
+  sysline(r && r.error ? `the shelf's door refused: ${esc(r.error)}` : "the shelf's door did not answer");
 }
-async function retireService(name, kind){          // consequential (L2): the kernel holds it — the interlock arrives in the chat
+async function retireService(name, kind){          // held for the code or the passkey (JB, 2027-01-01; before, a click): the question arrives in the chat
   toggleChat(true);
   const r = await fetch("/services/retire", {method:"POST", headers:{"content-type":"application/json"},
     body: JSON.stringify({name, person: PERSON, session: SESSION || undefined})}).then(x=>x.json()).catch(()=>null);

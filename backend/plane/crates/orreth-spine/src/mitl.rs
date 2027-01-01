@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp1: the four doors cross — the pure parts (passages · citations · metric_in · describe · shape · ask_text) · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: 0009 and 0010 join the ontology v0 corpus · 2026-10-05
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 sixth piece: mitl (JB 2026-12-26) — `SYSTEM`, MITL's own words, for the Rust agent program · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): an act that asks for proof and is not grave reads as “consider” · 2027-01-01
 //! `orreth.impact/1` — the pure half of `orreth_spine.mitl`: a citation in a
 //! human's name (W15 — the canon file's title and the passage's place) and
 //! the verdict ladder applied by rule, never by a brain. MITL's corpus, the
@@ -136,7 +137,8 @@ pub fn verdict(touches: &Value) -> &'static str {
     } else {
         String::new()
     };
-    if truthy(get(touches, "kernel")) || level.starts_with("L3") {
+    // JB, 2027-01-01: an act that asks for proof but is not grave is "consider"
+    if truthy(get(touches, "kernel")) || (level.starts_with("L3") && get(touches, "class").as_str() != Some("consequential")) {
         return VERDICTS[2];
     }
     let kind = get(touches, "kind").as_str().unwrap_or("");

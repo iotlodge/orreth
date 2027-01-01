@@ -1119,6 +1119,206 @@
    "expect": {
     "consequence": "routine"
    }
+  },
+  {
+   "name": "tool_level: services / register / 2 named",
+   "kind": "tool_level",
+   "input": {
+    "name": "services",
+    "args": {
+     "action": "register",
+     "name": "tavily",
+     "locator": "env:TAVILY_MCP_LINK",
+     "tools": [
+      "tavily-search",
+      "tavily_extract"
+     ]
+    }
+   },
+   "expect": {
+    "class": "consequential",
+    "proved": true,
+    "level": "L3-code",
+    "phrase": "Registering the tavily MCP server at env:TAVILY_MCP_LINK, and putting 2 of its tools on the shelf (tavily-extract, tavily-search)"
+   }
+  },
+  {
+   "name": "tool_level: services / register / 1 named",
+   "kind": "tool_level",
+   "input": {
+    "name": "services",
+    "args": {
+     "action": "register",
+     "name": "tavily",
+     "locator": "env:TAVILY_MCP_LINK",
+     "tools": [
+      "tavily-search"
+     ]
+    }
+   },
+   "expect": {
+    "class": "consequential",
+    "proved": true,
+    "level": "L3-code",
+    "phrase": "Registering the tavily MCP server at env:TAVILY_MCP_LINK, and putting 1 of its tools on the shelf (tavily-search)"
+   }
+  },
+  {
+   "name": "tool_level: services / register / 0 named",
+   "kind": "tool_level",
+   "input": {
+    "name": "services",
+    "args": {
+     "action": "register",
+     "name": "tavily",
+     "locator": "env:TAVILY_MCP_LINK"
+    }
+   },
+   "expect": {
+    "class": "consequential",
+    "proved": true,
+    "level": "L3-code",
+    "phrase": "Registering the tavily MCP server at env:TAVILY_MCP_LINK, with none of its tools on the shelf yet"
+   }
+  },
+  {
+   "name": "tool_level: services / retire / 0 named",
+   "kind": "tool_level",
+   "input": {
+    "name": "services",
+    "args": {
+     "action": "retire",
+     "name": "weather"
+    }
+   },
+   "expect": {
+    "class": "consequential",
+    "proved": true,
+    "level": "L3-code",
+    "phrase": "Retiring the weather service"
+   }
+  },
+  {
+   "name": "tool_level: services / restore / 0 named",
+   "kind": "tool_level",
+   "input": {
+    "name": "services",
+    "args": {
+     "action": "restore",
+     "name": "weather"
+    }
+   },
+   "expect": {
+    "class": "consequential",
+    "proved": false,
+    "level": "L2",
+    "phrase": "The restore act"
+   }
+  },
+  {
+   "name": "tool_level: services / version / 0 named",
+   "kind": "tool_level",
+   "input": {
+    "name": "services",
+    "args": {
+     "action": "version",
+     "name": "weather"
+    }
+   },
+   "expect": {
+    "class": "consequential",
+    "proved": false,
+    "level": "L2",
+    "phrase": "The version act"
+   }
+  },
+  {
+   "name": "tool_level: services / check / 0 named",
+   "kind": "tool_level",
+   "input": {
+    "name": "services",
+    "args": {
+     "action": "check"
+    }
+   },
+   "expect": {
+    "class": "routine",
+    "proved": false,
+    "level": null,
+    "phrase": "The check act"
+   }
+  },
+  {
+   "name": "tool_level: minds / register / 0 named",
+   "kind": "tool_level",
+   "input": {
+    "name": "minds",
+    "args": {
+     "action": "register",
+     "name": "deepopus",
+     "provider": "anthropic",
+     "model": "claude-opus-5-5"
+    }
+   },
+   "expect": {
+    "class": "consequential",
+    "proved": true,
+    "level": "L3-code",
+    "phrase": "Adding the deepopus LLM (anthropic claude-opus-5-5) to the Stable and the gateway"
+   }
+  },
+  {
+   "name": "tool_level: minds / retire / 0 named",
+   "kind": "tool_level",
+   "input": {
+    "name": "minds",
+    "args": {
+     "action": "retire",
+     "name": "deepopus"
+    }
+   },
+   "expect": {
+    "class": "consequential",
+    "proved": true,
+    "level": "L3-code",
+    "phrase": "Retiring the deepopus LLM (it rests, never deleted)"
+   }
+  },
+  {
+   "name": "tool_level: minds / assign / 0 named",
+   "kind": "tool_level",
+   "input": {
+    "name": "minds",
+    "args": {
+     "action": "assign",
+     "subject": "planner",
+     "stall": "deepopus"
+    }
+   },
+   "expect": {
+    "class": "consequential",
+    "proved": false,
+    "level": "L2",
+    "phrase": "Pointing planner at the deepopus LLM for all its work"
+   }
+  },
+  {
+   "name": "tool_level: minds / refill / 0 named",
+   "kind": "tool_level",
+   "input": {
+    "name": "minds",
+    "args": {
+     "action": "refill",
+     "subject": "workshop",
+     "usd": 1
+    }
+   },
+   "expect": {
+    "class": "consequential",
+    "proved": false,
+    "level": "L2",
+    "phrase": "Refilling workshop by $1 of real spending"
+   }
   }
  ]
 }

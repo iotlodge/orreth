@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.65.0",
+  "version": "0.66.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -790,7 +790,7 @@
               "tone": "person",
               "col": 0,
               "row": 1,
-              "more": "One page shows the plan, what the critic and reviewers said, and every act that changes something. You approve it once, or send it back with your reason. If a reviewer said stop, overruling it asks for your six-digit code."
+              "more": "One page shows the plan, what the critic and reviewers said, and every act that changes something. You approve it once, or send it back with your reason. Approving asks for your six-digit code or your passkey in two cases: a reviewer said stop and you are overruling it, or the plan takes something off the shelf or brings a tool, a tool server or an AI model onto it. That one yes then covers those acts. The page says which case it is."
             },
             {
               "id": "hand",
@@ -1727,11 +1727,11 @@
         },
         {
           "say": "(2 \u00b7 a click)",
-          "does": "An action that changes something asks \u201cAre you sure?\u201d. You click Yes, or confirm with your passkey."
+          "does": "An action that changes something asks \u201cAre you sure?\u201d. You click Yes, or confirm with your passkey. Restoring something and publishing your own draft are like this."
         },
         {
           "say": "(3 \u00b7 your code)",
-          "does": "A serious action asks for the six-digit code from your authenticator app, or your passkey."
+          "does": "A serious action asks for the six-digit code from your authenticator app, or your passkey. A click is not enough. Retiring anything on the shelf is like this, and so is adding a tool, a tool server or an AI model, whether you ask or an agent asks. When a built-in agent suggests retiring something, the code or passkey is yours: an agent cannot prove anything."
         },
         {
           "say": "(4 \u00b7 a second person)",
@@ -2058,7 +2058,7 @@
         },
         {
           "say": "retire the weather tool \u00b7 restore the weather tool",
-          "does": "Retire asks \u201cAre you sure?\u201d first. Restore brings it back."
+          "does": "Retire asks for your six-digit code or your passkey; a click is not enough. Restore brings it back on a click."
         },
         {
           "say": "toolkeeper, add the MCP server cloud at python3 <the kernel's folder>/spine/mcp_cloud/aws_server.py secrets ORRETH_AWS_PROFILE and AWS_REGION taking cloud_role, cloud_stacks",
@@ -2102,7 +2102,7 @@
         },
         {
           "say": "toolkeeper, add the MCP server <name> at <command or URL> taking <tool>, <tool>",
-          "does": "Connects an outside tool server (MCP is a common standard for these). Only the tools you name after \u201ctaking\u201d go on the shelf, under the server's name. Anything else the server offers is listed in the answer and left off. Leave \u201ctaking\u201d off and the server is connected with no tool on the shelf, so you can read what it offers first and then say the words again with the ones you want. Taking one more later is the same words with the longer list. A tool already on the shelf is never taken off by this: retire it by name. An agent can use a tool only if its template names it. Give a secret by the name of its environment variable, never the secret itself: \u201c\u2026 at <URL> secrets OPENAI_API_KEY taking search\u201d. \u201ctoolkeeper, check the services\u201d tests what is there, and never adds a tool by itself."
+          "does": "Connects an outside tool server (MCP is a common standard for these). Only the tools you name after \u201ctaking\u201d go on the shelf, under the server's name. Anything else the server offers is listed in the answer and left off. Leave \u201ctaking\u201d off and the server is connected with no tool on the shelf, so you can read what it offers first and then say the words again with the ones you want. Taking one more later is the same words with the longer list. A tool already on the shelf is never taken off by this: retire it by name. An agent can use a tool only if its template names it. Give a secret by the name of its environment variable, never the secret itself: \u201c\u2026 at <URL> secrets OPENAI_API_KEY taking search\u201d. \u201ctoolkeeper, check the services\u201d tests what is there, and never adds a tool by itself. Adding a server asks for your six-digit code or your passkey, and nothing is connected before your yes. If the server does not answer after your yes, the chat says why, nothing is changed, and the question stays open so you can fix the cause and confirm again, or cancel."
         },
         {
           "say": "register the source bob-src from https://github.com/x/bob at a1b2c3d4e5f6 entry bob.graph:build",
@@ -2123,7 +2123,7 @@
       "entries": [
         {
           "say": "stablekeeper, add the LLM ollama gemma3:270m as gemma",
-          "does": "Adds an AI model from anthropic, openrouter, ollama, openai or a compatible service. It asks \u201cAre you sure?\u201d. With no price given, the standard price for that model is used. To set one: \u201c\u2026 as sonnet at $2 in and $10 out per million\u201d."
+          "does": "Adds an AI model from anthropic, openrouter, ollama, openai or a compatible service. It asks for your six-digit code or your passkey. With no price given, the standard price for that model is used. To set one: \u201c\u2026 as sonnet at $2 in and $10 out per million\u201d."
         },
         {
           "say": "stablekeeper, add the LLM anthropic claude-opus-5-5 as deepopus, class deep",
@@ -2164,7 +2164,7 @@
         },
         {
           "say": "retire the greeting prompt \u00b7 restore the greeting prompt",
-          "does": "Rests a part, or brings it back. It is never deleted."
+          "does": "Rests a part, or brings it back. It is never deleted. Retiring asks for your six-digit code or your passkey."
         }
       ]
     },

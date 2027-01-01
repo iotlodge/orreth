@@ -2171,7 +2171,7 @@
      "on record"
     ],
     "accept_tool": "plan.accept",
-    "how_words": "FOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:\n- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)\n- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n- kernel:record <key> (a record is kept under that key)\n- kernel:agent <name> (an agent of that name is here)\n- kernel:job-closed <job id> (that job is closed)\n- agent (a second agent reads the work and judges it)\n- person (only the person can tell)\nUse a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes something: that the act was carried out.",
+    "how_words": "FOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:\n- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)\n- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n- kernel:record <key> (a record is kept under that key)\n- kernel:agent <name> (an agent of that name is here)\n- kernel:job-closed <job id> (ANOTHER job is closed. Never this job: it closes by itself after its last step, so no step can wait for it)\n- agent (a second agent reads the work and judges it)\n- person (only the person can tell)\nUse a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes something: that the act was carried out. Never write a line that asks whether the person said yes or approved something: the kernel holds every yes in its own record, and an act that needed one was not carried out without it.",
     "part_head": "Done in part",
     "part_says": "in part",
     "accept_from": [
@@ -2716,6 +2716,71 @@
    },
    "expect": {
     "may": false
+   }
+  },
+  {
+   "name": "checking_own_job: job-closed / int_a@local / in int_a@local",
+   "kind": "checking_own_job",
+   "input": {
+    "check": "job-closed",
+    "target": "int_a@local",
+    "intention_id": "int_a@local"
+   },
+   "expect": {
+    "own": true,
+    "says": "This job closes by itself when its last step is done, so a step cannot wait for that. Nothing is missing here."
+   }
+  },
+  {
+   "name": "checking_own_job: job-closed / INT_A@local / in int_a@local",
+   "kind": "checking_own_job",
+   "input": {
+    "check": "job-closed",
+    "target": "INT_A@local",
+    "intention_id": "int_a@local"
+   },
+   "expect": {
+    "own": true,
+    "says": "This job closes by itself when its last step is done, so a step cannot wait for that. Nothing is missing here."
+   }
+  },
+  {
+   "name": "checking_own_job: job-closed / int_b@local / in int_a@local",
+   "kind": "checking_own_job",
+   "input": {
+    "check": "job-closed",
+    "target": "int_b@local",
+    "intention_id": "int_a@local"
+   },
+   "expect": {
+    "own": false,
+    "says": "This job closes by itself when its last step is done, so a step cannot wait for that. Nothing is missing here."
+   }
+  },
+  {
+   "name": "checking_own_job: job-closed / nothing / in nothing",
+   "kind": "checking_own_job",
+   "input": {
+    "check": "job-closed",
+    "target": "",
+    "intention_id": ""
+   },
+   "expect": {
+    "own": false,
+    "says": "This job closes by itself when its last step is done, so a step cannot wait for that. Nothing is missing here."
+   }
+  },
+  {
+   "name": "checking_own_job: published / int_a@local / in int_a@local",
+   "kind": "checking_own_job",
+   "input": {
+    "check": "published",
+    "target": "int_a@local",
+    "intention_id": "int_a@local"
+   },
+   "expect": {
+    "own": false,
+    "says": "This job closes by itself when its last step is done, so a step cannot wait for that. Nothing is missing here."
    }
   }
  ]

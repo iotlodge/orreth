@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road · 2026-09-22
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): retire needs the code or the passkey · 2027-01-01
 //! `orreth.services/1` — the pure half of `orreth_spine.services` (P6.5 sp1):
 //! the ONE ladder's legality (`ladder_step`: from a state, may a verb step,
 //! and to where — the reason in a newcomer's words) and the manifest pin
@@ -86,7 +87,7 @@ pub fn plain_health(detail: Option<&str>) -> &'static str {
 pub fn retire_proposal_words(who: &str, name: &str, kind: &str, n: i64, detail: Option<&str>) -> String {
     format!(
         "{who} proposes retiring the {name} {}. It failed {n} check{} in a row: {}. Retiring takes it out of use; \
-         that is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms. If \
+         that is recorded, and you can restore it later. Cancel is the default; your six-digit code or your passkey confirms. If \
          {name} starts answering again, this proposal is taken back on its own.",
         if kind == "mind" { "AI model" } else { kind },
         if n != 1 { "s" } else { "" },

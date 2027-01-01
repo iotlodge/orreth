@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3c: the eleventh check · the planner reads the dossier · 2026-09-27
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a forced tool that is refused is asked in words · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): a cut-off answer is never used · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a model's register and retire need the code or the passkey · 2027-01-01
 """The Stable keeper (canon 0005 P6.5 sp3 · 0009 §2 · 0019 · 0058 · JB's
 lock 2026-09-24: LiteLLM executes, the registry knows and decides): a
 mind is a stall on the one ladder AND a model entry in the gateway; a
@@ -255,7 +256,10 @@ def test_the_market_eyes_drift_and_eol_and_the_keeper_proposes_never_acts(pg, fa
     assert v["text"] == ("the stablekeeper proposes retiring the llama LLM — it expires in 16 days (2026-10-10); "
                          "the swap: the haiku LLM (same class, fits the deal, nearest price ($1 vs $0.2 per million in))")
     assert services.get(pg, "llama")["state"] != "retired"                      # proposed, never acted
-    dispatch.confirm_ask(pg, p["held"], approve=True, person=ME)
+    from tests import seats
+    with pytest.raises(proof.NotConfirmed):                                     # JB, 2027-01-01: a click does not retire a model
+        dispatch.confirm_ask(pg, p["held"], approve=True, person=ME)
+    dispatch.confirm_ask(pg, p["held"], approve=True, person=ME, code=seats.code_of(pg, ME))   # the keeper asked; the proof is the person's who says yes
     assert services.get(pg, "llama")["state"] == "retired" and "llama" not in fake.models
     # routing: an assignment for the class, an arm's pin outranks it
     stable.assign(pg, "librarian", "fast", "sonnet", by=ME)
@@ -331,13 +335,12 @@ def test_the_keepers_tool_holds_what_is_consequential_and_names_the_act(pg, fake
     v = glass.ask_view(pg, a1)
     assert v["hold"].pop("args") == {"action": "register", "klass": "fast", "model": "llama3.2",
                                      "name": "llama", "provider": "ollama"}            # W73: the act's args ride the view
-    assert v["status"] == "awaiting-confirm" and v["hold"] == {"tool": "minds", "class": "consequential", "level": "L2"}
-    assert v["reply"] == ("Are you sure? Adding the llama LLM (ollama llama3.2) to the Stable and the gateway is consequential — "
-                          "it is recorded, and you can rest it later. Cancel is the default; a deliberate click confirms.")
+    assert v["status"] == "awaiting-confirm" and v["hold"] == {"tool": "minds", "class": "consequential", "level": "L3-code"}
+    assert v["reply"] == proof.question_for("L3-code", "Adding the llama LLM (ollama llama3.2) to the Stable and the gateway", cls="consequential")
     assert services.get(pg, "llama") is None
     keeper._serve_conn = pg
     with pg.transaction():
-        keeper._confirm_ask(pg.cursor(), a1, True, [ME], proof="L2", by=ME)
+        keeper._confirm_ask(pg.cursor(), a1, True, [ME], proof="L3-code", by=ME)
     ll = services.get(pg, "llama")
     assert ll is not None and ll["kind"] == "mind" and fake.models["llama"]["litellm_params"]["model"] == "ollama/llama3.2"
     assert glass.ask_view(pg, a1)["reply"].startswith("Done, on your word: the llama LLM stands in the Stable — llama — ollama llama3.2 · fast · local · no charge")
@@ -386,11 +389,11 @@ def test_the_stables_doors_hold_and_the_shelf_shows_the_deal(rig, fake):
     seats.govern(rig.port, ME)                    # P7 sp8 row 3a: the Stable's changes are a governing seat's word
     st, out = _post(rig.port, "/minds", {"name": "sonnet", "provider": "anthropic", "model": SONNET, "klass": "standard",
                                           "price": {"in_per_m": 3, "out_per_m": 15}, "person": ME})
-    assert st == 202 and out["level"] == "L2" and out["class"] == "consequential"
+    assert st == 202 and out["level"] == "L3-code" and out["class"] == "consequential"
     v = json.loads(_get(rig.port, "/ask/" + out["held"])[1])
     assert v["status"] == "awaiting-confirm" and v["text"] == "Adding the sonnet LLM (anthropic claude-sonnet-5) to the Stable and the gateway"
-    assert v["reply"].startswith("Are you sure? Adding the sonnet LLM (anthropic claude-sonnet-5) to the Stable and the gateway is consequential — it is recorded")
-    assert v["reply"].count("Are you sure?") == 1                                    # W42: framed once
+    assert v["reply"] == proof.question_for("L3-code", "Adding the sonnet LLM (anthropic claude-sonnet-5) to the Stable and the gateway", cls="consequential")
+    assert v["reply"].count("This needs proof that it is you") == 1                  # W42: framed once
     st, out = _post(rig.port, "/minds/assign", {"subject": "librarian", "klass": "standard", "stall": "haiku", "person": ME})
     assert st == 202
     st, body = _get(rig.port, "/minds")

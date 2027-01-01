@@ -3265,7 +3265,8 @@
       "class": "consequential",
       "needs": "plan",
       "words": "services: register on tavily",
-      "note": null
+      "note": null,
+      "proved": false
      },
      {
       "n": 2,
@@ -3278,7 +3279,8 @@
       "class": "consequential",
       "needs": "plan",
       "words": "seal-record on tavily-notes",
-      "note": null
+      "note": null,
+      "proved": false
      },
      {
       "n": 3,
@@ -3291,7 +3293,8 @@
       "class": "consequential",
       "needs": "plan",
       "words": "seal-record on Tavily-Keys",
-      "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here."
+      "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.",
+      "proved": false
      },
      {
       "n": 4,
@@ -3304,7 +3307,8 @@
       "class": "grave",
       "needs": "moment",
       "words": "erase-record on old-notes",
-      "note": "The plan does not mark this act as grave. The kernel's record says it is, so you are asked at the moment."
+      "note": "The plan does not mark this act as grave. The kernel's record says it is, so you are asked at the moment.",
+      "proved": false
      },
      {
       "n": 5,
@@ -3317,7 +3321,8 @@
       "class": "routine",
       "needs": "nothing",
       "words": "lookup on the notes on record",
-      "note": null
+      "note": null,
+      "proved": false
      }
     ],
     "asks": {
@@ -3333,7 +3338,8 @@
        "class": "consequential",
        "needs": "plan",
        "words": "services: register on tavily",
-       "note": null
+       "note": null,
+       "proved": false
       },
       {
        "n": 2,
@@ -3346,7 +3352,8 @@
        "class": "consequential",
        "needs": "plan",
        "words": "seal-record on tavily-notes",
-       "note": null
+       "note": null,
+       "proved": false
       },
       {
        "n": 3,
@@ -3359,7 +3366,8 @@
        "class": "consequential",
        "needs": "plan",
        "words": "seal-record on Tavily-Keys",
-       "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here."
+       "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.",
+       "proved": false
       }
      ],
      "at_the_moment": [
@@ -3374,7 +3382,8 @@
        "class": "grave",
        "needs": "moment",
        "words": "erase-record on old-notes",
-       "note": "The plan does not mark this act as grave. The kernel's record says it is, so you are asked at the moment."
+       "note": "The plan does not mark this act as grave. The kernel's record says it is, so you are asked at the moment.",
+       "proved": false
       }
      ],
      "reads_only": false,
@@ -3472,7 +3481,8 @@
       "class": null,
       "needs": "none",
       "words": "services: register on tavily",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 2,
@@ -3485,7 +3495,8 @@
       "class": null,
       "needs": "none",
       "words": "seal-record on tavily-notes",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 3,
@@ -3498,7 +3509,8 @@
       "class": null,
       "needs": "none",
       "words": "seal-record on Tavily-Keys",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 4,
@@ -3511,7 +3523,8 @@
       "class": null,
       "needs": "none",
       "words": "erase-record on old-notes",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 5,
@@ -3524,7 +3537,8 @@
       "class": null,
       "needs": "none",
       "words": "lookup on the notes on record",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      }
     ],
     "asks": {
@@ -3692,7 +3706,8 @@
       "class": "routine",
       "needs": "nothing",
       "words": "lookup on the notes",
-      "note": null
+      "note": null,
+      "proved": false
      },
      {
       "n": 2,
@@ -3705,7 +3720,8 @@
       "class": "routine",
       "needs": "nothing",
       "words": "Services: List on the shelf",
-      "note": null
+      "note": null,
+      "proved": false
      },
      {
       "n": 3,
@@ -3718,7 +3734,8 @@
       "class": "routine",
       "needs": "nothing",
       "words": "tavily_search on the web",
-      "note": null
+      "note": null,
+      "proved": false
      }
     ],
     "asks": {
@@ -3789,7 +3806,8 @@
       "class": null,
       "needs": "none",
       "words": "lookup on the notes",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 2,
@@ -3802,7 +3820,8 @@
       "class": null,
       "needs": "none",
       "words": "Services: List on the shelf",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 3,
@@ -3815,7 +3834,8 @@
       "class": null,
       "needs": "none",
       "words": "tavily_search on the web",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      }
     ],
     "asks": {
@@ -4178,7 +4198,8 @@
       "class": "routine",
       "needs": "none",
       "words": "services on tavily",
-      "note": "This tool does several things and the plan does not say which, so the approval cannot cover this act."
+      "note": "This tool does several things and the plan does not say which, so the approval cannot cover this act.",
+      "proved": false
      },
      {
       "n": 2,
@@ -4191,7 +4212,8 @@
       "class": "routine",
       "needs": "none",
       "words": "services: add on tavily",
-      "note": "This tool has no act of that name, so this act cannot run."
+      "note": "This tool has no act of that name, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 3,
@@ -4204,7 +4226,8 @@
       "class": null,
       "needs": "none",
       "words": "crafts: draft on a skill",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 4,
@@ -4217,7 +4240,8 @@
       "class": "routine",
       "needs": "nothing",
       "words": "lookup on the notes",
-      "note": "The plan marks this act as changing something. The kernel's record says it runs without a yes."
+      "note": "The plan marks this act as changing something. The kernel's record says it runs without a yes.",
+      "proved": false
      },
      {
       "n": 5,
@@ -4230,7 +4254,8 @@
       "class": "consequential",
       "needs": "moment",
       "words": "seal-record on notes",
-      "note": null
+      "note": null,
+      "proved": false
      },
      {
       "n": 6,
@@ -4243,7 +4268,8 @@
       "class": "grave",
       "needs": "moment",
       "words": "erase-record on notes",
-      "note": null
+      "note": null,
+      "proved": false
      },
      {
       "n": 7,
@@ -4256,7 +4282,8 @@
       "class": "consequential",
       "needs": "plan",
       "words": "tavily_crawl: crawl on https://example.com",
-      "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here."
+      "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.",
+      "proved": false
      },
      {
       "n": 8,
@@ -4269,7 +4296,8 @@
       "class": "consequential",
       "needs": "plan",
       "words": "minds: retire on haiku",
-      "note": null
+      "note": null,
+      "proved": false
      }
     ],
     "asks": {
@@ -4285,7 +4313,8 @@
        "class": "consequential",
        "needs": "plan",
        "words": "tavily_crawl: crawl on https://example.com",
-       "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here."
+       "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.",
+       "proved": false
       },
       {
        "n": 8,
@@ -4298,7 +4327,8 @@
        "class": "consequential",
        "needs": "plan",
        "words": "minds: retire on haiku",
-       "note": null
+       "note": null,
+       "proved": false
       }
      ],
      "at_the_moment": [
@@ -4313,7 +4343,8 @@
        "class": "consequential",
        "needs": "moment",
        "words": "seal-record on notes",
-       "note": null
+       "note": null,
+       "proved": false
       },
       {
        "n": 6,
@@ -4326,7 +4357,8 @@
        "class": "grave",
        "needs": "moment",
        "words": "erase-record on notes",
-       "note": null
+       "note": null,
+       "proved": false
       }
      ],
      "reads_only": false,
@@ -4430,7 +4462,8 @@
       "class": null,
       "needs": "none",
       "words": "services on tavily",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 2,
@@ -4443,7 +4476,8 @@
       "class": null,
       "needs": "none",
       "words": "services: add on tavily",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 3,
@@ -4456,7 +4490,8 @@
       "class": null,
       "needs": "none",
       "words": "crafts: draft on a skill",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 4,
@@ -4469,7 +4504,8 @@
       "class": null,
       "needs": "none",
       "words": "lookup on the notes",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 5,
@@ -4482,7 +4518,8 @@
       "class": null,
       "needs": "none",
       "words": "seal-record on notes",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 6,
@@ -4495,7 +4532,8 @@
       "class": null,
       "needs": "none",
       "words": "erase-record on notes",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 7,
@@ -4508,7 +4546,8 @@
       "class": null,
       "needs": "none",
       "words": "tavily_crawl: crawl on https://example.com",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 8,
@@ -4521,7 +4560,8 @@
       "class": null,
       "needs": "none",
       "words": "minds: retire on haiku",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      }
     ],
     "asks": {
@@ -4686,7 +4726,8 @@
       "class": "routine",
       "needs": "nothing",
       "words": "lookup on x",
-      "note": null
+      "note": null,
+      "proved": false
      },
      {
       "n": 2,
@@ -4699,7 +4740,8 @@
       "class": null,
       "needs": "none",
       "words": "ghost on y",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      }
     ],
     "asks": {
@@ -4766,7 +4808,8 @@
       "class": null,
       "needs": "none",
       "words": "lookup on x",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      },
      {
       "n": 2,
@@ -4779,7 +4822,8 @@
       "class": null,
       "needs": "none",
       "words": "ghost on y",
-      "note": "No tool of this name is on record, so this act cannot run."
+      "note": "No tool of this name is on record, so this act cannot run.",
+      "proved": false
      }
     ],
     "asks": {
@@ -5450,7 +5494,8 @@
    "name": "plan_strength: none",
    "kind": "plan_strength",
    "input": {
-    "reviews": []
+    "reviews": [],
+    "covered": []
    },
    "expect": {
     "level": "L2"
@@ -5469,7 +5514,8 @@
       "name": "mitl",
       "verdict": "concerns"
      }
-    ]
+    ],
+    "covered": []
    },
    "expect": {
     "level": "L2"
@@ -5488,7 +5534,8 @@
       "name": "mitl",
       "verdict": "stop"
      }
-    ]
+    ],
+    "covered": []
    },
    "expect": {
     "level": "L3-code"
@@ -5503,7 +5550,8 @@
       "name": "security",
       "note": "x"
      }
-    ]
+    ],
+    "covered": []
    },
    "expect": {
     "level": "L2"
@@ -5513,7 +5561,8 @@
    "name": "plan_strength: null",
    "kind": "plan_strength",
    "input": {
-    "reviews": null
+    "reviews": null,
+    "covered": []
    },
    "expect": {
     "level": "L2"
@@ -6074,6 +6123,890 @@
    "expect": {
     "line": null,
     "why": "off"
+   }
+  },
+  {
+   "name": "plan_lines: the tavily plan, against a record whose register needs proof",
+   "kind": "plan_lines",
+   "input": {
+    "body": {
+     "v": "orreth.plan/1",
+     "intention": null,
+     "characteristics": {},
+     "objectives": [
+      {
+       "key": "add-server",
+       "words": "do add-server",
+       "accept": "it is seen done",
+       "by": "toolkeeper",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "it is seen",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "services",
+         "act": "register",
+         "target": "tavily",
+         "kind": "change"
+        }
+       ]
+      },
+      {
+       "key": "keep-notes",
+       "words": "do keep-notes",
+       "accept": "it is seen done",
+       "by": "librarian",
+       "depends": [],
+       "observations": [
+        {
+         "statement": "it is seen",
+         "how": null
+        }
+       ],
+       "acts": [
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "tavily-notes",
+         "kind": "change"
+        },
+        {
+         "tool": "seal-record",
+         "act": null,
+         "target": "Tavily-Keys",
+         "kind": "read"
+        },
+        {
+         "tool": "erase-record",
+         "act": null,
+         "target": "old-notes",
+         "kind": "change"
+        },
+        {
+         "tool": "lookup",
+         "act": null,
+         "target": "the notes on record",
+         "kind": "read"
+        }
+       ]
+      }
+     ],
+     "gaps": []
+    },
+    "record": {
+     "weather": {
+      "consequence": "routine"
+     },
+     "acquire": {
+      "consequence": "routine"
+     },
+     "mark": {
+      "consequence": "routine"
+     },
+     "purge-memory": {
+      "consequence": "consequential"
+     },
+     "add-watch": {
+      "consequence": "consequential"
+     },
+     "draft": {
+      "consequence": "routine"
+     },
+     "bench": {
+      "consequence": "routine"
+     },
+     "propose": {
+      "consequence": "routine"
+     },
+     "services": {
+      "consequence": "consequential",
+      "held_by": {
+       "field": "action",
+       "held": [
+        "register",
+        "version",
+        "retire",
+        "restore"
+       ],
+       "proved": [
+        "register",
+        "retire"
+       ]
+      },
+      "acts": [
+       "register",
+       "check",
+       "version",
+       "retire",
+       "restore",
+       "changes",
+       "list"
+      ]
+     },
+     "minds": {
+      "consequence": "consequential",
+      "held_by": {
+       "field": "action",
+       "held": [
+        "register",
+        "assign",
+        "unassign",
+        "refill",
+        "retire",
+        "restore",
+        "repin"
+       ]
+      },
+      "acts": [
+       "register",
+       "check",
+       "search",
+       "list",
+       "assign",
+       "unassign",
+       "refill",
+       "fuel",
+       "spend",
+       "retire",
+       "restore",
+       "repin",
+       "changes"
+      ]
+     },
+     "lookup": {
+      "consequence": "routine"
+     },
+     "seal-record": {
+      "consequence": "consequential"
+     },
+     "erase-record": {
+      "consequence": "grave"
+     },
+     "tavily_search": {
+      "consequence": "routine"
+     },
+     "tavily_crawl": {
+      "consequence": "consequential"
+     }
+    }
+   },
+   "expect": {
+    "lines": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "kind": "change",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "services: register on tavily",
+      "note": null,
+      "proved": true
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "kind": "change",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "seal-record on tavily-notes",
+      "note": null,
+      "proved": false
+     },
+     {
+      "n": 3,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "Tavily-Keys",
+      "kind": "read",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "seal-record on Tavily-Keys",
+      "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.",
+      "proved": false
+     },
+     {
+      "n": 4,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "erase-record",
+      "act": null,
+      "target": "old-notes",
+      "kind": "change",
+      "class": "grave",
+      "needs": "moment",
+      "words": "erase-record on old-notes",
+      "note": "The plan does not mark this act as grave. The kernel's record says it is, so you are asked at the moment.",
+      "proved": false
+     },
+     {
+      "n": 5,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "lookup",
+      "act": null,
+      "target": "the notes on record",
+      "kind": "read",
+      "class": "routine",
+      "needs": "nothing",
+      "words": "lookup on the notes on record",
+      "note": null,
+      "proved": false
+     }
+    ],
+    "asks": {
+     "covered": [
+      {
+       "n": 1,
+       "objective": "add-server",
+       "by": "toolkeeper",
+       "tool": "services",
+       "act": "register",
+       "target": "tavily",
+       "kind": "change",
+       "class": "consequential",
+       "needs": "plan",
+       "words": "services: register on tavily",
+       "note": null,
+       "proved": true
+      },
+      {
+       "n": 2,
+       "objective": "keep-notes",
+       "by": "librarian",
+       "tool": "seal-record",
+       "act": null,
+       "target": "tavily-notes",
+       "kind": "change",
+       "class": "consequential",
+       "needs": "plan",
+       "words": "seal-record on tavily-notes",
+       "note": null,
+       "proved": false
+      },
+      {
+       "n": 3,
+       "objective": "keep-notes",
+       "by": "librarian",
+       "tool": "seal-record",
+       "act": null,
+       "target": "Tavily-Keys",
+       "kind": "read",
+       "class": "consequential",
+       "needs": "plan",
+       "words": "seal-record on Tavily-Keys",
+       "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.",
+       "proved": false
+      }
+     ],
+     "at_the_moment": [
+      {
+       "n": 4,
+       "objective": "keep-notes",
+       "by": "librarian",
+       "tool": "erase-record",
+       "act": null,
+       "target": "old-notes",
+       "kind": "change",
+       "class": "grave",
+       "needs": "moment",
+       "words": "erase-record on old-notes",
+       "note": "The plan does not mark this act as grave. The kernel's record says it is, so you are asked at the moment.",
+       "proved": false
+      }
+     ],
+     "reads_only": false,
+     "found": [
+      "seal-record on Tavily-Keys: The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.",
+      "erase-record on old-notes: The plan does not mark this act as grave. The kernel's record says it is, so you are asked at the moment."
+     ]
+    }
+   }
+  },
+  {
+   "name": "plan_strength: a covered line needs proof",
+   "kind": "plan_strength",
+   "input": {
+    "reviews": [],
+    "covered": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "kind": "change",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "services: register on tavily",
+      "note": null,
+      "proved": true
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "kind": "change",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "seal-record on tavily-notes",
+      "note": null,
+      "proved": false
+     },
+     {
+      "n": 3,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "Tavily-Keys",
+      "kind": "read",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "seal-record on Tavily-Keys",
+      "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.",
+      "proved": false
+     }
+    ]
+   },
+   "expect": {
+    "level": "L3-code"
+   }
+  },
+  {
+   "name": "plan_strength: no covered line needs proof",
+   "kind": "plan_strength",
+   "input": {
+    "reviews": [],
+    "covered": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "kind": "change",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "services: register on tavily",
+      "note": null,
+      "proved": false
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "kind": "change",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "seal-record on tavily-notes",
+      "note": null,
+      "proved": false
+     },
+     {
+      "n": 3,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "Tavily-Keys",
+      "kind": "read",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "seal-record on Tavily-Keys",
+      "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.",
+      "proved": false
+     }
+    ]
+   },
+   "expect": {
+    "level": "L2"
+   }
+  },
+  {
+   "name": "plan_strength: a reviewer said stop, and a line needs proof",
+   "kind": "plan_strength",
+   "input": {
+    "reviews": [
+     {
+      "name": "security",
+      "verdict": "stop"
+     }
+    ],
+    "covered": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "kind": "change",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "services: register on tavily",
+      "note": null,
+      "proved": true
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "kind": "change",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "seal-record on tavily-notes",
+      "note": null,
+      "proved": false
+     },
+     {
+      "n": 3,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "Tavily-Keys",
+      "kind": "read",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "seal-record on Tavily-Keys",
+      "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.",
+      "proved": false
+     }
+    ]
+   },
+   "expect": {
+    "level": "L3-code"
+   }
+  },
+  {
+   "name": "plan_approve_words: a covered line needs proof",
+   "kind": "plan_approve_words",
+   "input": {
+    "words": "add the Tavily tool server",
+    "version": 2,
+    "covered": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "kind": "change",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "services: register on tavily",
+      "note": null,
+      "proved": true
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "kind": "change",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "seal-record on tavily-notes",
+      "note": null,
+      "proved": false
+     },
+     {
+      "n": 3,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "Tavily-Keys",
+      "kind": "read",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "seal-record on Tavily-Keys",
+      "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.",
+      "proved": false
+     }
+    ],
+    "moment": [],
+    "stops": []
+   },
+   "expect": {
+    "ask": "Approve the plan for your job \u201cadd the Tavily tool server\u201d (version 2)? One yes covers 3 acts, each once and only as written: services: register on tavily; seal-record on tavily-notes; seal-record on Tavily-Keys. This plan takes something off the shelf, or brings a tool, a tool server or a model onto it, so this yes needs proof that it is you: type the six digits from your authenticator, then confirm (or use your passkey, if you have added one). Cancel is the default, and doing nothing cancels.",
+    "approved": "the plan for \u201cadd the Tavily tool server\u201d is approved. 3 acts on it run without asking you again, each once. Anything not on the plan stops and asks you",
+    "job": "add the Tavily tool server"
+   }
+  },
+  {
+   "name": "plan_approve_words: a line needs proof and a reviewer said stop",
+   "kind": "plan_approve_words",
+   "input": {
+    "words": "add the Tavily tool server",
+    "version": 2,
+    "covered": [
+     {
+      "n": 1,
+      "objective": "add-server",
+      "by": "toolkeeper",
+      "tool": "services",
+      "act": "register",
+      "target": "tavily",
+      "kind": "change",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "services: register on tavily",
+      "note": null,
+      "proved": true
+     },
+     {
+      "n": 2,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "tavily-notes",
+      "kind": "change",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "seal-record on tavily-notes",
+      "note": null,
+      "proved": false
+     },
+     {
+      "n": 3,
+      "objective": "keep-notes",
+      "by": "librarian",
+      "tool": "seal-record",
+      "act": null,
+      "target": "Tavily-Keys",
+      "kind": "read",
+      "class": "consequential",
+      "needs": "plan",
+      "words": "seal-record on Tavily-Keys",
+      "note": "The plan marks this act as only reading. The kernel's record says it changes something, so it is listed here.",
+      "proved": false
+     }
+    ],
+    "moment": [],
+    "stops": [
+     "Security said this plan must not go on"
+    ]
+   },
+   "expect": {
+    "ask": "Approve the plan for your job \u201cadd the Tavily tool server\u201d (version 2)? One yes covers 3 acts, each once and only as written: services: register on tavily; seal-record on tavily-notes; seal-record on Tavily-Keys. Security said this plan must not go on. Going on means you are overruling that, so this yes needs proof that it is you: type the six digits from your authenticator, then confirm (or use your passkey, if you have added one). Cancel is the default, and doing nothing cancels.",
+    "approved": "the plan for \u201cadd the Tavily tool server\u201d is approved. 3 acts on it run without asking you again, each once. Anything not on the plan stops and asks you",
+    "job": "add the Tavily tool server"
+   }
+  },
+  {
+   "name": "plan_proved: services / register",
+   "kind": "plan_proved",
+   "input": {
+    "decl": {
+     "consequence": "consequential",
+     "held_by": {
+      "field": "action",
+      "held": [
+       "register",
+       "version",
+       "retire",
+       "restore"
+      ],
+      "proved": [
+       "register",
+       "retire"
+      ]
+     },
+     "acts": [
+      "register",
+      "check",
+      "version",
+      "retire",
+      "restore",
+      "changes",
+      "list"
+     ]
+    },
+    "act": "register"
+   },
+   "expect": {
+    "proved": true
+   }
+  },
+  {
+   "name": "plan_proved: services / retire",
+   "kind": "plan_proved",
+   "input": {
+    "decl": {
+     "consequence": "consequential",
+     "held_by": {
+      "field": "action",
+      "held": [
+       "register",
+       "version",
+       "retire",
+       "restore"
+      ],
+      "proved": [
+       "register",
+       "retire"
+      ]
+     },
+     "acts": [
+      "register",
+      "check",
+      "version",
+      "retire",
+      "restore",
+      "changes",
+      "list"
+     ]
+    },
+    "act": "retire"
+   },
+   "expect": {
+    "proved": true
+   }
+  },
+  {
+   "name": "plan_proved: services / restore",
+   "kind": "plan_proved",
+   "input": {
+    "decl": {
+     "consequence": "consequential",
+     "held_by": {
+      "field": "action",
+      "held": [
+       "register",
+       "version",
+       "retire",
+       "restore"
+      ],
+      "proved": [
+       "register",
+       "retire"
+      ]
+     },
+     "acts": [
+      "register",
+      "check",
+      "version",
+      "retire",
+      "restore",
+      "changes",
+      "list"
+     ]
+    },
+    "act": "restore"
+   },
+   "expect": {
+    "proved": false
+   }
+  },
+  {
+   "name": "plan_proved: services / check",
+   "kind": "plan_proved",
+   "input": {
+    "decl": {
+     "consequence": "consequential",
+     "held_by": {
+      "field": "action",
+      "held": [
+       "register",
+       "version",
+       "retire",
+       "restore"
+      ],
+      "proved": [
+       "register",
+       "retire"
+      ]
+     },
+     "acts": [
+      "register",
+      "check",
+      "version",
+      "retire",
+      "restore",
+      "changes",
+      "list"
+     ]
+    },
+    "act": "check"
+   },
+   "expect": {
+    "proved": false
+   }
+  },
+  {
+   "name": "plan_proved: services / None",
+   "kind": "plan_proved",
+   "input": {
+    "decl": {
+     "consequence": "consequential",
+     "held_by": {
+      "field": "action",
+      "held": [
+       "register",
+       "version",
+       "retire",
+       "restore"
+      ],
+      "proved": [
+       "register",
+       "retire"
+      ]
+     },
+     "acts": [
+      "register",
+      "check",
+      "version",
+      "retire",
+      "restore",
+      "changes",
+      "list"
+     ]
+    },
+    "act": null
+   },
+   "expect": {
+    "proved": false
+   }
+  },
+  {
+   "name": "plan_proved: minds / register",
+   "kind": "plan_proved",
+   "input": {
+    "decl": {
+     "consequence": "consequential",
+     "held_by": {
+      "field": "action",
+      "held": [
+       "register",
+       "assign",
+       "unassign",
+       "refill",
+       "retire",
+       "restore",
+       "repin"
+      ],
+      "proved": [
+       "register",
+       "retire"
+      ]
+     },
+     "acts": [
+      "register",
+      "check",
+      "search",
+      "list",
+      "assign",
+      "unassign",
+      "refill",
+      "fuel",
+      "spend",
+      "retire",
+      "restore",
+      "repin",
+      "changes"
+     ]
+    },
+    "act": "register"
+   },
+   "expect": {
+    "proved": true
+   }
+  },
+  {
+   "name": "plan_proved: minds / assign",
+   "kind": "plan_proved",
+   "input": {
+    "decl": {
+     "consequence": "consequential",
+     "held_by": {
+      "field": "action",
+      "held": [
+       "register",
+       "assign",
+       "unassign",
+       "refill",
+       "retire",
+       "restore",
+       "repin"
+      ],
+      "proved": [
+       "register",
+       "retire"
+      ]
+     },
+     "acts": [
+      "register",
+      "check",
+      "search",
+      "list",
+      "assign",
+      "unassign",
+      "refill",
+      "fuel",
+      "spend",
+      "retire",
+      "restore",
+      "repin",
+      "changes"
+     ]
+    },
+    "act": "assign"
+   },
+   "expect": {
+    "proved": false
+   }
+  },
+  {
+   "name": "plan_proved: draft / cut",
+   "kind": "plan_proved",
+   "input": {
+    "decl": {
+     "consequence": "grave",
+     "held_by": {
+      "field": "action",
+      "held": [
+       "cut"
+      ]
+     },
+     "acts": [
+      "draft",
+      "cut"
+     ]
+    },
+    "act": "cut"
+   },
+   "expect": {
+    "proved": false
    }
   }
  ]

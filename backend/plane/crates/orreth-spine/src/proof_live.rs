@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A5c LEVEL 4: managers, stand-ins, the second-person check, another person's lost passkey · 2026-12-22
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops: the kernel HOLDS its own act (`hold_kernel_act`) · 2026-09-23
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — `pace_of` · `pace_view` · `hold_pace` · `pace_in` · 2026-12-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): an act that asks for proof and is not grave: `PROVED_LEVEL`, the question's words by class, the held “add a tool server” settled · 2027-01-01
 //! The proof ladder on the ground — mirrors the live half of
 //! `orreth_spine.proof` (canon 0001 P12 · 0005 P6 sp1): the authenticator
 //! enrolled once through the door and confirmed by its first code (re-enrolling
@@ -466,7 +467,7 @@ pub async fn hold_kernel_act_group(
     let question = if crate::proof::whole_question(tool, person) {   // W166 · W168
         capital.clone()
     } else {
-        crate::proof::question_for(level, &capital, needs_code)
+        crate::proof::question_for_class(level, &capital, needs_code, cls)
     };
     let question = if level == "L3-master" && about.is_none() {
         // 0.3.0 A5c: the question names the manager where one is recorded
@@ -491,7 +492,7 @@ pub async fn hold_kernel_act_group(
     let q_shape = if crate::proof::whole_question(tool, person) {
         None
     } else {
-        Some(crate::proof::question_shape(level, &capital, needs_code, second.as_deref(), held.get("group")))
+        Some(crate::proof::question_shape_class(level, &capital, needs_code, second.as_deref(), held.get("group"), cls))
     };
     let q_shape = crate::reply::dumps(q_shape.as_ref(), "awaiting-confirm");
     let mut payload = json!({"ref": ask_id, "hash": content_hash(&Value::String(text.into())),

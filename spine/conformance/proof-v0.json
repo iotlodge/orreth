@@ -302,6 +302,132 @@
     "level": "L3-master",
     "needs_code": true
    }
+  },
+  {
+   "name": "proof_question_class: L3-code / consequential",
+   "kind": "proof_question_class",
+   "input": {
+    "level": "L3-code",
+    "what": "Retiring the weather tool",
+    "cls": "consequential"
+   },
+   "expect": {
+    "words": "This needs proof that it is you. Retiring the weather tool changes what the kernel and its agents can use, and it is recorded under your name. Type the six digits from your authenticator, then confirm (or use your passkey, if you have added one) \u2014 cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest.",
+    "shape": {
+     "v": 1,
+     "answer": "This needs proof that it is you: Retiring the weather tool.",
+     "details": [
+      {
+       "kind": "steps",
+       "title": "What it takes",
+       "items": [
+        "Type the six digits from your authenticator, or use your passkey if you have added one, and confirm."
+       ]
+      },
+      {
+       "kind": "list",
+       "title": "Good to know",
+       "items": [
+        "It changes what the kernel and its agents can use, and it is recorded under your name.",
+        "Cancel is the default, and doing nothing cancels.",
+        "Three wrong codes put this act to rest."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "proof_question_class: L3-code / grave",
+   "kind": "proof_question_class",
+   "input": {
+    "level": "L3-code",
+    "what": "Retiring the weather tool",
+    "cls": "grave"
+   },
+   "expect": {
+    "words": "This needs proof that it is you. Retiring the weather tool is a grave act, and it is recorded under your name. Type the six digits from your authenticator, then confirm (or use your passkey, if you have added one) \u2014 cancel is the default, and doing nothing cancels. Three wrong codes put this act to rest.",
+    "shape": {
+     "v": 1,
+     "answer": "This needs proof that it is you: Retiring the weather tool.",
+     "details": [
+      {
+       "kind": "steps",
+       "title": "What it takes",
+       "items": [
+        "Type the six digits from your authenticator, or use your passkey if you have added one, and confirm."
+       ]
+      },
+      {
+       "kind": "list",
+       "title": "Good to know",
+       "items": [
+        "It is a grave act, recorded under your name.",
+        "Cancel is the default, and doing nothing cancels.",
+        "Three wrong codes put this act to rest."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "proof_question_class: L2 / consequential",
+   "kind": "proof_question_class",
+   "input": {
+    "level": "L2",
+    "what": "Retiring the weather tool",
+    "cls": "consequential"
+   },
+   "expect": {
+    "words": "Are you sure? Retiring the weather tool is consequential \u2014 it is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms.",
+    "shape": {
+     "v": 1,
+     "answer": "Are you sure? Retiring the weather tool.",
+     "details": [
+      {
+       "kind": "list",
+       "title": "Good to know",
+       "items": [
+        "It is recorded, and you can restore it later.",
+        "Cancel is the default; a deliberate click confirms."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "proof_question_class: L3-master / grave",
+   "kind": "proof_question_class",
+   "input": {
+    "level": "L3-master",
+    "what": "Removing a person",
+    "cls": "grave"
+   },
+   "expect": {
+    "words": "This needs a second named person. Removing a person is grave: a declared master \u2014 never you \u2014 confirms it with a click. Cancel is the default, and doing nothing cancels.",
+    "shape": {
+     "v": 1,
+     "answer": "This needs a second named person: Removing a person.",
+     "details": [
+      {
+       "kind": "steps",
+       "title": "What it takes",
+       "items": [
+        "A second named person, never you, confirms it with a click."
+       ]
+      },
+      {
+       "kind": "list",
+       "title": "Good to know",
+       "items": [
+        "Cancel is the default, and doing nothing cancels."
+       ]
+      }
+     ]
+    }
+   }
   }
  ]
 }

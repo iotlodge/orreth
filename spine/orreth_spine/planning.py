@@ -10,6 +10,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the plan limits are told up front; a plan over a limit keeps what was learned; an agent that could not think stops the job with the true reason; the critic's earlier points are carried; a reviewer is asked about its own objective; a plan to build what is missing that cannot build it says so · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): a plan that says itself it cannot build its part never starts by itself; the planner is told a target is a name alone · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the planner is told how a draft is published, to name the tools a server gives, and to register before the review · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the plan's question and page take the strength of the strongest covered line · 2027-01-01
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -924,7 +925,7 @@ def approve(conn, intention_id: str, *, person: str, session: str | None = None)
     from . import proof
     row, it, plan = _proposed(conn, intention_id, person)
     asks_ = plans.asks_by_record(plan["body"], plans.tool_record(conn))
-    level = plans.strength(row["reviews"])
+    level = plans.strength(row["reviews"], asks_["covered"])
     cur = conn.cursor()
     cur.execute("SELECT ask_id FROM spine_asks WHERE scope = %s AND status = 'awaiting-confirm' AND served_by = %s AND person = %s"
                 " AND held IS NOT NULL AND held::jsonb->>'tool' = %s AND held::jsonb->'args'->>'plan_id' = %s ORDER BY asked_at DESC LIMIT 1",
@@ -936,7 +937,7 @@ def approve(conn, intention_id: str, *, person: str, session: str | None = None)
         conn, text=(closing.evolve_approve_words(ev_["name"], closing.next_version(conn, ev_)) if ev_ else
                     plans.approve_ask_words(it["words"], plan["version"], asks_["covered"], asks_["at_the_moment"], headline(row["reviews"]))),
         person=person, tool=plans.APPROVE_TOOL, args={"plan_id": plan["plan_id"], "pin": plan["pin"], "intention_id": intention_id},
-        level=level, session=session, cls="grave" if level == "L3-code" else "consequential")
+        level=level, session=session, cls="grave" if plans.strength(row["reviews"]) == "L3-code" else "consequential")
     return {"held": held, "level": level, "plan_id": plan["plan_id"], "covered": len(asks_["covered"]),
             "at_the_moment": len(asks_["at_the_moment"])}
 
@@ -1012,7 +1013,7 @@ def view(conn, intention_id: str, *, person: str) -> dict:
     page["headline"] = headline(row["reviews"])
     page["plan"] = None if plan is None else {k: plan[k] for k in ("plan_id", "version", "pin", "state", "body")}
     page["asks"] = plans.asks_by_record(plan["body"], plans.tool_record(conn)) if plan else None   # slice 4: by the kernel's record, never the planner's marks alone
-    page["level"] = plans.strength(row["reviews"]) if plan and plan["state"] == "proposed" else None
+    page["level"] = plans.strength(row["reviews"], page["asks"]["covered"]) if plan and plan["state"] == "proposed" else None
     page["lines"] = plans.lines_of(conn, plan["plan_id"]) if plan and plan["state"] in ("approved", "closed") else []
     page["waiting"] = plans.waiting(conn, intention_id)
     page["work"] = None                              # slice 5: the work on the plan, as its picture, once the kernel has laid it out

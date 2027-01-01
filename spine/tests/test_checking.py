@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8c, THE KERNEL CHECKS "DONE" FOR ITSELF (JB's word 2026-12-31: "just finished answering 1-18. let's get back to work") · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's decisions 4 and 5, 2026-12-31): a step done in part is put to its owner; accept stays after a refused check · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a step's line about its own job being closed is nothing to wait for; the planner is told never to write it · 2027-01-01
 """Section 8c's laws: an agent's report of done only starts a check. Each line of
 what must be seen true is checked by the kernel's own record, by a second agent,
 or by the person; the kernel adds a line for each approved act; the next
@@ -10,6 +11,7 @@ deliberate yes that the record keeps as a person's; and the close counts it all.
 No model runs here: the agents' and the critic's replies are written by the test."""
 import pytest
 
+from orreth_spine import proof  # noqa: E402
 from orreth_spine import checking, closing, delivery, dispatch, gaps, intent, planning, plans
 from tests.test_approval import _did, _door
 from tests.test_delivery import CREW, _approved, _row, _says, _states
@@ -148,7 +150,7 @@ def test_a_check_that_still_does_not_see_it_stops_the_job_for_its_owner(pg, worl
     held = delivery.accept(pg, iid, "keep-notes", person=me)
     assert held["level"] == "L2" and "the record says that a person accepted it, not that it was shown" in _ask(pg, held["held"])["reply"]
     assert _states(pg, iid) == {"keep-notes": "unseen"}, "nothing is accepted until the yes"
-    dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
+    dispatch.confirm_ask(pg, held["held"], approve=True, person=me, code=proof.totp(proof.active_secret(pg, me)))
     assert _states(pg, iid) == {"keep-notes": "done"}
     assert _lines(pg, iid, "keep-notes")[3:] == [(2, 1, "kernel", "shows"), (2, 2, "agent", "yours"), (2, 3, "kernel", "accepted")]
     delivery.turn(pg)
@@ -212,7 +214,7 @@ def test_accept_stays_when_a_check_refused_and_the_agent_then_gave_no_answer(pg,
     held = delivery.accept(pg, iid, "keep-notes", person=me)
     assert checking.NOT_SHOWN_ACT in _ask(pg, held["held"])["reply"], "the question says what the check did not see"
     assert _states(pg, iid) == {"keep-notes": "failed"}, "nothing is accepted until the yes"
-    dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
+    dispatch.confirm_ask(pg, held["held"], approve=True, person=me, code=proof.totp(proof.active_secret(pg, me)))
     assert _states(pg, iid) == {"keep-notes": "done"}
     assert _lines(pg, iid, "keep-notes") == [(1, 1, "kernel", "shows"), (1, 2, "agent", "shows"), (1, 3, "kernel", "accepted")]
     assert delivery.view(pg, iid, person=me)["objectives"][0]["may_accept"] is False
@@ -226,6 +228,9 @@ def test_what_the_kernel_reads_for_itself_and_how_a_plan_is_held_to_it(pg, world
     assert delivery.kernel_check(pg, plan, "on-shelf", "seal-record") == ("shows", "seal-record is one of the kernel's own tools.")
     assert delivery.kernel_check(pg, plan, "on-shelf", "tavily") == ("does-not-show", "Nothing called tavily is on the shelf.")
     assert delivery.kernel_check(pg, plan, "published", "no-such-skill")[0] == "does-not-show"
+    # JB's first real job, 2027-01-01: a step's line "this job is closed" about its OWN job can never pass while the step is open
+    assert delivery.kernel_check(pg, dict(plan, intention_id="int_0123456789ab@local"), "job-closed", "int_0123456789ab@local") == ("shows", checking.OWN_JOB)
+    assert delivery.kernel_check(pg, plan, "job-closed", "int_0000000000ab@local")[0] == "does-not-show"      # another job is still read from the record
     assert delivery.kernel_check(pg, plan, "record", "no-such-key")[0] == "does-not-show"
     assert delivery.kernel_check(pg, plan, "job-closed", "int_none") == ("does-not-show", "The job int_none is not closed.")
     assert delivery.kernel_check(pg, plan, "act-used", "1") == ("does-not-show", checking.NOT_SHOWN_ACT)

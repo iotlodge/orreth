@@ -209,6 +209,45 @@ pub fn minds_phrase(args: &Value) -> String {
     }
 }
 
+/// `tools.proved`: does this call need proof that it is the person (`held_by.proved`)?
+pub fn proved(decl: &Value, args: &Value) -> bool {
+    let hb = &decl["held_by"];
+    let Some(f) = hb["field"].as_str().filter(|f| !f.is_empty()) else { return false };
+    let act = or_empty(&args[f]);
+    hb["proved"].as_array().is_some_and(|a| a.iter().any(|v| v.as_str() == Some(act.as_str())))
+}
+
+/// `tools.level_of`: the strength of the yes one held call asks.
+pub fn level_of(decl: &Value, args: &Value, cls: &str) -> &'static str {
+    if cls == "consequential" && proved(decl, args) {
+        return crate::proof::PROVED_LEVEL;
+    }
+    crate::proof::level_for(cls, master(decl)).unwrap_or("L2")
+}
+
+/// `tools.phrase_of`: a held tool call as a bare phrase, for the question that asks for proof.
+pub fn phrase_of(tool: &str, args: &Value) -> String {
+    let cap = |s: String| {
+        let mut c = s.chars();
+        match c.next() {
+            Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+            None => s,
+        }
+    };
+    match tool {
+        "services" => {
+            let act = or_empty(&args["action"]);
+            match act.as_str() {
+                "register" => cap(crate::mcp::register_words(args)),
+                "retire" => format!("Retiring the {} service", if crate::py::truthy(&args["name"]) { crate::py::python_str(&args["name"]) } else { String::new() }),
+                _ => format!("The {} act", if act.is_empty() { "services" } else { &act }),
+            }
+        }
+        "minds" => cap(minds_phrase(args)),
+        _ => format!("The {tool} act"),
+    }
+}
+
 /// `tools.interlock_words_for`: the question a person is asked when a tool's act waits for their yes.
 /// The keepers' two tools name the act (what happens, that it is recorded); any other tool is asked
 /// about by its name.

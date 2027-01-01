@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 3, THE GATE (a): the seat at every test's door · 2026-09-26
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the proofs follow the stronger approvals (code or passkey for retire and register) · 2027-01-01
 """The seat at the test's door (P7 sp8 row 3). Every door now reads the person from
 the SEAT TOKEN, never the body — so a test that knocks must sit first. This helper
 runs the same ceremony a human runs in the glass, through the doors alone: the
@@ -206,3 +207,17 @@ def post(port: int, path: str, obj, person: str | None = None):
 def unseated(port: int, method: str, path: str, obj=None, headers=None):
     """A bare knock — no seat, or the headers given (a forged one, an origin) — for the gate's own tests."""
     return _raw(port, method, path, obj, headers)
+
+
+def code_of(pg, person: str) -> str:
+    """A right six-digit code for this person, now. Enrols them first when they have no authenticator
+    (JB, 2027-01-01: taking something off the shelf, and bringing a tool, a tool server or a model onto it,
+    need the code or the passkey, so the older proofs of those acts give one)."""
+    from orreth_spine import proof
+    secret = proof.active_secret(pg, person)
+    if secret is None:
+        made = proof.enroll(pg, person)
+        proof.confirm_enrollment(pg, person, proof.totp(made["secret"]))
+        secret = made["secret"]
+    return proof.totp(secret)
+

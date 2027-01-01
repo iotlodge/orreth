@@ -30,6 +30,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — a held tool's question says why the job's plan does not cover it (`hold.job`) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"): each objective to its agent, and the live picture — an agent serving one objective of an approved plan is offered the reply tool, so its “could not” is typed · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's decision 3, 2026-12-31): the question for a draft's publish names what would be published · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the question for an act that asks for proof and is not grave · 2027-01-01
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -1370,11 +1371,8 @@ class Resident:
                 question = interlock_words_for(held["tool"], held.get("args") or {})   # W23: rule 11's words · W30: the act NAMED
             else:                                # P6 sp1: the demand rises
                 from .proof import question_for
-                what = f"The {held['tool']} act"
-                if held["tool"] == "draft":      # decision 3 (JB, 2026-12-31): the question names what would be published
-                    from .tools import cut_words
-                    what = cut_words(held.get("args") or {})
-                question = question_for(held["level"], what)
+                from .tools import phrase_of     # the question names the act: what would be published, which tools would land
+                question = question_for(held["level"], phrase_of(held["tool"], held.get("args") or {}), cls=held["class"])
             if held.get("probation"):            # 0.3.0 A5b: say why it waits, and whose yes it needs
                 from .identities import probation_hold_words
                 question = probation_hold_words(self.name, held["tool"]) + " " + question

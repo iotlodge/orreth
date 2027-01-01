@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — `propose`: a draft becomes the plan proposed to its owner · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"): one approval, and the door reads the plan — a plan's acts read against the kernel's own record of its tools (`lines` · `asks_by_record`), the one approval and its lines (`approve_in` · `approve_by_rule` · `refuse`), and what the tool door asks before it holds an act (`cover`) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `target_name`: a bracketed note after a target's name no longer stops an approved act from matching · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): `proved`: a line that needs the code or the passkey; a plan's approval is as strong as its strongest line · 2027-01-01
 """THE PLAN IS A RECORD.
 
 Before this, a plan was one sentence the planner gave, used and forgotten. A
@@ -255,6 +256,13 @@ def class_of(decl, act: str | None) -> str | None:
     return cls
 
 
+def proved(decl, act: str | None) -> bool:
+    """Does the kernel's record say this act of a tool needs proof that it is the person (the code or the
+    passkey)? Taking something off the shelf, and bringing a tool, a tool server or a model onto it."""
+    hb = decl.get("held_by") if isinstance(decl, dict) else None
+    return isinstance(hb, dict) and _low(act) in [str(v).lower() for v in hb.get("proved") or []]
+
+
 def record_of(decl: dict) -> dict:
     """What the kernel's record keeps of one tool for reading a plan: its class, and for a tool of
     several acts the argument that names the act, the acts it has, and which of them wait for a yes."""
@@ -263,6 +271,8 @@ def record_of(decl: dict) -> dict:
     f = act_field(decl)
     if f:
         out["held_by"] = {"field": f, "held": [str(v) for v in decl["held_by"].get("held") or []]}
+        if decl["held_by"].get("proved"):     # JB, 2027-01-01: the acts that need proof that it is the person
+            out["held_by"]["proved"] = [str(v) for v in decl["held_by"]["proved"]]
         enum = (((decl.get("input_schema") or {}).get("properties") or {}).get(f) or {}).get("enum")
         if isinstance(enum, list):
             out["acts"] = [str(v) for v in enum]
@@ -295,7 +305,8 @@ def lines(body: dict, record: dict) -> list[dict]:
             else:
                 needs, note = "nothing", (NOTE_SAYS_CHANGE if kind == "change" else None)
             out.append({"n": n, "objective": o.get("key"), "by": o.get("by"), "tool": a.get("tool"), "act": a.get("act"),
-                        "target": a.get("target"), "kind": kind, "class": cls, "needs": needs, "words": line_words(a), "note": note})
+                        "target": a.get("target"), "kind": kind, "class": cls, "needs": needs, "words": line_words(a), "note": note,
+                        "proved": needs == "plan" and proved(decl, act)})
     return out
 
 
@@ -342,10 +353,14 @@ def pick(the_lines, used, agent: str, tool: str, act: str | None, target: str | 
     return {"line": None, "why": "used" if spent else "off"}
 
 
-def strength(reviews) -> str:
-    """The proof one approval of a plan asks. A deliberate yes; the six-digit code when a reviewer said
-    the plan must not go on, because the person is then overruling it."""
-    return "L3-code" if any((r or {}).get("verdict") == "stop" for r in reviews or []) else "L2"
+def strength(reviews, covered=None) -> str:
+    """The proof one approval of a plan asks. A deliberate yes; the six-digit code or the passkey when a
+    reviewer said the plan must not go on (the person is then overruling it), or when the yes would cover
+    an act that needs that proof by itself: a plan's approval is as strong as its strongest line
+    (JB, 2027-01-01)."""
+    if any((r or {}).get("verdict") == "stop" for r in reviews or []):
+        return "L3-code"
+    return "L3-code" if any((x or {}).get("proved") for x in covered or []) else "L2"
 
 
 def job_words(words) -> str:
@@ -355,6 +370,9 @@ def job_words(words) -> str:
 
 def _count(n: int, one: str, many: str) -> str:
     return f"{n} {one if n == 1 else many}"
+
+
+PROVED_SAYS = ("This plan takes something off the shelf, or brings a tool, a tool server or a model onto it, so this yes needs proof that it is you:")
 
 
 def approve_ask_words(words, version: int, covered, moment, stops) -> str:
@@ -370,6 +388,8 @@ def approve_ask_words(words, version: int, covered, moment, stops) -> str:
     if stops:
         out += (" " + " ".join(x if x.endswith((".", "!", "?")) else x + "." for x in stops) + " Going on means you are overruling that, so this yes needs proof that it is you:"
                 " type the six digits from your authenticator, then confirm (or use your passkey, if you have added one).")
+    elif any((x or {}).get("proved") for x in covered or []):
+        out += (" " + PROVED_SAYS + " type the six digits from your authenticator, then confirm (or use your passkey, if you have added one).")
     return out + " Cancel is the default, and doing nothing cancels."
 
 

@@ -5,6 +5,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, re-base sp1: the four Python-only doors cross to the Rust kernel — the pure parts named (`ask_text` · `kind_name`) so the fixtures pin them · 2026-09-28
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: 0009 and 0010 join the ontology v0 corpus (the Orreth-skill law) · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): an act that asks for proof and is not grave reads as “consider” · 2027-01-01
 """MITL v0 — the Master Mind In the Loop (canon 0001 · 0004 · 0005 P6 sp3).
 
 The specialist of Orreth as a firmware body of the third kind: the same
@@ -607,7 +608,8 @@ def verdict(touches: dict) -> str:
     intention, or any act held at L3, is grave; a change that touches a
     standing intention, a consequential act, or what bodies wear is
     'consider'; the rest is low."""
-    if touches.get("kernel") or str(touches.get("level") or "").startswith("L3"):
+    # JB, 2027-01-01: an act that asks for proof but is not grave (taking something off the shelf, bringing a tool in) is "consider"
+    if touches.get("kernel") or (str(touches.get("level") or "").startswith("L3") and touches.get("class") != "consequential"):
         return VERDICTS[2]
     if (touches.get("intentions") or touches.get("class") == "consequential"
             or touches.get("kind") in ("intention", "template", "binding", "placement")):

@@ -6,6 +6,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp2 THE SHELF WIDENED: the craft kinds (template · prompt · skill · policy · graph · binding · golden) on the one shelf — addressed, never minted; a source's repo form; "in use by N" · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): a model with no person's yes is not pinged · 2026-12-21
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): retire needs the code or the passkey · 2027-01-01
 """The services registry v0 (canon 0005 P6.5 sp1 · 0009 §3 "one ladder, two
 keepers" · 0018 services as identities · 0059 the env-secrets law).
 
@@ -85,7 +86,7 @@ KERNEL = "the kernel"
 _UNSET = object()                                # "use the rig's HOME" (P6.5 sp2: the keeper's door has no home of its own)
 HOME: str | os.PathLike | None = None            # where the rig keeps the services' seeds; None = ephemeral (tests)
 RETIRE_TOOL = "service.retire"                   # the kernel's own held act
-RETIRE_CLASS, RETIRE_LEVEL = "consequential", "L2"
+RETIRE_CLASS, RETIRE_LEVEL = "consequential", "L3-code"   # JB, 2027-01-01: taking anything off the shelf needs the code or the passkey; before, a click
 GROUND_LOCATOR = "SPINE_PG"                      # the ground's dial (rails.py); a default stands
 
 
@@ -129,7 +130,7 @@ def retire_proposal_words(who: str, name: str, kind: str, n: int, detail) -> str
     answers. The kernel asks it as it stands."""
     return (f"{who} proposes retiring the {name} {KIND_WORDS.get(kind, kind)}. It failed {n} "
             f"check{'s' if n != 1 else ''} in a row: {plain_health(detail)}. Retiring takes it out of use; "
-            "that is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms. "
+            "that is recorded, and you can restore it later. Cancel is the default; your six-digit code or your passkey confirms. "
             f"If {name} starts answering again, this proposal is taken back on its own.")
 
 

@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): an agent that says it could not is now the gap road's (`test_gaps.py`); this proof blocks on an agent that refuses the work · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a step's line about its own job being closed is read as shown · 2027-01-01
 """Slice 5's laws, proven on JB's Tavily sentence: once a plan is approved the
 kernel hands each objective to the agent the plan names, in the order the plan's
 dependencies allow, on its own beat; the agent's work runs through the tool door,
@@ -18,6 +19,7 @@ import time
 
 import pytest
 
+from orreth_spine import proof  # noqa: E402
 from orreth_spine import delivery, dispatch, drawing, intent, planning, plans, reply, tools
 from tests.test_approval import GOOD, PLAIN, _did, _door, _held, _plan, _proposed
 from tests.test_firstlight import world          # noqa: F401  (a world of this test's own, with an owner)
@@ -40,7 +42,7 @@ def _three():
 def _approved(pg, me, body, words=TAVILY):
     iid = _proposed(pg, me, body, words=words)
     held = planning.approve(pg, iid, person=me)
-    dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
+    dispatch.confirm_ask(pg, held["held"], approve=True, person=me, code=proof.totp(proof.active_secret(pg, me)))
     return iid
 
 

@@ -5,6 +5,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): an objective is handed out with the whole plan, what was said about it and the job's state by the record (`context_words`); an agent that could not think leaves it not started · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `_did`: the recorded tool calls of an objective, read for its check · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): accept is offered after a check refused and the agent then could not; the job page says so (`may_accept`) · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a step's line about its own job being closed is read as shown · 2027-01-01
 """EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE.
 
 Slice 4 ended with an approved plan and a tool door that reads it. Nothing
@@ -546,6 +547,8 @@ def kernel_check(conn, plan: dict, check: str, target: str) -> tuple[str, str]:
     if check == "agent":
         return ("shows", f"An agent called {target} is here.") if _here(conn, target) else ("does-not-show", f"No agent called {target} is here.")
     if check == "job-closed":
+        if checking.own_job(check, target, plan.get("intention_id")):
+            return "shows", checking.OWN_JOB
         cur.execute("SELECT to_regclass('spine_closes') IS NOT NULL")
         if cur.fetchone()[0]:
             cur.execute("SELECT 1 FROM spine_closes WHERE scope = %s AND lower(intention_id) = %s AND state = 'closed'", (u, target))

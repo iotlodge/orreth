@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): a plan that brings in a tool server is read by security and the toolkeeper before it is proposed · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the critical job's proof puts a deep AI model in the Stable, since the minimum depth lets no lesser one plan it · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the owner's words stay in every later ask of the plan · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the proofs follow the stronger approvals (code or passkey for retire and register) · 2027-01-01
 //! SLICE 4 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test approval -- --nocapture
@@ -322,7 +323,7 @@ async fn one_approval_and_the_door_reads_the_plan() {
     let job = proposed(port, &g, &jb, TAVILY, &plain, &plan(the_notes()), None, "proposed").await;
     let (_, got) = knock(port, "GET", &format!("/plans?intention={job}"), None, &jb).await;
     let page = got["page"].clone();
-    assert_eq!((&page["says"], &page["level"]), (&json!(planning::SAY_PROPOSED), &json!("L2")), "{page}");
+    assert_eq!((&page["says"], &page["level"]), (&json!(planning::SAY_PROPOSED), &json!("L3-code")), "{page}"); // JB, 2027-01-01: it registers a tool server, so the one yes needs proof
     let words = |v: &Value| -> Vec<String> { v.as_array().unwrap().iter().map(|a| s(&a["words"])).collect() };
     assert_eq!(words(&page["asks"]["covered"]), ["services: register on tavily", "seal-record on tavily-notes", "seal-record on Tavily-Keys"]);
     assert_eq!(words(&page["asks"]["at_the_moment"]), ["erase-record on old-notes"]);
@@ -349,7 +350,7 @@ async fn one_approval_and_the_door_reads_the_plan() {
     let (st, no) = knock(port, "POST", "/plans/approve", Some(&json!({"intention_id": job})), &quinn).await;
     assert_eq!((st, no["error"].as_str()), (400, Some(planning::NOT_YOURS)));
     let (st, held) = knock(port, "POST", "/plans/approve", Some(&json!({"intention_id": job, "session": "ses_chat"})), &jb).await;
-    assert_eq!((st, &held["level"], &held["covered"], &held["at_the_moment"]), (202, &json!("L2"), &json!(3), &json!(1)), "{held}");
+    assert_eq!((st, &held["level"], &held["covered"], &held["at_the_moment"]), (202, &json!("L3-code"), &json!(3), &json!(1)), "{held}");
     let (_, twice) = knock(port, "POST", "/plans/approve", Some(&json!({"intention_id": job})), &jb).await;
     assert_eq!(twice["held"], held["held"], "one question, never two");
     let q = ask_row(&g, &s(&held["held"])).await;
@@ -358,17 +359,22 @@ async fn one_approval_and_the_door_reads_the_plan() {
         q.2.unwrap(),
         format!(
             "Approve the plan for your job \u{201c}{short}\u{201d} (version 1)? One yes covers 3 acts, each once and only as written: services: register on tavily; \
-             seal-record on tavily-notes; seal-record on Tavily-Keys. 1 grave act is not covered: you are asked again at the moment. Cancel is the default, and doing nothing cancels."
+             seal-record on tavily-notes; seal-record on Tavily-Keys. 1 grave act is not covered: you are asked again at the moment. {} type the six digits from your authenticator, then confirm \
+             (or use your passkey, if you have added one). Cancel is the default, and doing nothing cancels.",
+            plans::PROVED_SAYS
         )
     );
+    let (st, no) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held["held"], "approve": true})), &jb).await;
+    assert_eq!((st, &no), (403, &json!({"error": "not confirmed"})), "a click is not enough for a plan that brings a tool server in");
 
     // 4. the yes: the plan is approved, it stands on that yes, and one line is written for each covered act
-    let (st, out) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held["held"], "approve": true})), &jb).await;
+    let code = proof::totp(&jb_secret, proof_live::now_unix()).unwrap();
+    let (st, out) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held["held"], "approve": true, "code": code})), &jb).await;
     assert_eq!(st, 202, "{out}");
     assert_eq!(
         reply_of(&g, &s(&held["held"])).await,
         format!(
-            "Done, on your word: the plan for \u{201c}{short}\u{201d} is approved. 3 acts on it run without asking you again, each once; 1 grave act is still asked at the moment. \
+            "Done, on your code: the plan for \u{201c}{short}\u{201d} is approved. 3 acts on it run without asking you again, each once; 1 grave act is still asked at the moment. \
              Anything not on the plan stops and asks you."
         )
     );

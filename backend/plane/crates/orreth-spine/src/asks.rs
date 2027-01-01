@@ -17,6 +17,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the owner's yes on `plan.approve` is carried out (`plans_live::approve_in`) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): the held act `plan.keep` is carried out on the owner's yes · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the owner's `plan.accept` act is carried out after their yes · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): `prover`; a held “add a tool server” runs on the yes · 2027-01-01
 //! The ask road on the ground — mirrors `orreth_spine.dispatch` (the write
 //! half) and the ask views of `orreth_spine.glass`: ONE write path. A human's
 //! ask lands on `spine_asks` WITH its marker and its `ask.received` fact in
@@ -773,6 +774,17 @@ pub async fn confirm_ask(
 /// signature: whose device may answer (`approvals::tap_may`), a declared master where one
 /// is owed, then the law's own check (`approvals_live::tap`). A refusal is recorded and
 /// wears the one face, with the inward `rest` on the third.
+/// `dispatch._prover`: whose proof a code-or-passkey hold takes. The asker's own, as always. One exception
+/// (JB, 2027-01-01): when the asker is an AGENT (a keeper proposing to retire something), an agent can prove
+/// nothing, so the proof is the person's who says yes. The door has already checked that this person governs.
+async fn prover(g: &Ground, level: &str, asker: &str, by: &str) -> Result<String, RoadError> {
+    if level != "L3-code" || by == asker {
+        return Ok(asker.to_string());
+    }
+    let body = g.client().query_opt("SELECT 1 FROM spine_joins WHERE did = $1 LIMIT 1", &[&asker]).await?.is_some();
+    Ok(if body { by.to_string() } else { asker.to_string() })
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn proved(
     g: &mut Ground,
@@ -788,15 +800,16 @@ async fn proved(
 ) -> Result<Value, RoadError> {
     use crate::{approvals, approvals_live};
     let attempt_level = if asker_step { "L3-code" } else { level };
+    let who = prover(g, attempt_level, asker, by).await?;
     let Some(given) = given else {
-        proof_live::judge(g, w, ask_id, attempt_level, asker, by, code, held["about"].as_str(), Some(held)).await?;
+        proof_live::judge(g, w, ask_id, attempt_level, &who, by, code, held["about"].as_str(), Some(held)).await?;
         return Ok(approvals_live::weak(w, ask_id, held, by, level, approvals::proof_kind(level, asker_step, false)));
     };
     let mut ok = approvals::tap_may(
         level,
         crate::py::truthy(&held["needs_code"]),
         crate::py::truthy(&held["code_ok"]),
-        by == asker,
+        by == who,
     );
     if ok && level == crate::proof::GROUP_LEVEL && !asker_step {
         ok = crate::py::truthy(&proof_live::group_seat(g.client(), &w.scope, asker, by, held).await?["ok"]); // 0.3.0 A5d
@@ -861,7 +874,7 @@ pub async fn confirm_begin(g: &mut Ground, w: &World, ask_id: &str, person: &str
         &level,
         crate::py::truthy(&held["needs_code"]),
         crate::py::truthy(&held["code_ok"]),
-        person == asker,
+        person == prover(g, &level, &asker, person).await?,
     ) {
         return Err(refused());
     }
@@ -997,6 +1010,22 @@ pub async fn settle_kernel_act_how(
     reason: Option<&str>,
     how: Option<&str>,
 ) -> Result<Value, RoadError> {
+    // JB, 2027-01-01: the owner's "add a tool server" connects to that server, which cannot happen inside the record's
+    // transaction. It runs first, on a yes the door has already judged; a server that does not answer refuses here
+    // and the question stays open.
+    let mut registered: Option<String> = None;
+    if approve {
+        let peek = g
+            .client()
+            .query_opt("SELECT held, person FROM spine_asks WHERE ask_id = $1 AND served_by = $2 AND status = 'awaiting-confirm'", &[&ask_id, &KERNEL])
+            .await?;
+        if let Some(r) = peek {
+            let h = json_text(r.get::<_, Option<String>>(0).as_deref()).unwrap_or(Value::Null);
+            if h["tool"] == crate::mcp::REGISTER_TOOL {
+                registered = Some(Box::pin(crate::mcp_live::register_in(g, w, &h["args"], &r.get::<_, String>(1))).await?);
+            }
+        }
+    }
     let tx = g.client_mut().transaction().await?;
     let row = tx
         .query_opt(
@@ -1134,6 +1163,7 @@ pub async fn settle_kernel_act_how(
                 // 0.3.0 8b step D: the owner's yes to keeping the plan of a job much depends on
                 crate::closing_live::keep_in(&tx, w, &held["args"]).await?
             }
+            t if t == crate::mcp::REGISTER_TOOL => registered.clone().ok_or(RoadError::NotConfirmed { rest: false })?,
             t if t == crate::checking::ACCEPT_TOOL => {
                 // 0.3.0 8c row 13: the owner accepts an objective a check did not see done
                 crate::delivery_live::accept_in(&tx, w, &held["args"], &asker).await?

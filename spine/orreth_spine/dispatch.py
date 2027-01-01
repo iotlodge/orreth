@@ -10,6 +10,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W91 THE BENCH SWEEP: sweep_bench · swept_words · rested_words · 2026-10-02
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: a body at any level is here; the dispatcher takes every level's facts · 2026-10-05
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b (canon 0012 §3a): every yes is stored as an approval before the act is released; a device's signature answers a hold (`confirm_begin` · `_proved`); the word carries the act's real content hash · 2026-12-20
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): `_prover`: when an agent is the asker, the proof is the person's who says yes · 2027-01-01
 """The ask road (canon 0002's chain, in miniature): ONE write path.
 
 A human's ask lands on the ground with its event in one transaction; the
@@ -487,6 +488,17 @@ def confirm_ask(conn, ask_id: str, *, approve: bool,
     return out
 
 
+def _prover(conn, level: str, asker: str, by: str) -> str:
+    """Whose proof a code-or-passkey hold takes. The asker's own, as always. One exception (JB, 2027-01-01):
+    when the asker is an AGENT (a keeper proposing to retire something), an agent can prove nothing, so the
+    proof is the person's who says yes. The door has already checked that this person holds a governing seat."""
+    if level != "L3-code" or by == asker:
+        return asker
+    cur = conn.cursor()
+    cur.execute("SELECT 1 FROM spine_joins WHERE did = %s LIMIT 1", (asker,))
+    return by if cur.fetchone() else asker
+
+
 def _proved(conn, ask_id: str, held: dict, *, level: str, asker: str, by: str, code: str | None,
             given: dict | None, asker_step: bool) -> dict:
     """The proof judged → the approval it makes (not yet stored). By code or by
@@ -496,10 +508,11 @@ def _proved(conn, ask_id: str, held: dict, *, level: str, asker: str, by: str, c
     one face, with the inward `rest` on the third."""
     from . import approvals, proof
     attempt_level = "L3-code" if asker_step else level
+    who = _prover(conn, attempt_level, asker, by)
     if given is None:
-        proof.judge(conn, ask_id, level=attempt_level, asker=asker, by=by, code=code, about=held.get("about"), held=held)
+        proof.judge(conn, ask_id, level=attempt_level, asker=who, by=by, code=code, about=held.get("about"), held=held)
         return approvals.weak(ask_id, held, by, level, approvals.proof_kind(level, asker_step, False))
-    ok = approvals.tap_may(level, bool(held.get("needs_code")), bool(held.get("code_ok")), by == asker)
+    ok = approvals.tap_may(level, bool(held.get("needs_code")), bool(held.get("code_ok")), by == who)
     if ok and level == proof.GROUP_LEVEL and not asker_step:
         ok = proof.group_seat(conn, asker, by, held)["ok"]              # 0.3.0 A5d
     if ok and level == "L3-master" and not asker_step:
@@ -534,7 +547,7 @@ def confirm_begin(conn, ask_id: str, *, person: str) -> dict:
         raise proof.NotConfirmed()
     if held.get("probation") and not proof.governs(conn, person):     # 0.3.0 A5b: a governing person's yes alone
         raise proof.NotConfirmed()
-    if not approvals.tap_may(level, bool(held.get("needs_code")), bool(held.get("code_ok")), person == row[1]):
+    if not approvals.tap_may(level, bool(held.get("needs_code")), bool(held.get("code_ok")), person == _prover(conn, level, row[1], person)):
         raise proof.NotConfirmed()
     if level == "L3-master" and person != row[1] and not proof.second(conn, row[1], person, held.get("about"))["ok"]:   # 0.3.0 A5c
         raise proof.NotConfirmed()

@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the services registry · 2026-09-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: a confirm's answer names the stored approval and its proof · 2026-12-20
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): retire needs the code or the passkey · 2027-01-01
 """The services registry, one ladder (canon 0005 P6.5 sp1 · 0009 §3): every
 service the kernel governs — tool · mcp · store · source · mind — is an
 identity on one lifecycle ladder; the meter reads the ladder; retire is
@@ -175,23 +176,26 @@ def test_retire_is_held_then_rested_never_deleted_and_restore_is_a_new_fact(pg, 
     v = glass.ask_view(pg, held)
     assert v["status"] == "awaiting-confirm" and v["served_by"] == "the kernel"
     assert v["hold"].pop("args") == {"name": "weather"}                                # W73: the act's args ride the view
-    assert v["hold"] == {"tool": "service.retire", "class": "consequential", "level": "L2"}
-    assert v["reply"] == ("Are you sure? Retiring the weather tool is consequential — it is recorded, and "
-                          "you can restore it later. Cancel is the default; a deliberate click confirms.")
+    assert v["hold"] == {"tool": "service.retire", "class": "consequential", "level": "L3-code"}   # JB, 2027-01-01: the code or the passkey; before, a click
+    assert v["reply"] == proof.question_for("L3-code", "Retiring the weather tool", cls="consequential")
+    assert "changes what the kernel and its agents can use" in v["reply"] and "grave" not in v["reply"]
     t = mitl.read_ground(pg, {"kind": "service", "ref": held})
     assert t["services"] == [{"name": "weather", "kind": "tool", "did": made["did"], "state": "registered", "version": 1}]
-    assert [b["name"] for b in t["bodies"]] == ["librarian"] and (t["class"], t["level"]) == ("consequential", "L2")
+    assert [b["name"] for b in t["bodies"]] == ["librarian"] and (t["class"], t["level"]) == ("consequential", "L3-code")
     assert mitl.verdict(t) == "consider"
     dispatch.confirm_ask(pg, held, approve=False, person=ME)                   # cancel: nothing ran
     assert glass.ask_view(pg, held)["status"] == "cancelled"
     assert services.get(pg, "weather")["state"] == "registered"
     held2 = services.hold_retire(pg, "weather", person=ME, session=ses)
-    out = dispatch.confirm_ask(pg, held2, approve=True, person=ME)             # the deliberate yes
+    from tests import seats
+    with pytest.raises(proof.NotConfirmed):
+        dispatch.confirm_ask(pg, held2, approve=True, person=ME)               # a click is not enough any more
+    out = dispatch.confirm_ask(pg, held2, approve=True, person=ME, code=seats.code_of(pg, ME))   # the yes, with the code
     assert out.pop("approval").startswith("apv_")                               # 0.3.0 A0b: the yes is a stored approval
-    assert out == {"id": held2, "approve": True, "level": "L2", "proof": "click"}
+    assert out == {"id": held2, "approve": True, "level": "L3-code", "proof": "code"}
     v2 = glass.ask_view(pg, held2)
-    assert v2["status"] == "replied" and v2["proof"] == "L2"
-    assert v2["reply"].startswith("Done, on your word: the weather tool is retired — at rest on the shelf, recorded, never deleted")
+    assert v2["status"] == "replied" and v2["proof"] == "L3-code"
+    assert v2["reply"].startswith("Done, on your code: the weather tool is retired — at rest on the shelf, recorded, never deleted")
     row = services.get(pg, "weather")
     assert row["state"] == "retired" and row["did"] == made["did"] and row["version"] == 1   # never deleted
     [rf] = _facts(pg, made["did"], services.RETIRED)
@@ -215,7 +219,7 @@ def test_retire_is_held_then_rested_never_deleted_and_restore_is_a_new_fact(pg, 
     # the export of the session reads the hold, the retire's L2 proof, intact chains
     b = export.build(pg, person=ME, session=ses)
     kinds = [(r["kind"], r["proof"]) for r in b["rows"] if r["ref"] == held2]
-    assert ("hold", "L2") in kinds and ("reply", "L2") in kinds and export.verify(b)
+    assert ("hold", "L3-code") in kinds and ("reply", "L3-code") in kinds and export.verify(b)
     assert b["summary"]["chain_broken"] == 0
 
 
@@ -353,11 +357,11 @@ def test_the_built_ins_register_at_birth_and_the_shelf_door_lists_every_kind(pg,
     from tests import seats
     seats.govern(rig.port, ME)                    # P7 sp8 row 3a: the shelf's changes are a governing seat's word
     st, r = _post(rig.port, "/services/retire", {"name": "seal-record", "person": ME})
-    assert st == 202 and r["level"] == "L2" and r["held"].startswith("ask_")
+    assert st == 202 and r["level"] == "L3-code" and r["held"].startswith("ask_")
     st, v = _get(rig.port, f"/ask/{r['held']}")
     assert json.loads(v)["hold"]["tool"] == "service.retire"
-    st, out = _post(rig.port, "/confirm", {"ask_id": r["held"], "approve": True, "person": ME})
-    assert st == 202 and out["level"] == "L2"
+    st, out = _post(rig.port, "/confirm", {"ask_id": r["held"], "approve": True, "person": ME, "code": proof.totp(seats.secret_of(ME))})
+    assert st == 202 and out["level"] == "L3-code"
     _s, body = _get(rig.port, "/services?kind=tool")
     assert {s["name"]: s["state"] for s in json.loads(body)["services"]}["seal-record"] == "retired"
     st, back = _post(rig.port, "/services/restore", {"name": "seal-record", "person": ME})

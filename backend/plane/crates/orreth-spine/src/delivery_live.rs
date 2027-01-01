@@ -5,6 +5,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): an objective is handed out with the whole plan, what was said about it and the job's state by the record · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `did`: the recorded tool calls of an objective, read for its check · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): accept after a check refused and the agent then could not; the "published" check finds a craft by its draft's name · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a step's line about its own job being closed is read as shown · 2027-01-01
 //! EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE — on the ground.
 //!
 //! `open_for` lays an approved plan's objectives out, all not started. `turn` is the kernel's beat:
@@ -272,6 +273,7 @@ pub async fn kernel_check(g: &Ground, scope: &str, plan: &Value, check: &str, ta
             seen(there, format!("A record is kept under {target}."), format!("No record is kept under {target}."))
         }
         "agent" => seen(here(g, scope, target).await?, format!("An agent called {target} is here."), format!("No agent called {target} is here.")),
+        "job-closed" if crate::checking::own_job(check, target, plan["intention_id"].as_str().unwrap_or_default()) => ("shows", crate::checking::OWN_JOB.to_string()),
         "job-closed" => {
             let closed = c.query_one("SELECT to_regclass('spine_closes') IS NOT NULL", &[]).await?.get::<_, bool>(0)
                 && c.query_opt("SELECT 1 FROM spine_closes WHERE scope = $1 AND lower(intention_id) = $2 AND state = 'closed'", &[&scope, &target]).await?.is_some();

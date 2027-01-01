@@ -16,6 +16,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the kernel's own held act `plan.approve` (the owner's one yes to a plan), a whole question · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): the held act `plan.keep` is carried out on the owner's yes · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the owner's `plan.accept` act is carried out after their yes · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): an act that asks for proof and is not grave: `PROVED_LEVEL`, the question's words by class, the held “add a tool server” settled · 2027-01-01
 """The proof demand rises to meet the consequence (canon 0001 P12 · 0005 P6 sp1).
 
 Every act wears a CONSEQUENCE CLASS — routine · consequential · grave —
@@ -1062,7 +1063,7 @@ CANCEL_DEFAULT = "Cancel is the default, and doing nothing cancels."
 
 
 def question_shape(level: str, what: str, needs_code: bool = False, second: str | None = None,
-                   group: dict | None = None) -> dict:
+                   group: dict | None = None, cls: str = "grave") -> dict:
     """A held act's question in the kernel's reply shape (STRUCTURED REPLIES sp1; conformance
     `reply_question`): what is asked, what it takes as steps, and what is good to know as a list.
     `second` is the short name of the asker's manager, when one is recorded; `group` is the council."""
@@ -1094,7 +1095,8 @@ def question_shape(level: str, what: str, needs_code: bool = False, second: str 
         f"This needs proof that it is you: {what}.",
         details=[{"kind": "steps", "title": "What it takes", "items": [CODE_STEP]},
                  {"kind": "list", "title": "Good to know", "items": [
-                     "It is a grave act, recorded under your name.", CANCEL_DEFAULT, THREE_WRONG]}])
+                     ("It is a grave act, recorded under your name." if cls == "grave" else
+                      f"It {SHELF_SAYS}, and it is recorded under your name."), CANCEL_DEFAULT, THREE_WRONG]}])
 
 
 def done_shape(what: str, reply_text: str) -> dict | None:
@@ -1121,7 +1123,13 @@ def done_what(tool: str, person: str, asked: str) -> str:
     return ACT_NAMES.get(tool, asked) if whole_question(tool, person) else asked
 
 
-def question_for(level: str, what: str, needs_code: bool = False) -> str:
+PROVED_LEVEL = "L3-code"      # JB, 2027-01-01: taking something off the shelf, or bringing a tool, a tool server or a model onto it,
+                              # needs proof that it is the person (the code or the passkey). It is NOT a grave act: a plan's one
+                              # approval still covers it, and that approval then needs the same proof (`plans.strength`).
+SHELF_SAYS = "changes what the kernel and its agents can use"
+
+
+def question_for(level: str, what: str, needs_code: bool = False, cls: str = "grave") -> str:
     """The words the chat says when an act is held — plain, for a newcomer
     (charter P18). L2 keeps its own words in the resident."""
     if level == "L3-master" and needs_code:
@@ -1139,6 +1147,11 @@ def question_for(level: str, what: str, needs_code: bool = False) -> str:
     # W23 (rule 11): the question never claims the act is beyond undoing — a
     # grave act is recorded, and the human can rest what it started later
     # W167 (JB's A1 walk): the words said "your code" while a passkey stood beside it
+    if cls != "grave":                    # JB, 2027-01-01: proof asked for an act that is not grave; never call it grave
+        return (f"This needs proof that it is you. {what} {SHELF_SAYS}, and it is recorded under your name. "
+                "Type the six digits from your authenticator, then confirm (or use your passkey, "
+                "if you have added one) — cancel "
+                "is the default, and doing nothing cancels. Three wrong codes put this act to rest.")
     return (f"This needs proof that it is you. {what} is a grave act, and it is recorded under your name. "   # W197
             "Type the six digits from your authenticator, then confirm (or use your passkey, "
             "if you have added one) — cancel "
@@ -1234,7 +1247,7 @@ def hold_kernel_act(conn, *, text: str, person: str, tool: str, args: dict,
         held["needs_code"], held["code_ok"] = True, False
     capital = text[:1].upper() + text[1:]
     # W74 (walk #19): the desk's hold already says it all — no L2 wrapper mashed onto a join
-    question = capital if whole_question(tool, person) else question_for(level, capital, needs_code=needs_code)   # W166 · W168
+    question = capital if whole_question(tool, person) else question_for(level, capital, needs_code=needs_code, cls=cls)   # W166 · W168
     if level == "L3-master" and not args.get("about"):   # 0.3.0 A5c: the question names the manager where one is recorded
         question = question_second(question, person, manager_of(conn, person))
     if level == GROUP_LEVEL:              # 0.3.0 A5d: the council as it stands NOW rides the hold; a later change does not reach it
@@ -1244,7 +1257,7 @@ def hold_kernel_act(conn, *, text: str, person: str, tool: str, args: dict,
     from . import reply as _reply         # STRUCTURED REPLIES sp1: the same question in the kernel's reply shape
     mgr = manager_of(conn, person) if level == "L3-master" and not args.get("about") else None
     q_shape = None if whole_question(tool, person) else question_shape(
-        level, capital, needs_code=needs_code, second=short(mgr) if mgr and mgr != person else None, group=held.get("group"))
+        level, capital, needs_code=needs_code, second=short(mgr) if mgr and mgr != person else None, group=held.get("group"), cls=cls)
     n = ev.make_envelope(
         kind="event", type=CONFIRM_NEEDED, universe_id=ev.universe(), scope_path=ev.universe(),
         payload={"ref": ask_id, "hash": ev.content_hash(text), "tool": tool,
@@ -1313,6 +1326,9 @@ def settle_kernel_act(conn, ask_id: str, *, approve: bool, by: str,
                 result = (f"the {_plain(made['name'], made['kind'])} is retired — at rest on the shelf, "
                           f"recorded, never deleted; say “restore the {_plain(made['name'], made['kind'])}” "
                           "to bring it back")
+            elif held["tool"] == "service.mcp":          # JB, 2027-01-01: the owner's own "add a tool server", held for the code or the passkey (`mcp.REGISTER_TOOL`)
+                from . import mcp
+                result = mcp.register_in(conn, held["args"], by=asker)
             elif held["tool"] == "level.open":           # Phase 8 sp1: a floor or room opened on the person's word
                 from . import levels
                 result = levels.open_in(conn, held["args"], by=asker, ask=ask_id, marker=row[3])

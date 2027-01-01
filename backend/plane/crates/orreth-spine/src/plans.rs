@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): plan, critique, review, the plan page — the words and the fact of a plan proposed · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30: "slice 4 friend, commit and push when complete"): one approval, and the door reads the plan — a plan's acts read against the kernel's own record of its tools (`lines` · `asks_by_record`), what covers a tool call (`covers` · `pick`), the approval's strength and words · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `target_name` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): `proved`: a line that needs the code or the passkey; a plan's approval is as strong as its strongest line · 2027-01-01
 //! THE PLAN IS A RECORD — the pure half, the twin of `orreth_spine.plans`,
 //! held to the fixture `plans-v0.json`.
 //!
@@ -262,12 +263,21 @@ pub fn class_of(decl: &Value, act: Option<&str>) -> Option<String> {
 
 /// What the kernel's record keeps of one tool for reading a plan: its class, and for a tool of several
 /// acts the argument that names the act, the acts it has, and which of them wait for a yes.
+/// `plans.proved`: does the record say this act of a tool needs proof that it is the person?
+pub fn proved(decl: &Value, act: Option<&str>) -> bool {
+    let a = act.unwrap_or_default().trim().to_lowercase();
+    strs(&decl["held_by"]["proved"]).iter().any(|v| v.to_lowercase() == a)
+}
+
 pub fn record_of(decl: &Value) -> Value {
     // a tool that asks for a second person is read as grave here: one approval never covers it
     let class = if decl["master"] == json!(true) { "grave" } else { decl["consequence"].as_str().filter(|c| !c.is_empty()).unwrap_or("routine") };
     let mut out = json!({"consequence": class});
     if let Some(f) = act_field(decl) {
         out["held_by"] = json!({"field": f, "held": strs(&decl["held_by"]["held"])});
+        if !strs(&decl["held_by"]["proved"]).is_empty() {
+            out["held_by"]["proved"] = json!(strs(&decl["held_by"]["proved"]));
+        }
         if let Some(e) = decl["input_schema"]["properties"][f.as_str()]["enum"].as_array() {
             out["acts"] = json!(e.iter().map(|x| x.as_str().map(str::to_string).unwrap_or_else(|| x.to_string())).collect::<Vec<_>>());
         }
@@ -297,7 +307,8 @@ pub fn lines(body: &Value, record: &Value) -> Vec<Value> {
                 Some(_) => ("nothing", if kind == "change" { Some(NOTE_SAYS_CHANGE) } else { None }),
             };
             out.push(json!({"n": n, "objective": o["key"], "by": o["by"], "tool": a["tool"], "act": a["act"], "target": a["target"],
-                            "kind": a["kind"], "class": cls, "needs": needs, "words": line_words(a), "note": note}));
+                            "kind": a["kind"], "class": cls, "needs": needs, "words": line_words(a), "note": note,
+                            "proved": needs == "plan" && proved(decl, act.as_deref())}));
         }
     }
     out
@@ -352,12 +363,19 @@ pub fn pick(the_lines: &[Value], used: &[i64], agent: &str, tool: &str, act: Opt
 
 /// The proof one approval of a plan asks: a deliberate yes; the six-digit code when a reviewer said the plan must not go on.
 pub fn strength(reviews: &Value) -> &'static str {
-    if items(reviews).iter().any(|r| r["verdict"] == "stop") {
+    strength_of(reviews, &[])
+}
+
+/// `plans.strength(reviews, covered)`: a plan's approval is as strong as its strongest line (JB, 2027-01-01).
+pub fn strength_of(reviews: &Value, covered: &[Value]) -> &'static str {
+    if items(reviews).iter().any(|r| r["verdict"] == "stop") || covered.iter().any(|x| x["proved"] == json!(true)) {
         "L3-code"
     } else {
         "L2"
     }
 }
+
+pub const PROVED_SAYS: &str = "This plan takes something off the shelf, or brings a tool, a tool server or a model onto it, so this yes needs proof that it is you:";
 
 pub fn job_words(words: &str) -> String {
     let w = fold_ws(words);
@@ -388,6 +406,9 @@ pub fn approve_ask_words(words: &str, version: i64, covered: &[Value], moment: &
             " {} Going on means you are overruling that, so this yes needs proof that it is you: type the six digits from your authenticator, then confirm (or use your passkey, if you have added one).",
             stops.iter().map(|x| if x.ends_with(['.', '!', '?']) { x.clone() } else { format!("{x}.") }).collect::<Vec<_>>().join(" ")
         ));
+    }
+    if stops.is_empty() && covered.iter().any(|x| x["proved"] == json!(true)) {
+        out.push_str(&format!(" {PROVED_SAYS} type the six digits from your authenticator, then confirm (or use your passkey, if you have added one)."));
     }
     out + " Cancel is the default, and doing nothing cancels."
 }

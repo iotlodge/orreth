@@ -531,7 +531,7 @@
     "detail": "litellm.APIConnectionError: OllamaException - Cannot connect to host REDACTED:11434 ssl:<ssl.SSLContext object a"
    },
    "expect": {
-    "words": "the stablekeeper proposes retiring the gemma AI model. It failed 3 checks in a row: its server could not be reached \u2014 it may not be running. Retiring takes it out of use; that is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms. If gemma starts answering again, this proposal is taken back on its own."
+    "words": "the stablekeeper proposes retiring the gemma AI model. It failed 3 checks in a row: its server could not be reached \u2014 it may not be running. Retiring takes it out of use; that is recorded, and you can restore it later. Cancel is the default; your six-digit code or your passkey confirms. If gemma starts answering again, this proposal is taken back on its own."
    }
   },
   {
@@ -545,7 +545,7 @@
     "detail": "gone from the server's list"
    },
    "expect": {
-    "words": "the toolkeeper proposes retiring the echo tool. It failed 1 check in a row: its server no longer offers it. Retiring takes it out of use; that is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms. If echo starts answering again, this proposal is taken back on its own."
+    "words": "the toolkeeper proposes retiring the echo tool. It failed 1 check in a row: its server no longer offers it. Retiring takes it out of use; that is recorded, and you can restore it later. Cancel is the default; your six-digit code or your passkey confirms. If echo starts answering again, this proposal is taken back on its own."
    }
   },
   {
@@ -559,7 +559,7 @@
     "detail": null
    },
    "expect": {
-    "words": "the toolkeeper proposes retiring the clock service. It failed 2 checks in a row: it gave no answer. Retiring takes it out of use; that is recorded, and you can restore it later. Cancel is the default; a deliberate click confirms. If clock starts answering again, this proposal is taken back on its own."
+    "words": "the toolkeeper proposes retiring the clock service. It failed 2 checks in a row: it gave no answer. Retiring takes it out of use; that is recorded, and you can restore it later. Cancel is the default; your six-digit code or your passkey confirms. If clock starts answering again, this proposal is taken back on its own."
    }
   },
   {

@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 walk #19, W71: a mind's check writes a stall the gateway no longer lists back from the ladder and pings again · 2026-09-27
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp2 THE SHELF WIDENED: the craft kinds on the one shelf — addressed, never minted; a source's repo form; the crafts seeded at light · 2026-10-05
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): a model with no person's yes is not pinged · 2026-12-21
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): retire needs the code or the passkey · 2027-01-01
 //! The services registry on the ground — `orreth_spine.services` ported
 //! (P6.5 sp1 · 0009 §3 "one ladder, two keepers" · 0018 services as
 //! identities · 0059 the env-secrets law): ONE registry for tool · mcp ·
@@ -45,7 +46,7 @@ pub const RETIRED: &str = "orreth.service.retired.v1";
 pub const RESTORED: &str = "orreth.service.restored.v1";
 pub const RETIRE_TOOL: &str = "service.retire";
 pub const RETIRE_CLASS: &str = "consequential";
-pub const RETIRE_LEVEL: &str = "L2";
+pub const RETIRE_LEVEL: &str = "L3-code"; // JB, 2027-01-01: taking anything off the shelf needs the code or the passkey; before, a click
 pub const GROUND_LOCATOR: &str = "SPINE_PG";
 pub const SHELF_REF: &str = "the shelf";
 pub const SERVICES_HOME_DIAL: &str = "SPINE_SERVICES_HOME";
@@ -290,7 +291,7 @@ pub async fn fact_in(
     Ok(mid)
 }
 
-fn validate(name: &str, kind: &str, manifest: &Value) -> Result<(), RoadError> {
+pub(crate) fn validate(name: &str, kind: &str, manifest: &Value) -> Result<(), RoadError> {
     let n = name.trim();
     let plain = n.replace(['-', '_', '.'], "");
     if n.is_empty() || !plain.chars().all(|c| c.is_ascii_alphanumeric()) || n != n.to_lowercase() {

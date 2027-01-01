@@ -6,6 +6,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch walk #11 cures, W35's boundary: the hold's window and words · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp3, the ask road: otpauth · the hold's words · 2026-09-22
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the kernel's own held act `plan.approve` brings its whole question, and has a name when done · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): an act that asks for proof and is not grave: `PROVED_LEVEL`, the question's words by class, the held “add a tool server” settled · 2027-01-01
 //! `orreth.proof/1` — the pure half of `orreth_spine.proof` and the stop's
 //! demand from `orreth_spine.intent`: the code (TOTP per RFC 6238 — HMAC-SHA1,
 //! 30 s steps, 6 digits, ±1 step of drift), the consequence ladder
@@ -402,6 +403,38 @@ pub fn done_what(tool: &str, person: &str, asked: &str) -> String {
 /// (charter P18). L2 keeps its own words in the resident; the kernel's L2 is
 /// the consequential one (P6.5 sp1); W23 (rule 11): the question never
 /// claims the act is beyond undoing.
+/// JB, 2027-01-01: taking something off the shelf, or bringing a tool, a tool server or a model onto it, needs proof
+/// that it is the person (the code or the passkey). It is NOT a grave act: a plan's one approval still covers it, and
+/// that approval then needs the same proof (`plans::strength_of`).
+pub const PROVED_LEVEL: &str = "L3-code";
+pub const SHELF_SAYS: &str = "changes what the kernel and its agents can use";
+
+/// `proof.question_for(..., cls=)`: proof asked for an act that is not grave is never called grave.
+pub fn question_for_class(level: &str, what: &str, needs_code: bool, cls: &str) -> String {
+    if level == PROVED_LEVEL && cls != "grave" {
+        return format!(
+            "This needs proof that it is you. {what} {SHELF_SAYS}, and it is recorded under your name. Type \
+             the six digits from your authenticator, then confirm (or use your passkey, if you have added one) \u{2014} cancel is the default, and doing \
+             nothing cancels. Three wrong codes put this act to rest."
+        );
+    }
+    question_for(level, what, needs_code)
+}
+
+/// `proof.question_shape(..., cls=)`.
+pub fn question_shape_class(level: &str, what: &str, needs_code: bool, second: Option<&str>, group: Option<&Value>, cls: &str) -> Value {
+    if level == PROVED_LEVEL && cls != "grave" {
+        let n = Value::Null;
+        return crate::reply::shape(
+            &json!(format!("This needs proof that it is you: {what}.")),
+            &json!([{"kind": "steps", "title": "What it takes", "items": [CODE_STEP]},
+                    {"kind": "list", "title": "Good to know", "items": [format!("It {SHELF_SAYS}, and it is recorded under your name."), CANCEL_DEFAULT, THREE_WRONG]}]),
+            &n, &n, &n,
+        );
+    }
+    question_shape(level, what, needs_code, second, group)
+}
+
 pub fn question_for(level: &str, what: &str, needs_code: bool) -> String {
     if level == "L3-master" && needs_code {
         return format!(

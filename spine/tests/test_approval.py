@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): a plan that brings in a tool server is read by security and the toolkeeper before it is proposed · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31): the critical job's proof puts a deep AI model in the Stable, since the minimum depth lets no lesser one plan it · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the owner's words stay in every later ask of the plan · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB, 2027-01-01): a plan's approval is as strong as its strongest line · 2027-01-01
 """Slice 4's laws, proven on JB's Tavily sentence: the page says what needs a
 yes by the kernel's own record of its tools, whatever the planner marked; the
 owner approves once, through the same held act every other yes uses; each act
@@ -94,7 +95,7 @@ def test_one_approval_and_the_door_reads_the_plan(pg, world):
 
     # 1. the page says what needs a yes by the kernel's record, and where the plan's own marks differ
     page = planning.view(pg, iid, person=me)
-    assert (page["state"], page["says"], page["level"]) == ("proposed", planning.SAYS["proposed"], "L2")
+    assert (page["state"], page["says"], page["level"]) == ("proposed", planning.SAYS["proposed"], "L3-code")   # JB, 2027-01-01: it registers a tool server, so the one yes needs proof
     assert [a["words"] for a in page["asks"]["covered"]] == ["services: register on tavily", "seal-record on tavily-notes", "seal-record on Tavily-Keys"]
     assert [a["words"] for a in page["asks"]["at_the_moment"]] == ["erase-record on old-notes"]
     assert page["asks"]["found"] == [f"seal-record on Tavily-Keys: {plans.NOTE_SAYS_READ}", f"erase-record on old-notes: {plans.NOTE_GRAVE}"]
@@ -112,18 +113,21 @@ def test_one_approval_and_the_door_reads_the_plan(pg, world):
     with pytest.raises(planning.PlanningRefused, match="Only the person who owns the job"):
         planning.approve(pg, iid, person=_person("sam"))
     held = planning.approve(pg, iid, person=me, session="ses_chat")
-    assert (held["level"], held["covered"], held["at_the_moment"]) == ("L2", 3, 1)
+    assert (held["level"], held["covered"], held["at_the_moment"]) == ("L3-code", 3, 1)
     assert planning.approve(pg, iid, person=me)["held"] == held["held"]
     q = _ask(pg, held["held"])
     assert q["status"] == "awaiting-confirm" and q["reply"] == (
         f"Approve the plan for your job “{job}” (version 1)? One yes covers 3 acts, each once and only as written: "
         "services: register on tavily; seal-record on tavily-notes; seal-record on Tavily-Keys. 1 grave act is not covered: "
-        "you are asked again at the moment. Cancel is the default, and doing nothing cancels.")
+        f"you are asked again at the moment. {plans.PROVED_SAYS} type the six digits from your authenticator, then confirm "
+        "(or use your passkey, if you have added one). Cancel is the default, and doing nothing cancels.")
+    with pytest.raises(proof.NotConfirmed):                                                     # a click is not enough for a plan that brings a tool server in
+        dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
 
     # 4. the yes: the plan is approved, it stands on that yes, and one line is written for each covered act
-    out = dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
+    out = dispatch.confirm_ask(pg, held["held"], approve=True, person=me, code=proof.totp(proof.active_secret(pg, me)))
     assert _ask(pg, held["held"])["reply"] == (
-        f"Done, on your word: the plan for “{job}” is approved. 3 acts on it run without asking you again, each once; "
+        f"Done, on your code: the plan for “{job}” is approved. 3 acts on it run without asking you again, each once; "
         "1 grave act is still asked at the moment. Anything not on the plan stops and asks you.")
     plan = plans.latest(pg, iid)
     assert plan["state"] == "approved" and plan["approval"] == out["approval"]

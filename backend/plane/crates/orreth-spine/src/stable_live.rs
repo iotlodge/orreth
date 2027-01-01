@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the perf cure before sp2 (JB's word 2026-09-29): `mind_line_with` over pre-fetched rows — the crew door reads the Stable once, not once per body · 2026-09-29
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): `resolve_for_floor` (no lesser AI model under a minimum) · the meter keeps the class that served · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `usable_classes` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a model's register and retire need the code or the passkey · 2027-01-01
 //! THE STABLE on the ground — the live half of `orreth_spine.stable` (P6.5 sp3
 //! · 0009 §2 · 0019 · 0058; JB's lock 2026-09-24: LiteLLM executes, the
 //! registry knows and decides): stalls (services of kind mind, each a model
@@ -711,7 +712,7 @@ pub async fn hold(
         person,
         tool,
         args,
-        stable::ACT_LEVEL,
+        stable::level_of(tool),
         session,
         stable::ACT_CLASS,
         false,

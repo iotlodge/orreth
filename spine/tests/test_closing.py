@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30: "slice 7 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10) · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): a kept plan that does worse is set aside, put back, and sent to be written again; keeping the plan of a job much depends on is asked like its approval · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check, and holds the kernel's own write-it-again job · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the proofs follow the stronger approvals (code or passkey for retire and register) · 2027-01-01
 """Slice 7's laws, proven on JB's Tavily sentence and then on a second tool
 server: when every objective of a job is reported done the kernel closes it.
 It counts how the job went from its own record, closes the plan so it covers
@@ -19,6 +20,7 @@ import json
 
 import pytest
 
+from orreth_spine import proof  # noqa: E402
 from orreth_spine import closing, delivery, dispatch, hull, intake, intent, planning, plans, reply, stable
 from tests.test_approval import GOOD
 from tests.test_delivery import CREW, _done, _row, _says, _three
@@ -58,7 +60,7 @@ def _run(pg, me, iid, body, rounds=1):
             _replies(pg, r["ask"], CLEAR, "assess")
     planning.turn(pg)
     held = planning.approve(pg, iid, person=me)
-    dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
+    dispatch.confirm_ask(pg, held["held"], approve=True, person=me, code=proof.totp(proof.active_secret(pg, me)))
     delivery.turn(pg)
     for o in delivery.objectives(body):
         _done(pg, iid, o["key"], f"{o['key']} is done.")
@@ -172,7 +174,7 @@ def test_a_finished_job_is_counted_closed_looked_back_on_and_its_plan_kept_for_n
             _replies(pg, r["ask"], CLEAR, "assess")
     planning.turn(pg)
     held = planning.approve(pg, two, person=me)
-    dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
+    dispatch.confirm_ask(pg, held["held"], approve=True, person=me, code=proof.totp(proof.active_secret(pg, me)))
     delivery.turn(pg)
     for o in delivery.objectives(body):
         _done(pg, two, o["key"], f"{o['key']} is done.")
@@ -214,7 +216,7 @@ def test_a_job_built_under_another_is_only_counted_and_a_missing_critic_is_said(
             _replies(pg, r["ask"], CLEAR, "assess")
     planning.turn(pg)
     held = planning.approve(pg, iid, person=me)
-    dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
+    dispatch.confirm_ask(pg, held["held"], approve=True, person=me, code=proof.totp(proof.active_secret(pg, me)))
     delivery.turn(pg)
     first = _row(pg, iid, "add-server")["ask"]
     _says(pg, first, cannot="No address for the Tavily server is on record.")
@@ -273,7 +275,7 @@ def test_a_silent_critic_and_the_fixed_rules(pg, world, monkeypatch):
         if r.get("asked"):
             _replies(pg, r["ask"], CLEAR, "assess")
     planning.turn(pg)
-    dispatch.confirm_ask(pg, planning.approve(pg, two, person=me)["held"], approve=True, person=me)
+    dispatch.confirm_ask(pg, planning.approve(pg, two, person=me)["held"], approve=True, person=me, code=proof.totp(proof.active_secret(pg, me)))
     delivery.turn(pg)
     intent.withdraw(pg, two, "the owner stopped it")
     delivery.turn(pg)
@@ -381,7 +383,7 @@ def test_a_kept_plan_that_does_worse_is_set_aside_and_sent_to_be_written_again(p
     assert planning.get(pg, job)["state"] == "proposed"
     held = planning.approve(pg, job, person=me)
     assert _ask(pg, held["held"])["reply"].startswith(closing.evolve_approve_words("onboard-a-tool-server", 2))
-    dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
+    dispatch.confirm_ask(pg, held["held"], approve=True, person=me, code=proof.totp(proof.active_secret(pg, me)))
     assert planning.get(pg, job)["state"] == "approved"
 
     # nothing is carried out: the plan is kept as version 2, closed, and offered again
@@ -418,7 +420,7 @@ def test_keeping_the_plan_of_a_job_much_depends_on_is_asked_like_its_approval(pg
     assert 'Keep the plan of your job "' in q and "as onboard-a-tool-server for next time?" in q and "Much depends on that job (high)" in q
     assert "Keeping it carries nothing out." in q
     assert closing.keep(pg, iid, "Onboard a Tool Server", person=me)["held"] == got["held"], "asked once, never twice"
-    dispatch.confirm_ask(pg, got["held"], approve=True, person=me)
+    dispatch.confirm_ask(pg, got["held"], approve=True, person=me, code=proof.totp(proof.active_secret(pg, me)))
     kept = closing.saved(pg, me)
     assert [(k["name"], k["version"]) for k in kept] == [("onboard-a-tool-server", 1)] and kept[0]["carried"]["criticality"] == "high"
     assert closing.kept_words("onboard-a-tool-server", 1) in _ask(pg, got["held"])["reply"]

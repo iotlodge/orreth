@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam · 2026-09-24
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — W93 THE EMPTY GATEWAY: the model list read from the gateway's answer, an empty store an empty list · 2026-10-02
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a model's register and retire need the code or the passkey · 2027-01-01
 //! `orreth.minds/1` — the pure laws of `orreth_spine.stable` (P6.5 sp3, THE
 //! STABLE: LiteLLM executes; the registry knows and decides), ported word for
 //! word against `spine/conformance/minds-v0.json`: the gateway's route for a
@@ -44,6 +45,15 @@ pub const HELD_TOOLS: [&str; 6] = [
     RETIRE_TOOL,
 ];
 pub const ACT_LEVEL: &str = "L2";
+
+/// `stable.level_of`: bringing a model in, or taking one out, needs the code or the passkey (JB, 2027-01-01).
+pub fn level_of(tool: &str) -> &'static str {
+    if tool == REGISTER_TOOL || tool == RETIRE_TOOL {
+        "L3-code"
+    } else {
+        ACT_LEVEL
+    }
+}
 pub const ACT_CLASS: &str = "consequential";
 
 pub const ASSIGNED: &str = "orreth.mind.assigned.v1";

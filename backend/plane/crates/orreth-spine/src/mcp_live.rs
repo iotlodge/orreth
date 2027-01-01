@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W200: the keeper's beat counts every service's strikes in one query · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — `call_of`, one session and one `tools/call` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): a register and a check take only the tools that were named · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the owner's “add a tool server” is held, then registered on the yes · 2027-01-01
 //! MCP through ONE door, from the kernel's side — the live half of
 //! `orreth_spine.mcp` (P6.5 sp2): the Model Context Protocol client by hand,
 //! JSON-RPC 2.0 over **stdio** (a server command the kernel spawns; its
@@ -502,6 +503,67 @@ pub async fn sync_tools(
 /// `mcp.register_server`: the named secrets reachable FIRST, the server
 /// answering initialize and list, then the server on the ladder with its
 /// list as the pin and every listed tool under it.
+/// `mcp.registered_words`: what a register did, in words.
+pub fn registered_words(name: &str, locator: &str, made: &Value, take: Option<&[String]>) -> String {
+    let t = &made["tools"];
+    let one = |v: &Value| v.as_str().map(str::to_string).unwrap_or_else(|| python_str(&v["name"]));
+    let of = |k: &str| -> Vec<String> { t[k].as_array().map(|a| a.iter().map(one).collect()).unwrap_or_default() };
+    let listed: Vec<String> = of("new").into_iter().chain(of("versioned")).chain(of("present")).collect();
+    let (gone, refused_) = (of("gone"), of("refused"));
+    let info = |k: &str, none: &str| made["info"][k].as_str().filter(|s| !s.is_empty()).unwrap_or(none).to_string();
+    format!(
+        "registered the {name} MCP server ({} {}) at {} \u{2014} {} tool{} on the shelf under it{}{}{}{}",
+        info("name", "unnamed"),
+        info("version", "?"),
+        locator_words(locator),
+        listed.len(),
+        if listed.len() == 1 { "" } else { "s" },
+        if listed.is_empty() { String::new() } else { format!(": {}", listed.join(", ")) },
+        if gone.is_empty() { String::new() } else { format!("; gone: {}", gone.join(", ")) },
+        if refused_.is_empty() { String::new() } else { format!("; refused: {}", refused_.join("; ")) },
+        mcp::take_words(take, t)
+    )
+}
+
+/// `mcp.hold_register`: the owner's door for a tool server, held as the kernel's own act for the code or the
+/// passkey. Nothing is connected and nothing is recorded before the yes.
+#[allow(clippy::too_many_arguments)]
+pub async fn hold_register(
+    g: &mut Ground,
+    w: &World,
+    name: &str,
+    locator: &str,
+    person: &str,
+    take: &[String],
+    secrets_with: &[String],
+    placement: Option<&Value>,
+    session: Option<&str>,
+) -> Result<String, RoadError> {
+    let name = name.trim().to_lowercase();
+    services_live::validate(&name, "mcp", &json!({"locator": locator}))?;
+    let args = json!({"name": name, "locator": locator, "tools": take, "secrets_with": secrets_with,
+                      "placement": placement.cloned().filter(Value::is_object).unwrap_or(json!({}))});
+    crate::proof_live::hold_kernel_act(g, w, &mcp::register_words(&args), person, mcp::REGISTER_TOOL, args.clone(), crate::proof::PROVED_LEVEL, session, "consequential", false).await
+}
+
+/// `mcp.register_in`: the held register, run on the owner's yes. The words of what happened.
+pub async fn register_in(g: &mut Ground, w: &World, args: &Value, by: &str) -> Result<String, RoadError> {
+    let take = mcp::take_of(&args["tools"]).unwrap_or_default();
+    let secrets: Vec<String> = args["secrets_with"].as_array().map(|a| a.iter().map(python_str).collect()).unwrap_or_default();
+    let (name, locator) = (args["name"].as_str().unwrap_or_default(), args["locator"].as_str().unwrap_or_default());
+    let made = register_server(g, w, name, locator, by, &secrets, Some(&args["placement"]).filter(|p| p.as_object().is_some_and(|o| !o.is_empty())), Some(&take)).await?;
+    // 0.3.0 A1: the owner's yes is the yes to each birth, the server and every tool it newly brought
+    let mut born = vec![made["server"]["name"].as_str().unwrap_or_default().to_string()];
+    born.extend(made["tools"]["new"].as_array().into_iter().flatten().map(|t| match t.as_str() {
+        Some(n) => n.to_string(),
+        None => t["name"].as_str().unwrap_or_default().to_string(),
+    }));
+    for n in &born {
+        crate::identities_live::seated_service(g, w, n, by).await?;
+    }
+    Ok(registered_words(name, locator, &made, Some(&take)))
+}
+
 pub async fn register_server(
     g: &mut Ground,
     w: &World,

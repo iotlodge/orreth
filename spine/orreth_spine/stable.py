@@ -6,6 +6,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — `act_words`: a model added with its provider or model left empty reads “?”, never “None” · 2026-12-26
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, steps B and C (JB's word 2026-12-31: "Yes to row 1 and yes on B and C together"): `resolve_for` takes a floor, the class no lesser AI model may serve (`depth.route`) · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): `usable_classes`: the classes of AI model that can be used here now · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a model's register and retire need the code or the passkey · 2027-01-01
 """The Stable v0 (canon 0005 P6.5 sp3 · 0009 §2 "the STABLE firmware" · 0019
 the Stable · 0058 the market · JB's lock 2026-09-24: "LiteLLM executes; the
 registry knows and decides").
@@ -75,6 +76,12 @@ REGISTER_TOOL, ASSIGN_TOOL, UNASSIGN_TOOL = "mind.register", "mind.assign", "min
 REFILL_TOOL, REPIN_TOOL = "mind.refill", "mind.repin"
 HELD_TOOLS = (REGISTER_TOOL, ASSIGN_TOOL, UNASSIGN_TOOL, REFILL_TOOL, REPIN_TOOL, services.RETIRE_TOOL)
 ACT_LEVEL, ACT_CLASS = "L2", "consequential"
+PROVED_TOOLS = (REGISTER_TOOL, services.RETIRE_TOOL)     # JB, 2027-01-01: bringing a model in, or taking one out, needs the code or the passkey
+
+
+def level_of(tool: str) -> str:
+    """The strength of the yes one of the model shelf's acts asks."""
+    return "L3-code" if tool in PROVED_TOOLS else ACT_LEVEL
 
 _ENV_NAME = re.compile(r"^[A-Z][A-Z0-9_]{2,}$")
 
@@ -737,7 +744,7 @@ def hold(conn, tool: str, args: dict, *, text: str, person: str, session: str | 
     from .proof import hold_kernel_act
     if tool not in HELD_TOOLS:
         raise StableRefused(f"no held act named {tool!r}")
-    return hold_kernel_act(conn, text=text, person=person, tool=tool, args=args, level=ACT_LEVEL,
+    return hold_kernel_act(conn, text=text, person=person, tool=tool, args=args, level=level_of(tool),
                            session=session, cls=ACT_CLASS)
 
 

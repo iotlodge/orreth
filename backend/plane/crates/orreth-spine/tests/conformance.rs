@@ -1693,6 +1693,24 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             same!(m["transport"], exp["transport"], "the transport");
             same!(services::pin(&m), s(&exp["hash"]).to_string(), "the pin");
         }
+        "mcp_register_words" => same!(json!({"words": mcp::register_words(&inp["args"]), "tool": mcp::REGISTER_TOOL}), exp.clone(), "what the owner is asked"),
+        "proof_question_class" => same!(
+            json!({"words": proof::question_for_class(s(&inp["level"]), s(&inp["what"]), false, s(&inp["cls"])),
+                   "shape": proof::question_shape_class(s(&inp["level"]), s(&inp["what"]), false, None, None, s(&inp["cls"]))}),
+            exp.clone(),
+            "the question for an act that needs proof"
+        ),
+        "tool_level" => {
+            let decls = tools::declarations(&tools::spine_dir()).map_err(|e| format!("the declarations: {e}"))?;
+            let d = tools::declared(&decls, s(&inp["name"])).ok_or_else(|| format!("no built-in named {} is declared", inp["name"]))?;
+            let cls = tools::consequence_of(d, Some(&inp["args"]));
+            let level = if cls == "routine" { Value::Null } else { json!(tools::level_of(d, &inp["args"], &cls)) };
+            same!(
+                json!({"class": cls, "proved": tools::proved(d, &inp["args"]), "level": level, "phrase": tools::phrase_of(s(&inp["name"]), &inp["args"])}),
+                exp.clone(),
+                "the strength of a held call"
+            );
+        }
         "mcp_take" => {
             let take = mcp::take_of(&inp["names"]);
             same!(json!({"take": take, "says": mcp::take_words(take.as_deref(), &inp["synced"])}), exp.clone(), "the tools a person named");
@@ -2115,7 +2133,9 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             let used: Vec<i64> = inp["used"].as_array().unwrap().iter().filter_map(Value::as_i64).collect();
             same!(plans::pick(inp["lines"].as_array().unwrap(), &used, s(&inp["agent"]), s(&inp["tool"]), inp["act"].as_str(), inp["target"].as_str()), exp.clone(), "the line picked");
         }
-        "plan_strength" => same!(json!(plans::strength(&inp["reviews"])), exp["level"].clone(), "the approval's strength"),
+        // JB, 2027-01-01: a plan's approval is as strong as its strongest line
+        "plan_strength" => same!(json!(plans::strength_of(&inp["reviews"], inp["covered"].as_array().map(Vec::as_slice).unwrap_or_default())), exp["level"].clone(), "the approval's strength"),
+        "plan_proved" => same!(json!({"proved": plans::proved(&inp["decl"], inp["act"].as_str())}), exp.clone(), "does the act need proof"),
         "plan_approve_words" => {
             let (cov, mom) = (inp["covered"].as_array().unwrap(), inp["moment"].as_array().unwrap());
             let stops: Vec<String> = inp["stops"].as_array().unwrap().iter().map(|x| s(x).to_string()).collect();
@@ -2211,6 +2231,11 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
             )
         }
         "checking_may_accept" => same!(json!({"may": checking::may_accept(s(&inp["state"]), &inp["unseen"])}), exp.clone(), "may its owner accept it"),
+        "checking_own_job" => same!(
+            json!({"own": checking::own_job(s(&inp["check"]), s(&inp["target"]), s(&inp["intention_id"])), "says": checking::OWN_JOB}),
+            exp.clone(),
+            "a step that waits for its own job to close"
+        ),
         "checking_names" => same!(checking::names(), exp.clone(), "names"),
         // 0.3.0 THE INTENTION ENGINE, slice 7 (closing-v0): close and learn
         "closing_score" => same!(closing::score(&inp["body"], &inp["history"], &inp["facts"]), exp.clone(), "how the job went"),

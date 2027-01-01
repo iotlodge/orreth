@@ -14,6 +14,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): the door offers the reply tool as this turn needs it (`reply_spec`) · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the tool door reads the plan before it holds an act for a person (`plans.cover`): an act on an unused line of the job's approved plan runs on that approval; a hold under a planned job says why · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the draft tool's `cut` act: an agent asks for a draft to be published, checked before the person is asked; a register passes the tools that were named · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): `level_of` · `phrase_of`: register and retire are held for the code or the passkey · 2027-01-01
 """The tool door v0 (canon 0004): a resident acts only through a
 governed door.
 
@@ -110,6 +111,22 @@ def held_by_of(decl: dict):
         return None
     field, held, cls = str(hb["field"]), tuple(str(v) for v in hb["held"]), decl["consequence"]
     return lambda args: cls if str(args.get(field) or "") in held else "routine"
+
+
+def proved(decl: dict, args: dict | None) -> bool:
+    """Does this call need proof that it is the person (the code or the passkey)? `held_by.proved` names the
+    acts: taking something off the shelf, and bringing a tool, a tool server or a model onto it
+    (JB, 2027-01-01). Such an act is not grave: a plan's one approval covers it, with the same proof."""
+    hb = decl.get("held_by") or {}
+    return bool(hb.get("field")) and str((args or {}).get(str(hb["field"])) or "") in [str(v) for v in hb.get("proved") or []]
+
+
+def level_of(decl: dict, args: dict | None, cls: str) -> str:
+    """The strength of the yes one held call asks: its class's, raised to the code or the passkey for a proved act."""
+    from .proof import PROVED_LEVEL, level_for
+    if cls == "consequential" and proved(decl, args):
+        return PROVED_LEVEL
+    return level_for(cls, master=bool(decl.get("master")))
 
 
 def bind(decls: list[dict], bodies: dict[str, dict]) -> dict[str, dict]:
@@ -275,6 +292,25 @@ def _services_words(args: dict) -> str:
     if act == "version":
         return f"Are you sure? Re-pinning the {name} service to its changed manifest is consequential — recorded; the old pin stays in its history"
     return f"Are you sure? The {act or 'services'} act is consequential — it is recorded, and you can rest it later"
+
+
+def _services_phrase(args: dict) -> str:
+    """The act as a bare phrase, for a question that asks for proof (JB's walk, 2027-01-01: the question for a
+    register did not say which tools would go on the shelf)."""
+    act, name = str(args.get("action") or ""), str(args.get("name") or "")
+    if act == "register":
+        from . import mcp
+        said = mcp.register_words(args)
+        return said[:1].upper() + said[1:]
+    if act == "retire":
+        return f"Retiring the {name} service"
+    return f"The {act or 'services'} act"
+
+
+def phrase_of(tool: str, args: dict | None = None) -> str:
+    """A held tool call as a bare phrase (`phrase_by`), for the question that asks for proof; "The <tool> act" otherwise."""
+    spec = TOOLS.get(tool) or {}
+    return spec["phrase_by"](args or {}) if callable(spec.get("phrase_by")) else f"The {tool} act"
 
 
 def interlock_words_for(tool: str, args: dict | None = None) -> str:
@@ -451,15 +487,7 @@ def _services_tool(args: dict, conn) -> str:
         take = mcp.take_of(args.get("tools") or [])      # decision 1 (JB, 2026-12-31): only a tool that was named goes on the shelf
         made = mcp.register_server(conn, name, locator, by=by, take=take,
                                    secrets_with=[str(s) for s in (args.get("secrets_with") or [])])
-        t = made["tools"]
-        listed = t["new"] + t["versioned"] + t["present"]
-        return (f"registered the {name} MCP server ({made['info'].get('name') or 'unnamed'} "
-                f"{made['info'].get('version') or '?'}) at {mcp.locator_words(locator)} — "
-                f"{len(listed)} tool{'s' if len(listed) != 1 else ''} on the shelf under it"
-                + (": " + ", ".join(listed) if listed else "")
-                + (f"; gone: {', '.join(t['gone'])}" if t["gone"] else "")
-                + (f"; refused: {'; '.join(t['refused'])}" if t["refused"] else "")
-                + mcp.take_words(take, t))
+        return mcp.registered_words(name, locator, made, take)
     if act in ("check", "version"):
         if name:
             out = [services.check(conn, name, by=by)]
@@ -721,16 +749,16 @@ _BODIES: dict[str, dict] = {
                          args["threshold"], by=args.get("_by", "the monitor")),
     },
     # Phase 8 sp3: the Workshop agent's one tool — a draft under the human's seat (routine, L1)
-    "draft": {"fn": _draft_tool, "words_by": cut_words},
+    "draft": {"fn": _draft_tool, "words_by": cut_words, "phrase_by": cut_words},
     # THE STUDIO sp11: the Workshop agent's second tool — THE BENCH under the human's seat; `work` files the
     # kernel's one held act for the chain (routine here: the consequential act is the kernel's, held at L2)
     "bench": {"fn": _bench_tool},
     # Phase 8 sp5: the critic's one tool — a draft proposed under the agent's owner (routine, L1)
     "propose": {"fn": _propose_tool},
     # P6.5 sp2: the Tools keeper's one tool — the shelf tended on the human's word
-    "services": {"fn": _services_tool, "words_by": _services_words},        # W30: the interlock names the act
+    "services": {"fn": _services_tool, "words_by": _services_words, "phrase_by": _services_phrase},        # W30: the interlock names the act
     # P6.5 sp3: the Stable keeper's one tool — the minds tended on the human's word
-    "minds": {"fn": _minds_tool, "words_by": _minds_words},
+    "minds": {"fn": _minds_tool, "words_by": _minds_words, "phrase_by": lambda a: (lambda s: s[:1].upper() + s[1:])(_minds_phrase(a))},
     # 0.3.0 A4c: the kernel's record, walked by an agent — read-only, kept, never a row in the journal
     "lookup": {"fn": _lookup_tool},
     "seal-record": {"fn": _seal_record},
@@ -880,9 +908,7 @@ class ToolDoor:
             # the proof demand rises to meet the consequence (P12):
             # consequential → L2 · grave → L3 (a code; or a master when
             # the tool says so — the seam for the gravest acts)
-            from .proof import level_for
-            hold = ConsequentialHold(name, args, consequence=cls,
-                                     level=level_for(cls, master=bool(tool.get("master"))), probation=benched)
+            hold = ConsequentialHold(name, args, consequence=cls, level=level_of(tool, args, cls), probation=benched)
             if job:                              # the question says why the plan does not cover it, and the job's page lists it
                 hold.job = {"intention": job["intention"], "why": job["why"]}
             raise hold
