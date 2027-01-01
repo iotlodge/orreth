@@ -37,6 +37,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the kinds `planning_standing` · `depth_keeps_own` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the four new kinds · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `checking_ask` takes `did` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the kinds `checking_may_accept` and `mcp_take`; `mcp_server_manifest` takes `take` · 2026-12-31
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -112,7 +113,7 @@ const PORTED_KINDS: &[&str] = &[
     "depth_minimum", "depth_min_words", "depth_run_at", "depth_runs_words", "depth_need", "depth_meets", "depth_bound", "depth_route",
     "depth_wait_words", "depth_not_accepted", "depth_served_words", "depth_names",
     "closing_keep_asked", "closing_keep_ask", "closing_worse", "closing_evolve", // 8b step D
-    "checking_way", "checking_lines", "checking_misrouted", "checking_ask", "checking_read", "checking_settle", "checking_words", "checking_names", // 8c (checking-v0): the kernel checks "done" for itself
+    "checking_way", "checking_lines", "checking_misrouted", "checking_ask", "checking_read", "checking_settle", "checking_words", "checking_names", "checking_may_accept", // 8c (checking-v0): the kernel checks "done" for itself
     "closing_carried", "closing_fits", "closing_offer", "closing_evidence", // 8b step A: made under · only downward · the evidence at the button // slice 7 (closing-v0): close and learn
     "plan_record_of", "plan_call", "plan_class_of", "plan_lines", "plan_pick", "plan_strength", "plan_approve_words", "plan_held_why", "plan_approved",
     "intake_size", "intake_fronted", "intake_propose", "intake_size_ask", "intake_sized_of", "intake_read_form", "intake_merge",
@@ -397,6 +398,7 @@ const PORTED_KINDS: &[&str] = &[
     "mcp_request",
     "mcp_tool_manifest",
     "mcp_server_manifest",
+    "mcp_take",
     "mcp_transport",
     "mcp_words",
     "beat_lock",
@@ -1685,10 +1687,15 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         }
         "mcp_server_manifest" => {
             let tools = inp["tools"].as_array().cloned().unwrap_or_default();
-            let m = mcp::server_manifest(s(&inp["locator"]), &tools)?;
+            let take = mcp::take_of(&inp["take"]); // decision 1: the tools a person named ride the pin
+            let m = mcp::server_manifest(s(&inp["locator"]), &tools, take.as_deref())?;
             same!(m, exp["manifest"], "the server's manifest");
             same!(m["transport"], exp["transport"], "the transport");
             same!(services::pin(&m), s(&exp["hash"]).to_string(), "the pin");
+        }
+        "mcp_take" => {
+            let take = mcp::take_of(&inp["names"]);
+            same!(json!({"take": take, "says": mcp::take_words(take.as_deref(), &inp["synced"])}), exp.clone(), "the tools a person named");
         }
         "mcp_transport" => same!(
             Value::String(mcp::transport_of(s(&inp["locator"])).into()),
@@ -2203,6 +2210,7 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
                 "the check in words"
             )
         }
+        "checking_may_accept" => same!(json!({"may": checking::may_accept(s(&inp["state"]), &inp["unseen"])}), exp.clone(), "may its owner accept it"),
         "checking_names" => same!(checking::names(), exp.clone(), "names"),
         // 0.3.0 THE INTENTION ENGINE, slice 7 (closing-v0): close and learn
         "closing_score" => same!(closing::score(&inp["body"], &inp["history"], &inp["facts"]), exp.clone(), "how the job went"),

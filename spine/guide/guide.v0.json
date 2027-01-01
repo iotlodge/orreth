@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.64.0",
+  "version": "0.65.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -1509,11 +1509,11 @@
         },
         {
           "say": "(I see it \u00b7 I do not see it)",
-          "does": "Two buttons on a line that waits for you: a line only a person can tell, one the second agent was unsure about, or one nobody else was there to check. Your answer is stored under your name. While a line waits for you the chat says once: \u201cYour job needs you to look at something before it can go on.\u201d"
+          "does": "Two buttons on a line that waits for you: a line only a person can tell, one the second agent was unsure about, or one nobody else was there to check. Your answer is stored under your name. While a line waits for you the chat says once: \u201cYour job needs you to look at something before it can go on.\u201d When a check saw a step done only in part, the line says what was not done and the two buttons read \u201cthat is enough\u201d and \u201cthat is not enough\u201d. Your yes is stored as done in part, accepted by you."
         },
         {
           "say": "(accept it myself)",
-          "does": "A button on an objective a check did not see done. The kernel asks \u201cAre you sure?\u201d first and lists what was not seen. After your yes the objective counts as done and the job goes on. The record says a person accepted it, not that it was shown, and the closed job counts it as a warning."
+          "does": "A button on an objective a check did not see done. It stays there if the objective was then handed back and its agent could not do it or gave no answer. The kernel asks \u201cAre you sure?\u201d first and lists what was not seen. After your yes the objective counts as done and the job goes on. The record says a person accepted it, not that it was shown, and the closed job counts it as a warning."
         },
         {
           "say": "(earlier \u00b7 later \u00b7 back to now)",
@@ -2061,8 +2061,8 @@
           "does": "Retire asks \u201cAre you sure?\u201d first. Restore brings it back."
         },
         {
-          "say": "toolkeeper, add the MCP server cloud at python3 <the kernel's folder>/spine/mcp_cloud/aws_server.py secrets ORRETH_AWS_PROFILE and AWS_REGION",
-          "does": "Connects the kernel to your AWS account for reading. The kernel never reads a cloud by itself; it reads through this tool server, which offers two tools: one reads a role, one lists the stacks deployed. It only reads. Before this works, a person deploys the agents' roles once (the file infrastructure/cloudformation/orreth-agent-roles.yaml says how): one role per agent, named after it (identity.orreth, architect.orreth), each able to read only what its agent checks and unable to change anything. ORRETH_AWS_PROFILE names the profile on this machine the server starts from; for each read it asks AWS for a 15-minute session as the reading agent's own role. No access key is stored and none enters the kernel's record. For trying this without an account, a stand-in that answers from a file is at spine/mcp_ref/cloud_server.py."
+          "say": "toolkeeper, add the MCP server cloud at python3 <the kernel's folder>/spine/mcp_cloud/aws_server.py secrets ORRETH_AWS_PROFILE and AWS_REGION taking cloud_role, cloud_stacks",
+          "does": "Connects the kernel to your AWS account for reading. The kernel never reads a cloud by itself; it reads through this tool server, which offers two tools: one reads a role, one lists the stacks deployed. The words after \u201ctaking\u201d name the tools to put on the shelf; a tool you do not name is left off. It only reads. Before this works, a person deploys the agents' roles once (the file infrastructure/cloudformation/orreth-agent-roles.yaml says how): one role per agent, named after it (identity.orreth, architect.orreth), each able to read only what its agent checks and unable to change anything. ORRETH_AWS_PROFILE names the profile on this machine the server starts from; for each read it asks AWS for a 15-minute session as the reading agent's own role. No access key is stored and none enters the kernel's record. For trying this without an account, a stand-in that answers from a file is at spine/mcp_ref/cloud_server.py."
         },
         {
           "say": "(the architect's hourly check)",
@@ -2101,8 +2101,8 @@
           "does": "The identity, architect, security, grader, planner, critic, mitl and librarian agents and the two keepers (stablekeeper for the AI models, toolkeeper for the tool shelf) each keep a short list of known situations in their policy, with the answer their check must give for each (for example: a cloud role with one extra permission must be found; a matching list must stay quiet). Before every run the check is shown those situations. If it gets one wrong, the agent says which one, says its report cannot be relied on until that is put right, and writes it in \u201cread detections\u201d. This costs no model money. An agent with its own policy always runs as a Rust process; nothing needs to be set for that."
         },
         {
-          "say": "toolkeeper, add the MCP server <name> at <command or URL>",
-          "does": "Connects an outside tool server (MCP is a common standard for these). Its tools appear on the shelf under the name you gave. An agent can use one only if its template names it. Give a secret by the name of its environment variable, never the secret itself: \u201c\u2026 at <URL> secrets OPENAI_API_KEY\u201d. \u201ctoolkeeper, check the services\u201d tests what is there."
+          "say": "toolkeeper, add the MCP server <name> at <command or URL> taking <tool>, <tool>",
+          "does": "Connects an outside tool server (MCP is a common standard for these). Only the tools you name after \u201ctaking\u201d go on the shelf, under the server's name. Anything else the server offers is listed in the answer and left off. Leave \u201ctaking\u201d off and the server is connected with no tool on the shelf, so you can read what it offers first and then say the words again with the ones you want. Taking one more later is the same words with the longer list. A tool already on the shelf is never taken off by this: retire it by name. An agent can use a tool only if its template names it. Give a secret by the name of its environment variable, never the secret itself: \u201c\u2026 at <URL> secrets OPENAI_API_KEY taking search\u201d. \u201ctoolkeeper, check the services\u201d tests what is there, and never adds a tool by itself."
         },
         {
           "say": "register the source bob-src from https://github.com/x/bob at a1b2c3d4e5f6 entry bob.graph:build",
@@ -2255,7 +2255,7 @@
         },
         {
           "say": "cut the greeting draft",
-          "does": "Publishes the draft as the next version. It asks \u201cAre you sure?\u201d. Publishing the same thing twice is refused. For an agent's template, this starts a trial instead: see \u201cTry a change before it goes live\u201d."
+          "does": "Publishes the draft as the next version. It asks \u201cAre you sure?\u201d. Publishing the same thing twice is refused. For an agent's template, this starts a trial instead: see \u201cTry a change before it goes live\u201d. Inside a job, an agent can ask for a draft of a skill, prompt, policy, graph, binding or golden set to be published. The kernel checks the draft first, then asks you at that moment, with your six-digit code or passkey; approving the job's plan never covers it. What is published is exactly the draft you were asked about: if it changed after the question, nothing is published."
         },
         {
           "say": "draft a policy called identity: {\"format\": \"orreth-agent-policy/1\", \"name\": \"identity\", \"agent\": \"identity\"}",

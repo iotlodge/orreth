@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30: "slice 5 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the Rust kernel's proof on the rig · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30): an agent that says it could not is now the gap road's (`tests/gaps.rs`); this proof blocks on an agent that refuses the work · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check, and step 8 holds the whole check: back once, not seen, accepted, the owner's look · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's decision 5, 2026-12-31): accept stays after a check refused and the agent then gave no answer · 2026-12-31
 //! SLICE 5 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test delivery -- --nocapture
@@ -611,6 +612,21 @@ async fn each_objective_goes_to_its_agent_and_the_picture_follows() {
     page_at(port, &jb, &job, "done", 1).await;
     let n: i64 = g.client().query_one("SELECT count(*) FROM spine_asks WHERE person = $1 AND served_by = 'the kernel' AND reply = $2 AND scope = $3", &[&me, &checking::SAID_LOOK, &u]).await.unwrap().get(0);
     assert_eq!(n, 1, "told once that something waits for them to look");
+
+    // decision 5 (JB, 2026-12-31): a check refused keep-notes once, so its owner can still accept it after its agent
+    // gave no usable answer; before, the button was gone. An objective no check ever refused still cannot be accepted.
+    g.client().execute("UPDATE spine_plan_objectives SET state = 'failed' WHERE plan_id = $1 AND key = 'keep-notes'", &[&plan_id]).await.unwrap();
+    let pic = pic_at(port, &jb, &job, "keep-notes", "failed").await;
+    assert_eq!(node(&pic, "keep-notes")["may_accept"], json!(true), "{pic}");
+    let (st, held) = knock(port, "POST", "/plans/accept", Some(&json!({"intention_id": job, "key": "keep-notes"})), &jb).await;
+    assert_eq!(st, 202, "{held}");
+    let (st, out) = knock(port, "POST", "/confirm", Some(&json!({"ask_id": held["held"], "approve": true})), &jb).await;
+    assert_eq!(st, 202, "{out}");
+    let pic = pic_at(port, &jb, &job, "keep-notes", "done").await;
+    assert_eq!(node(&pic, "keep-notes")["may_accept"], json!(false), "{pic}");
+    g.client().execute("UPDATE spine_plan_objectives SET state = 'failed', unseen = NULL WHERE plan_id = $1 AND key = 'tell-team'", &[&plan_id]).await.unwrap();
+    let (st, no) = knock(port, "POST", "/plans/accept", Some(&json!({"intention_id": job, "key": "tell-team"})), &jb).await;
+    assert_eq!((st, no["error"].as_str()), (400, Some(checking::NOT_UNSEEN)));
 
     lit.stop().await;
     let _ = std::fs::remove_dir_all(&home);

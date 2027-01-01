@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp4, the loops · 2026-09-23
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam: `server_name` (W28) · 2026-09-24
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): `take_of` · `take_words`: only a tool a person named goes on the shelf · 2026-12-31
 //! `orreth.mcp/1` — the pure half of `orreth_spine.mcp` (P6.5 sp2, MCP through
 //! ONE door): the three JSON-RPC 2.0 requests with FIXED ids (so the bytes on
 //! the wire are canonical), the transport a locator names, the pin a tool and
@@ -147,7 +148,7 @@ pub fn tool_manifest(server: &str, t: &Value) -> Value {
 /// The server's manifest: its transport, its locator BY NAME, and the list it
 /// offers (name + schema + class) — sorted, so the pin reads the list and
 /// nothing else; a changed list is a changed pin.
-pub fn server_manifest(locator: &str, tools: &[Value]) -> Result<Value, String> {
+pub fn server_manifest(locator: &str, tools: &[Value], take: Option<&[String]>) -> Result<Value, String> {
     let mut listed: Vec<(String, Value)> = tools
         .iter()
         .map(|t| {
@@ -160,10 +161,59 @@ pub fn server_manifest(locator: &str, tools: &[Value]) -> Result<Value, String> 
         })
         .collect();
     listed.sort_by(|a, b| a.0.cmp(&b.0));
-    Ok(json!({
+    let mut out = json!({
         "transport": transport_of(&resolve_locator(locator)?), "locator": locator,
         "tools": listed.into_iter().map(|(_, v)| v).collect::<Vec<_>>(),
-    }))
+    });
+    // decision 1: the tools a person named ride the pin, so naming one more is a new version
+    if let Some(t) = take {
+        out["take"] = json!(t);
+    }
+    Ok(out)
+}
+
+/// The tools a person NAMED to take from a server, as the shelf spells them, sorted, each once (JB's
+/// decision 1, 2026-12-31: only a named tool goes on the shelf). None: no list was given at all,
+/// which only the kernel's own servers and a server registered before that day have; an empty list
+/// takes nothing.
+pub fn take_of(names: &Value) -> Option<Vec<String>> {
+    let one;
+    let items: &[Value] = match names {
+        Value::Null => return None,
+        Value::String(_) => {
+            one = [names.clone()];
+            &one
+        }
+        Value::Array(a) => a,
+        _ => &[],
+    };
+    let mut out: Vec<String> = items.iter().filter_map(Value::as_str).filter(|n| !n.trim().is_empty()).map(shelf_name).collect();
+    out.sort();
+    out.dedup();
+    Some(out)
+}
+
+/// What a listing says of the tools that were named and the ones that were not: `(key, words)`.
+pub const LISTING_SAYS: [(&str, &str); 3] = [
+    ("offered", "left off the shelf, because nobody named them"),
+    ("missing", "named, and the server does not offer them"),
+    ("extra", "on the shelf from before, and not named"),
+];
+pub const TAKE_NONE: &str = "No tool was named, so none was put on the shelf. To take some, register the server again and name them.";
+
+/// What a register says about the tools that were named and the ones that were not (decision 1).
+pub fn take_words(take: Option<&[String]>, synced: &Value) -> String {
+    let mut out = String::new();
+    for (k, said) in LISTING_SAYS {
+        if let Some(a) = synced[k].as_array().filter(|a| !a.is_empty()) {
+            let names: Vec<String> = a.iter().map(|v| v.as_str().map(str::to_string).unwrap_or_else(|| v.to_string())).collect();
+            out.push_str(&format!("; {said}: {}", names.join(", ")));
+        }
+    }
+    if take.is_some_and(|t| t.is_empty()) {
+        out.push_str(&format!(". {TAKE_NONE}"));
+    }
+    out
 }
 
 /// W28 (P6.5 sp3, ported P7 sp6): the shelf name a server gives itself — the
@@ -225,7 +275,7 @@ mod tests {
         );
         assert_eq!(m["consequence"], json!("routine"));
         let s =
-            server_manifest("python x.py", &[json!({"name": "b"}), json!({"name": "a"})]).unwrap();
+            server_manifest("python x.py", &[json!({"name": "b"}), json!({"name": "a"})], None).unwrap();
         assert_eq!(s["tools"][0]["name"], json!("a"));
         assert!(resolve_locator("env:ORRETH_NO_SUCH_NAME_X").is_err());
     }

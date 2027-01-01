@@ -13,6 +13,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A2 THE ORIGIN LAW (canon 0012 §5): the door checks the body and the tool before anything runs · 2026-12-21
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 STRUCTURED REPLIES sp2 (JB 2026-12-24: "Go for the security agent"): the door offers the reply tool as this turn needs it (`reply_spec`) · 2026-12-24
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the tool door reads the plan before it holds an act for a person (`plans.cover`): an act on an unused line of the job's approved plan runs on that approval; a hold under a planned job says why · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the draft tool's `cut` act: an agent asks for a draft to be published, checked before the person is asked; a register passes the tools that were named · 2026-12-31
 """The tool door v0 (canon 0004): a resident acts only through a
 governed door.
 
@@ -447,7 +448,8 @@ def _services_tool(args: dict, conn) -> str:
         locator = str(args.get("locator") or "").strip()
         if not name or not locator:
             raise ValueError("register needs a short name and the server's locator (its command or URL)")
-        made = mcp.register_server(conn, name, locator, by=by,
+        take = mcp.take_of(args.get("tools") or [])      # decision 1 (JB, 2026-12-31): only a tool that was named goes on the shelf
+        made = mcp.register_server(conn, name, locator, by=by, take=take,
                                    secrets_with=[str(s) for s in (args.get("secrets_with") or [])])
         t = made["tools"]
         listed = t["new"] + t["versioned"] + t["present"]
@@ -456,7 +458,8 @@ def _services_tool(args: dict, conn) -> str:
                 f"{len(listed)} tool{'s' if len(listed) != 1 else ''} on the shelf under it"
                 + (": " + ", ".join(listed) if listed else "")
                 + (f"; gone: {', '.join(t['gone'])}" if t["gone"] else "")
-                + (f"; refused: {'; '.join(t['refused'])}" if t["refused"] else ""))
+                + (f"; refused: {'; '.join(t['refused'])}" if t["refused"] else "")
+                + mcp.take_words(take, t))
     if act in ("check", "version"):
         if name:
             out = [services.check(conn, name, by=by)]
@@ -501,6 +504,60 @@ def _asker(args: dict, conn) -> tuple[str | None, str | None]:
     return None, None
 
 
+CUT_NO_PERSON = "A draft is published for a person, and this work has no person behind it, so nothing was asked."
+CUT_NO_DRAFT = "There is no {kind} draft called {name} under that person's seat. Save it first, then ask for it to be published."
+CUT_TEMPLATE = "A template is not published this way. It is put to work from its bench."
+CUT_ON_BENCH = "The {name} {kind} draft is filed on the {bench} bench, so it is put to work from that bench and not published here."
+CUT_THEIRS = "Publishing the {name} {kind} draft is the person's own act. They say: cut the {name} draft"
+CUT_UNCHECKED = "refused: a publish that did not come through the kernel's own check is never carried out"
+CUT_DONE = "published the {name} {kind} as version {version} of {shelf} on the shelf, on the person's yes; the draft is spent"
+
+
+def cut_words(args: dict) -> str:
+    """What the person is asked when an agent asks for a draft to be published."""
+    return (f"Publishing the {args.get('kind')} “{args.get('name')}” onto the shelf, as version {args.get('version') or '?'} of "
+            f"{args.get('shelf') or args.get('name')}, from the draft under your seat")
+
+
+def cut_ready(args: dict, conn, ask: str | None) -> dict:
+    """Before the person is asked to publish a draft at an agent's request (decision 3): the draft is
+    theirs, loose, not a template, and reads whole; else the door refuses in words and nobody is
+    asked. Returns the call with the draft's id, its pin, and what the cut would make."""
+    from . import crafts, services
+    person, _session = _asker({"_ask": ask}, conn)
+    if not person:
+        raise ToolRefused(CUT_NO_PERSON)
+    kind, name = str(args.get("kind") or ""), str(args.get("name") or "")
+    d = next((x for x in crafts.drafts(conn, person) if x["name"] == name and x["kind"] == kind), None)
+    if d is None:
+        raise ToolRefused(CUT_NO_DRAFT.format(kind=kind or "such", name=name or "that"))
+    if kind == "template":
+        raise ToolRefused(CUT_TEMPLATE)
+    if d.get("bench"):
+        raise ToolRefused(CUT_ON_BENCH.format(name=name, kind=kind, bench=d["bench"]))
+    try:
+        c = crafts.cut_check(conn, person, d["draft_id"])
+    except crafts.CraftRefused as e:
+        raise ToolRefused(f"Nothing was asked, because the draft cannot be published as it stands: {e}") from None
+    if c.get("gate") != "shelf" or c.get("mint") or c.get("level") != "L2":
+        raise ToolRefused(CUT_THEIRS.format(name=name, kind=kind))
+    return {"action": "cut", "name": name, "kind": kind, "draft_id": d["draft_id"], "pin": services.pin(c["draft"]["body"]),
+            "shelf": c["shelf_name"], "version": c["version"]}
+
+
+def _draft_cut(args: dict, conn, person: str) -> str:
+    """The person said yes: the draft lands on the shelf, if it is still the draft they were shown."""
+    from . import crafts
+    if not args.get("draft_id") or not args.get("pin"):
+        return CUT_UNCHECKED
+    try:
+        row = crafts.cut(conn, person, str(args["draft_id"]), ask=args.get("_ask"), parent_marker=args.get("_parent"),
+                         confirmed_by=person, pin=str(args["pin"]))
+    except crafts.CraftRefused as e:
+        return f"refused: {e}"
+    return CUT_DONE.format(name=args.get("name"), kind=args.get("kind"), version=row["version"], shelf=row["name"])
+
+
 def _draft_tool(args: dict, conn) -> str:
     """Phase 8 sp3, THE WORKSHOP: the Workshop agent's one tool — a DRAFT saved under the human
     whose ask it serves (the ask's person; a run with no human behind it — a duty's — saves
@@ -513,7 +570,11 @@ def _draft_tool(args: dict, conn) -> str:
     person, _session = _asker(args, conn)
     if not person:
         raise RuntimeError("a draft lives under a person — this ask has no human behind it, so nothing was saved")
+    if str(args.get("action") or "") == "cut":       # decision 3: the person's yes was given at the door; here it is carried out
+        return _draft_cut(args, conn, person)
     body = args.get("body")
+    if body is None:
+        raise RuntimeError("a draft needs its whole declaration as `body` — nothing was saved")
     if isinstance(body, str):
         body = json.loads(body)
     kind, name = str(args.get("kind") or ""), str(args.get("name") or "")
@@ -531,7 +592,7 @@ def _draft_tool(args: dict, conn) -> str:
             + (f" on the {d['bench']} bench" if d.get("bench") else "") + " — "
             + ("it reads whole" if v["ok"] else f"not whole yet: {v['reason']}")
             + (f"; when the bench is whole, call the bench tool with action=work" if d.get("bench")
-               else f"; the cut is the human's: say “cut the {name} draft”"))
+               else f"; to publish it, call this tool with action=cut, and the human is asked (or they say “cut the {name} draft”)"))
 
 
 def _bench_tool(args: dict, conn) -> str:
@@ -660,7 +721,7 @@ _BODIES: dict[str, dict] = {
                          args["threshold"], by=args.get("_by", "the monitor")),
     },
     # Phase 8 sp3: the Workshop agent's one tool — a draft under the human's seat (routine, L1)
-    "draft": {"fn": _draft_tool},
+    "draft": {"fn": _draft_tool, "words_by": cut_words},
     # THE STUDIO sp11: the Workshop agent's second tool — THE BENCH under the human's seat; `work` files the
     # kernel's one held act for the chain (routine here: the consequential act is the kernel's, held at L2)
     "bench": {"fn": _bench_tool},
@@ -799,6 +860,8 @@ class ToolDoor:
             args = dict(args, key=key)
             if not confirmed and not _holds_memory(conn, self.name or self.did, key):
                 raise ToolRefused(nothing_held_words(self.name or "this agent", key))
+        if name == "draft" and conn is not None and not confirmed and str(args.get("action") or "") == "cut":
+            args = cut_ready(args, conn, self.ask)   # decision 3 (JB, 2026-12-31): checked BEFORE the person is asked; the draft's pin rides the question
         cls = consequence_of(tool, args)
         benched = False                          # 0.3.0 A5b PROBATION: every tool use of a body on probation waits for a governing person
         if conn is not None and not confirmed:

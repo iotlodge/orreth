@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a report of done opens the check: the kernel's own reads, the second agent, the owner's look, back once, the owner's accept · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): an objective is handed out with the whole plan, what was said about it and the job's state by the record · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `did`: the recorded tool calls of an objective, read for its check · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): accept after a check refused and the agent then could not; the "published" check finds a craft by its draft's name · 2026-12-31
 //! EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE — on the ground.
 //!
 //! `open_for` lays an approved plan's objectives out, all not started. `turn` is the kernel's beat:
@@ -247,10 +248,11 @@ pub async fn kernel_check(g: &Ground, scope: &str, plan: &Value, check: &str, ta
                 }
             }
         }
+        // a published craft is named `<name>.<kind>` on the shelf (`web-search.skill`), and a plan names it as its draft was named
         "published" => {
             let got = c
                 .query_opt(
-                    &format!("SELECT version FROM spine_services WHERE scope = $1 AND lower(name) = $2 AND state <> 'retired' AND kind IN {SHELF_DOCS} ORDER BY version DESC LIMIT 1"),
+                    &format!("SELECT version FROM spine_services WHERE scope = $1 AND (lower(name) = $2 OR lower(name) = $2 || '.' || kind) AND state <> 'retired' AND kind IN {SHELF_DOCS} ORDER BY version DESC LIMIT 1"),
                     &[&scope, &target],
                 )
                 .await?;
@@ -433,12 +435,14 @@ pub async fn accept(g: &mut Ground, w: &World, intention_id: &str, key: &str, pe
     let Some(r) = got.iter().find(|r| r["key"] == json!(key)) else {
         return Err(refused(NO_OBJECTIVE));
     };
-    if r["state"] != "unseen" {
+    let state = r["state"].as_str().unwrap_or_default();
+    if !checking::may_accept(state, &r["unseen"]) {
         return Err(refused(checking::NOT_UNSEEN));
     }
     let obs = objectives(&plan["body"]);
     let what = obs.iter().find(|o| o["key"] == json!(key)).and_then(|o| o["words"].as_str()).unwrap_or(key);
-    let words = checking::accept_ask_words(m["words"].as_str().unwrap_or_default(), what, r["note"].as_str().unwrap_or_default());
+    let not_seen = if state == "unseen" { &r["note"] } else { &r["unseen"] };
+    let words = checking::accept_ask_words(m["words"].as_str().unwrap_or_default(), what, not_seen.as_str().unwrap_or_default());
     let held =
         crate::proof_live::hold_kernel_act(g, w, &words, person, checking::ACCEPT_TOOL, json!({"intention_id": intention_id, "key": key}), "L2", session, "consequential", false).await?;
     Ok(json!({"held": held, "level": "L2"}))
@@ -451,8 +455,13 @@ pub async fn accept_in(tx: &tokio_postgres::Transaction<'_>, w: &World, args: &V
     let Some((making_id, Some(plan_id), state)) = m.map(|r| (r.get::<_, String>(0), r.get::<_, Option<String>>(1), r.get::<_, String>(2))) else {
         return Ok(checking::NOT_ACCEPTED.into());
     };
+    // decision 5: also an objective a check refused once, whose agent then could not do it (`checking::may_accept`)
     let moved = tx
-        .execute("UPDATE spine_plan_objectives SET state = 'done', state_at = now(), note = NULL WHERE plan_id = $1 AND key = $2 AND state = 'unseen'", &[&plan_id, &key])
+        .execute(
+            "UPDATE spine_plan_objectives SET state = 'done', state_at = now(), note = NULL WHERE plan_id = $1 AND key = $2 \
+             AND (state = 'unseen' OR (state = ANY($3) AND btrim(coalesce(unseen, '')) <> ''))",
+            &[&plan_id, &key, &checking::ACCEPT_FROM.iter().map(|s| s.to_string()).collect::<Vec<_>>()],
+        )
         .await?;
     if moved != 1 {
         return Ok(checking::NOT_ACCEPTED.into());
@@ -643,6 +652,7 @@ pub async fn view(g: &Ground, scope: &str, intention_id: &str, person: &str, at:
     if let Some(nodes) = out["objectives"].as_array_mut() {
         for n in nodes {
             n["ask"] = got.iter().find(|r| r["key"] == n["key"]).map(|r| r["ask"].clone()).unwrap_or(Value::Null);
+            n["may_accept"] = json!(at.is_none() && got.iter().any(|r| r["key"] == n["key"] && checking::may_accept(r["state"].as_str().unwrap_or_default(), &r["unseen"]))); // decision 5
             let mine: Vec<Value> = seen
                 .iter()
                 .filter(|c| c["key"] == n["key"])

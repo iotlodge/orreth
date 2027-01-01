@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8c, THE KERNEL CHECKS "DONE" FOR ITSELF (JB's word 2026-12-31: "just finished answering 1-18. let's get back to work") · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's decisions 4 and 5, 2026-12-31): a step done in part is put to its owner; accept stays after a refused check · 2026-12-31
 """Section 8c's laws: an agent's report of done only starts a check. Each line of
 what must be seen true is checked by the kernel's own record, by a second agent,
 or by the person; the kernel adds a line for each approved act; the next
@@ -156,6 +157,65 @@ def test_a_check_that_still_does_not_see_it_stops_the_job_for_its_owner(pg, worl
     n = closing.get(pg, iid)["numbers"]
     assert (n["first_time"], n["lines_refused"], n["lines_accepted"]) == (0, 1, 1)
     assert closing.FLAG_ACCEPTED in closing.flags(n) and closing.FLAG_REFUSED in closing.flags(n)
+
+
+def test_a_step_done_in_part_is_put_to_its_owner_who_says_whether_that_is_enough(pg, world):
+    """JB's decision 4 (2026-12-31): a check has a third answer. A line that is true only in part is
+    put to the owner with what was not done; their yes is kept as a person's, and as done in part."""
+    me = world["me"]
+    _here(pg, *CREW)
+    body = _body()
+    body["objectives"] = body["objectives"][:1]
+    iid = _approved(pg, me, body)
+    delivery.turn(pg)
+    pid = plans.latest(pg, iid)["plan_id"]
+    pg.execute("UPDATE spine_plan_lines SET used_at = now() WHERE plan_id = %s", (pid,))     # its approved act is on record as carried out
+    _says(pg, _row(pg, iid, "keep-notes")["ask"], "One of the two notes is sealed. The other could not be read.")
+    assert delivery.turn(pg)["checking"] == 1
+    assert checking.PART_SAYS in _ask(pg, _row(pg, iid, "keep-notes")["check_ask"])["text"], "the second agent is told it may say so"
+    _critic(pg, iid, "keep-notes", "revise", ["2: in part: one of the two notes is sealed, and the other could not be read"])
+    assert delivery.turn(pg)["look"] == 1 and _states(pg, iid) == {"keep-notes": "look"}
+    assert _lines(pg, iid, "keep-notes") == [(1, 1, "kernel", "shows"), (1, 2, "agent", "yours"), (1, 3, "kernel", "shows")]
+    box = delivery.view(pg, iid, person=me)["objectives"][0]
+    assert box["checks"][1]["words"] == ("Both notes are sealed (a second agent looks): done in part, and you decide whether that is enough. "
+                                         "Done in part: one of the two notes is sealed, and the other could not be read")
+    assert box["may_accept"] is False, "this is a question about one line, not an objective a check refused"
+    delivery.check_line(pg, iid, "keep-notes", 2, True, person=me)
+    assert delivery.turn(pg)["done"] == 1 and _states(pg, iid) == {"keep-notes": "done"}
+    kept = delivery.checks(pg, pid, "keep-notes", last=True)[1]
+    assert kept["state"] == "accepted" and kept["by"] == f"a person: {me}" and checking.is_part(kept["why"])
+    assert checking.line_words(kept).startswith("Both notes are sealed (a second agent looks): done in part, and a person said that is enough. Done in part: ")
+
+
+def test_accept_stays_when_a_check_refused_and_the_agent_then_gave_no_answer(pg, world):
+    """JB's decision 5 (2026-12-31): a check refused the step, it was handed back, and its agent then
+    gave no usable answer. Before, the owner had lost the button. An objective no check ever refused
+    still cannot be accepted."""
+    me = world["me"]
+    _here(pg, *CREW)
+    body = _body()
+    body["objectives"] = body["objectives"][:1]
+    iid = _approved(pg, me, body)
+    delivery.turn(pg)
+    first = _row(pg, iid, "keep-notes")["ask"]
+    with pytest.raises(delivery.DeliveryRefused, match="Only an objective a check did not see done"):
+        delivery.accept(pg, iid, "keep-notes", person=me)
+    _says(pg, first, "Sealed.")                                   # the approved act was never carried out
+    delivery.turn(pg)
+    _critic(pg, iid, "keep-notes")
+    assert delivery.turn(pg)["back"] == 1
+    again = _row(pg, iid, "keep-notes")
+    assert again["ask"] and again["ask"] != first and checking.NOT_SHOWN_ACT in again["unseen"]
+    pg.execute("UPDATE spine_asks SET status = 'failed', reply = 'the model did not answer' WHERE ask_id = %s", (again["ask"],))
+    assert delivery.turn(pg)["failed"] == 1 and _states(pg, iid) == {"keep-notes": "failed"}
+    assert delivery.view(pg, iid, person=me)["objectives"][0]["may_accept"] is True
+    held = delivery.accept(pg, iid, "keep-notes", person=me)
+    assert checking.NOT_SHOWN_ACT in _ask(pg, held["held"])["reply"], "the question says what the check did not see"
+    assert _states(pg, iid) == {"keep-notes": "failed"}, "nothing is accepted until the yes"
+    dispatch.confirm_ask(pg, held["held"], approve=True, person=me)
+    assert _states(pg, iid) == {"keep-notes": "done"}
+    assert _lines(pg, iid, "keep-notes") == [(1, 1, "kernel", "shows"), (1, 2, "agent", "shows"), (1, 3, "kernel", "accepted")]
+    assert delivery.view(pg, iid, person=me)["objectives"][0]["may_accept"] is False
 
 
 def test_what_the_kernel_reads_for_itself_and_how_a_plan_is_held_to_it(pg, world):

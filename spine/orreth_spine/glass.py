@@ -42,6 +42,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): `/saved/back` · `/saved/evolve` · `/saved/keep` answers 202 with the held question when much depends on the job · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the doors `POST /plans/check` and `POST /plans/accept` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the door `POST /intakes/again` · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the owner's door passes the tools that were named · 2026-12-31
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -1783,6 +1784,7 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                             from . import mcp                         # listed, its tools onto the shelf under it
                             made = mcp.register_server(
                                 conn, name, str(p.get("locator") or ""), by=person,
+                                take=mcp.take_of(p.get("tools") or []),   # decision 1 (JB, 2026-12-31): only a named tool goes on the shelf
                                 secrets_with=p.get("secrets_with") or None,
                                 placement=p.get("placement") or None, home=services_home)
                             for born in [made["server"], *(made["tools"].get("new") or [])]:   # 0.3.0 A1: the seated request is the yes to each birth

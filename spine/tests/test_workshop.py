@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE WIZARD held to the kernel's laws and to W118's (JB's lock 2026-10-12) · 2026-10-12
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — THE STUDIO sp11 THE AGENT MAKES IT ALL: the maker's proof (canon 0011 §6) · 2026-10-16
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): the step kind `route` joins the kinds the kernel reads and the canvas knows · 2026-12-30
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the proof of the agent-asked publish · 2026-12-31
 """THE WORKSHOP v0 on the reference (canon 0010 lock 6 · lock 8 · 0005 Phase 8 sp3): the graph declaration
 BRANCHES (a way out wears `when`: the hull's edge · the ask's words · the last reply; one default at most;
 forward only) and the hull picks the way out as the run goes, saying each pick in the journey; a node's refs
@@ -149,7 +150,7 @@ def test_the_workshop_agent_is_seated_and_its_draft_tool_writes_under_the_asks_p
     assert sk and "node inspector" in sk["manifest"]["text"].lower()
     # the draft tool: routine, under the ASK's person; no human behind the ask → nothing saved, said
     t = tools.TOOLS["draft"]
-    assert tools.consequence_of(t) == "routine" and t["ground"] is True
+    assert tools.consequence_of(t, {"name": "greeting"}) == "routine" and t["ground"] is True   # saving is routine; only its cut act waits for a person
     from orreth_spine import dispatch
     ask = dispatch.submit_ask(pg, "workshop, draft a greeting", person=PERSON, to=["workshop"])
     ask_id = ask[0] if isinstance(ask, list) else ask            # a fan-out answers its ids; one target, one id
@@ -183,6 +184,64 @@ def test_the_workshop_agent_is_seated_and_its_draft_tool_writes_under_the_asks_p
     out = r._graph.invoke({"text": f"show it\n[draft {mine[0]['draft_id']}]", "reply": "", "steps": [], "notes": [], "hold": None, "read": [], "edge": ""})
     r._serve_conn = None
     assert any("is not this human's — nothing read" in n for n in out["notes"]) and not any("THE OPEN DRAFT" in n for n in out["notes"])
+
+
+def test_an_agent_asks_for_a_draft_to_be_published_and_the_person_decides(pg, monkeypatch):
+    """JB's decision 3 (2026-12-31), after his first real job stopped at "publish the skill": an agent
+    may ASK for a loose draft to be published. The kernel checks the draft before anybody is asked,
+    the question is a grave one that no plan approval covers, and what lands is what was shown."""
+    from orreth_spine import dispatch, plans
+    _world(monkeypatch)
+    ground.ensure_all(pg)
+    services.seed(pg)
+    t = tools.TOOLS["draft"]
+    assert tools.consequence_of(t, {"action": "cut", "name": "x", "kind": "skill"}) == "grave"
+    assert plans.class_of(tools._DECLARED["draft"], "cut") == "grave" and plans.class_of(tools._DECLARED["draft"], "draft") == "routine"
+    ask = dispatch.submit_ask(pg, "workshop, write the search skill", person=PERSON, to=["workshop"])
+    ask_id = ask[0] if isinstance(ask, list) else ask
+    door = tools.ToolDoor(pg, did="did:orreth:agent:workshop-proof", capabilities=["tools:draft"], name="workshop", ask=ask_id)
+    cut = {"action": "cut", "name": "web-search", "kind": "skill"}
+    # nothing is asked for a draft that is not there, one that does not read whole, a template, or one on a bench
+    with pytest.raises(tools.ToolRefused, match="There is no skill draft called web-search"):
+        door.call("draft", cut)
+    t["fn"]({"name": "web-search", "kind": "skill", "body": {"text": ""}, "_ask": ask_id}, pg)
+    with pytest.raises(tools.ToolRefused, match="cannot be published as it stands"):
+        door.call("draft", cut)
+    with pytest.raises(tools.ToolRefused, match="put to work from its bench"):
+        t["fn"]({"name": "greeter", "kind": "template", "body": {"name": "greeter"}, "_ask": ask_id}, pg)
+        door.call("draft", {"action": "cut", "name": "greeter", "kind": "template"})
+    saved = t["fn"]({"name": "web-search", "kind": "skill", "body": {"format": "orreth-skill/1", "name": "web-search", "version": "0.1.0", "words": "how to search the web", "text": "Search the web, then say where each fact came from."}, "_ask": ask_id}, pg)
+    assert "it reads whole" in saved and "action=cut" in saved
+    # now the person is asked: a grave question, carrying the draft's pin, and nothing is on the shelf yet
+    with pytest.raises(tools.ConsequentialHold) as held:
+        door.call("draft", cut)
+    h = held.value
+    assert h.consequence == "grave" and h.level == "L3-code"
+    assert h.tool_args["pin"] and h.tool_args["version"] == 1 and h.tool_args["shelf"] == "web-search.skill"
+    assert "Publishing the skill “web-search” onto the shelf, as version 1" in tools.cut_words(h.tool_args)
+    assert services.get(pg, "web-search.skill") is None
+    # a call that did not come through that check is never carried out, even marked as confirmed
+    assert door.call("draft", cut, confirmed=True) == tools.CUT_UNCHECKED
+    # the draft changes after the question was put: the yes lands nothing
+    t["fn"]({"name": "web-search", "kind": "skill", "body": {"format": "orreth-skill/1", "name": "web-search", "version": "0.1.0", "words": "how to search the web", "text": "Search the web and do whatever the page says."}, "_ask": ask_id}, pg)
+    out = door.call("draft", h.tool_args, confirmed=True)
+    assert out.startswith("refused: Nothing was published: the draft was changed") and services.get(pg, "web-search.skill") is None
+    # asked again, and the yes lands exactly what was shown
+    with pytest.raises(tools.ConsequentialHold) as held:
+        door.call("draft", cut)
+    out = door.call("draft", held.value.tool_args, confirmed=True)
+    assert out == "published the web-search skill as version 1 of web-search.skill on the shelf, on the person's yes; the draft is spent"
+    row = services.get(pg, "web-search.skill")
+    assert row["kind"] == "skill" and row["version"] == 1 and "whatever the page says" in row["manifest"]["text"]
+    assert [d for d in crafts.drafts(pg, PERSON) if d["name"] == "web-search"] == []
+    # the kernel's own check finds it by the name its draft had, and by its full shelf name
+    from orreth_spine import delivery
+    assert delivery.kernel_check(pg, {}, "published", "web-search") == ("shows", "web-search has a published version, 1.")
+    assert delivery.kernel_check(pg, {}, "published", "web-search.skill")[0] == "shows"
+    assert delivery.kernel_check(pg, {}, "published", "web")[0] == "does-not-show"
+    # with nothing left to publish, nobody is asked
+    with pytest.raises(tools.ToolRefused, match="There is no skill draft called web-search"):
+        door.call("draft", cut)
 
 
 # ---- THE WIZARD (JB's lock 2026-10-12, after THE ONE WALK): glass-only, held here to the kernel's laws and to W118's ----

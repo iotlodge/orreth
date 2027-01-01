@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8c, THE KERNEL CHECKS "DONE" FOR ITSELF (JB's word 2026-12-31: "just finished answering 1-18. let's get back to work"), the twin of `spine/orreth_spine/checking.py` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `did_words` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): a check may say a line is done in part; `may_accept` · 2026-12-31
 //! THE KERNEL CHECKS "DONE" FOR ITSELF — the rules, with no database in them.
 //!
 //! An agent's report of done only starts a check. Each line of "what must be seen true" is checked
@@ -19,7 +20,7 @@ pub const CHECKER: &str = "critic";
 pub const JUDGE: &str = "critique";
 pub const WAYS: [&str; 3] = ["kernel", "agent", "person"];
 pub const KERNEL_CHECKS: [&str; 6] = ["act-used", "on-shelf", "published", "record", "agent", "job-closed"];
-pub const VERDICTS: [&str; 3] = ["shows", "does-not-show", "unclear"];
+pub const VERDICTS: [&str; 4] = ["shows", "does-not-show", "unclear", "part"]; // part: done in part, and its owner decides whether that is enough
 pub const LINE_STATES: [&str; 6] = ["waiting", "asked", "shows", "refused", "yours", "accepted"];
 pub const BACK_MAX: i64 = 1;
 pub const CHECK_WAIT_S: u64 = 300;
@@ -47,6 +48,12 @@ pub const GAP_NOTE: &str = "A check did not see this objective done, twice. The 
 pub const SAID_LOOK: &str = "Your job needs you to look at something before it can go on. Say: my plans";
 pub const NO_LINE: &str = "That line is not waiting for you.";
 pub const NOT_UNSEEN: &str = "Only an objective a check did not see done can be accepted.";
+/// How a line that is true only in part opens its reason; its owner decides whether that is enough.
+pub const PART_HEAD: &str = "Done in part";
+/// What the second agent says for such a line.
+pub const PART_SAYS: &str = "in part";
+/// Besides `unseen`: where an objective a check once refused can still be accepted by its owner.
+pub const ACCEPT_FROM: [&str; 2] = ["cannot", "failed"];
 pub const ACCEPT_TOOL: &str = "plan.accept";
 pub const ACCEPTED: &str = "the objective is accepted as done on your word, and the record says a person accepted it";
 pub const NOT_ACCEPTED: &str = "nothing was accepted, because the objective is no longer waiting on that";
@@ -224,11 +231,11 @@ pub fn check_ask(words: &str, o: &Value, said: &str, lines: &Value, acts: &Value
     }
     out.push("THE LINES TO CHECK:".into());
     out.extend(items(lines).iter().map(|x| format!("{}. {}", x["n"], line(&x["statement"], WORDS_MAX))));
-    out.push(
+    out.push(format!(
         "Answer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that \
-         cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell."
-            .into(),
-    );
+         cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell. \
+         If a line is true only in part, give its number and say: {PART_SAYS}, then what was not done."
+    ));
     out.join("\n")
 }
 
@@ -275,6 +282,11 @@ pub fn read_check(judgement: &Value, ns: &[i64]) -> Value {
         let one = match named.iter().find(|(k, _)| k == n) {
             None => json!({"verdict": "shows", "why": "The critic saw it."}),
             Some((_, said)) if said.to_lowercase().contains("cannot tell") => json!({"verdict": "unclear", "why": said}),
+            Some((_, said)) if said.to_lowercase().starts_with(PART_SAYS) => {
+                let rest = said.get(PART_SAYS.len()..).unwrap_or_default().trim_start_matches([' ', ',', ':', ';', '.', '-']);
+                let why = if rest.is_empty() { format!("{PART_HEAD}.") } else { format!("{PART_HEAD}: {rest}") };
+                json!({"verdict": "part", "why": line(&json!(why), WORDS_MAX)})
+            }
             Some((_, said)) => json!({"verdict": "does-not-show", "why": if said.is_empty() { "The critic did not see it." } else { said }}),
         };
         out.insert(n.to_string(), one);
@@ -282,7 +294,8 @@ pub fn read_check(judgement: &Value, ns: &[i64]) -> Value {
     Value::Object(out)
 }
 
-/// The state a line takes from a check's verdict. An unclear line is put to the owner.
+/// The state a line takes from a check's verdict. An unclear line is put to the owner, and so is a line
+/// that is true only in part: its owner decides whether that is enough.
 pub fn line_state(verdict: &str) -> &'static str {
     match verdict {
         "shows" => "shows",
@@ -340,7 +353,24 @@ pub fn line_words(r: &Value) -> String {
         other => other,
     };
     let why = line(&r["why"], WORDS_MAX);
+    let s = match (is_part(&r["why"]), state) {
+        (true, "yours") => "done in part, and you decide whether that is enough",
+        (true, "accepted") => "done in part, and a person said that is enough",
+        _ => s,
+    };
     format!("{} ({w}): {s}{}", line(&r["statement"], WORDS_MAX), if why.is_empty() { String::new() } else { format!(". {why}") })
+}
+
+/// Is this the reason of a line a check saw done only in part?
+pub fn is_part(why: &Value) -> bool {
+    line(why, WORDS_MAX).starts_with(PART_HEAD)
+}
+
+/// May its owner accept this objective? When a check did not see it done: as it stands (`unseen`), or
+/// after it was handed back and its agent then could not do it or gave no usable answer (JB's decision
+/// 5, 2026-12-31). `unseen`: what the check did not see when it was handed back, if it was.
+pub fn may_accept(state: &str, unseen: &Value) -> bool {
+    state == "unseen" || (ACCEPT_FROM.contains(&state) && !line(unseen, WORDS_MAX).is_empty())
 }
 
 /// What the close counts: lines a check refused (over every try), lines a person accepted.
@@ -362,6 +392,7 @@ pub fn names() -> Value {
     json!({"check_head": CHECK_HEAD, "checker": CHECKER, "judge": JUDGE, "ways": WAYS, "kernel_checks": KERNEL_CHECKS, "verdicts": VERDICTS,
            "line_states": LINE_STATES, "back_max": BACK_MAX, "check_wait_s": CHECK_WAIT_S, "person_words": PERSON_WORDS, "state_says": STATE_SAYS,
            "accept_tool": ACCEPT_TOOL, "how_words": HOW_WORDS,
+           "part_head": PART_HEAD, "part_says": PART_SAYS, "accept_from": ACCEPT_FROM,
            "causes": {"reported": CAUSE_REPORTED, "shown": CAUSE_SHOWN, "back": CAUSE_BACK, "unseen": CAUSE_UNSEEN, "look": CAUSE_LOOK,
                       "accepted": CAUSE_ACCEPTED, "gap": CAUSE_GAP},
            "words": {"shown_act": SHOWN_ACT, "not_shown_act": NOT_SHOWN_ACT, "no_checker": NO_CHECKER, "checker_silent": CHECKER_SILENT,

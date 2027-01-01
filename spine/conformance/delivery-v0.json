@@ -17667,7 +17667,8 @@
      "verdicts": [
       "shows",
       "does-not-show",
-      "unclear"
+      "unclear",
+      "part"
      ],
      "line_states": [
       "waiting",
@@ -17694,6 +17695,12 @@
      ],
      "accept_tool": "plan.accept",
      "how_words": "FOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:\n- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)\n- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n- kernel:record <key> (a record is kept under that key)\n- kernel:agent <name> (an agent of that name is here)\n- kernel:job-closed <job id> (that job is closed)\n- agent (a second agent reads the work and judges it)\n- person (only the person can tell)\nUse a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes something: that the act was carried out.",
+     "part_head": "Done in part",
+     "part_says": "in part",
+     "accept_from": [
+      "cannot",
+      "failed"
+     ],
      "causes": {
       "reported": "its agent reported it done, so the kernel is checking it",
       "shown": "every line of what must be seen true was shown",

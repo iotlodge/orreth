@@ -4,6 +4,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): a report of done opens the check: the kernel's own reads, the second agent, the owner's look, back once, the owner's accept · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): an objective is handed out with the whole plan, what was said about it and the job's state by the record (`context_words`); an agent that could not think leaves it not started · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `_did`: the recorded tool calls of an objective, read for its check · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): accept is offered after a check refused and the agent then could not; the job page says so (`may_accept`) · 2026-12-31
 """EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE.
 
 Slice 4 ended with an approved plan and a tool door that reads it. Nothing
@@ -530,8 +531,9 @@ def kernel_check(conn, plan: dict, check: str, target: str) -> tuple[str, str]:
         return ("shows", f"{target} is on the shelf and healthy.") if got[0] == "healthy" \
             else ("does-not-show", f"{target} is on the shelf, and its state is {got[0]}.")
     if check == "published":
-        cur.execute("SELECT version FROM spine_services WHERE scope = %s AND lower(name) = %s AND state <> 'retired' AND kind IN"
-                    " ('template', 'prompt', 'skill', 'policy', 'graph', 'binding', 'golden') ORDER BY version DESC LIMIT 1", (u, target))
+        # a published craft is named `<name>.<kind>` on the shelf (`web-search.skill`), and a plan names it as its draft was named
+        cur.execute("SELECT version FROM spine_services WHERE scope = %s AND (lower(name) = %s OR lower(name) = %s || '.' || kind) AND state <> 'retired' AND kind IN"
+                    " ('template', 'prompt', 'skill', 'policy', 'graph', 'binding', 'golden') ORDER BY version DESC LIMIT 1", (u, target, target))
         got = cur.fetchone()
         return ("shows", f"{target} has a published version, {got[0]}.") if got else ("does-not-show", f"Nothing called {target} is published.")
     if check == "record":
@@ -673,10 +675,11 @@ def accept(conn, intention_id: str, key: str, *, person: str, session: str | Non
     r = next((x for x in rows(conn, plan["plan_id"]) if x["key"] == key), None)
     if r is None:
         raise DeliveryRefused(NO_OBJECTIVE)
-    if r["state"] != "unseen":
+    if not checking.may_accept(r["state"], r["unseen"]):
         raise DeliveryRefused(checking.NOT_UNSEEN)
     o = next((o for o in objectives(plan["body"]) if o["key"] == key), {})
-    held = proof.hold_kernel_act(conn, text=checking.accept_ask_words(making["words"], o.get("words") or key, r["note"]), person=person,
+    held = proof.hold_kernel_act(conn, text=checking.accept_ask_words(making["words"], o.get("words") or key,
+                                                                      r["note"] if r["state"] == "unseen" else r["unseen"]), person=person,
                                  tool=checking.ACCEPT_TOOL, args={"intention_id": intention_id, "key": key}, level="L2", session=session,
                                  cls="consequential")
     return {"held": held, "level": "L2"}
@@ -689,7 +692,9 @@ def accept_in(conn, args: dict, *, by: str) -> str:
     making = planning.get(conn, str(args.get("intention_id") or ""))
     plan = plans.get(conn, making["plan_id"]) if making and making["plan_id"] else None
     key = str(args.get("key") or "")
-    if plan is None or not _move(conn, plan["plan_id"], key, "done", checking.CAUSE_ACCEPTED, only_from=("unseen",)):
+    r = next((x for x in rows(conn, plan["plan_id"]) if x["key"] == key), None) if plan else None
+    if r is None or not checking.may_accept(r["state"], r["unseen"]) \
+            or not _move(conn, plan["plan_id"], key, "done", checking.CAUSE_ACCEPTED, only_from=(r["state"],)):
         return checking.NOT_ACCEPTED
     conn.cursor().execute("UPDATE spine_plan_checks c SET state = 'accepted', by = %s, state_at = now() WHERE plan_id = %s AND key = %s AND state = 'refused'"
                           " AND try = (SELECT max(try) FROM spine_plan_checks x WHERE x.plan_id = c.plan_id AND x.key = c.key)",
@@ -812,6 +817,7 @@ def view(conn, intention_id: str, *, person: str, at: str | None = None) -> dict
     seen = checks(conn, plan["plan_id"], last=True) if at is None else []      # 8c: each line checked, on the newest try
     for n in out["objectives"]:
         n["ask"] = next((r["ask"] for r in got if r["key"] == n["key"]), None)
+        n["may_accept"] = at is None and any(r["key"] == n["key"] and checking.may_accept(r["state"], r["unseen"]) for r in got)   # decision 5
         n["checks"] = [dict(c, words=checking.line_words(c)) for c in seen if c["key"] == n["key"]]
         n["gap"] = next((g for g in reversed(out["gaps"]) if g["source"] == "objective" and g["objective"] == n["key"]), None)
     return out

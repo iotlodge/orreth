@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8c, THE KERNEL CHECKS "DONE" FOR ITSELF (JB's word 2026-12-31: "just finished answering 1-18. let's get back to work") · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `did_words`: the check is shown the tool calls the kernel recorded on the objective · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): a check may say a line is done in part, and its owner decides; `may_accept`: accept stays after a refused check · 2026-12-31
 """THE KERNEL CHECKS "DONE" FOR ITSELF (section 8c of `docs/rearch/0.3.0-how-it-works-today.md`).
 
 Until now an objective was done when its agent said so. Now the agent's report only starts a
@@ -28,7 +29,7 @@ CHECKER = "critic"                    # row 5: the second agent
 JUDGE = "critique"                    # its typed answer: good, or revise with one point for each line not seen
 WAYS = ("kernel", "agent", "person")
 KERNEL_CHECKS = ("act-used", "on-shelf", "published", "record", "agent", "job-closed")   # row 3
-VERDICTS = ("shows", "does-not-show", "unclear")
+VERDICTS = ("shows", "does-not-show", "unclear", "part")   # part: done in part, and its owner decides whether that is enough
 LINE_STATES = ("waiting", "asked", "shows", "refused", "yours", "accepted")
 BACK_MAX = 1                          # row 11: how many times a check sends an objective back to its agent
 CHECK_WAIT_S = 300                    # how long the second agent has to answer before the line is put to the owner
@@ -56,6 +57,9 @@ GAP_NOTE = ("A check did not see this objective done, twice. The kernel does not
 SAID_LOOK = "Your job needs you to look at something before it can go on. Say: my plans"
 NO_LINE = "That line is not waiting for you."
 NOT_UNSEEN = "Only an objective a check did not see done can be accepted."
+PART_HEAD = "Done in part"            # how a line that is true only in part opens its reason; its owner decides whether that is enough
+PART_SAYS = "in part"                 # what the second agent says for such a line
+ACCEPT_FROM = ("cannot", "failed")    # besides `unseen`: where an objective a check once refused can still be accepted by its owner
 ACCEPT_TOOL = "plan.accept"           # the kernel's own held act: the owner's yes to an objective a check refused (row 13)
 ACCEPTED = "the objective is accepted as done on your word, and the record says a person accepted it"
 NOT_ACCEPTED = "nothing was accepted, because the objective is no longer waiting on that"
@@ -172,7 +176,8 @@ def check_ask(words: str, o: dict, said: str, lines, acts, did=None) -> str:
         "THE LINES TO CHECK:",
         *[f"{x.get('n')}. {_line(x.get('statement'))}" for x in lines or []],
         "Answer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that "
-        "cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell.",
+        "cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell. "
+        f"If a line is true only in part, give its number and say: {PART_SAYS}, then what was not done.",
     ])
 
 
@@ -200,13 +205,17 @@ def read_check(judgement, ns) -> dict:
             out[n] = {"verdict": "shows", "why": "The critic saw it."}
         elif "cannot tell" in named[n].lower():
             out[n] = {"verdict": "unclear", "why": named[n] or CHECKER_COULD_NOT}
+        elif named[n].lower().startswith(PART_SAYS):
+            rest = named[n][len(PART_SAYS):].lstrip(" ,:;.-")
+            out[n] = {"verdict": "part", "why": _line(f"{PART_HEAD}: {rest}" if rest else f"{PART_HEAD}.")}
         else:
             out[n] = {"verdict": "does-not-show", "why": named[n] or "The critic did not see it."}
     return out
 
 
 def line_state(verdict: str) -> str:
-    """The state a line takes from a check's verdict. An unclear line is put to the owner (row 12)."""
+    """The state a line takes from a check's verdict. An unclear line is put to the owner (row 12),
+    and so is a line that is true only in part: its owner decides whether that is enough."""
     return {"shows": "shows", "does-not-show": "refused"}.get(verdict, "yours")
 
 
@@ -235,7 +244,22 @@ def line_words(r: dict) -> str:
     w = {"kernel": "the kernel reads its own record", "agent": "a second agent looks", "person": "you look"}.get(r.get("way"), "a second agent looks")
     s = {"waiting": "not checked yet", "asked": "being looked at", "shows": "shown", "refused": "not shown",
          "yours": "waiting for you to look", "accepted": "accepted by a person"}.get(r.get("state"), str(r.get("state")))
+    if is_part(r.get("why")):
+        s = {"yours": "done in part, and you decide whether that is enough",
+             "accepted": "done in part, and a person said that is enough"}.get(r.get("state"), s)
     return f"{_line(r.get('statement'))} ({w}): {s}" + (f". {_line(r.get('why'))}" if _line(r.get("why")) else "")
+
+
+def is_part(why) -> bool:
+    """Is this the reason of a line a check saw done only in part?"""
+    return _line(why).startswith(PART_HEAD)
+
+
+def may_accept(state: str, unseen) -> bool:
+    """May its owner accept this objective? When a check did not see it done: as it stands (`unseen`),
+    or after it was handed back and its agent then could not do it or gave no usable answer (JB's
+    decision 5, 2026-12-31). `unseen`: what the check did not see when it was handed back, if it was."""
+    return state == "unseen" or (state in ACCEPT_FROM and bool(_line(unseen)))
 
 
 def counts(rows) -> dict:
@@ -254,6 +278,7 @@ def names() -> dict:
     return {"check_head": CHECK_HEAD, "checker": CHECKER, "judge": JUDGE, "ways": list(WAYS), "kernel_checks": list(KERNEL_CHECKS),
             "verdicts": list(VERDICTS), "line_states": list(LINE_STATES), "back_max": BACK_MAX, "check_wait_s": CHECK_WAIT_S,
             "person_words": list(PERSON_WORDS), "state_says": list(STATE_SAYS), "accept_tool": ACCEPT_TOOL, "how_words": HOW_WORDS,
+            "part_head": PART_HEAD, "part_says": PART_SAYS, "accept_from": list(ACCEPT_FROM),
             "causes": {"reported": CAUSE_REPORTED, "shown": CAUSE_SHOWN, "back": CAUSE_BACK, "unseen": CAUSE_UNSEEN, "look": CAUSE_LOOK,
                        "accepted": CAUSE_ACCEPTED, "gap": CAUSE_GAP},
             "words": {"shown_act": SHOWN_ACT, "not_shown_act": NOT_SHOWN_ACT, "no_checker": NO_CHECKER, "checker_silent": CHECKER_SILENT,

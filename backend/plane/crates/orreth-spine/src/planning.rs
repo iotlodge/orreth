@@ -8,6 +8,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): `standing_words` · `owner_words` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): limits, the critic's earlier points, a reviewer's own work, `said_before_words` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): the planner is told a target is a name alone · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the planner is told how a draft is published, to name the tools a server gives, and to register before the review · 2026-12-31
 //! THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS — the
 //! pure rules, the twin of `orreth_spine.planning` (the reference), held to it by the
 //! fixture `planning-v0.json`.
@@ -194,7 +195,7 @@ pub fn answers_words(answered: &Value) -> String {
 /// `points` (each thing to change) and `last` (the plan as it stood, in plain lines).
 pub fn limits_words() -> String {
     format!(
-        "LIMITS THE KERNEL KEEPS: at most {} objectives; at most {} acts, things to be seen or dependencies under one objective; every piece of words under {} characters. A plan over a limit is not kept, so write short. An act's target is the exact name of the one thing it acts on and nothing else: no brackets and no extra words. Where it connects and which secrets it uses go in the objective's words.",
+        "LIMITS THE KERNEL KEEPS: at most {} objectives; at most {} acts, things to be seen or dependencies under one objective; every piece of words under {} characters. A plan over a limit is not kept, so write short. An act's target is the exact name of the one thing it acts on and nothing else: no brackets and no extra words. Where it connects and which secrets it uses go in the objective's words. To publish a skill, prompt, policy, graph, binding or golden set: one act saves it with the `draft` tool, and a later act `cut` of the `draft` tool, with the draft's name as its target, asks the owner to publish it at that moment. An objective that registers an outside server names, in its words, the tools to take from it: only those go on the shelf. Register such a server before security reviews it, so the review reads the tools it really lists.",
         crate::plans::OBJECTIVES_MAX,
         crate::plans::LINES_MAX,
         crate::plans::WORDS_MAX

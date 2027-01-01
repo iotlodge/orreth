@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers' tools at the Rust tool door · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the services tool's register passes the tools that were named, and says what was left off · 2026-12-31
 //! The two keepers' tools, run by the Rust tool door (`mind::Door`): `minds` (the stablekeeper keeps
 //! the AI models) and `services` (the toolkeeper keeps the tool shelf). Each is the Rust twin of the
 //! Python tool of the same name (`orreth_spine.tools._minds_tool` · `_services_tool`): the same acts,
@@ -323,14 +324,16 @@ pub async fn services(g: &mut Ground, w: &World, acts: &[String], args: &Value, 
                 return Err(refused("register needs a short name and the server's locator (its command or URL)"));
             }
             let secrets: Vec<String> = args["secrets_with"].as_array().map(|a| a.iter().map(python_str).collect()).unwrap_or_default();
-            let made = crate::mcp_live::register_server(g, w, &name, &locator, by, &secrets, None).await?;
+            // decision 1 (JB, 2026-12-31): only a tool that was named goes on the shelf
+            let take = crate::mcp::take_of(&args["tools"]).unwrap_or_default();
+            let made = crate::mcp_live::register_server(g, w, &name, &locator, by, &secrets, None, Some(&take)).await?;
             let t = &made["tools"];
             let of = |k: &str| -> Vec<String> { t[k].as_array().map(|a| a.iter().map(listed_name).collect()).unwrap_or_default() };
             let listed: Vec<String> = of("new").into_iter().chain(of("versioned")).chain(of("present")).collect();
             let (gone, refused_) = (of("gone"), of("refused"));
             let info = |k: &str, none: &str| made["info"][k].as_str().filter(|s| !s.is_empty()).unwrap_or(none).to_string();
             Ok(format!(
-                "registered the {name} MCP server ({} {}) at {} \u{2014} {} tool{} on the shelf under it{}{}{}",
+                "registered the {name} MCP server ({} {}) at {} \u{2014} {} tool{} on the shelf under it{}{}{}{}",
                 info("name", "unnamed"),
                 info("version", "?"),
                 crate::mcp_live::locator_words(&locator),
@@ -338,7 +341,8 @@ pub async fn services(g: &mut Ground, w: &World, acts: &[String], args: &Value, 
                 plural(listed.len()),
                 if listed.is_empty() { String::new() } else { format!(": {}", listed.join(", ")) },
                 if gone.is_empty() { String::new() } else { format!("; gone: {}", gone.join(", ")) },
-                if refused_.is_empty() { String::new() } else { format!("; refused: {}", refused_.join("; ")) }
+                if refused_.is_empty() { String::new() } else { format!("; refused: {}", refused_.join("; ")) },
+                crate::mcp::take_words(Some(&take), t)
             ))
         }
         "check" | "version" => {

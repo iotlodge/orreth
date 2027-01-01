@@ -1,4 +1,5 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp2, the Tools keeper · 2026-09-23
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the proofs of "only named tools go on the shelf" · 2026-12-31
 """The Tools keeper (canon 0005 P6.5 sp2 · 0009 §1 · 0059's laws): MCP
 through ONE door — a server registers over stdio and its tools land on
 the shelf as identities; a call routes through tools/call with the chain
@@ -56,6 +57,48 @@ def _clock(pg, monkeypatch, home, listing="now,echo"):
     return mcp.register_server(pg, "clock", REF, by=ME, secrets_with=["SPINE_MCP_REF_TOOLS"], home=home)
 
 
+def test_only_the_tools_a_person_named_go_on_the_shelf(pg, monkeypatch, tmp_path):
+    """JB's decision 1 (2026-12-31), after a server put five tools on his shelf when he had asked for
+    four: a tool nobody named is listed and left off; naming one more is a new version of the server;
+    a named tool the server does not offer is said; a later check never adds a tool by itself."""
+    _scope(monkeypatch)
+    home = tmp_path / "services"
+    monkeypatch.setenv("SPINE_MCP_REF_TOOLS", "now,echo")
+    assert mcp.take_of(None) is None and mcp.take_of([]) == [] and mcp.take_of(["Echo", "now", "echo", " "]) == ["echo", "now"]
+    made = mcp.register_server(pg, "clock", REF, by=ME, secrets_with=["SPINE_MCP_REF_TOOLS"], home=home, take=mcp.take_of(["now", "sundial"]))
+    t = made["tools"]
+    assert t["new"] == ["now"] and t["offered"] == ["echo"] and t["missing"] == ["sundial"] and t["extra"] == []
+    assert services.get(pg, "now") is not None and services.get(pg, "echo") is None
+    assert made["server"]["manifest"]["take"] == ["now", "sundial"] and made["server"]["version"] == 1
+    said = made["server"]["last_health"]["detail"]
+    assert "left off the shelf, because nobody named them: echo" in said and "named, and the server does not offer them: sundial" in said
+    assert mcp.take_words(["now", "sundial"], t) == ("; left off the shelf, because nobody named them: echo"
+                                                     "; named, and the server does not offer them: sundial")
+    # a check reads the server again and adds nothing by itself
+    c = services.check(pg, "clock", by=ME)
+    assert c["ok"] is True and services.get(pg, "echo") is None and services.get(pg, "clock")["version"] == 1
+    # naming one more is a register again: a new version of the server, and that tool lands
+    made = mcp.register_server(pg, "clock", REF, by=ME, secrets_with=["SPINE_MCP_REF_TOOLS"], home=home, take=mcp.take_of(["now", "echo"]))
+    t = made["tools"]
+    assert t["new"] == ["echo"] and t["present"] == ["now"] and t["offered"] == [] and t["missing"] == []
+    assert made["server"]["version"] == 2 and made["server"]["manifest"]["take"] == ["echo", "now"]
+    # naming fewer never takes a tool off the shelf by itself: it is said, and retiring it is the person's word
+    made = mcp.register_server(pg, "clock", REF, by=ME, secrets_with=["SPINE_MCP_REF_TOOLS"], home=home, take=mcp.take_of(["now"]))
+    assert made["tools"]["extra"] == ["echo"] and services.get(pg, "echo")["state"] != "retired"
+    assert "on the shelf from before, and not named: echo" in made["server"]["last_health"]["detail"]
+
+
+def test_a_register_that_names_no_tool_takes_none(pg, monkeypatch, tmp_path):
+    """Through the agent's tool, a register with no tools named puts the server on the shelf and no tool, and says so."""
+    _scope(monkeypatch)
+    monkeypatch.setenv("SPINE_MCP_REF_TOOLS", "now,echo")
+    out = tools.TOOLS["services"]["fn"]({"action": "register", "name": "clock", "locator": REF, "secrets_with": ["SPINE_MCP_REF_TOOLS"], "_by": ME}, pg)
+    assert "0 tools on the shelf under it; left off the shelf, because nobody named them: now, echo. No tool was named" in out
+    assert services.get(pg, "clock")["manifest"]["take"] == [] and services.get(pg, "now") is None
+    out = tools.TOOLS["services"]["fn"]({"action": "register", "name": "clock", "locator": REF, "secrets_with": ["SPINE_MCP_REF_TOOLS"], "tools": ["echo"], "_by": ME}, pg)
+    assert "1 tool on the shelf under it: echo; left off the shelf, because nobody named them: now" in out and "No tool was named" not in out
+
+
 def test_the_ref_server_registers_over_stdio_and_its_tools_land_as_identities(pg, monkeypatch, tmp_path):
     """The reference clock answers initialize + tools/list over stdio; the
     server is a service of kind mcp (transport · locator BY NAME · the
@@ -71,7 +114,8 @@ def test_the_ref_server_registers_over_stdio_and_its_tools_land_as_identities(pg
     assert srv["manifest"]["transport"] == "stdio" and srv["manifest"]["locator"] == REF
     assert [t["name"] for t in srv["manifest"]["tools"]] == ["echo", "now"]           # sorted: the pin reads the list
     assert srv["secrets_with"] == ["SPINE_MCP_REF_TOOLS"] and "now,echo" not in json.dumps(srv)   # names, never values
-    assert made["tools"] == {"new": ["now", "echo"], "versioned": [], "present": [], "gone": [], "refused": []}
+    assert made["tools"] == {"new": ["now", "echo"], "versioned": [], "present": [], "gone": [], "refused": [],
+                             "offered": [], "missing": [], "extra": []}    # the kernel's own register names no list, and takes what is listed
     assert made["info"]["name"] == "orreth-clock" and made["info"]["protocol"] == mcp.PROTOCOL
     assert srv["last_health"]["ok"] is True and srv["last_health"]["detail"].startswith(
         "initialize answered (orreth-clock 0.1.0, protocol 2025-06-18); 2 tools listed; new: now, echo")
@@ -291,14 +335,14 @@ def test_the_keeper_thinks_through_the_gateway_and_its_register_holds_while_chec
     _scope(monkeypatch)
     services.HOME = tmp_path                                            # the rig's home, the keeper's door
     try:
-        gw = gateway.FakeActingGateway(script=[("tool", "services", {"action": "register", "name": "clock", "locator": REF}),
+        gw = gateway.FakeActingGateway(script=[("tool", "services", {"action": "register", "name": "clock", "locator": REF, "tools": ["now", "echo"]}),
                                                ("text", "{result}")])
         keeper = _body("firmware-toolkeeper.v0.json", gw); keeper.join(pg)
         ses = glass.open_session(pg, ME)
         [a1] = dispatch.submit_ask(pg, f"toolkeeper, add the MCP server at {REF}", person=ME, to=["toolkeeper"], session=ses)
         _serve(pg, keeper, a1)
         v = glass.ask_view(pg, a1)
-        assert v["hold"].pop("args") == {"action": "register", "locator": REF, "name": "clock"}   # W73: the act's args ride the view
+        assert v["hold"].pop("args") == {"action": "register", "locator": REF, "name": "clock", "tools": ["now", "echo"]}   # W73: the act's args ride the view
         assert v["status"] == "awaiting-confirm" and v["hold"] == {"tool": "services", "class": "consequential", "level": "L2"}
         assert services.get(pg, "clock") is None                        # held: nothing registered yet
         keeper._serve_conn = pg
@@ -381,7 +425,7 @@ def test_the_shelf_door_shows_the_nesting_and_the_keeper_stands_in_the_crew(pg, 
     _scope(monkeypatch)                     # the shelf of THIS test's world (the session's shelf stays as it was)
     from tests import seats
     seats.govern(rig.port, ME)                    # P7 sp8 row 3a: registering a server is a governing seat's word
-    st, r = _post(rig.port, "/services/mcp", {"name": "clock", "locator": REF, "person": ME})
+    st, r = _post(rig.port, "/services/mcp", {"name": "clock", "locator": REF, "person": ME, "tools": ["now", "echo"]})
     assert st == 201 and r["service"]["kind"] == "mcp" and r["tools"]["new"] == ["now", "echo"]
     _s, body = _get(rig.port, "/services?kind=tool")
     by_name = {s["name"]: s for s in json.loads(body)["services"]}

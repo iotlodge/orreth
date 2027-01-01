@@ -3,6 +3,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, the Stable keeper · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp3, the Stable keeper · 2026-09-24
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 sp1 THE PATH: this module's reads and writes stand at the UNIVERSE (`ev.universe()`) — a body seated on a floor shares them · 2026-10-05
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): `take_of` · `take_words`: only a tool a person named goes on the shelf; the rest are listed and left off · 2026-12-31
 """MCP through ONE door (canon 0005 P6.5 sp2 · 0009 §1 the Tools firmware ·
 0059 the Toolshed's laws · 0018 services as identities).
 
@@ -311,13 +312,29 @@ def tool_manifest(server: str, t: dict) -> dict:
             "consequence": consequence_of_annotations(t), "server": server}
 
 
-def server_manifest(locator: str, tools: list[dict]) -> dict:
+def take_of(names) -> list[str] | None:
+    """The tools a person NAMED to take from a server, as the shelf spells them, sorted, each once
+    (JB's decision 1, 2026-12-31: only a named tool goes on the shelf). None: no list was given at
+    all, which only the kernel's own servers and a server registered before that day have; an empty
+    list takes nothing."""
+    if names is None:
+        return None
+    if isinstance(names, str):
+        names = [names]
+    return sorted({shelf_name(str(n)) for n in names if isinstance(n, str) and n.strip()})
+
+
+def server_manifest(locator: str, tools: list[dict], take: list[str] | None = None) -> dict:
     """The server's manifest: its transport, its locator BY NAME, and the
     list it offers (name + schema + class) — sorted, so the pin reads the
-    list and nothing else; a changed list is a changed pin."""
+    list and nothing else; a changed list is a changed pin. `take` (decision 1): the tools a
+    person named, when they named any; it is part of the pin, so naming one more is a new version."""
     listed = sorted(({"name": str(t.get("name") or ""), "input_schema": t.get("inputSchema") or {"type": "object", "properties": {}},
                       "consequence": consequence_of_annotations(t)} for t in tools), key=lambda x: x["name"])
-    return {"transport": transport_of(resolve_locator(locator)), "locator": locator, "tools": listed}
+    out = {"transport": transport_of(resolve_locator(locator)), "locator": locator, "tools": listed}
+    if take is not None:
+        out["take"] = list(take)
+    return out
 
 
 # ---- the server and its tools on the ladder -------------------------------------------------
@@ -328,20 +345,28 @@ def tools_of(conn, server: str, *, standing_only: bool = False) -> list[dict]:
     return [s for s in out if s["state"] != "retired"] if standing_only else out
 
 
-def sync_tools(conn, server: str, listed: list[dict], *, by: str, home=services._UNSET) -> dict:
+def sync_tools(conn, server: str, listed: list[dict], *, by: str, home=services._UNSET, take: list[str] | None = None) -> dict:
     """The listing onto the shelf: a NEW tool registers (placed under the
     server), a changed schema VERSIONS it, a present one is healthy, a
     tool the server no longer lists is UNHEALTHY with the words GONE —
     never retired by the machine; a retired one is left at rest (the
     human's stop stands); a name another service wears is refused by
-    name. Every step a fact."""
-    out = {"new": [], "versioned": [], "present": [], "gone": [], "refused": []}
+    name. Every step a fact. With `take` (decision 1): a tool nobody named is never put on the
+    shelf (`offered`); one already there from before is left as it stands and said (`extra`); a
+    named tool the server does not list is said (`missing`)."""
+    out = {"new": [], "versioned": [], "present": [], "gone": [], "refused": [], "offered": [], "missing": [], "extra": []}
     seen = set()
     for t in listed:
         m = tool_manifest(server, t)
         name = m["name"]
         seen.add(name)
         row = services.get(conn, name)
+        if take is not None and name not in take:
+            if row is None:
+                out["offered"].append(name)
+                continue
+            if row["kind"] == "tool" and (row["manifest"] or {}).get("server") == server and row["state"] != "retired":
+                out["extra"].append(name)
         try:
             if row is None:
                 services.register(conn, name, "tool", m, by=by, placement={"affinity": [server]}, home=home)
@@ -367,11 +392,12 @@ def sync_tools(conn, server: str, listed: list[dict], *, by: str, home=services.
         if s["name"] not in seen:
             services.record_health(conn, s["name"], False, GONE, by=by)
             out["gone"].append(s["name"])
+    out["missing"] = [n for n in take or [] if n not in seen]
     return out
 
 
 def register_server(conn, name: str, locator: str, *, by: str, secrets_with: list[str] | None = None,
-                    placement: dict | None = None, home=services._UNSET) -> dict:
+                    placement: dict | None = None, home=services._UNSET, take: list[str] | None = None) -> dict:
     """The keeper's register: the named secrets must be reachable FIRST
     (refused by name, nothing recorded, nothing spawned), then the server
     must answer initialize and list (else refused with the reason), then
@@ -398,13 +424,13 @@ def register_server(conn, name: str, locator: str, *, by: str, secrets_with: lis
     if not name:                                          # W28 (walk #10): a server names itself —
         name = server_name(info, locator)                 # the last word of its own name, lowercased
         services._validate(name, "mcp", {"locator": locator})
-    manifest = server_manifest(locator, listed)
+    manifest = server_manifest(locator, listed, take)
     row = services.get(conn, name)
     if row is not None and row["kind"] == "mcp" and row["state"] != "retired" and row["manifest_hash"] != services.pin(manifest):
         server = services.version(conn, name, manifest, by=by)       # the same server, a changed list
     else:
         server = services.register(conn, name, "mcp", manifest, by=by, placement=raw, home=home)
-    synced = sync_tools(conn, name, listed, by=by, home=home)
+    synced = sync_tools(conn, name, listed, by=by, home=home, take=take)
     services.record_health(conn, name, True, listing_words(info, listed, synced), by=by)
     return {"server": services.get(conn, name), "tools": synced, "info": info}
 
@@ -429,6 +455,20 @@ def server_name(info: dict, locator: str = "") -> str:
     return (words[-1] if words else "server")[:40]
 
 
+LISTING_SAYS = (("offered", "left off the shelf, because nobody named them"),          # decision 1
+                ("missing", "named, and the server does not offer them"),
+                ("extra", "on the shelf from before, and not named"))
+
+
+TAKE_NONE = "No tool was named, so none was put on the shelf. To take some, register the server again and name them."
+
+
+def take_words(take, synced: dict) -> str:
+    """What a register says about the tools that were named and the ones that were not (decision 1)."""
+    out = "".join(f"; {said}: " + ", ".join(synced[k]) for k, said in LISTING_SAYS if synced.get(k))
+    return out + (f". {TAKE_NONE}" if take is not None and not take else "")
+
+
 def listing_words(info: dict, listed: list[dict], synced: dict) -> str:
     n = len(listed)
     words = (f"initialize answered ({info.get('name') or 'unnamed'} {info.get('version') or '?'}, "
@@ -436,6 +476,9 @@ def listing_words(info: dict, listed: list[dict], synced: dict) -> str:
     for k in ("new", "versioned", "gone", "refused"):
         if synced.get(k):
             words += f"; {k}: " + ", ".join(synced[k])
+    for k, said in LISTING_SAYS:
+        if synced.get(k):
+            words += f"; {said}: " + ", ".join(synced[k])
     return words
 
 
@@ -453,10 +496,11 @@ def probe(conn, row: dict, *, by: str = services.KERNEL) -> tuple[bool, str]:
         info, listed = listing_of(locator, row.get("secrets_with") or [])
     except MCPUnreachable as e:
         return False, f"did not answer: {e}"
-    manifest = server_manifest(locator, listed)
+    take = take_of(m["take"]) if isinstance(m.get("take"), list) else None   # a server with no list is the kernel's own, or from before decision 1
+    manifest = server_manifest(locator, listed, take)
     if services.pin(manifest) != row["manifest_hash"] and row["state"] != "retired":
         services.version(conn, row["name"], manifest, by=by)
-    synced = sync_tools(conn, row["name"], listed, by=by)
+    synced = sync_tools(conn, row["name"], listed, by=by, take=take)
     return True, listing_words(info, listed, synced)
 
 

@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch Phase 8 THE WORKSHOP sp2, THE SHELF WIDENED: the shelf's proof on the rig · 2026-10-05
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece: the draft tool's shelf record now says its publish act is grave · 2026-12-31
 //! THE SHELF WIDENED'S PROOF (canon 0010 lock 3 · lock 6 · 0005 Phase 8 sp2), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test crafts -- --nocapture
@@ -180,7 +181,9 @@ async fn the_shelf_widened_crafts_addressed_the_wear_rows_written_and_a_draft_cu
     // the Workshop agent's one tool, `draft`, is a built-in on the shelf (routine — a draft under the human's seat)
     assert_eq!(service(&shelf, "workshop.binding")["manifest"]["pull"], json!("workshop"));
     assert_eq!(service(&shelf, "workshop.skill")["kind"], json!("skill"));
-    assert_eq!(service(&shelf, "draft")["manifest"]["consequence"], json!("routine"));
+    // sixth piece (2026-12-31): the tool's strongest act, asking for a draft to be published, is grave; saving stays
+    // routine (the tools file's `held_by` says which act is which)
+    assert_eq!(service(&shelf, "draft")["manifest"]["consequence"], json!("grave"));
     assert!(service(&shelf, "weather")["did"].as_str().unwrap().starts_with("did:orreth:service:"), "an identity is still a self");
     let (s, c) = knock(port, "POST", "/services/check", Some(&json!({"name": "librarian.template"})), &jb).await;
     assert_eq!(s, 200, "{c}");

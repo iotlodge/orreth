@@ -1155,7 +1155,7 @@
     ]
    },
    "expect": {
-    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: Sealed both notes.\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- seal-record on tavily-notes: carried out\n- seal-record on team-note: not carried out\nTHE LINES TO CHECK:\n2. Both notes are sealed\n4. The team can read them\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell."
+    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: Sealed both notes.\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- seal-record on tavily-notes: carried out\n- seal-record on team-note: not carried out\nTHE LINES TO CHECK:\n2. Both notes are sealed\n4. The team can read them\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell. If a line is true only in part, give its number and say: in part, then what was not done."
    }
   },
   {
@@ -1177,7 +1177,7 @@
     "acts": []
    },
    "expect": {
-    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: nothing\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- it had no act that changes anything\nTHE LINES TO CHECK:\n2. Both notes are sealed\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell."
+    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: nothing\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- it had no act that changes anything\nTHE LINES TO CHECK:\n2. Both notes are sealed\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell. If a line is true only in part, give its number and say: in part, then what was not done."
    }
   },
   {
@@ -1203,7 +1203,7 @@
     "acts": null
    },
    "expect": {
-    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- it had no act that changes anything\nTHE LINES TO CHECK:\n2. Both notes are sealed\n4. The team can read them\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell."
+    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- it had no act that changes anything\nTHE LINES TO CHECK:\n2. Both notes are sealed\n4. The team can read them\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell. If a line is true only in part, give its number and say: in part, then what was not done."
    }
   },
   {
@@ -1220,7 +1220,7 @@
     "acts": []
    },
    "expect": {
-    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: Done.\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- it had no act that changes anything\nTHE LINES TO CHECK:\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell."
+    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: Done.\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- it had no act that changes anything\nTHE LINES TO CHECK:\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell. If a line is true only in part, give its number and say: in part, then what was not done."
    }
   },
   {
@@ -1484,6 +1484,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1500,6 +1501,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1516,6 +1518,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1534,6 +1537,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1552,6 +1556,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1570,6 +1575,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1589,6 +1595,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1608,6 +1615,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1627,6 +1635,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1645,6 +1654,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1663,6 +1673,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1681,6 +1692,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1700,6 +1712,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1719,6 +1732,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1738,6 +1752,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1757,6 +1772,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1776,6 +1792,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1795,6 +1812,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1814,6 +1832,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1833,6 +1852,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1852,6 +1872,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1871,6 +1892,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1890,6 +1912,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1909,6 +1932,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1928,6 +1952,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1947,6 +1972,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -1966,6 +1992,7 @@
     "line_states": [
      "shows",
      "refused",
+     "yours",
      "yours"
     ]
    }
@@ -2117,7 +2144,8 @@
     "verdicts": [
      "shows",
      "does-not-show",
-     "unclear"
+     "unclear",
+     "part"
     ],
     "line_states": [
      "waiting",
@@ -2144,6 +2172,12 @@
     ],
     "accept_tool": "plan.accept",
     "how_words": "FOR EACH THING THAT MUST BE SEEN TRUE, say how it is checked (`how`), in one of these exact forms:\n- kernel:on-shelf <name> (the kernel reads that this tool or service is on the shelf and healthy)\n- kernel:published <name> (a skill, policy, prompt, template or flow of that name has a published version)\n- kernel:record <key> (a record is kept under that key)\n- kernel:agent <name> (an agent of that name is here)\n- kernel:job-closed <job id> (that job is closed)\n- agent (a second agent reads the work and judges it)\n- person (only the person can tell)\nUse a kernel form whenever the line is about one of those things. The kernel itself adds a line for each act that changes something: that the act was carried out.",
+    "part_head": "Done in part",
+    "part_says": "in part",
+    "accept_from": [
+     "cannot",
+     "failed"
+    ],
     "causes": {
      "reported": "its agent reported it done, so the kernel is checking it",
      "shown": "every line of what must be seen true was shown",
@@ -2222,7 +2256,7 @@
     ]
    },
    "expect": {
-    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: Sealed both notes.\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- seal-record on tavily-notes: carried out\n- seal-record on team-note: not carried out\nWHAT THE KERNEL'S OWN RECORD SHOWS ITS AGENT DID ON THIS OBJECTIVE (each tool it called, and what the tool answered; this is the record, not the agent's word):\n- draft: the tool answered: saved the tavily-web-research skill draft (draft_e0deb340ddfc@local) under the human's seat \u2014 it reads whole\n- services (register): the tool answered: registered the tavily MCP server \u2014 5 tools on the shelf under it\n- bench (work): the call failed: nothing\nTHE LINES TO CHECK:\n2. Both notes are sealed\n4. The team can read them\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell."
+    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: Sealed both notes.\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- seal-record on tavily-notes: carried out\n- seal-record on team-note: not carried out\nWHAT THE KERNEL'S OWN RECORD SHOWS ITS AGENT DID ON THIS OBJECTIVE (each tool it called, and what the tool answered; this is the record, not the agent's word):\n- draft: the tool answered: saved the tavily-web-research skill draft (draft_e0deb340ddfc@local) under the human's seat \u2014 it reads whole\n- services (register): the tool answered: registered the tavily MCP server \u2014 5 tools on the shelf under it\n- bench (work): the call failed: nothing\nTHE LINES TO CHECK:\n2. Both notes are sealed\n4. The team can read them\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell. If a line is true only in part, give its number and say: in part, then what was not done."
    }
   },
   {
@@ -2258,7 +2292,7 @@
     "did": []
    },
    "expect": {
-    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: Sealed both notes.\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- seal-record on tavily-notes: carried out\n- seal-record on team-note: not carried out\nWHAT THE KERNEL'S OWN RECORD SHOWS ITS AGENT DID ON THIS OBJECTIVE (each tool it called, and what the tool answered; this is the record, not the agent's word):\n- it called no tool\nTHE LINES TO CHECK:\n2. Both notes are sealed\n4. The team can read them\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell."
+    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: Sealed both notes.\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- seal-record on tavily-notes: carried out\n- seal-record on team-note: not carried out\nWHAT THE KERNEL'S OWN RECORD SHOWS ITS AGENT DID ON THIS OBJECTIVE (each tool it called, and what the tool answered; this is the record, not the agent's word):\n- it called no tool\nTHE LINES TO CHECK:\n2. Both notes are sealed\n4. The team can read them\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell. If a line is true only in part, give its number and say: in part, then what was not done."
    }
   },
   {
@@ -2385,7 +2419,303 @@
     ]
    },
    "expect": {
-    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: Sealed both notes.\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- seal-record on tavily-notes: carried out\n- seal-record on team-note: not carried out\nWHAT THE KERNEL'S OWN RECORD SHOWS ITS AGENT DID ON THIS OBJECTIVE (each tool it called, and what the tool answered; this is the record, not the agent's word):\n- t3 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t4 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t5 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t6 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t7 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t8 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t9 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t10 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t11 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t12 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t13 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t14 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nTHE LINES TO CHECK:\n2. Both notes are sealed\n4. The team can read them\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell."
+    "text": "CHECK THIS OBJECTIVE. Another agent says it did this objective. You did not do the work and you change nothing. For each numbered line, decide from what is shown here whether it can be seen to be true.\nTHE JOB: ASK the kernel to onboard the Tavily server\nTHE OBJECTIVE: Keep the notes about the server\nIT COUNTS AS DONE WHEN: The notes are sealed\nWHAT ITS AGENT REPORTED: Sealed both notes.\nWHAT THE KERNEL'S OWN RECORD HOLDS ABOUT ITS ACTS:\n- seal-record on tavily-notes: carried out\n- seal-record on team-note: not carried out\nWHAT THE KERNEL'S OWN RECORD SHOWS ITS AGENT DID ON THIS OBJECTIVE (each tool it called, and what the tool answered; this is the record, not the agent's word):\n- t3 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t4 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t5 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t6 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t7 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t8 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t9 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t10 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t11 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t12 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t13 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- t14 (a): the tool answered: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nTHE LINES TO CHECK:\n2. Both notes are sealed\n4. The team can read them\nAnswer `good` only if every line can be seen to be true. Otherwise answer `revise` and give one point for each line that cannot: the line's number, a colon, then why. If you cannot tell for a line, give its number and say: cannot tell. If a line is true only in part, give its number and say: in part, then what was not done."
+   }
+  },
+  {
+   "name": "checking_read: a line done in part",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "revise",
+     "why": "not all of it",
+     "points": [
+      "1: in part: the review was written, and the live server could not be read",
+      "2: no draft is on record"
+     ]
+    },
+    "ns": [
+     1,
+     2,
+     3
+    ]
+   },
+   "expect": {
+    "found": {
+     "1": {
+      "verdict": "part",
+      "why": "Done in part: the review was written, and the live server could not be read"
+     },
+     "2": {
+      "verdict": "does-not-show",
+      "why": "no draft is on record"
+     },
+     "3": {
+      "verdict": "shows",
+      "why": "The critic saw it."
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_read: in part with nothing after it",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "revise",
+     "why": "not all of it",
+     "points": [
+      "2: In part."
+     ]
+    },
+    "ns": [
+     1,
+     2,
+     3
+    ]
+   },
+   "expect": {
+    "found": {
+     "1": {
+      "verdict": "shows",
+      "why": "The critic saw it."
+     },
+     "2": {
+      "verdict": "part",
+      "why": "Done in part."
+     },
+     "3": {
+      "verdict": "shows",
+      "why": "The critic saw it."
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_read: in part in the middle of a reason is a refusal",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "revise",
+     "why": "not all of it",
+     "points": [
+      "1: it was done only in part"
+     ]
+    },
+    "ns": [
+     1,
+     2,
+     3
+    ]
+   },
+   "expect": {
+    "found": {
+     "1": {
+      "verdict": "does-not-show",
+      "why": "it was done only in part"
+     },
+     "2": {
+      "verdict": "shows",
+      "why": "The critic saw it."
+     },
+     "3": {
+      "verdict": "shows",
+      "why": "The critic saw it."
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_read: in part, cannot tell wins",
+   "kind": "checking_read",
+   "input": {
+    "judgement": {
+     "verdict": "revise",
+     "why": "not all of it",
+     "points": [
+      "3: in part, and I cannot tell the rest"
+     ]
+    },
+    "ns": [
+     1,
+     2,
+     3
+    ]
+   },
+   "expect": {
+    "found": {
+     "1": {
+      "verdict": "shows",
+      "why": "The critic saw it."
+     },
+     "2": {
+      "verdict": "shows",
+      "why": "The critic saw it."
+     },
+     "3": {
+      "verdict": "unclear",
+      "why": "in part, and I cannot tell the rest"
+     }
+    }
+   }
+  },
+  {
+   "name": "checking_words: a line done in part, waiting and accepted",
+   "kind": "checking_words",
+   "input": {
+    "rows": [
+     {
+      "statement": "The security review covers the live server",
+      "way": "agent",
+      "state": "yours",
+      "why": "Done in part: the review was written, and the live server could not be read"
+     },
+     {
+      "statement": "The security review covers the live server",
+      "way": "agent",
+      "state": "accepted",
+      "why": "Done in part: the review was written, and the live server could not be read"
+     },
+     {
+      "statement": "A draft is on record",
+      "way": "agent",
+      "state": "accepted",
+      "why": "The critic said it could not tell."
+     },
+     {
+      "statement": "The tool is registered",
+      "way": "agent",
+      "state": "refused",
+      "why": "Done in part is not what it says"
+     }
+    ],
+    "job": "install the search tools",
+    "objective": "review the server"
+   },
+   "expect": {
+    "back": "The tool is registered (Done in part is not what it says)",
+    "lines": [
+     "The security review covers the live server (a second agent looks): done in part, and you decide whether that is enough. Done in part: the review was written, and the live server could not be read",
+     "The security review covers the live server (a second agent looks): done in part, and a person said that is enough. Done in part: the review was written, and the live server could not be read",
+     "A draft is on record (a second agent looks): accepted by a person. The critic said it could not tell.",
+     "The tool is registered (a second agent looks): not shown. Done in part is not what it says"
+    ],
+    "counts": {
+     "lines": 4,
+     "refused": 1,
+     "accepted": 2
+    },
+    "accept": "Accept the objective \"review the server\" of your job \"install the search tools\" as done? A check did not see it done: The tool is registered (Done in part is not what it says) If you say yes, the record says that a person accepted it, not that it was shown."
+   }
+  },
+  {
+   "name": "checking_may_accept: unseen / ''",
+   "kind": "checking_may_accept",
+   "input": {
+    "state": "unseen",
+    "unseen": ""
+   },
+   "expect": {
+    "may": true
+   }
+  },
+  {
+   "name": "checking_may_accept: unseen / None",
+   "kind": "checking_may_accept",
+   "input": {
+    "state": "unseen",
+    "unseen": null
+   },
+   "expect": {
+    "may": true
+   }
+  },
+  {
+   "name": "checking_may_accept: cannot / 'the draft was not seen'",
+   "kind": "checking_may_accept",
+   "input": {
+    "state": "cannot",
+    "unseen": "the draft was not seen"
+   },
+   "expect": {
+    "may": true
+   }
+  },
+  {
+   "name": "checking_may_accept: cannot / ''",
+   "kind": "checking_may_accept",
+   "input": {
+    "state": "cannot",
+    "unseen": ""
+   },
+   "expect": {
+    "may": false
+   }
+  },
+  {
+   "name": "checking_may_accept: cannot / '   '",
+   "kind": "checking_may_accept",
+   "input": {
+    "state": "cannot",
+    "unseen": "   "
+   },
+   "expect": {
+    "may": false
+   }
+  },
+  {
+   "name": "checking_may_accept: failed / 'the draft was not seen'",
+   "kind": "checking_may_accept",
+   "input": {
+    "state": "failed",
+    "unseen": "the draft was not seen"
+   },
+   "expect": {
+    "may": true
+   }
+  },
+  {
+   "name": "checking_may_accept: failed / None",
+   "kind": "checking_may_accept",
+   "input": {
+    "state": "failed",
+    "unseen": null
+   },
+   "expect": {
+    "may": false
+   }
+  },
+  {
+   "name": "checking_may_accept: mending / 'the draft was not seen'",
+   "kind": "checking_may_accept",
+   "input": {
+    "state": "mending",
+    "unseen": "the draft was not seen"
+   },
+   "expect": {
+    "may": false
+   }
+  },
+  {
+   "name": "checking_may_accept: done / 'the draft was not seen'",
+   "kind": "checking_may_accept",
+   "input": {
+    "state": "done",
+    "unseen": "the draft was not seen"
+   },
+   "expect": {
+    "may": false
+   }
+  },
+  {
+   "name": "checking_may_accept: asked / 'x'",
+   "kind": "checking_may_accept",
+   "input": {
+    "state": "asked",
+    "unseen": "x"
+   },
+   "expect": {
+    "may": false
    }
   }
  ]

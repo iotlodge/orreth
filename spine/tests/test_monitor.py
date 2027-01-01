@@ -4,6 +4,7 @@
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: the doors timed, the reference's null pool · 2026-09-28
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2 (W85 · W86): the roster folded one row per name · a watch's REST · the asks left waiting and a local ask's STOP · the ground's prune · the three doors on the rig · 2026-09-29
 # Amended: Claude Fable 5.1 (claude-fable-5-1) — W89: the stop names its ask · W91 THE BENCH SWEEP proven · 2026-10-02
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece: the prune proof no longer runs the whole-ground prune in the middle of the suite · 2026-12-31
 """P4 sp4: presence leases (M2) — alive while serving, dormant never
 deleted; the Monitoring ground — the snapshot and the WATCHES, added
 through the interlock; the A/B harness v0 (AG-6's non-scheduled half) —
@@ -296,8 +297,12 @@ def test_the_grounds_prune_takes_one_test_shaped_world_and_leaves_a_persons(pg, 
     cur = pg.cursor()
     cur.execute("SELECT count(*) FROM spine_watches WHERE scope = %s", (mine,)); assert cur.fetchone() == (0,)
     cur.execute("SELECT count(*) FROM spine_watches WHERE scope = 'u:person'"); assert cur.fetchone() == (1,)
-    got = prune.ground(pg)                                            # every test-shaped world; u:person stays
-    assert got["worlds"] >= 0
+    # the whole-ground prune is NOT run here: since the prune learned the suite's own world names (2026-12-31) it
+    # would take the running suite's world with it (found: two later proofs lost their declared kinds). It runs once,
+    # at the end of the session (conftest). What it would take is held by its shape rule:
+    import re
+    assert re.match(prune.SCOPE_RE, mine) and re.match(prune.SCOPE_RE, "u:test-t0a1b2c")
+    assert not re.match(prune.SCOPE_RE, "u:person") and not re.match(prune.SCOPE_RE, "u:dev")
     cur.execute("SELECT count(*) FROM spine_watches WHERE scope = 'u:person'"); assert cur.fetchone() == (1,)
     pg.cursor().execute("DELETE FROM spine_watches WHERE scope = 'u:person'")
 

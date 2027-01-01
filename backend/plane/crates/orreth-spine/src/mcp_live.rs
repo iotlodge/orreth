@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp6, the bodies' seam · 2026-09-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — W200: the keeper's beat counts every service's strikes in one query · 2026-12-24
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B2 eighth piece: the cloud check (JB 2026-12-26) — `call_of`, one session and one `tools/call` · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): a register and a check take only the tools that were named · 2026-12-31
 //! MCP through ONE door, from the kernel's side — the live half of
 //! `orreth_spine.mcp` (P6.5 sp2): the Model Context Protocol client by hand,
 //! JSON-RPC 2.0 over **stdio** (a server command the kernel spawns; its
@@ -366,6 +367,7 @@ pub fn listing_words(info: &Value, n: usize, synced: &Value) -> String {
             words.push_str(&format!("; {k}: {}", names.join(", ")));
         }
     }
+    words.push_str(&mcp::take_words(None, synced));
     words
 }
 
@@ -393,8 +395,11 @@ pub async fn sync_tools(
     server: &str,
     listed: &[Value],
     by: &str,
+    take: Option<&[String]>,
 ) -> Result<Value, RoadError> {
-    let mut out = json!({"new": [], "versioned": [], "present": [], "gone": [], "refused": []});
+    // decision 1 (JB, 2026-12-31): with `take`, a tool nobody named is never put on the shelf (`offered`); one
+    // already there from before is left as it stands and said (`extra`); a named tool the server does not list is said (`missing`)
+    let mut out = json!({"new": [], "versioned": [], "present": [], "gone": [], "refused": [], "offered": [], "missing": [], "extra": []});
     let mut seen = Vec::new();
     let push = |out: &mut Value, k: &str, v: String| out[k].as_array_mut().unwrap().push(json!(v));
     for t in listed {
@@ -402,6 +407,18 @@ pub async fn sync_tools(
         let name = python_str(&m["name"]);
         seen.push(name.clone());
         let row = services_live::get(g.client(), &w.scope, &name).await?;
+        if take.is_some_and(|t| !t.contains(&name)) {
+            match &row {
+                None => {
+                    push(&mut out, "offered", name.clone());
+                    continue;
+                }
+                Some(r) if r["kind"] == json!("tool") && r["manifest"]["server"].as_str() == Some(server) && r["state"] != json!("retired") => {
+                    push(&mut out, "extra", name.clone());
+                }
+                Some(_) => {}
+            }
+        }
         let step: Result<&str, RoadError> = match &row {
             None => services_live::register(
                 g,
@@ -474,6 +491,11 @@ pub async fn sync_tools(
             push(&mut out, "gone", name);
         }
     }
+    for n in take.unwrap_or_default() {
+        if !seen.contains(n) {
+            push(&mut out, "missing", n.clone());
+        }
+    }
     Ok(out)
 }
 
@@ -488,6 +510,7 @@ pub async fn register_server(
     by: &str,
     secrets_with: &[String],
     placement: Option<&Value>,
+    take: Option<&[String]>,
 ) -> Result<Value, RoadError> {
     let mut name = name.trim().to_lowercase();
     let mut raw = placement.cloned().unwrap_or(json!({}));
@@ -523,7 +546,7 @@ pub async fn register_server(
     if name.is_empty() {
         name = mcp::server_name(&info, locator); // W28: a server names itself
     }
-    let manifest = server_manifest(locator, &listed).map_err(refused)?;
+    let manifest = server_manifest(locator, &listed, take).map_err(refused)?;
     let row = services_live::get(g.client(), &w.scope, &name).await?;
     let server = match row {
         Some(r)
@@ -536,7 +559,7 @@ pub async fn register_server(
         }
         _ => services_live::register(g, w, &name, "mcp", &manifest, by, Some(&raw), &[]).await?,
     };
-    let synced = sync_tools(g, w, &name, &listed, by).await?;
+    let synced = sync_tools(g, w, &name, &listed, by, take).await?;
     services_live::record_health(
         g,
         w,
@@ -570,7 +593,9 @@ pub async fn probe(g: &mut Ground, w: &World, row: &Value, by: &str) -> (Option<
         Err(e) => return (Some(false), format!("did not answer: {e}")),
     };
     let name = python_str(&row["name"]);
-    if let Ok(manifest) = server_manifest(&locator, &listed) {
+    // a server with no list is the kernel's own, or from before decision 1
+    let take = if m["take"].is_array() { mcp::take_of(&m["take"]) } else { None };
+    if let Ok(manifest) = server_manifest(&locator, &listed, take.as_deref()) {
         if row["manifest_hash"].as_str() != Some(crate::hash::content_hash(&manifest).as_str())
             && row["state"] != json!("retired")
         {
@@ -582,7 +607,7 @@ pub async fn probe(g: &mut Ground, w: &World, row: &Value, by: &str) -> (Option<
             }
         }
     }
-    match sync_tools(g, w, &name, &listed, by).await {
+    match sync_tools(g, w, &name, &listed, by, take.as_deref()).await {
         Ok(synced) => (Some(true), listing_words(&info, listed.len(), &synced)),
         Err(e) => (Some(false), format!("the listing could not be synced: {e}")),
     }
@@ -822,6 +847,7 @@ pub async fn seed_ref(
         &ref_locator(python, spine),
         services_live::KERNEL,
         &secrets,
+        None,
         None,
     )
     .await

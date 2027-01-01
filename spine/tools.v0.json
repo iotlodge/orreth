@@ -1,6 +1,6 @@
 {
   "format": "orreth-tools/1",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "words": "the built-in tools a kernel seeds on the shelf at light and probes by describe — their DECLARATIONS only (name · words · input schema · consequence class · the ground and master flags · which arguments hold at the interlock), read by both kernels (P7 sp8 row 2). A tool's EXECUTION stays body-side: the Python body binds each name to its executor and refuses to start when a declaration has none; the kernel authorizes, journals and meters, it never runs the call. MCP-born tools never live here — their server lists them onto the shelf.",
   "tools": [
     {
@@ -112,10 +112,17 @@
     },
     {
       "name": "draft",
-      "description": "Save a DRAFT of a craft under the human whose ask you serve — a template, prompt, skill, policy, graph, binding or golden set (Phase 8 sp3, THE WORKSHOP). Routine: a draft is unversioned and lives under the human's seat alone, never on the shelf. Pass the WHOLE declaration as `body` (the full object as it should stand after the change — never a fragment), the draft's `name` (short, lowercase) and its `kind`; the same name and kind updates the human's existing draft. `bench` names the open bench the draft files on — the agent's name (THE STUDIO sp11: a bench is one effort, one place); a draft with no bench is loose. The cut onto the shelf is the human's alone (\"cut the <name> draft\") — never offer to cut. When the human asks you to change, add to or write a draft, CALL this tool; never describe the change instead.",
+      "description": "Save a DRAFT of a craft under the human whose ask you serve — a template, prompt, skill, policy, graph, binding or golden set (Phase 8 sp3, THE WORKSHOP). Routine: a draft is unversioned and lives under the human's seat alone, never on the shelf. Pass the WHOLE declaration as `body` (the full object as it should stand after the change — never a fragment), the draft's `name` (short, lowercase) and its `kind`; the same name and kind updates the human's existing draft. `bench` names the open bench the draft files on — the agent's name (THE STUDIO sp11: a bench is one effort, one place); a draft with no bench is loose. action=cut asks the human to PUBLISH a loose draft of a skill, prompt, policy, graph, binding or golden set onto the shelf: pass only `name` and `kind`. The kernel first checks that the draft reads whole, then puts the question to the human and waits; it is a grave act, so a plan's approval never covers it, and you never answer it or ask for it twice. A template, and any draft filed on a bench, is never cut here: it is put to work from its bench. With no action, or action=draft, this tool only saves. When the human asks you to change, add to or write a draft, CALL this tool; never describe the change instead.",
       "input_schema": {
         "type": "object",
         "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "cut"
+            ]
+          },
           "name": {
             "type": "string"
           },
@@ -143,12 +150,17 @@
         },
         "required": [
           "name",
-          "kind",
-          "body"
+          "kind"
         ]
       },
-      "consequence": "routine",
-      "ground": true
+      "consequence": "grave",
+      "ground": true,
+      "held_by": {
+        "field": "action",
+        "held": [
+          "cut"
+        ]
+      }
     },
     {
       "name": "bench",
@@ -224,7 +236,7 @@
     {
       "name": "services",
       "firmware": true,
-      "description": "Keep the shelf of services. action=register adds an MCP server (name: a short lowercase name; locator: its command line or URL, or env:NAME; secrets_with: the env NAMES it needs) and lists its tools onto the shelf. action=check probes one service by name, or every MCP server when no name is given. action=retire / restore move a service by name. action=changes reads what changed on the shelf since the last ask. action=list names what stands. Register, retire and restore hold for the human's yes at the interlock; check, changes and list run at once. When the human asks you to add, check, retire or restore, CALL this tool — never describe the act instead.",
+      "description": "Keep the shelf of services. action=register adds an MCP server (name: a short lowercase name; locator: its command line or URL, or env:NAME; secrets_with: the env NAMES it needs) tools: the names of the tools to take from it) and puts ONLY the tools you named onto the shelf; any other tool the server offers is listed in the answer and left off, and taking one later is a new register with the longer list, which asks the human again. Always pass `tools` with the exact names the human asked for; with none named, none is taken. action=check probes one service by name, or every MCP server when no name is given. action=retire / restore move a service by name. action=changes reads what changed on the shelf since the last ask. action=list names what stands. Register, retire and restore hold for the human's yes at the interlock; check, changes and list run at once. When the human asks you to add, check, retire or restore, CALL this tool — never describe the act instead.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -247,6 +259,12 @@
             "type": "string"
           },
           "secrets_with": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tools": {
             "type": "array",
             "items": {
               "type": "string"

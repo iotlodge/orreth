@@ -351,6 +351,253 @@
    "expect": {
     "transport": "stdio"
    }
+  },
+  {
+   "name": "mcp_server_manifest: no tool named: an empty list rides the pin",
+   "kind": "mcp_server_manifest",
+   "input": {
+    "locator": "python clock_server.py",
+    "tools": [
+     {
+      "name": "Wipe_All",
+      "description": "Forget everything.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {}
+      },
+      "annotations": {
+       "destructiveHint": true
+      }
+     },
+     {
+      "name": "now",
+      "description": "The current time in an IANA zone (default UTC).",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "zone": {
+         "type": "string"
+        }
+       },
+       "required": []
+      },
+      "annotations": {
+       "readOnlyHint": true,
+       "destructiveHint": false
+      }
+     }
+    ],
+    "take": []
+   },
+   "expect": {
+    "manifest": {
+     "transport": "stdio",
+     "locator": "python clock_server.py",
+     "tools": [
+      {
+       "name": "Wipe_All",
+       "input_schema": {
+        "type": "object",
+        "properties": {}
+       },
+       "consequence": "consequential"
+      },
+      {
+       "name": "now",
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "zone": {
+          "type": "string"
+         }
+        },
+        "required": []
+       },
+       "consequence": "routine"
+      }
+     ],
+     "take": []
+    },
+    "transport": "stdio",
+    "hash": "sha256:fba4295370ef2b6be1c3f6391797efae60b88f67e611e863c495ce88de714232"
+   }
+  },
+  {
+   "name": "mcp_server_manifest: two named, spelled as a person types them",
+   "kind": "mcp_server_manifest",
+   "input": {
+    "locator": "python clock_server.py",
+    "tools": [
+     {
+      "name": "Wipe_All",
+      "description": "Forget everything.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {}
+      },
+      "annotations": {
+       "destructiveHint": true
+      }
+     },
+     {
+      "name": "now",
+      "description": "The current time in an IANA zone (default UTC).",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "zone": {
+         "type": "string"
+        }
+       },
+       "required": []
+      },
+      "annotations": {
+       "readOnlyHint": true,
+       "destructiveHint": false
+      }
+     }
+    ],
+    "take": [
+     "Tavily_Search",
+     "tavily-extract",
+     "tavily-extract"
+    ]
+   },
+   "expect": {
+    "manifest": {
+     "transport": "stdio",
+     "locator": "python clock_server.py",
+     "tools": [
+      {
+       "name": "Wipe_All",
+       "input_schema": {
+        "type": "object",
+        "properties": {}
+       },
+       "consequence": "consequential"
+      },
+      {
+       "name": "now",
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "zone": {
+          "type": "string"
+         }
+        },
+        "required": []
+       },
+       "consequence": "routine"
+      }
+     ],
+     "take": [
+      "tavily-extract",
+      "tavily-search"
+     ]
+    },
+    "transport": "stdio",
+    "hash": "sha256:eb5b3edbb48288a13fe4bffaac0c4d0db435eae8a58d1e8745e5d15711173cc4"
+   }
+  },
+  {
+   "name": "mcp_take: none given at all",
+   "kind": "mcp_take",
+   "input": {
+    "names": null,
+    "synced": {
+     "offered": [],
+     "missing": [],
+     "extra": []
+    }
+   },
+   "expect": {
+    "take": null,
+    "says": ""
+   }
+  },
+  {
+   "name": "mcp_take: an empty list",
+   "kind": "mcp_take",
+   "input": {
+    "names": [],
+    "synced": {
+     "new": [],
+     "versioned": [],
+     "present": [],
+     "gone": [],
+     "refused": [],
+     "offered": [
+      "echo",
+      "sleep"
+     ],
+     "missing": [],
+     "extra": []
+    }
+   },
+   "expect": {
+    "take": [],
+    "says": "; left off the shelf, because nobody named them: echo, sleep. No tool was named, so none was put on the shelf. To take some, register the server again and name them."
+   }
+  },
+  {
+   "name": "mcp_take: names folded, sorted, each once",
+   "kind": "mcp_take",
+   "input": {
+    "names": [
+     "Now",
+     " now ",
+     "Sun Dial",
+     "",
+     7,
+     "a.b_c"
+    ],
+    "synced": {
+     "new": [
+      "now"
+     ],
+     "versioned": [],
+     "present": [],
+     "gone": [],
+     "refused": [],
+     "offered": [
+      "echo",
+      "sleep"
+     ],
+     "missing": [
+      "sundial"
+     ],
+     "extra": [
+      "old"
+     ]
+    }
+   },
+   "expect": {
+    "take": [
+     "a.b-c",
+     "now",
+     "sun-dial"
+    ],
+    "says": "; left off the shelf, because nobody named them: echo, sleep; named, and the server does not offer them: sundial; on the shelf from before, and not named: old"
+   }
+  },
+  {
+   "name": "mcp_take: one name as text",
+   "kind": "mcp_take",
+   "input": {
+    "names": "Echo",
+    "synced": {
+     "offered": [],
+     "missing": [
+      "echo"
+     ]
+    }
+   },
+   "expect": {
+    "take": [
+     "echo"
+    ],
+    "says": "; named, and the server does not offer them: echo"
+   }
   }
  ]
 }

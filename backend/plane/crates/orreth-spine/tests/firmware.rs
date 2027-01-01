@@ -10,6 +10,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the live proof of the librarian on the Rust program: its tools at the Rust door, a held removal walked to its yes, its own duty · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — the live proof of the pace lever, in the identity agent's duty proof · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 second piece: the mint and a weakened duty (canon 0012 decision 88) — what a policy version weakens is carried, said and proven · 2026-12-27
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's decision 1, 2026-12-31): a register names the tools it takes; the one nobody named is left off the shelf · 2026-12-31
 //! THE FIRMWARE AGENT'S PROOF (canon 0012 §17, B1b), on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test firmware -- --nocapture
@@ -1471,7 +1472,7 @@ async fn the_identity_agent_checks_the_cloud_against_what_agents_declare() {
 
     // ---- a person puts a tool server on the shelf that reads the cloud; the role matches its declaration
     let locator = format!("python3 {}", spine_dir().join("mcp_ref/cloud_server.py").display());
-    let (s, r) = knock(port, "POST", "/services/mcp", Some(&json!({"name": "cloud", "locator": locator, "secrets_with": ["SPINE_CLOUD_REF_FILE"]})), &jb).await;
+    let (s, r) = knock(port, "POST", "/services/mcp", Some(&json!({"name": "cloud", "locator": locator, "secrets_with": ["SPINE_CLOUD_REF_FILE"], "tools": ["cloud_role", "cloud_stacks"]})), &jb).await;
     assert!(s < 300, "the server is registered: {s} {r}");
     let on_shelf: String = g.client().query_one("SELECT manifest::jsonb ->> 'server' FROM spine_services WHERE scope = $1 AND kind = 'tool' AND name = 'cloud-role'", &[&u]).await.expect("its tool is on the shelf as cloud-role").get(0);
     assert_eq!(on_shelf, "cloud");
@@ -1642,7 +1643,7 @@ async fn the_architect_keeps_the_estate_matched_to_the_stacks_a_person_approved(
 
     // ---- a person adds the tool server; the first reading has no approved list, so the architect asks a person
     let locator = format!("python3 {}", spine_dir().join("mcp_ref/cloud_server.py").display());
-    let (s, r) = knock(port, "POST", "/services/mcp", Some(&json!({"name": "cloud", "locator": locator, "secrets_with": ["SPINE_CLOUD_REF_FILE"]})), &jb).await;
+    let (s, r) = knock(port, "POST", "/services/mcp", Some(&json!({"name": "cloud", "locator": locator, "secrets_with": ["SPINE_CLOUD_REF_FILE"], "tools": ["cloud_role", "cloud_stacks"]})), &jb).await;
     assert!(s < 300, "the server is registered: {s} {r}");
     let (a3, three, journey, metered) = round(3).await;
     assert_eq!(three["status"], json!("awaiting-confirm"), "{three}");
@@ -2491,8 +2492,11 @@ async fn the_two_keepers_keep_the_models_and_the_shelf_under_their_own_policies(
     assert_eq!(services(&mut kg, &world, &s_acts, &json!({"action": "restore", "name": "weather"}), at_t).await.unwrap(), "the weather tool stands registered again \u{2014} a new fact; its stop stays in the record");
     assert_eq!(state("weather").await, "registered");
     let locator = format!("python3 {}", spine_dir().join("mcp_ref/cloud_server.py").display());
-    let said = services(&mut kg, &world, &s_acts, &json!({"action": "register", "name": "cloud", "locator": locator, "secrets_with": ["SPINE_CLOUD_REF_FILE"]}), at_t).await.unwrap();
-    assert!(said.starts_with("registered the cloud MCP server (") && said.contains("tools on the shelf under it: ") && said.contains("cloud-role"), "{said}");
+    let said = services(&mut kg, &world, &s_acts, &json!({"action": "register", "name": "cloud", "locator": locator, "secrets_with": ["SPINE_CLOUD_REF_FILE"], "tools": ["cloud_role"]}), at_t).await.unwrap();
+    // decision 1 (JB, 2026-12-31): only the tool that was named is on the shelf; the other the server offers is said, and left off
+    assert!(said.starts_with("registered the cloud MCP server (") && said.ends_with("1 tool on the shelf under it: cloud-role; left off the shelf, because nobody named them: cloud-stacks"), "{said}");
+    let left_off = kg.client().query_opt("SELECT 1 FROM spine_services WHERE scope = $1 AND name = 'cloud-stacks'", &[&u]).await.unwrap();
+    assert!(left_off.is_none(), "a tool nobody named is not on the shelf");
     let listed = services(&mut kg, &world, &s_acts, &json!({"action": "list"}), at_t).await.unwrap();
     assert!(listed.starts_with("on the shelf: ") && listed.contains("cloud (mcp) ") && listed.contains("cloud-role (tool, under cloud) "), "{listed}");
     let checked = services(&mut kg, &world, &s_acts, &json!({"action": "check"}), at_t).await.unwrap();

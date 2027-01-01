@@ -82,9 +82,9 @@
     "name": "draft"
    },
    "expect": {
-    "bytes": "{\"consequence\":\"routine\",\"description\":\"Save a DRAFT of a craft under the human whose ask you serve \\u2014 a template, prompt, skill, policy, graph, binding or golden set (Phase 8 sp3, THE WORKSHOP). Routine: a draft is unversioned and lives under the human's seat alone, never on the shelf. Pass the WHOLE declaration as `body` (the full object as it should stand after the change \\u2014 never a fragment), the draft's `name` (short, lowercase) and its `kind`; the same name and kind updates the human's existing draft. `bench` names the open bench the draft files on \\u2014 the agent's name (THE STUDIO sp11: a bench is one effort, one place); a draft with no bench is loose. The cut onto the shelf is the human's alone (\\\"cut the <name> draft\\\") \\u2014 never offer to cut. When the human asks you to change, add to or write a draft, CALL this tool; never describe the change instead.\",\"input_schema\":{\"properties\":{\"bench\":{\"type\":\"string\"},\"body\":{\"type\":\"object\"},\"kind\":{\"enum\":[\"template\",\"prompt\",\"skill\",\"policy\",\"graph\",\"binding\",\"golden\"],\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"words\":{\"type\":\"string\"}},\"required\":[\"name\",\"kind\",\"body\"],\"type\":\"object\"},\"name\":\"draft\"}",
-    "hash": "sha256:e77d69ead1381d8aed119cc8e82b5733400c21c2b8a805e5b0edf9ded1b7a526",
-    "consequence": "routine",
+    "bytes": "{\"consequence\":\"grave\",\"description\":\"Save a DRAFT of a craft under the human whose ask you serve \\u2014 a template, prompt, skill, policy, graph, binding or golden set (Phase 8 sp3, THE WORKSHOP). Routine: a draft is unversioned and lives under the human's seat alone, never on the shelf. Pass the WHOLE declaration as `body` (the full object as it should stand after the change \\u2014 never a fragment), the draft's `name` (short, lowercase) and its `kind`; the same name and kind updates the human's existing draft. `bench` names the open bench the draft files on \\u2014 the agent's name (THE STUDIO sp11: a bench is one effort, one place); a draft with no bench is loose. action=cut asks the human to PUBLISH a loose draft of a skill, prompt, policy, graph, binding or golden set onto the shelf: pass only `name` and `kind`. The kernel first checks that the draft reads whole, then puts the question to the human and waits; it is a grave act, so a plan's approval never covers it, and you never answer it or ask for it twice. A template, and any draft filed on a bench, is never cut here: it is put to work from its bench. With no action, or action=draft, this tool only saves. When the human asks you to change, add to or write a draft, CALL this tool; never describe the change instead.\",\"input_schema\":{\"properties\":{\"action\":{\"enum\":[\"draft\",\"cut\"],\"type\":\"string\"},\"bench\":{\"type\":\"string\"},\"body\":{\"type\":\"object\"},\"kind\":{\"enum\":[\"template\",\"prompt\",\"skill\",\"policy\",\"graph\",\"binding\",\"golden\"],\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"words\":{\"type\":\"string\"}},\"required\":[\"name\",\"kind\"],\"type\":\"object\"},\"name\":\"draft\"}",
+    "hash": "sha256:df7e324bd026370d05e5b546b46320675c002471e5a8b11d1df599b2d54357e4",
+    "consequence": "grave",
     "ground": true,
     "master": false
    }
@@ -110,8 +110,8 @@
     "name": "services"
    },
    "expect": {
-    "bytes": "{\"consequence\":\"consequential\",\"description\":\"Keep the shelf of services. action=register adds an MCP server (name: a short lowercase name; locator: its command line or URL, or env:NAME; secrets_with: the env NAMES it needs) and lists its tools onto the shelf. action=check probes one service by name, or every MCP server when no name is given. action=retire / restore move a service by name. action=changes reads what changed on the shelf since the last ask. action=list names what stands. Register, retire and restore hold for the human's yes at the interlock; check, changes and list run at once. When the human asks you to add, check, retire or restore, CALL this tool \\u2014 never describe the act instead.\",\"input_schema\":{\"properties\":{\"action\":{\"enum\":[\"register\",\"check\",\"version\",\"retire\",\"restore\",\"changes\",\"list\"],\"type\":\"string\"},\"locator\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"secrets_with\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"since\":{\"type\":\"string\"}},\"required\":[\"action\"],\"type\":\"object\"},\"name\":\"services\"}",
-    "hash": "sha256:c9a2a3ba8245e718872fce111a0841a110cb44fb8df8976bab1d90a2a7c40417",
+    "bytes": "{\"consequence\":\"consequential\",\"description\":\"Keep the shelf of services. action=register adds an MCP server (name: a short lowercase name; locator: its command line or URL, or env:NAME; secrets_with: the env NAMES it needs) tools: the names of the tools to take from it) and puts ONLY the tools you named onto the shelf; any other tool the server offers is listed in the answer and left off, and taking one later is a new register with the longer list, which asks the human again. Always pass `tools` with the exact names the human asked for; with none named, none is taken. action=check probes one service by name, or every MCP server when no name is given. action=retire / restore move a service by name. action=changes reads what changed on the shelf since the last ask. action=list names what stands. Register, retire and restore hold for the human's yes at the interlock; check, changes and list run at once. When the human asks you to add, check, retire or restore, CALL this tool \\u2014 never describe the act instead.\",\"input_schema\":{\"properties\":{\"action\":{\"enum\":[\"register\",\"check\",\"version\",\"retire\",\"restore\",\"changes\",\"list\"],\"type\":\"string\"},\"locator\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"secrets_with\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"since\":{\"type\":\"string\"},\"tools\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"}},\"required\":[\"action\"],\"type\":\"object\"},\"name\":\"services\"}",
+    "hash": "sha256:c757a927890a579b10fcb940eb23bb2d407e8d3708f8af248cb39f2a2b322639",
     "consequence": "consequential",
     "ground": true,
     "master": false
@@ -1072,6 +1072,52 @@
    "expect": {
     "no_place": "I do not know your place yet \u2014 nothing in your profile says where you are, so I read no weather rather than someone else's. Say \"I live in <town, region>\" and ask again.",
     "no_coords": "Your profile says you live in Nowhere, Zz, but I cannot find that place on a map, so I cannot read its weather. This is not an outage, and asking again will not help. Please tell me the place again with the town and its region, for example \"I live in Boulder, Colorado\"."
+   }
+  },
+  {
+   "name": "tool_consequence: the draft tool, cut (decision 3: an agent's ask to publish is grave; saving is routine)",
+   "kind": "tool_consequence",
+   "input": {
+    "name": "draft",
+    "args": {
+     "action": "cut",
+     "name": "x",
+     "kind": "skill"
+    }
+   },
+   "expect": {
+    "consequence": "grave"
+   }
+  },
+  {
+   "name": "tool_consequence: the draft tool, draft (decision 3: an agent's ask to publish is grave; saving is routine)",
+   "kind": "tool_consequence",
+   "input": {
+    "name": "draft",
+    "args": {
+     "action": "draft",
+     "name": "x",
+     "kind": "skill",
+     "body": {}
+    }
+   },
+   "expect": {
+    "consequence": "routine"
+   }
+  },
+  {
+   "name": "tool_consequence: the draft tool, no action (decision 3: an agent's ask to publish is grave; saving is routine)",
+   "kind": "tool_consequence",
+   "input": {
+    "name": "draft",
+    "args": {
+     "name": "x",
+     "kind": "skill",
+     "body": {}
+    }
+   },
+   "expect": {
+    "consequence": "routine"
    }
   }
  ]

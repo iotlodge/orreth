@@ -30,6 +30,7 @@
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the text helper takes a number (the plan page could not be drawn); a line in the chat after a plan is sent back · 2026-12-31 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): a question that waits for a yes is drawn with its buttons from a card and from a loaded session; notes once; a stopped job says only that; "my plans" leaves stopped jobs out · 2026-12-31 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): THE JOB WINDOW; the chat keeps the reader's place; a job's card keeps following; the kernel's own messages to agents are not drawn as the person's · 2026-12-31 -->
+<!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): "that is enough / that is not enough" for a step done in part; accept after a refused check; "taking a, b" on the add-a-server words · 2026-12-31 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -2756,10 +2757,10 @@ function planWork(d, p, w, past){              // the work on an approved plan: 
     (o.acts || []).map(a => `<div style="margin-left:12px">Approved act: ${esc(a.words)} <span class="meta">(${a.used ? "used" : "not used yet"})</span></div>`).join("") +
     ((o.checks || []).length ? `<div style="margin:4px 0 0 12px"><b>How it was checked</b></div>` + o.checks.map(c =>      // 8c: each line of "what must be seen true", and what the check saw
       `<div style="margin-left:24px">${esc(c.words)}` + (!past && c.state === "yours" ?
-        ` <button class="copybtn" data-see="${esc(o.key)}" data-n="${esc(c.n)}" data-shows="1" style="float:none;margin:0">I see it</button> ` +
-        `<button class="copybtn" data-see="${esc(o.key)}" data-n="${esc(c.n)}" data-shows="0" style="float:none;margin:0">I do not see it</button>` : "") + `</div>`).join("") : "") +
+        ` <button class="copybtn" data-see="${esc(o.key)}" data-n="${esc(c.n)}" data-shows="1" style="float:none;margin:0">${isPart(c) ? "that is enough" : "I see it"}</button> ` +
+        `<button class="copybtn" data-see="${esc(o.key)}" data-n="${esc(c.n)}" data-shows="0" style="float:none;margin:0">${isPart(c) ? "that is not enough" : "I do not see it"}</button>` : "") + `</div>`).join("") : "") +
     (o.gap ? `<div style="margin-left:12px">What it lacks: ${gapLine(o.gap, past)}</div>` : "") +
-    (!past && o.state === "unseen" ? `<div style="margin-left:12px">A check did not see this done, twice. You can hand it to its agent again, have what is missing built, or accept it yourself. ` +
+    (!past && (o.state === "unseen" || o.may_accept) ? `<div style="margin-left:12px">${o.state === "unseen" ? "A check did not see this done, twice." : "A check did not see this done, and its agent then could not do it."} You can hand it to its agent again, have what is missing built, or accept it yourself. ` +
       `<button class="copybtn" data-accept="${esc(o.key)}" style="float:none;margin:0">accept it myself</button> ` +
       `<span class="meta">The kernel will ask "are you sure?" first, and the record will say a person accepted it, not that it was shown.</span></div>` : "") +
     (!past && ["cannot", "failed", "unseen"].includes(o.state) ? `<div style="margin-left:12px"><input data-redowords="${esc(o.key)}" maxlength="600" style="width:55%" placeholder="Anything its agent should know this time? You may leave this empty."> ` +
@@ -3009,6 +3010,7 @@ async function planSend(d, p, door, more){       // send back · ask again: the 
 /* THE JOB WINDOW (JB, 2026-12-31). One window for a job, beside the chat: where the job is, what waits on you, each step and its state.
    It draws from the same page the chat's card reads (/plans?intention=), and every button here presses the card's own button, so
    there is one way to do each thing. The long page is folded away under "everything about this job". */
+const isPart = c => /^Done in part/.test((c && c.why) || "");   // decision 4 (JB, 2026-12-31): a line a check saw done only in part; its owner says whether that is enough
 const JOB_ASIDE = ["stopped", "refused"];      // a job its owner stopped, or whose plan they set aside: out of the way, still one click off
 const JOB = {win: null, id: null, card: null, html: "", jobs: [], said: "", poll: null};
 function jobTone(o){
@@ -3094,12 +3096,12 @@ function jobNeeds(p){                            // everything that waits on the
   if (p.state === "stuck") out.push({what: `<b>The plan could not be written.</b> ${esc(p.says)}`, acts: [{label: "ask for the plan again", go: true, press: "[data-again]"}]});
   for (const o of (w && w.objectives) || []){
     for (const c of o.checks || []) if (c.state === "yours")
-      out.push({what: `<b>Step ${esc(o.n)}: is this true?</b> ${esc(c.words)}`,
-        acts: [{label: "I see it", go: true, press: `[data-see="${key(o.key)}"][data-n="${Number(c.n)}"][data-shows="1"]`},
-               {label: "I do not see it", press: `[data-see="${key(o.key)}"][data-n="${Number(c.n)}"][data-shows="0"]`}]});
+      out.push({what: isPart(c) ? `<b>Step ${esc(o.n)} was done in part. Is that enough?</b> ${esc(c.words)}` : `<b>Step ${esc(o.n)}: is this true?</b> ${esc(c.words)}`,
+        acts: [{label: isPart(c) ? "that is enough" : "I see it", go: true, press: `[data-see="${key(o.key)}"][data-n="${Number(c.n)}"][data-shows="1"]`},
+               {label: isPart(c) ? "that is not enough" : "I do not see it", press: `[data-see="${key(o.key)}"][data-n="${Number(c.n)}"][data-shows="0"]`}]});
     if (["cannot", "failed", "unseen"].includes(o.state))
       out.push({what: `<b>Step ${esc(o.n)} is not done:</b> ${esc(o.state_words)}.` + (o.note ? ` ${esc(o.note)}` : ""),
-        acts: o.state === "unseen" ? [{label: "accept it myself", press: `[data-accept="${key(o.key)}"]`}] : [],
+        acts: o.state === "unseen" || o.may_accept ? [{label: "accept it myself", press: `[data-accept="${key(o.key)}"]`}] : [],
         input: {k: "redo-" + key(o.key), hint: "Anything its agent should know this time? You may leave this empty."},
         after: [{label: "hand it to its agent again", go: true, press: `[data-redo="${key(o.key)}"]`, fill: `[data-redowords="${key(o.key)}"]`}]});
   }
@@ -4638,14 +4640,19 @@ function plainService(name, kind){               // W100 (walk SPEC-SHELF-01): "
   if (kind && CRAFT_KINDS.includes(kind) && name.endsWith("." + kind)) return `${name.slice(0, -kind.length - 1)} ${kind}`;
   return `${name} ${kind || "service"}`;
 }
-async function registerMcp(name, locator, secrets){   // W132: an MCP server through the shelf's one door (/services/mcp, both kernels) — the kernel connects, lists its tools onto the shelf under it; secrets by env NAME only
+async function registerMcp(name, locator, secrets, tools){   // decision 1 (JB, 2026-12-31): `tools` are the ones to take; a tool nobody named is listed and left off the shelf   // W132: an MCP server through the shelf's one door (/services/mcp, both kernels) — the kernel connects, lists its tools onto the shelf under it; secrets by env NAME only
   toggleChat(true);
   const j = el("journey", `registering the <b>${esc(name)}</b> MCP server at ${esc(locator)} — the kernel connects and lists its tools onto the shelf under it…`);
   const r = await fetch("/services/mcp", {method:"POST", headers:{"content-type":"application/json"},
-    body: JSON.stringify({name, locator, secrets_with: secrets || [], person: PERSON, session: SESSION || undefined})}).then(x=>x.json()).catch(()=>null);
+    body: JSON.stringify({name, locator, secrets_with: secrets || [], tools: tools || [], person: PERSON, session: SESSION || undefined})}).then(x=>x.json()).catch(()=>null);
   if (r && r.service){
     const t = r.tools || {}, listed = [].concat(t.new || [], t.versioned || [], t.present || []);
-    j.innerHTML = `the <b>${esc(name)}</b> MCP server stands on the shelf (${esc((r.info && r.info.name) || "unnamed")} ${esc((r.info && r.info.version) || "?")}) — ${listed.length} tool${listed.length === 1 ? "" : "s"} under it${listed.length ? ": " + listed.map(esc).join(", ") : ""}${t.refused && t.refused.length ? "; refused: " + t.refused.map(esc).join("; ") : ""} · a template names a tool to let a body use it (“toolkeeper, check the services” probes it)`;
+    const said = (k, w) => (t[k] || []).length ? `<br>${w}: <b>${t[k].map(esc).join(", ")}</b>.` : "";
+    const more = said("offered", "It also offers these, which were not named and are left off the shelf") +
+      said("missing", "These were named, and the server does not offer them") +
+      said("extra", "These are on the shelf from before and were not named; retire one by saying “retire the <name> tool”") +
+      ((t.offered || []).length ? `<br>To take more of them, say the same words again and end with: taking ${esc(listed.concat(t.offered).join(", "))}` : "");
+    j.innerHTML = `the <b>${esc(name)}</b> MCP server stands on the shelf (${esc((r.info && r.info.name) || "unnamed")} ${esc((r.info && r.info.version) || "?")}) — ${listed.length} tool${listed.length === 1 ? "" : "s"} under it${listed.length ? ": " + listed.map(esc).join(", ") : ""}${t.refused && t.refused.length ? "; refused: " + t.refused.map(esc).join("; ") : ""}${more} · a template names a tool to let a body use it (“toolkeeper, check the services” probes it)`;
     refreshPulls(); return;
   }
   j.innerHTML = r && r.error ? `the shelf's door refused: ${esc(r.error)}` : "the shelf's door did not answer";
@@ -4729,12 +4736,13 @@ async function serviceWords(text){                 // "what services are here?" 
   const t = text.toLowerCase().replace(/[.!?]+$/, "").trim();
   // W132 (JB, 2026-10-13): "toolkeeper, add the MCP server <name> at <URL or command>" — the owner's word through the shelf's own door; the keeper's mind
   // interviewed instead of calling its tool and invented its own "say yes" (three asks, no server). The locator keeps the typed case; the name is lowercased.
-  let m = text.trim().replace(/[.!?]+$/, "").match(/^toolkeeper,?\s+(?:add|register)\s+(?:the\s+)?mcp\s+server\s+(?:named\s+)?(?:([a-z0-9][a-z0-9_-]*)\s+)?at\s+(?:url\s+)?(\S+)(?:\s+as\s+([a-z0-9][a-z0-9_-]*))?(?:\s+with\s+no\s+secrets?)?(?:\s+(?:with\s+)?secrets?\s+([A-Za-z0-9_,\s]+))?$/i);
+  let m = text.trim().replace(/[.!?]+$/, "").match(/^toolkeeper,?\s+(?:add|register)\s+(?:the\s+)?mcp\s+server\s+(?:named\s+)?(?:([a-z0-9][a-z0-9_-]*)\s+)?at\s+(?:url\s+)?(\S+)(?:\s+as\s+([a-z0-9][a-z0-9_-]*))?(?:\s+with\s+no\s+secrets?)?(?:\s+(?:with\s+)?secrets?\s+([A-Za-z0-9_,\s]+?))?(?:\s+taking\s+([A-Za-z0-9_.,\s-]+))?$/i);
   if (m){
     const name = String(m[1] || m[3] || "").toLowerCase(), locator = m[2];
     el("msg mine", esc(text));
     if (!name){ sysline("name it: “toolkeeper, add the MCP server <name> at <URL or command>” — a short lowercase name the shelf lists it by (langchain-docs, say)"); return true; }
-    await registerMcp(name, locator, String(m[4] || "").split(/[,\s]+/).filter(Boolean).map(x => x.toUpperCase()));
+    await registerMcp(name, locator, String(m[4] || "").split(/[,\s]+/).filter(Boolean).map(x => x.toUpperCase()),
+                      String(m[5] || "").split(/[,\s]+/).filter(x => x && x.toLowerCase() !== "and"));
     return true;
   }
   m = t.match(/^(?:open|resume)\s+(?:the\s+)?([a-z0-9][a-z0-9_-]*)\s+bench$/);                        // sp8 THE BENCH (canon 0011): the wizard where the bench stands

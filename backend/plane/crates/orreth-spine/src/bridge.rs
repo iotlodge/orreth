@@ -61,6 +61,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 section 8b, step D (JB's word 2026-12-31: "build step D"): `/saved/back` · `/saved/evolve` · `/saved/keep` answers 202 with the held question when much depends on the job · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the doors `POST /plans/check` and `POST /plans/accept` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): the door `POST /intakes/again` · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the owner's door passes the tools that were named · 2026-12-31
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -4420,7 +4421,9 @@ async fn services_post(
         let w = &app.cfg.world;
         match path.as_str() {
             "/services/mcp" => {
-                let made = crate::mcp_live::register_server(&mut g, w, &name, &s_or(&p, "locator", ""), &person, &secrets, placement).await?;
+                // decision 1 (JB, 2026-12-31): only a tool that was named goes on the shelf
+                let take = p.get("tools").and_then(crate::mcp::take_of).unwrap_or_default();
+                let made = crate::mcp_live::register_server(&mut g, w, &name, &s_or(&p, "locator", ""), &person, &secrets, placement, Some(&take)).await?;
                 // 0.3.0 A1: the seated request is the yes to each birth — the server and every tool it newly brought
                 let mut born = vec![made["server"]["name"].as_str().unwrap_or_default().to_string()];
                 born.extend(made["tools"]["new"].as_array().into_iter().flatten().map(|t| match t.as_str() {

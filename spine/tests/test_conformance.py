@@ -45,6 +45,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the kinds `planning_standing` · `depth_keeps_own` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the kinds `depth_no_thought` · `planning_critic_had` · `planning_said_before` · `delivery_context` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `checking_ask` takes `did` · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the kinds `checking_may_accept` and `mcp_take`; `mcp_server_manifest` takes `take` · 2026-12-31
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -793,8 +794,10 @@ def test_fixture(contract, case):
         assert m == exp["manifest"] and (m["name"], m["consequence"]) == (exp["shelf_name"], exp["consequence"])
         assert ev.canonical(m).decode("ascii") == exp["bytes"] and services.pin(m) == exp["hash"]
     elif kind == "mcp_server_manifest":          # the server's manifest: transport · locator BY NAME · the list, sorted
-        m = mcp.server_manifest(inp["locator"], inp["tools"])
+        m = mcp.server_manifest(inp["locator"], inp["tools"], mcp.take_of(inp.get("take")))   # decision 1: the tools a person named ride the pin
         assert m == exp["manifest"] and m["transport"] == exp["transport"] and services.pin(m) == exp["hash"]
+    elif kind == "mcp_take":                     # decision 1 (JB, 2026-12-31): the names a person gave, as the shelf spells them
+        assert {"take": mcp.take_of(inp["names"]), "says": mcp.take_words(mcp.take_of(inp["names"]), inp["synced"])} == exp
     elif kind == "mcp_transport":
         assert mcp.transport_of(inp["locator"]) == exp["transport"]
     elif kind == "mcp_words":                    # the transition words; the dials; the fixed ids
@@ -1444,6 +1447,8 @@ def test_fixture(contract, case):
     elif kind == "checking_words":
         assert {"back": checking.back_words(inp["rows"]), "lines": [checking.line_words(r) for r in inp["rows"]], "counts": checking.counts(inp["rows"]),
                 "accept": checking.accept_ask_words(inp["job"], inp["objective"], checking.back_words(inp["rows"]))} == exp
+    elif kind == "checking_may_accept":          # decision 5 (JB, 2026-12-31): accept stays after a check refused and the agent then could not
+        assert {"may": checking.may_accept(inp["state"], inp["unseen"])} == exp
     elif kind == "checking_names":
         assert checking.names() == exp
     elif kind == "closing_score":                # 0.3.0 THE INTENTION ENGINE, slice 7 (closing-v0): close and learn
