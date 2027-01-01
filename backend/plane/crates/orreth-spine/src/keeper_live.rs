@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the services tool's register passes the tools that were named, and says what was left off · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): stronger approvals: retire and register need the code or the passkey · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, eighth piece: an unused helper (`listed_name`) removed; it was a build warning · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): the services tool's `give-skill` and `take-skill` acts · 2027-01-01
 //! The two keepers' tools, run by the Rust tool door (`mind::Door`): `minds` (the stablekeeper keeps
 //! the AI models) and `services` (the toolkeeper keeps the tool shelf). Each is the Rust twin of the
 //! Python tool of the same name (`orreth_spine.tools._minds_tool` · `_services_tool`): the same acts,
@@ -344,6 +345,9 @@ pub async fn services(g: &mut Ground, w: &World, acts: &[String], args: &Value, 
                 crate::crafts::plain(&python_str(&made["name"]), &python_str(&made["kind"]))
             ))
         }
+        // JB's locks 2027-01-01: the record an agent reads at its next start
+        "give-skill" => crate::granting_live::give(g, &w.scope, &text(args, "agent"), &name, by, at.ask).await,
+        "take-skill" => crate::granting_live::take(g, &w.scope, &text(args, "agent"), &name, by, at.ask).await,
         "restore" => {
             let made = services_live::restore(g, w, &name, by).await?;
             Ok(format!("the {} {} stands registered again \u{2014} a new fact; its stop stays in the record", python_str(&made["name"]), python_str(&made["kind"])))

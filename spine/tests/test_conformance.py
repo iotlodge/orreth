@@ -47,6 +47,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `checking_ask` takes `did` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the kinds `checking_may_accept` and `mcp_take`; `mcp_server_manifest` takes `take` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the `better_*` kinds (bettering-v0) · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): the `grant_*` kinds (granting-v0) · 2027-01-01
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -58,7 +59,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, bettering, chain, character, checking, closing, depth, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, bettering, granting, chain, character, checking, closing, depth, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -1529,6 +1530,19 @@ def test_fixture(contract, case):
         assert bettering.critic_words(inp["skills_now"], inp["bad"]) == exp["text"]
     elif kind == "better_names":
         assert bettering.names() == exp
+    elif kind == "grant_why_not":                # 0.3.0 (granting-v0): a job gives an agent a skill
+        assert granting.why_not(inp["agent"], inp["skill"], agent_kind=inp["agent_kind"], skill_row=inp["skill_row"],
+                                missing=inp["missing"], own=inp["own"], given=inp["given"]) == exp["why"]
+    elif kind == "grant_given_words":
+        assert granting.given_words(inp["agent"], inp["skill"], inp["version"], inp["tools"]) == exp["words"]
+    elif kind == "grant_why_not_take":
+        assert granting.why_not_take(inp["agent"], inp["skill"], own=inp["own"], given=inp["given"]) == exp["why"]
+    elif kind == "grant_ask":
+        assert {"phrase": granting.phrase(inp["act"], inp["args"]), "sure": granting.sure(inp["act"], inp["args"])} == exp
+    elif kind == "grant_merged":
+        assert granting.merged(inp["own"], inp["given"]) == exp["skills"]
+    elif kind == "grant_names":
+        assert granting.names() == exp
     elif kind == "gap_job_words":                # 0.3.0 THE INTENTION ENGINE, slice 6 (gaps-v0): the gap road
         assert gaps.job_words(inp["source"], inp["job"], inp["what"], inp["by"], inp["why"]) == exp["words"]
     elif kind == "gap_follow":

@@ -39,6 +39,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): `checking_ask` takes `did` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the kinds `checking_may_accept` and `mcp_take`; `mcp_server_manifest` takes `take` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the `better_*` kinds (bettering-v0) · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): the `grant_*` kinds (granting-v0) · 2027-01-01
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -109,6 +110,7 @@ const PORTED_KINDS: &[&str] = &[
     "delivery_objectives", "delivery_ready", "delivery_picture", "delivery_ask", "delivery_outcome", "delivery_at", "delivery_names",
     "gap_job_words", "gap_follow", "gap_may_open", "gap_not_built", "gap_names", // slice 6 (gaps-v0): the gap road
     "better_held", "better_bad", "better_what", "better_why_not", "better_job_words", "better_critic_words", "better_names", // evolution, first piece (bettering-v0)
+    "grant_why_not", "grant_given_words", "grant_why_not_take", "grant_ask", "grant_merged", "grant_names", // a job gives an agent a skill (granting-v0)
     "closing_score", "closing_says", "closing_look_ask", "closing_dur", "closing_money", "closing_lessons", "closing_name", "closing_alike",
     "closing_match", "closing_prefill", "closing_start", "closing_compare", "closing_summary", "closing_names",
     // 0.3.0 section 8b, steps B and C (depth-v0): depth chooses the model, and the minimum depth
@@ -2292,6 +2294,20 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "better_job_words" => same!(json!(bettering::job_words(&inp["job"], &inp["bad"], &inp["skills"])), exp["words"].clone(), "the words of the job"),
         "better_critic_words" => same!(json!(bettering::critic_words(&inp["skills_now"], &inp["bad"])), exp["text"].clone(), "what the critic is handed"),
         "better_names" => same!(bettering::names(), exp.clone(), "names"),
+        // 0.3.0 (granting-v0): a job gives an agent a skill
+        "grant_why_not" => {
+            let missing: Vec<String> = inp["missing"].as_array().unwrap().iter().map(|v| s(v).to_string()).collect();
+            let why = orreth_spine::granting::why_not(s(&inp["agent"]), s(&inp["skill"]), inp["agent_kind"].as_str(), &inp["skill_row"], &missing, inp["own"].as_bool().unwrap(), inp["given"].as_bool().unwrap());
+            same!(json!(why), exp["why"].clone(), "why it cannot be given")
+        }
+        "grant_given_words" => same!(json!(orreth_spine::granting::given_words(s(&inp["agent"]), s(&inp["skill"]), &inp["version"], &inp["tools"])), exp["words"].clone(), "what is said when it is given"),
+        "grant_why_not_take" => same!(json!(orreth_spine::granting::why_not_take(s(&inp["agent"]), s(&inp["skill"]), inp["own"].as_bool().unwrap(), inp["given"].as_bool().unwrap())), exp["why"].clone(), "why it cannot be taken back"),
+        "grant_ask" => same!(json!({"phrase": orreth_spine::granting::phrase(s(&inp["act"]), &inp["args"]), "sure": orreth_spine::granting::sure(s(&inp["act"]), &inp["args"])}), exp.clone(), "the question"),
+        "grant_merged" => {
+            let l = |v: &Value| -> Vec<String> { v.as_array().map(|a| a.iter().map(|x| s(x).to_string()).collect()).unwrap_or_default() };
+            same!(json!(orreth_spine::granting::merged(&l(&inp["own"]), &l(&inp["given"]))), exp["skills"].clone(), "the skills held at the start")
+        }
+        "grant_names" => same!(orreth_spine::granting::names(), exp.clone(), "names"),
         // 0.3.0 THE INTENTION ENGINE, slice 6 (gaps-v0): the gap road
         "gap_job_words" => same!(
             json!(gaps::job_words(s(&inp["source"]), s(&inp["job"]), s(&inp["what"]), inp["by"].as_str(), inp["why"].as_str())),

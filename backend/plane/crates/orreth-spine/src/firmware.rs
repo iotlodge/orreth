@@ -13,6 +13,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — a held tool's question says why the job's plan does not cover it (`hold.job`) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): each objective to its agent — an agent serving one objective of an approved plan is offered the reply tool, so its “could not” is typed (`Serve.delivering`) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): an agent's lease is renewed beside a serve in flight, so a long thought does not read as a stopped agent (`SERVE_GRACE_S`) · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): at its start an agent also holds the skills it was given · 2027-01-01
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -363,7 +364,9 @@ impl Agent {
     /// carry yet is left out and said, never offered.
     async fn hold(&self, g: &Ground) -> Result<(), RoadError> {
         let mut rows: Vec<Value> = Vec::new();
-        for n in strings(&self.template["skills"]) {
+        // JB's locks 2027-01-01: the skills a job gave this agent add to its template's
+        let extra = crate::granting_live::given(g, &self.universe.scope, &self.name).await.unwrap_or_default();
+        for n in crate::granting::merged(&strings(&self.template["skills"]), &extra) {
             let r = crafts_live::get(g.client(), &self.universe.scope, &n, "skill").await.ok().flatten();
             rows.push(match r {
                 Some(r) => json!({"name": n, "manifest": r["manifest"], "state": r["state"], "hash": r["manifest_hash"]}),

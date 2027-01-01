@@ -592,3 +592,6 @@ the same files, unchanged — before any module earns the word "ported".
     `expect.held`), `better_bad` (`input.objectives` · `rows` · `checks` → `expect.steps` · `skills` · `what` · `said`),
     `better_what`, `better_why_not` (`input.top` · `is_next` · `bad` · `skills` → `expect.why`), `better_job_words`,
     `better_critic_words`, `better_names`. `schema-v0.json`: version 48, 82 tables (`spine_betters`).
+  - A JOB GIVES AN AGENT A SKILL (0.3.0; 2027-01-01) — `granting-v0.json` (35 cases, new): `grant_why_not`, `grant_given_words`,
+    `grant_why_not_take`, `grant_ask` (`input.act` · `args` → `expect.phrase` · `sure`), `grant_merged`, `grant_names`.
+    `tools-v0.json`: the services tool's pinned declaration gains the two acts. `schema-v0.json`: version 50, 83 tables.

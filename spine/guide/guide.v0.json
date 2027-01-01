@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.69.0",
+  "version": "0.70.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -2111,6 +2111,10 @@
         {
           "say": "toolkeeper, add the MCP server <name> at <command or URL> taking <tool>, <tool>",
           "does": "Connects an outside tool server (MCP is a common standard for these). Only the tools you name after \u201ctaking\u201d go on the shelf, under the server's name. Anything else the server offers is listed in the answer and left off. Leave \u201ctaking\u201d off and the server is connected with no tool on the shelf, so you can read what it offers first and then say the words again with the ones you want. Taking one more later is the same words with the longer list. A tool already on the shelf is never taken off by this: retire it by name. An agent can use a tool only if its template names it. Give a secret by the name of its environment variable, never the secret itself: \u201c\u2026 at <URL> secrets OPENAI_API_KEY taking search\u201d. \u201ctoolkeeper, check the services\u201d tests what is there, and never adds a tool by itself. Adding a server asks for your six-digit code or your passkey, and nothing is connected before your yes. If the server does not answer after your yes, the chat says why, nothing is changed, and the question stays open so you can fix the cause and confirm again, or cancel."
+        },
+        {
+          "say": "(give an agent a skill)",
+          "does": "An agent can be given a skill that stands on the shelf, and the skill can be taken back. The toolkeeper does it, as a step of a job or when you ask it in the chat, and it always waits for your yes; giving also asks for your code. Nothing is given when the agent or the skill is not there, or when a tool the skill uses is not on the shelf of tools; the answer says which. The kernel keeps a record of who gave what and on whose yes. The agent holds the skill, and the tools it brings, from its next start, which today means the next time the kernel is restarted. Taking a skill back closes the record and never deletes it."
         },
         {
           "say": "register the source bob-src from https://github.com/x/bob at a1b2c3d4e5f6 entry bob.graph:build",

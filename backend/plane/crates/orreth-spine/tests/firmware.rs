@@ -2481,7 +2481,7 @@ async fn the_two_keepers_keep_the_models_and_the_shelf_under_their_own_policies(
     let decls = orreth_spine::tools::declarations(&spine_dir()).unwrap();
     let acts = |name: &str| orreth_spine::tools::acts_of(orreth_spine::tools::declared(&decls, name).unwrap());
     let (m_acts, s_acts) = (acts("minds"), acts("services"));
-    assert_eq!((m_acts.len(), s_acts.len()), (13, 7), "the acts each tool declares");
+    assert_eq!((m_acts.len(), s_acts.len()), (13, 9), "the acts each tool declares"); // 9: the shelf's tool gained give-skill and take-skill (JB 2027-01-01)
     let mut kg = Ground::connect(&world.pg_dsn).await.expect("the ground answers");
     let at_s = At { by: &stable_did, ask: None, parent: None };
     let at_t = At { by: &tool_did, ask: None, parent: None };

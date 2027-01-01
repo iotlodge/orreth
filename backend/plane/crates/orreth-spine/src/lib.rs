@@ -199,7 +199,10 @@ pub mod checking; // 8c: THE KERNEL CHECKS "DONE" FOR ITSELF — how each line i
 pub mod delivery; // slice 5: each objective to its agent, and the live picture — what is ready, what an agent is handed, the outcome, the picture (pure)
 #[cfg(feature = "rails")]
 pub mod delivery_live; // slice 5, on the ground: the objectives' rows, the kernel's beat for them, the picture for now or any past moment
-pub mod bettering; // 0.3.0 evolution, first piece: the skills a step's agent held, which steps went badly, the words of the job that writes a better skill (pure)
+pub mod bettering;
+pub mod granting; // 0.3.0: a job gives an agent a skill — may it be given, and the words
+#[cfg(feature = "rails")]
+pub mod granting_live; // the record an agent reads at its start // 0.3.0 evolution, first piece: the skills a step's agent held, which steps went badly, the words of the job that writes a better skill (pure)
 pub mod closing; // slice 7: CLOSE AND LEARN — how a finished job is counted, looked back on, kept and started from (pure)
 pub mod gaps; // slice 6: THE GAP ROAD — what a job lacks, the words of the job that builds it, how it is followed, the limits (pure)
 #[cfg(feature = "rails")]

@@ -1,6 +1,7 @@
 # PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P6.5 sp1, the services registry · 2026-09-22
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: a confirm's answer names the stored approval and its proof · 2026-12-20
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): retire needs the code or the passkey · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): the services tool's held acts gain `give-skill` · `take-skill` · 2027-01-01
 """The services registry, one ladder (canon 0005 P6.5 sp1 · 0009 §3): every
 service the kernel governs — tool · mcp · store · source · mind — is an
 identity on one lifecycle ladder; the meter reads the ladder; retire is
@@ -402,7 +403,7 @@ def test_the_tool_door_moves_the_declarations_are_data_and_the_body_binds_them(t
     with pytest.raises(ValueError, match="unknown class 'dire'"):
         tools.declarations(bad)
     # the class by the arguments comes from the declaration's held_by, not from code
-    assert tools.SERVICES_HELD == ("register", "version", "retire", "restore")
+    assert tools.SERVICES_HELD == ("register", "version", "retire", "restore", "give-skill", "take-skill")
     assert tools.consequence_of(tools.TOOLS["services"], {"action": "list"}) == "routine"
     assert tools.consequence_of(tools.TOOLS["minds"], {"action": "assign"}) == "consequential"
     # the one-shot rite is gone from the body: the kernel seeds and probes the shelf itself

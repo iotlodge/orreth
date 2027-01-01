@@ -32,6 +32,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's decision 3, 2026-12-31): the question for a draft's publish names what would be published · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the question for an act that asks for proof and is not grave · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): `spine_sessions.put_away_at` · `put_away_by` (schema 49) · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): at its start an agent also holds the skills it was given (`granting.given`) · 2027-01-01
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -474,7 +475,12 @@ class Resident:
         if getattr(self, "_declared", None) is None:
             self._declared = list(self.template.get("capabilities", []))   # what the template itself names
         rows = []
-        for n in self.template.get("skills") or []:
+        from . import granting
+        try:                                        # JB's locks 2027-01-01: the skills a job gave this agent add to its template's
+            extra = granting.given(conn, self.template["name"])
+        except Exception:                           # noqa: BLE001 — a ground without the record yet
+            extra = []
+        for n in granting.merged(self.template.get("skills"), extra):
             try:
                 r = crafts.get(conn, str(n), "skill")
             except Exception:                       # noqa: BLE001 — a ground without the shelf yet

@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check, and holds the kernel's own write-it-again job · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the proofs follow the stronger approvals (code or passkey for retire and register) · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): step 13, a job that went badly opens the job that writes a better skill · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): step 14, a skill is given, read and taken back · 2027-01-01
 //! SLICE 7 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test closing -- --nocapture
@@ -894,6 +895,27 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
     assert!(text.contains(bettering::SKILLS_HEAD) && text.contains(bettering::BAD_HEAD) && text.contains("A check handed it back 2 times."), "{text}");
     let n: i64 = g.client().query_one("SELECT count(*) FROM spine_betters WHERE intention_id = $1", &[&rough]).await.unwrap().get(0);
     assert_eq!(n, 1, "one such job a closed job");
+
+    // 14. a job gives an agent a skill (JB's locks 2027-01-01): the record is written on the toolkeeper's act, read at the agent's next start, and can be taken back
+    use orreth_spine::{granting, granting_live};
+    let tk = format!("did:orreth:agent:toolkeeper-{tok}");
+    let mut g2 = orreth_spine::ground::Ground::connect_as(&world.pg_dsn, "the closing proof, the shelf").await.unwrap();
+    orreth_spine::crafts_live::seed(&mut g2, &world, &spine_dir()).await.expect("the shipped skills stand on the shelf");
+    let no = granting_live::give(&g, &u, "nobody", "bring-a-tool-server", &tk, None).await.unwrap_err().to_string();
+    assert!(no.contains("There is no agent named nobody here"), "{no}");
+    let no = granting_live::give(&g, &u, "librarian", "no-such-skill", &tk, None).await.unwrap_err().to_string();
+    assert!(no.contains("There is no skill named no-such-skill on the shelf"), "{no}");
+    let said = granting_live::give(&g, &u, "librarian", "bring-a-tool-server", &tk, None).await.unwrap();
+    assert!(said.starts_with("librarian was given the skill bring-a-tool-server (version ") && said.contains("from its next start") && said.contains("It brings this tool: services."), "{said}");
+    assert_eq!(granting_live::given(&g, &u, "librarian").await.unwrap(), vec!["bring-a-tool-server".to_string()]);
+    let twice = granting_live::give(&g, &u, "librarian", "bring-a-tool-server", &tk, None).await.unwrap_err().to_string();
+    assert!(twice.contains("already holds the skill"), "{twice}");
+    assert_eq!(granting_live::take(&g, &u, "librarian", "bring-a-tool-server", &tk, None).await.unwrap(), granting::taken_words("librarian", "bring-a-tool-server"));
+    assert!(granting_live::given(&g, &u, "librarian").await.unwrap().is_empty());
+    let n: i64 = g.client().query_one("SELECT count(*) FROM spine_skill_grants WHERE scope = $1 AND taken_at IS NOT NULL", &[&u]).await.unwrap().get(0);
+    assert_eq!(n, 1, "taking back closes the record; it is not deleted");
+    let no = granting_live::take(&g, &u, "librarian", "bring-a-tool-server", &tk, None).await.unwrap_err().to_string();
+    assert!(no.contains("was not given the skill"), "{no}");
 
     lit.stop().await;
     let _ = std::fs::remove_dir_all(&home);

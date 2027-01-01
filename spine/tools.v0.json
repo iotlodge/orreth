@@ -236,7 +236,7 @@
     {
       "name": "services",
       "firmware": true,
-      "description": "Keep the shelf of services. action=register adds an MCP server (name: a short lowercase name; locator: its command line or URL, or env:NAME; secrets_with: the env NAMES it needs) tools: the names of the tools to take from it) and puts ONLY the tools you named onto the shelf; any other tool the server offers is listed in the answer and left off, and taking one later is a new register with the longer list, which asks the human again. Always pass `tools` with the exact names the human asked for; with none named, none is taken. action=check probes one service by name, or every MCP server when no name is given. action=retire / restore move a service by name. action=changes reads what changed on the shelf since the last ask. action=list names what stands. Register, retire and restore hold for the human's yes at the interlock; check, changes and list run at once. When the human asks you to add, check, retire or restore, CALL this tool — never describe the act instead.",
+      "description": "Keep the shelf of services. action=register adds an MCP server (name: a short lowercase name; locator: its command line or URL, or env:NAME; secrets_with: the env NAMES it needs) tools: the names of the tools to take from it) and puts ONLY the tools you named onto the shelf; any other tool the server offers is listed in the answer and left off, and taking one later is a new register with the longer list, which asks the human again. Always pass `tools` with the exact names the human asked for; with none named, none is taken. action=check probes one service by name, or every MCP server when no name is given. action=retire / restore move a service by name. action=changes reads what changed on the shelf since the last ask. action=list names what stands. action=give-skill gives an agent a skill that stands on the shelf (agent: the agent's name; name: the skill's name); the agent holds it, and the tools it brings, from its next start. action=take-skill takes a given skill back the same way. Both hold for the human's yes. Register, retire and restore hold for the human's yes at the interlock; check, changes and list run at once. When the human asks you to add, check, retire or restore, CALL this tool — never describe the act instead.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -248,6 +248,8 @@
               "version",
               "retire",
               "restore",
+              "give-skill",
+              "take-skill",
               "changes",
               "list"
             ]
@@ -272,6 +274,9 @@
           },
           "since": {
             "type": "string"
+          },
+          "agent": {
+            "type": "string"
           }
         },
         "required": [
@@ -286,11 +291,14 @@
           "register",
           "version",
           "retire",
-          "restore"
+          "restore",
+          "give-skill",
+          "take-skill"
         ],
         "proved": [
           "register",
-          "retire"
+          "retire",
+          "give-skill"
         ]
       }
     },

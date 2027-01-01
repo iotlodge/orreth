@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.1 (claude-fable-5-1) — rearch P7 sp8 row 2, the tool door moves · 2026-09-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers (JB 2026-12-26) — the question asked before a held tool act, in words that name the act (`interlock_words_for`, `services_words`, `minds_phrase`), and `acts_of` · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — `purge_key` · `nothing_held_words` (W193), the same words as the Python door · 2026-12-26
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): the words of the services tool's `give-skill` and `take-skill` acts · 2027-01-01
 //! `orreth.tools/1` — the pure half of `orreth_spine.tools` (P7 sp8 row 2, THE
 //! TOOL DOOR MOVES): the built-in tools' DECLARATIONS are data in
 //! `spine/tools.v0.json`, beside the crew manifest, read by BOTH kernels — this
@@ -171,6 +172,9 @@ fn first<'a>(vs: &[&'a Value]) -> &'a Value {
 pub fn services_words(args: &Value) -> String {
     let act = or_empty(&args["action"]);
     let name = if crate::py::truthy(&args["name"]) { crate::py::python_str(&args["name"]) } else { "the".to_string() };
+    if let Some(said) = crate::granting::sure(&act, args) {
+        return said;
+    }
     match act.as_str() {
         "register" => format!(
             "Are you sure? Registering the {name} MCP server at {} is consequential \u{2014} it is recorded, and you can rest it later",
@@ -240,7 +244,7 @@ pub fn phrase_of(tool: &str, args: &Value) -> String {
             match act.as_str() {
                 "register" => cap(crate::mcp::register_words(args)),
                 "retire" => format!("Retiring the {} service", if crate::py::truthy(&args["name"]) { crate::py::python_str(&args["name"]) } else { String::new() }),
-                _ => format!("The {} act", if act.is_empty() { "services" } else { &act }),
+                _ => crate::granting::phrase(&act, args).unwrap_or_else(|| format!("The {} act", if act.is_empty() { "services" } else { &act })),
             }
         }
         "minds" => cap(minds_phrase(args)),

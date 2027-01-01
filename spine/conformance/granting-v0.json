@@ -1,0 +1,629 @@
+{
+ "contract": "orreth.granting/1",
+ "version": 0,
+ "generated_by": "orreth_spine.granting (the Python reference) - 0.3.0: a job gives an agent a skill",
+ "generated_at": "2027-01-01",
+ "cases": [
+  {
+   "name": "grant_why_not: it can be given",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "librarian",
+    "skill": "search-the-web",
+    "agent_kind": "firmware",
+    "skill_row": {
+     "manifest": {
+      "name": "search-the-web",
+      "tools": [
+       "tavily-search"
+      ]
+     },
+     "state": "registered"
+    },
+    "missing": [],
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "grant_why_not: no agent named",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "",
+    "skill": "search-the-web",
+    "agent_kind": "firmware",
+    "skill_row": {
+     "manifest": {
+      "name": "search-the-web",
+      "tools": [
+       "tavily-search"
+      ]
+     },
+     "state": "registered"
+    },
+    "missing": [],
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": "Say which agent and which skill: the agent's name in `agent`, the skill's name in `name`."
+   }
+  },
+  {
+   "name": "grant_why_not: no skill named",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "librarian",
+    "skill": " ",
+    "agent_kind": "firmware",
+    "skill_row": {
+     "manifest": {
+      "name": "search-the-web",
+      "tools": [
+       "tavily-search"
+      ]
+     },
+     "state": "registered"
+    },
+    "missing": [],
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": "Say which agent and which skill: the agent's name in `agent`, the skill's name in `name`."
+   }
+  },
+  {
+   "name": "grant_why_not: no such agent",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "nobody",
+    "skill": "search-the-web",
+    "agent_kind": null,
+    "skill_row": {
+     "manifest": {
+      "name": "search-the-web",
+      "tools": [
+       "tavily-search"
+      ]
+     },
+     "state": "registered"
+    },
+    "missing": [],
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": "There is no agent named nobody here, so nothing was given."
+   }
+  },
+  {
+   "name": "grant_why_not: no such skill",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "librarian",
+    "skill": "ghost",
+    "agent_kind": "firmware",
+    "skill_row": null,
+    "missing": [],
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": "There is no skill named ghost on the shelf, so nothing was given. Write the skill and publish it first."
+   }
+  },
+  {
+   "name": "grant_why_not: a row with no manifest",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "librarian",
+    "skill": "ghost",
+    "agent_kind": "firmware",
+    "skill_row": {
+     "manifest": null,
+     "state": null
+    },
+    "missing": [],
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": "There is no skill named ghost on the shelf, so nothing was given. Write the skill and publish it first."
+   }
+  },
+  {
+   "name": "grant_why_not: a retired skill",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "librarian",
+    "skill": "search-the-web",
+    "agent_kind": "firmware",
+    "skill_row": {
+     "manifest": {
+      "name": "search-the-web",
+      "tools": [
+       "tavily-search"
+      ]
+     },
+     "state": "retired"
+    },
+    "missing": [],
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": "The skill search-the-web is retired, so nothing was given. Restore it first."
+   }
+  },
+  {
+   "name": "grant_why_not: built-in only, to an agent a person built",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "bob",
+    "skill": "operating",
+    "agent_kind": "resident",
+    "skill_row": {
+     "manifest": {
+      "firmware": true
+     },
+     "state": "registered"
+    },
+    "missing": [],
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": "The skill operating is for built-in agents only, and bob is not one, so nothing was given."
+   }
+  },
+  {
+   "name": "grant_why_not: built-in only, to a built-in agent",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "critic",
+    "skill": "operating",
+    "agent_kind": "firmware",
+    "skill_row": {
+     "manifest": {
+      "firmware": true
+     },
+     "state": "registered"
+    },
+    "missing": [],
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "grant_why_not: one tool missing",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "librarian",
+    "skill": "search-the-web",
+    "agent_kind": "firmware",
+    "skill_row": {
+     "manifest": {
+      "name": "search-the-web",
+      "tools": [
+       "tavily-search"
+      ]
+     },
+     "state": "registered"
+    },
+    "missing": [
+     "tavily-search"
+    ],
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": "The skill search-the-web uses tavily-search, which is not on the shelf of tools, so nothing was given. Bring it in first."
+   }
+  },
+  {
+   "name": "grant_why_not: two tools missing",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "librarian",
+    "skill": "search-the-web",
+    "agent_kind": "firmware",
+    "skill_row": {
+     "manifest": {
+      "name": "search-the-web",
+      "tools": [
+       "tavily-search"
+      ]
+     },
+     "state": "registered"
+    },
+    "missing": [
+     "tavily-search",
+     "tavily-map"
+    ],
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": "The skill search-the-web uses tavily-search and tavily-map, which are not on the shelf of tools, so nothing was given. Bring them in first."
+   }
+  },
+  {
+   "name": "grant_why_not: three tools missing",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "librarian",
+    "skill": "search-the-web",
+    "agent_kind": "firmware",
+    "skill_row": {
+     "manifest": {
+      "name": "search-the-web",
+      "tools": [
+       "tavily-search"
+      ]
+     },
+     "state": "registered"
+    },
+    "missing": [
+     "a",
+     "b",
+     "c"
+    ],
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": "The skill search-the-web uses a, b and c, which are not on the shelf of tools, so nothing was given. Bring them in first."
+   }
+  },
+  {
+   "name": "grant_why_not: its template names it",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "toolkeeper",
+    "skill": "bring-a-tool-server",
+    "agent_kind": "firmware",
+    "skill_row": {
+     "manifest": {
+      "name": "search-the-web",
+      "tools": [
+       "tavily-search"
+      ]
+     },
+     "state": "registered"
+    },
+    "missing": [],
+    "own": true,
+    "given": false
+   },
+   "expect": {
+    "why": "toolkeeper already holds the skill bring-a-tool-server. Nothing was changed."
+   }
+  },
+  {
+   "name": "grant_why_not: already given",
+   "kind": "grant_why_not",
+   "input": {
+    "agent": "librarian",
+    "skill": "search-the-web",
+    "agent_kind": "firmware",
+    "skill_row": {
+     "manifest": {
+      "name": "search-the-web",
+      "tools": [
+       "tavily-search"
+      ]
+     },
+     "state": "registered"
+    },
+    "missing": [],
+    "own": false,
+    "given": true
+   },
+   "expect": {
+    "why": "librarian already holds the skill search-the-web. Nothing was changed."
+   }
+  },
+  {
+   "name": "grant_given_words: one tool",
+   "kind": "grant_given_words",
+   "input": {
+    "agent": "librarian",
+    "skill": "search-the-web",
+    "version": 2,
+    "tools": [
+     "tavily-search"
+    ]
+   },
+   "expect": {
+    "words": "librarian was given the skill search-the-web (version 2). It will hold it from its next start, which today means the next time the kernel is restarted. It brings this tool: tavily-search. The record says who gave it and on whose yes, and it can be taken back."
+   }
+  },
+  {
+   "name": "grant_given_words: two tools",
+   "kind": "grant_given_words",
+   "input": {
+    "agent": "librarian",
+    "skill": "search-the-web",
+    "version": 1,
+    "tools": [
+     "tavily-search",
+     "tavily-extract"
+    ]
+   },
+   "expect": {
+    "words": "librarian was given the skill search-the-web (version 1). It will hold it from its next start, which today means the next time the kernel is restarted. It brings these tools: tavily-search and tavily-extract. The record says who gave it and on whose yes, and it can be taken back."
+   }
+  },
+  {
+   "name": "grant_given_words: no tools, no version",
+   "kind": "grant_given_words",
+   "input": {
+    "agent": "bob",
+    "skill": "plain-words",
+    "version": null,
+    "tools": []
+   },
+   "expect": {
+    "words": "bob was given the skill plain-words. It will hold it from its next start, which today means the next time the kernel is restarted. It brings no tools, only its words. The record says who gave it and on whose yes, and it can be taken back."
+   }
+  },
+  {
+   "name": "grant_given_words: a word for a version",
+   "kind": "grant_given_words",
+   "input": {
+    "agent": "bob",
+    "skill": "plain-words",
+    "version": "0.1.0",
+    "tools": null
+   },
+   "expect": {
+    "words": "bob was given the skill plain-words (version 0.1.0). It will hold it from its next start, which today means the next time the kernel is restarted. It brings no tools, only its words. The record says who gave it and on whose yes, and it can be taken back."
+   }
+  },
+  {
+   "name": "grant_why_not_take: given",
+   "kind": "grant_why_not_take",
+   "input": {
+    "agent": "librarian",
+    "skill": "x",
+    "own": false,
+    "given": true
+   },
+   "expect": {
+    "why": null
+   }
+  },
+  {
+   "name": "grant_why_not_take: its own",
+   "kind": "grant_why_not_take",
+   "input": {
+    "agent": "toolkeeper",
+    "skill": "bring-a-tool-server",
+    "own": true,
+    "given": false
+   },
+   "expect": {
+    "why": "toolkeeper holds the skill bring-a-tool-server from its own template, so there is nothing to take back here."
+   }
+  },
+  {
+   "name": "grant_why_not_take: never given",
+   "kind": "grant_why_not_take",
+   "input": {
+    "agent": "librarian",
+    "skill": "x",
+    "own": false,
+    "given": false
+   },
+   "expect": {
+    "why": "librarian was not given the skill x, so there is nothing to take back."
+   }
+  },
+  {
+   "name": "grant_why_not_take: nothing named",
+   "kind": "grant_why_not_take",
+   "input": {
+    "agent": "",
+    "skill": "",
+    "own": false,
+    "given": true
+   },
+   "expect": {
+    "why": "Say which agent and which skill: the agent's name in `agent`, the skill's name in `name`."
+   }
+  },
+  {
+   "name": "grant_ask: give-skill, named",
+   "kind": "grant_ask",
+   "input": {
+    "act": "give-skill",
+    "args": {
+     "agent": "librarian",
+     "name": "search-the-web"
+    }
+   },
+   "expect": {
+    "phrase": "Giving the agent librarian the skill search-the-web",
+    "sure": "Are you sure? Giving librarian the skill search-the-web lets it use the tools that skill brings, from its next start. It is recorded, and you can take it back later"
+   }
+  },
+  {
+   "name": "grant_ask: give-skill, nothing named",
+   "kind": "grant_ask",
+   "input": {
+    "act": "give-skill",
+    "args": {}
+   },
+   "expect": {
+    "phrase": "Giving the agent ? the skill ?",
+    "sure": "Are you sure? Giving ? the skill ? lets it use the tools that skill brings, from its next start. It is recorded, and you can take it back later"
+   }
+  },
+  {
+   "name": "grant_ask: take-skill, named",
+   "kind": "grant_ask",
+   "input": {
+    "act": "take-skill",
+    "args": {
+     "agent": "librarian",
+     "name": "search-the-web"
+    }
+   },
+   "expect": {
+    "phrase": "Taking the skill search-the-web back from the agent librarian",
+    "sure": "Are you sure? Taking the skill search-the-web back from librarian is recorded, and you can give it again later"
+   }
+  },
+  {
+   "name": "grant_ask: take-skill, nothing named",
+   "kind": "grant_ask",
+   "input": {
+    "act": "take-skill",
+    "args": {}
+   },
+   "expect": {
+    "phrase": "Taking the skill ? back from the agent ?",
+    "sure": "Are you sure? Taking the skill ? back from ? is recorded, and you can give it again later"
+   }
+  },
+  {
+   "name": "grant_ask: register, named",
+   "kind": "grant_ask",
+   "input": {
+    "act": "register",
+    "args": {
+     "agent": "librarian",
+     "name": "search-the-web"
+    }
+   },
+   "expect": {
+    "phrase": null,
+    "sure": null
+   }
+  },
+  {
+   "name": "grant_ask: register, nothing named",
+   "kind": "grant_ask",
+   "input": {
+    "act": "register",
+    "args": {}
+   },
+   "expect": {
+    "phrase": null,
+    "sure": null
+   }
+  },
+  {
+   "name": "grant_ask: no act, named",
+   "kind": "grant_ask",
+   "input": {
+    "act": "",
+    "args": {
+     "agent": "librarian",
+     "name": "search-the-web"
+    }
+   },
+   "expect": {
+    "phrase": null,
+    "sure": null
+   }
+  },
+  {
+   "name": "grant_ask: no act, nothing named",
+   "kind": "grant_ask",
+   "input": {
+    "act": "",
+    "args": {}
+   },
+   "expect": {
+    "phrase": null,
+    "sure": null
+   }
+  },
+  {
+   "name": "grant_merged: its own then the given",
+   "kind": "grant_merged",
+   "input": {
+    "own": [
+     "a",
+     "b"
+    ],
+    "given": [
+     "c"
+    ]
+   },
+   "expect": {
+    "skills": [
+     "a",
+     "b",
+     "c"
+    ]
+   }
+  },
+  {
+   "name": "grant_merged: a skill in both, once",
+   "kind": "grant_merged",
+   "input": {
+    "own": [
+     "a"
+    ],
+    "given": [
+     "a",
+     "b"
+    ]
+   },
+   "expect": {
+    "skills": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "name": "grant_merged: none of its own",
+   "kind": "grant_merged",
+   "input": {
+    "own": null,
+    "given": [
+     "x"
+    ]
+   },
+   "expect": {
+    "skills": [
+     "x"
+    ]
+   }
+  },
+  {
+   "name": "grant_merged: nothing",
+   "kind": "grant_merged",
+   "input": {
+    "own": [],
+    "given": []
+   },
+   "expect": {
+    "skills": []
+   }
+  },
+  {
+   "name": "grant_names: the acts and fixed words",
+   "kind": "grant_names",
+   "input": {},
+   "expect": {
+    "acts": [
+     "give-skill",
+     "take-skill"
+    ],
+    "needs_both": "Say which agent and which skill: the agent's name in `agent`, the skill's name in `name`.",
+    "taken": "The skill {skill} was taken back from {agent}. It stops holding it at its next start. The record of giving it stays."
+   }
+  }
+ ]
+}

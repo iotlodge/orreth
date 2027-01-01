@@ -9,7 +9,7 @@
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 49
+    "version": 50
    }
   },
   {
@@ -93,6 +93,7 @@
      "spine_service_versions",
      "spine_services",
      "spine_sessions",
+     "spine_skill_grants",
      "spine_standins",
      "spine_states",
      "spine_tool_calls",
@@ -101,7 +102,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 82
+    "count": 83
    }
   }
  ]

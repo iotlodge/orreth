@@ -15,6 +15,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 4 (JB's word 2026-12-30): one approval, and the door reads the plan — the tool door reads the plan before it holds an act for a person (`plans.cover`): an act on an unused line of the job's approved plan runs on that approval; a hold under a planned job says why · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the draft tool's `cut` act: an agent asks for a draft to be published, checked before the person is asked; a register passes the tools that were named · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): `level_of` · `phrase_of`: register and retire are held for the code or the passkey · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): the services tool's `give-skill` and `take-skill` acts · 2027-01-01
 """The tool door v0 (canon 0004): a resident acts only through a
 governed door.
 
@@ -289,6 +290,9 @@ def _services_words(args: dict) -> str:
         return f"Are you sure? Retiring the {name} service is consequential — it rests, recorded, never deleted; you can restore it later"
     if act == "restore":
         return f"Are you sure? Restoring the {name} service is consequential — it stands again, recorded"
+    if act in ("give-skill", "take-skill"):
+        from . import granting
+        return granting.sure(act, args)
     if act == "version":
         return f"Are you sure? Re-pinning the {name} service to its changed manifest is consequential — recorded; the old pin stays in its history"
     return f"Are you sure? The {act or 'services'} act is consequential — it is recorded, and you can rest it later"
@@ -304,6 +308,9 @@ def _services_phrase(args: dict) -> str:
         return said[:1].upper() + said[1:]
     if act == "retire":
         return f"Retiring the {name} service"
+    if act in ("give-skill", "take-skill"):
+        from . import granting
+        return granting.phrase(act, args)
     return f"The {act or 'services'} act"
 
 
@@ -502,6 +509,9 @@ def _services_tool(args: dict, conn) -> str:
         made = services.retire(conn, name, by=by, ask=args.get("_ask"), parent_marker=args.get("_parent"))
         from .crafts import plain as _plain
         return f"the {_plain(made['name'], made['kind'])} is retired — at rest on the shelf, recorded, never deleted; restore brings it back"
+    if act in ("give-skill", "take-skill"):             # JB's locks 2027-01-01: the record an agent reads at its next start
+        from . import granting
+        return (granting.give if act == "give-skill" else granting.take)(conn, str(args.get("agent") or ""), name, by=by, ask=args.get("_ask"))
     if act == "restore":
         made = services.restore(conn, name, by=by)
         return f"the {made['name']} {made['kind']} stands registered again — a new fact; its stop stays in the record"
