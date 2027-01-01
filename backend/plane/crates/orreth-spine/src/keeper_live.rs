@@ -1,6 +1,7 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 third piece: the two keepers' tools at the Rust tool door · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the services tool's register passes the tools that were named, and says what was left off · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): stronger approvals: retire and register need the code or the passkey · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, eighth piece: an unused helper (`listed_name`) removed; it was a build warning · 2027-01-01
 //! The two keepers' tools, run by the Rust tool door (`mind::Door`): `minds` (the stablekeeper keeps
 //! the AI models) and `services` (the toolkeeper keeps the tool shelf). Each is the Rust twin of the
 //! Python tool of the same name (`orreth_spine.tools._minds_tool` · `_services_tool`): the same acts,
@@ -295,11 +296,6 @@ pub async fn minds(g: &mut Ground, w: &World, acts: &[String], args: &Value, at:
 }
 
 // ---- the toolkeeper's tool ------------------------------------------------------------------------
-
-/// A name in a shelf listing: the bare name, or the `name` of a fuller entry.
-fn listed_name(v: &Value) -> String {
-    v.as_str().map(str::to_string).unwrap_or_else(|| python_str(&v["name"]))
-}
 
 /// `mcp.last_ask_at`: when this keeper was last asked what changed, before the ask it is serving now.
 async fn last_ask_at(g: &Ground, scope: &str, keeper: &str) -> Result<Option<String>, RoadError> {

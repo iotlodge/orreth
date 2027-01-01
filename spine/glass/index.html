@@ -32,6 +32,7 @@
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): a question that waits for a yes is drawn with its buttons from a card and from a loaded session; notes once; a stopped job says only that; "my plans" leaves stopped jobs out · 2026-12-31 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): THE JOB WINDOW; the chat keeps the reader's place; a job's card keeps following; the kernel's own messages to agents are not drawn as the person's · 2026-12-31 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): "that is enough / that is not enough" for a step done in part; accept after a refused check; "taking a, b" on the add-a-server words · 2026-12-31 -->
+<!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, THE WINDOW (JB's four locks, 2027-01-01: "Yes, build on it" · answered in the window · pop-out later · frame + Jobs + Crew + Monitor): one frame with four fixed places (the list · the picture · needs you · what was said) that re-flows by its own width; the job window rebuilt on it with its live graph and its held questions answered in place; Crew and Monitor follow the screen, redraw only the card that changed, and say how old their picture is -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -232,59 +233,106 @@
     color:var(--dim);background:transparent;border:1px solid var(--seam);border-radius:5px;
     padding:1px 6px;cursor:pointer;opacity:.55}
   .copybtn:hover{opacity:1;color:var(--amber);border-color:var(--amber-dim)}
-  /* THE JOB WINDOW (JB, 2026-12-31: "a dedicated job window … clear and structured output, clear completes, organized buttons") */
-  #jobwin{position:fixed;top:4vh;bottom:4vh;left:3vw;right:3vw;z-index:11;display:none;flex-direction:column;
-    background:var(--hull);border:1px solid var(--seam);border-radius:12px;box-shadow:0 18px 60px var(--shadow);color:var(--ink);font-size:13px;line-height:1.5}
-  #jobwin.open{display:flex}
-  #jobwin header{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--seam)}
-  #jobwin header h2{margin:0;font:inherit;font-size:15px;font-weight:600;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  #jobwin .jw-btn{font:inherit;font-size:12px;padding:5px 11px;border-radius:6px;border:1px solid var(--dim);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
-  #jobwin .jw-btn:hover{border-color:var(--amber);color:var(--amber)}
-  #jobwin .jw-btn.go{background:var(--amber);border-color:var(--amber);color:var(--btn-ink);font-weight:600}
-  #jobwin .jw-btn.go:hover{color:var(--btn-ink);filter:brightness(1.08)}
-  #jobwin .jw-btn:focus-visible,#jobwin summary:focus-visible,#jobwin .jw-job:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-  #jobwin .jw-main{display:flex;flex:1;min-height:0}
-  #jobwin .jw-rail{width:230px;flex:none;border-right:1px solid var(--seam);overflow-y:auto;padding:10px}
-  #jobwin .jw-rail h3,#jobwin .jw-body h3{margin:0 0 6px;font:inherit;font-size:12px;color:var(--dim);font-weight:600}
-  #jobwin .jw-job{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 9px;margin-bottom:4px;cursor:pointer}
-  #jobwin .jw-job:hover{background:var(--hover)}
-  #jobwin .jw-job.on{border-color:var(--seam);background:var(--card)}
-  #jobwin .jw-job b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500}
-  #jobwin .jw-job span{color:var(--dim);font-size:11.5px}
-  #jobwin .jw-body{flex:1;min-width:0;overflow-y:auto;padding:16px 20px 28px}
-  #jobwin .jw-now{font-size:16px;font-weight:600;margin:0 0 8px}
-  #jobwin .jw-bar{display:flex;gap:3px;margin:0 0 16px}
-  #jobwin .jw-bar i{flex:1;height:6px;border-radius:3px;background:var(--seam)}
-  #jobwin .t-done{--tone:var(--jade)} #jobwin .t-work{--tone:#6fa8dc} #jobwin .t-you{--tone:var(--amber)}
-  #jobwin .t-bad{--tone:var(--red-ink,#e07a66)} #jobwin .t-idle{--tone:var(--dim)}
-  #jobwin .jw-bar i[class]{background:var(--tone)}
-  #jobwin .jw-bar i.t-idle{background:var(--dim-lamp)}
-  #jobwin .jw-you{border:1px solid var(--amber);border-radius:10px;padding:12px 14px;margin:0 0 18px;background:var(--card)}
-  #jobwin .jw-you.none{border-color:var(--seam)}
-  #jobwin .jw-you h3{color:var(--amber);font-size:13px}
-  #jobwin .jw-you.none h3{color:var(--dim)}
-  #jobwin .jw-need{padding:10px 0;border-top:1px solid var(--seam)}
-  #jobwin .jw-need:first-of-type{border-top:none;padding-top:2px}
-  #jobwin .jw-need p{margin:0 0 8px}
-  #jobwin .jw-need .jw-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  #jobwin .jw-need input{flex:1;min-width:220px;font:inherit;font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid var(--seam);background:var(--field);color:var(--ink)}
-  #jobwin .jw-said{color:var(--dim);font-size:12px}
-  #jobwin .jw-said:not(:empty){margin-top:6px}
-  #jobwin details.jw-step{border:1px solid var(--seam);border-left:4px solid var(--tone,var(--seam));border-radius:8px;margin:0 0 6px;background:var(--card)}
-  #jobwin details.jw-step summary{display:flex;gap:10px;align-items:baseline;padding:9px 12px;cursor:pointer;list-style:none}
-  #jobwin details.jw-step summary::-webkit-details-marker{display:none}
-  #jobwin .jw-n{color:var(--dim);width:1.4em;flex:none;text-align:right}
-  #jobwin .jw-what{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  #jobwin details[open] .jw-what{-webkit-line-clamp:unset}
-  #jobwin .jw-chip{flex:none;font-size:11.5px;padding:1px 8px;border-radius:10px;border:1px solid var(--tone);color:var(--tone);white-space:nowrap}
-  #jobwin .jw-more{padding:2px 14px 12px 40px;color:var(--ink)}
-  #jobwin .jw-more div{margin:4px 0}
-  #jobwin .jw-more .k{color:var(--dim)}
-  #jobwin .jw-warn{border-left:3px solid var(--red-ink,#e07a66);padding:4px 10px;margin:0 0 12px}
-  #jobwin details.jw-all{margin-top:18px;border-top:1px solid var(--seam);padding-top:10px}
-  #jobwin details.jw-all>summary{cursor:pointer;color:var(--dim)}
-  #jobwin .jw-old{margin-top:10px;font-size:12px}
-  @media (max-width:900px){ #jobwin .jw-rail{display:none} }
+  /* THE WINDOW (JB's four locks, 2027-01-01). One frame for every view: the list · the picture · needs you · what was said.
+     It re-flows by ITS OWN width (a container query), so the same frame serves a laptop, a wide monitor, and a window beside the chat.
+     Only "what was said" is a long scroll; the picture never leaves its place. */
+  .ow{position:fixed;top:3vh;bottom:3vh;left:2vw;right:2vw;z-index:11;display:none;flex-direction:column;border:1px solid var(--seam);border-radius:14px;
+    background:var(--hull2);box-shadow:0 18px 60px var(--shadow2);container-type:inline-size;overflow:hidden;
+    font:15px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--ink);
+    --t-done:var(--jade);--t-work:#6fa8dc;--t-you:var(--amber);--t-bad:#e07a66;--t-idle:var(--dim)}
+  [data-theme="light"] .ow{--t-work:#2F6FA8;--t-bad:#B0503F}
+  .ow.open{display:flex}
+  .ow button,.ow input{font:inherit}
+  .ow-head{display:flex;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--seam);flex:none}
+  .ow-head h2{margin:0;font-size:16px;font-weight:600;flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ow-asof{font-size:12.5px;color:var(--jade);white-space:nowrap}
+  .ow-asof.old{color:var(--amber)}
+  .ow-btn{font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--dim);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .ow-btn:hover{border-color:var(--amber);color:var(--amber)}
+  .ow-btn.go{background:var(--amber);border-color:var(--amber);color:var(--btn-ink);font-weight:600}
+  .ow-btn.go:hover{color:var(--btn-ink);filter:brightness(1.08)}
+  .ow :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .ow-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"list" "pic" "you" "said"}
+  .ow-list{grid-area:list;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--seam)}
+  .ow-pic{grid-area:pic;min-width:0;padding:12px 16px;border-bottom:1px solid var(--seam);max-height:52vh;overflow-y:auto}
+  .ow-you{grid-area:you;padding:12px 16px;border-bottom:1px solid var(--seam);max-height:36vh;overflow-y:auto}
+  .ow-said{grid-area:said;min-height:120px;overflow-y:auto;padding:12px 16px 26px}
+  @container (min-width:780px){
+    .ow-grid{grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"list pic" "list you" "list said"}
+    .ow-list{flex-direction:column;overflow-x:visible;overflow-y:auto;border-bottom:none;border-right:1px solid var(--seam)}
+  }
+  @container (min-width:1240px){
+    .ow-grid{grid-template-columns:236px minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"list pic you" "list said you"}
+    .ow-you{max-height:none;border-bottom:none;border-left:1px solid var(--seam)}
+  }
+  .ow h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--dim)}
+  .ow-item{display:block;flex:none;max-width:280px;text-align:left;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 10px;cursor:pointer}
+  @container (min-width:780px){ .ow-item{max-width:none;width:100%} }
+  .ow-list>div{flex:none}
+  .ow-item:hover{background:var(--hover)}
+  .ow-item.on{border-color:var(--seam);background:var(--card)}
+  .ow-item b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500}
+  .ow-item span{display:block;color:var(--dim);font-size:12.5px}
+  .ow-quiet{color:var(--dim);max-width:62ch;margin:0}
+  .ow-now{font-size:17px;font-weight:600;margin:0 0 8px}
+  .ow-flow{border:1px solid var(--seam);border-radius:10px;background:var(--well);padding:9px;overflow:hidden}
+  .ow-flow svg{display:block}
+  .ow-node{cursor:pointer}
+  .ow-node rect{fill:var(--card);stroke:var(--tone,var(--seam));stroke-width:1.6;transition:stroke .4s}
+  .ow-node text{fill:var(--ink);font-size:13px}
+  .ow-node text.sub{fill:var(--dim);font-size:11.5px}
+  .ow-node text.state{fill:var(--tone,var(--dim))}
+  .ow-node.t-idle text.state{fill:var(--dim)}
+  .ow-node.sel rect{stroke-width:3.2}
+  .ow .t-done{--tone:var(--t-done)} .ow .t-work{--tone:var(--t-work)} .ow .t-you{--tone:var(--t-you)} .ow .t-bad{--tone:var(--t-bad)} .ow .t-idle{--tone:var(--t-idle)}
+  .ow-node.t-idle rect{stroke-dasharray:4 4}
+  .ow-node.t-you rect{filter:drop-shadow(0 0 7px var(--glow))}
+  .ow-node.t-work rect{animation:owBreathe 1.9s ease-in-out infinite}
+  @keyframes owBreathe{50%{filter:drop-shadow(0 0 6px var(--t-work))}}
+  @media (prefers-reduced-motion:reduce){ .ow-node.t-work rect{animation:none} }
+  .ow-edge{fill:none;stroke:var(--dim);stroke-width:1.4}
+  .ow-edge.gap{stroke:var(--amber);stroke-dasharray:5 4}
+  .ow-legend{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--dim);font-size:12.5px;margin-top:7px}
+  .ow-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;border:2px solid var(--tone);vertical-align:-1px;margin-right:4px}
+  .ow-legend i.t-idle{border-style:dashed}
+  .ow-warn{border-left:3px solid var(--t-bad);padding:3px 10px;margin:0 0 10px;max-width:80ch}
+  .ow-warn.link{border-color:var(--amber)}
+  .ow-you.has{background:linear-gradient(var(--glow),transparent 96px)}
+  .ow-you.has>h3{color:var(--amber)}
+  .ow-need{padding:11px 0;border-top:1px solid var(--seam)}
+  .ow-needs>div:first-child .ow-need{border-top:none;padding-top:0}
+  .ow-need p{margin:0 0 8px;max-width:64ch}
+  .ow-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .ow-acts input{flex:1;min-width:170px;font-size:13.5px;padding:5px 9px;border-radius:6px;border:1px solid var(--seam);background:var(--field);color:var(--ink)}
+  .ow-hold .confirm-row{margin-top:4px}
+  .ow-note{color:var(--dim);font-size:13px}
+  .ow-note:not(:empty){margin-top:7px}
+  .ow-line{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--seam);max-width:92ch}
+  .ow-lines>div:first-child .ow-line{border-top:none}
+  .ow-who{flex:none;width:132px;font-size:12.5px;color:var(--dim)}
+  .ow-who b{display:block;color:var(--ink);font-weight:600;font-size:13.5px}
+  .ow-line.you .ow-who b{color:var(--amber)} .ow-line.kernel .ow-who b{color:var(--t-work)}
+  .ow-line p{margin:0;min-width:0;overflow-wrap:anywhere}
+  .ow-new .ow-line,.ow-new .ow-need{animation:owFlash 1.6s}
+  @keyframes owFlash{0%{background:var(--glow)}}
+  details.ow-all{margin-top:18px;border-top:1px solid var(--seam);padding-top:10px}
+  details.ow-all>summary{cursor:pointer;color:var(--dim)}
+  .ow .jw-old{margin-top:10px;font-size:12.5px}
+  /* Crew and Monitor on the same rules (JB, 2027-01-01: "both crew and monitor suffer from continuous scrolling and on refresh also bounce you around"):
+     they follow the screen's width, lay their cards in as many columns as fit, and redraw only the card that changed. */
+  .pull-main{flex:1;min-height:0;display:flex}
+  .pull-nav{display:none;flex:none;width:210px;overflow-y:auto;padding:10px 8px;border-right:1px solid var(--seam);font:13px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif}
+  @container (min-width:1040px){ .pull-nav{display:block} }
+  .pull-nav h4{margin:10px 6px 4px;font-size:12px;font-weight:600;color:var(--dim)}
+  .pull-nav button{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:7px;padding:4px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pull-nav button:hover{background:var(--hover);color:var(--amber)}
+  .pull-asof{margin-left:auto;padding-left:14px;letter-spacing:0;white-space:nowrap;color:var(--jade);font-size:11px}
+  .pull-asof.old{color:var(--amber)}
+  #crew header{display:flex;align-items:center;gap:10px}
+  #cards,#views{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));grid-auto-rows:max-content;gap:10px;align-items:start;align-content:start;min-width:0}
+  #cards>.card,#views>.mcard{margin:0;min-width:0}
+  #cards>:not(.card),#views>:not(.mcard){grid-column:1/-1}
+  .pull-hit{outline:2px solid var(--amber);outline-offset:2px}
   .copybtn[style*="float:none"]{opacity:1;color:var(--ink);border-color:var(--dim)}   /* a button that does something to a job is never faint (JB, 2026-12-31) */
   /* W15: a citation in a human's name; the path stays on hover */
   .cite{color:var(--jade);border-bottom:1px dotted var(--jade);cursor:help}
@@ -388,7 +436,7 @@
     border-left:none;border-radius:0 8px 8px 0;background:var(--glass);
     z-index:8;transition:color .2s}
   #monitor-tab:hover{color:var(--amber)}
-  #monitor{position:fixed;left:0;top:6vh;height:88vh;width:min(760px,94vw);
+  #monitor{position:fixed;left:0;top:6vh;height:88vh;width:var(--pull-w,min(760px,94vw));container-type:inline-size;
     transform:translateX(-104%);transition:transform .45s
     cubic-bezier(.22,.9,.3,1);z-index:9;display:flex;flex-direction:column;
     border:1px solid var(--seam);border-left:none;border-radius:0 14px 14px 0;
@@ -453,7 +501,7 @@
   .tile .d{font-size:10.5px;color:var(--dim);margin-top:2px;line-height:1.3}
   .ok{color:var(--jade)!important}.red{color:var(--red-ink)!important}
   .dot.alive{background:var(--jade)}.dot.dormant{background:var(--dim-lamp)}
-  #crew{position:fixed;left:0;top:6vh;height:88vh;width:min(520px,92vw);
+  #crew{position:fixed;left:0;top:6vh;height:88vh;width:var(--pull-w,min(520px,92vw));container-type:inline-size;
     transform:translateX(-104%);transition:transform .45s
     cubic-bezier(.22,.9,.3,1);z-index:9;display:flex;flex-direction:column;
     border:1px solid var(--seam);border-left:none;border-radius:0 14px 14px 0;
@@ -1005,14 +1053,14 @@
 
 <div id="crew-tab" onclick="toggleCrew()" title="the crew — every body in this world, both sides">C R E W</div>
 <div id="crew">
-  <header onclick="toggleCrew(false)" style="cursor:pointer" title="close the Crew">CREW · every body in this world — residents and firmware, both sides · [Esc] closes this · ▾ close</header>
-  <div id="cards"></div>
+  <header onclick="toggleCrew(false)" style="cursor:pointer" title="close the Crew"><span>CREW · every body in this world — residents and firmware, both sides · [Esc] closes this · ▾ close</span><span class="pull-asof ow-asof" title="when this picture was read from the kernel"></span></header>
+  <div class="pull-main"><nav class="pull-nav" id="crew-nav" aria-label="jump to an agent or a shelf item"></nav><div id="cards"></div></div>
 </div>
 
 <div id="monitor-tab" onclick="toggleMonitor()" title="monitoring — the Operating State, live">M O N I T O R</div>
 <div id="monitor">
-  <header onclick="toggleMonitor(false)" style="cursor:pointer" title="close the Monitoring"><span>MONITORING · the Operating State, live — the pulse · peers · the Stable · health · rails · bodies · asks · watches · the harness</span><span class="x">Esc · ▾ close</span></header>
-  <div id="views"></div>
+  <header onclick="toggleMonitor(false)" style="cursor:pointer" title="close the Monitoring"><span>MONITORING · the Operating State, live — the pulse · peers · the Stable · health · rails · bodies · asks · watches · the harness</span><span class="pull-asof ow-asof" title="when this picture was read from the kernel"></span><span class="x">Esc · ▾ close</span></header>
+  <div class="pull-main"><nav class="pull-nav" id="monitor-nav" aria-label="jump to a part of the monitoring"></nav><div id="views"></div></div>
 </div>
 
 <div id="workshop-tab" onclick="toggleWorkshop()" title="the Studio — where an agent is made: the bench, the true graph, one word to work, the agent that makes it all (the Workshop until 2026-10-16)">S T U D I O</div>
@@ -1282,6 +1330,7 @@ function toggleChat(open){
   if (chat.classList.contains("open"))
     document.getElementById("chat-in").focus();
   if (typeof layoutWorkshop === "function") layoutWorkshop();   // W102: the Workshop yields to the chat
+  try { layoutChat(); if (typeof jobPlace === "function") setTimeout(jobPlace, 520); } catch (e) {}   // the pulls and the job window take what the chat leaves
 }
 addEventListener("keydown", e => {
   if (e.key === "Escape") {                             // SPEC-ESC-01 + P19 — W32 (walk #11): ONE Esc, ONE thing —
@@ -1290,6 +1339,7 @@ addEventListener("keydown", e => {
     else if (inspOpen()) inspClose();                                // the panel's inspector is the smallest thing open
     else if (guideBox.classList.contains("open")) toggleGuide(false); // the guide is on top of everything
     else if (chat.classList.contains("open") && chat.contains(document.activeElement) && workshopPull && workshopPull.classList.contains("open")) toggleChat(false);   // in the chat, over the Workshop: the chat closes, the Workshop stays (JB, 2026-10-09)
+    else if (typeof JOB !== "undefined" && JOB.win && JOB.win.classList.contains("open")) jobClose();   // the job window is a window like the guide
     else if (band.classList.contains("open")) toggleBand(false);     // the pull on top closes first;
     else if (monitorPull.classList.contains("open")) toggleMonitor(false);   // the chat and the focus only
     else if (crewPull.classList.contains("open")) toggleCrew(false);         // when no pull is open —
@@ -2812,7 +2862,7 @@ function planWorkWire(d, p, w){
       body: JSON.stringify({intention_id: p.intention_id, key: b.dataset.accept, session: (typeof SESSION !== "undefined" && SESSION) || undefined})}).then(x=>x.json()).catch(()=>null);
     if (r && r.held){
       out.textContent = "The kernel is asking you below. Nothing is accepted until you answer.";
-      await drawOwnHold(r.held);
+      await drawOwnHold(r.held); jobHeld(d, r.held, "accept");
       d._since = Date.now(); planFollow(d, p.intention_id, 2500);
     }
     else out.textContent = (r && r.error) || "the kernel did not answer; try again.";
@@ -2880,7 +2930,7 @@ function planCloseWire(d, p){
       body: JSON.stringify({intention_id: p.intention_id, name: i.value, session: (typeof SESSION !== "undefined" && SESSION) || undefined})}).then(x=>x.json()).catch(()=>null);
     if (r && r.held){                             // much depends on the job: the kernel holds the keeping and asks, like the plan's own approval
       out.textContent = "The kernel is asking you below. Nothing is kept until you answer.";
-      await drawOwnHold(r.held);
+      await drawOwnHold(r.held); jobHeld(d, r.held, "keep");
       d._since = Date.now(); planFollow(d, p.intention_id, 2500);
     }
     else if (r && r.saved) planFollow(d, p.intention_id, 0);
@@ -2999,7 +3049,7 @@ function drawPlan(d, p, then){                 // `then`: a past moment's pictur
       body: JSON.stringify({intention_id: p.intention_id, session: (typeof SESSION !== "undefined" && SESSION) || undefined})}).then(x=>x.json()).catch(()=>null);
     if (!r || !r.held){ out.textContent = (r && r.error) || "the kernel did not answer; try again."; return; }
     out.textContent = "The kernel is asking you below. Nothing runs until you answer."; d._asked = true;
-    await drawOwnHold(r.held);
+    await drawOwnHold(r.held); jobHeld(d, r.held, "approve");
     d._since = Date.now(); planFollow(d, p.intention_id, 2500);   // the card follows until the answer lands
   };
   d.querySelector("[data-back]").onclick = e => { e.stopPropagation(); d.querySelector("[data-why]").style.display = ""; d.querySelector("[data-words]").focus(); };
@@ -3018,63 +3068,189 @@ async function planSend(d, p, door, more){       // send back · ask again: the 
 
 /* THE JOB WINDOW (JB, 2026-12-31). One window for a job, beside the chat: where the job is, what waits on you, each step and its state.
    It draws from the same page the chat's card reads (/plans?intention=), and every button here presses the card's own button, so
-   there is one way to do each thing. The long page is folded away under "everything about this job". */
+   there is one way to do each thing. The long page is folded away under "everything about this job".
+   Since 2027-01-01 it stands on THE WINDOW's frame (below): the list · the picture · needs you · what was said. */
 const isPart = c => /^Done in part/.test((c && c.why) || "");   // decision 4 (JB, 2026-12-31): a line a check saw done only in part; its owner says whether that is enough
+/* ---- THE WINDOW (JB's four locks, 2027-01-01). One frame for every view, with four fixed places: the list · the picture ·
+   needs you · what was said. Three rules ride with it: it re-flows by its own width; rows update IN PLACE (only a row that
+   changed is touched, so the reader's scroll, an open fold and a typed word stay); and it always says how old its picture is.
+   The job window is the first view on it. Crew and Monitor keep their own cards for now and take the last two rules. ---- */
+function winPatch(box, rows, draw){              // rows: [{k, …}] in order; draw(row) → html. A row whose html did not change is not touched.
+  const have = new Map([...box.children].map(c => [c.dataset.k, c])); let prev = null;
+  for (const r of rows){
+    const k = String(r.k), html = draw(r); let el = have.get(k);
+    if (!el){ el = document.createElement("div"); el.dataset.k = k; el.innerHTML = html; el._h = html; if (box._seen){ el.classList.add("ow-new"); setTimeout(() => el.classList.remove("ow-new"), 1700); } }
+    else if (el._h !== html && !el.contains(document.activeElement)){   // a row being typed in waits for the next reading
+      const typed = {}; el.querySelectorAll("input[data-k]").forEach(i => typed[i.dataset.k] = i.value);
+      el.innerHTML = html; el._h = html;
+      el.querySelectorAll("input[data-k]").forEach(i => { if (typed[i.dataset.k]) i.value = typed[i.dataset.k]; });
+    }
+    have.delete(k);
+    const want = prev ? prev.nextSibling : box.firstChild; if (want !== el) box.insertBefore(el, want); prev = el;
+  }
+  have.forEach(el => el.remove()); box._seen = true;
+}
+function winSettle(real, fresh){                 // cards built off the page are settled into it one by one: an unchanged card stays as it is, with its handlers
+  const keyOf = (el, seen) => { const t = el.querySelector && el.querySelector("h5,.mhead .t,h4,b");
+    let k = (el.className || el.tagName) + "|" + ((t && t.textContent) || (el.textContent || "").slice(0, 60)).trim(); while (seen.has(k)) k += "+"; seen.add(k); return k; };
+  const seenOld = new Set(), seenNew = new Set(), have = new Map();
+  [...real.children].forEach(c => have.set(c._k || keyOf(c, seenOld), c));
+  let prev = null;
+  for (const n of [...fresh.children]){
+    const k = keyOf(n, seenNew), html = n.innerHTML; let el = have.get(k);
+    if (!el || (el._h !== html && !el.contains(document.activeElement))){
+      if (el){ const open = [...el.querySelectorAll("details")].map(d => d.open); [...n.querySelectorAll("details")].forEach((d, i) => { if (open[i]) d.open = true; }); el.remove(); }
+      el = n; el._h = html; el._k = k;
+    }
+    have.delete(k);
+    const want = prev ? prev.nextSibling : real.firstChild; if (want !== el) real.insertBefore(el, want); prev = el;
+  }
+  have.forEach(el => el.remove());
+}
+function winRead(w, closed){ w._read = Date.now(); w._closed = closed || ""; winAge(w); }   // every successful reading says so
+function winAge(w){
+  const a = w.querySelector(".ow-asof"); if (!a || !w._read) return;
+  const age = Math.round((Date.now() - w._read) / 1000), pl = document.getElementById("pulse"), away = !!pl && /reconnecting|resync/.test(pl.textContent);
+  const at = new Date(w._read).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+  a.textContent = w._closed ? `${w._closed} Read at ${at}.` : age < 20 ? "Live. Read just now." : age < 90 ? `Read ${age} seconds ago.` : `Read ${Math.round(age / 60)} minutes ago, at ${at}.`;
+  if (away && !w._closed) a.textContent += " The live connection is away.";
+  a.classList.toggle("old", !w._closed && (age >= 45 || away));
+}
+setInterval(() => document.querySelectorAll(".ow.open,#crew.open,#monitor.open").forEach(winAge), 5000);
+function pullRead(pull, navId, real){            // Crew and Monitor: the reading's time, and a list to jump by
+  winRead(pull);
+  const nav = document.getElementById(navId); if (!nav) return;
+  const rows = [...real.children].map(c => { const t = c.querySelector("h5,.mhead .t"); return t ? {k: c._k, words: t.textContent.trim().split(" · ")[0], el: c} : {k: c._k, head: (c.textContent || "").trim().slice(0, 40), el: c}; })
+    .map(r => r.words ? r : Object.assign(r, {head: /shelf-head/.test(r.el.className || "") ? "The shelf" : ""})).filter(r => r.words || r.head);
+  nav._els = {}; rows.forEach(r => nav._els[r.k] = r.el);
+  winPatch(nav, rows, r => r.words ? `<button data-jump="${esc(r.k)}" title="${esc(r.words)}">${esc(r.words)}</button>` : `<h4>${esc(r.head)}</h4>`);
+  if (!nav._wired){ nav._wired = true; nav.addEventListener("click", e => { const b = e.target.closest("[data-jump]"), c = b && nav._els[b.dataset.jump]; if (!c) return;
+    c.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); c.classList.add("pull-hit"); setTimeout(() => c.classList.remove("pull-hit"), 1600); }); }
+}
+function winFrame(id, label){                    // the frame itself; a view fills its places
+  const w = document.createElement("section"); w.className = "ow"; w.id = id; w.setAttribute("aria-label", label);
+  w.innerHTML = `<header class="ow-head"><h2 data-w="title">${esc(label)}</h2><span class="ow-asof" title="when this picture was read from the kernel"></span>` +
+    `<button class="ow-btn" data-w="stop" hidden>stop this job</button><button class="ow-btn" data-w="close">close</button></header>` +
+    `<div class="ow-grid"><nav class="ow-list" data-w="list" aria-label="${esc(label)}"></nav>` +
+    `<section class="ow-pic" aria-label="the picture"><p class="ow-now" data-w="now"></p><div data-w="warn"></div><div class="ow-flow" data-w="flow"></div><div class="ow-legend" data-w="legend"></div></section>` +
+    `<section class="ow-you" data-w="you" aria-label="what waits on you"><h3 data-w="you-h"></h3><div class="ow-needs" data-w="needs"></div><div class="ow-note" data-w="note" aria-live="polite"></div></section>` +
+    `<section class="ow-said" aria-label="what was said"><h3 data-w="said-h"></h3><div class="ow-lines" data-w="lines"></div><details class="ow-all" data-w="all"><summary></summary></details></section></div>`;
+  document.body.appendChild(w);
+  const f = {el: w}; w.querySelectorAll("[data-w]").forEach(x => f[x.dataset.w.replace(/-(\w)/g, (m, c) => c.toUpperCase())] = x);
+  return f;
+}
+/* the picture: boxes and arrows that always fit their place. Columns widen on a wide screen and wrap onto another row on a
+   narrow one; it never scrolls sideways. g = {nodes: [{id, label, sub, tone, go}], cols: [[id…]…], edges: [{from, to, gap}]} */
+function flowFit(g, avail, sel){
+  avail = Math.max(280, Math.floor(avail));
+  const GX = 28, GY = 12, H = 88, MIN = 158, PADR = 14, n = Math.max(1, g.cols.length), by = {};
+  g.nodes.forEach(x => by[x.id] = x);
+  const per = Math.max(1, Math.min(n, Math.floor((avail - PADR + GX) / (MIN + GX)))), W = Math.min(236, Math.floor((avail - PADR - (per - 1) * GX) / per));
+  const at = {}, bands = []; let y0 = 2;
+  for (let b = 0; b * per < n; b++){
+    const part = g.cols.slice(b * per, b * per + per), rows = Math.max(1, ...part.map(c => c.length));
+    part.forEach((col, c) => col.forEach((id, r) => at[id] = {x: 1 + c * (W + GX), y: y0 + r * (H + GY), band: b, col: b * per + c, row: r}));
+    const bottom = y0 + rows * (H + GY) - GY; bands.push(bottom); y0 = bottom + 30;
+  }
+  const fit = (t, px) => { const max = Math.max(6, Math.floor((W - 18) / px)), out = [""];
+    for (const word of String(t || "").split(/\s+/)){ const cur = out[out.length - 1], next = (cur + " " + word).trim();
+      if (next.length > max && cur && out.length < 2) out.push(word); else out[out.length - 1] = next; }
+    return out.map(l => l.length > max ? l.slice(0, max - 1) + "…" : l); };
+  const arrows = g.edges.filter(e => at[e.from] && at[e.to]).map(e => { const a = at[e.from], b = at[e.to]; let d;
+    if (e.gap) d = `M${a.x + W / 2},${a.y + H} V${b.y - 3}`;
+    else if (a.band === b.band && b.col > a.col + 1){ const gy = bands[a.band] + 9;   // an arrow that skips a column goes under the row, never behind a box
+      d = `M${a.x + W},${a.y + H / 2 + 8} h11 V${gy} H${b.x - 13} V${b.y + H / 2 + 8} h10`; }
+    else if (a.band === b.band && b.col > a.col){ const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x - 3, y2 = b.y + H / 2, m = (x1 + x2) / 2; d = `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`; }
+    else { const gy = (b.band > 0 ? bands[b.band - 1] : bands[a.band]) + 15; d = `M${a.x + W},${a.y + H / 2} h9 V${gy} H${b.x + W / 2} V${b.y - 3}`; }
+    return `<path class="ow-edge${e.gap ? " gap" : ""}" d="${d}" marker-end="url(#owtip)"/>`; }).join("");
+  const boxes = g.nodes.filter(x => at[x.id]).map(x => { const p = at[x.id], l = fit(x.label, 6.7), parts = String(x.sub || "").split(" · "), cutTo = t => { const max = Math.max(6, Math.floor((W - 18) / 5.9)); return t.length > max ? t.slice(0, max - 1) + "…" : t; },
+      who = parts.length > 1 ? cutTo(parts[0]) : "", state = cutTo(parts.slice(parts.length > 1 ? 1 : 0).join(" · "));   // who does it on one line, where it stands on the next
+    return `<g class="ow-node ${x.tone || "t-idle"}${sel === x.id ? " sel" : ""}" data-n="${esc(x.id)}" tabindex="0" role="button" aria-label="${esc(x.label)}: ${esc(x.sub || "")}"><title>${esc(x.label)}${x.sub ? " · " + esc(x.sub) : ""}</title>` +
+      `<rect x="${p.x}" y="${p.y}" width="${W}" height="${H}" rx="9"/><text x="${p.x + 9}" y="${p.y + 20}">${esc(l[0])}</text>` + (l[1] ? `<text x="${p.x + 9}" y="${p.y + 37}">${esc(l[1])}</text>` : "") +
+      (who ? `<text class="sub" x="${p.x + 9}" y="${p.y + 59}">${esc(who)}</text>` : "") + `<text class="sub state" x="${p.x + 9}" y="${p.y + 76}">${esc(state)}</text></g>`; }).join("");
+  return `<svg width="${avail}" height="${bands[bands.length - 1] + 4}" role="group" aria-label="the job as boxes and arrows"><defs><marker id="owtip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">` +
+    `<path d="M0,0 L10,5 L0,10 z" fill="var(--dim)"/></marker></defs>${arrows}${boxes}</svg>`;
+}
+
 const JOB_ASIDE = ["stopped", "refused"];      // a job its owner stopped, or whose plan they set aside: out of the way, still one click off
-const JOB = {win: null, id: null, card: null, html: "", jobs: [], said: "", poll: null};
+const JOB = {win: null, f: null, id: null, card: null, jobs: [], said: "", poll: null, sel: null, page: null, needs: {}, held: {}};
+const JOB_PLAN = "the-plan";                     // the picture's first box: the plan itself
 function jobTone(o){
   return ({done: "t-done", asked: "t-work", checking: "t-work", mending: "t-work", look: "t-you", held: "t-you", unseen: "t-bad", cannot: "t-bad", failed: "t-bad",
            stopped: "t-idle", waiting: "t-idle"})[o.state] || "t-idle";
 }
-function jobPlace(){                             // beside the chat when there is room, so a question pinned in the chat stays in view
+function jobPlace(){                             // beside the chat when there is room, so the two can be read together
   if (!JOB.win) return;
   const r = chat.classList.contains("open") ? chat.getBoundingClientRect() : null;
-  JOB.win.style.right = r && r.left > 620 ? (innerWidth - r.left + 10) + "px" : "";
+  JOB.win.style.right = r && r.left > 700 ? (innerWidth - r.left + 10) + "px" : "";
+}
+function jobClose(){ if (!JOB.win) return; JOB.win.classList.remove("open"); clearInterval(JOB.poll); if (JOB.card) clearTimeout(JOB.card._poll); }
+function jobHeld(d, ask, what){                  // a card's button made the kernel hold a question: the window draws it in place
+  if (!d || !d._job) return;
+  JOB.held[ask] = what; jobDraw(JOB.page);
 }
 function jobWindow(intention){
   if (!JOB.win){
-    const w = JOB.win = document.createElement("section");
-    w.id = "jobwin"; w.setAttribute("aria-label", "Your jobs");
-    w.innerHTML = `<header><h2 data-jw="title">Your jobs</h2><button class="jw-btn" data-jw="stop" hidden>stop this job</button><button class="jw-btn" data-jw="close">close</button></header>` +
-      `<div class="jw-main"><nav class="jw-rail" data-jw="rail"></nav><div class="jw-body" data-jw="body"></div></div>`;
-    document.body.appendChild(w);
-    w.querySelector('[data-jw="close"]').onclick = () => { w.classList.remove("open"); clearInterval(JOB.poll); if (JOB.card) clearTimeout(JOB.card._poll); };
-    w.querySelector('[data-jw="stop"]').onclick = () => { if (JOB.id) actOnIntention({ref: JOB.id, words: JOB.words || JOB.id}, "stop"); };
-    addEventListener("resize", jobPlace);
+    const f = JOB.f = winFrame("jobwin", "Your jobs"), w = JOB.win = f.el;
+    f.all.querySelector("summary").textContent = "Everything about this job (the long page: the plan as written, the critic, the reviewers, every earlier moment)";
+    f.close.onclick = jobClose;
+    f.stop.onclick = () => { if (JOB.id) actOnIntention({ref: JOB.id, words: JOB.words || JOB.id}, "stop"); };
+    addEventListener("resize", () => { jobPlace(); if (JOB.win.classList.contains("open")) jobPicture(); });
+    if (window.ResizeObserver) new ResizeObserver(() => { if (JOB.win.classList.contains("open")) jobPicture(); }).observe(f.flow);
+    f.list.addEventListener("click", e => { const b = e.target.closest("[data-job]"); if (b){ jobOpen(b.dataset.job); jobRail(); } });
+    const pick = e => { const g = e.target.closest("[data-n]"); if (!g) return;
+      const node = (JOB.graph ? JOB.graph.nodes : []).find(x => x.id === g.dataset.n);
+      if (node && node.go){ jobOpen(node.go); return jobList(); }
+      JOB.sel = JOB.sel === g.dataset.n ? null : g.dataset.n; jobPicture(); jobSaid(); };
+    f.flow.addEventListener("click", pick);
+    f.flow.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(e); } });
+    w.addEventListener("click", e => {
+      const go = e.target.closest("[data-go]"); if (go){ e.preventDefault(); jobOpen(go.dataset.go); return jobList(); }
+      if (e.target.closest("[data-whole]")){ JOB.sel = null; jobPicture(); return jobSaid(); }
+      const b = e.target.closest("[data-need]"); if (!b) return;
+      const n = JOB.needs[b.dataset.need]; if (!n) return;
+      const j = b.dataset.act, a = String(j).startsWith("a") ? (n.after || [])[Number(j.slice(1))] : (n.acts || [])[Number(j)]; if (!a) return;
+      const i = n.input ? f.needs.querySelector(`input[data-k="${n.input.k}"]`) : null;
+      jobPress(a.press, a.fill ? {[a.fill]: i ? i.value : ""} : null);
+      if (i) i.value = "";
+    });
+    f.needs.addEventListener("click", e => { if (e.target.closest(".confirm-row button") && JOB.card){   // an answer given here: the page is read again until it shows
+      JOB.card._since = Date.now(); [1500, 4000, 8000].forEach(t => setTimeout(() => { if (JOB.card) planFollow(JOB.card, JOB.id, 0); }, t)); } });
   }
-  toggleChat(true);
   JOB.win.classList.add("open"); setTimeout(jobPlace, 520); jobPlace();
   clearInterval(JOB.poll); JOB.poll = setInterval(jobList, 12000);
   jobList(intention);
 }
 async function jobList(pick){
   const r = await fetch("/plans").then(x => x.ok ? x.json() : null).catch(()=>null);
-  if (!r) return;
+  if (!r || !JOB.win) return;
   JOB.jobs = r.plans || [];
   const live = JOB.jobs.filter(j => !JOB_ASIDE.includes(j.state));
   if (typeof pick === "string") jobOpen(pick);
   else if (!JOB.id && live.length) jobOpen(live[0].intention_id);
   jobRail();
-  if (!live.length && !JOB.id) JOB.win.querySelector('[data-jw="body"]').innerHTML = `<p class="jw-now">You have no job open.</p><p>Ask for something in the chat and its job appears here.</p>`;
+  if (JOB.id && JOB.card && !JOB.win._closed && Date.now() - (JOB.win._read || 0) > 10000) planFollow(JOB.card, JOB.id, 0);   // an open window never shows an old page for long (JB's walk: a stale card after the job had closed)
+  if (!live.length && !JOB.id){ const f = JOB.f;
+    f.now.textContent = "You have no job open."; f.flow.hidden = true; f.legend.textContent = ""; f.warn.textContent = "";
+    f.youH.textContent = "Nothing is waiting on you"; winPatch(f.needs, [{k: "none"}], () => `<p class="ow-quiet">Ask for something in the chat and its job appears here.</p>`);
+    f.saidH.textContent = ""; winPatch(f.lines, [], () => ""); f.all.hidden = true; winRead(JOB.win);
+  }
 }
 function jobRail(){
+  if (!JOB.f) return;
   const live = JOB.jobs.filter(j => !JOB_ASIDE.includes(j.state)), stopped = JOB.jobs.filter(j => JOB_ASIDE.includes(j.state));
-  const row = j => `<button class="jw-job${j.intention_id === JOB.id ? " on" : ""}" data-job="${esc(j.intention_id)}"><b>${esc(j.words)}</b><span>${esc(j.says || j.state)}</span></button>`;
-  const rail = JOB.win.querySelector('[data-jw="rail"]');
-  const html = `<h3>Your jobs</h3>` + (live.map(row).join("") || `<div class="jw-said">none open</div>`) +
-    (stopped.length ? `<details style="margin-top:10px"><summary class="jw-said" style="cursor:pointer">${stopped.length} stopped or set aside</summary>${stopped.map(row).join("")}</details>` : "");
-  if (rail._html === html) return;
-  const open = rail.querySelector("details") && rail.querySelector("details").open;
-  rail._html = html; rail.innerHTML = html;
-  if (open && rail.querySelector("details")) rail.querySelector("details").open = true;
-  rail.querySelectorAll("[data-job]").forEach(b => b.onclick = () => { jobOpen(b.dataset.job); jobRail(); });
+  const rows = [{k: "h", head: "Your jobs"}].concat(live.length ? live : [{k: "none", none: 1}]).concat(stopped.length ? [{k: "h2", head: "Stopped or set aside"}].concat(stopped) : []);
+  winPatch(JOB.f.list, rows.map(j => j.intention_id ? Object.assign({k: j.intention_id}, j) : j), j =>
+    j.head ? `<h3 style="margin:${j.k === "h" ? 0 : 12}px 4px 2px">${esc(j.head)}</h3>` : j.none ? `<p class="ow-quiet" style="margin:0 4px">none open</p>`
+      : `<button class="ow-item${j.intention_id === JOB.id ? " on" : ""}" data-job="${esc(j.intention_id)}"><b>${esc(j.words)}</b><span>${esc(j.says || j.state)}</span></button>`);
 }
 function jobOpen(intention){
   if (JOB.card) clearTimeout(JOB.card._poll);
-  JOB.id = intention; JOB.html = ""; JOB.said = "";
+  JOB.id = intention; JOB.said = ""; JOB.sel = null; JOB.page = null; JOB.held = {};
   const d = JOB.card = document.createElement("div");   // the chat's own card, kept out of the chat: its buttons do the work
   d.className = "jw-old"; d._since = Date.now(); d._job = true;
-  JOB.win.querySelector('[data-jw="body"]').innerHTML = `<p class="jw-now">Reading the job…</p>`;
+  const f = JOB.f; f.now.textContent = "Reading the job…"; f.title.textContent = "Your job";
+  [...f.all.children].forEach(c => { if (c.tagName !== "SUMMARY") c.remove(); }); f.all.appendChild(d); f.all.hidden = false;
   planFollow(d, intention, 0);
 }
 function jobPress(sel, fill){                     // press the card's own button; say what the card answered
@@ -3086,97 +3262,179 @@ function jobPress(sel, fill){                     // press the card's own button
   b.click();
   setTimeout(() => { const o = d.querySelector("[data-workout]"), o2 = d.querySelector("[data-out]");
     const t = ((o && o.textContent) || (o2 && o2.textContent) || "").trim();
-    if (t && !/…$/.test(t)){ JOB.said = /asking you below/.test(t) ? "The kernel is asking you in the chat: the question is pinned above the box where you type. Nothing happens until you answer it." : t; jobDraw(JOB.page); }
-    if (/asking you below/.test(t) && !JOB.win.style.right) JOB.win.classList.remove("open");   // no room beside the chat: the window steps aside for the question
+    JOB.said = !t || /…$/.test(t) ? JOB.said : /asking you below/.test(t) ? "The kernel asks for your answer here, above." : t; jobDraw(JOB.page);
   }, 1400);
 }
-function jobNeeds(p){                            // everything that waits on the owner, in one list
-  const out = [], w = p.work, key = k => k.replace(/[^a-z0-9-]/g, "");
-  if (p.state === "proposed" && p.plan){
+function jobNeeds(p){                            // everything that waits on the owner, in one list; each with a name, so a row that did not change is left alone
+  const out = [], w = p.work, key = k => String(k).replace(/[^a-z0-9-]/g, "");
+  const holds = new Set((p.waiting || []).map(h => h.ask));
+  const mine = Object.keys(JOB.held).filter(a => PENDING[a] && PENDING[a]._row && !holds.has(a));   // a yes the owner started from this window, still open
+  for (const a of Object.keys(JOB.held)) if (!(PENDING[a] && PENDING[a]._row)) delete JOB.held[a];
+  for (const a of mine) out.push({k: "hold-" + a, hold: a, ask: true,
+    what: JOB.held[a] === "approve" ? "<b>Approve this plan.</b> The kernel asks you to confirm." : JOB.held[a] === "keep" ? "<b>Keep this plan.</b> The kernel asks you to confirm." : "<b>Accept this step yourself.</b> The kernel asks you to confirm."});
+  if (p.state === "proposed" && p.plan && !mine.some(a => JOB.held[a] === "approve")){
     const a = p.asks || {}, n = (a.covered || []).length, m = (a.at_the_moment || []).length;
-    out.push({what: `<b>Read the plan below, then decide.</b> ` + (a.reads_only ? "It only reads; nothing in it changes anything."
+    out.push({k: "plan-" + p.plan.version, what: `<b>Read the plan, then decide.</b> ` + (a.reads_only ? "It only reads; nothing in it changes anything."
         : (n ? `One yes covers ${n} act${n === 1 ? "" : "s"} that change${n === 1 ? "s" : ""} something` : "Your yes would cover no act as this plan is written") +
           (m ? `; ${m} more will ask you at the moment, each time.` : ".")) +
-        (p.level === "L3-code" ? " " + planProofWhy(p) : ""),
+        (p.level === "L3-code" ? " " + esc(planProofWhy(p)) : "") + " Click a box in the picture to read that step.",
       acts: [{label: "approve this plan", go: true, press: "[data-approve]"}],
       input: {k: "back", hint: "What should change? Leave empty to only set the plan aside."},
       after: [{label: "send it back", press: "[data-send]", fill: "[data-words]"}]});
   }
-  if (p.state === "stuck") out.push({what: `<b>The plan could not be written.</b> ${esc(p.says)}`, acts: [{label: "ask for the plan again", go: true, press: "[data-again]"}]});
+  if (p.state === "stuck") out.push({k: "stuck", what: `<b>The plan could not be written.</b> ${esc(p.says)}`, acts: [{label: "ask for the plan again", go: true, press: "[data-again]"}]});
+  if (p.state === "refused") out.push({k: "refused", what: `<b>You set this plan aside.</b> ${esc(p.says)}`, acts: [{label: "ask for the plan again", press: "[data-again]"}]});
   for (const o of (w && w.objectives) || []){
     for (const c of o.checks || []) if (c.state === "yours")
-      out.push({what: isPart(c) ? `<b>Step ${esc(o.n)} was done in part. Is that enough?</b> ${esc(c.words)}` : `<b>Step ${esc(o.n)}: is this true?</b> ${esc(c.words)}`,
+      out.push({k: `see-${key(o.key)}-${Number(c.n)}`, what: isPart(c) ? `<b>Step ${esc(o.n)} was done in part. Is that enough?</b> ${esc(c.words)}` : `<b>Step ${esc(o.n)}: is this true?</b> ${esc(c.words)}`,
         acts: [{label: isPart(c) ? "that is enough" : "I see it", go: true, press: `[data-see="${key(o.key)}"][data-n="${Number(c.n)}"][data-shows="1"]`},
                {label: isPart(c) ? "that is not enough" : "I do not see it", press: `[data-see="${key(o.key)}"][data-n="${Number(c.n)}"][data-shows="0"]`}]});
     if (["cannot", "failed", "unseen"].includes(o.state))
-      out.push({what: `<b>Step ${esc(o.n)} is not done:</b> ${esc(o.state_words)}.` + (o.note ? ` ${esc(o.note)}` : ""),
+      out.push({k: `step-${key(o.key)}-${o.state}`, what: `<b>Step ${esc(o.n)} is not done:</b> ${esc(o.state_words)}.` + (o.note ? ` ${esc(o.note)}` : ""),
         acts: o.state === "unseen" || o.may_accept ? [{label: "accept it myself", press: `[data-accept="${key(o.key)}"]`}] : [],
         input: {k: "redo-" + key(o.key), hint: "Anything its agent should know this time? You may leave this empty."},
         after: [{label: "hand it to its agent again", go: true, press: `[data-redo="${key(o.key)}"]`, fill: `[data-redowords="${key(o.key)}"]`}]});
+    if (o.gap && o.gap.can_send && o.state !== "done")
+      out.push({k: `gap-${o.gap.gap_id}`, what: `<b>Step ${esc(o.n)} lacks something:</b> ${esc(o.gap.state_words)}.` + (o.gap.note ? ` ${esc(o.gap.note)}` : "") + " Having it built opens a small job under this one, with its own plan for you to approve.",
+        acts: [{label: "have this built", go: true, press: `[data-build="${String(o.gap.gap_id).replace(/["\\]/g, "")}"]`}]});
   }
   for (const h of p.waiting || [])
-    out.push({what: `<b>${esc(h.by || "An agent")} asks for your yes:</b> ${esc(h.question || "")}`, acts: [{label: "answer it in the chat", go: true, hold: h.ask}]});
+    out.push({k: "hold-" + h.ask, hold: h.ask, what: `<b>${esc(h.by || "An agent")} asks for your yes:</b> ${esc(h.question || "")}`});
   return out;
+}
+async function jobHoldFace(slot, id, ask){       // JB's lock 2: the question is answered HERE. It is the same held question the chat shows (two faces); answering in either place settles both.
+  slot._filled = true; slot.innerHTML = `<p class="ow-quiet">Reading the question…</p>`;
+  try {
+    await drawOwnHold(id);                        // the chat's face: the record of the conversation
+    const v = await askRead(id, true), line = PENDING[id];
+    if (!v || v.status !== "awaiting-confirm" || !line){ slot.innerHTML = `<p class="ow-quiet">This question is no longer waiting.</p>`; return; }
+    const hold = v.hold || {}, level = hold.level || "L2";
+    const step = level === "L3-code" || (twoStep(level) && hold.needs_code && !hold.code_ok) ? "code" : twoStep(level) ? "master" : "yes";
+    const row = holdRow(id, step, level, v.person, hold), say = document.createElement("div"); say.className = "ow-note";
+    slot.innerHTML = ask && v.reply ? `<p>${esc(v.reply)}</p>` : "";
+    slot.append(row, say);
+    const mirror = () => { say.textContent = localTimes(line.textContent || ""); };   // what the kernel answered to a code or a passkey is said here too
+    mirror(); new MutationObserver(mirror).observe(line, {childList: true, characterData: true, subtree: true});
+  } catch (e) { slot.innerHTML = `<p class="ow-quiet">This page could not draw the question here. It is also in the chat, above the box where you type.</p>`; }
+}
+function jobGraph(p){                            // the picture's boxes: the plan first, then every step; something a step lacks hangs under it
+  const w = p.work, body = (p.plan && p.plan.body) || {};
+  const moving = {planning: "being written", checking: "being checked", review: "with the reviewers", waiting: "waits for an AI model"};
+  const tone = p.state === "proposed" ? "t-you" : moving[p.state] ? "t-work" : p.state === "stuck" ? "t-bad" : (["refused", "stopped"].includes(p.state) && !w) ? "t-idle" : "t-done";
+  const sub = p.state === "proposed" ? "waits for your yes" : moving[p.state] || (p.state === "stuck" ? "could not be written" : p.state === "refused" ? "set aside" : p.state === "stopped" && !w ? "stopped" : "approved");
+  const nodes = [{id: JOB_PLAN, label: "The plan" + (p.plan ? `, version ${p.plan.version}` : ""), sub, tone}], edges = []; let cols = [];
+  if (w){
+    const placed = new Set();
+    cols = (w.layers || []).map(c => c.slice()); cols.forEach(c => c.forEach(id => placed.add(id)));
+    for (const o of w.objectives || []){
+      nodes.push({id: o.key, label: `${o.n}. ${o.words}`, sub: `${o.by} · ${o.state_words}`, tone: jobTone(o)});
+      if (!placed.has(o.key)) cols.push([o.key]);
+      if (o.gap && o.state !== "done"){
+        const gid = "lacks:" + o.key, col = cols.find(c => c.includes(o.key));
+        nodes.push({id: gid, label: `What step ${o.n} lacks`, sub: o.gap.state_words + (o.gap.child ? " · click to open its job" : ""), tone: o.gap.can_send ? "t-you" : o.gap.child ? "t-work" : "t-bad", go: o.gap.child || null});
+        col.splice(col.indexOf(o.key) + 1, 0, gid); edges.push({from: o.key, to: gid, gap: true});
+      }
+    }
+    edges.push(...(((w.graph || {}).edges) || []).map(e => ({from: e.from, to: e.to})));
+  } else {
+    const obs = body.objectives || [], depth = {};
+    obs.forEach(o => depth[o.key] = 0);
+    for (let pass = 0; pass < obs.length; pass++) for (const o of obs) depth[o.key] = Math.max(0, ...(o.depends || []).filter(d => d in depth && d !== o.key).map(d => Math.min(obs.length, depth[d] + 1)));
+    obs.forEach((o, i) => { nodes.push({id: o.key, label: `${i + 1}. ${o.words}`, sub: `${o.by} · not started`, tone: "t-idle"});
+      (cols[depth[o.key]] = cols[depth[o.key]] || []).push(o.key); (o.depends || []).forEach(d => edges.push({from: d, to: o.key})); });
+    cols = cols.filter(Boolean);
+  }
+  (cols[0] || []).forEach(id => edges.push({from: JOB_PLAN, to: id}));
+  cols.unshift([JOB_PLAN]);
+  return {nodes, cols, edges};
+}
+function jobPicture(){
+  const p = JOB.page, f = JOB.f; if (!p || !f) return;
+  const g = JOB.graph = jobGraph(p), wide = f.flow.clientWidth - 18;
+  if (wide < 40) return;                           // not laid out yet; the resize watcher draws it when it is
+  if (JOB.sel && !g.nodes.some(x => x.id === JOB.sel)) JOB.sel = null;
+  const html = flowFit(g, wide, JOB.sel);
+  if (f.flow._h !== html){ const had = f.flow.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset.n : null;
+    f.flow.innerHTML = html; f.flow._h = html;
+    if (had){ const again = [...f.flow.querySelectorAll("[data-n]")].find(x => x.dataset.n === had); if (again) again.focus(); } }
+}
+function jobSaidRows(p){                         // what was said: one step's, the plan's, or the whole job's (newest first)
+  const w = p.work, steps = (w && w.objectives) || [], by = {}, rows = [], sel = JOB.sel;
+  steps.forEach(o => by[o.key] = o);
+  const body = (p.plan && p.plan.body) || {}; (body.objectives || []).forEach((o, i) => { if (!by[o.key]) by[o.key] = Object.assign({n: i + 1, state: "waiting", state_words: "not started"}, o); });
+  const add = (k, who, about, text, tone) => { if (text) rows.push({k, who, about, text: String(text), tone: tone || ""}); };
+  const when = t => t ? sinceWords(t) : "";
+  const stepRows = (o, pre) => {
+    add(pre + "what", "the plan", `step ${o.n}`, `${o.by} does this step.` + (o.accept ? ` It counts as done when: ${o.accept}` : ""));
+    (o.observations || []).forEach((b, i) => add(pre + "must" + i, "the plan", "must be seen true", b.statement || b));
+    (o.acts || []).forEach((a, i) => add(pre + "act" + i, "the kernel", a.words ? "an act your yes covers" : "an act in the plan",
+      a.words ? `${a.words} (${a.used ? "used" : "not used yet"})` : `${a.tool}${a.act ? ", " + a.act : ""} on ${a.target} (${PLAN_KIND[a.kind] || a.kind})`, "kernel"));
+    add(pre + "note", o.by, o.state === "done" ? "reported" : o.state === "held" ? "asks" : "said", o.note);
+    (o.checks || []).forEach((c, i) => add(pre + "check" + i, "the check", `step ${o.n}`, c.words + (c.why && !String(c.words).includes(c.why) ? ` ${c.why}` : ""), "kernel"));
+    if (o.gap && o.state !== "done") add(pre + "gap", "the kernel", "what it lacks", `${o.gap.state_words}.` + (o.gap.note ? ` ${o.gap.note}` : ""), "kernel");
+  };
+  const planRows = () => {
+    add("sum", "planner", "the plan", p.summary);
+    const cr = p.critique; if (cr) add("critic", "critic", "the plan", `${cr.verdict}` + (cr.why ? `: ${cr.why}` : "") + ((cr.points || []).length ? " " + cr.points.join(" ") : ""));
+    (p.reviews || []).forEach((r, i) => add("rev" + i, r.name, r.asked ? `asked because ${r.why}` : "not asked",
+      !r.asked ? `Not asked, because ${r.why}.` : r.verdict ? `${r.verdict}` + (r.why_said ? `: ${r.why_said}` : "") + ((r.points || []).length ? " " + r.points.join(" ") : "") : (r.note || "No review was given.")));
+    (p.found || []).forEach((x, i) => add("found" + i, "the kernel", "its own check of the plan", x, "kernel"));
+    const all = (p.notes || []).filter(n => n !== p.says); all.filter((n, i) => all.lastIndexOf(n) === i).forEach((n, i) => add("note" + i, "the kernel", "a note", n, "kernel"));
+    const dp = p.depth || {}; add("depth", "the kernel", "how deeply this was thought about", [dp.minimum ? `${dp.says} ${dp.runs}` : dp.runs || ""].concat(dp.served || []).filter(Boolean).join(" "), "kernel");
+  };
+  if (sel === JOB_PLAN) planRows();
+  else if (sel && by[sel]){ const o = by[sel]; stepRows(o, "s-");
+    ((w && w.moments) || []).filter(m => m.key === sel).reverse().forEach((m, i) => add("m" + m.at + i, "the kernel", when(m.at), `${STEP_WORDS(m)}` + (m.why ? `, because ${m.why}` : "") + ".", "kernel")); }
+  else {
+    const ms = ((w && w.moments) || []).slice().reverse(), told = new Set();
+    ms.forEach((m, i) => { const o = by[m.key];
+      if (o && o.note && !told.has(m.key) && m.state === o.state){ told.add(m.key); add("n-" + m.key + m.at, o.by, `step ${o.n} · ${o.state === "done" ? "reported" : "said"}`, o.note); }
+      add("m" + m.at + m.key + i, "the kernel", `${o ? "step " + o.n + " · " : ""}${when(m.at)}`, (o ? `${o.words}: ` : "") + STEP_WORDS(m) + (m.why ? `, because ${m.why}` : "") + ".", "kernel"); });
+    planRows();
+  }
+  return rows;
+}
+const STEP_WORDS = m => String(m.words || "").replace(/^[^:]*:\s*/, "") || m.state;   // a moment's words open with the step's own name in the record; the row names the step in plain words instead
+function jobSaid(){
+  const p = JOB.page, f = JOB.f; if (!p || !f) return;
+  const rows = jobSaidRows(p), g = JOB.graph, node = JOB.sel && g ? g.nodes.find(x => x.id === JOB.sel) : null;
+  const head = node ? `What was said about: ${esc(node.label)} <button class="ow-btn" data-whole="1" style="margin-left:8px;padding:1px 10px">show the whole job</button>`
+    : "What was said, newest first. Click a box in the picture to read one step.";
+  if (f.saidH._h !== head){ f.saidH.innerHTML = head; f.saidH._h = head; }
+  winPatch(f.lines, rows.length ? rows : [{k: "none"}], r => r.k === "none" ? `<p class="ow-quiet">Nothing has been said here yet.</p>`
+    : `<div class="ow-line ${r.tone}"><div class="ow-who"><b>${esc(r.who)}</b>${esc(r.about)}</div><p>${esc(r.text)}</p></div>`);
 }
 function jobDraw(p){
   if (!p || !JOB.win || p.intention_id !== JOB.id) return;
-  JOB.page = p; JOB.words = p.words;
-  const w = p.work, steps = (w && w.objectives) || [], body = (p.plan && p.plan.body) || {};
-  const done = steps.filter(o => o.state === "done").length, needs = jobNeeds(p);
-  const now = w ? w.says : p.says;
-  const bar = steps.length ? `<div class="jw-bar" role="img" aria-label="${done} of ${steps.length} steps done">${steps.map(o => `<i class="${jobTone(o)}"></i>`).join("")}</div>` : "";
+  const f = JOB.f, first = !JOB.page; JOB.page = p; JOB.words = p.words;
+  const w = p.work, steps = (w && w.objectives) || [], done = steps.filter(o => o.state === "done").length;
+  f.title.textContent = p.words || "Your job";
+  f.stop.hidden = ["done", "stopped"].includes(p.state);
+  winRead(JOB.win, p.state === "done" ? "This job is finished." : p.state === "stopped" ? "This job was stopped." : "");
+  f.now.textContent = (w ? w.says : p.says) || "";
   const warn = (p.headline || []).concat((p.notes || []).filter(n => String(n).startsWith("This plan was asked to build something that is missing")).slice(-1))
-    .map(h => `<div class="jw-warn"><b>Read this first.</b> ${esc(h)}</div>`).join("") +
-    (p.builds ? `<div class="jw-warn" style="border-color:var(--amber)">This job builds what another job of yours lacks: <b>${esc(p.builds.what)}</b> <button class="jw-btn" data-go="${esc(p.builds.intention_id)}">open that job</button></div>` : "");
-  const act = (a, i, j) => `<button class="jw-btn${a.go ? " go" : ""}" data-need="${i}" data-act="${j}">${esc(a.label)}</button>`;
-  const you = needs.length
-    ? `<section class="jw-you"><h3>Waiting on you: ${needs.length} thing${needs.length === 1 ? "" : "s"}</h3>` + needs.map((n, i) =>
-        `<div class="jw-need"><p>${n.what}</p><div class="jw-acts">${(n.acts || []).map((a, j) => act(a, i, j)).join("")}` +
-        (n.input ? `<input data-k="${esc(n.input.k)}" maxlength="600" placeholder="${esc(n.input.hint)}">` : "") +
-        (n.after || []).map((a, j) => act(a, i, "a" + j)).join("") + `</div></div>`).join("") + `<div class="jw-said">${esc(JOB.said)}</div></section>`
-    : `<section class="jw-you none"><h3>Nothing is waiting on you</h3>` +
-      esc(p.state === "done" ? "This job is finished." : p.state === "stopped" ? "This job was stopped." : ["planning", "checking", "review", "waiting"].includes(p.state)
-        ? "The plan is being written and checked. It will appear here for your yes." : "The agents are working. This window follows the job by itself.") + `<div class="jw-said">${esc(JOB.said)}</div></section>`;
-  const more = o => `<div class="jw-more"><div><span class="k">Who does it:</span> ${esc(o.by)}</div>` +
-    (o.note ? `<div><span class="k">${o.state === "done" ? "What its agent reported:" : "What its agent said:"}</span> ${esc(o.note)}</div>` : "") +
-    (o.acts || []).map(a => `<div><span class="k">Approved act:</span> ${esc(a.words)} (${a.used ? "used" : "not used yet"})</div>`).join("") +
-    ((o.checks || []).length ? `<div class="k">How it was checked:</div>` + o.checks.map(c => `<div style="margin-left:14px">${esc(c.words)}</div>`).join("") : "") +
-    (o.gap && o.state !== "done" ? `<div><span class="k">What it lacks:</span> <b>${esc(o.gap.state_words)}</b>` + (o.gap.note ? `. ${esc(o.gap.note)}` : "") +
-      (o.gap.child ? ` <button class="jw-btn" data-go="${esc(o.gap.child)}">open the job that builds it</button>` : "") + `</div>` : "") + `</div>`;
-  const list = steps.length
-    ? `<h3>The steps, ${done} of ${steps.length} done</h3>` + steps.map(o => `<details class="jw-step ${jobTone(o)}" data-step="${esc(o.key)}"><summary><span class="jw-n">${esc(o.n)}</span>` +
-        `<span class="jw-what">${esc(o.words)}</span><span class="jw-chip">${esc(o.state_words)}</span></summary>${more(o)}</details>`).join("")
-    : (body.objectives || []).length
-      ? `<h3>The plan, version ${esc(p.plan.version)}: ${body.objectives.length} steps</h3>` + (p.summary ? `<p>${esc(p.summary)}</p>` : "") + body.objectives.map((o, i) =>
-          `<details class="jw-step t-idle" data-step="${esc(o.key)}"><summary><span class="jw-n">${i + 1}</span><span class="jw-what">${esc(o.words)}</span><span class="jw-chip">${esc(o.by)}</span></summary>` +
-          `<div class="jw-more"><div><span class="k">Counts as done when:</span> ${esc(o.accept)}</div>` +
-          (o.acts || []).map(a => `<div><span class="k">Act:</span> ${esc(a.tool)}${a.act ? ", " + esc(a.act) : ""} on ${esc(a.target)} (${esc(PLAN_KIND[a.kind] || a.kind)})</div>`).join("") + `</div></details>`).join("")
-      : ["planning", "checking", "review"].includes(p.state) ? `<p>Writing ${esc(p.round)} of at most ${esc(p.rounds_max)}.</p>` : "";
-  const html = `<p class="jw-now">${esc(now)}</p>` + bar + warn + you + list;
-  const box = JOB.win.querySelector('[data-jw="body"]');
-  JOB.win.querySelector('[data-jw="title"]').textContent = p.words || "Your job";
-  JOB.win.querySelector('[data-jw="stop"]').hidden = ["done", "stopped"].includes(p.state);
-  if (html !== JOB.html){
-    const kept = {}, opened = new Set(), at = box.scrollTop, foc = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
-    box.querySelectorAll("input[data-k]").forEach(i => kept[i.dataset.k] = i.value);
-    box.querySelectorAll("details.jw-step[open]").forEach(x => opened.add(x.dataset.step));
-    const all = box.querySelector("details.jw-all"), allOpen = all && all.open;
-    JOB.html = html;
-    box.innerHTML = html + `<details class="jw-all"${allOpen ? " open" : ""}><summary>Everything about this job (the long page: the plan as written, the critic, the reviewers, every earlier moment)</summary></details>`;
-    box.querySelector("details.jw-all").appendChild(JOB.card);
-    box.querySelectorAll("input[data-k]").forEach(i => { if (kept[i.dataset.k]) i.value = kept[i.dataset.k]; if (foc && i.dataset.k === foc) i.focus(); });
-    box.querySelectorAll("details.jw-step").forEach(x => { if (opened.has(x.dataset.step)) x.open = true; });
-    box.scrollTop = at;                            // the reader keeps their place
-    box.querySelectorAll("[data-go]").forEach(b => b.onclick = e => { e.preventDefault(); jobOpen(b.dataset.go); jobList(); });
-    box.querySelectorAll("[data-need]").forEach(b => b.onclick = async () => {
-      const n = jobNeeds(JOB.page)[Number(b.dataset.need)]; if (!n) return;
-      const j = b.dataset.act, a = String(j).startsWith("a") ? (n.after || [])[Number(j.slice(1))] : (n.acts || [])[Number(j)]; if (!a) return;
-      if (a.hold){ toggleChat(true); jobPlace(); if (!JOB.win.style.right) JOB.win.classList.remove("open"); JOB.said = "The question is pinned in the chat, above the box where you type."; jobDraw(JOB.page); return drawOwnHold(a.hold); }
-      const i = n.input ? box.querySelector(`input[data-k="${n.input.k}"]`) : null;
-      jobPress(a.press, a.fill ? {[a.fill]: i ? i.value : ""} : null);
-      if (i) i.value = "";
-    });
-  }
+    .map(h => `<div class="ow-warn"><b>Read this first.</b> ${esc(h)}</div>`).join("") +
+    (p.builds ? `<div class="ow-warn link">This job builds what another job of yours lacks: <b>${esc(p.builds.what)}</b> <button class="ow-btn" data-go="${esc(p.builds.intention_id)}">open that job</button></div>` : "");
+  if (f.warn._h !== warn){ f.warn.innerHTML = warn; f.warn._h = warn; }
+  f.flow.hidden = false;
+  const legend = `<span><i class="t-done"></i>done</span><span><i class="t-work"></i>being worked on</span><span><i class="t-you"></i>waits on you</span><span><i class="t-bad"></i>could not finish</span><span><i class="t-idle"></i>not started</span>` +
+    (steps.length ? `<span>${done} of ${steps.length} steps done</span>` : "");
+  if (f.legend._h !== legend){ f.legend.innerHTML = legend; f.legend._h = legend; }
+  if (first && p.state === "proposed") JOB.sel = null;
+  jobPicture();
+  const needs = jobNeeds(p); JOB.needs = {}; needs.forEach(n => JOB.needs[n.k] = n);
+  f.you.classList.toggle("has", needs.length > 0);
+  f.youH.textContent = needs.length ? `Waiting on you: ${needs.length} thing${needs.length === 1 ? "" : "s"}` : "Nothing is waiting on you";
+  const act = (n, a, j) => `<button class="ow-btn${a.go ? " go" : ""}" data-need="${esc(n.k)}" data-act="${j}">${esc(a.label)}</button>`;
+  winPatch(f.needs, needs.length ? needs : [{k: "none-" + p.state}], n => !n.what
+    ? `<p class="ow-quiet">${esc(p.state === "done" ? "This job is finished." : p.state === "stopped" ? "This job was stopped." : ["planning", "checking", "review", "waiting"].includes(p.state)
+        ? "The plan is being written and checked. It will appear here for your yes." : "The agents are working. This window follows the job by itself; you do not need to refresh.")}</p>`
+    : `<div class="ow-need"><p>${n.what}</p>` + (n.hold ? `<div class="ow-hold" data-hold="${esc(n.hold)}"${n.ask ? ' data-ask="1"' : ""}></div>`
+      : `<div class="ow-acts">${(n.acts || []).map((a, j) => act(n, a, j)).join("")}` + (n.input ? `<input data-k="${esc(n.input.k)}" maxlength="600" placeholder="${esc(n.input.hint)}" aria-label="${esc(n.input.hint)}">` : "") +
+        (n.after || []).map((a, j) => act(n, a, "a" + j)).join("") + `</div>`) + `</div>`);
+  f.needs.querySelectorAll("[data-hold]").forEach(slot => { if (!slot._filled) jobHoldFace(slot, slot.dataset.hold, slot.dataset.ask === "1"); });
+  f.note.textContent = JOB.said;
+  jobSaid();
   JOB.card._since = Date.now();                    // an open window follows its job for as long as it is open
 }
 const drawPlanCard = drawPlan;                  // the job window reads every page its own card is drawn from
@@ -3836,7 +4094,14 @@ document.querySelectorAll("#includes a").forEach(a => a.onclick = () => include(
 const crewPull = document.getElementById("crew");
 let crewTimer = null;
 let CHAT_YIELD = null;              // W13: the width the human chose, kept while the chat yields to a pull
+function pullSize(){                // JB, 2027-01-01: Crew and Monitor follow the screen, from a laptop to a wide monitor; beside an open chat they take what the chat leaves
+  const vw = window.innerWidth, open = chat.classList.contains("open");
+  const chatW = open ? (CHAT_YIELD !== null ? (CHAT_YIELD || 560) : chat.getBoundingClientRect().width) : 0;
+  const w = open ? vw - chatW - vw * 0.06 - 28 : vw - 24;
+  document.documentElement.style.setProperty("--pull-w", Math.round(Math.max(Math.min(520, vw - 12), Math.min(w, 1760))) + "px");
+}
 function layoutChat(){              // the chat never covers an open left pull: it yields on the x-axis, and takes its width back
+  pullSize();
   const open = [crewPull, monitorPull].filter(p => p.classList.contains("open"));
   if (!open.length){
     if (CHAT_YIELD !== null){ chat.style.width = CHAT_YIELD ? CHAT_YIELD + "px" : ""; CHAT_YIELD = null; }
@@ -4504,8 +4769,8 @@ async function loadCrew(){
   // P7 sp6: the bodies this kernel seats as processes — where each stands (alive · restarting · PARKED · refused)
   const bd = await fetch("/bodies").then(x=>x.json()).catch(()=>null);
   const PROC = {}; if (bd && bd.mode === "crew") for (const b of bd.bodies) PROC[b.name] = b;
-  const box = document.getElementById("cards"); const keep = box.scrollTop;
-  box.innerHTML = "";
+  const real = document.getElementById("cards"); const keep = real.scrollTop;
+  const box = document.createElement("div");   // JB, 2027-01-01: built off the page and settled card by card; the list was emptied and drawn again on every notice, which is what threw the reader around
   for (const c of r.crew){
     const d = document.createElement("div"); d.className = "card" + (c.refused ? " refused" : "");
     const p = c.placement || {};
@@ -4572,7 +4837,9 @@ async function loadCrew(){
     box.appendChild(d);
   }
   await loadShelf(box);                       // P6.5 sp1: the shelf beside the bodies
-  box.scrollTop = keep;                       // the reader keeps their place
+  winSettle(real, box);
+  real.scrollTop = keep;                      // the reader keeps their place
+  pullRead(crewPull, "crew-nav", real);
 }
 
 /* ---- P6.5 sp1: THE SHELF — every service the kernel governs (tool · mcp · store · source · mind), one ladder ---- */
@@ -6724,8 +6991,9 @@ async function loadMonitorNow(held){             // W200: the timer takes the ke
                                  body: JSON.stringify({template: "librarian"})}).catch(()=>null);
     HC_AT = 0; loadMonitor();
   };
-  if (box.innerHTML !== real.innerHTML) real.replaceChildren(...box.childNodes);   // the same picture stays put
+  winSettle(real, box);                       // only a card that changed is swapped; an open fold and a field being typed in stay
   real.scrollTop = keep;                      // the reader keeps their place
+  pullRead(monitorPull, "monitor-nav", real);
 }
 
 
