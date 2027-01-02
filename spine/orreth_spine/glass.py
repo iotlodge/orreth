@@ -46,6 +46,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the shelf's doors answer with the new strength; `/services/mcp` is held; `/confirm` says why an approved act refused · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): a person puts a session away or brings it back (`put_away`); the list leaves put-away sessions out and counts them · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, THE CARD SHOWS A GIVEN SKILL (JB's word 2027-01-01): the agent's card lists the skills it was given (`given`), each with whether this life holds it yet · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): `/drafts` carries each draft's try · POST `/plans/tries/stop` is the owner's stop for a running try · 2027-01-01
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -1163,7 +1164,10 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                 if not person:
                     return self._json(401, {"error": "a draft is read by its author's seat — knock with yours"})
                 with psycopg.connect(dsn, autocommit=True) as conn:
-                    return self._json(200, {"drafts": crafts.drafts(conn, person), "person": person,
+                    from . import bettering
+                    mine = crafts.drafts(conn, person)
+                    tried = bettering.tried_of_draft(conn, [d["draft_id"] for d in mine])   # evolution, second piece: a draft's try, beside it
+                    return self._json(200, {"drafts": [dict(d, tried=tried.get(d["draft_id"])) for d in mine], "person": person,
                                             "kinds": list(crafts.CRAFT_KINDS)})
             if path == "/map":                           # THE STUDIO sp9c: HOW THE KERNEL WORKS — the kernel's own map, lit by this kernel's numbers (canon 0011 §4c)
                 try:
@@ -1386,6 +1390,16 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     except levels.LevelRefused as e:
                         return self._json(400, {"error": str(e)})
                 return self._json(202, made)
+            if path == "/plans/tries/stop":               # evolution, second piece: the owner stops the tries of a job's drafts and reads them as they are
+                if not person:
+                    return self._json(401, {"error": "this is a person's word — knock with your seat"})
+                from . import bettering, planning
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    try:
+                        out = bettering.stop_tries(conn, str(p.get("intention_id") or ""), person=person)
+                        return self._json(200, {**out, "page": planning.view(conn, str(p.get("intention_id") or ""), person=person)})
+                    except ValueError as e:
+                        return self._json(400, {"error": str(e)})
             if path == "/plans/again":                    # slice 3: the owner asks for a plan that could not be written to be written again
                 if not person:
                     return self._json(401, {"error": "this is a person's word — knock with your seat"})

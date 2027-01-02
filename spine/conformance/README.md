@@ -595,3 +595,11 @@ the same files, unchanged — before any module earns the word "ported".
   - A JOB GIVES AN AGENT A SKILL (0.3.0; 2027-01-01) — `granting-v0.json` (35 cases, new): `grant_why_not`, `grant_given_words`,
     `grant_why_not_take`, `grant_ask` (`input.act` · `args` → `expect.phrase` · `sure`), `grant_merged`, `grant_names`.
     `tools-v0.json`: the services tool's pinned declaration gains the two acts. `schema-v0.json`: version 50, 83 tables.
+  - SECURITY READS A PLAN THAT GIVES OR REWRITES A SKILL (0.3.0; 2027-01-01) — `planning-v0.json`: four more `planning_reviewers`
+    cases (`input.writes_skill`, optional: the job writes a better version of a skill), and the words for "not asked" name the
+    two new reasons.
+  - EVOLUTION, SECOND PIECE (0.3.0; 2027-01-01) — `bettering-v0.json` (66 cases): `better_step_for` (`input.bad` · `skill` →
+    `expect.step`), `better_skill_is` (`input.held` · `named` → `expect.is`; the hull's `skill_is`), `better_read_ask`,
+    `better_rehearse_ask`, `better_judge_ask`, `better_again_ask` (each → `expect.text`), `better_result` (`input.read` ·
+    `read_note` · `judged` · `judged_note` · `cents_before` · `cents_rehearsal` → `expect.result` · `reasons` · `again`, the
+    last for a first and a second try); `better_names` gains `try`. `schema-v0.json`: version 51, 84 tables (`spine_tries`).

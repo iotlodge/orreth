@@ -14,6 +14,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): each objective to its agent — an agent serving one objective of an approved plan is offered the reply tool, so its “could not” is typed (`Serve.delivering`) · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): an agent's lease is renewed beside a serve in flight, so a long thought does not read as a stopped agent (`SERVE_GRACE_S`) · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): at its start an agent also holds the skills it was given · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): an ask that is a rehearsal is served holding the draft in place of the skill, with every tool shut (`bettering_live::rehearsing`) · 2027-01-01
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -979,11 +980,22 @@ impl Agent {
             }
         }
         let held = self.held();
+        // evolution, second piece: this ask is a rehearsal — the draft is held in place of the skill, and every tool is shut
+        let rehearsal = if state["text"].as_str().is_some_and(|t| t.starts_with(crate::bettering::REHEARSE_HEAD)) {
+            crate::bettering_live::rehearsing(g.client(), &sv.ask).await?
+        } else {
+            None
+        };
         for sk in &held.skills {
             // 0.3.0 B2: a skill the agent HOLDS is read at every thought
-            if sk["name"].as_str() != node["skill"].as_str() {
+            let swapped = rehearsal.as_ref().is_some_and(|r| hull::skill_is(sk["name"].as_str().unwrap_or_default(), r["skill"].as_str().unwrap_or_default()));
+            if sk["name"].as_str() != node["skill"].as_str() && !swapped {
                 system.push_str(&hull::held_skill_words(sk["manifest"]["words"].as_str().unwrap_or_default(), sk["manifest"]["text"].as_str().unwrap_or_default()));
             }
+        }
+        if let Some(r) = &rehearsal {
+            system.push_str(&hull::held_skill_words(r["words"].as_str().unwrap_or_default(), r["text"].as_str().unwrap_or_default()));
+            worn.push(format!("rehearsing with the draft of the skill {}; every tool shut", r["skill"].as_str().unwrap_or_default()));
         }
         if !held.said.is_empty() {
             // … and what was left out at birth is said, never silent
@@ -1015,6 +1027,9 @@ impl Agent {
         if let Some(pin) = node["mind"].as_str().filter(|m| !m.is_empty()) {
             mind.pin = Some(pin.to_string());
             worn.push(format!("mind pinned to the {pin} stall"));
+        }
+        if rehearsal.is_some() {
+            caps.retain(|c| !c.starts_with("tools:"));
         }
         let node_step: Vec<String> = if worn.is_empty() { vec![] } else { vec![format!("node {}: {}", python_str(&node["id"]), worn.join(" \u{00b7} "))] };
         // a turn that must end in a judgement: the step's own `judge`, else what the agent is and what it was asked under

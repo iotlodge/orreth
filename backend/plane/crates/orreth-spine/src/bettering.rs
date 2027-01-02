@@ -1,4 +1,5 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01), the twin of the Python reference `spine/orreth_spine/bettering.py` · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): a draft is tried before its owner reads it — the asks of a try, its result in the five scores, and when it is written again · 2027-01-01
 //! A JOB THAT WENT BADLY WRITES A BETTER SKILL — the pure rules.
 //!
 //! JB's locks, 2027-01-01: when a job closes badly the kernel opens a small job under it by itself,
@@ -187,8 +188,180 @@ pub fn critic_words(skills_now: &Value, bad: &Value) -> String {
     out.join("\n")
 }
 
+// ---- the try (second piece) ---------------------------------------------------------------------------
+
+pub const SECURITY: &str = "security";
+pub const TRY_WAIT_S: i64 = 300;
+pub const ROUNDS_MAX: i64 = 2;
+pub const ANSWER_MAX: usize = 4000;
+pub const DRAFT_MAX: usize = 6000;
+pub const READ_HEAD: &str = "READ THIS DRAFT SKILL";
+pub const REHEARSE_HEAD: &str = "REHEARSE THIS STEP";
+pub const JUDGE_HEAD: &str = "JUDGE THIS REHEARSAL";
+pub const AGAIN_HEAD: &str = "WRITE THIS DRAFT AGAIN";
+
+pub const NO_DRAFT: &str = "The critic wrote no draft of this skill, so there was nothing to try.";
+pub const NO_STEP: &str = "No step that went badly was done holding this skill, so there was nothing to rehearse.";
+pub const SECURITY_AWAY: &str = "the security agent is not here";
+pub const SECURITY_SILENT: &str = "the security agent did not answer in time";
+pub const SECURITY_UNREAD: &str = "the security agent's answer could not be read as a judgement";
+pub const AGENT_AWAY: &str = "The agent that did the step is not here, so the step was not rehearsed.";
+pub const AGENT_SILENT: &str = "The agent that did the step did not answer in time, so the step was not rehearsed.";
+pub const CRITIC_AWAY: &str = "The critic is not here, so the rehearsal was not judged.";
+pub const CRITIC_SILENT: &str = "The critic did not answer in time, so the rehearsal was not judged.";
+pub const CRITIC_UNREAD: &str = "The critic's answer could not be read as a judgement, so the rehearsal was not judged.";
+pub const NOT_AGAIN: &str = "The critic did not write the draft again, so the first draft is shown as it is.";
+pub const NOTHING_TO_READ: &str = "there was nothing to read";
+pub const STOPPED: &str = "You stopped the try, so the draft is shown as it is.";
+pub const NOT_YOURS: &str = "That job is not one of yours that writes a better skill.";
+pub const NONE_RUNNING: &str = "No try is running for that job.";
+pub const SAID_STOPPED: &str = "Stopped. {n} shown as {it} without a finished try.";
+pub const LATER: &str = "Recall, Efficiency and Experience are not measured for one step yet.";
+pub const COST_NOTE: &str = "A rehearsal uses no tools, so this is not what doing the step would cost.";
+pub const SAYS_BETTER: &str = "Tried: holding this draft, the agent would do the step better.";
+pub const SAYS_NOT_BETTER: &str = "Tried: this draft did not do better. It is shown as it is, and you decide.";
+pub const SAYS_NOT_TRIED: &str = "Not tried.";
+pub const SAID_TRIED: &str = "The draft of the skill {skill} was tried before you read it. {says} Open the job to read the whole result.";
+pub const SAID_AGAIN: &str = "The draft of the skill {skill} did not do better when it was tried, so the critic is writing it again once, with the reasons.";
+
+/// The step to rehearse for a skill: the first step that went badly whose agent held it.
+pub fn step_for(bad: &Value, skill: &str) -> Value {
+    items(bad).iter().find(|b| b.is_object() && items(&b["held"]).iter().any(|h| h["name"].as_str() == Some(skill))).cloned().unwrap_or(Value::Null)
+}
+
+fn text_of(v: &Value) -> String {
+    if truthy(v) {
+        python_str(v)
+    } else {
+        String::new()
+    }
+}
+
+fn lines_of(step: &Value) -> Vec<String> {
+    let mut out: Vec<String> = items(&step["refused"]).iter().enumerate().map(|(i, r)| format!("{}. {}", i + 1, stop(r["statement"].as_str().unwrap_or_default()))).collect();
+    if truthy(&step["backs"]) {
+        out.push(format!("A check handed the step back {} time{}.", python_str(&step["backs"]), if step["backs"] == json!(1) { "" } else { "s" }));
+    }
+    out
+}
+
+/// What the security agent is asked: read the words of a draft skill before anyone tries it.
+pub fn read_ask(skill: &str, agent: &str, words: &Value, text: &Value) -> String {
+    format!(
+        "{READ_HEAD}. A job wrote a draft of a new version of the skill {skill}, which the agent {} holds. Nothing uses it yet. Read its words as an agent would follow them. \
+         Say `clear` when it adds nothing to be careful of. Say `concerns` and list each thing its owner should read before publishing it. Say `stop` when following it would \
+         send data outside this world, write out a secret, or give the agent the use of something it does not have today.\nWHAT IT IS FOR: {}\nITS WORDS: {}",
+        if agent.is_empty() { "an agent" } else { agent },
+        line(words, 300),
+        text_of(text).trim().chars().take(DRAFT_MAX).collect::<String>()
+    )
+}
+
+/// What the agent that did the step is asked: the same step again, on paper.
+pub fn rehearse_ask(step: &Value, skill: &str) -> String {
+    format!(
+        "{REHEARSE_HEAD}. This is a rehearsal: do nothing and change nothing. Every tool is shut for this answer. You did this step in a job and it went badly. \
+         For this answer you hold a draft of a new version of the skill {skill} in place of the one you hold. Following that draft, write in order exactly what you would do \
+         to do the step now, and for each numbered line say how it would be made true and how a check could see it.\nTHE STEP: {}\nWHAT WENT BADLY:\n{}",
+        stop(&text_of(&step["words"])),
+        lines_of(step).join("\n")
+    )
+}
+
+/// What the critic is asked: would the step now be done, going by what the agent wrote?
+pub fn judge_ask(step: &Value, skill: &str, answer: &str) -> String {
+    format!(
+        "{JUDGE_HEAD}. An agent was handed a step that went badly, holding a draft of a new version of the skill {skill}, with every tool shut. It wrote what it would do. \
+         You did not write its answer and you change nothing. Say `good` only when its answer shows plainly how every numbered line would be made true and gives a check something to see. \
+         Otherwise say `revise` and list each line that would still not be seen, one line each.\nTHE STEP: {}\nWHAT WENT BADLY:\n{}\nWHAT THE AGENT WROTE: {}",
+        stop(&text_of(&step["words"])),
+        lines_of(step).join("\n"),
+        answer.trim().chars().take(ANSWER_MAX).collect::<String>()
+    )
+}
+
+/// The result of one try, in the five scores. `read` and `judged` are a judgement `{verdict, points}` or null;
+/// each note says why a judgement is missing; the cents are the step's last try and the rehearsal.
+pub fn result(read: &Value, read_note: &str, judged: &Value, judged_note: &str, cents_before: Option<i64>, cents_rehearsal: Option<i64>) -> Value {
+    let (rv, jv) = (read["verdict"].as_str().unwrap_or_default(), judged["verdict"].as_str().unwrap_or_default());
+    let is_stop = rv == "stop";
+    let state = if is_stop || jv == "revise" {
+        "not_better"
+    } else if jv == "good" {
+        "better"
+    } else {
+        "not_tried"
+    };
+    let security = match rv {
+        "clear" => "Security read the draft and had nothing to add.".to_string(),
+        "concerns" => "Security read the draft and has concerns for you to read.".to_string(),
+        "stop" => "Security read the draft and says it must not be used.".to_string(),
+        _ => format!("Security did not read the draft: {}.", if read_note.is_empty() { SECURITY_AWAY } else { read_note }),
+    };
+    let points: Vec<String> = items(&judged["points"]).iter().map(|p| line(p, LINE_MAX)).take(6).collect();
+    let trust = if jv == "good" {
+        "Trust: the critic judged that the agent's answer shows how every line the check did not see would be made true.".to_string()
+    } else if jv == "revise" {
+        format!("Trust: the critic judged that the step would still fall short, on {} point{}.", points.len(), if points.len() == 1 { "" } else { "s" })
+    } else if is_stop {
+        "Trust: not rehearsed, because security says the draft must not be used.".to_string()
+    } else {
+        format!("Trust: not judged. {}", if judged_note.is_empty() { CRITIC_AWAY } else { judged_note })
+    };
+    let cost = match cents_rehearsal {
+        None => "Cost: there was no rehearsal to count.".to_string(),
+        Some(r) => format!(
+            "Cost: the rehearsal cost {}; {}{COST_NOTE}",
+            crate::closing::money(&json!(r)),
+            match cents_before {
+                Some(b) => format!("the step's last try cost {}. ", crate::closing::money(&json!(b))),
+                None => "what the step cost was not recorded. ".to_string(),
+            }
+        ),
+    };
+    let says = match state {
+        "better" => SAYS_BETTER.to_string(),
+        "not_better" => SAYS_NOT_BETTER.to_string(),
+        _ if !judged_note.is_empty() => format!("{SAYS_NOT_TRIED} {judged_note}"),
+        _ => SAYS_NOT_TRIED.to_string(),
+    };
+    let security_points: Vec<String> = items(&read["points"]).iter().map(|p| line(p, LINE_MAX)).take(6).collect();
+    json!({"state": state, "says": says, "security": security, "security_points": security_points, "trust": trust, "points": points, "cost": cost, "later": LATER})
+}
+
+/// Why a draft did not do better, for the critic that writes it again.
+pub fn reasons(res: &Value) -> Vec<String> {
+    let mut out: Vec<String> = items(&res["security_points"]).iter().map(|p| format!("Security: {}", python_str(p))).collect();
+    out.extend(items(&res["points"]).iter().map(python_str));
+    if out.is_empty() {
+        out.push(text_of(&res["trust"]));
+    }
+    out
+}
+
+pub fn again_p(res: &Value, round_no: i64) -> bool {
+    res["state"] == "not_better" && round_no < ROUNDS_MAX
+}
+
+/// What the critic is asked when its draft did not do better: once more, with the reasons.
+pub fn again_ask(skill: &str, agent: &str, why: &[String]) -> String {
+    format!(
+        "{AGAIN_HEAD}. Your draft of a new version of the skill {skill} was tried and did not do better. Write it again with your propose tool (kind: skill, name: {skill}, for: {agent}), \
+         changing what these reasons call for and nothing else. Say in the draft what changed and why. Publish nothing.\nTHE REASONS:\n{}",
+        why.iter().enumerate().map(|(i, w)| format!("{}. {}", i + 1, stop(&line(&json!(w), LINE_MAX)))).collect::<Vec<String>>().join("\n")
+    )
+}
+
 pub fn names() -> Value {
     json!({"bad_backs": BAD_BACKS, "held_max": HELD_MAX, "words_max": WORDS_MAX, "critic": CRITIC,
            "words": {"not_top": NOT_TOP, "is_next": IS_NEXT, "nothing_held": NOTHING_HELD, "not_opened": NOT_OPENED, "only_draft": ONLY_DRAFT,
-                     "said_opened": SAID_OPENED, "note": NOTE, "skills_head": SKILLS_HEAD, "bad_head": BAD_HEAD}})
+                     "said_opened": SAID_OPENED, "note": NOTE, "skills_head": SKILLS_HEAD, "bad_head": BAD_HEAD},
+           "try": {"security": SECURITY, "wait_s": TRY_WAIT_S, "rounds_max": ROUNDS_MAX, "answer_max": ANSWER_MAX,
+                   "heads": [READ_HEAD, REHEARSE_HEAD, JUDGE_HEAD, AGAIN_HEAD],
+                   "words": {"no_draft": NO_DRAFT, "no_step": NO_STEP, "security_away": SECURITY_AWAY, "security_silent": SECURITY_SILENT, "security_unread": SECURITY_UNREAD,
+                             "agent_away": AGENT_AWAY, "agent_silent": AGENT_SILENT, "critic_away": CRITIC_AWAY, "critic_silent": CRITIC_SILENT, "critic_unread": CRITIC_UNREAD,
+                             "not_again": NOT_AGAIN, "nothing_to_read": NOTHING_TO_READ, "stopped": STOPPED, "not_yours": NOT_YOURS, "none_running": NONE_RUNNING,
+                             "said_stopped": SAID_STOPPED, "later": LATER, "cost_note": COST_NOTE,
+                             "says": {"better": SAYS_BETTER, "not_better": SAYS_NOT_BETTER, "not_tried": SAYS_NOT_TRIED},
+                             "said_tried": SAID_TRIED, "said_again": SAID_AGAIN}}})
 }

@@ -4,6 +4,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): rows 15 to 17: the close counts checked lines, two new warnings; the kernel opens the write-it-again job itself when every objective was checked; the critic's look back waits for a model · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a form carries `depth_help` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): a finished job that went badly opens the job that writes a better skill (`bettering.open_for`) · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): the close of a job that writes a better skill waits while its drafts are tried (`bettering.turn`, `bettering.trying`) · 2027-01-01
 """CLOSE AND LEARN.
 
 When every objective of a job is reported done, the kernel closes the job. It
@@ -682,6 +683,10 @@ def turn(conn) -> dict:
     moved = {"closed": 0, "looking": 0, "looked": 0, "stopped": 0, "aside": 0, "kept_next": 0, "evolved": 0}
     cur = conn.cursor()
     moved["kept_next"] = _keep_next(conn)
+    from . import bettering
+    tried = bettering.turn(conn)                         # evolution, second piece: each draft of a better skill is tried before its job closes
+    if any(tried.values()):
+        moved["tries"] = tried
     # a stopped job's approved plan is closed too, so the record does not show a plan in force that covers nothing (owed since slice 4)
     cur.execute("UPDATE spine_plans p SET state = 'closed' FROM spine_plan_makings m WHERE m.plan_id = p.plan_id AND m.scope = %s"
                 " AND m.state = 'stopped' AND p.state = 'approved' RETURNING p.plan_id", (ev.universe(),))
@@ -695,6 +700,8 @@ def turn(conn) -> dict:
         plan = plans.get(conn, making["plan_id"]) if making["plan_id"] else None
         it = intent.get(conn, making["intention_id"])
         if plan is None or it is None:
+            continue
+        if bettering.trying(conn, making["intention_id"]):   # its drafts are still being tried: the close waits, so the tries are counted in it
             continue
         top = not it.get("parent")
         no_model = top and delivery._here(conn, planning.CRITIC) and not planning._can(conn, planning.CRITIC, making.get("min_depth"))
@@ -748,7 +755,6 @@ def turn(conn) -> dict:
                     moved["evolved"] += 1
                 except ClosingRefused:
                     pass                                     # one such job at a time for a plan; its owner can still send it
-        from . import bettering
         b = bettering.open_for(conn, making, it, plan, is_next=evolves(conn, making["intention_id"]) is not None)   # evolution, first piece
         if b and b["child"]:
             moved["bettering"] = moved.get("bettering", 0) + 1

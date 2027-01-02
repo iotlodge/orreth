@@ -48,6 +48,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the kinds `checking_may_accept` and `mcp_take`; `mcp_server_manifest` takes `take` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the `better_*` kinds (bettering-v0) · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): the `grant_*` kinds (granting-v0) · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): the kinds of a draft's try (`better_step_for` · `better_skill_is` · `better_read_ask` · `better_rehearse_ask` · `better_judge_ask` · `better_result` · `better_again_ask`) · 2027-01-01
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
 same files, unchanged. A fixture the reference fails is a wound."""
@@ -1530,6 +1531,22 @@ def test_fixture(contract, case):
         assert bettering.critic_words(inp["skills_now"], inp["bad"]) == exp["text"]
     elif kind == "better_names":
         assert bettering.names() == exp
+    elif kind == "better_step_for":              # evolution, second piece: a draft is tried before its owner reads it
+        assert bettering.step_for(inp["bad"], inp["skill"]) == exp["step"]
+    elif kind == "better_skill_is":
+        from orreth_spine import hull as _hull
+        assert _hull.skill_is(inp["held"], inp["named"]) == exp["is"]
+    elif kind == "better_read_ask":
+        assert bettering.read_ask(inp["skill"], inp["agent"], inp["words"], inp["text"]) == exp["text"]
+    elif kind == "better_rehearse_ask":
+        assert bettering.rehearse_ask(inp["step"], inp["skill"]) == exp["text"]
+    elif kind == "better_judge_ask":
+        assert bettering.judge_ask(inp["step"], inp["skill"], inp["answer"]) == exp["text"]
+    elif kind == "better_result":
+        r = bettering.result(inp["read"], inp["read_note"], inp["judged"], inp["judged_note"], inp["cents_before"], inp["cents_rehearsal"])
+        assert {"result": r, "reasons": bettering.reasons(r), "again": [bettering.again_p(r, 1), bettering.again_p(r, 2)]} == exp
+    elif kind == "better_again_ask":
+        assert bettering.again_ask(inp["skill"], inp["agent"], inp["why"]) == exp["text"]
     elif kind == "grant_why_not":                # 0.3.0 (granting-v0): a job gives an agent a skill
         assert granting.why_not(inp["agent"], inp["skill"], agent_kind=inp["agent_kind"], skill_row=inp["skill_row"],
                                 missing=inp["missing"], own=inp["own"], given=inp["given"]) == exp["why"]

@@ -1,6 +1,6 @@
 {
   "format": "orreth-guide/1",
-  "version": "0.71.0",
+  "version": "0.72.0",
   "title": "The Guide",
   "kept_by": "Kept by the kernel and shown the same on every screen. It is updated whenever the Console learns a new phrase or stops hearing one.",
   "groups": [
@@ -1493,7 +1493,7 @@
         },
         {
           "say": "(a job that went badly)",
-          "does": "A step went badly when a check did not see a line of it done, or handed it back to its agent two times or more. When a finished job had such a step, and the agent that did it held a skill, the kernel opens one small job under it by itself to write a better version of that skill. The job window says so above the picture, with a button to open that job. It is planned and read like any job, and it changes nothing until you approve its plan. The critic then writes the next version as a draft under your name, saying what changed and why. Nothing uses the draft until you publish it yourself. When the agent held no skill, the window says that and nothing is opened. In \u201cWhat was said\u201d, each step lists the skills its agent held when the step was handed to it."
+          "does": "A step went badly when a check did not see a line of it done, or handed it back to its agent two times or more. When a finished job had such a step, and the agent that did it held a skill, the kernel opens one small job under it by itself to write a better version of that skill. The job window says so above the picture, with a button to open that job. It is planned and read like any job, and it changes nothing until you approve its plan. The critic then writes the next version as a draft under your name, saying what changed and why. Nothing uses the draft until you publish it yourself. Before you read a draft the kernel tries it: the security agent reads its words; the agent that did the step is handed that step again, holding the draft in place of its skill and with every tool shut, and writes what it would do; the critic judges that. The page of the job that wrote the draft shows the result: what security said, whether the step would now be done, what the rehearsal cost, and that three of the five scores are not measured for one step yet. A draft that did not do better is written again once and tried once more; after that it is shown as it is, and you decide. While a try runs, the button \u201cstop the try and show me the draft as it is\u201d ends it. The same result is shown with the draft in the Workshop. When the agent held no skill, the window says that and nothing is opened. In \u201cWhat was said\u201d, each step lists the skills its agent held when the step was handed to it."
         },
         {
           "say": "(approve this plan)",

@@ -13,6 +13,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the plan's question and page take the strength of the strongest covered line · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): a job that writes a better skill is never approved by rule; the page's `better` and `betters` · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SECURITY READS A PLAN THAT GIVES OR REWRITES A SKILL (JB's word 2027-01-01): `reviewers` asks security when a plan gives an agent a skill, and for a job that writes a better skill · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): the page of a job that writes a better skill carries each draft's try · 2027-01-01
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -1043,4 +1044,7 @@ def view(conn, intention_id: str, *, person: str) -> dict:
     from . import bettering
     page["better"] = bettering.view(conn, intention_id)          # evolution: what went badly here, and the job that writes the better skill
     page["betters"] = bettering.view_writes(conn, intention_id)  # evolution: when this job writes a better skill, for which job and of what
+    if page["betters"]:                                          # second piece: each draft's try, and whether one is still running
+        page["betters"]["tries"] = bettering.tries_view(conn, intention_id)
+        page["betters"]["trying"] = row["state"] == "done" and bettering.trying(conn, intention_id)
     return page

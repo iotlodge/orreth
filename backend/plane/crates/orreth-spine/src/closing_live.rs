@@ -4,6 +4,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): rows 15 to 17: the close reads the checks; a set-aside plan whose job was wholly checked is sent to be written again by the kernel; the critic's look back waits for a model · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a form carries `depth_help` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): a finished job that went badly opens the job that writes a better skill · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): the close of a job that writes a better skill waits while its drafts are tried · 2027-01-01
 //! CLOSE AND LEARN — on the ground.
 //!
 //! `turn` is the kernel's beat: a job whose work is done is counted from the record, its plan is
@@ -232,6 +233,7 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     let scope = w.scope.clone();
     let (mut closed, mut looking, mut looked_n, mut aside_n, mut evolved, mut bettering) = (0, 0, 0, 0, 0, 0);
     let kept_next = keep_next(g, w).await?;
+    let tried = crate::bettering_live::turn(g, w).await?; // evolution, second piece: each draft of a better skill is tried before its job closes
     // a stopped job's approved plan is closed too, so the record does not show a plan in force that covers nothing (owed since slice 4)
     let stopped = g
         .client()
@@ -269,6 +271,9 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
         let (Some(plan), Some(it)) = (plan, intent_live::get(g, &scope, &intention).await?) else {
             continue;
         };
+        if crate::bettering_live::trying(g, &scope, &intention).await? {
+            continue; // its drafts are still being tried: the close waits, so the tries are counted in it
+        }
         let top = it["parent"].as_str().is_none_or(str::is_empty);
         // 8c bundle: the look back waits for a model at the job's minimum, for a set time
         let no_model = top && here(g, &scope, planning::CRITIC).await? && !making::can(g, &scope, planning::CRITIC, m["min_depth"].as_str()).await?;
@@ -395,6 +400,9 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     let mut moved = json!({"closed": closed, "looking": looking, "looked": looked_n, "stopped": stopped.len(), "aside": aside_n, "kept_next": kept_next, "evolved": evolved});
     if bettering > 0 {
         moved["bettering"] = json!(bettering);
+    }
+    if tried.as_object().is_some_and(|t| t.values().any(|v| v.as_i64().unwrap_or(0) > 0)) {
+        moved["tries"] = tried;
     }
     Ok(moved)
 }

@@ -11,6 +11,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): a plan that says itself it cannot build its part never starts by itself · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the plan's question and page take the strength of the strongest covered line · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): a job that writes a better skill is never approved by rule; the page's `better` and `betters` · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): the page of a job that writes a better skill carries each draft's try; and (same day) security reads the plan of a job that gives or rewrites a skill (`to_review`) · 2027-01-01
 //! THE MAKING OF A PLAN ON THE GROUND — the twin of the ground half of `orreth_spine.planning`.
 //! Once a job's form is answered the kernel reads what exists, asks the planner for the
 //! whole plan, keeps it, checks it against its own record, asks the critic, sends it back
@@ -941,6 +942,11 @@ pub async fn view(g: &Ground, scope: &str, intention_id: &str, person: &str) -> 
     page["builds"] = crate::gaps_live::builds(g, scope, intention_id).await?; // slice 6: when this job builds what another job lacks, which one and what
     page["better"] = crate::bettering_live::view(g, scope, intention_id).await?; // evolution: what went badly here, and the job that writes the better skill
     page["betters"] = crate::bettering_live::view_writes(g, scope, intention_id).await?; // evolution: when this job writes a better skill, for which job and of what
+    if page["betters"].is_object() {
+        // second piece: each draft's try, and whether one is still running
+        page["betters"]["tries"] = crate::bettering_live::tries_view(g, scope, intention_id).await?;
+        page["betters"]["trying"] = json!(m["state"] == "done" && crate::bettering_live::trying(g, scope, intention_id).await?);
+    }
     // slice 5: the work on the plan, as its picture, once the kernel has laid it out
     page["work"] = Value::Null;
     if plan.is_some() && matches!(m["state"].as_str(), Some("approved" | "running" | "done" | "blocked" | "stopped")) {

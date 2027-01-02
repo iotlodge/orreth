@@ -145,6 +145,15 @@ pub fn skill_words(words: &str, text: &str) -> String {
 }
 
 /// A skill the agent HOLDS (its template names it), as it is added to the system words of every thought.
+/// Is a held skill the one named? A skill's shelf name may end in `.skill`; the case is not told apart.
+pub fn skill_is(held: &str, named: &str) -> bool {
+    let cut = |n: &str| {
+        let l = n.to_lowercase();
+        l.strip_suffix(".skill").map(str::to_string).unwrap_or(l)
+    };
+    !cut(named).is_empty() && cut(held) == cut(named)
+}
+
 pub fn held_skill_words(words: &str, text: &str) -> String {
     format!("\n\nA SKILL you hold \u{2014} {words}:\n{text}")
 }

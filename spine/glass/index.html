@@ -37,6 +37,7 @@
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the job window says when a job went badly and which job writes the better skill, and shows the skills a step's agent held · 2027-01-01 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): each session in the list has a “put away” button, the put-away ones are listed apart with “bring back”, and one button puts away every session but this one · 2027-01-01 -->
 <!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, THE CARD SHOWS A GIVEN SKILL (JB's word 2027-01-01): an agent's card lists the skills a job gave it, and whether it holds each now or from its next start · 2027-01-01 -->
+<!-- Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): the job window shows each draft's try and the owner's stop (`triesBlock`); the Workshop's draft row shows the try's result · 2027-01-01 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -301,6 +302,7 @@
   .ow-legend i.t-idle{border-style:dashed}
   .ow-warn{border-left:3px solid var(--t-bad);padding:3px 10px;margin:0 0 10px;max-width:80ch}
   .ow-warn.link{border-color:var(--amber)}
+  .ow-try{margin:6px 0 0}.ow-pts{margin:2px 0 2px 18px;padding:0}
   .ow-you.has{background:linear-gradient(var(--glow),transparent 96px)}
   .ow-you.has>h3{color:var(--amber)}
   .ow-need{padding:11px 0;border-top:1px solid var(--seam)}
@@ -3220,6 +3222,9 @@ function jobWindow(intention){
     f.flow.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(e); } });
     w.addEventListener("click", e => {
       const go = e.target.closest("[data-go]"); if (go){ e.preventDefault(); jobOpen(go.dataset.go); return jobList(); }
+      const st = e.target.closest("[data-stoptries]");   // the owner's stop for a draft's try
+      if (st){ st.disabled = true; return fetch("/plans/tries/stop", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({intention_id: JOB.id, person: PERSON})})
+        .then(x => x.json()).catch(() => null).then(r => { if (r && r.page) jobDraw(r.page); else { st.disabled = false; sysline(esc((r && r.error) || "The kernel did not answer. Try again.")); } }); }
       if (e.target.closest("[data-whole]")){ JOB.sel = null; jobPicture(); return jobSaid(); }
       const b = e.target.closest("[data-need]"); if (!b) return;
       const n = JOB.needs[b.dataset.need]; if (!n) return;
@@ -3378,7 +3383,17 @@ function betterLine(p){                          // evolution, first piece (JB's
   return (b ? `<div class="ow-warn link">` + (b.child
       ? `Some of this job went badly (${esc(steps(b))}), so the kernel opened a job to write a better version of <b>${esc(b.what)}</b>. ${esc(b.child_says || "")} It changes nothing until you approve its plan. <button class="ow-btn" data-go="${esc(b.child)}">open that job</button>`
       : `Some of this job went badly (${esc(steps(b))}). ${esc(b.note || "")}`) + `</div>` : "") +
-    (w ? `<div class="ow-warn link">This job writes a draft of a better version of <b>${esc(w.what)}</b>, from what went badly in another job of yours. Nothing uses the draft until you publish it yourself. <button class="ow-btn" data-go="${esc(w.intention_id)}">open that job</button></div>` : "");
+    (w ? `<div class="ow-warn link">This job writes a draft of a better version of <b>${esc(w.what)}</b>, from what went badly in another job of yours. Nothing uses the draft until you publish it yourself. <button class="ow-btn" data-go="${esc(w.intention_id)}">open that job</button></div>` + triesBlock(w) : "");
+}
+function triesBlock(w){                          // evolution, second piece (JB's locks 2027-01-01): each draft is tried before its owner reads it; the result, and the stop
+  const t = w.tries || []; if (!t.length && !w.trying) return "";
+  const pts = a => (a || []).length ? `<ul class="ow-pts">${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const res = (r, head) => r ? `<div class="ow-try"><div><b>${esc(head)}</b> ${esc(r.says || "")}</div><div>${esc(r.security || "")}</div>${pts(r.security_points)}<div>${esc(r.trust || "")}</div>${pts(r.points)}<div>${esc(r.cost || "")}</div><div>${esc(r.later || "")}</div></div>` : "";
+  return `<div class="ow-warn link"><b>Each draft is tried before you read it.</b> You still decide whether to publish it.` +
+    (t.length ? t.map(x => `<div class="ow-try"><div>The draft of <b>${esc(x.skill)}</b>, rehearsed by ${esc(x.agent || "its agent")}: ${x.state === "settled" ? (x.round > 1 ? "tried twice" : "tried once") : esc(x.state_words) + " (try " + esc(x.round) + " of 2)"}.</div></div>` +
+        res(x.result, x.first ? "The second try." : "The result.") + res(x.first, x.result ? "The first try, before the critic wrote it again." : "The first try. The critic is writing the draft again.")).join("")
+      : `<div class="ow-try">Waiting to be tried.</div>`) +
+    (w.trying ? `<div class="ow-try">A try is still running. <button class="ow-btn" data-stoptries="1">stop the try and show me the draft as it is</button></div>` : "") + `</div>`;
 }
 function jobSaidRows(p){                         // what was said: one step's, the plan's, or the whole job's (newest first)
   const w = p.work, steps = (w && w.objectives) || [], by = {}, rows = [], sel = JOB.sel;
@@ -6146,6 +6161,7 @@ function drawInspector(){
     if (xp) h += `<div class="ws-h sub">THE EXPERIMENT · ${esc(d.name)} · ${esc(xp.state)}</div>` + (xp.state === "running" ? `<div class="meta">running in ${esc(xp.room)} — the four reviewers are judging it; the card lands here when they are done</div>` : `<div class="meta">the proposal stands — promote or decline here, or in the wizard</div>`) + `<div class="wz-card" id="ws-xp-card"></div>`;
     h += `<div class="ws-h">THE DRAFT · yours alone until the cut</div><div class="ws-kv"><span>what</span><b>${esc(plainKind(d.kind))} ${esc(d.name)}</b></div><div class="ws-kv"><span>id</span><b>${esc(d.draft_id)}</b></div><div class="ws-kv"><span>saved</span><b>${hhmm(d.updated_at)}${WS.dirty ? " · <i>unsaved changes here</i>" : ""}</b></div>` +
          (d.words ? `<div class="ws-text">${esc(d.words)}</div>` : "") +
+         (d.tried && d.tried.result ? `<div class="ws-text"><b>Tried before you read it.</b> ${esc(d.tried.result.says || "")} ${esc(d.tried.result.security || "")} ${esc(d.tried.result.trust || "")} The whole result is on the page of the job that wrote this draft.</div>` : "") +
          `<div class="meta">${editable ? "click a node or an arrow to edit it; add a node after the selected one; the declaration box below is the same truth as JSON." : "edit the declaration in the box below — the same truth as the canvas."} The cut checks it whole (the kernel's law, both kernels); a half-made draft saves fine.</div>` +
          `<div class="meta">THE AGENT: with the Studio open the chat speaks to <b>workshop</b> — say “add an echo node after think” or “wire a way out of think to greet when the ask says hello”; it edits this draft through its draft tool and the canvas redraws.</div>`;
     if (editable && g && !(g.nodes || []).length) h += `<div class="acts"><button class="ws-btn" id="ws-n-first">add the first node</button></div>`;

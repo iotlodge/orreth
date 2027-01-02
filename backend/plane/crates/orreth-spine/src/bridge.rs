@@ -64,6 +64,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the owner's door passes the tools that were named · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the shelf's doors answer with the new strength; `/services/mcp` is held · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): the sessions door puts a session away, brings it back, and lists the put-away ones (`?away=1`) · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): `/drafts` carries each draft's try · POST `/plans/tries/stop` is the owner's stop for a running try · 2027-01-01
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -1151,6 +1152,7 @@ fn router(app: Arc<App>) -> Router {
         .route("/identities/probation", post(identities_probation_post)) // 0.3.0 A5b PROBATION: a governing person's word
         .route("/intakes", get(intakes_door)) // slice 2 THE FRONT DESK: my requests still being sized, opened, or waiting on my form
         .route("/plans", get(plans_door)) // slice 3 THE PLAN PAGE: my plans in the making and made (`?intention=` one, whole)
+        .route("/plans/tries/stop", post(plans_tries_stop_post)) // evolution, second piece: the owner stops the tries of a job's drafts and reads them as they are
         .route("/plans/again", post(plans_again_post)) // … the owner asks for a plan that could not be written to be written again
         .route("/plans/picture", get(plans_picture_door)) // slice 5 THE LIVE PICTURE: a job's work as it stands, or as it stood (`?intention=` · `?at=`)
         .route("/plans/objective/again", post(plans_objective_again_post)) // … an objective that ended without being done is handed out again
@@ -3011,7 +3013,13 @@ async fn drafts_door(State(app): State<Arc<App>>, Extension(seated): Extension<S
     let person = seated.person.clone();
     let out = async {
         let g = ground(&app).await?;
-        let drafts = crate::crafts_live::drafts(g.client(), scope(&app), &person).await?;
+        let mut drafts = crate::crafts_live::drafts(g.client(), scope(&app), &person).await?;
+        // evolution, second piece: a draft's try, beside it
+        let ids: Vec<String> = drafts.iter().filter_map(|d| d["draft_id"].as_str().map(str::to_string)).collect();
+        let tried = crate::bettering_live::tried_of_draft(&g, scope(&app), &ids).await?;
+        for d in drafts.iter_mut() {
+            d["tried"] = tried[d["draft_id"].as_str().unwrap_or_default()].clone();
+        }
         Ok::<_, RoadError>(json!({"drafts": drafts, "person": person, "kinds": crate::crafts::CRAFT_KINDS}))
     }
     .await;
@@ -3475,6 +3483,24 @@ async fn plans_again_post(State(app): State<Arc<App>>, Extension(seated): Extens
     .await;
     match out {
         Ok(v) => answer(200, json!({"page": v})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /plans/tries/stop` — the owner's stop for the tries of a job that writes a better skill: `{intention_id}`.
+/// Every try that is not over is ended and its draft shown as it is. Answers `{stopped, said, page}`.
+async fn plans_tries_stop_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let id = s_or(&p, "intention_id", "");
+    let out = async {
+        let mut g = ground(&app).await?;
+        let mut out = crate::bettering_live::stop_tries(&mut g, &app.cfg.world, &id, &seated.person).await?;
+        out["page"] = crate::planning_live::view(&g, scope(&app), &id, &seated.person).await?;
+        Ok::<_, RoadError>(out)
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
         Err(e) => refuse(e),
     }
 }

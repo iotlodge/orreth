@@ -33,6 +33,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the question for an act that asks for proof and is not grave · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): `spine_sessions.put_away_at` · `put_away_by` (schema 49) · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): at its start an agent also holds the skills it was given (`granting.given`) · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): an ask that is a rehearsal is served holding the draft in place of the skill, with every tool shut (`bettering.rehearsing`) · 2027-01-01
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -108,6 +109,7 @@ _CHIP_FUNCTIONS = {"identify": "identity", "secure": "security"}   # Phase 8 sp6
 
 # 0.3.0 B1: the laws every agent is handed live in `hull.py` now, pure, shared with the Rust firmware hull by fixture
 from . import hull as _hull
+from . import bettering as _bettering   # noqa: E402 — evolution, second piece: a rehearsal is served holding a draft
 from .hull import (COMMON_LAWS, COVENANT_SLICE, DUTY_LAW, GOVERNED_ACTS_LAW,   # noqa: E402,F401 — still read from here by name
                    W26_STEP, W26_WORDS)
 HUMAN_ZONE_DIAL = "SPINE_HUMAN_ZONE"          # W12: the ground's default human zone
@@ -1013,9 +1015,15 @@ class Resident:
                         worn.append(f"skill {node['skill']}")
                     else:
                         worn.append(f"skill {node['skill']} (not on the shelf — not read)")
+                rehearsal = None                       # evolution, second piece: this ask is a rehearsal — the draft is held in place of the skill, and every tool is shut
+                if str(s.get("text") or "").startswith(_bettering.REHEARSE_HEAD):
+                    rehearsal = _bettering.rehearsing(self._serve_conn, self._current_ask)
                 for sk in getattr(self, "held_skills", None) or []:   # 0.3.0 B2: a skill the agent HOLDS is read at every thought
-                    if sk["name"] != node.get("skill"):
+                    if sk["name"] != node.get("skill") and not (rehearsal and _hull.skill_is(sk["name"], rehearsal["skill"])):
                         system += _hull.held_skill_words(sk["manifest"].get("words") or "", sk["manifest"].get("text") or "")
+                if rehearsal:
+                    system += _hull.held_skill_words(rehearsal["words"], rehearsal["text"])
+                    worn.append(f"rehearsing with the draft of the skill {rehearsal['skill']}; every tool shut")
                 if getattr(self, "held_said", None):   # … and what was left out at birth is said, never silent
                     worn.append("not held: " + "; ".join(self.held_said))
                 system += "\n\n" + self.seat_words(self._serve_conn, self._current_ask)
@@ -1030,6 +1038,8 @@ class Resident:
                 if node.get("mind"):                   # Phase 8 sp3: the node pins the stall it thinks with
                     mind = dict(mind, pin=str(node["mind"]))
                     worn.append(f"mind pinned to the {node['mind']} stall")
+                if rehearsal:
+                    caps = [c for c in caps if not c.startswith("tools:")]
                 node_step = [f"node {node.get('id')}: " + " · ".join(worn)] if worn else []
                 from . import reply as _reply            # STRUCTURED REPLIES sp2: the kernel offers its reply tool (the dial says to whom)
                 # a turn that must end in a judgement (the security agent, 2026-12-24; the grader and the critic after):

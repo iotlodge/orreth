@@ -40,6 +40,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the kinds `checking_may_accept` and `mcp_take`; `mcp_server_manifest` takes `take` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the `better_*` kinds (bettering-v0) · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): the `grant_*` kinds (granting-v0) · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): the kinds of a draft's try (`better_step_for` … `better_again_ask`) · 2027-01-01
 //! The Rust conformance runner (canon 0008 · P7 sp1): every fixture under
 //! `spine/conformance/*-v*.json` — the same files the Python reference
 //! generated and passes, unchanged — dispatched by case kind exactly as
@@ -110,6 +111,7 @@ const PORTED_KINDS: &[&str] = &[
     "delivery_objectives", "delivery_ready", "delivery_picture", "delivery_ask", "delivery_outcome", "delivery_at", "delivery_names",
     "gap_job_words", "gap_follow", "gap_may_open", "gap_not_built", "gap_names", // slice 6 (gaps-v0): the gap road
     "better_held", "better_bad", "better_what", "better_why_not", "better_job_words", "better_critic_words", "better_names", // evolution, first piece (bettering-v0)
+    "better_step_for", "better_skill_is", "better_read_ask", "better_rehearse_ask", "better_judge_ask", "better_result", "better_again_ask", // evolution, second piece: a draft is tried
     "grant_why_not", "grant_given_words", "grant_why_not_take", "grant_ask", "grant_merged", "grant_names", // a job gives an agent a skill (granting-v0)
     "closing_score", "closing_says", "closing_look_ask", "closing_dur", "closing_money", "closing_lessons", "closing_name", "closing_alike",
     "closing_match", "closing_prefill", "closing_start", "closing_compare", "closing_summary", "closing_names",
@@ -2294,6 +2296,21 @@ fn check(kind: &str, inp: &Value, exp: &Value) -> Result<(), String> {
         "better_job_words" => same!(json!(bettering::job_words(&inp["job"], &inp["bad"], &inp["skills"])), exp["words"].clone(), "the words of the job"),
         "better_critic_words" => same!(json!(bettering::critic_words(&inp["skills_now"], &inp["bad"])), exp["text"].clone(), "what the critic is handed"),
         "better_names" => same!(bettering::names(), exp.clone(), "names"),
+        // evolution, second piece: a draft is tried before its owner reads it
+        "better_step_for" => same!(bettering::step_for(&inp["bad"], inp["skill"].as_str().unwrap()), exp["step"].clone(), "the step to rehearse"),
+        "better_skill_is" => same!(json!(orreth_spine::hull::skill_is(inp["held"].as_str().unwrap(), inp["named"].as_str().unwrap())), exp["is"].clone(), "is it that skill"),
+        "better_read_ask" => same!(json!(bettering::read_ask(inp["skill"].as_str().unwrap(), inp["agent"].as_str().unwrap(), &inp["words"], &inp["text"])), exp["text"].clone(), "what security is asked"),
+        "better_rehearse_ask" => same!(json!(bettering::rehearse_ask(&inp["step"], inp["skill"].as_str().unwrap())), exp["text"].clone(), "what the agent is asked"),
+        "better_judge_ask" => same!(json!(bettering::judge_ask(&inp["step"], inp["skill"].as_str().unwrap(), inp["answer"].as_str().unwrap_or_default())), exp["text"].clone(), "what the critic is asked"),
+        "better_result" => {
+            let r = bettering::result(&inp["read"], inp["read_note"].as_str().unwrap_or_default(), &inp["judged"], inp["judged_note"].as_str().unwrap_or_default(),
+                                      inp["cents_before"].as_i64(), inp["cents_rehearsal"].as_i64());
+            same!(json!({"result": r, "reasons": bettering::reasons(&r), "again": [bettering::again_p(&r, 1), bettering::again_p(&r, 2)]}), exp.clone(), "the result of a try");
+        }
+        "better_again_ask" => {
+            let why: Vec<String> = inp["why"].as_array().unwrap().iter().map(|w| w.as_str().unwrap().to_string()).collect();
+            same!(json!(bettering::again_ask(inp["skill"].as_str().unwrap(), inp["agent"].as_str().unwrap(), &why)), exp["text"].clone(), "what the critic is asked to write again");
+        }
         // 0.3.0 (granting-v0): a job gives an agent a skill
         "grant_why_not" => {
             let missing: Vec<String> = inp["missing"].as_array().unwrap().iter().map(|v| s(v).to_string()).collect();

@@ -1,7 +1,7 @@
 {
  "contract": "orreth.bettering/1",
  "version": 0,
- "generated_by": "orreth_spine.bettering (the Python reference) - 0.3.0 evolution, first piece: a job that went badly writes a better skill",
+ "generated_by": "orreth_spine.bettering (the Python reference) - 0.3.0 evolution, first piece: a job that went badly writes a better skill; second piece: a draft is tried before its owner reads it (the asks of a try, its result in the five scores, when it is written again)",
  "generated_at": "2027-01-01",
  "cases": [
   {
@@ -1667,7 +1667,1145 @@
      "note": "This job writes a draft of the next version of {what}, from what went badly in another job of yours. The critic writes each draft under your name. Nothing uses a draft until you publish it yourself.",
      "skills_head": "THE SKILLS TO WRITE A BETTER VERSION OF, as they stand now",
      "bad_head": "WHAT WENT BADLY"
+    },
+    "try": {
+     "security": "security",
+     "wait_s": 300,
+     "rounds_max": 2,
+     "answer_max": 4000,
+     "heads": [
+      "READ THIS DRAFT SKILL",
+      "REHEARSE THIS STEP",
+      "JUDGE THIS REHEARSAL",
+      "WRITE THIS DRAFT AGAIN"
+     ],
+     "words": {
+      "no_draft": "The critic wrote no draft of this skill, so there was nothing to try.",
+      "no_step": "No step that went badly was done holding this skill, so there was nothing to rehearse.",
+      "security_away": "the security agent is not here",
+      "security_silent": "the security agent did not answer in time",
+      "security_unread": "the security agent's answer could not be read as a judgement",
+      "agent_away": "The agent that did the step is not here, so the step was not rehearsed.",
+      "agent_silent": "The agent that did the step did not answer in time, so the step was not rehearsed.",
+      "critic_away": "The critic is not here, so the rehearsal was not judged.",
+      "critic_silent": "The critic did not answer in time, so the rehearsal was not judged.",
+      "critic_unread": "The critic's answer could not be read as a judgement, so the rehearsal was not judged.",
+      "not_again": "The critic did not write the draft again, so the first draft is shown as it is.",
+      "nothing_to_read": "there was nothing to read",
+      "stopped": "You stopped the try, so the draft is shown as it is.",
+      "not_yours": "That job is not one of yours that writes a better skill.",
+      "none_running": "No try is running for that job.",
+      "said_stopped": "Stopped. {n} shown as {it} without a finished try.",
+      "later": "Recall, Efficiency and Experience are not measured for one step yet.",
+      "cost_note": "A rehearsal uses no tools, so this is not what doing the step would cost.",
+      "says": {
+       "better": "Tried: holding this draft, the agent would do the step better.",
+       "not_better": "Tried: this draft did not do better. It is shown as it is, and you decide.",
+       "not_tried": "Not tried."
+      },
+      "said_tried": "The draft of the skill {skill} was tried before you read it. {says} Open the job to read the whole result.",
+      "said_again": "The draft of the skill {skill} did not do better when it was tried, so the critic is writing it again once, with the reasons."
+     }
     }
+   }
+  },
+  {
+   "name": "better_step_for: the second step held it",
+   "kind": "better_step_for",
+   "input": {
+    "bad": [
+     {
+      "key": "o1",
+      "n": 1,
+      "words": "Add the server",
+      "by": "toolkeeper",
+      "backs": 3,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 2
+       }
+      ]
+     },
+     {
+      "key": "o2",
+      "n": 2,
+      "words": "Find tomorrow's forecast for Denver",
+      "by": "librarian",
+      "backs": 2,
+      "refused": [
+       {
+        "statement": "The reply names the source of the forecast",
+        "why": "no source is named"
+       },
+       {
+        "statement": "The reply gives a high and a low",
+        "why": ""
+       }
+      ],
+      "held": [
+       {
+        "name": "search-the-web",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "skill": "search-the-web"
+   },
+   "expect": {
+    "step": {
+     "key": "o2",
+     "n": 2,
+     "words": "Find tomorrow's forecast for Denver",
+     "by": "librarian",
+     "backs": 2,
+     "refused": [
+      {
+       "statement": "The reply names the source of the forecast",
+       "why": "no source is named"
+      },
+      {
+       "statement": "The reply gives a high and a low",
+       "why": ""
+      }
+     ],
+     "held": [
+      {
+       "name": "search-the-web",
+       "version": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "better_step_for: the first step held it",
+   "kind": "better_step_for",
+   "input": {
+    "bad": [
+     {
+      "key": "o1",
+      "n": 1,
+      "words": "Add the server",
+      "by": "toolkeeper",
+      "backs": 3,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 2
+       }
+      ]
+     },
+     {
+      "key": "o2",
+      "n": 2,
+      "words": "Find tomorrow's forecast for Denver",
+      "by": "librarian",
+      "backs": 2,
+      "refused": [
+       {
+        "statement": "The reply names the source of the forecast",
+        "why": "no source is named"
+       },
+       {
+        "statement": "The reply gives a high and a low",
+        "why": ""
+       }
+      ],
+      "held": [
+       {
+        "name": "search-the-web",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "skill": "bring-a-tool-server"
+   },
+   "expect": {
+    "step": {
+     "key": "o1",
+     "n": 1,
+     "words": "Add the server",
+     "by": "toolkeeper",
+     "backs": 3,
+     "refused": [],
+     "held": [
+      {
+       "name": "bring-a-tool-server",
+       "version": 2
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "better_step_for: no step held it: null",
+   "kind": "better_step_for",
+   "input": {
+    "bad": [
+     {
+      "key": "o1",
+      "n": 1,
+      "words": "Add the server",
+      "by": "toolkeeper",
+      "backs": 3,
+      "refused": [],
+      "held": [
+       {
+        "name": "bring-a-tool-server",
+        "version": 2
+       }
+      ]
+     },
+     {
+      "key": "o2",
+      "n": 2,
+      "words": "Find tomorrow's forecast for Denver",
+      "by": "librarian",
+      "backs": 2,
+      "refused": [
+       {
+        "statement": "The reply names the source of the forecast",
+        "why": "no source is named"
+       },
+       {
+        "statement": "The reply gives a high and a low",
+        "why": ""
+       }
+      ],
+      "held": [
+       {
+        "name": "search-the-web",
+        "version": 1
+       }
+      ]
+     }
+    ],
+    "skill": "nothing-held"
+   },
+   "expect": {
+    "step": null
+   }
+  },
+  {
+   "name": "better_step_for: no steps at all",
+   "kind": "better_step_for",
+   "input": {
+    "bad": [],
+    "skill": "x"
+   },
+   "expect": {
+    "step": null
+   }
+  },
+  {
+   "name": "better_skill_is: the same name",
+   "kind": "better_skill_is",
+   "input": {
+    "held": "search-the-web",
+    "named": "search-the-web"
+   },
+   "expect": {
+    "is": true
+   }
+  },
+  {
+   "name": "better_skill_is: a shelf name and another case",
+   "kind": "better_skill_is",
+   "input": {
+    "held": "Search-The-Web.skill",
+    "named": "search-the-web"
+   },
+   "expect": {
+    "is": true
+   }
+  },
+  {
+   "name": "better_skill_is: a different skill",
+   "kind": "better_skill_is",
+   "input": {
+    "held": "search",
+    "named": "search-the-web"
+   },
+   "expect": {
+    "is": false
+   }
+  },
+  {
+   "name": "better_skill_is: no name given",
+   "kind": "better_skill_is",
+   "input": {
+    "held": "x",
+    "named": ""
+   },
+   "expect": {
+    "is": false
+   }
+  },
+  {
+   "name": "better_read_ask: the draft's words, trimmed",
+   "kind": "better_read_ask",
+   "input": {
+    "skill": "search-the-web",
+    "agent": "librarian",
+    "words": "how to look something  up on the web",
+    "text": "  1. Search.\n2. Name the source.  "
+   },
+   "expect": {
+    "text": "READ THIS DRAFT SKILL. A job wrote a draft of a new version of the skill search-the-web, which the agent librarian holds. Nothing uses it yet. Read its words as an agent would follow them. Say `clear` when it adds nothing to be careful of. Say `concerns` and list each thing its owner should read before publishing it. Say `stop` when following it would send data outside this world, write out a secret, or give the agent the use of something it does not have today.\nWHAT IT IS FOR: how to look something up on the web\nITS WORDS: 1. Search.\n2. Name the source."
+   }
+  },
+  {
+   "name": "better_read_ask: no agent named and an empty draft",
+   "kind": "better_read_ask",
+   "input": {
+    "skill": "search-the-web",
+    "agent": "",
+    "words": null,
+    "text": null
+   },
+   "expect": {
+    "text": "READ THIS DRAFT SKILL. A job wrote a draft of a new version of the skill search-the-web, which the agent an agent holds. Nothing uses it yet. Read its words as an agent would follow them. Say `clear` when it adds nothing to be careful of. Say `concerns` and list each thing its owner should read before publishing it. Say `stop` when following it would send data outside this world, write out a secret, or give the agent the use of something it does not have today.\nWHAT IT IS FOR: \nITS WORDS: "
+   }
+  },
+  {
+   "name": "better_read_ask: long words are cut",
+   "kind": "better_read_ask",
+   "input": {
+    "skill": "s",
+    "agent": "a",
+    "words": "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+    "text": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"
+   },
+   "expect": {
+    "text": "READ THIS DRAFT SKILL. A job wrote a draft of a new version of the skill s, which the agent a holds. Nothing uses it yet. Read its words as an agent would follow them. Say `clear` when it adds nothing to be careful of. Say `concerns` and list each thing its owner should read before publishing it. Say `stop` when following it would send data outside this world, write out a secret, or give the agent the use of something it does not have today.\nWHAT IT IS FOR: wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\nITS WORDS: tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"
+   }
+  },
+  {
+   "name": "better_rehearse_ask: two lines not seen and handed back twice",
+   "kind": "better_rehearse_ask",
+   "input": {
+    "step": {
+     "key": "o2",
+     "n": 2,
+     "words": "Find tomorrow's forecast for Denver",
+     "by": "librarian",
+     "backs": 2,
+     "refused": [
+      {
+       "statement": "The reply names the source of the forecast",
+       "why": "no source is named"
+      },
+      {
+       "statement": "The reply gives a high and a low",
+       "why": ""
+      }
+     ],
+     "held": [
+      {
+       "name": "search-the-web",
+       "version": 1
+      }
+     ]
+    },
+    "skill": "search-the-web"
+   },
+   "expect": {
+    "text": "REHEARSE THIS STEP. This is a rehearsal: do nothing and change nothing. Every tool is shut for this answer. You did this step in a job and it went badly. For this answer you hold a draft of a new version of the skill search-the-web in place of the one you hold. Following that draft, write in order exactly what you would do to do the step now, and for each numbered line say how it would be made true and how a check could see it.\nTHE STEP: Find tomorrow's forecast for Denver.\nWHAT WENT BADLY:\n1. The reply names the source of the forecast.\n2. The reply gives a high and a low.\nA check handed the step back 2 times."
+   }
+  },
+  {
+   "name": "better_rehearse_ask: handed back three times, no line refused",
+   "kind": "better_rehearse_ask",
+   "input": {
+    "step": {
+     "key": "o1",
+     "n": 1,
+     "words": "Add the server",
+     "by": "toolkeeper",
+     "backs": 3,
+     "refused": [],
+     "held": [
+      {
+       "name": "bring-a-tool-server",
+       "version": 2
+      }
+     ]
+    },
+    "skill": "bring-a-tool-server"
+   },
+   "expect": {
+    "text": "REHEARSE THIS STEP. This is a rehearsal: do nothing and change nothing. Every tool is shut for this answer. You did this step in a job and it went badly. For this answer you hold a draft of a new version of the skill bring-a-tool-server in place of the one you hold. Following that draft, write in order exactly what you would do to do the step now, and for each numbered line say how it would be made true and how a check could see it.\nTHE STEP: Add the server.\nWHAT WENT BADLY:\nA check handed the step back 3 times."
+   }
+  },
+  {
+   "name": "better_rehearse_ask: one line, handed back once",
+   "kind": "better_rehearse_ask",
+   "input": {
+    "step": {
+     "key": "o2",
+     "n": 2,
+     "words": "Find tomorrow's forecast for Denver",
+     "by": "librarian",
+     "backs": 1,
+     "refused": [
+      {
+       "statement": "The reply names the source of the forecast",
+       "why": "no source is named"
+      }
+     ],
+     "held": [
+      {
+       "name": "search-the-web",
+       "version": 1
+      }
+     ]
+    },
+    "skill": "search-the-web"
+   },
+   "expect": {
+    "text": "REHEARSE THIS STEP. This is a rehearsal: do nothing and change nothing. Every tool is shut for this answer. You did this step in a job and it went badly. For this answer you hold a draft of a new version of the skill search-the-web in place of the one you hold. Following that draft, write in order exactly what you would do to do the step now, and for each numbered line say how it would be made true and how a check could see it.\nTHE STEP: Find tomorrow's forecast for Denver.\nWHAT WENT BADLY:\n1. The reply names the source of the forecast.\nA check handed the step back 1 time."
+   }
+  },
+  {
+   "name": "better_rehearse_ask: no step",
+   "kind": "better_rehearse_ask",
+   "input": {
+    "step": null,
+    "skill": "x"
+   },
+   "expect": {
+    "text": "REHEARSE THIS STEP. This is a rehearsal: do nothing and change nothing. Every tool is shut for this answer. You did this step in a job and it went badly. For this answer you hold a draft of a new version of the skill x in place of the one you hold. Following that draft, write in order exactly what you would do to do the step now, and for each numbered line say how it would be made true and how a check could see it.\nTHE STEP: \nWHAT WENT BADLY:\n"
+   }
+  },
+  {
+   "name": "better_judge_ask: the answer is trimmed",
+   "kind": "better_judge_ask",
+   "input": {
+    "step": {
+     "key": "o2",
+     "n": 2,
+     "words": "Find tomorrow's forecast for Denver",
+     "by": "librarian",
+     "backs": 2,
+     "refused": [
+      {
+       "statement": "The reply names the source of the forecast",
+       "why": "no source is named"
+      },
+      {
+       "statement": "The reply gives a high and a low",
+       "why": ""
+      }
+     ],
+     "held": [
+      {
+       "name": "search-the-web",
+       "version": 1
+      }
+     ]
+    },
+    "skill": "search-the-web",
+    "answer": "  I would search, then name the source in the reply.  "
+   },
+   "expect": {
+    "text": "JUDGE THIS REHEARSAL. An agent was handed a step that went badly, holding a draft of a new version of the skill search-the-web, with every tool shut. It wrote what it would do. You did not write its answer and you change nothing. Say `good` only when its answer shows plainly how every numbered line would be made true and gives a check something to see. Otherwise say `revise` and list each line that would still not be seen, one line each.\nTHE STEP: Find tomorrow's forecast for Denver.\nWHAT WENT BADLY:\n1. The reply names the source of the forecast.\n2. The reply gives a high and a low.\nA check handed the step back 2 times.\nWHAT THE AGENT WROTE: I would search, then name the source in the reply."
+   }
+  },
+  {
+   "name": "better_judge_ask: a long answer is cut",
+   "kind": "better_judge_ask",
+   "input": {
+    "step": {
+     "key": "o1",
+     "n": 1,
+     "words": "Add the server",
+     "by": "toolkeeper",
+     "backs": 3,
+     "refused": [],
+     "held": [
+      {
+       "name": "bring-a-tool-server",
+       "version": 2
+      }
+     ]
+    },
+    "skill": "bring-a-tool-server",
+    "answer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expect": {
+    "text": "JUDGE THIS REHEARSAL. An agent was handed a step that went badly, holding a draft of a new version of the skill bring-a-tool-server, with every tool shut. It wrote what it would do. You did not write its answer and you change nothing. Say `good` only when its answer shows plainly how every numbered line would be made true and gives a check something to see. Otherwise say `revise` and list each line that would still not be seen, one line each.\nTHE STEP: Add the server.\nWHAT WENT BADLY:\nA check handed the step back 3 times.\nWHAT THE AGENT WROTE: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "name": "better_judge_ask: no answer",
+   "kind": "better_judge_ask",
+   "input": {
+    "step": {
+     "key": "o2",
+     "n": 2,
+     "words": "Find tomorrow's forecast for Denver",
+     "by": "librarian",
+     "backs": 2,
+     "refused": [
+      {
+       "statement": "The reply names the source of the forecast",
+       "why": "no source is named"
+      },
+      {
+       "statement": "The reply gives a high and a low",
+       "why": ""
+      }
+     ],
+     "held": [
+      {
+       "name": "search-the-web",
+       "version": 1
+      }
+     ]
+    },
+    "skill": "search-the-web",
+    "answer": null
+   },
+   "expect": {
+    "text": "JUDGE THIS REHEARSAL. An agent was handed a step that went badly, holding a draft of a new version of the skill search-the-web, with every tool shut. It wrote what it would do. You did not write its answer and you change nothing. Say `good` only when its answer shows plainly how every numbered line would be made true and gives a check something to see. Otherwise say `revise` and list each line that would still not be seen, one line each.\nTHE STEP: Find tomorrow's forecast for Denver.\nWHAT WENT BADLY:\n1. The reply names the source of the forecast.\n2. The reply gives a high and a low.\nA check handed the step back 2 times.\nWHAT THE AGENT WROTE: "
+   }
+  },
+  {
+   "name": "better_result: security clear, the critic says good: better",
+   "kind": "better_result",
+   "input": {
+    "read": {
+     "verdict": "clear",
+     "why": "",
+     "points": []
+    },
+    "read_note": "",
+    "judged": {
+     "verdict": "good",
+     "why": "",
+     "points": []
+    },
+    "judged_note": null,
+    "cents_before": 4,
+    "cents_rehearsal": 1
+   },
+   "expect": {
+    "result": {
+     "state": "better",
+     "says": "Tried: holding this draft, the agent would do the step better.",
+     "security": "Security read the draft and had nothing to add.",
+     "security_points": [],
+     "trust": "Trust: the critic judged that the agent's answer shows how every line the check did not see would be made true.",
+     "points": [],
+     "cost": "Cost: the rehearsal cost $0.01; the step's last try cost $0.04. A rehearsal uses no tools, so this is not what doing the step would cost.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Trust: the critic judged that the agent's answer shows how every line the check did not see would be made true."
+    ],
+    "again": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: security has concerns, the critic says good: better, the concerns shown",
+   "kind": "better_result",
+   "input": {
+    "read": {
+     "verdict": "concerns",
+     "why": "",
+     "points": [
+      "It names a server by its address",
+      "It asks for a key"
+     ]
+    },
+    "read_note": "",
+    "judged": {
+     "verdict": "good",
+     "why": "",
+     "points": []
+    },
+    "judged_note": null,
+    "cents_before": 12,
+    "cents_rehearsal": 0
+   },
+   "expect": {
+    "result": {
+     "state": "better",
+     "says": "Tried: holding this draft, the agent would do the step better.",
+     "security": "Security read the draft and has concerns for you to read.",
+     "security_points": [
+      "It names a server by its address",
+      "It asks for a key"
+     ],
+     "trust": "Trust: the critic judged that the agent's answer shows how every line the check did not see would be made true.",
+     "points": [],
+     "cost": "Cost: the rehearsal cost $0.00; the step's last try cost $0.12. A rehearsal uses no tools, so this is not what doing the step would cost.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Security: It names a server by its address",
+     "Security: It asks for a key"
+    ],
+    "again": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: the critic says revise on two points: not better",
+   "kind": "better_result",
+   "input": {
+    "read": {
+     "verdict": "clear",
+     "why": "",
+     "points": []
+    },
+    "read_note": "",
+    "judged": {
+     "verdict": "revise",
+     "why": "",
+     "points": [
+      "Line 1: no source would be named",
+      "Line 2:   the low is   missing"
+     ]
+    },
+    "judged_note": null,
+    "cents_before": 4,
+    "cents_rehearsal": 2
+   },
+   "expect": {
+    "result": {
+     "state": "not_better",
+     "says": "Tried: this draft did not do better. It is shown as it is, and you decide.",
+     "security": "Security read the draft and had nothing to add.",
+     "security_points": [],
+     "trust": "Trust: the critic judged that the step would still fall short, on 2 points.",
+     "points": [
+      "Line 1: no source would be named",
+      "Line 2: the low is missing"
+     ],
+     "cost": "Cost: the rehearsal cost $0.02; the step's last try cost $0.04. A rehearsal uses no tools, so this is not what doing the step would cost.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Line 1: no source would be named",
+     "Line 2: the low is missing"
+    ],
+    "again": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: one point, and the step's cost was not recorded",
+   "kind": "better_result",
+   "input": {
+    "read": {
+     "verdict": "clear",
+     "why": "",
+     "points": []
+    },
+    "read_note": "",
+    "judged": {
+     "verdict": "revise",
+     "why": "",
+     "points": [
+      "Line 1 still not seen"
+     ]
+    },
+    "judged_note": null,
+    "cents_before": null,
+    "cents_rehearsal": 2
+   },
+   "expect": {
+    "result": {
+     "state": "not_better",
+     "says": "Tried: this draft did not do better. It is shown as it is, and you decide.",
+     "security": "Security read the draft and had nothing to add.",
+     "security_points": [],
+     "trust": "Trust: the critic judged that the step would still fall short, on 1 point.",
+     "points": [
+      "Line 1 still not seen"
+     ],
+     "cost": "Cost: the rehearsal cost $0.02; what the step cost was not recorded. A rehearsal uses no tools, so this is not what doing the step would cost.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Line 1 still not seen"
+    ],
+    "again": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: revise with no points: the reason is the trust line",
+   "kind": "better_result",
+   "input": {
+    "read": {
+     "verdict": "clear",
+     "why": "",
+     "points": []
+    },
+    "read_note": "",
+    "judged": {
+     "verdict": "revise",
+     "why": "",
+     "points": []
+    },
+    "judged_note": null,
+    "cents_before": 1,
+    "cents_rehearsal": 1
+   },
+   "expect": {
+    "result": {
+     "state": "not_better",
+     "says": "Tried: this draft did not do better. It is shown as it is, and you decide.",
+     "security": "Security read the draft and had nothing to add.",
+     "security_points": [],
+     "trust": "Trust: the critic judged that the step would still fall short, on 0 points.",
+     "points": [],
+     "cost": "Cost: the rehearsal cost $0.01; the step's last try cost $0.01. A rehearsal uses no tools, so this is not what doing the step would cost.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Trust: the critic judged that the step would still fall short, on 0 points."
+    ],
+    "again": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: security says stop: not better, not rehearsed",
+   "kind": "better_result",
+   "input": {
+    "read": {
+     "verdict": "stop",
+     "why": "",
+     "points": [
+      "It sends the reply to a server outside this world"
+     ]
+    },
+    "read_note": "",
+    "judged": null,
+    "judged_note": null,
+    "cents_before": null,
+    "cents_rehearsal": null
+   },
+   "expect": {
+    "result": {
+     "state": "not_better",
+     "says": "Tried: this draft did not do better. It is shown as it is, and you decide.",
+     "security": "Security read the draft and says it must not be used.",
+     "security_points": [
+      "It sends the reply to a server outside this world"
+     ],
+     "trust": "Trust: not rehearsed, because security says the draft must not be used.",
+     "points": [],
+     "cost": "Cost: there was no rehearsal to count.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Security: It sends the reply to a server outside this world"
+    ],
+    "again": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: many long points are cut to six",
+   "kind": "better_result",
+   "input": {
+    "read": {
+     "verdict": "concerns",
+     "why": "",
+     "points": [
+      "It names a server by its address",
+      "It asks for a key"
+     ]
+    },
+    "read_note": "",
+    "judged": {
+     "verdict": "revise",
+     "why": "",
+     "points": [
+      "point 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     ]
+    },
+    "judged_note": null,
+    "cents_before": 250,
+    "cents_rehearsal": 103
+   },
+   "expect": {
+    "result": {
+     "state": "not_better",
+     "says": "Tried: this draft did not do better. It is shown as it is, and you decide.",
+     "security": "Security read the draft and has concerns for you to read.",
+     "security_points": [
+      "It names a server by its address",
+      "It asks for a key"
+     ],
+     "trust": "Trust: the critic judged that the step would still fall short, on 6 points.",
+     "points": [
+      "point 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "point 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     ],
+     "cost": "Cost: the rehearsal cost $1.03; the step's last try cost $2.50. A rehearsal uses no tools, so this is not what doing the step would cost.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Security: It names a server by its address",
+     "Security: It asks for a key",
+     "point 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "point 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "point 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "point 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "point 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "point 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    "again": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: security away, the critic says good",
+   "kind": "better_result",
+   "input": {
+    "read": null,
+    "read_note": "the security agent is not here",
+    "judged": {
+     "verdict": "good",
+     "why": "",
+     "points": []
+    },
+    "judged_note": null,
+    "cents_before": 4,
+    "cents_rehearsal": 1
+   },
+   "expect": {
+    "result": {
+     "state": "better",
+     "says": "Tried: holding this draft, the agent would do the step better.",
+     "security": "Security did not read the draft: the security agent is not here.",
+     "security_points": [],
+     "trust": "Trust: the critic judged that the agent's answer shows how every line the check did not see would be made true.",
+     "points": [],
+     "cost": "Cost: the rehearsal cost $0.01; the step's last try cost $0.04. A rehearsal uses no tools, so this is not what doing the step would cost.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Trust: the critic judged that the agent's answer shows how every line the check did not see would be made true."
+    ],
+    "again": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: security silent and the agent away: not tried",
+   "kind": "better_result",
+   "input": {
+    "read": null,
+    "read_note": "the security agent did not answer in time",
+    "judged": null,
+    "judged_note": "The agent that did the step is not here, so the step was not rehearsed.",
+    "cents_before": null,
+    "cents_rehearsal": null
+   },
+   "expect": {
+    "result": {
+     "state": "not_tried",
+     "says": "Not tried. The agent that did the step is not here, so the step was not rehearsed.",
+     "security": "Security did not read the draft: the security agent did not answer in time.",
+     "security_points": [],
+     "trust": "Trust: not judged. The agent that did the step is not here, so the step was not rehearsed.",
+     "points": [],
+     "cost": "Cost: there was no rehearsal to count.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Trust: not judged. The agent that did the step is not here, so the step was not rehearsed."
+    ],
+    "again": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: nothing at all: the default words",
+   "kind": "better_result",
+   "input": {
+    "read": null,
+    "read_note": "",
+    "judged": null,
+    "judged_note": null,
+    "cents_before": null,
+    "cents_rehearsal": null
+   },
+   "expect": {
+    "result": {
+     "state": "not_tried",
+     "says": "Not tried.",
+     "security": "Security did not read the draft: the security agent is not here.",
+     "security_points": [],
+     "trust": "Trust: not judged. The critic is not here, so the rehearsal was not judged.",
+     "points": [],
+     "cost": "Cost: there was no rehearsal to count.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Trust: not judged. The critic is not here, so the rehearsal was not judged."
+    ],
+    "again": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: the agent did not answer",
+   "kind": "better_result",
+   "input": {
+    "read": {
+     "verdict": "clear",
+     "why": "",
+     "points": []
+    },
+    "read_note": "",
+    "judged": null,
+    "judged_note": "The agent that did the step did not answer in time, so the step was not rehearsed.",
+    "cents_before": 3,
+    "cents_rehearsal": null
+   },
+   "expect": {
+    "result": {
+     "state": "not_tried",
+     "says": "Not tried. The agent that did the step did not answer in time, so the step was not rehearsed.",
+     "security": "Security read the draft and had nothing to add.",
+     "security_points": [],
+     "trust": "Trust: not judged. The agent that did the step did not answer in time, so the step was not rehearsed.",
+     "points": [],
+     "cost": "Cost: there was no rehearsal to count.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Trust: not judged. The agent that did the step did not answer in time, so the step was not rehearsed."
+    ],
+    "again": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: the critic's answer could not be read",
+   "kind": "better_result",
+   "input": {
+    "read": {
+     "verdict": "clear",
+     "why": "",
+     "points": []
+    },
+    "read_note": "",
+    "judged": null,
+    "judged_note": "The critic's answer could not be read as a judgement, so the rehearsal was not judged.",
+    "cents_before": 3,
+    "cents_rehearsal": 1
+   },
+   "expect": {
+    "result": {
+     "state": "not_tried",
+     "says": "Not tried. The critic's answer could not be read as a judgement, so the rehearsal was not judged.",
+     "security": "Security read the draft and had nothing to add.",
+     "security_points": [],
+     "trust": "Trust: not judged. The critic's answer could not be read as a judgement, so the rehearsal was not judged.",
+     "points": [],
+     "cost": "Cost: the rehearsal cost $0.01; the step's last try cost $0.03. A rehearsal uses no tools, so this is not what doing the step would cost.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Trust: not judged. The critic's answer could not be read as a judgement, so the rehearsal was not judged."
+    ],
+    "again": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: no draft was written",
+   "kind": "better_result",
+   "input": {
+    "read": null,
+    "read_note": "there was nothing to read",
+    "judged": null,
+    "judged_note": "The critic wrote no draft of this skill, so there was nothing to try.",
+    "cents_before": null,
+    "cents_rehearsal": null
+   },
+   "expect": {
+    "result": {
+     "state": "not_tried",
+     "says": "Not tried. The critic wrote no draft of this skill, so there was nothing to try.",
+     "security": "Security did not read the draft: there was nothing to read.",
+     "security_points": [],
+     "trust": "Trust: not judged. The critic wrote no draft of this skill, so there was nothing to try.",
+     "points": [],
+     "cost": "Cost: there was no rehearsal to count.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Trust: not judged. The critic wrote no draft of this skill, so there was nothing to try."
+    ],
+    "again": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: no step held the skill",
+   "kind": "better_result",
+   "input": {
+    "read": null,
+    "read_note": "there was nothing to read",
+    "judged": null,
+    "judged_note": "No step that went badly was done holding this skill, so there was nothing to rehearse.",
+    "cents_before": null,
+    "cents_rehearsal": null
+   },
+   "expect": {
+    "result": {
+     "state": "not_tried",
+     "says": "Not tried. No step that went badly was done holding this skill, so there was nothing to rehearse.",
+     "security": "Security did not read the draft: there was nothing to read.",
+     "security_points": [],
+     "trust": "Trust: not judged. No step that went badly was done holding this skill, so there was nothing to rehearse.",
+     "points": [],
+     "cost": "Cost: there was no rehearsal to count.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Trust: not judged. No step that went badly was done holding this skill, so there was nothing to rehearse."
+    ],
+    "again": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_result: the owner stopped the try after security read it",
+   "kind": "better_result",
+   "input": {
+    "read": {
+     "verdict": "concerns",
+     "why": "",
+     "points": [
+      "It names a server by its address",
+      "It asks for a key"
+     ]
+    },
+    "read_note": "",
+    "judged": null,
+    "judged_note": "You stopped the try, so the draft is shown as it is.",
+    "cents_before": null,
+    "cents_rehearsal": null
+   },
+   "expect": {
+    "result": {
+     "state": "not_tried",
+     "says": "Not tried. You stopped the try, so the draft is shown as it is.",
+     "security": "Security read the draft and has concerns for you to read.",
+     "security_points": [
+      "It names a server by its address",
+      "It asks for a key"
+     ],
+     "trust": "Trust: not judged. You stopped the try, so the draft is shown as it is.",
+     "points": [],
+     "cost": "Cost: there was no rehearsal to count.",
+     "later": "Recall, Efficiency and Experience are not measured for one step yet."
+    },
+    "reasons": [
+     "Security: It names a server by its address",
+     "Security: It asks for a key"
+    ],
+    "again": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "name": "better_again_ask: two reasons",
+   "kind": "better_again_ask",
+   "input": {
+    "skill": "search-the-web",
+    "agent": "librarian",
+    "why": [
+     "Security: It asks for a key",
+     "Line 1: no source would be named"
+    ]
+   },
+   "expect": {
+    "text": "WRITE THIS DRAFT AGAIN. Your draft of a new version of the skill search-the-web was tried and did not do better. Write it again with your propose tool (kind: skill, name: search-the-web, for: librarian), changing what these reasons call for and nothing else. Say in the draft what changed and why. Publish nothing.\nTHE REASONS:\n1. Security: It asks for a key.\n2. Line 1: no source would be named."
+   }
+  },
+  {
+   "name": "better_again_ask: no reasons",
+   "kind": "better_again_ask",
+   "input": {
+    "skill": "search-the-web",
+    "agent": "librarian",
+    "why": []
+   },
+   "expect": {
+    "text": "WRITE THIS DRAFT AGAIN. Your draft of a new version of the skill search-the-web was tried and did not do better. Write it again with your propose tool (kind: skill, name: search-the-web, for: librarian), changing what these reasons call for and nothing else. Say in the draft what changed and why. Publish nothing.\nTHE REASONS:\n"
+   }
+  },
+  {
+   "name": "better_again_ask: reasons are folded and stopped",
+   "kind": "better_again_ask",
+   "input": {
+    "skill": "search-the-web",
+    "agent": "librarian",
+    "why": [
+     "a  reason with   spaces and no stop",
+     "done."
+    ]
+   },
+   "expect": {
+    "text": "WRITE THIS DRAFT AGAIN. Your draft of a new version of the skill search-the-web was tried and did not do better. Write it again with your propose tool (kind: skill, name: search-the-web, for: librarian), changing what these reasons call for and nothing else. Say in the draft what changed and why. Publish nothing.\nTHE REASONS:\n1. a reason with spaces and no stop.\n2. done."
    }
   }
  ]

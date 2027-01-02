@@ -153,6 +153,12 @@ def skill_words(words: str, text: str) -> str:
     return "\n\nTHE SKILL you follow here — " + str(words or "") + ":\n" + str(text or "")
 
 
+def skill_is(held: str, named: str) -> bool:
+    """Is a held skill the one named? A skill's shelf name may end in `.skill`; the case is not told apart."""
+    cut = lambda n: (str(n or "").lower()[:-6] if str(n or "").lower().endswith(".skill") else str(n or "").lower())   # noqa: E731
+    return bool(cut(named)) and cut(held) == cut(named)
+
+
 def held_skill_words(words: str, text: str) -> str:
     """A skill the agent HOLDS (its template names it), as it is added to the system words of every thought."""
     return "\n\nA SKILL you hold — " + str(words or "") + ":\n" + str(text or "")

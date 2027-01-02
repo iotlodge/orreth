@@ -9,7 +9,7 @@
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 50
+    "version": 51
    }
   },
   {
@@ -97,12 +97,13 @@
      "spine_standins",
      "spine_states",
      "spine_tool_calls",
+     "spine_tries",
      "spine_verdicts",
      "spine_watches",
      "spine_wear",
      "spine_world"
     ],
-    "count": 83
+    "count": 84
    }
   }
  ]
