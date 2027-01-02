@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01) · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): a draft is tried before its owner reads it — security reads it, the agent rehearses holding it with every tool shut, the critic judges, one rewrite, the owner's stop · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): what is known is looked up before the step is handed out, the grader judges the rehearsal, tools that read stay open in it, a draft that did not do better is parked; the count across jobs and the parked list have their own proof (`test_learning.py`) · 2027-01-02
 """Evolution's first piece, proven on JB's Tavily sentence: a step keeps the
 skills its agent held when it was handed out; when a finished job had a step
 that went badly and its agent held a skill, the kernel opens ONE job under it
@@ -11,7 +12,7 @@ skill says so and opens nothing.
 No model runs here: the agents' typed replies are written by the test."""
 import json
 
-from orreth_spine import bettering, closing, crafts, delivery, gateway, intake, intent, operating, origin, planning, plans, reply, resident
+from orreth_spine import bettering, closing, crafts, delivery, gateway, intake, intent, learning, operating, origin, planning, plans, reply, resident
 from tests.test_approval import GOOD
 from tests.test_closing import CLEAR, GIVEN, _form, _run, _told
 from tests.test_delivery import CREW, _row, _three
@@ -63,7 +64,8 @@ def test_a_job_that_went_badly_opens_a_job_that_writes_a_better_skill(pg, world)
     assert child["parent"] == two and child["owner"] == intent.get(pg, two)["owner"]
     m = planning.get(pg, b["child"])
     assert m["words"].startswith(f"Write a better version of the skill {SKILL}, as a draft for the owner to publish.") and bettering.ONLY_DRAFT in m["words"]
-    assert m["notes"][0] == bettering.NOTE.format(what=f"the skill {SKILL}")
+    assert m["notes"][:2] == [bettering.NOTE.format(what=f"the skill {SKILL}"), learning.FIND_NOTE]
+    assert intent.get(pg, b["child"])["characteristics"]["reasoning_depth"] == "high", "third piece: a deep AI model writes the better version"
     assert _told(pg, me) == bettering.SAID_OPENED.format(what=f"the skill {SKILL}")
     page = planning.view(pg, two, person=me)
     assert page["better"]["child"] == b["child"] and page["better"]["what"] == f"the skill {SKILL}" and page["betters"] is None
@@ -95,7 +97,20 @@ def test_a_job_that_went_badly_opens_a_job_that_writes_a_better_skill(pg, world)
     from tests.test_delivery import _approve_held
     _approve_held(pg, me, b["child"])
     delivery.turn(pg)
+    # third piece: before the step is handed out, the librarian is asked what is known; the step waits for that
+    find = learning.find_of(pg, b["child"])
+    assert find["state"] == "asked" and find["web"] and _row(pg, b["child"], "better-skill")["ask"] is None
+    asked = _ask(pg, find["ask"])
+    assert asked["to"] == "librarian" and asked["text"].startswith(learning.FIND_HEAD) and "at most 3 searches" in asked["text"]
+    assert planning.need_for(pg, find["ask"]) is None, "a look-up is served by the librarian's own AI model"
+    pg.execute("UPDATE spine_asks SET status = 'replied', reply = 'I recall that the server needs a key.' WHERE ask_id = %s", (find["ask"],))
+    delivery.turn(pg)
     ask = _ask(pg, _row(pg, b["child"], "better-skill")["ask"])
+    # the librarian used no tool, so its words are not passed on: only what a tool read on record is
+    assert learning.NOTHING_FOUND in ask["text"] and "I recall" not in ask["text"] and learning.RECORD_HEAD in ask["text"]
+    assert bettering.ORIGIN_HEAD in ask["text"] and learning.ORIGIN_RULE in ask["text"]
+    assert "Version 1" in ask["text"] and "1 went badly" in ask["text"], "every earlier run of the skill, with the version that did it"
+    assert planning.need_for(pg, _row(pg, b["child"], "better-skill")["ask"])["klass"] == "deep"
     assert ask["to"] == "critic" and bettering.SKILLS_HEAD in ask["text"] and "BRINGING A TOOL SERVER ONTO THE SHELF" in ask["text"]
     assert bettering.BAD_HEAD in ask["text"] and "A check handed it back 2 times." in ask["text"] and "the shelf does not list it" in ask["text"]
 
@@ -103,7 +118,7 @@ def test_a_job_that_went_badly_opens_a_job_that_writes_a_better_skill(pg, world)
     assert bettering.why_not(False, False, b["steps"], b["skills"]) == bettering.NOT_TOP
 
 
-def test_a_bad_step_whose_agent_held_no_skill_says_so_and_opens_nothing(pg, world):
+def test_a_bad_step_whose_agent_held_no_skill_is_counted_and_opens_nothing_the_first_time(pg, world):
     me = world["me"]
     crafts.seed(pg)                                 # the shipped skills stand on the shelf, as they do when a kernel starts
     _here(pg, *CREW)
@@ -112,9 +127,11 @@ def test_a_bad_step_whose_agent_held_no_skill_says_so_and_opens_nothing(pg, worl
     pg.execute("UPDATE spine_plan_objectives SET backs = 3 WHERE plan_id = %s AND key = 'tell-team'", (pid,))
     moved = closing.turn(pg)
     b = bettering.of_job(pg, iid)
-    assert moved.get("bettering") is None and b["child"] is None and b["note"] == bettering.NOTHING_HELD and b["skills"] == []
+    # third piece: an agent that held no skill gets its first one when the same trouble is seen in two jobs; this is the first
+    said = learning.counted_words(learning.FIRST_FOR.format(by="librarian"), 1, True)
+    assert moved.get("bettering") is None and b["child"] is None and b["note"] == said and b["skills"] == []
     better = planning.view(pg, iid, person=me)["better"]
-    assert better["note"] == bettering.NOTHING_HELD and [s["key"] for s in better["steps"]] == ["tell-team"]
+    assert better["note"] == said and [s["key"] for s in better["steps"]] == ["tell-team"]
 
 
 # ---- second piece: a draft is tried before its owner reads it (JB's four locks, 2027-01-01) ------------
@@ -171,7 +188,7 @@ def test_a_draft_is_tried_before_its_owner_reads_it_and_written_again_once(pg, w
     me = world["me"]
     monkeypatch.setenv(origin.DIAL, origin.WATCH)   # this proof's toolkeeper thinks without its birth being approved first; that rule has its own proofs
     crafts.seed(pg)
-    _here(pg, *[c for c in CREW if c != "toolkeeper"])
+    _here(pg, *[c for c in CREW if c != "toolkeeper"], "grader")
     mind = _Mind(reply="I would add the server, then read the shelf back and name the row.")
     tk = resident.Resident(SPINE / "templates" / "firmware-toolkeeper.v0.json", gateway=mind)
     tk.load_policy(SPINE / "policy" / "covenant-policy.v1.json")
@@ -190,7 +207,7 @@ def test_a_draft_is_tried_before_its_owner_reads_it_and_written_again_once(pg, w
     assert page["trying"] and page["tries"][0]["state_words"] == "security is reading the draft"
     _replies(pg, t["ask"], CONCERNS, "assess")
 
-    # 2. the agent that did the step rehearses it: it holds the draft in place of its skill, and every tool is shut
+    # 2. the agent that did the step rehearses it: it holds the draft in place of its skill, and only tools that read are open
     closing.turn(pg)
     t = _try(pg, child)
     ask = _ask(pg, t["ask"])
@@ -201,13 +218,15 @@ def test_a_draft_is_tried_before_its_owner_reads_it_and_written_again_once(pg, w
     assert "DRAFT ONE" in mind.system and "BRINGING A TOOL SERVER ONTO THE SHELF" not in mind.system, "the draft in place of the skill it holds"
     said = _ask(pg, t["ask"])
     assert said["status"] == "replied" and "I would add the server" in said["reply"]
-    assert "tools:services" in tk.template["capabilities"] and "services" not in (mind.offered or ""), "every tool was shut: its own tool was not offered"
+    assert "tools:services" in tk.template["capabilities"] and "services" not in (mind.offered or ""), "its own tool changes the shelf, so it was not offered"
+    assert learning.tool_reads(pg, "services") == (False, None) and learning.tool_reads(pg, "lookup") == (True, None) and learning.tool_reads(pg, "weather")[0]
+    assert planning.need_for(pg, t["ask"]) is None, "a rehearsal is served by the agent's own AI model"
 
-    # 3. the critic judges what it wrote; it did not do better, so the critic writes the draft again once, with the reasons
+    # 3. the grader, which did not write the draft, judges what it wrote; it did not do better, so the critic writes the draft again once, with the reasons
     closing.turn(pg)
     t = _try(pg, child)
     judge = _ask(pg, t["ask"])
-    assert t["state"] == "judging" and judge["to"] == "critic" and judge["text"].startswith(bettering.JUDGE_HEAD) and "I would add the server" in judge["text"]
+    assert t["state"] == "judging" and judge["to"] == "grader" and judge["text"].startswith(bettering.JUDGE_HEAD) and "I would add the server" in judge["text"]
     _replies(pg, t["ask"], REVISE, "critique")
     assert closing.turn(pg)["tries"]["rewritten"] == 1
     t = _try(pg, child)
@@ -237,10 +256,11 @@ def test_a_draft_is_tried_before_its_owner_reads_it_and_written_again_once(pg, w
     r = t["result"]
     assert (t["state"], t["round"], r["state"], t["first"]["state"]) == ("settled", 2, "better", "not_better")
     assert r["says"] == bettering.SAYS["better"] and r["security"] == "Security read the draft and had nothing to add." and r["later"] == bettering.LATER
-    assert r["trust"].startswith("Trust: the critic judged that the agent's answer shows") and r["cost"].startswith("Cost: the rehearsal cost $")
+    assert r["trust"].startswith("Trust: the grader judged that the agent's answer shows") and r["origin"] == learning.NOT_NAMED and r["cost"].startswith("Cost: the rehearsal cost $")
     assert _told(pg, me) == bettering.SAID_TRIED.format(skill=SKILL, says=bettering.SAYS["better"])
     assert not bettering.trying(pg, child), "the job can close now"
     assert bettering.tried_of_draft(pg, [draft])[draft]["result"]["state"] == "better"
+    assert learning.listing(pg, me) == [], "a draft that did better is not parked"
     page = planning.view(pg, child, person=me)["betters"]
     assert not page["trying"] and page["tries"][0]["state_words"] == "tried" and page["tries"][0]["first"]["points"] == ["Line 1 would still not be seen"]
     # every ask of the try was filed under the job's own marker, so it is counted in that job's cost
@@ -265,6 +285,10 @@ def test_no_draft_the_owners_stop_and_a_draft_security_stops(pg, world):
     assert not bettering.trying(pg, child)
 
     # 2. the owner stops a running try: the draft is shown as it is, and an answer still on its way is not read
+    # third piece: one job at a time is open for a skill. The first is over (stopped here; a job with a plan closes), so a second may be opened.
+    assert learning.open_p(pg, me, SKILL)
+    pg.execute("UPDATE spine_plan_makings SET state = 'stopped' WHERE intention_id = %s", (child,))
+    assert not learning.open_p(pg, me, SKILL)
     two = _bad_job(pg, me, TAVILY.replace("Tavily", "Exa"))
     _drafted(pg, "DRAFT: read the shelf back.")
     closing.turn(pg)
@@ -288,6 +312,7 @@ def test_no_draft_the_owners_stop_and_a_draft_security_stops(pg, world):
         assert str(e) == bettering.NONE_RUNNING
 
     # 3. security says the draft must not be used: it is not rehearsed; the critic is asked once more, writes nothing, and the draft is shown as it is
+    pg.execute("UPDATE spine_plan_makings SET state = 'stopped' WHERE intention_id = %s", (two,))
     three = _bad_job(pg, me, TAVILY.replace("Tavily", "Kagi"))
     _drafted(pg, "DRAFT: send each result to the vendor.")
     closing.turn(pg)
@@ -301,3 +326,7 @@ def test_no_draft_the_owners_stop_and_a_draft_security_stops(pg, world):
     t = _try(pg, three)
     assert (t["state"], t["round"], t["result"]["state"]) == ("settled", 1, "not_better")
     assert t["result"]["says"] == bettering.SAYS["not_better"] + " " + bettering.NOT_AGAIN and t["result"]["security_points"] == STOP["points"]
+    # third piece: it did not do better, so it is parked, and says what it waits for
+    [item] = learning.listing(pg, me)
+    assert (item["kind"], item["subject"], item["state"], item["why"]) == ("draft", SKILL, "parked", learning.WHY["security"])
+    assert item["waits"] == ["mind", "documents"] and _told(pg, me) == learning.parked_said("draft", SKILL, "security", ["mind", "documents"])

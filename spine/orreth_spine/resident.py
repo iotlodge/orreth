@@ -34,6 +34,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): `spine_sessions.put_away_at` · `put_away_by` (schema 49) · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): at its start an agent also holds the skills it was given (`granting.given`) · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): an ask that is a rehearsal is served holding the draft in place of the skill, with every tool shut (`bettering.rehearsing`) · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): a rehearsal and a look-up are served with only tools that read (`learning.tool_reads`, the door's `reading`); the grader may judge a rehearsal, which is another agent's words · 2027-01-02
 """The resident body v0 (canon 0004): one governed body for every mind.
 
 Born from a versioned TEMPLATE artifact; the SAME identity in every life
@@ -110,6 +111,7 @@ _CHIP_FUNCTIONS = {"identify": "identity", "secure": "security"}   # Phase 8 sp6
 # 0.3.0 B1: the laws every agent is handed live in `hull.py` now, pure, shared with the Rust firmware hull by fixture
 from . import hull as _hull
 from . import bettering as _bettering   # noqa: E402 — evolution, second piece: a rehearsal is served holding a draft
+from . import learning as _learning     # noqa: E402 — evolution, third piece: a look-up and a rehearsal may only read
 from .hull import (COMMON_LAWS, COVENANT_SLICE, DUTY_LAW, GOVERNED_ACTS_LAW,   # noqa: E402,F401 — still read from here by name
                    W26_STEP, W26_WORDS)
 HUMAN_ZONE_DIAL = "SPINE_HUMAN_ZONE"          # W12: the ground's default human zone
@@ -981,7 +983,7 @@ class Resident:
 
         def think(s: _State, node: dict | None = None) -> dict:
             node = node or {}
-            if self.function == "grade" and not s.get("read"):
+            if self.function == "grade" and not s.get("read") and not node.get("judge"):   # evolution, third piece: a step with its own judgement (a rehearsal, judged from the ask itself) is another agent's words, never the grader's own
                 # scribe-class (covenant rule 2): with nothing but my own
                 # words in view there is nothing I may grade — refused
                 # before any thinking, honestly
@@ -1023,7 +1025,12 @@ class Resident:
                         system += _hull.held_skill_words(sk["manifest"].get("words") or "", sk["manifest"].get("text") or "")
                 if rehearsal:
                     system += _hull.held_skill_words(rehearsal["words"], rehearsal["text"])
-                    worn.append(f"rehearsing with the draft of the skill {rehearsal['skill']}; every tool shut")
+                    worn.append(f"rehearsing with the draft of the skill {rehearsal['skill']}; only tools that read are open")
+                finding = None                         # evolution, third piece: this ask looks up what is known — only tools that read are open, counted at the door
+                if str(s.get("text") or "").startswith(_learning.FIND_HEAD):
+                    finding = _learning.finding(self._serve_conn, self._current_ask)
+                    if finding:
+                        worn.append("looking up what is known; only tools that read are open" + ("" if finding["web"] else ", and no web search"))
                 if getattr(self, "held_said", None):   # … and what was left out at birth is said, never silent
                     worn.append("not held: " + "; ".join(self.held_said))
                 system += "\n\n" + self.seat_words(self._serve_conn, self._current_ask)
@@ -1038,8 +1045,10 @@ class Resident:
                 if node.get("mind"):                   # Phase 8 sp3: the node pins the stall it thinks with
                     mind = dict(mind, pin=str(node["mind"]))
                     worn.append(f"mind pinned to the {node['mind']} stall")
-                if rehearsal:
-                    caps = [c for c in caps if not c.startswith("tools:")]
+                reading = None                         # evolution, third piece: an answer that may only read (a rehearsal, a look-up)
+                if rehearsal or finding:
+                    caps = [c for c in caps if not c.startswith("tools:") or _learning.tool_reads(self._serve_conn, c[6:])[0]]
+                    reading = {"web": True if rehearsal else bool(finding["web"])}
                 node_step = [f"node {node.get('id')}: " + " · ".join(worn)] if worn else []
                 from . import reply as _reply            # STRUCTURED REPLIES sp2: the kernel offers its reply tool (the dial says to whom)
                 # a turn that must end in a judgement (the security agent, 2026-12-24; the grader and the critic after):
@@ -1058,6 +1067,7 @@ class Resident:
                 door = ToolDoor(self._serve_conn, did=self.identity.did,
                                 capabilities=caps, name=self.name,
                                 reply_spec=_reply.verdict_spec(judging) if judging else None,
+                                reading=reading,
                                 marker=(self._current_marker or {}).get("id"),
                                 ask=self._current_ask,          # AG-7: the door wears
                                 chain=self._full_chain(s.get("read")))   # the chain

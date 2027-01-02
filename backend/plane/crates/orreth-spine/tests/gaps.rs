@@ -2,6 +2,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): the proof reports done through the check · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the hand-out carries the whole plan; a planner with no allowance left · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the proofs follow the stronger approvals (code or passkey for retire and register) · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 2027-01-02: `asks_of` waits for the planner's ask to be filed (the race the closing proof was cured of; this proof lost it twice in the full-suite pass) · 2027-01-02
 //! SLICE 6 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test gaps -- --nocapture
@@ -142,7 +143,15 @@ async fn page_at(port: u16, who: &[(&str, &str)], intention: &str, state: &str, 
 
 /// The asks the kernel filed for a plan in the making: the planner's, the critic's, and each reviewer's by name.
 async fn asks_of(g: &orreth_spine::ground::Ground, intention: &str) -> (String, String, Value) {
-    let r = g.client().query_one("SELECT plan_ask, critic_ask, reviews FROM spine_plan_makings WHERE intention_id = $1", &[&intention]).await.unwrap();
+    // the page can say "planning" a moment before the kernel's beat files the planner's ask: wait for it (the race the closing proof was cured of, 2027-01-01)
+    let mut r = g.client().query_one("SELECT plan_ask, critic_ask, reviews FROM spine_plan_makings WHERE intention_id = $1", &[&intention]).await.unwrap();
+    for _ in 0..20 {
+        if r.get::<_, Option<String>>(0).is_some() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        r = g.client().query_one("SELECT plan_ask, critic_ask, reviews FROM spine_plan_makings WHERE intention_id = $1", &[&intention]).await.unwrap();
+    }
     let reviews: Option<String> = r.get(2);
     (
         r.get::<_, Option<String>>(0).unwrap_or_default(),

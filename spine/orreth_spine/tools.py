@@ -16,6 +16,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the draft tool's `cut` act: an agent asks for a draft to be published, checked before the person is asked; a register passes the tools that were named · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): `level_of` · `phrase_of`: register and retire are held for the code or the passkey · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): the services tool's `give-skill` and `take-skill` acts · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): a door may be opened for reading only (`reading`), and counts the reads of document servers and of the web (`learning.may_call`) · 2027-01-02
 """The tool door v0 (canon 0004): a resident acts only through a
 governed door.
 
@@ -813,8 +814,11 @@ class ToolDoor:
 
     def __init__(self, conn, *, did: str, capabilities: list[str],
                  name: str | None = None, marker: str | None = None,
-                 ask: str | None = None, chain: list[str] | None = None, reply_spec: dict | None = None):
+                 ask: str | None = None, chain: list[str] | None = None, reply_spec: dict | None = None,
+                 reading: dict | None = None):
         self._conn = conn
+        self.reading = reading            # evolution, third piece: this answer may only read (`{"web": bool}`); the door counts the reads
+        self._reads = {"web": 0, "documents": 0}
         self.did = did
         self.reply_spec = reply_spec      # the reply tool as offered THIS turn (a judgement's typed fields), else the plain one
         self.name = name                  # the memory namespace (acquire)
@@ -878,6 +882,15 @@ class ToolDoor:
         tool = TOOLS.get(name) or self._shelf_tool(name)   # P6.5 sp2: or an MCP-born tool on the shelf
         if tool is None:
             raise ToolRefused(f"no tool named {name!r} lives on this shelf")
+        if getattr(self, "reading", None) is not None and getattr(self, "_conn", None) is not None:   # evolution, third piece: a rehearsal or a look-up only reads, a set number of times
+            from . import learning
+            reads, server = learning.tool_reads(self._conn, name)
+            serves = learning.serves_of(self._conn, server) if server else None
+            no = learning.may_call(name, reads, serves, bool(self.reading.get("web")), self._reads["web"], self._reads["documents"])
+            if no:
+                raise ToolRefused(no)
+            if serves:
+                self._reads[serves] += 1
         from . import services                   # P6.5 sp1: the door reads the ladder
         conn = getattr(self, "_conn", None)      # (a door without a ground — the pure hold test — reads none)
         service = services.did_of(conn, "tool", name) if conn is not None else None

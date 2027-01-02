@@ -65,6 +65,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the shelf's doors answer with the new strength; `/services/mcp` is held · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): the sessions door puts a session away, brings it back, and lists the put-away ones (`?away=1`) · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): `/drafts` carries each draft's try · POST `/plans/tries/stop` is the owner's stop for a running try · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): the doors `GET /evolution/parked` · `POST /evolution/parked/wake` · `/evolution/parked/stop` · `/evolution/parked/park` · `POST /plans/better` · `POST /services/serves` · 2027-01-02
 
 use crate::asks::{self, Submit, FEED_TOPICS};
 use crate::bodies::{self, Bodies};
@@ -1153,6 +1154,12 @@ fn router(app: Arc<App>) -> Router {
         .route("/intakes", get(intakes_door)) // slice 2 THE FRONT DESK: my requests still being sized, opened, or waiting on my form
         .route("/plans", get(plans_door)) // slice 3 THE PLAN PAGE: my plans in the making and made (`?intention=` one, whole)
         .route("/plans/tries/stop", post(plans_tries_stop_post)) // evolution, second piece: the owner stops the tries of a job's drafts and reads them as they are
+        .route("/plans/better", post(plans_better_post)) // evolution, third piece: the owner asks for a better version from one finished step
+        .route("/evolution/parked", get(evolution_parked_door)) // … a person's parked list, and what each item waits for
+        .route("/evolution/parked/wake", post(evolution_parked_post)) // … its owner tries a parked item again now,
+        .route("/evolution/parked/stop", post(evolution_parked_post)) // … stops it,
+        .route("/evolution/parked/park", post(evolution_parked_post)) // … or parks it again
+        .route("/services/serves", post(services_serves_post)) // … the owner says a tool server serves documents, or the web
         .route("/plans/again", post(plans_again_post)) // … the owner asks for a plan that could not be written to be written again
         .route("/plans/picture", get(plans_picture_door)) // slice 5 THE LIVE PICTURE: a job's work as it stands, or as it stood (`?intention=` · `?at=`)
         .route("/plans/objective/again", post(plans_objective_again_post)) // … an objective that ended without being done is handed out again
@@ -3679,6 +3686,73 @@ async fn saved_drop_post(State(app): State<Arc<App>>, Extension(seated): Extensi
     .await;
     match out {
         Ok(v) => answer(200, json!({"saved": crate::closing_live::shown(&v)})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /plans/better` — `{intention_id, key}`: the job's owner asks for a better version from one
+/// finished step, whether or not it went badly (evolution, third piece). Answers `{child, said, page}`.
+async fn plans_better_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let id = s_or(&p, "intention_id", "");
+    let out = async {
+        let mut g = ground(&app).await?;
+        let mut out = crate::bettering_live::ask_for(&mut g, &app.cfg.world, &id, &s_or(&p, "key", ""), &seated.person).await?;
+        out["page"] = crate::planning_live::view(&g, scope(&app), &id, &seated.person).await?;
+        Ok::<_, RoadError>(out)
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `GET /evolution/parked` — the seated person's parked list, the newest first, and what each item waits for.
+async fn evolution_parked_door(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>) -> Response {
+    let out = async {
+        let g = ground(&app).await?;
+        crate::learning_live::listing(&g, scope(&app), &seated.person).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, json!({"parked": v, "tries_max": crate::learning::TRIES_MAX, "per_day": crate::learning::PER_DAY})),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /evolution/parked/wake` · `/evolution/parked/stop` · `/evolution/parked/park` — `{park_id}`: its owner tries a parked item
+/// again now, stops it, or parks it again. Answers what was said and the list as it now stands.
+async fn evolution_parked_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, uri: axum::http::Uri, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let id = s_or(&p, "park_id", "");
+    let out = async {
+        let mut g = ground(&app).await?;
+        let mut out = match uri.path() {
+            "/evolution/parked/wake" => crate::learning_live::wake(&mut g, &app.cfg.world, &id, &seated.person).await?,
+            "/evolution/parked/stop" => crate::learning_live::stop(&mut g, &app.cfg.world, &id, &seated.person).await?,
+            _ => crate::learning_live::park_again(&g, scope(&app), &id, &seated.person).await?,
+        };
+        out["parked"] = json!(crate::learning_live::listing(&g, scope(&app), &seated.person).await?);
+        Ok::<_, RoadError>(out)
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
+        Err(e) => refuse(e),
+    }
+}
+
+/// `POST /services/serves` — `{name, serves}`: the owner says a tool server serves documents, or the web.
+async fn services_serves_post(State(app): State<Arc<App>>, Extension(seated): Extension<Seated>, body: Bytes) -> Response {
+    let p = body_json(&body);
+    let out = async {
+        let g = ground(&app).await?;
+        crate::learning_live::set_serves(&g, scope(&app), &s_or(&p, "name", ""), &s_or(&p, "serves", ""), &seated.person).await
+    }
+    .await;
+    match out {
+        Ok(v) => answer(200, v),
         Err(e) => refuse(e),
     }
 }

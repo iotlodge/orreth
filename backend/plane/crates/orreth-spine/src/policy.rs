@@ -12,6 +12,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B3 seventh piece: the librarian (JB 2026-12-26) — the check `asks-answered` (`judge_asks`) · 2026-12-26
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 Phase B, B4 first piece: the pace lever (JB 2026-12-27) — an agent declares its checks at the world's pace, and a check found rested is started again · 2026-12-27
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 2 (JB's word 2026-12-30): the front desk and IntentOps — `judge_intakes`, the duty check `jobs-asked` · 2026-12-30
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): the duty check `parked-looked` (`observe_parked`, judged by `learning::judge_parked`) · 2027-01-02
 //! AN AGENT'S OWN POLICY, ON DUTY (canon 0012 §9.1, B2). The policy is a structured craft
 //! (`orreth-agent-policy/1`, checked by `crafts::agent_policy` on both kernels). This module is
 //! what the Rust hull does with one:
@@ -630,6 +631,15 @@ pub async fn observe_canon(g: &mut Ground, who: &crate::mind::Who<'_>, decls: &[
     Ok(Seen { concern, words, raise: vec![], long: vec![], estate: None, stopped: vec![] })
 }
 
+/// The `parked-looked` check (evolution, third piece): the timed look at the parked list, by fixed
+/// code. It tries again what waited for something that has now changed, within the limits, and marks
+/// what needs a person, telling its owner once (`learning_live::look`). No model is asked.
+pub async fn observe_parked(g: &mut Ground, w: &crate::world::World) -> Result<Seen, RoadError> {
+    let r = crate::learning_live::look(g, w).await?;
+    g.client().execute("INSERT INTO spine_held_looks (scope, at) VALUES ($1, now()) ON CONFLICT (scope) DO UPDATE SET at = now()", &[&w.scope]).await?;
+    Ok(Seen { concern: r["concern"] == json!(true), words: r["words"].as_str().unwrap_or_default().to_string(), raise: vec![], long: vec![], estate: None, stopped: vec![] })
+}
+
 /// A thing that failed its last check, named with why in plain words (`services::plain_health`).
 fn failed(name: &str, kind: Option<&str>, detail: Option<&str>) -> String {
     match kind {
@@ -874,6 +884,11 @@ pub fn judge(observe: &str, given: &Value) -> Option<Judged> {
         }
         "jobs-asked" => {
             let (concern, words) = judge_intakes(given["opened"].as_i64()?, given["waiting"].as_i64()?, given["late"].as_i64()?, given["unread"].as_i64()?);
+            done(concern, words, vec![])
+        }
+        "parked-looked" => {
+            // evolution, third piece: the look at the parked list
+            let (concern, words) = crate::learning::judge_parked(given["parked"].as_i64()?, given["woken"].as_i64()?, given["needs"].as_i64()?, given["better"].as_i64()?);
             done(concern, words, vec![])
         }
         "plans-answered" => {

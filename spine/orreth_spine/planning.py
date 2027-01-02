@@ -14,6 +14,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): a job that writes a better skill is never approved by rule; the page's `better` and `betters` · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SECURITY READS A PLAN THAT GIVES OR REWRITES A SKILL (JB's word 2027-01-01): `reviewers` asks security when a plan gives an agent a skill, and for a job that writes a better skill · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): the page of a job that writes a better skill carries each draft's try · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): a rehearsal and a look-up are served by the agent's own model (`OWN_HEADS`); a job's page carries what is parked for it · 2027-01-02
 """THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS.
 
 Slice 2 ended with a job opened and its form answered. This module takes the
@@ -84,6 +85,7 @@ REVIEW_HEAD = "REVIEW THIS PLAN"
 LOOK_HEAD = "LOOK BACK ON THIS JOB"  # `closing.LOOK_HEAD`: the critic's look back is a judgement of the job too
 CHECK_HEAD = "CHECK THIS OBJECTIVE"   # `checking.CHECK_HEAD` (8c): the second agent's look at an objective reported done is a judgement too
 BOUND_HEADS = (PLAN_HEAD, CRITIC_HEAD, REVIEW_HEAD, LOOK_HEAD, CHECK_HEAD)   # 8b row 4: the asks the minimum depth binds — planning and judging, never the doing
+OWN_HEADS = ("REHEARSE THIS STEP", "FIND WHAT IS KNOWN")   # evolution, third piece: asks the job's depth does not choose a model for (`bettering.REHEARSE_HEAD` · `learning.FIND_HEAD`)
 PLAN_PROPOSED = "orreth.plan.proposed.v1"
 CAUSE_PROPOSED = "the plan was checked and reviewed, and is ready for a person to read"
 
@@ -583,6 +585,8 @@ def need_for(conn, ask: str | None) -> dict | None:
     r = cur.fetchone()
     if r is None:
         return None
+    if depth.bound(r[0], OWN_HEADS):                 # evolution, third piece: a rehearsal and a look-up are served by the agent's own AI model
+        return None
     n = depth.need(depth.bound(r[0], BOUND_HEADS), _j(r[1], {}), r[2])
     return dict(n, least=r[2] if n["floor"] else None)
 
@@ -1044,6 +1048,8 @@ def view(conn, intention_id: str, *, person: str) -> dict:
     from . import bettering
     page["better"] = bettering.view(conn, intention_id)          # evolution: what went badly here, and the job that writes the better skill
     page["betters"] = bettering.view_writes(conn, intention_id)  # evolution: when this job writes a better skill, for which job and of what
+    from . import learning
+    page["parked"] = learning.of_job(conn, intention_id)         # evolution, third piece: what is parked for this job, and what each waits for
     if page["betters"]:                                          # second piece: each draft's try, and whether one is still running
         page["betters"]["tries"] = bettering.tries_view(conn, intention_id)
         page["betters"]["trying"] = row["state"] == "done" and bettering.trying(conn, intention_id)

@@ -48,6 +48,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the kinds `checking_may_accept` and `mcp_take`; `mcp_server_manifest` takes `take` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the `better_*` kinds (bettering-v0) · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): the `grant_*` kinds (granting-v0) · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): the `learn_*` kinds (learning-v0) and `better_went_badly` · 2027-01-02
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): the kinds of a draft's try (`better_step_for` · `better_skill_is` · `better_read_ask` · `better_rehearse_ask` · `better_judge_ask` · `better_result` · `better_again_ask`) · 2027-01-01
 """The conformance suite (canon 0008): language-neutral fixtures the
 Python reference must pass today and `orrethd` must pass in Phase 7 — the
@@ -60,7 +61,7 @@ from pathlib import Path
 
 import pytest
 
-from orreth_spine import (approvals, benches, bettering, granting, chain, character, checking, closing, depth, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
+from orreth_spine import (approvals, benches, bettering, granting, learning, chain, character, checking, closing, depth, plans, planning, delivery, drawing, gaps, intake, objectives, firstlight, identities, origin, ids, passkey, body as _body, cells, crafts, desk, dispatch, doors, envelope as ev, experiments, export, ground, harness, intent, levels, operating,
                           levers, markers, mcp, mitl, monitor, placement, presence, profile, projector, proof, rails, resident,
                           scheduler, seat, services, stable, store, digest, tools)
 from orreth_spine.identity import Identity
@@ -1518,9 +1519,11 @@ def test_fixture(contract, case):
     elif kind == "better_held":                  # 0.3.0 evolution, first piece (bettering-v0): a job that went badly writes a better skill
         assert bettering.held_of(inp["worn"]) == exp["held"]
     elif kind == "better_bad":
-        bad = bettering.bad_steps(inp["objectives"], inp["rows"], inp["checks"])
+        bad = bettering.bad_steps(inp["objectives"], inp["rows"], inp["checks"], rough=bool(inp.get("rough")))   # third piece: with rough, a step handed back once
         sk = bettering.skills_of(bad)
         assert {"steps": bad, "skills": sk, "what": bettering.what_words(sk), "said": bettering.bad_words(bad)} == exp
+    elif kind == "better_went_badly":
+        assert bettering.went_badly(inp["step"]) == exp["bad"]
     elif kind == "better_what":
         assert bettering.what_words(inp["skills"]) == exp["what"]
     elif kind == "better_why_not":
@@ -1537,16 +1540,54 @@ def test_fixture(contract, case):
         from orreth_spine import hull as _hull
         assert _hull.skill_is(inp["held"], inp["named"]) == exp["is"]
     elif kind == "better_read_ask":
-        assert bettering.read_ask(inp["skill"], inp["agent"], inp["words"], inp["text"]) == exp["text"]
+        assert bettering.read_ask(inp["skill"], inp["agent"], inp["words"], inp["text"], inp.get("care") or "") == exp["text"]
     elif kind == "better_rehearse_ask":
         assert bettering.rehearse_ask(inp["step"], inp["skill"]) == exp["text"]
     elif kind == "better_judge_ask":
         assert bettering.judge_ask(inp["step"], inp["skill"], inp["answer"]) == exp["text"]
     elif kind == "better_result":
-        r = bettering.result(inp["read"], inp["read_note"], inp["judged"], inp["judged_note"], inp["cents_before"], inp["cents_rehearsal"])
+        r = bettering.result(inp["read"], inp["read_note"], inp["judged"], inp["judged_note"], inp["cents_before"], inp["cents_rehearsal"], inp.get("origin"))
         assert {"result": r, "reasons": bettering.reasons(r), "again": [bettering.again_p(r, 1), bettering.again_p(r, 2)]} == exp
     elif kind == "better_again_ask":
-        assert bettering.again_ask(inp["skill"], inp["agent"], inp["why"]) == exp["text"]
+        assert bettering.again_ask(inp["skill"], inp["agent"], inp["why"], inp.get("more") or "") == exp["text"]
+    elif kind == "learn_mark":                   # 0.3.0 evolution, third piece (learning-v0): trouble across jobs, what is known, the parked list
+        assert learning.mark(inp["backs"], inp["refused"], inp.get("accepted", 0)) == exp["mark"]
+    elif kind == "learn_runs":
+        assert learning.runs_of(inp["objectives"], inp["rows"], inp["checks"], inp["models"]) == exp["runs"]
+    elif kind == "learn_first_name":
+        assert learning.first_name(inp["agent"]) == exp["name"]
+    elif kind == "learn_count":
+        c = learning.count(inp["rows"])
+        assert {"count": c, "due": learning.due(inp["held"], inp["bad_here"], c["jobs"]),
+                "words": learning.counted_words(inp["what"], c["jobs"], not inp["held"])} == exp
+    elif kind == "learn_worse":
+        assert learning.worse(inp["rows"]) == exp["words"]
+    elif kind == "learn_turned_worse":
+        assert learning.turned_worse(inp["rows"], inp["intention_id"]) == exp["words"]
+    elif kind == "learn_record":
+        assert learning.record_words(inp["rows"], held=inp["held"]) == exp["lines"]
+    elif kind == "learn_find_ask":
+        assert learning.find_ask(inp["what"], inp["bad_lines"], inp["web"]) == exp["text"]
+    elif kind == "learn_origins":
+        o = learning.origins(inp["calls"], inp["serves"])
+        assert {"origins": o, "words": learning.origin_words(o), "web": learning.web_read(o),
+                "found": learning.found_words(inp["text"], o), "care": learning.care_words(inp["text"], o)} == exp
+    elif kind == "learn_named":
+        m = learning.named(inp["text"])
+        assert {"marks": m, "words": learning.named_words(m)} == exp
+    elif kind == "learn_may_call":
+        assert learning.may_call(inp["tool"], inp["reads"], inp["serves"], inp["web_ok"], inp["web_done"], inp["docs_done"]) == exp["why"]
+    elif kind == "learn_waits":
+        w = learning.waits_for(inp["kind"], inp["why"])
+        assert {"waits": w, "words": learning.waits_words(w), "said": learning.parked_said(inp["kind"], inp["subject"], inp["why"], w)} == exp
+    elif kind == "learn_decide":
+        out = learning.decide(inp["items"], inp["woken_today"])
+        assert {"out": out, "words": [learning.changed_words(d["changed"]) for d in out]} == exp
+    elif kind == "learn_judge":
+        concern, words = learning.judge_parked(inp["parked"], inp["woken"], inp["needs"], inp["better"])
+        assert {"concern": concern, "words": words} == exp
+    elif kind == "learn_names":
+        assert learning.names() == exp
     elif kind == "grant_why_not":                # 0.3.0 (granting-v0): a job gives an agent a skill
         assert granting.why_not(inp["agent"], inp["skill"], agent_kind=inp["agent_kind"], skill_row=inp["skill_row"],
                                 missing=inp["missing"], own=inp["own"], given=inp["given"]) == exp["why"]

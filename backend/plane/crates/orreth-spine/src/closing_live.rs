@@ -5,6 +5,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a form carries `depth_help` · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): a finished job that went badly opens the job that writes a better skill · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): the close of a job that writes a better skill waits while its drafts are tried · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): the closing beat keeps the parked list (`learning_live::turn`) · 2027-01-02
 //! CLOSE AND LEARN — on the ground.
 //!
 //! `turn` is the kernel's beat: a job whose work is done is counted from the record, its plan is
@@ -234,6 +235,7 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     let (mut closed, mut looking, mut looked_n, mut aside_n, mut evolved, mut bettering) = (0, 0, 0, 0, 0, 0);
     let kept_next = keep_next(g, w).await?;
     let tried = crate::bettering_live::turn(g, w).await?; // evolution, second piece: each draft of a better skill is tried before its job closes
+    let parked = crate::learning_live::turn(g, w).await?; // evolution, third piece: the parked list (the timed look is the IntentOps duty `parked-looked`)
     // a stopped job's approved plan is closed too, so the record does not show a plan in force that covers nothing (owed since slice 4)
     let stopped = g
         .client()
@@ -403,6 +405,9 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
     }
     if tried.as_object().is_some_and(|t| t.values().any(|v| v.as_i64().unwrap_or(0) > 0)) {
         moved["tries"] = tried;
+    }
+    if parked.as_object().is_some_and(|t| t.values().any(|v| v.as_i64().unwrap_or(0) > 0)) {
+        moved["parked"] = parked;
     }
     Ok(moved)
 }

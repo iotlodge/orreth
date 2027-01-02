@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01), the twin of the Python reference `spine/orreth_spine/bettering.py` · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): a draft is tried before its owner reads it — the asks of a try, its result in the five scores, and when it is written again · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): rough steps, a first skill for an agent that held none, where a draft's changes came from, the grader as the judge of a rehearsal, tools that read left open in it · 2027-01-02
 //! A JOB THAT WENT BADLY WRITES A BETTER SKILL — the pure rules.
 //!
 //! JB's locks, 2027-01-01: when a job closes badly the kernel opens a small job under it by itself,
@@ -22,6 +23,7 @@ pub const HELD_MAX: usize = 12;
 pub const WORDS_MAX: usize = 900;
 pub const LINE_MAX: usize = 200;
 pub const CRITIC: &str = "critic";
+pub const GRADER: &str = "grader"; // third piece: the agent that judges a rehearsal did not write the draft
 
 pub const NOT_TOP: &str = "This job is part of another job, so the job above it is the one looked at.";
 pub const IS_NEXT: &str = "This job itself writes a next version, so no job is opened to better it.";
@@ -33,9 +35,18 @@ pub const SAID_OPENED: &str = "That job had steps that went badly, so the kernel
 pub const NOTE: &str = "This job writes a draft of the next version of {what}, from what went badly in another job of yours. The critic writes each draft under your name. Nothing uses a draft until you publish it yourself.";
 pub const SKILLS_HEAD: &str = "THE SKILLS TO WRITE A BETTER VERSION OF, as they stand now";
 pub const BAD_HEAD: &str = "WHAT WENT BADLY";
+pub const ORIGIN_HEAD: &str = "WHERE EACH CHANGE CAME FROM";
+pub const FIRST_NOTE: &str = "{name} is a first skill for the agent {by}, which holds none today.";
+pub const SAID_ASKED: &str = "The kernel opened a job to write a better version of {what}, as you asked. It is planned like any job and changes nothing until you approve its plan. Say: my plans.";
+pub const NOT_DONE: &str = "Only a step that is finished can be written a better way for.";
+pub const NO_STEP_HERE: &str = "That job has no such step.";
+pub const NOT_YOUR_JOB: &str = "That is not one of your jobs.";
+pub const ASKED_ALREADY: &str = "You already asked for a better version from that step.";
+pub const NO_LINES: &str = "Nothing was refused. Its owner asked for a better way to do this step.";
+pub const PARKED_TOO: &str = "It is parked, and the kernel will try it again when something it waits for changes. {waits}";
 
 /// Python's `" ".join(str(s or "").split())[:n]`.
-fn line(v: &Value, n: usize) -> String {
+pub(crate) fn line(v: &Value, n: usize) -> String {
     let s = match v {
         Value::String(s) => s.clone(),
         v if !truthy(v) => String::new(),
@@ -82,8 +93,9 @@ pub fn held_of(worn: &Value) -> Vec<Value> {
     out.into_values().take(HELD_MAX).collect()
 }
 
-/// The steps of a job that went badly, in the plan's order.
-pub fn bad_steps(objectives: &Value, rows: &Value, checks: &Value) -> Vec<Value> {
+/// The steps of a job that went badly, in the plan's order. With `rough` (third piece) a step handed
+/// back once, or with a line its owner had to accept, is here too, and carries `accepted`.
+pub fn bad_steps(objectives: &Value, rows: &Value, checks: &Value, rough: bool) -> Vec<Value> {
     let mut out = Vec::new();
     for o in items(objectives).iter().filter(|o| o.is_object()) {
         let r = items(rows).iter().filter(|r| r.is_object() && r["key"] == o["key"]).next_back().cloned().unwrap_or(json!({}));
@@ -96,14 +108,33 @@ pub fn bad_steps(objectives: &Value, rows: &Value, checks: &Value) -> Vec<Value>
             }
         }
         let backs = whole(&r["backs"]).unwrap_or(0);
-        if !refused.is_empty() || backs >= BAD_BACKS {
+        let mut accepted: Vec<String> = Vec::new();
+        if rough {
+            for c in items(checks).iter().filter(|c| c.is_object() && c["key"] == o["key"] && c["state"] == "accepted") {
+                let st = line(&c["statement"], LINE_MAX);
+                if !accepted.contains(&st) {
+                    accepted.push(st);
+                }
+            }
+        }
+        if !refused.is_empty() || backs >= BAD_BACKS || (rough && (backs >= crate::learning::ROUGH_BACKS || !accepted.is_empty())) {
             let worn: Vec<Value> = items(&r["held"]).iter().filter(|h| h.is_object()).map(|h| json!({"kind": "skill", "component": h["name"], "version": h["version"]})).collect();
             refused.truncate(6);
-            out.push(json!({"key": o["key"], "n": o["n"], "words": line(&o["words"], LINE_MAX), "by": line(&o["by"], 80),
-                            "backs": backs, "refused": refused, "held": held_of(&json!(worn))}));
+            let mut step = json!({"key": o["key"], "n": o["n"], "words": line(&o["words"], LINE_MAX), "by": line(&o["by"], 80),
+                                  "backs": backs, "refused": refused, "held": held_of(&json!(worn))});
+            if rough {
+                accepted.truncate(6);
+                step["accepted"] = json!(accepted);
+            }
+            out.push(step);
         }
     }
     out
+}
+
+/// Did this step go badly, by the first piece's rule (a refused line, or handed back `BAD_BACKS` times)?
+pub fn went_badly(step: &Value) -> bool {
+    !items(&step["refused"]).is_empty() || whole(&step["backs"]).unwrap_or(0) >= BAD_BACKS
 }
 
 /// Each skill held on a step that went badly, once: `[{name, version, by}]`, by name.
@@ -169,7 +200,10 @@ pub fn bad_words(bad: &Value) -> Vec<String> {
 /// The words of the job that writes the better version.
 pub fn job_words(job: &Value, bad: &Value, skills: &Value) -> String {
     let said: Vec<String> = bad_words(bad).into_iter().take(4).collect();
-    line(&json!(format!("Write a better version of {}, as a draft for the owner to publish. It is for the job: {} In that job these steps went badly. {} {ONLY_DRAFT}",
+    let firsts: Vec<String> = items(skills).iter().filter(|s| truthy(&s["first"]))
+        .map(|s| FIRST_NOTE.replace("{name}", &python_str(&s["name"])).replace("{by}", &if truthy(&s["by"]) { python_str(&s["by"]) } else { "an agent".to_string() })).collect();
+    let firsts = if firsts.is_empty() { String::new() } else { format!(" {}", firsts.join(" ")) };
+    line(&json!(format!("Write a better version of {}, as a draft for the owner to publish. It is for the job: {} In that job these steps went badly. {}{firsts} {ONLY_DRAFT}",
                         what_words(skills), stop(&line(job, 160)), said.join(" "))), WORDS_MAX)
 }
 
@@ -177,6 +211,12 @@ pub fn job_words(job: &Value, bad: &Value, skills: &Value) -> String {
 pub fn critic_words(skills_now: &Value, bad: &Value) -> String {
     let mut out = vec![format!("{SKILLS_HEAD}:")];
     for s in items(skills_now) {
+        if truthy(&s["first"]) {
+            // third piece: a first skill, for an agent that holds none
+            let by = if truthy(&s["by"]) { python_str(&s["by"]) } else { "an agent".to_string() };
+            out.push(format!("- {}: {}", python_str(&s["name"]), crate::learning::FIRST_WORDS.replace("{by}", &by)));
+            continue;
+        }
         let version = if s["version"].is_null() { "not known".to_string() } else { python_str(&s["version"]) };
         let by = if truthy(&s["by"]) { python_str(&s["by"]) } else { "an agent".to_string() };
         let text = if truthy(&s["text"]) { python_str(&s["text"]) } else { String::new() };
@@ -207,9 +247,9 @@ pub const SECURITY_SILENT: &str = "the security agent did not answer in time";
 pub const SECURITY_UNREAD: &str = "the security agent's answer could not be read as a judgement";
 pub const AGENT_AWAY: &str = "The agent that did the step is not here, so the step was not rehearsed.";
 pub const AGENT_SILENT: &str = "The agent that did the step did not answer in time, so the step was not rehearsed.";
-pub const CRITIC_AWAY: &str = "The critic is not here, so the rehearsal was not judged.";
-pub const CRITIC_SILENT: &str = "The critic did not answer in time, so the rehearsal was not judged.";
-pub const CRITIC_UNREAD: &str = "The critic's answer could not be read as a judgement, so the rehearsal was not judged.";
+pub const CRITIC_AWAY: &str = "The grader is not here, so the rehearsal was not judged.";
+pub const CRITIC_SILENT: &str = "The grader did not answer in time, so the rehearsal was not judged.";
+pub const CRITIC_UNREAD: &str = "The grader's answer could not be read as a judgement, so the rehearsal was not judged.";
 pub const NOT_AGAIN: &str = "The critic did not write the draft again, so the first draft is shown as it is.";
 pub const NOTHING_TO_READ: &str = "there was nothing to read";
 pub const STOPPED: &str = "You stopped the try, so the draft is shown as it is.";
@@ -217,16 +257,19 @@ pub const NOT_YOURS: &str = "That job is not one of yours that writes a better s
 pub const NONE_RUNNING: &str = "No try is running for that job.";
 pub const SAID_STOPPED: &str = "Stopped. {n} shown as {it} without a finished try.";
 pub const LATER: &str = "Recall, Efficiency and Experience are not measured for one step yet.";
-pub const COST_NOTE: &str = "A rehearsal uses no tools, so this is not what doing the step would cost.";
+pub const COST_NOTE: &str = "A rehearsal changes nothing, so this is not what doing the step would cost.";
 pub const SAYS_BETTER: &str = "Tried: holding this draft, the agent would do the step better.";
 pub const SAYS_NOT_BETTER: &str = "Tried: this draft did not do better. It is shown as it is, and you decide.";
 pub const SAYS_NOT_TRIED: &str = "Not tried.";
 pub const SAID_TRIED: &str = "The draft of the skill {skill} was tried before you read it. {says} Open the job to read the whole result.";
 pub const SAID_AGAIN: &str = "The draft of the skill {skill} did not do better when it was tried, so the critic is writing it again once, with the reasons.";
 
-/// The step to rehearse for a skill: the first step that went badly whose agent held it.
+/// The step to rehearse for a skill: the first step that went badly whose agent held it, or, for a
+/// first skill, the first step marked as the one it is written for.
 pub fn step_for(bad: &Value, skill: &str) -> Value {
-    items(bad).iter().find(|b| b.is_object() && items(&b["held"]).iter().any(|h| h["name"].as_str() == Some(skill))).cloned().unwrap_or(Value::Null)
+    items(bad).iter()
+        .find(|b| b.is_object() && (items(&b["held"]).iter().any(|h| h["name"].as_str() == Some(skill)) || (!skill.is_empty() && b["first"].as_str() == Some(skill))))
+        .cloned().unwrap_or(Value::Null)
 }
 
 fn text_of(v: &Value) -> String {
@@ -238,41 +281,53 @@ fn text_of(v: &Value) -> String {
 }
 
 fn lines_of(step: &Value) -> Vec<String> {
-    let mut out: Vec<String> = items(&step["refused"]).iter().enumerate().map(|(i, r)| format!("{}. {}", i + 1, stop(r["statement"].as_str().unwrap_or_default()))).collect();
+    let said: Vec<String> = items(&step["refused"]).iter().map(|r| r["statement"].as_str().unwrap_or_default().to_string())
+        .chain(items(&step["accepted"]).iter().map(python_str)).collect();
+    let mut out: Vec<String> = said.iter().enumerate().map(|(i, st)| format!("{}. {}", i + 1, stop(st))).collect();
     if truthy(&step["backs"]) {
         out.push(format!("A check handed the step back {} time{}.", python_str(&step["backs"]), if step["backs"] == json!(1) { "" } else { "s" }));
+    }
+    if out.is_empty() {
+        out.push(NO_LINES.to_string());
     }
     out
 }
 
 /// What the security agent is asked: read the words of a draft skill before anyone tries it.
-pub fn read_ask(skill: &str, agent: &str, words: &Value, text: &Value) -> String {
+/// `care` (third piece): what was read from the web for this draft, to be read with the most care.
+pub fn read_ask(skill: &str, agent: &str, words: &Value, text: &Value, care: &str) -> String {
     format!(
         "{READ_HEAD}. A job wrote a draft of a new version of the skill {skill}, which the agent {} holds. Nothing uses it yet. Read its words as an agent would follow them. \
          Say `clear` when it adds nothing to be careful of. Say `concerns` and list each thing its owner should read before publishing it. Say `stop` when following it would \
-         send data outside this world, write out a secret, or give the agent the use of something it does not have today.\nWHAT IT IS FOR: {}\nITS WORDS: {}",
+         send data outside this world, write out a secret, or give the agent the use of something it does not have today.\nWHAT IT IS FOR: {}\nITS WORDS: {}{}",
         if agent.is_empty() { "an agent" } else { agent },
         line(words, 300),
-        text_of(text).trim().chars().take(DRAFT_MAX).collect::<String>()
+        text_of(text).trim().chars().take(DRAFT_MAX).collect::<String>(),
+        if care.is_empty() { String::new() } else { format!("\n{care}") }
     )
 }
 
 /// What the agent that did the step is asked: the same step again, on paper.
 pub fn rehearse_ask(step: &Value, skill: &str) -> String {
+    let holds = if step["first"].as_str() == Some(skill) {
+        format!("For this answer you hold a draft of a first skill, {skill}; you held none when you did the step. ")
+    } else {
+        format!("For this answer you hold a draft of a new version of the skill {skill} in place of the one you hold. ")
+    };
     format!(
-        "{REHEARSE_HEAD}. This is a rehearsal: do nothing and change nothing. Every tool is shut for this answer. You did this step in a job and it went badly. \
-         For this answer you hold a draft of a new version of the skill {skill} in place of the one you hold. Following that draft, write in order exactly what you would do \
+        "{REHEARSE_HEAD}. This is a rehearsal: do nothing and change nothing. Only tools that read are open for this answer. You did this step in a job and it went badly. \
+         {holds}Following that draft, write in order exactly what you would do \
          to do the step now, and for each numbered line say how it would be made true and how a check could see it.\nTHE STEP: {}\nWHAT WENT BADLY:\n{}",
         stop(&text_of(&step["words"])),
         lines_of(step).join("\n")
     )
 }
 
-/// What the critic is asked: would the step now be done, going by what the agent wrote?
+/// What the grader is asked: would the step now be done, going by what the agent wrote?
 pub fn judge_ask(step: &Value, skill: &str, answer: &str) -> String {
     format!(
-        "{JUDGE_HEAD}. An agent was handed a step that went badly, holding a draft of a new version of the skill {skill}, with every tool shut. It wrote what it would do. \
-         You did not write its answer and you change nothing. Say `good` only when its answer shows plainly how every numbered line would be made true and gives a check something to see. \
+        "{JUDGE_HEAD}. An agent was handed a step that went badly, holding a draft of a new version of the skill {skill}, with only tools that read open. It wrote what it would do. \
+         You did not write its answer or the draft, and you change nothing. Say `good` only when its answer shows plainly how every numbered line would be made true and gives a check something to see. \
          Otherwise say `revise` and list each line that would still not be seen, one line each.\nTHE STEP: {}\nWHAT WENT BADLY:\n{}\nWHAT THE AGENT WROTE: {}",
         stop(&text_of(&step["words"])),
         lines_of(step).join("\n"),
@@ -282,7 +337,8 @@ pub fn judge_ask(step: &Value, skill: &str, answer: &str) -> String {
 
 /// The result of one try, in the five scores. `read` and `judged` are a judgement `{verdict, points}` or null;
 /// each note says why a judgement is missing; the cents are the step's last try and the rehearsal.
-pub fn result(read: &Value, read_note: &str, judged: &Value, judged_note: &str, cents_before: Option<i64>, cents_rehearsal: Option<i64>) -> Value {
+/// `origin` (third piece): where the draft says its changes came from.
+pub fn result(read: &Value, read_note: &str, judged: &Value, judged_note: &str, cents_before: Option<i64>, cents_rehearsal: Option<i64>, origin: Option<&str>) -> Value {
     let (rv, jv) = (read["verdict"].as_str().unwrap_or_default(), judged["verdict"].as_str().unwrap_or_default());
     let is_stop = rv == "stop";
     let state = if is_stop || jv == "revise" {
@@ -300,9 +356,9 @@ pub fn result(read: &Value, read_note: &str, judged: &Value, judged_note: &str, 
     };
     let points: Vec<String> = items(&judged["points"]).iter().map(|p| line(p, LINE_MAX)).take(6).collect();
     let trust = if jv == "good" {
-        "Trust: the critic judged that the agent's answer shows how every line the check did not see would be made true.".to_string()
+        "Trust: the grader judged that the agent's answer shows how every line the check did not see would be made true.".to_string()
     } else if jv == "revise" {
-        format!("Trust: the critic judged that the step would still fall short, on {} point{}.", points.len(), if points.len() == 1 { "" } else { "s" })
+        format!("Trust: the grader judged that the step would still fall short, on {} point{}.", points.len(), if points.len() == 1 { "" } else { "s" })
     } else if is_stop {
         "Trust: not rehearsed, because security says the draft must not be used.".to_string()
     } else {
@@ -326,7 +382,11 @@ pub fn result(read: &Value, read_note: &str, judged: &Value, judged_note: &str, 
         _ => SAYS_NOT_TRIED.to_string(),
     };
     let security_points: Vec<String> = items(&read["points"]).iter().map(|p| line(p, LINE_MAX)).take(6).collect();
-    json!({"state": state, "says": says, "security": security, "security_points": security_points, "trust": trust, "points": points, "cost": cost, "later": LATER})
+    let mut out = json!({"state": state, "says": says, "security": security, "security_points": security_points, "trust": trust, "points": points, "cost": cost, "later": LATER});
+    if let Some(o) = origin.filter(|o| !o.is_empty()) {
+        out["origin"] = json!(o);
+    }
+    out
 }
 
 /// Why a draft did not do better, for the critic that writes it again.
@@ -344,18 +404,23 @@ pub fn again_p(res: &Value, round_no: i64) -> bool {
 }
 
 /// What the critic is asked when its draft did not do better: once more, with the reasons.
-pub fn again_ask(skill: &str, agent: &str, why: &[String]) -> String {
+/// `more` (third piece): every earlier run on record and what was found, when it is tried again later.
+pub fn again_ask(skill: &str, agent: &str, why: &[String], more: &str) -> String {
     format!(
         "{AGAIN_HEAD}. Your draft of a new version of the skill {skill} was tried and did not do better. Write it again with your propose tool (kind: skill, name: {skill}, for: {agent}), \
-         changing what these reasons call for and nothing else. Say in the draft what changed and why. Publish nothing.\nTHE REASONS:\n{}",
-        why.iter().enumerate().map(|(i, w)| format!("{}. {}", i + 1, stop(&line(&json!(w), LINE_MAX)))).collect::<Vec<String>>().join("\n")
+         changing what these reasons call for and nothing else. Say in the draft what changed and why. {} Publish nothing.\nTHE REASONS:\n{}{}",
+        crate::learning::ORIGIN_RULE,
+        why.iter().enumerate().map(|(i, w)| format!("{}. {}", i + 1, stop(&line(&json!(w), LINE_MAX)))).collect::<Vec<String>>().join("\n"),
+        if more.is_empty() { String::new() } else { format!("\n{more}") }
     )
 }
 
 pub fn names() -> Value {
-    json!({"bad_backs": BAD_BACKS, "held_max": HELD_MAX, "words_max": WORDS_MAX, "critic": CRITIC,
+    json!({"bad_backs": BAD_BACKS, "held_max": HELD_MAX, "words_max": WORDS_MAX, "critic": CRITIC, "grader": GRADER,
            "words": {"not_top": NOT_TOP, "is_next": IS_NEXT, "nothing_held": NOTHING_HELD, "not_opened": NOT_OPENED, "only_draft": ONLY_DRAFT,
-                     "said_opened": SAID_OPENED, "note": NOTE, "skills_head": SKILLS_HEAD, "bad_head": BAD_HEAD},
+                     "said_opened": SAID_OPENED, "note": NOTE, "skills_head": SKILLS_HEAD, "bad_head": BAD_HEAD,
+                     "origin_head": ORIGIN_HEAD, "first_note": FIRST_NOTE, "said_asked": SAID_ASKED, "not_done": NOT_DONE, "no_step_here": NO_STEP_HERE,
+                     "not_your_job": NOT_YOUR_JOB, "asked_already": ASKED_ALREADY, "no_lines": NO_LINES, "parked_too": PARKED_TOO},
            "try": {"security": SECURITY, "wait_s": TRY_WAIT_S, "rounds_max": ROUNDS_MAX, "answer_max": ANSWER_MAX,
                    "heads": [READ_HEAD, REHEARSE_HEAD, JUDGE_HEAD, AGAIN_HEAD],
                    "words": {"no_draft": NO_DRAFT, "no_step": NO_STEP, "security_away": SECURITY_AWAY, "security_silent": SECURITY_SILENT, "security_unread": SECURITY_UNREAD,

@@ -7,6 +7,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): accept after a check refused and the agent then could not; the "published" check finds a craft by its draft's name · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): a step's line about its own job being closed is read as shown · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): the hand-out keeps the skills a step's agent held, the critic of a job that writes a better skill is handed the skill, and the page shows what was held · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): the steps of a job that writes a better skill are handed out once what is known has been looked up (`bettering_live::ready`) · 2027-01-02
 //! EACH OBJECTIVE TO ITS AGENT, AND THE LIVE PICTURE — on the ground.
 //!
 //! `open_for` lays an approved plan's objectives out, all not started. `turn` is the kernel's beat:
@@ -582,7 +583,9 @@ pub async fn turn(g: &mut Ground, w: &World) -> Result<Value, RoadError> {
             }
         }
         got = rows(g, &w.scope, plan_id).await?;
-        for key in ready(&plan["body"], &states_of(&got)) {
+        // evolution, third piece: a job that writes a better skill waits until what is known has been looked up
+        let may = crate::bettering_live::ready(g, w, &m, &it).await?;
+        for key in if may { ready(&plan["body"], &states_of(&got)) } else { Vec::new() } {
             hand(g, w, &m, &it, &plan, &key, &got).await?;
             bump("asked", 1);
         }

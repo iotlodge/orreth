@@ -47,6 +47,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SESSIONS PUT AWAY (JB's word 2027-01-01): a person puts a session away or brings it back (`put_away`); the list leaves put-away sessions out and counts them · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, THE CARD SHOWS A GIVEN SKILL (JB's word 2027-01-01): the agent's card lists the skills it was given (`given`), each with whether this life holds it yet · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): `/drafts` carries each draft's try · POST `/plans/tries/stop` is the owner's stop for a running try · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): the doors `GET /evolution/parked` · `POST /evolution/parked/wake` · `/evolution/parked/stop` · `/evolution/parked/park` · `POST /plans/better` · `POST /services/serves` · 2027-01-02
 """The glass server v0 (canon 0001): the one place a human connects.
 
 It serves the Bridge page, the live feed (SSE), and the human-path
@@ -1024,6 +1025,12 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                     if making is None or making["person"] != (person or ""):
                         return self._json(404, {"error": gaps.NO_GAP if making is None else gaps.NOT_YOURS})
                     return self._json(200, {"gaps": gaps.listing(conn, one)})
+            if path == "/evolution/parked":              # evolution, third piece: a person's parked list, and what each item waits for
+                from . import learning
+                if not person:
+                    return self._json(401, {"error": "this is a person's list — knock with your seat"})
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    return self._json(200, {"parked": learning.listing(conn, person), "tries_max": learning.TRIES_MAX, "per_day": learning.PER_DAY})
             if path == "/pace":                          # 0.3.0 B4 THE PACE LEVER: the pace of the built-in agents' checks, for anyone seated
                 with psycopg.connect(dsn, autocommit=True) as conn:
                     return self._json(200, proof.pace_view(conn))
@@ -1399,6 +1406,36 @@ def make_glass_handler(feed: bridgefeed.Feed, dsn: str, bodies: dict | None = No
                         out = bettering.stop_tries(conn, str(p.get("intention_id") or ""), person=person)
                         return self._json(200, {**out, "page": planning.view(conn, str(p.get("intention_id") or ""), person=person)})
                     except ValueError as e:
+                        return self._json(400, {"error": str(e)})
+            if path == "/plans/better":                   # evolution, third piece: the owner asks for a better version from one finished step
+                if not person:
+                    return self._json(401, {"error": "this is a person's word — knock with your seat"})
+                from . import bettering, planning
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    try:
+                        out = bettering.ask_for(conn, str(p.get("intention_id") or ""), str(p.get("key") or ""), person=person)
+                        return self._json(200, {**out, "page": planning.view(conn, str(p.get("intention_id") or ""), person=person)})
+                    except ValueError as e:
+                        return self._json(400, {"error": str(e)})
+            if path in ("/evolution/parked/wake", "/evolution/parked/stop", "/evolution/parked/park"):   # evolution, third piece: its owner tries a parked item again now, stops it, or parks it again
+                if not person:
+                    return self._json(401, {"error": "this is a person's word — knock with your seat"})
+                from . import learning
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    try:
+                        fn = {"/evolution/parked/wake": learning.wake, "/evolution/parked/stop": learning.stop, "/evolution/parked/park": learning.park_again}[path]
+                        out = fn(conn, str(p.get("park_id") or ""), person=person)
+                        return self._json(200, {**out, "parked": learning.listing(conn, person)})
+                    except learning.LearningRefused as e:
+                        return self._json(400, {"error": str(e)})
+            if path == "/services/serves":                # evolution, third piece: the owner says a tool server serves documents, or the web
+                if not person:
+                    return self._json(401, {"error": "this is a person's word — knock with your seat"})
+                from . import learning
+                with psycopg.connect(dsn, autocommit=True) as conn:
+                    try:
+                        return self._json(200, learning.set_serves(conn, str(p.get("name") or ""), str(p.get("serves") or ""), by=person))
+                    except learning.LearningRefused as e:
                         return self._json(400, {"error": str(e)})
             if path == "/plans/again":                    # slice 3: the owner asks for a plan that could not be written to be written again
                 if not person:

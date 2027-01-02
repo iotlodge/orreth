@@ -1,7 +1,7 @@
 {
  "format": "orreth-agent-policy/1",
  "name": "intentops",
- "version": "0.1.0",
+ "version": "0.2.0",
  "agent": "intentops",
  "words": "IntentOps's own policy: what it is here for, what it checks and how often, when its model is asked, what it may spend, and how far its checks may be slowed.",
  "intention": "Every request that is bigger than one answer becomes a job the person was asked about once.",
@@ -14,13 +14,22 @@
    "observe": "jobs-asked",
    "accept": "No job has waited more than ten minutes for its form, and no form went to a person without my questions.",
    "think": "never"
+  },
+  {
+   "name": "parked",
+   "words": "Look at the parked list: try again what was waiting for something that has now changed, and say what needs a person.",
+   "every_s": 21600,
+   "slowest_s": 86400,
+   "observe": "parked-looked",
+   "accept": "Nothing on the parked list has been tried three times by the kernel and still is not good enough.",
+   "think": "never"
   }
  ],
  "acts": [],
  "budget": {
   "usd_per_day": 0.25
  },
- "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop a job from being opened.",
+ "stop": "This agent's checks are never rested or stopped: the kernel depends on them. The owner can put them on a slow pace, no slower than the limit written beside each check here (`slowest_s`), and a slowed check is always shown as slowed. Slowing the checks does not stop a job from being opened, and a parked item can always be tried again, stopped or parked again by its owner.",
  "golden": [
   {
    "name": "no request was opened as a job",
@@ -86,6 +95,71 @@
     "concern": true,
     "says": [
      "1 form went to the person without my questions"
+    ]
+   }
+  },
+  {
+   "name": "nothing is parked",
+   "objective": "parked",
+   "given": {
+    "parked": 0,
+    "woken": 0,
+    "needs": 0,
+    "better": 0
+   },
+   "expect": {
+    "concern": false,
+    "says": [
+     "Nothing is parked"
+    ]
+   }
+  },
+  {
+   "name": "three things wait for something to change",
+   "objective": "parked",
+   "given": {
+    "parked": 3,
+    "woken": 0,
+    "needs": 0,
+    "better": 0
+   },
+   "expect": {
+    "concern": false,
+    "says": [
+     "3 things are parked"
+    ]
+   }
+  },
+  {
+   "name": "one was tried again because what it waited for changed",
+   "objective": "parked",
+   "given": {
+    "parked": 1,
+    "woken": 1,
+    "needs": 0,
+    "better": 0
+   },
+   "expect": {
+    "concern": false,
+    "says": [
+     "1 was tried again now"
+    ]
+   }
+  },
+  {
+   "name": "one was tried three times and needs a person",
+   "objective": "parked",
+   "given": {
+    "parked": 4,
+    "woken": 0,
+    "needs": 1,
+    "better": 0
+   },
+   "expect": {
+    "concern": true,
+    "says": [
+     "tried 3 times",
+     "A person should look"
     ]
    }
   }

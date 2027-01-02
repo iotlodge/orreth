@@ -603,3 +603,12 @@ the same files, unchanged — before any module earns the word "ported".
     `better_rehearse_ask`, `better_judge_ask`, `better_again_ask` (each → `expect.text`), `better_result` (`input.read` ·
     `read_note` · `judged` · `judged_note` · `cents_before` · `cents_rehearsal` → `expect.result` · `reasons` · `again`, the
     last for a first and a second try); `better_names` gains `try`. `schema-v0.json`: version 51, 84 tables (`spine_tries`).
+  - EVOLUTION, THIRD PIECE (0.3.0; 2027-01-02) — `learning-v0.json` (61 cases, new): `learn_mark` (`input.backs` · `refused` ·
+    `accepted` → `expect.mark`), `learn_runs`, `learn_first_name`, `learn_count` (`input.rows` · `held` · `bad_here` →
+    `expect`), `learn_worse` and `learn_turned_worse` (→ `expect.words`), `learn_record` (→ `expect.lines`), `learn_find_ask`,
+    `learn_origins`, `learn_named`, `learn_may_call` (`input.tool` · `reads` · `serves` · `web_ok` · `web_done` · `docs_done`
+    → `expect.refused`), `learn_waits`, `learn_decide` (`input.held` · `woken_today` → `expect.out`), `learn_judge`,
+    `learn_names`. `bettering-v0.json` (82 cases): `better_went_badly` (new), and `better_result`, `better_judge_ask`,
+    `better_rehearse_ask`, `better_critic_words` gain third-piece cases (the grader as judge, reading tools, the record, what
+    was found, where the changes came from). `crafts-v0.json`: the duty check `parked-looked`. `schema-v0.json`: version 52,
+    89 tables (`spine_step_runs` · `spine_finds` · `spine_serves` · `spine_held` · `spine_held_looks`).

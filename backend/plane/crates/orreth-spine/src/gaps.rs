@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the pure half of `spine/orreth_spine/gaps.py` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the job that builds what is missing is told to build only that · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): `CAUSE_AGAIN`, the kernel sends a parked missing piece down the road again · 2027-01-02
 //! THE GAP ROAD — the pure rules.
 //!
 //! A gap is one thing a job needs that cannot be done today: an objective its agent said it could
@@ -30,6 +31,7 @@ pub const CAUSE_CLOSED: &str = "the job that builds it is done";
 pub const CAUSE_STUCK: &str = "the job that builds it did not finish";
 pub const CAUSE_STOPPED: &str = "the job it belongs to was stopped";
 pub const CAUSE_SENT: &str = "its owner asked for it to be built";
+pub const CAUSE_AGAIN: &str = "something it waited for changed, so the kernel is having it planned again"; // evolution, third piece
 pub const CAUSE_MENDING: &str = "what it lacks is being built, under a job of its own";
 pub const CAUSE_BUILT: &str = "what it lacked was built, so it is handed to its agent again";
 pub const CAUSE_NOT_BUILT: &str = "what it lacks could not be built";

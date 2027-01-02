@@ -10,6 +10,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fifth piece (JB's word 2026-12-31: "PLEASE actually make this better for me"): the planner is told a target is a name alone · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, sixth piece (JB's answers to decisions 1 to 5, 2026-12-31): the planner is told how a draft is published, to name the tools a server gives, and to register before the review · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, SECURITY READS A PLAN THAT GIVES OR REWRITES A SKILL (JB's word 2027-01-01): `reviewers` asks security when a plan gives an agent a skill, and for a job that writes a better skill · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): `OWN_HEADS` · 2027-01-02
 //! THE PLAN IS MADE: PLANNER, CRITIC, REVIEWERS, AND THE PAGE A PERSON READS — the
 //! pure rules, the twin of `orreth_spine.planning` (the reference), held to it by the
 //! fixture `planning-v0.json`.
@@ -39,6 +40,7 @@ pub const MOVING: [&str; 4] = ["planning", "checking", "review", "waiting"];
 /// `closing.LOOK_HEAD`: the critic's look back is a judgement of the job too.
 pub const LOOK_HEAD: &str = "LOOK BACK ON THIS JOB";
 /// 8b row 4: the asks the minimum depth binds — planning and judging, never the doing.
+pub const OWN_HEADS: [&str; 2] = [crate::bettering::REHEARSE_HEAD, crate::learning::FIND_HEAD]; // evolution, third piece: asks the job's depth does not choose a model for
 pub const BOUND_HEADS: [&str; 5] = [PLAN_HEAD, CRITIC_HEAD, REVIEW_HEAD, LOOK_HEAD, crate::checking::CHECK_HEAD]; // 8c: the second agent's look at an objective reported done is a judgement too
 pub const SAY_WAITING: &str = "Waiting for an AI model that can think at the depth this job needs. The job starts again by itself when one is there.";
 /// The words each of the kernel's asks opens with; an agent's own flow routes on them.

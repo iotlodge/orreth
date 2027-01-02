@@ -1,5 +1,6 @@
 // PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10), the twin of the ground half of `spine/orreth_spine/gaps.py` · 2026-12-30
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, section 8c THE KERNEL CHECKS "DONE" FOR ITSELF (JB's locks of rows 1 to 18, 2026-12-31): `new_stuck`: an objective no check saw done is named as something missing, never built by itself · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): `send_again`, the kernel's own re-send of a missing piece that could not be built (`learning_live::look`) · 2027-01-02
 //! THE GAP ROAD — on the ground.
 //!
 //! `name_for` records what an approved plan itself says cannot be done today. `raise_for` records
@@ -245,14 +246,38 @@ pub async fn send(g: &mut Ground, w: &World, gap_id: &str, person: &str) -> Resu
         return Err(refused(NOT_ACTIVE));
     };
     g.client().execute("UPDATE spine_gaps SET by_owner = true WHERE gap_id = $1", &[&gap_id]).await?;
-    let out = open(g, w, &gap, &m, &it, CAUSE_SENT).await?;
+    resend(g, w, &gap, &m, &it, CAUSE_SENT).await
+}
+
+async fn resend(g: &mut Ground, w: &World, gap: &Value, m: &Value, it: &Value, cause: &str) -> Result<Value, RoadError> {
+    let out = open(g, w, gap, m, it, cause).await?;
     if ON_ROAD.contains(&out["state"].as_str().unwrap_or_default()) && gap["source"] == "objective" {
-        let key = s(&gap, "objective");
-        if delivery_live::move_to(g, &w.scope, &s(&gap, "plan_id"), &key, "mending", CAUSE_MENDING, gap["why"].as_str(), &["cannot"]).await? && m["state"] == "blocked" {
-            making::set(g, &s(&m, "making_id"), "running", &[], None).await?;
+        let key = s(gap, "objective");
+        if delivery_live::move_to(g, &w.scope, &s(gap, "plan_id"), &key, "mending", CAUSE_MENDING, gap["why"].as_str(), &["cannot"]).await? && m["state"] == "blocked" {
+            making::set(g, &s(m, "making_id"), "running", &[], None).await?;
         }
     }
     Ok(out)
+}
+
+/// Evolution, third piece: the KERNEL sends a missing piece that could not be built down the road
+/// again, because something it waited for changed (`learning_live::look`). The plan to build it still
+/// comes to the job's owner like any other. Not counted as the owner's own send.
+pub async fn send_again(g: &mut Ground, w: &World, gap_id: &str) -> Result<Value, RoadError> {
+    let Some(gap) = get(g, &w.scope, gap_id).await? else {
+        return Err(refused(NO_GAP));
+    };
+    let job = s(&gap, "intention_id");
+    let Some(m) = making::get(g, &w.scope, &job).await? else {
+        return Err(refused(NO_GAP));
+    };
+    if gap["state"] != "stuck" {
+        return Err(refused(NOT_NOW));
+    }
+    let Some(it) = intent_live::get(g, &w.scope, &job).await?.filter(|it| it["active"] == json!(true) && m["state"] != "stopped") else {
+        return Err(refused(NOT_ACTIVE));
+    };
+    resend(g, w, &gap, &m, &it, CAUSE_AGAIN).await
 }
 
 /// A job's gaps as its page shows them.

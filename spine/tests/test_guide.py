@@ -7,6 +7,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 3 (JB's word 2026-12-30): the plan page — `my plans` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 7 (JB's word 2026-12-30): close and learn — `my kept plans` · `how my jobs went` · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — THE GUIDE'S DRAWINGS (JB's ask 2026-12-31): every drawing a section carries is held whole — its kind, its colours, its arrows, and the same plain words · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks 2027-01-02): `my parked` · `the tavily server serves documents` · 2027-01-02
 """THE GUIDE NEVER DRIFTS FROM THE GLASS (JB, 2026-10-06, after the sp2 walk: "ensure that it
 remains updated so it doesn't drift too far from what we know we can do").
 
@@ -42,6 +43,7 @@ COMMAND_HEADS = (
     "new agent", "make an agent", "open the wizard",                             # THE WIZARD (JB's lock 2026-10-12)
     "my plans",                                                                  # 0.3.0 slice 3: THE PLAN PAGE
     "my kept plans", "how my jobs went",                                         # 0.3.0 slice 7: CLOSE AND LEARN
+    "my parked", "the tavily server",                                            # 0.3.0 evolution, third piece: the parked list · what a tool server serves
     "my requests",                                                               # 0.3.0 slice 2: THE FRONT DESK
     "close the draft", "clear the workshop",                                     # W127: the first screen again (JB, 2026-10-12)
     "open the ", "resume the ", "my benches", "let the ", "close the ",          # Phase 8 sp8 THE BENCH (canon 0011)

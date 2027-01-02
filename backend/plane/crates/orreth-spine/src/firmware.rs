@@ -15,6 +15,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): an agent's lease is renewed beside a serve in flight, so a long thought does not read as a stopped agent (`SERVE_GRACE_S`) · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): at its start an agent also holds the skills it was given · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): an ask that is a rehearsal is served holding the draft in place of the skill, with every tool shut (`bettering_live::rehearsing`) · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): a rehearsal and a look-up are served with only tools that read (`learning_live::tool_reads`, the door's `reading`); the grader may judge a rehearsal, which is another agent's words; the duty check `parked-looked` · 2027-01-02
 //! THE FIRMWARE AGENT ON THE GROUND (canon 0012 §17, B1b).
 //!
 //! `orrethd agent --template <path> [--policy <path>]` is ONE agent as its own process of the
@@ -946,7 +947,8 @@ impl Agent {
     async fn think_step(&self, g: &mut Ground, sv: &Serving, node: &Value, state: &Value) -> Result<Value, RoadError> {
         let steps = strings(&state["steps"]);
         let with = |more: Vec<String>| -> Vec<String> { steps.iter().cloned().chain(more).collect() };
-        if self.function.as_deref() == Some("grade") && state["read"].as_array().is_none_or(Vec::is_empty) {
+        // evolution, third piece: a step with its own judgement (a rehearsal, judged from the ask itself) is another agent's words, never the grader's own
+        if self.function.as_deref() == Some("grade") && state["read"].as_array().is_none_or(Vec::is_empty) && !node["judge"].as_str().is_some_and(|j| !j.is_empty()) {
             // scribe-class (covenant rule 2): with nothing but my own words in view there is nothing I may grade
             return Ok(json!({"reply": hull::GRADE_OWN_WORDS, "steps": with(vec![hull::GRADE_OWN_STEP.into()])}));
         }
@@ -980,7 +982,7 @@ impl Agent {
             }
         }
         let held = self.held();
-        // evolution, second piece: this ask is a rehearsal — the draft is held in place of the skill, and every tool is shut
+        // evolution, second piece: this ask is a rehearsal — the draft is held in place of the skill (third piece: only tools that read stay open)
         let rehearsal = if state["text"].as_str().is_some_and(|t| t.starts_with(crate::bettering::REHEARSE_HEAD)) {
             crate::bettering_live::rehearsing(g.client(), &sv.ask).await?
         } else {
@@ -995,7 +997,16 @@ impl Agent {
         }
         if let Some(r) = &rehearsal {
             system.push_str(&hull::held_skill_words(r["words"].as_str().unwrap_or_default(), r["text"].as_str().unwrap_or_default()));
-            worn.push(format!("rehearsing with the draft of the skill {}; every tool shut", r["skill"].as_str().unwrap_or_default()));
+            worn.push(format!("rehearsing with the draft of the skill {}; only tools that read are open", r["skill"].as_str().unwrap_or_default()));
+        }
+        // evolution, third piece: this ask looks up what is known — only tools that read are open, counted at the door
+        let finding: Option<bool> = if state["text"].as_str().is_some_and(|t| t.starts_with(crate::learning::FIND_HEAD)) {
+            crate::learning_live::finding(g.client(), &sv.ask).await?
+        } else {
+            None
+        };
+        if let Some(web) = finding {
+            worn.push(format!("looking up what is known; only tools that read are open{}", if web { "" } else { ", and no web search" }));
         }
         if !held.said.is_empty() {
             // … and what was left out at birth is said, never silent
@@ -1028,8 +1039,20 @@ impl Agent {
             mind.pin = Some(pin.to_string());
             worn.push(format!("mind pinned to the {pin} stall"));
         }
-        if rehearsal.is_some() {
-            caps.retain(|c| !c.starts_with("tools:"));
+        // evolution, third piece: an answer that may only read (a rehearsal, a look-up)
+        let reading: Option<bool> = if rehearsal.is_some() { Some(true) } else { finding };
+        if reading.is_some() {
+            let mut kept = Vec::new();
+            for c in caps.drain(..) {
+                let reads = match c.strip_prefix("tools:") {
+                    Some(t) => crate::learning_live::tool_reads(g.client(), &self.universe.scope, &self.tools, t).await?.0,
+                    None => true,
+                };
+                if reads {
+                    kept.push(c);
+                }
+            }
+            caps = kept;
         }
         let node_step: Vec<String> = if worn.is_empty() { vec![] } else { vec![format!("node {}: {}", python_str(&node["id"]), worn.join(" \u{00b7} "))] };
         // a turn that must end in a judgement: the step's own `judge`, else what the agent is and what it was asked under
@@ -1054,6 +1077,9 @@ impl Agent {
             door = door.with_tools(decls, marker, hull::full_chain(&sv.chain, &strings(&state["read"]), &self.did));
             for d in self.served(g, &caps).await {
                 door = door.with_served(d);
+            }
+            if let Some(web) = reading {
+                door = door.reading(web);
             }
         }
         let rounds = if self.rounds > 0 { self.rounds } else { mind::ROUNDS };
@@ -1117,6 +1143,9 @@ impl Agent {
                 } else {
                     crate::policy::observe_cloud(g, &who, Some(&policy), marker, chain).await?
                 }
+            } else if observe == "parked-looked" {
+                // evolution, third piece: the parked list is looked at, and what may be tried again is started, by fixed code
+                crate::policy::observe_parked(g, &self.universe).await?
             } else {
                 crate::policy::observe(g, &self.universe.scope, &objective).await?
             };
@@ -1136,6 +1165,8 @@ impl Agent {
                 format!("on duty under my own policy ({duty}) \u{2014} the canon's files read where I run, compared with my memory by fixed code")
             } else if cloud {
                 format!("on duty under my own policy ({duty}) \u{2014} the cloud read through the tool shelf, compared by fixed code")
+            } else if observe == "parked-looked" {
+                format!("on duty under my own policy ({duty}) \u{2014} the parked list looked at by fixed code, and what had changed tried again within the limits")
             } else {
                 format!("on duty under my own policy ({duty}) \u{2014} checked from the kernel's record by fixed code")
             });

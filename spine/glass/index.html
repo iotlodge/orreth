@@ -1,4 +1,5 @@
 <!-- PROVENANCE: Claude Fable 5 (claude-fable-5) — rearch P3 sp1, the glass exists · 2026-09-16
+     Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks 2027-01-02): a job's page shows what is parked for it with its three buttons, the earlier runs and what was looked up before a draft was written, and where the draft says its changes came from; any finished step has “write a better version”; “my parked” · “the <name> server serves documents” by words · 2027-01-02
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): the held “add a tool server”; why a plan asks for the code; a refused act after a yes says why; the job card never stops asking; “what it lacks” only while a step is open · 2027-01-01
      Amended: Claude Fable 5.2 (claude-fable-5-2) — THE ONE CHAT CLEANUP, steps 3 and 4 (JB's word 2026-12-31): THE ACTIVITY DRAWER (the kernel's own asks, routine checks and grading are drawn under ACTIVITY, not in the conversation; “show activity” · “hide activity”) and THE SUMMONED AREA (the box on the right is TALKING TO: who the next message goes to; “summon echo, librarian” · “dismiss echo” · “echo, librarian: …”) · 2026-12-31
      Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 5 (JB's word 2026-12-30): THE LIVE PICTURE — the plan card draws the work on an approved plan as boxes and arrows from the kernel's own picture (`drawFlow`, one drawer for any such picture), follows it as it moves, steps back through every moment it changed, and offers “hand it to its agent again” for an objective that ended without being done · 2026-12-30
@@ -2559,6 +2560,7 @@ async function send(given, label, toOverride, parent){
   if (given == null && await lookupWords(text)) return;    // "look up: from … walk …" (0.3.0 A4b: THE WALK)
   if (given == null && await recordWords(text)) return;    // "what was asked" · "what was asked that failed" (0.3.0 A3b: THE RECORDS)
   if (given == null && await keptWords(text)) return;      // "my kept plans" · "how my jobs went" (0.3.0 slice 7: CLOSE AND LEARN)
+  if (given == null && await parkedWords(text)) return;    // "my parked" · "the tavily server serves documents" (0.3.0 evolution, third piece)
   if (given == null && await planWords(text)) return;      // "my plans" (0.3.0 slice 3: THE PLAN PAGE)
   if (given == null && await intakeWords(text)) return;    // "my requests" (0.3.0 slice 2: THE FRONT DESK)
   if (given == null && await builtinWords(text)) return;   // "what is built in" · "approve the built-in list" · "approve the old records" · "mark … high" · "classify … restricted" (0.3.0 A2b: FIRST LIGHT)
@@ -3226,6 +3228,13 @@ function jobWindow(intention){
       if (st){ st.disabled = true; return fetch("/plans/tries/stop", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({intention_id: JOB.id, person: PERSON})})
         .then(x => x.json()).catch(() => null).then(r => { if (r && r.page) jobDraw(r.page); else { st.disabled = false; sysline(esc((r && r.error) || "The kernel did not answer. Try again.")); } }); }
       if (e.target.closest("[data-whole]")){ JOB.sel = null; jobPicture(); return jobSaid(); }
+      const post = (path, body) => fetch(path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)}).then(x => x.json()).catch(() => null);
+      const bt = e.target.closest("[data-better]");     // third piece: the owner asks for a better version from this finished step
+      if (bt){ bt.disabled = true; return post("/plans/better", {intention_id: JOB.id, key: bt.dataset.better, person: PERSON})
+        .then(r => { if (r && r.page){ jobDraw(r.page); sysline(esc(r.said || "")); jobList(); } else { bt.disabled = false; sysline(esc((r && r.error) || "The kernel did not answer. Try again.")); } }); }
+      const pk = e.target.closest("[data-park]");       // third piece: try a parked item again now, stop it, or park it again
+      if (pk){ pk.disabled = true; return post("/evolution/parked/" + pk.dataset.park, {park_id: pk.dataset.id, person: PERSON})
+        .then(r => { sysline(esc((r && (r.said || r.error)) || "The kernel did not answer. Try again.")); pk.disabled = false; if (r && r.said && JOB.card && JOB.id) planFollow(JOB.card, JOB.id, 0); }); }
       const b = e.target.closest("[data-need]"); if (!b) return;
       const n = JOB.needs[b.dataset.need]; if (!n) return;
       const j = b.dataset.act, a = String(j).startsWith("a") ? (n.after || [])[Number(j.slice(1))] : (n.acts || [])[Number(j)]; if (!a) return;
@@ -3383,14 +3392,30 @@ function betterLine(p){                          // evolution, first piece (JB's
   return (b ? `<div class="ow-warn link">` + (b.child
       ? `Some of this job went badly (${esc(steps(b))}), so the kernel opened a job to write a better version of <b>${esc(b.what)}</b>. ${esc(b.child_says || "")} It changes nothing until you approve its plan. <button class="ow-btn" data-go="${esc(b.child)}">open that job</button>`
       : `Some of this job went badly (${esc(steps(b))}). ${esc(b.note || "")}`) + `</div>` : "") +
-    (w ? `<div class="ow-warn link">This job writes a draft of a better version of <b>${esc(w.what)}</b>, from what went badly in another job of yours. Nothing uses the draft until you publish it yourself. <button class="ow-btn" data-go="${esc(w.intention_id)}">open that job</button></div>` + triesBlock(w) : "");
+    ((b && b.asked) || []).map(a => a.child ? `<div class="ow-warn link">You asked for a better version of <b>${esc(a.what)}</b> from ${esc(steps(a)) || "a step"} of this job. ${esc(a.child_says || "")} <button class="ow-btn" data-go="${esc(a.child)}">open that job</button></div>` : "").join("") +
+    (w ? `<div class="ow-warn link">This job writes a draft of a better version of <b>${esc(w.what)}</b>, from how another job of yours went. Nothing uses the draft until you publish it yourself. <button class="ow-btn" data-go="${esc(w.intention_id)}">open that job</button>` + knownBlock(w) + `</div>` + triesBlock(w) : "") +
+    parkedBlock(p.parked);
+}
+function knownBlock(w){                          // evolution, third piece (JB's locks 2027-01-02): what the draft is written from, least risk first: the kernel's own record, then what the librarian read
+  const rec = w.record || [], f = w.found;
+  return (rec.length ? `<div class="ow-try"><b>Every earlier run on record.</b><ul class="ow-pts">${rec.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "") +
+    (f ? `<div class="ow-try"><b>What was looked up before the draft was written.</b> ${esc(f.note || (f.from ? "The librarian read from " + f.from + "." : "Nothing was read from documents on the shelf or from the web."))}` +
+      (f.web ? ` Words from the web were read, so security reads the draft with the most care.` : "") + `</div>` : "");
+}
+function parkedBlock(list){                      // evolution, third piece: what is parked for this job, what it waits for, and its owner's three buttons
+  return (list || []).map(x => `<div class="ow-warn link"><b>${esc(x.what)} is ${esc(x.state_words)}.</b> ${esc(x.why || "")} ${esc(x.waits_words || "")}` +
+    ` The kernel has tried it again ${esc(x.tries)} of ${esc(x.tries_max)} times by itself.` + ((x.changed || []).length && x.state === "parked" ? ` Something it waits for has changed, so it is tried again at the kernel's next look.` : "") +
+    (x.note ? ` ${esc(x.note)}` : "") + `<div class="ow-try">` +
+    (x.can_wake ? `<button class="ow-btn" data-park="wake" data-id="${esc(x.park_id)}">try it again now</button> ` : "") +
+    (x.can_stop ? `<button class="ow-btn" data-park="stop" data-id="${esc(x.park_id)}">stop it</button> ` : "") +
+    (x.can_park ? `<button class="ow-btn" data-park="park" data-id="${esc(x.park_id)}">park it again</button>` : "") + `</div></div>`).join("");
 }
 function triesBlock(w){                          // evolution, second piece (JB's locks 2027-01-01): each draft is tried before its owner reads it; the result, and the stop
   const t = w.tries || []; if (!t.length && !w.trying) return "";
   const pts = a => (a || []).length ? `<ul class="ow-pts">${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
-  const res = (r, head) => r ? `<div class="ow-try"><div><b>${esc(head)}</b> ${esc(r.says || "")}</div><div>${esc(r.security || "")}</div>${pts(r.security_points)}<div>${esc(r.trust || "")}</div>${pts(r.points)}<div>${esc(r.cost || "")}</div><div>${esc(r.later || "")}</div></div>` : "";
+  const res = (r, head) => r ? `<div class="ow-try"><div><b>${esc(head)}</b> ${esc(r.says || "")}</div><div>${esc(r.security || "")}</div>${pts(r.security_points)}<div>${esc(r.trust || "")}</div>${pts(r.points)}<div>${esc(r.cost || "")}</div><div>${esc(r.origin || "")}</div><div>${esc(r.later || "")}</div></div>` : "";
   return `<div class="ow-warn link"><b>Each draft is tried before you read it.</b> You still decide whether to publish it.` +
-    (t.length ? t.map(x => `<div class="ow-try"><div>The draft of <b>${esc(x.skill)}</b>, rehearsed by ${esc(x.agent || "its agent")}: ${x.state === "settled" ? (x.round > 1 ? "tried twice" : "tried once") : esc(x.state_words) + " (try " + esc(x.round) + " of 2)"}.</div></div>` +
+    (t.length ? t.map(x => `<div class="ow-try"><div>The draft of <b>${esc(x.skill)}</b>, rehearsed by ${esc(x.agent || "its agent")}: ${x.state === "settled" ? (x.round > 2 ? "tried " + esc(x.round) + " times" : x.round > 1 ? "tried twice" : "tried once") : esc(x.state_words) + " (try " + esc(x.round) + ")"}.</div></div>` +
         res(x.result, x.first ? "The second try." : "The result.") + res(x.first, x.result ? "The first try, before the critic wrote it again." : "The first try. The critic is writing the draft again.")).join("")
       : `<div class="ow-try">Waiting to be tried.</div>`) +
     (w.trying ? `<div class="ow-try">A try is still running. <button class="ow-btn" data-stoptries="1">stop the try and show me the draft as it is</button></div>` : "") + `</div>`;
@@ -3436,7 +3461,9 @@ const STEP_WORDS = m => String(m.words || "").replace(/^[^:]*:\s*/, "") || m.sta
 function jobSaid(){
   const p = JOB.page, f = JOB.f; if (!p || !f) return;
   const rows = jobSaidRows(p), g = JOB.graph, node = JOB.sel && g ? g.nodes.find(x => x.id === JOB.sel) : null;
-  const head = node ? `What was said about: ${esc(node.label)} <button class="ow-btn" data-whole="1" style="margin-left:8px;padding:1px 10px">show the whole job</button>`
+  const stepOf = node ? ((p.work && p.work.objectives) || []).find(o => o.key === JOB.sel) : null;   // third piece: any finished step can be sent to be done better, whether or not it went badly
+  const head = node ? `What was said about: ${esc(node.label)} <button class="ow-btn" data-whole="1" style="margin-left:8px;padding:1px 10px">show the whole job</button>` +
+      (stepOf && stepOf.state === "done" && !p.betters ? ` <button class="ow-btn" data-better="${esc(stepOf.key)}" style="margin-left:8px;padding:1px 10px" title="The kernel opens a job that writes a better version of the skill this step's agent held, or its first skill when it held none. You approve its plan first, and nothing uses the draft until you publish it.">write a better version</button>` : "")
     : "What was said, newest first. Click a box in the picture to read one step.";
   if (f.saidH._h !== head){ f.saidH.innerHTML = head; f.saidH._h = head; }
   winPatch(f.lines, rows.length ? rows : [{k: "none"}], r => r.k === "none" ? `<p class="ow-quiet">Nothing has been said here yet.</p>`
@@ -3545,6 +3572,41 @@ async function keptWords(text){                // "my kept plans" · "how my job
     if (x && x.saved){ b.disabled = true; b.textContent = "no longer offered"; }
     else d.querySelector("[data-out]").textContent = (x && x.error) || "the kernel did not answer. Try again.";
   });
+  return true;
+}
+async function parkedWords(text){              // "my parked" · "the <name> server serves documents | the web" (evolution, third piece, JB's locks 2027-01-02)
+  const t = text.trim().replace(/[.!?]+$/, "");
+  const sv = t.match(/^the\s+([a-z0-9][a-z0-9_-]*)\s+(?:mcp\s+|tool\s+)?server\s+serves\s+(?:the\s+)?(documents|web)$/i);
+  if (sv){
+    el("msg mine", esc(text));
+    const r = await fetch("/services/serves", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({name: sv[1].toLowerCase(), serves: sv[2].toLowerCase()})}).then(x => x.json()).catch(() => null);
+    sysline(esc((r && (r.said || r.error)) || "the kernel did not answer"));
+    return true;
+  }
+  if (!/^(?:show |list )?my parked(?: list| items)?$/i.test(t)) return false;
+  el("msg mine", esc(text));
+  const draw = async into => {
+    const r = await fetch("/evolution/parked").then(x => x.ok ? x.json() : null).catch(() => null);
+    if (!r){ sysline("the kernel did not answer"); return; }
+    const rows = r.parked || [];
+    const html = `<div class="who">the kernel</div>` + (!rows.length ? `<b>Nothing of yours is parked.</b> When a better version could not be made good enough, or something a job lacks could not be built, it is parked here with what it waits for.`
+      : `<b>What is parked for you.</b> The kernel looks every 6 hours and tries an item again only when what it waits for has changed: at most ${esc(r.per_day)} a day, ${esc(r.tries_max)} times for one item, and with no web search.` +
+        rows.map(x => `<div style="margin:8px 0 2px"><b>${esc(x.what)}</b> <span class="meta">${esc(x.state_words)} · tried again ${esc(x.tries)} of ${esc(x.tries_max)} times</span></div>` +
+          `<div style="margin-left:12px">${esc(x.why || "")} ${esc(x.waits_words || "")}` + ((x.changed || []).length && x.state === "parked" ? ` Something it waits for has changed, so it is tried again at the next look.` : "") + (x.note ? ` ${esc(x.note)}` : "") + `</div>` +
+          `<div style="margin-left:12px">` + (x.can_wake ? `<button class="copybtn" data-park="wake" data-id="${esc(x.park_id)}" style="float:none;margin:0">try it again now</button> ` : "") +
+          (x.can_stop ? `<button class="copybtn" data-park="stop" data-id="${esc(x.park_id)}" style="float:none;margin:0">stop it</button> ` : "") +
+          (x.can_park ? `<button class="copybtn" data-park="park" data-id="${esc(x.park_id)}" style="float:none;margin:0">park it again</button> ` : "") +
+          (x.intention_id ? `<button class="copybtn" data-job="${esc(x.intention_id)}" style="float:none;margin:0">open its job</button>` : "") + `</div>`).join("")) + `<div class="meta" data-out="1"></div>`;
+    const d = into || el("msg theirs", html); if (into) d.innerHTML = html;
+    d.querySelectorAll("[data-job]").forEach(b => b.onclick = e => { e.stopPropagation(); jobWindow(b.dataset.job); });
+    d.querySelectorAll("[data-park]").forEach(b => b.onclick = async e => {
+      e.stopPropagation(); b.disabled = true;
+      const x = await fetch("/evolution/parked/" + b.dataset.park, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({park_id: b.dataset.id})}).then(x => x.json()).catch(() => null);
+      if (x && x.said){ await draw(d); d.querySelector("[data-out]").textContent = x.said; }
+      else { b.disabled = false; d.querySelector("[data-out]").textContent = (x && x.error) || "the kernel did not answer. Try again."; }
+    });
+  };
+  await draw(null);
   return true;
 }
 async function planWords(text){                // "my plans"
@@ -8011,7 +8073,7 @@ function inspectOrgan(id){
       [["show the minds", () => serviceWords("show the minds"), true], ["open the monitor", () => toggleMonitor(true)]]); }
   if (id === "shelf"){ const sv = (PANEL.SERV && PANEL.SERV.services) || []; inspect("the shelf · services and crafts", ["tool · mcp · store · source · mind · template · prompt · skill · policy · graph · binding · golden — one ladder", "—", "—", "—",
       `${sv.length} registered · ${sv.filter(x => CRAFT_KINDS.includes(x.kind)).length} crafts · ${sv.filter(x => x.state === "retired").length} retired`, "—"],
-      [["show the tools", () => serviceWords("show the tools"), true], ["show the crafts", () => serviceWords("show the crafts")], ["my drafts", () => serviceWords("my drafts")], ["open the workshop", () => toggleWorkshop(true)], ["check the services", () => serviceWords("check the services")]]); }
+      [["show the tools", () => serviceWords("show the tools"), true], ["show the crafts", () => serviceWords("show the crafts")], ["my drafts", () => serviceWords("my drafts")], ["my parked", () => parkedWords("my parked")], ["open the workshop", () => toggleWorkshop(true)], ["check the services", () => serviceWords("check the services")]]); }
   if (id === "monitor") inspect("the monitor", ["watches · health checks · the harness · the levers", "—", "—", "—",
       (s.watches || []).map(x => `${x.name} ${x.red ? "RED" : "green"}`).join(" · ") || "no watches", PANEL.LEVERS ? `${PANEL.LEVERS.length} levers the kernel can pull` : "—"],
       [["open the monitor", () => toggleMonitor(true), true], ["run the harness", () => { toggleMonitor(true); fetch("/harness/run", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({template: "librarian"})}).catch(()=>null); }]]);

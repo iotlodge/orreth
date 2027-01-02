@@ -2,6 +2,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 A0b: a confirm's answer names the stored approval and its proof · 2026-12-20
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, seventh piece (JB's lock 2027-01-01: “yes, B and C together with strongest line”): retire needs the code or the passkey · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): the services tool's held acts gain `give-skill` · `take-skill` · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks 2027-01-02): a tool's declaration may carry `reads`, a door's flag · 2027-01-02
 """The services registry, one ladder (canon 0005 P6.5 sp1 · 0009 §3): every
 service the kernel governs — tool · mcp · store · source · mind — is an
 identity on one lifecycle ladder; the meter reads the ladder; retire is
@@ -388,7 +389,8 @@ def test_the_tool_door_moves_the_declarations_are_data_and_the_body_binds_them(t
         assert services.pin(tools.tool_manifest(d["name"], d)) == \
             services.pin(tools.tool_manifest(d["name"], tools.TOOLS[d["name"]]))
         assert set(d) <= {"name", "description", "input_schema", "consequence", "ground", "master", "held_by",
-                          "firmware"}   # 0.3.0 B2: the mark that keeps a tool to built-in agents (a door's flag, never the pin's)
+                          "firmware",   # 0.3.0 B2: the mark that keeps a tool to built-in agents (a door's flag, never the pin's)
+                          "reads"}      # 0.3.0 evolution, third piece: the mark that a tool only reads (a door's flag, never the pin's)
     assert services.pin(tools.tool_manifest("weather", tools.TOOLS["weather"])) == \
         "sha256:845484c281d4eaa8fa9a303fb2c2861529938fb6e814f05bc825cf13d40d7503"   # services-v0's pin, unmoved
     with pytest.raises(RuntimeError, match="no executor"):

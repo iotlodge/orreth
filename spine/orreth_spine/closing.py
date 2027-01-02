@@ -5,6 +5,7 @@
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a form carries `depth_help` · 2026-12-31
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): a finished job that went badly opens the job that writes a better skill (`bettering.open_for`) · 2027-01-01
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): the close of a job that writes a better skill waits while its drafts are tried (`bettering.turn`, `bettering.trying`) · 2027-01-01
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): the closing beat keeps the parked list (`learning.turn`) and looks at it at the duty's pace (`learning.look`) · 2027-01-02
 """CLOSE AND LEARN.
 
 When every objective of a job is reported done, the kernel closes the job. It
@@ -687,6 +688,13 @@ def turn(conn) -> dict:
     tried = bettering.turn(conn)                         # evolution, second piece: each draft of a better skill is tried before its job closes
     if any(tried.values()):
         moved["tries"] = tried
+    from . import learning                               # evolution, third piece: the parked list
+    parked = learning.turn(conn)
+    if learning.look_due(conn):                          # this kernel runs no timed duty checks, so its beat looks at the same pace
+        seen = learning.look(conn)
+        parked = dict(parked, woken=seen["woken"], needs=seen["needs"])
+    if any(parked.values()):
+        moved["parked"] = parked
     # a stopped job's approved plan is closed too, so the record does not show a plan in force that covers nothing (owed since slice 4)
     cur.execute("UPDATE spine_plans p SET state = 'closed' FROM spine_plan_makings m WHERE m.plan_id = p.plan_id AND m.scope = %s"
                 " AND m.state = 'stopped' AND p.state = 'approved' RETURNING p.plan_id", (ev.universe(),))

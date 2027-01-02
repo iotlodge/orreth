@@ -6,6 +6,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, FIRST PIECE (JB's five locks, 2027-01-01): step 13, a job that went badly opens the job that writes a better skill · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, A JOB GIVES AN AGENT A SKILL (JB's three locks, 2027-01-01): step 14, a skill is given, read and taken back · 2027-01-01
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, SECOND PIECE (JB's four locks, 2027-01-01): step 15, a draft is tried before its owner reads it, written again once, and the owner's stop; and (same day) step 13 answers the security review of a job that writes a better skill · 2027-01-01
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): the librarian is asked what is known before the step is handed out; the grader judges the rehearsal; step 16, a better version from any finished step, a draft that did not do better is parked and tried again when what it waits for changed, its owner's levers, what a tool server serves, a door that only reads · 2027-01-02
 //! SLICE 7 OF THE INTENTION ENGINE — the Rust kernel's proof, on the dev rig, by name:
 //!
 //!     cargo test -p orreth-spine --features bridge --test closing -- --nocapture
@@ -27,7 +28,7 @@
 use orreth_spine::bridge::{glass_path, light, Config};
 use orreth_spine::world::{token_hex, World};
 use orreth_spine::mind::{Door, Told};
-use orreth_spine::{bettering, closing, intake, planning, proof, proof_live, rails, reply};
+use orreth_spine::{bettering, closing, intake, learning, planning, proof, proof_live, rails, reply};
 use serde_json::{json, Value};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -544,6 +545,36 @@ async fn try_at(g: &orreth_spine::ground::Ground, u: &str, job: &str, state: &st
     panic!("the try never reached `{state}` in round {round} on the kernel's own beat: {seen}");
 }
 
+/// The kernel's own beat moves the try of one skill of this job: wait until it is in the state and the round named.
+async fn try_of(g: &orreth_spine::ground::Ground, u: &str, job: &str, state: &str, round: i64) -> Value {
+    try_at(g, u, job, state, round).await
+}
+
+/// The kernel asked the librarian what is known for this job and round: wait for that ask.
+async fn find_ask(g: &orreth_spine::ground::Ground, job: &str, round: i32) -> String {
+    for _ in 0..80 {
+        let r = g.client().query_opt("SELECT ask FROM spine_finds WHERE intention_id = $1 AND round = $2", &[&job, &round]).await.unwrap();
+        if let Some(a) = r.and_then(|r| r.get::<_, Option<String>>(0)) {
+            return a;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    panic!("the librarian was never asked what is known for {job}, round {round}");
+}
+
+/// One item of a person's parked list, once it is in the state named.
+async fn parked_at(port: u16, who: &[(&str, &str)], state: &str) -> Value {
+    let mut seen = Value::Null;
+    for _ in 0..80 {
+        seen = knock(port, "GET", "/evolution/parked", None, who).await.1["parked"].clone();
+        if seen[0]["state"] == state {
+            return seen[0].clone();
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    panic!("the parked item never reached `{state}`: {seen}");
+}
+
 async fn look_ask_of(g: &orreth_spine::ground::Ground, job: &str) -> String {
     g.client().query_one("SELECT look_ask FROM spine_closes WHERE intention_id = $1", &[&job]).await.unwrap().get::<_, Option<String>>(0).unwrap_or_default()
 }
@@ -913,10 +944,26 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
     assert_eq!(cpage["betters"]["intention_id"], json!(rough), "{cpage}");
     assert!(!cpage["notes"].as_array().unwrap().iter().any(|n| n == planning::APPROVED_BY_RULE), "its owner's yes, always: {cpage}");
     assert_eq!(cpage["notes"][0], json!(bettering::NOTE.replace("{what}", "the skill bring-a-tool-server")));
+    assert_eq!(cpage["notes"][1], json!(learning::FIND_NOTE), "third piece: the plan page says what is looked up first");
+    let attrs: String = g.client().query_one("SELECT attrs::text FROM spine_intentions WHERE intention_id = $1", &[&child]).await.unwrap().get(0);
+    assert!(attrs.contains("reasoning_depth") && attrs.contains("high"), "third piece, lock 1: a deep model writes the better version: {attrs}");
+    let r = g.client().query_one("SELECT mark, skill, version, better_id IS NOT NULL FROM spine_step_runs WHERE intention_id = $1 AND key = 'add-server'", &[&rough]).await.unwrap();
+    assert_eq!((r.get::<_, String>(0), r.get::<_, String>(1), r.get::<_, Option<i32>>(2), r.get::<_, bool>(3)), ("bad".to_string(), "bring-a-tool-server".to_string(), Some(1), true),
+               "third piece: each finished step is kept as a run, by the skill its agent held, and this job is written from them");
     yes(port, &g, &jb, &child).await;
+    // third piece: before the step is handed out the librarian is asked what is known; only what its tools read on record is passed on
+    let find = find_ask(&g, &child, 1).await;
+    let fa = ask_row(&g, &find).await;
+    assert!(fa.0.starts_with(learning::FIND_HEAD) && fa.3.as_deref() == Some("librarian"), "{fa:?}");
+    assert_eq!(orreth_spine::learning_live::finding(g.client(), &find).await.unwrap(), Some(true), "a web search is allowed for the first look-up");
+    let waits = knock(port, "GET", &format!("/plans/picture?intention={child}"), None, &jb).await.1["picture"].clone();
+    assert_eq!(node(&waits, "better-skill")["state"], json!("waiting"), "the step waits for the look-up: {waits}");
+    g.client().execute("UPDATE spine_asks SET status = 'replied', reply = 'I believe the shelf should be read back.' WHERE ask_id = $1", &[&find]).await.unwrap();
     let pic = pic_at(port, &jb, &child, "better-skill", "asked").await;
     let text = ask_row(&g, &s(&node(&pic, "better-skill")["ask"])).await.0;
     assert!(text.contains(bettering::SKILLS_HEAD) && text.contains(bettering::BAD_HEAD) && text.contains("A check handed it back 2 times."), "{text}");
+    assert!(text.contains(learning::RECORD_HEAD) && text.contains("- the skill bring-a-tool-server:") && text.contains(bettering::ORIGIN_HEAD) && text.contains(learning::ORIGIN_RULE), "{text}");
+    assert!(text.contains(learning::NOTHING_FOUND) && !text.contains("I believe the shelf"), "an answer no tool call stands behind is not passed on: {text}");
     let n: i64 = g.client().query_one("SELECT count(*) FROM spine_betters WHERE intention_id = $1", &[&rough]).await.unwrap().get(0);
     assert_eq!(n, 1, "one such job a closed job");
 
@@ -952,6 +999,7 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
         )
         .await
         .unwrap();
+    joins(&g, &["grader"], &tok, &u).await; // third piece: the grader judges the rehearsal, since the critic wrote the draft
     g.client().execute("UPDATE spine_plan_makings SET state = 'done', state_at = now() WHERE intention_id = $1", &[&child]).await.unwrap();
     let t = try_at(&g, &u, &child, "reading", 1).await;
     let read = ask_row(&g, &s(&t["ask"])).await;
@@ -971,7 +1019,7 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
     g.client().execute("UPDATE spine_asks SET status = 'replied', reply = 'I would add the server, then read the shelf back.' WHERE ask_id = $1", &[&s(&t["ask"])]).await.unwrap();
     let t = try_at(&g, &u, &child, "judging", 1).await;
     let judge = ask_row(&g, &s(&t["ask"])).await;
-    assert!(judge.0.starts_with(bettering::JUDGE_HEAD) && judge.0.contains("I would add the server, then read the shelf back.") && judge.3.as_deref() == Some("critic"), "{judge:?}");
+    assert!(judge.0.starts_with(bettering::JUDGE_HEAD) && judge.0.contains("I would add the server, then read the shelf back.") && judge.3.as_deref() == Some("grader"), "{judge:?}");
     replies(&g, &s(&t["ask"]), &json!({"points": ["Line 1 would still not be seen"], "reason": "one line is missing", "verdict": "revise"}), "critique").await;
     let t = try_at(&g, &u, &child, "rewriting", 1).await;
     let again = ask_row(&g, &s(&t["ask"])).await.0;
@@ -994,7 +1042,8 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
     let res = &t["result"];
     assert_eq!((&res["state"], &res["says"], &res["later"], &t["first"]["state"]), (&json!("better"), &json!(bettering::SAYS_BETTER), &json!(bettering::LATER), &json!("not_better")), "{t}");
     assert_eq!(res["security"], json!("Security read the draft and had nothing to add."));
-    assert!(s(&res["trust"]).starts_with("Trust: the critic judged that the agent's answer shows"), "{res}");
+    assert!(s(&res["trust"]).starts_with("Trust: the grader judged that the agent's answer shows"), "{res}");
+    assert_eq!(res["origin"], json!(learning::NOT_NAMED), "third piece: the result says whether the draft names where its changes came from");
     told_is(&g, &me, &bettering::SAID_TRIED.replace("{skill}", "bring-a-tool-server").replace("{says}", bettering::SAYS_BETTER)).await;
     let root: String = g.client().query_one("SELECT marker FROM spine_intentions WHERE intention_id = $1", &[&child]).await.unwrap().get(0);
     let n: i64 = g
@@ -1024,6 +1073,136 @@ async fn a_finished_job_is_closed_looked_back_on_kept_and_the_next_one_starts_fr
     let (st, out) = knock(port, "POST", "/plans/tries/stop", Some(&json!({"intention_id": child})), &jb).await;
     assert_eq!((st, &out["stopped"], &out["said"]), (200, &json!(1), &json!("Stopped. 1 draft shown as it is without a finished try.")), "{out}");
     assert_eq!(out["page"]["betters"]["tries"][0]["result"]["says"], json!(format!("Not tried. {}", bettering::STOPPED)), "{}", out["page"]["betters"]);
+
+    // 16. evolution, third piece (JB's four locks 2027-01-02).
+    //     a. its owner asks for a better version from any finished step, whether or not it went badly
+    use orreth_spine::learning_live;
+    let skill = "bring-a-tool-server";
+    let (st, no) = knock(port, "POST", "/plans/better", Some(&json!({"intention_id": rough, "key": "add-server"})), &quinn).await;
+    assert_eq!((st, &no["error"]), (400, &json!(bettering::NOT_YOUR_JOB)), "{no}");
+    let (st, no) = knock(port, "POST", "/plans/better", Some(&json!({"intention_id": rough, "key": "no-such-step"})), &jb).await;
+    assert_eq!((st, &no["error"]), (400, &json!(bettering::NO_STEP_HERE)), "{no}");
+    let (st, out) = knock(port, "POST", "/plans/better", Some(&json!({"intention_id": rough, "key": "add-server"})), &jb).await;
+    assert_eq!((st, &out["said"]), (200, &json!(bettering::SAID_ASKED.replace("{what}", "the skill bring-a-tool-server"))), "{out}");
+    let child2 = s(&out["child"]);
+    assert!(!child2.is_empty() && child2 != child, "{out}");
+    assert_eq!(out["page"]["better"]["asked"][0]["child"], json!(child2), "the job's page lists what its owner asked for: {}", out["page"]["better"]);
+    told_is(&g, &me, &bettering::SAID_ASKED.replace("{what}", "the skill bring-a-tool-server")).await;
+    let (st, no) = knock(port, "POST", "/plans/better", Some(&json!({"intention_id": rough, "key": "add-server"})), &jb).await;
+    assert_eq!((st, &no["error"]), (400, &json!(learning::ALREADY.replace("{what}", "the skill bring-a-tool-server"))), "one job at a time for a skill: {no}");
+
+    //     b. a draft that did not do better, and was not written again, is parked with what it waits for, and its owner is told
+    g.client()
+        .execute(
+            "INSERT INTO spine_drafts (draft_id, scope, person, kind, name, body, words) VALUES ('drf_try2', $1, $2, 'skill', 'bring-a-tool-server', $3, 'what changed and why')",
+            &[&u, &me, &draft_body("DRAFT THREE: add the server and stop.")],
+        )
+        .await
+        .unwrap();
+    g.client().execute("UPDATE spine_plan_makings SET state = 'done', state_at = now() WHERE intention_id = $1", &[&child2]).await.unwrap();
+    let t = try_of(&g, &u, &child2, "reading", 1).await;
+    replies(&g, &s(&t["ask"]), &json!({"points": [], "reason": "nothing to add", "verdict": "clear"}), "assess").await;
+    let t = try_of(&g, &u, &child2, "rehearsing", 1).await;
+    g.client().execute("UPDATE spine_asks SET status = 'replied', reply = 'I would add the server.' WHERE ask_id = $1", &[&s(&t["ask"])]).await.unwrap();
+    let t = try_of(&g, &u, &child2, "judging", 1).await;
+    replies(&g, &s(&t["ask"]), &json!({"points": ["The shelf would still not be read back"], "reason": "one line is missing", "verdict": "revise"}), "critique").await;
+    let t = try_of(&g, &u, &child2, "rewriting", 1).await;
+    g.client().execute("UPDATE spine_asks SET status = 'replied', reply = 'I have nothing to change.' WHERE ask_id = $1", &[&s(&t["ask"])]).await.unwrap(); // the draft is not written again
+    let t = try_of(&g, &u, &child2, "settled", 1).await;
+    assert_eq!(t["result"]["state"], json!("not_better"), "{t}");
+    assert!(s(&t["result"]["says"]).ends_with(bettering::NOT_AGAIN), "{t}");
+    let waits = json!(learning::waits_for("draft", "judged"));
+    told_is(&g, &me, &learning::parked_said("draft", skill, "judged", &waits)).await;
+    let item = parked_at(port, &jb, "parked").await;
+    let pid = s(&item["park_id"]);
+    assert_eq!((&item["what"], &item["waits_words"], &item["tries"], &item["can_wake"], &item["changed"]),
+               (&json!(learning::what_words("draft", skill)), &json!(learning::waits_words(&waits)), &json!(0), &json!(true), &json!([])), "{item}");
+    assert_eq!(knock(port, "GET", "/evolution/parked", None, &quinn).await.1["parked"], json!([]), "a person's own list");
+    assert_eq!(knock(port, "GET", &format!("/plans?intention={child2}"), None, &jb).await.1["page"]["parked"][0]["park_id"], json!(pid), "the job's page shows what is parked for it");
+
+    //     c. the timed look, by fixed code: nothing it waits for has changed, so nothing is tried
+    let mut g3 = orreth_spine::ground::Ground::connect_as(&world.pg_dsn, "the closing proof, the look").await.unwrap();
+    let seen = orreth_spine::policy::observe_parked(&mut g3, &world).await.unwrap();
+    assert!(!seen.concern && seen.words.starts_with("1 thing is parked"), "{}", seen.words);
+    assert_eq!(parked_at(port, &jb, "parked").await["tries"], json!(0));
+    //        a new run of the skill is on record: the look tries it again, with no web search, and tells nobody yet
+    g.client()
+        .execute(
+            "INSERT INTO spine_step_runs (scope, person, intention_id, plan_id, key, n, agent, skill, version, mark) VALUES ($1, $2, 'int_later', 'pln_later', 'add-server', 1, 'toolkeeper', $3, 1, 'good')",
+            &[&u, &me, &skill],
+        )
+        .await
+        .unwrap();
+    let seen = orreth_spine::policy::observe_parked(&mut g3, &world).await.unwrap();
+    assert!(!seen.concern && seen.words.contains("1 was tried again now"), "{}", seen.words);
+    let item = parked_at(port, &jb, "trying").await;
+    assert_eq!((&item["tries"], &item["can_wake"], &item["can_stop"]), (&json!(1), &json!(false), &json!(true)), "{item}");
+    let find = find_ask(&g, &child2, 2).await;
+    assert!(ask_row(&g, &find).await.0.starts_with(learning::FIND_HEAD));
+    assert_eq!(learning_live::finding(g.client(), &find).await.unwrap(), Some(false), "lock 4: no web search in a try the kernel starts by itself");
+    g.client().execute("UPDATE spine_asks SET status = 'replied', reply = 'nothing new' WHERE ask_id = $1", &[&find]).await.unwrap();
+    let t = try_of(&g, &u, &child2, "rewriting", 2).await;
+    let again = ask_row(&g, &s(&t["ask"])).await.0;
+    assert!(again.starts_with(bettering::AGAIN_HEAD) && again.contains("The shelf would still not be read back") && again.contains(learning::RECORD_HEAD) && again.contains(learning::NOTHING_FOUND), "{again}");
+    g.client()
+        .execute("UPDATE spine_drafts SET body = $1, updated_at = now() WHERE draft_id = 'drf_try2'", &[&draft_body("DRAFT FOUR: add the server, then read the shelf back. [record]")])
+        .await
+        .unwrap();
+    g.client().execute("UPDATE spine_asks SET status = 'replied', reply = 'written again' WHERE ask_id = $1", &[&s(&t["ask"])]).await.unwrap();
+    let t = try_of(&g, &u, &child2, "reading", 3).await;
+    assert!(ask_row(&g, &s(&t["ask"])).await.0.contains("DRAFT FOUR"));
+    replies(&g, &s(&t["ask"]), &json!({"points": [], "reason": "nothing to add", "verdict": "clear"}), "assess").await;
+    let t = try_of(&g, &u, &child2, "rehearsing", 3).await;
+    g.client().execute("UPDATE spine_asks SET status = 'replied', reply = 'I would add the server and read the shelf back.' WHERE ask_id = $1", &[&s(&t["ask"])]).await.unwrap();
+    let t = try_of(&g, &u, &child2, "judging", 3).await;
+    replies(&g, &s(&t["ask"]), &json!({"points": [], "reason": "each line would be seen", "verdict": "good"}), "critique").await;
+    let t = try_of(&g, &u, &child2, "settled", 3).await;
+    assert_eq!((&t["result"]["state"], &t["result"]["origin"]), (&json!("better"), &json!(learning::named_words(&["record"]))), "{t}");
+    //        its owner hears of the try only now, because it did better
+    told_is(&g, &me, &learning::SAID_BETTER.replace("{skill}", skill).replace("{changed}", &learning::changed_words(&json!(["runs"])))).await;
+    let item = parked_at(port, &jb, "better").await;
+    assert_eq!((&item["can_wake"], &item["can_stop"], &item["can_park"]), (&json!(false), &json!(false), &json!(false)), "{item}");
+
+    //     d. the limits and the owner's levers: three tries by the kernel, then it needs a person and is raised once
+    let act = |what: &'static str| format!("/evolution/parked/{what}");
+    let (st, no) = knock(port, "POST", &act("stop"), Some(&json!({"park_id": pid})), &jb).await;
+    assert_eq!((st, &no["error"]), (400, &json!(learning::NOT_STOPPABLE)), "{no}");
+    let (st, no) = knock(port, "POST", &act("wake"), Some(&json!({"park_id": pid})), &quinn).await;
+    assert_eq!((st, &no["error"]), (400, &json!(learning::NOT_YOURS)), "{no}");
+    g.client().execute("UPDATE spine_held SET state = 'parked', tries = 3 WHERE park_id = $1", &[&pid]).await.unwrap();
+    let seen = orreth_spine::policy::observe_parked(&mut g3, &world).await.unwrap();
+    assert!(seen.concern && seen.words.contains("A person should look: say my parked."), "{}", seen.words);
+    told_is(&g, &me, &learning::SAID_NEEDS.replace("{what}", &learning::what_words("draft", skill)).replace("{n}", "3")).await;
+    let seen = orreth_spine::policy::observe_parked(&mut g3, &world).await.unwrap();
+    assert!(!seen.concern, "raised once, not at every look: {}", seen.words);
+    let (st, out) = knock(port, "POST", &act("park"), Some(&json!({"park_id": pid})), &jb).await;
+    assert_eq!((st, &out["said"], &out["parked"][0]["tries"], &out["parked"][0]["state"]), (200, &json!(learning::SAID_BACK), &json!(0), &json!("parked")), "{out}");
+    let (st, out) = knock(port, "POST", &act("stop"), Some(&json!({"park_id": pid})), &jb).await;
+    assert_eq!((st, &out["said"], &out["parked"][0]["state_words"]), (200, &json!(learning::SAID_STOPPED), &json!("stopped by you")), "{out}");
+    let (st, no) = knock(port, "POST", &act("wake"), Some(&json!({"park_id": pid})), &jb).await;
+    assert_eq!((st, &no["error"]), (400, &json!(learning::NOT_PARKED)), "a stopped item is never started again by itself, or by a wake: {no}");
+    let seen = orreth_spine::policy::observe_parked(&mut g3, &world).await.unwrap();
+    assert!(!seen.concern && !seen.words.contains("tried again now"), "{}", seen.words);
+
+    //     e. what a tool server serves is its owner's word; an answer that may only read is refused a tool that changes something
+    let (st, no) = knock(port, "POST", "/services/serves", Some(&json!({"name": "tavily", "serves": "documents"})), &quinn).await;
+    assert_eq!((st, &no["error"]), (400, &json!(learning::SERVES_OWNER)), "{no}");
+    let (st, no) = knock(port, "POST", "/services/serves", Some(&json!({"name": "tavily", "serves": "both"})), &jb).await;
+    assert_eq!((st, &no["error"]), (400, &json!(learning::SERVES_ONE_OF)), "{no}");
+    let (st, no) = knock(port, "POST", "/services/serves", Some(&json!({"name": "no-such-server", "serves": "documents"})), &jb).await;
+    assert_eq!((st, &no["error"]), (400, &json!(learning::NO_SERVER.replace("{name}", "no-such-server"))), "{no}");
+    assert_eq!(learning_live::serves_of(g.client(), &u, "no-such-server").await.unwrap(), "web", "a server its owner said nothing about is read as the web");
+    let decls = orreth_spine::tools::declarations(&spine_dir()).unwrap();
+    assert_eq!(learning_live::tool_reads(g.client(), &u, &decls, "lookup").await.unwrap(), (true, None));
+    assert_eq!(learning_live::tool_reads(g.client(), &u, &decls, "seal-record").await.unwrap(), (false, None));
+    let (lib, person_did) = (format!("did:orreth:agent:librarian-{tok}"), me.clone());
+    let who = orreth_spine::mind::Who { universe: &world, scope: &u, did: &lib, name: "librarian", ask: None };
+    let mut only_reads = Door::shut().with_tools(decls, None, vec![person_did]).reading(false);
+    match only_reads.run(&mut g3, &who, "seal-record", &json!({"key": "team-note"})).await.unwrap() {
+        Told::Refused(words) => assert_eq!(words, learning::NOT_READING.replace("{tool}", "seal-record")),
+        Told::Said(x) => panic!("a door that only reads ran a tool that changes something: {x}"),
+        Told::Hold(h) => panic!("a door that only reads held a tool that changes something: {h}"),
+    }
 
     lit.stop().await;
     let _ = std::fs::remove_dir_all(&home);

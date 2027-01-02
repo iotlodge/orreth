@@ -9,6 +9,7 @@
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes (JB's Tavily walk and his word 2026-12-31: "Yes please"): a refusal of a forced tool is asked once more, in words · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, second piece (JB's word 2026-12-31: "go ahead and commit and push when complete"): the answer's room by class; a cut-off answer is said, not used · 2026-12-31
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, third piece (JB's word 2026-12-31: "yes, build the bundle … commit and push when complete"): the grader keeps its own model inside a job · 2026-12-31
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): a door may be opened for reading only (`reading`), and counts the reads of document servers and of the web (`learning::may_call`) · 2027-01-02
 //! THE MIND, FROM RUST (canon 0012 §17, B1b). A firmware agent is the kernel's own program
 //! started in another mode (`orrethd agent …`), a process of its own. This module is that
 //! process's lane to its AI model: the Stable decides which model, the agent's own key pays,
@@ -172,6 +173,10 @@ pub struct Door {
     pub acts: Vec<Value>,
     /// Whether the last tool this door ran did what it was asked (a refusal or a hold runs nothing).
     pub last_ok: bool,
+    /// Evolution, third piece: this answer may only read (`Some(web search allowed)`); the door counts the reads.
+    reading: Option<bool>,
+    web_reads: i64,
+    doc_reads: i64,
 }
 
 impl Door {
@@ -198,6 +203,13 @@ impl Door {
     /// checks and the same record as any tool.
     pub fn with_served(mut self, decl: Value) -> Door {
         self.tools.push(decl);
+        self
+    }
+
+    /// The same door, for an answer that may only read (a rehearsal, a look-up): tools that change
+    /// something are refused, and reads of document servers and of the web are counted.
+    pub fn reading(mut self, web: bool) -> Door {
+        self.reading = Some(web);
         self
     }
 
@@ -254,6 +266,26 @@ impl Door {
         let u = who.universe.scope.clone();
         let args = if args.is_object() { args.clone() } else { json!({}) };
         self.last_ok = false;
+        if let Some(web_ok) = self.reading {
+            // evolution, third piece: a rehearsal or a look-up only reads, a set number of times
+            let server = decl["server"].as_str().filter(|x| !x.is_empty());
+            let reads = match server {
+                Some(_) => decl["consequence"].as_str().filter(|x| !x.is_empty()).unwrap_or("routine") == "routine",
+                None => decl["reads"] == json!(true),
+            };
+            let serves = match server {
+                Some(sv) => Some(crate::learning_live::serves_of(g.client(), &u, sv).await?),
+                None => None,
+            };
+            if let Some(no) = crate::learning::may_call(name, reads, serves.as_deref(), web_ok, self.web_reads, self.doc_reads) {
+                return Ok(Told::Refused(no));
+            }
+            match serves.as_deref() {
+                Some("web") => self.web_reads += 1,
+                Some("documents") => self.doc_reads += 1,
+                _ => {}
+            }
+        }
         let row = g.client().query_opt("SELECT did, state, manifest FROM spine_services WHERE scope = $1 AND kind = 'tool' AND name = $2", &[&u, &name]).await?;
         let shelf: Value = row.as_ref().and_then(|r| serde_json::from_str(&r.get::<_, String>(2)).ok()).unwrap_or(Value::Null);
         let service: Option<String> = row.as_ref().map(|r| r.get(0));

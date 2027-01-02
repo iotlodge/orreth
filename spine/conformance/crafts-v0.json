@@ -4303,7 +4303,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered, jobs-asked"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered, jobs-asked, parked-looked"
    }
   },
   {
@@ -8399,7 +8399,8 @@
      "holds-waiting",
      "canon-held",
      "asks-answered",
-     "jobs-asked"
+     "jobs-asked",
+     "parked-looked"
     ]
    }
   },
@@ -10211,7 +10212,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered, jobs-asked"
+    "reason": "objective 1 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered, jobs-asked, parked-looked"
    }
   },
   {
@@ -12373,7 +12374,7 @@
    },
    "expect": {
     "ok": false,
-    "reason": "objective 2 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered, jobs-asked"
+    "reason": "objective 2 names a check the kernel knows (`observe`): one of key-proofs, identity-records, cloud-identities, cloud-estate, detections-unread, detections-repeated, grading-answered, minds-available, shelf-healthy, grants-match, plans-answered, improvements-reviewed, holds-waiting, canon-held, asks-answered, jobs-asked, parked-looked"
    }
   },
   {

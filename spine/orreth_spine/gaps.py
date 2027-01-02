@@ -1,5 +1,6 @@
 # PROVENANCE: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 THE INTENTION ENGINE, slice 6 (JB's word 2026-12-30: "slice 6 friend, commit and push when complete"; docs/rearch/0.3.0-how-it-works-today.md §10; his words of 2026-12-24, kept: "The Kernel needs to be self sufficient, escalating to the right agents to reason, plan, critic, verify for safety and route to human for approval") · 2026-12-30
 # Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, the walk fixes, fourth piece (JB's word 2026-12-31: "Kernel is down.. please take your time and make this better"): the job that builds what is missing is told to build only that · 2026-12-31
+# Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0, EVOLUTION, THIRD PIECE (JB's four locks, 2027-01-02): the kernel sends a parked missing piece down the road again when what it waited for changed (`send_again`) · 2027-01-02
 """THE GAP ROAD.
 
 Slice 5 ended with a job that stops when an agent says "I could not do this".
@@ -65,6 +66,7 @@ CAUSE_CLOSED = "the job that builds it is done"
 CAUSE_STUCK = "the job that builds it did not finish"
 CAUSE_STOPPED = "the job it belongs to was stopped"
 CAUSE_SENT = "its owner asked for it to be built"
+CAUSE_AGAIN = "something it waited for changed, so the kernel is having it planned again"
 CAUSE_MENDING = "what it lacks is being built, under a job of its own"      # an objective's own change of state
 CAUSE_BUILT = "what it lacked was built, so it is handed to its agent again"
 CAUSE_NOT_BUILT = "what it lacks could not be built"
@@ -354,12 +356,39 @@ def send(conn, gap_id: str, *, person: str) -> dict:
         raise GapRefused(NOT_ACTIVE)
     with conn.transaction():
         conn.cursor().execute("UPDATE spine_gaps SET by_owner = true WHERE gap_id = %s", (gap_id,))
-        out = _open(conn, gap, making, it, cause=CAUSE_SENT)
-        if out["state"] in ON_ROAD and gap["source"] == "objective":
-            if delivery._move(conn, gap["plan_id"], gap["objective"], "mending", CAUSE_MENDING, note=gap["why"], only_from=("cannot",)) \
-                    and making["state"] == "blocked":
-                planning._set(conn, making["making_id"], "running")
+        out = _resend(conn, gap, making, it, CAUSE_SENT)
     return out
+
+
+def _resend(conn, gap: dict, making: dict, it: dict, cause: str) -> dict:
+    from . import delivery, planning
+    out = _open(conn, gap, making, it, cause=cause)
+    if out["state"] in ON_ROAD and gap["source"] == "objective":
+        if delivery._move(conn, gap["plan_id"], gap["objective"], "mending", CAUSE_MENDING, note=gap["why"], only_from=("cannot",)) \
+                and making["state"] == "blocked":
+            planning._set(conn, making["making_id"], "running")
+    return out
+
+
+def send_again(conn, gap_id: str) -> dict:
+    """Evolution, third piece: the KERNEL sends a missing piece that could not be built down the road
+    again, because something it waited for changed (`learning.look`). The plan to build it still comes
+    to the job's owner like any other. Not counted as the owner's own send."""
+    from . import intent, planning
+    ensure_schema(conn)
+    gap = get(conn, gap_id)
+    if gap is None:
+        raise GapRefused(NO_GAP)
+    making = planning.get(conn, gap["intention_id"])
+    if making is None:
+        raise GapRefused(NO_GAP)
+    if gap["state"] != "stuck":
+        raise GapRefused(NOT_NOW)
+    it = intent.get(conn, gap["intention_id"])
+    if it is None or not it["active"] or making["state"] == "stopped":
+        raise GapRefused(NOT_ACTIVE)
+    with conn.transaction():
+        return _resend(conn, gap, making, it, CAUSE_AGAIN)
 
 
 def listing(conn, intention_id: str) -> list[dict]:

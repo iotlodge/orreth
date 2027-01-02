@@ -9,7 +9,7 @@
    "kind": "schema_version",
    "input": {},
    "expect": {
-    "version": 51
+    "version": 52
    }
   },
   {
@@ -39,10 +39,13 @@
      "spine_evidence",
      "spine_experiments",
      "spine_feedback",
+     "spine_finds",
      "spine_gaps",
      "spine_grading",
      "spine_harness_runs",
      "spine_heartbeat",
+     "spine_held",
+     "spine_held_looks",
      "spine_hops",
      "spine_identities",
      "spine_identity_attrs",
@@ -89,6 +92,7 @@
      "spine_seam_nonces",
      "spine_seam_out",
      "spine_seats",
+     "spine_serves",
      "spine_service_health",
      "spine_service_versions",
      "spine_services",
@@ -96,6 +100,7 @@
      "spine_skill_grants",
      "spine_standins",
      "spine_states",
+     "spine_step_runs",
      "spine_tool_calls",
      "spine_tries",
      "spine_verdicts",
@@ -103,7 +108,7 @@
      "spine_wear",
      "spine_world"
     ],
-    "count": 84
+    "count": 89
    }
   }
  ]

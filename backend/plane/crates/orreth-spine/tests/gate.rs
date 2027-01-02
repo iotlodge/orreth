@@ -3,6 +3,7 @@
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, PANEL sp3: the pool made the proof's steps quick — jb's bucket is let refill before the raw feed knock and the flood · 2026-09-28
 // Amended: Claude Fable 5.1 (claude-fable-5-1) — rearch row 4, the honest glass sp2: the proof's world pruned from the ground at its end (`ground::prune_scope`) · 2026-09-29
 // Amended: Claude Fable 5.2 (claude-fable-5-2) — 0.3.0 B2 (2026-12-25): the proof's event topics leave with it, pass or fail (`events::leaves`) · 2026-12-25
+// Amended: Claude Fable 5.2 (claude-fable-5-2) — 2027-01-02: the sessions list carries its counts since sessions can be put away (2027-01-01); this proof still pinned the older answer, found by the full suite · 2027-01-02
 //! THE GATE'S PROOF (canon 0005 sp8 row 3 · 0006 §3 · covenant rules 3 and 4),
 //! on the dev rig, by name:
 //!
@@ -330,7 +331,7 @@ async fn the_gate_seats_the_owner_first_and_every_door_reads_the_seat() {
     let (s, _, v) = knock(port, "GET", "/sessions", None, &q_h).await;
     assert_eq!(
         (s, v),
-        (200, json!({"sessions": []})),
+        (200, json!({"counts": {"away": 0, "listed": 0}, "sessions": []})), // the list also counts what is listed and what was put away (0.3.0, sessions put away, 2027-01-01)
         "quinn reads as quinn: none of jb's"
     );
     let (s, _, v) = knock(
@@ -351,7 +352,7 @@ async fn the_gate_seats_the_owner_first_and_every_door_reads_the_seat() {
     let (s, _, v) = knock(port, "GET", "/sessions", None, &jb_h).await;
     assert_eq!(
         (s, v),
-        (200, json!({"sessions": []})),
+        (200, json!({"counts": {"away": 0, "listed": 0}, "sessions": []})),
         "jb sees none of quinn's"
     );
     let (s, _, v) = knock(
